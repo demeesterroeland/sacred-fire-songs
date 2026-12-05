@@ -18,7 +18,7 @@ import { countBy, isAdminRole } from './userOverview';
 // Structural subset of SupabaseClient used here; keeps test doubles simple.
 export type AdminQueryClient = Pick<SupabaseClient, 'auth' | 'from'>;
 
-const PROFILE_COLUMNS = 'id, email, role, full_name, avatar_url, created_at, last_seen_at';
+const PROFILE_COLUMNS = 'id, email, role, full_name, avatar_url, created_at, last_seen_at, invited_at';
 
 interface ProfileRow {
   id: string;
@@ -28,6 +28,7 @@ interface ProfileRow {
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+  invited_at: string | null;
 }
 
 export interface AdminAccessResult {
@@ -109,6 +110,7 @@ export async function fetchAdminUsersList(
     avatar_url: p.avatar_url,
     created_at: p.created_at,
     last_seen_at: p.last_seen_at,
+    invited_at: p.invited_at,
     songs_count: songsCount.get(p.id) ?? 0,
     versions_count: versionsCount.get(p.id) ?? 0,
     playlists_count: playlistsCount.get(p.id) ?? 0,
@@ -199,6 +201,7 @@ export async function fetchAdminUserDetails(
     avatar_url: p.avatar_url,
     created_at: p.created_at,
     last_seen_at: p.last_seen_at,
+    invited_at: p.invited_at,
     contributions: { songs, versions, playlists },
   };
 }

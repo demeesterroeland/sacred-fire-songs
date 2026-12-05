@@ -174,4 +174,5 @@
 | **November 24, 2026** | **Feature/UX (Epic 6.2, #598)**: gatekeepers suggest links too, a reviewer never decides their own suggestion (migration, helpers, UI, @seed and unit tests, docs); story for change proposals written up. (estimate) | ~1.0 Hours | Completed |
 | **November 24, 2026** | **Fix/Review (Epic 6.2, #668)**: review fixes of PR #669 (preview and accept guards, superseded own suggestion, both menu items, fail-closed helpers, new @seed scenarios, docs). (estimate) | ~0.75 Hours | Completed |
 | **December 5, 2026** | **Feature/UX (Epic 6.2, #632)**: all e-mails in the UX v3 design: shared layout, token colours, 8 generated auth templates incl. invite wired in `supabase/config.toml`, recording-shared reference, 8-locale i18n, unit + BDD tests, docs. (estimate) | ~2.0 Hours | Completed |
-| **Total** | **Development + AI Collaboration** | **~300.8 Hours** | |
+| **December 5, 2026** | **Feature/Admin (Epic 3.6, #275)**: admin invites or creates users with a role: core rules with injected clients, server actions, migration (invited_at, admin_audit_log), dialog, 8-locale i18n, unit + BDD tests, docs. (estimate) | ~3.0 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~303.8 Hours** | |

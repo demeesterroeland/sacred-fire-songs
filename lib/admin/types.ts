@@ -9,6 +9,8 @@ export interface AdminUserSummary {
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+  /** Set when an admin invited or created the account; with no `last_seen_at` the status is "Invited". */
+  invited_at?: string | null;
   songs_count: number;
   versions_count: number;
   playlists_count: number;
@@ -45,6 +47,8 @@ export interface AdminUserDetails {
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+  /** Set when an admin invited or created the account; with no `last_seen_at` the status is "Invited". */
+  invited_at?: string | null;
   contributions: {
     songs: AdminUserContributionSong[];
     versions: AdminUserContributionVersion[];

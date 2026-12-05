@@ -50,6 +50,7 @@ const STATUS_STYLES: Record<ActivityStatus, { dot: string; text: string }> = {
   active: { dot: 'bg-fg', text: 'text-fg' },
   inactive: { dot: 'bg-fg-subtle', text: 'text-fg-muted' },
   never: { dot: 'border border-fg-subtle', text: 'text-fg-subtle' },
+  invited: { dot: 'border border-fg-muted', text: 'text-fg-muted' },
 };
 
 export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {

@@ -1,11 +1,12 @@
 # E-mail Templates (UX v3)
 
-**Version:** 1.0 | **Date:** Dec 5, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
+**Version:** 1.1 | **Date:** Dec 5, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.1 | Dec 5, 2026 | `invite.html` is now sent by Admin → Users → Invite user (Story 3.6.2, #275). |
 | 1.0 | Dec 5, 2026 | All e-mails share one UX v3 layout and the token colours. New templates: invite, re-authentication, password changed, e-mail changed, and `recording-shared.html` (design reference of the in-app notification). The HTML files are generated (`npm run emails:build`) and wired in `supabase/config.toml`. |
 
 ## What is here
