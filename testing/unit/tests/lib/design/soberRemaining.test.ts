@@ -7,7 +7,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countPaletteClasses } from '@/lib/design/paletteAudit';
 
-const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+const ROOT = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 const FILES = [

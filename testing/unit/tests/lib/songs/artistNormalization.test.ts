@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeWhitespace } from '../../../lib/utils';
-import { songFilterConfig } from '../../../lib/songs/filterConfig';
+import { normalizeWhitespace } from '../../../../../lib/utils';
+import { songFilterConfig } from '../../../../../lib/songs/filterConfig';
 
 // Helper mimicking fetchArtistsServer aggregation logic
 function aggregateArtistsMock(rows: { title: string; original_author: string | null }[]) {

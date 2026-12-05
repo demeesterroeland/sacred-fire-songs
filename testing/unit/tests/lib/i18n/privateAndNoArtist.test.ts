@@ -2,7 +2,7 @@
 // #565: a song without an author shows "No artist"; an author entered as "Traditional" still shows "Traditional".
 import { describe, expect, it } from 'vitest';
 import { DICTIONARIES, SUPPORTED_LOCALES } from '@/lib/i18n';
-import { DRAFT_WORD, SONG_VISIBILITY_KEYS } from '../../../support/songVisibilityKeys';
+import { DRAFT_WORD, SONG_VISIBILITY_KEYS } from '../../../../support/songVisibilityKeys';
 
 const dict = (l: string) => DICTIONARIES[l as keyof typeof DICTIONARIES] as Record<string, string>;
 

@@ -10,7 +10,7 @@ import { hasChords } from '@/lib/chordProParsing';
 import { songFlags } from '@/lib/songs/versionFlags';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-const SQL = fs.readFileSync(path.resolve(__dirname, '../../../../supabase/migrations/20261106180000_recompute_song_flags.sql'), 'utf8');
+const SQL = fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations/20261106180000_recompute_song_flags.sql'), 'utf8');
 
 let client: pg.Client | null = null;
 async function connect(): Promise<pg.Client | null> {

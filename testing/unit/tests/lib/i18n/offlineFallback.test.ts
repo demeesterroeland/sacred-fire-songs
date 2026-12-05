@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { DICTIONARIES, SUPPORTED_LOCALES, resolveLocale } from '@/lib/i18n';
-import { loadServiceWorker, offlinePageMessages, showOfflinePage } from '../../bdd/support/offlineHarness';
+import { loadServiceWorker, offlinePageMessages, showOfflinePage } from '../../../../bdd/support/offlineHarness';
 
 const OFFLINE_KEYS = ['offline.title', 'offline.description', 'offline.retry'] as const;
 

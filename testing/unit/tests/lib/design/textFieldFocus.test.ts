@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const ROOT = path.resolve(__dirname, '../../../..');
+const ROOT = process.cwd();
 const FOCUS_CLASS = /focus(-visible)?:(outline|ring|border)-?[\w/[\].#-]*|\boutline-none\b|focus:outline-\S+/g;
 
 function walk(dir: string, out: string[] = []) {

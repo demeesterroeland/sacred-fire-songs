@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countPaletteClasses } from '@/lib/design/paletteAudit';
 
-const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
+const ROOT = process.cwd();
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

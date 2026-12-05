@@ -46,8 +46,8 @@ describe('no text below 12 px', () => {
 
   it('component primitives (components/ui) use none', () => {
     expect(smallTextUsage(['components/ui'])).toEqual({});
-    for (const f of fs.readdirSync(path.resolve(__dirname, '../../../../components/ui'))) {
-      const src = fs.readFileSync(path.resolve(__dirname, '../../../../components/ui', f), 'utf8');
+    for (const f of fs.readdirSync(path.resolve(process.cwd(), 'components/ui'))) {
+      const src = fs.readFileSync(path.resolve(process.cwd(), 'components/ui', f), 'utf8');
       expect(src, f).not.toMatch(/\btext-(\[?[0-9.]+(px|rem)?\]?)?xxs\b/);
     }
   });

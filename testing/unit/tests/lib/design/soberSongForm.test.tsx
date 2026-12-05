@@ -27,7 +27,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@/components/song/CategorySelector', () => ({ default: () => null }));
 vi.mock('@/components/song/ArtistTagInput', () => ({ ArtistTagInput: () => null }));
 
-const ROOT = path.resolve(__dirname, '../../../..');
+const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const FILES = [
   'components/song/SongForm.tsx',

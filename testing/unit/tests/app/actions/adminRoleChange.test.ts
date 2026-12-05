@@ -1,6 +1,6 @@
 // Story 3.6.4 (#277): role change wrapper, server action and audit-log query (L2, Supabase doubled).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeSupabase, type FakeSupabaseState } from '../../support/fakeSupabase';
+import { createFakeSupabase, type FakeSupabaseState } from '../../../../support/fakeSupabase';
 import { changeUserRole, isAssignableRole, roleChangeReason } from '@/lib/admin/roleChange';
 import { fetchAdminUserAuditLog } from '@/lib/admin/userQueries';
 

@@ -1,7 +1,7 @@
 // Story 6.2.17 (#520): the PDF sheet of a song matches the screen — book, capo, beats, repeat bars.
 import { describe, expect, it } from 'vitest';
 import { DEJAVU_SANS_BOLD_B64, DEJAVU_SANS_REGULAR_B64 } from '@/lib/export/dejavuFonts';
-import { recordPlaylistPdf } from '../../../bdd/support/pdfRecorder';
+import { recordPlaylistPdf } from '../../../../bdd/support/pdfRecorder';
 import { formatSongForPdf, getPdfLabels, type ExportSongData } from '@/lib/export/pdfExport';
 import { PLAYLIST_EXPORT_SELECT, exportSongFromItem } from '@/lib/export/exportSong';
 import { exportFingerprint } from '@/lib/export/pdfCache';

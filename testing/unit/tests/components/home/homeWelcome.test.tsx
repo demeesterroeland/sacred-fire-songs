@@ -30,7 +30,7 @@ vi.mock('@/lib/taxonomyUtils', () => ({
 import HomeSearch from '@/components/home/HomeSearch';
 import HomeWelcome from '@/components/home/HomeWelcome';
 
-const root = path.resolve(__dirname, '..', '..', '..', '..');
+const root = process.cwd();
 
 function renderSearch() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

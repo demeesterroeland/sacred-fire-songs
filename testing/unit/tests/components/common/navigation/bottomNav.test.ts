@@ -6,7 +6,7 @@ import { BOTTOM_NAV_ITEMS, isBottomNavActive, type BottomNavItem } from '@/lib/n
 import { SUPPORTED_LOCALES, tWithLocale } from '@/lib/i18n';
 import en from '@/messages/en';
 
-const root = path.resolve(__dirname, '..', '..', '..', '..');
+const root = process.cwd();
 const item = (id: BottomNavItem['id']) => BOTTOM_NAV_ITEMS.find((i) => i.id === id)!;
 
 describe('BOTTOM_NAV_ITEMS', () => {

@@ -115,9 +115,9 @@ describe('favourites toasts use the menu\'s word (review L7)', () => {
 });
 
 describe('no English left in code', () => {
-  const read = (f: string) => fs.readFileSync(path.resolve(__dirname, '../../../..', f), 'utf8');
+  const read = (f: string) => fs.readFileSync(path.resolve(process.cwd(), f), 'utf8');
   it('hooks do not call alert() or toast with a string literal', () => {
-    const dir = path.resolve(__dirname, '../../../../hooks');
+    const dir = path.resolve(process.cwd(), 'hooks');
     for (const f of fs.readdirSync(dir).filter((n) => /\.tsx?$/.test(n))) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       expect(src, f).not.toMatch(/(^|[^\w.])alert\(/);

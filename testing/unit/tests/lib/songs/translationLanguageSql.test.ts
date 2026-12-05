@@ -11,7 +11,7 @@ import { GENERATED_BEGIN, GENERATED_END, renderLanguageValues, sqlFold } from '@
 import { translationLanguageTag } from '@/lib/songs/versionLabels';
 
 const MIGRATION = 'supabase/migrations/20261112140000_translation_versions_to_translations.sql';
-const SNAPSHOT = 'testing/unit/tests/songs/fixtures/translation-language-names.sql';
+const SNAPSHOT = 'testing/fixtures/sql/translation-language-names.sql';
 const sql = readFileSync(MIGRATION, 'utf8');
 
 /** The rows between the generated-block markers of `text`, trimmed. */

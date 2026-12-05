@@ -6,7 +6,7 @@ import { FEATURES } from '@/lib/features';
 import { parseSettingsTab, visibleSettingsTabs } from '@/lib/account/settingsTabs';
 import en from '@/messages/en';
 
-const root = join(__dirname, '../../../..');
+const root = process.cwd();
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {

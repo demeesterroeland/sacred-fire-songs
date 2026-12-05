@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { READER_BAR_ATTR } from '@/lib/reader/readingArea';
 
-const ROOT = path.resolve(__dirname, '../../../..');
+const ROOT = process.cwd();
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 describe('reader bars', () => {

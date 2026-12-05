@@ -8,7 +8,7 @@ import { MICRO_TEXT_ALLOW_LIST, microTextHits, microTextHitsIn } from '@/lib/des
 import { MIN_TEXT_CONTRAST, contrastRatio, parseCssBlock, resolveToken } from '@/lib/design/tokens';
 import { SUPPORTED_LOCALES } from '@/lib/i18n';
 
-const root = path.resolve(__dirname, '..', '..', '..', '..');
+const root = process.cwd();
 
 describe('micro-text audit', () => {
   it('detects arbitrary font sizes below 12 px only', () => {

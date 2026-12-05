@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-const root = join(__dirname, '..', '..', '..');
+const root = process.cwd();
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

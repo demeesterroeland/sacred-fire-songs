@@ -61,7 +61,7 @@ describe('safeNextPath', () => {
 });
 
 describe('every next= consumer runs the value through safeNextPath', () => {
-  const root = path.resolve(__dirname, '../../..');
+  const root = process.cwd();
   const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
   it.each([

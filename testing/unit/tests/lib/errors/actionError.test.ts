@@ -67,7 +67,7 @@ describe('actionErrorMessage', () => {
 });
 
 describe('no raw error text reaches a toast', () => {
-  const ROOT = path.resolve(__dirname, '../../../..');
+  const ROOT = process.cwd();
   function walk(dir: string, out: string[] = []) {
     for (const name of fs.readdirSync(dir)) {
       const full = path.join(dir, name);

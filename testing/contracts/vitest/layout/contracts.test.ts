@@ -43,7 +43,7 @@ function findRepoPlumbingViolations(rel: string, content: string): string[] {
   }
 
   const sanitizedScripts =
-    rel === 'songs/translationLanguageSql.test.ts'
+    rel === 'lib/songs/translationLanguageSql.test.ts'
       ? content.replaceAll('scripts/db/generate-translation-language-names', '<allowed-sql-helper>')
       : content;
   if (/scripts\//.test(sanitizedScripts)) {
@@ -51,7 +51,7 @@ function findRepoPlumbingViolations(rel: string, content: string): string[] {
   }
 
   const sanitizedPackageJson =
-    rel === 'legal/legalPages.test.tsx'
+    rel === 'components/legal/legalPages.test.tsx'
       ? content.replace("expect(readFileSync('package.json', 'utf8')).not.toContain('speed-insights');", '')
       : content;
   if (/['"`]package\.json['"`]/.test(sanitizedPackageJson)) {

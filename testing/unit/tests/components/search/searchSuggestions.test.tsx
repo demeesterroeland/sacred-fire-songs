@@ -104,7 +104,7 @@ describe('SearchSuggestions', () => {
     for (const b of screen.getAllByRole('button')) {
       expect(b.className, b.textContent ?? '').toMatch(/min-h-tap|size-tap/);
     }
-    const source = fs.readFileSync(path.resolve(__dirname, '../../../../components/search/SearchSuggestions.tsx'), 'utf8');
+    const source = fs.readFileSync(path.resolve(process.cwd(), 'components/search/SearchSuggestions.tsx'), 'utf8');
     expect(countPaletteClasses(source)).toBe(0);
     expect(source).not.toMatch(/text-\[\d+px\]|text-xs\b/);
   });

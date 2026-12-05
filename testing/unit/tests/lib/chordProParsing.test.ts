@@ -7,7 +7,7 @@ import { hasChords, isChordLine, isChordOrAlternative, parseChordPro, splitAlter
 describe('ChordPro Parsing', () => {
 
     it('should parse "Down to the River" (chords over lyrics)', () => {
-        const filePath = path.join(__dirname, 'DownToTheRiver-chordsOverLyrics.txt');
+        const filePath = path.resolve(__dirname, '../../../fixtures/text/DownToTheRiver-chordsOverLyrics.txt');
         const content = fs.readFileSync(filePath, 'utf-8');
         const parsed = parseChordPro(content);
 
@@ -19,7 +19,7 @@ describe('ChordPro Parsing', () => {
     });
 
     it('should extract metadata from "Morning Sunrise" (.cho)', () => {
-        const filePath = path.join(__dirname, 'morning_sunrise.cho');
+        const filePath = path.resolve(__dirname, '../../../fixtures/chordpro/morning_sunrise.cho');
 
         // Ensure file exists (setup)
         if (!fs.existsSync(filePath)) {
@@ -35,7 +35,7 @@ describe('ChordPro Parsing', () => {
     });
 
     it('should parse "Donne Ricche" (Italian chords over lyrics)', () => {
-        const filePath = path.join(__dirname, 'DonneRiccheChordsOverLyrics.txt');
+        const filePath = path.resolve(__dirname, '../../../fixtures/text/DonneRiccheChordsOverLyrics.txt');
         const content = fs.readFileSync(filePath, 'utf-8');
         const parsed = parseChordPro(content);
 

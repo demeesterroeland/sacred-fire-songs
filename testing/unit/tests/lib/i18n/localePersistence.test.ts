@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LOCALE_COOKIE, LOCALE_STORAGE_KEY } from '@/lib/i18n';
 import { persistLocale, readPersistedLocale, syncLocaleOnMount } from '@/lib/i18n/persistence';
-import { fakeLocaleEnvironment } from '../../support/fakeLocaleEnvironment';
+import { fakeLocaleEnvironment } from '../../../../support/fakeLocaleEnvironment';
 
 /**
  * LocaleProvider logic, tested without a DOM: the provider passes the real

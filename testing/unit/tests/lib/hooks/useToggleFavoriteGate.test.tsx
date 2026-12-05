@@ -42,7 +42,7 @@ describe('useToggleFavorite as a guest', () => {
   });
 
   it('keeps no hard-coded English sign-in copy', () => {
-    const src = fs.readFileSync(path.resolve(__dirname, '../../../hooks/useToggleFavorite.ts'), 'utf8');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'hooks/useToggleFavorite.ts'), 'utf8');
     expect(src).not.toContain('Sign in to save favorites');
     expect(src).not.toContain('Sign in →');
   });

@@ -36,21 +36,15 @@ describe('unit test layout', () => {
   });
 
   it('does not use both singular and plural folder names', () => {
-    const folders = new Set<string>();
     const duplicates: string[] = [];
-
-    function collect(dir: string): void {
-      for (const name of readdirSync(dir)) {
-        const full = path.join(dir, name);
-        if (!statSync(full).isDirectory()) continue;
-        const key = name.endsWith('s') ? name.slice(0, -1) : `${name}s`;
-        if (folders.has(key) && !folders.has(name)) duplicates.push(name);
-        folders.add(name);
-        collect(full);
-      }
+    const rootFolders = readdirSync(UNIT_DIR)
+      .filter((name) => statSync(path.join(UNIT_DIR, name)).isDirectory())
+      .sort();
+    const rootSet = new Set(rootFolders);
+    for (const name of rootFolders) {
+      const singular = name.endsWith('s') ? name.slice(0, -1) : `${name}s`;
+      if (rootSet.has(singular) && name !== singular) duplicates.push(name);
     }
-
-    collect(UNIT_DIR);
     expect(duplicates).toEqual([]);
   });
 

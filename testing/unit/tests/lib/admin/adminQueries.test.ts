@@ -3,7 +3,7 @@ import {
   createFakeSupabase,
   type FakeSupabase,
   type FakeSupabaseState,
-} from '../../support/fakeSupabase';
+} from '../../../../support/fakeSupabase';
 import {
   fetchAdminAccess,
   fetchAdminUserDetails,

@@ -18,7 +18,7 @@ vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({ t: (key: keyof typeof en) => en[key] }),
 }));
 
-const root = path.resolve(__dirname, '../../..');
+const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('signInHref / safeNextPath', () => {
