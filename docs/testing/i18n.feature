@@ -6,7 +6,7 @@
 # the test that covers it, following the testing pyramid of docs/testing/song.feature:
 #   @unit   – Cucumber steps in testing/bdd/steps/i18n.steps.ts (npm run test:bdd)
 #             mirrored by vitest in testing/unit/tests/i18n.test.ts and
-#             testing/unit/tests/localePersistence.test.ts (npm run test:unit)
+#             testing/unit/tests/localePersistence.test.ts (npm test)
 #   @e2e    – Playwright spec e2e/tests/i18n.spec.ts (npm run test:e2e -- i18n)
 #   @static – enforced by the TypeScript compiler (npx tsc --noEmit)
 # There are no @seed scenarios: the language choice lives in the browser
