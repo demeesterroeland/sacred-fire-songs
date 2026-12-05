@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_COLORS } from '@/lib/design/emailTokens';
 import { contrastRatio, parseCssBlock } from '@/lib/design/tokens';
-import { AUTH_EMAIL_TEMPLATES, RECORDING_SHARED_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
+import { AUTH_EMAIL_TEMPLATES, configContentPath, RECORDING_SHARED_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
 import { SUPPORTED_LOCALES } from '@/lib/i18n';
 
@@ -151,7 +151,9 @@ describe('auth e-mail templates', () => {
   it('password-changed names the account e-mail; email-changed names old and new', () => {
     expect(html('password-changed.html')).toContain('{{ .Email }}');
     expect(html('email-changed.html')).toContain('{{ .OldEmail }}');
-    expect(html('email-changed.html')).toContain('{{ .NewEmail }}');
+    expect(html('email-changed.html')).toContain('{{ .Email }}');
+    // Notices get .Email (the new address) and .OldEmail; .NewEmail is empty there.
+    expect(html('email-changed.html')).not.toContain('{{ .NewEmail }}');
   });
 
   it('keeps self-hosters generic: no concrete host names or e-mail addresses', () => {
@@ -178,7 +180,7 @@ describe('supabase/config.toml wiring', () => {
 
   it.each(AUTH_EMAIL_TEMPLATES.map((t) => [t.configSection, t] as const))('wires [%s] to its template file', (name, t) => {
     const body = section(name);
-    expect(body).toContain(`content_path = "./docs/design/emails/${t.file}"`);
+    expect(body).toContain(`content_path = "${configContentPath(t)}"`);
     expect(body).toMatch(/^subject\s*=\s*".+"$/m);
   });
 

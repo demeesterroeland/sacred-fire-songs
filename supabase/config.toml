@@ -252,16 +252,17 @@ content_path = "./docs/design/emails/change-email.html"
 subject = "Your confirmation code"
 content_path = "./docs/design/emails/reauthentication.html"
 
-# Security notices stay off until a story turns them on.
+# Security notices stay off until a story turns them on. Unlike the templates above, the CLI
+# resolves notification content_path from the supabase/ directory, hence the leading "../".
 [auth.email.notification.password_changed]
 enabled = false
 subject = "Your password was changed"
-content_path = "./docs/design/emails/password-changed.html"
+content_path = "../docs/design/emails/password-changed.html"
 
 [auth.email.notification.email_changed]
 enabled = false
 subject = "Your e-mail address was changed"
-content_path = "./docs/design/emails/email-changed.html"
+content_path = "../docs/design/emails/email-changed.html"
 
 [auth.sms]
 # Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.

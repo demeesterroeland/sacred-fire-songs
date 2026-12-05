@@ -1,5 +1,6 @@
-# Version: 1.1 | Date: Dec 5, 2026
+# Version: 1.2 | Date: Dec 5, 2026
 # Changelog
+# 1.2 | Dec 5, 2026 | Review fixes (#632): notices tell the member what to do; the e-mail changed notice uses {{ .OldEmail }} and {{ .Email }} (notices get no {{ .NewEmail }}).
 # 1.1 | Dec 5, 2026 | Review fix (#632): the invite links to /auth/confirm with the token hash, not the implicit-flow {{ .ConfirmationURL }}.
 # 1.0 | Dec 5, 2026 | Story 6.2.27 (#632): all e-mails (8 auth e-mail types, incl. the new invite, plus the recording-shared notification) use one UX v3 layout and only token colours. Executable over the layout code and the generated files in docs/design/emails/ (Vitest: testing/unit/tests/design/emailTemplates.test.ts).
 @story-6.2.27
@@ -45,6 +46,8 @@ Feature: E-mails follow the UX v3 design
     And it links to "/auth/confirm" and not to "{{ .ConfirmationURL }}"
     And the re-authentication template shows "{{ .Token }}" as the code in large text
     And the password changed and e-mail changed notices contain no sign-in link
+    And each notice tells the member what to do if they did not make the change
+    And the e-mail changed notice names the old and the new address
 
   @unit
   Scenario: Auth placeholders are preserved

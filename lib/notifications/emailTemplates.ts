@@ -6,6 +6,7 @@
  * Copy is English: the auth server renders one template for every user (translating it is a
  * follow-up story). `{{ … }}` are Go-template variables filled in by the auth server.
  */
+import { tWithLocale } from '@/lib/i18n';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
 import { EMAIL_WORDMARK, renderEmailLayout, type EmailLayoutInput } from '@/lib/notifications/emailLayout';
 
@@ -20,7 +21,7 @@ export interface AuthEmailTemplate {
   input: EmailLayoutInput;
 }
 
-const FALLBACK = 'If the button does not work, copy this link into your browser:';
+const FALLBACK = tWithLocale('en', 'email.fallbackLink');
 const URL_VAR = '{{ .ConfirmationURL }}';
 const SITE_VAR = '{{ .SiteURL }}';
 /**
@@ -91,7 +92,7 @@ export const AUTH_EMAIL_TEMPLATES: AuthEmailTemplate[] = [
     subject: 'Confirm your new e-mail address',
     input: {
       ...base,
-      title: 'Confirm your new e-mail address',
+      title: 'Confirm your e-mail address change',
       paragraphs: ['You asked to change the e-mail address of your account from {{ .Email }} to {{ .NewEmail }}.'],
       cta: { label: 'Confirm new e-mail address', url: URL_VAR, fallbackLabel: FALLBACK },
       footer: [{ text: 'If you did not ask for this change, you can ignore this e-mail.' }],
@@ -134,7 +135,7 @@ export const AUTH_EMAIL_TEMPLATES: AuthEmailTemplate[] = [
       ...base,
       title: 'Your e-mail address was changed',
       paragraphs: [
-        'The e-mail address of your Sacred Fire Songs account was changed from {{ .OldEmail }} to {{ .NewEmail }}.',
+        'The e-mail address of your Sacred Fire Songs account was changed from {{ .OldEmail }} to {{ .Email }}.',
         'If you made this change, you do not need to do anything. If you did not make this change, contact the administrator of this site right away.',
       ],
       cta: { label: 'Open Sacred Fire Songs', url: SITE_VAR, fallbackLabel: FALLBACK },
@@ -142,6 +143,15 @@ export const AUTH_EMAIL_TEMPLATES: AuthEmailTemplate[] = [
     },
   },
 ];
+
+/**
+ * `content_path` as written in `supabase/config.toml`. The Supabase CLI resolves
+ * `[auth.email.template.*]` paths from the project root but `[auth.email.notification.*]`
+ * paths from the `supabase/` directory.
+ */
+export function configContentPath(t: AuthEmailTemplate): string {
+  return `${t.configSection.startsWith('auth.email.notification.') ? '..' : '.'}/docs/design/emails/${t.file}`;
+}
 
 export function renderTemplate(t: AuthEmailTemplate): string {
   return renderEmailLayout(t.input);
