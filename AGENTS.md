@@ -58,6 +58,7 @@ Implementation plans live in `docs/plans/YYYY-MM-DD-<feature>.md`.
 ### When modifying `supabase/migrations/*.sql`
 1. Update `docs/design/db-schema.sql` to reflect the changes.
 2. Keep `docs/design/db-schema.sql` valid as a single-file fresh-install setup script.
+3. A new table with row-level security also gets the suspension write guard: `SELECT public.fn_suspension_write_guard_policies('public.<table>');` (a `@seed` scenario fails without it).
 
 ## Local Server Ports
 

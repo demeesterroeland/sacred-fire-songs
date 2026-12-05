@@ -3,6 +3,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
 import { authErrorPath, knownAuthCode } from "@/lib/auth/notice";
+import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 
 export async function GET(request: NextRequest) {
     const { searchParams, origin } = new URL(request.url);
@@ -16,13 +17,7 @@ export async function GET(request: NextRequest) {
     let next = searchParams.get("next");
 
     if (!next) {
-        if (type === 'recovery') {
-            next = "/auth/update-password";
-        } else if (type === 'signup') {
-            next = "/auth/finish-registration";
-        } else {
-            next = "/";
-        }
+        next = defaultNextForOtpType(type);
     }
 
     const supabase = await createClient();

@@ -1,4 +1,4 @@
-import { Shield, UserCheck, Guitar } from 'lucide-react';
+import { Shield, UserCheck, Guitar, Ban } from 'lucide-react';
 import type { UserRole } from '@/lib/admin/types';
 import { type ActivityStatus } from '@/lib/admin/userOverview';
 import { useLocale } from '@/context/LocaleContext';
@@ -50,6 +50,7 @@ const STATUS_STYLES: Record<ActivityStatus, { dot: string; text: string }> = {
   active: { dot: 'bg-fg', text: 'text-fg' },
   inactive: { dot: 'bg-fg-subtle', text: 'text-fg-muted' },
   never: { dot: 'border border-fg-subtle', text: 'text-fg-subtle' },
+  invited: { dot: 'border border-fg-muted', text: 'text-fg-muted' },
 };
 
 export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
@@ -59,6 +60,21 @@ export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
     <span className={`inline-flex items-center gap-1.5 text-caption font-semibold ${style.text}`}>
       <span className={`size-1.5 rounded-pill ${style.dot}`} aria-hidden="true" />
       {t(`admin.status.${status}`)}
+    </span>
+  );
+}
+
+/** Shown next to the role for a suspended account (Story 3.6.3). Icon and text, never colour alone. */
+export function SuspendedBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  const { t } = useLocale();
+  return (
+    <span
+      data-testid="admin-suspended-badge"
+      className={`inline-flex items-center gap-1 rounded-control border border-line-strong bg-surface-2 text-xs font-bold text-fg ${
+        size === 'md' ? 'px-3 py-1' : 'px-2.5 py-0.5'
+      }`}
+    >
+      <Ban className="w-3 h-3" aria-hidden="true" /> {t('admin.suspend.badge')}
     </span>
   );
 }
