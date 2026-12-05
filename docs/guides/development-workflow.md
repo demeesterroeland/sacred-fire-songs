@@ -1,6 +1,6 @@
 # Software Development Life Cycle (SDLC) & CI/CD Workflow
 
-**Version:** 2.4
+**Version:** 2.5
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -8,6 +8,7 @@
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **2.5** | Dec 5, 2026 | §3 step 3: `pr-policy` also runs a warning-only TDD trail check (annotation + step summary, never fails): PRs touching `app/`, `lib/`, `components/` or `supabase/` should show a `test(…): red – …` commit before the first `green – …` commit, or carry a `TDD: exempt – <reason>` line in the description. |
 | **2.4** | Dec 5, 2026 | §1 step 4: red → green TDD commits, one behaviour at a time (rules in `AGENTS.md`). |
 | **2.3** | Nov 24, 2026 | §1 step 3: the self-host `docker-compose.yml` publishes 55321 (API), 55322 (Postgres) and 55323 (Studio), overridable with `SFS_API_PORT` / `SFS_DB_PORT` / `SFS_STUDIO_PORT`, so it no longer clashes with the CLI dev stack (54321–54325) (#654). |
 | **2.2** | Nov 24, 2026 | §1 step 3: `supabase/config.toml` follows the Supabase CLI 3.x schema (`[local_smtp]` replaces `[inbucket]`); the local mail catcher stays on `http://127.0.0.1:54324` (#651). |
@@ -68,7 +69,7 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 1. **Artifact Sync**: run `/sync-artifacts` and commit the logbook updates on the branch *before* opening the PR.
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
-3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`.
+3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
 
 ## 4. Promotion `develop` → `main` and Release
