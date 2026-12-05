@@ -24,6 +24,56 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.113.0
+      - run: npm ci
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Reset database and seed fixtures
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: npm run test:db
+      - name: Run seeded BDD scenarios
+        run: npm run test:bdd:seed
+      - name: Verify fresh-install db-schema.sql
+        env:
+          PGPASSWORD: postgres
+        run: |
+          export PGDATABASE=sfs_schema_check
+          psql postgresql://postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 \
+            -c 'DROP DATABASE IF EXISTS sfs_schema_check WITH (FORCE);' \
+            -c 'CREATE DATABASE sfs_schema_check;'
+          psql postgresql://postgres@127.0.0.1:54322/sfs_schema_check -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists auth;
+          create schema if not exists storage;
+          create table auth.users (
+            id uuid primary key,
+            instance_id uuid,
+            aud varchar,
+            role varchar,
+            email varchar,
+            encrypted_password varchar,
+            email_confirmed_at timestamptz,
+            created_at timestamptz,
+            updated_at timestamptz
+          );
+          create table storage.objects (
+            id uuid primary key
+          );
+          SQL
+          psql postgresql://postgres@127.0.0.1:54322/sfs_schema_check -v ON_ERROR_STOP=1 \
+            -f docs/design/db-schema.sql
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
