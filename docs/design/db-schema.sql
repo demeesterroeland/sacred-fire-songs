@@ -3198,13 +3198,15 @@ FOR EACH ROW EXECUTE FUNCTION public.fn_guard_last_active_admin();
 -- Errors (the `hint` is a stable code the app maps to a message):
 --   42501 not_admin | self;  P0001 last_admin | already_suspended | not_suspended | reason_required;
 --   P0002 not_found.
--- Reactivation takes an optional reason, kept in the audit entry only.
+-- Reactivation returns the prior suspension metadata so a failed Auth unban can restore it.
 CREATE OR REPLACE FUNCTION public.fn_admin_set_user_suspension(
   p_target uuid,
   p_suspend boolean,
-  p_reason text DEFAULT NULL
+  p_reason text DEFAULT NULL,
+  p_rollback boolean DEFAULT false,
+  p_previous_suspension jsonb DEFAULT NULL
 )
-RETURNS void
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
@@ -3212,7 +3214,11 @@ AS $$
 DECLARE
   v_caller uuid := auth.uid();
   v_status text;
+  v_suspended_at timestamptz;
+  v_suspended_by uuid;
+  v_suspension_reason text;
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
+  v_previous_suspension jsonb;
 BEGIN
   IF v_caller IS NULL OR NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can suspend or reactivate users'
@@ -3235,14 +3241,38 @@ BEGIN
     RAISE EXCEPTION 'A reason is required' USING ERRCODE = 'P0001', HINT = 'reason_required';
   END IF;
 
+  IF p_rollback AND p_suspend AND (
+    p_previous_suspension IS NULL
+    OR jsonb_typeof(p_previous_suspension) <> 'object'
+    OR NOT (
+      p_previous_suspension ? 'suspended_at'
+      AND p_previous_suspension ? 'suspended_by'
+      AND p_previous_suspension ? 'suspension_reason'
+    )
+    OR nullif(p_previous_suspension->>'suspended_at', '') IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Previous suspension metadata is required for rollback'
+      USING ERRCODE = '22023';
+  END IF;
+
   -- Same lock as admin_set_user_role, taken before any row lock: the "at least one active admin" check
   -- (trigger fn_guard_last_active_admin, inside the UPDATE below) and the update are one transaction.
   PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
 
-  SELECT p.status INTO v_status FROM public.profiles p WHERE p.id = p_target FOR UPDATE;
+  SELECT p.status, p.suspended_at, p.suspended_by, p.suspension_reason
+    INTO v_status, v_suspended_at, v_suspended_by, v_suspension_reason
+    FROM public.profiles p
+   WHERE p.id = p_target
+   FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'User not found' USING ERRCODE = 'P0002', HINT = 'not_found';
   END IF;
+
+  v_previous_suspension := jsonb_build_object(
+    'suspended_at', v_suspended_at,
+    'suspended_by', v_suspended_by,
+    'suspension_reason', v_suspension_reason
+  );
 
   IF p_suspend THEN
     IF v_status = 'suspended' THEN
@@ -3250,16 +3280,35 @@ BEGIN
         USING ERRCODE = 'P0001', HINT = 'already_suspended';
     END IF;
 
-    -- fn_guard_last_active_admin refuses the update when this is the last active admin.
     UPDATE public.profiles
        SET status = 'suspended',
-           suspended_at = now(),
-           suspended_by = v_caller,
-           suspension_reason = v_reason
+           suspended_at = CASE
+             WHEN p_rollback THEN (p_previous_suspension->>'suspended_at')::timestamptz
+             ELSE now()
+           END,
+           suspended_by = CASE
+             WHEN p_rollback THEN nullif(p_previous_suspension->>'suspended_by', '')::uuid
+             ELSE v_caller
+           END,
+           suspension_reason = CASE
+             WHEN p_rollback THEN p_previous_suspension->>'suspension_reason'
+             ELSE v_reason
+           END
      WHERE id = p_target;
 
     INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details)
-    VALUES (v_caller, p_target, 'user_suspended', jsonb_build_object('reason', v_reason));
+    VALUES (
+      v_caller,
+      p_target,
+      'user_suspended',
+      CASE
+        WHEN p_rollback THEN jsonb_build_object(
+          'reason', p_previous_suspension->>'suspension_reason',
+          'rollback_reason', v_reason
+        )
+        ELSE jsonb_build_object('reason', v_reason)
+      END
+    );
   ELSE
     IF v_status <> 'suspended' THEN
       RAISE EXCEPTION 'This user is not suspended'
@@ -3281,12 +3330,14 @@ BEGIN
       CASE WHEN v_reason IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('reason', v_reason) END
     );
   END IF;
+
+  RETURN v_previous_suspension;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.fn_admin_set_user_suspension(uuid, boolean, text)
+REVOKE ALL ON FUNCTION public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb)
   FROM PUBLIC, anon, service_role;
-GRANT EXECUTE ON FUNCTION public.fn_admin_set_user_suspension(uuid, boolean, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb) TO authenticated;
 
 -- 6. Suspended users cannot write ----------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.fn_is_suspended()

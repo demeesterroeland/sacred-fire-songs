@@ -101,26 +101,57 @@ async function setStatus(
   targetId: string,
   suspend: boolean,
   reason: string | null,
+  rollback?: { previousSuspension?: unknown },
 ) {
-  return userClient.rpc(RPC, { p_target: targetId, p_suspend: suspend, p_reason: reason });
+  const args = { p_target: targetId, p_suspend: suspend, p_reason: reason };
+  return userClient.rpc(
+    RPC,
+    rollback
+      ? {
+          ...args,
+          p_rollback: true,
+          p_previous_suspension: rollback.previousSuspension ?? null,
+        }
+      : args,
+  );
 }
 
 /** Undo the database change after the ban call failed. Best effort: the original failure is reported. */
-async function rollBack(deps: SuspensionDeps, suspend: boolean, reason: string) {
+async function rollBack(
+  deps: SuspensionDeps,
+  suspend: boolean,
+  reason: string,
+  previousSuspension?: unknown,
+) {
   try {
-    const { error } = await setStatus(deps.userClient, deps.targetId, suspend, reason);
+    const { error } = await setStatus(deps.userClient, deps.targetId, suspend, reason, { previousSuspension });
     if (error) console.error('[userSuspension] rollback failed; retrying the action repairs it', error);
   } catch (error) {
     console.error('[userSuspension] rollback failed; retrying the action repairs it', error);
   }
 }
 
+type AuthBanResult = { ok: true } | { ok: false; error: unknown };
+
+async function updateAuthBan(
+  adminClient: NonNullable<SuspensionDeps['adminClient']>,
+  targetId: string,
+  banned: boolean,
+): Promise<AuthBanResult> {
+  try {
+    const { error } = await adminClient.auth.admin.updateUserById(targetId, {
+      ban_duration: banned ? SUSPENDED_BAN_DURATION : LIFT_BAN_DURATION,
+    });
+    return error === null ? { ok: true } : { ok: false, error };
+  } catch (error) {
+    return { ok: false, error };
+  }
+}
+
 /** Bring the Auth ban in line with a status the database already has (retry after a half-done change). */
 async function repairBan(adminClient: NonNullable<SuspensionDeps['adminClient']>, targetId: string, banned: boolean) {
-  const { error } = await adminClient.auth.admin.updateUserById(targetId, {
-    ban_duration: banned ? SUSPENDED_BAN_DURATION : LIFT_BAN_DURATION,
-  });
-  if (error) console.error('[userSuspension] repairing the ban failed', error);
+  const result = await updateAuthBan(adminClient, targetId, banned);
+  if (!result.ok) console.error('[userSuspension] repairing the ban failed', result.error);
 }
 
 export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): Promise<SuspensionResult> {
@@ -137,11 +168,9 @@ export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): P
     return { ok: false, code };
   }
 
-  const { error: banError } = await adminClient.auth.admin.updateUserById(targetId, {
-    ban_duration: SUSPENDED_BAN_DURATION,
-  });
-  if (banError) {
-    console.error('[userSuspension] ban failed', banError);
+  const banResult = await updateAuthBan(adminClient, targetId, true);
+  if (!banResult.ok) {
+    console.error('[userSuspension] ban failed', banResult.error);
     await rollBack(deps, false, 'Suspension rolled back: sign-in could not be blocked');
     return { ok: false, code: 'failed' };
   }
@@ -153,19 +182,22 @@ export async function reactivateUser(deps: SuspensionDeps): Promise<SuspensionRe
   if (!isUuid(targetId)) return { ok: false, code: 'invalid_target' };
   if (!adminClient) return { ok: false, code: 'not_configured' };
 
-  const { error } = await setStatus(userClient, targetId, false, null);
+  const { data: previousSuspension, error } = await setStatus(userClient, targetId, false, null);
   if (error) {
     const code = suspensionErrorCode(error);
     if (code === 'not_suspended') await repairBan(adminClient, targetId, false);
     return { ok: false, code };
   }
 
-  const { error: banError } = await adminClient.auth.admin.updateUserById(targetId, {
-    ban_duration: LIFT_BAN_DURATION,
-  });
-  if (banError) {
-    console.error('[userSuspension] lifting the ban failed', banError);
-    await rollBack(deps, true, 'Reactivation rolled back: sign-in could not be restored');
+  const banResult = await updateAuthBan(adminClient, targetId, false);
+  if (!banResult.ok) {
+    console.error('[userSuspension] lifting the ban failed', banResult.error);
+    await rollBack(
+      deps,
+      true,
+      'Reactivation rolled back: sign-in could not be restored',
+      previousSuspension,
+    );
     return { ok: false, code: 'failed' };
   }
   return { ok: true };
