@@ -68,7 +68,7 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 **Goal**: Automated validation and review.
 
-1. **Artifact Sync**: run `/sync-artifacts` and commit the logbook updates on the branch *before* opening the PR.
+1. **Artifact Sync**: run `/sync-artifacts` (writes ONE new file `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md`) and `/update-doc-changelog` for every versioned `docs/**` file you changed (writes a `docs/<area>/changelog.d/<issue>-<slug>.md` fragment, no version number), and commit them on the branch *before* opening the PR. Never edit the generated `master-*.md` files or a `**Version:**` header on a work branch (§7).
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
 3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
@@ -76,6 +76,8 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 ## 4. Promotion `develop` → `main` and Release
 
 **Goal**: Cut a versioned release.
+
+First **release the docs fragments** into `develop` (§7): on a `chore/docs-release-<date>` branch from `origin/develop` run `npm run docs:release`, commit and merge the PR into `develop`. `develop2main.sh` stops with these steps while a `changelog.d/` fragment is pending or a logbook master is out of date (`--skip-docs-check` bypasses it).
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run
@@ -98,3 +100,21 @@ scripts/cicd/start-issue.sh <issue> hotfix <description>   # branch hotfix/<issu
 ```
 
 Open the PR with `--base main` and a `fix:` title, squash-merge it after the checks and owner approval. Release Please then proposes a patch release (§4, steps 2–4), and the back-merge PR (§5) brings the fix into `develop`.
+
+## 7. Docs fragments: conflict-free logbook, changelogs and story status (#670)
+
+**Goal**: parallel branches (threads, agents, worktrees) never conflict in `docs/`.
+
+Git conflicts when two branches change the same line **or adjacent lines**. The old flow made every branch append to the same end of the three logbook masters, rewrite their running **Total**, take the next `**Version:**` number and add a row at the same spot of a changelog table. Now a work branch only **adds new files**; what has to be shared is generated once per release.
+
+| What | A work branch writes | Generated at release |
+| :--- | :--- | :--- |
+| Logbook | `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` with `## Tasks`, `## Walkthrough`, `## Time` (`/sync-artifacts`; format in `docs/logbook/sessions/README.md`) | `master-tasks.md`, `master-walkthrough.md`, `master-timetracking.md` (frozen history above a marker line + the fragments in date order + the computed total), by `npm run docs:logbook` |
+| Version, date and changelog of a docs file | `docs/<area>/changelog.d/<issue>-<slug>.md` with `file:`, `date:` and a description, **no version number** (`/update-doc-changelog`) | the next version per fragment, the changelog row and the header version and date, by `npm run docs:release-changelogs` (fragments are deleted afterwards) |
+| Story status | one line of its own per story: the bracket in the story header (`**Story 3.6.3: [Implemented]**`) and one bullet per story in the design document progress list, a blank line between them | nothing; a summary sentence, if wanted, is generated, never written by hand |
+
+**Release step** (`npm run docs:release` = `docs:release-changelogs` + `docs:logbook`): run it on a `chore/docs-release-<date>` branch from `origin/develop`, commit `docs/`, open the PR into `develop` and merge it (squash) *before* promoting. It is deterministic (running it twice changes nothing) and covers every versioned file: markdown and HTML files with the `**Version:**` header and a `| Version | Date | … |` table in any order, and the `(vX.Y: …)` header comment of `docs/design/db-schema.sql`. `scripts/cicd/develop2main.sh` refuses to promote while a fragment is pending or a master is out of date; this repository never commits to `develop` on its own, so the step stays a reviewed PR.
+
+**Guard**: the `pr-policy` job also runs `scripts/docs/check-docs-guard.mjs`. It warns (annotation + step summary, never fails; `DOCS_GUARD_STRICT=1` makes it fail) when a work branch edits a generated master or a version header, adds a fragment with a `version:` line, or changes a versioned docs file without a fragment that targets it. The `chore/docs-release-*` branch and the promotion are exempt. Unit tests: `testing/unit/tests/docs/` (including a real-git proof that two parallel branches merge without a conflict, whichever merges first).
+
+**New docs files** start at `**Version:** 1.0` with a first changelog row and need no fragment.
