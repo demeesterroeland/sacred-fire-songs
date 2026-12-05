@@ -1,12 +1,13 @@
 /*
- **Version:** 3.20
+ **Version:** 3.21
  **Status:** Current
  **Date:** December 5, 2026
  
  ## Usage
  This script provides a complete setup for the "Sacred Fire Songs" database. 
  It consolidates the initial schema and all subsequent migrations up to December 5, 2026.
- (v3.20: admin suspends and reactivates a user account, Story 3.6.3 (#276), migration 20261205110000_suspend_reactivate_users.sql: profiles.status ('active' | 'suspended') with suspended_at, suspended_by and suspension_reason; table admin_audit_log (admins read; nobody writes through the API; also created by the role-change migration with the same definition); SECURITY DEFINER fn_admin_set_user_suspension(target, suspend, reason) for active admins (no self-suspension, a reason is required, audit entry in the same transaction); triggers trg_guard_profile_suspension (the status fields change only through that function) and trg_guard_last_active_admin ("At least one active admin is required", for every path); fn_is_admin() is false for a suspended admin; fn_is_suspended() and fn_suspension_write_guard_policies() add restrictive INSERT / UPDATE / DELETE policies on every table with row-level security and on storage.objects, so a suspended user cannot write through RLS with an access token that is still valid (older SECURITY DEFINER write functions, such as the song-link suggestions and fn_clear_catalog_edit, do not check the status yet). The Auth ban itself is set by the app server with the secret key).
+ (v3.20: an admin changes a user's role, Story 3.6.4 (#277), migration 20261205100000_admin_set_user_role.sql: table admin_audit_log (admins read, nobody writes through the API) and the SECURITY DEFINER function admin_set_user_role(target_user, new_role) (admin only, never the caller's own role, at least one other active admin, audit entry in the same transaction); fn_guard_profile_fields now refuses every role UPDATE from the API, admins included).
+ (v3.21: admin suspends and reactivates a user account, Story 3.6.3 (#276), migration 20261205110000_suspend_reactivate_users.sql: profiles.status ('active' | 'suspended') with suspended_at, suspended_by and suspension_reason; table admin_audit_log (admins read; nobody writes through the API; also created by the role-change migration with the same definition); SECURITY DEFINER fn_admin_set_user_suspension(target, suspend, reason) for active admins (no self-suspension, a reason is required, audit entry in the same transaction); triggers trg_guard_profile_suspension (the status fields change only through that function) and trg_guard_last_active_admin ("At least one active admin is required", for every path); fn_is_admin() is false for a suspended admin; fn_is_suspended() and fn_suspension_write_guard_policies() add restrictive INSERT / UPDATE / DELETE policies on every table with row-level security and on storage.objects, so a suspended user cannot write through RLS with an access token that is still valid (older SECURITY DEFINER write functions, such as the song-link suggestions and fn_clear_catalog_edit, do not check the status yet). The Auth ban itself is set by the app server with the secret key).
  (v3.19: review fixes of PR #669 in migration 20261124180000_gatekeepers_suggest_links.sql: fn_preview_song_link_suggestion refuses a reviewer previewing their own suggestion; fn_accept_song_link_suggestion checks it before any song check; a direct link by the suggester closes their own suggestion as superseded, not accepted).
  (v3.18: gatekeepers suggest too (owner decision on PR #658): fn_suggest_song_link refuses an admin, and a gatekeeper only when they own both songs; a reviewer never decides their own suggestion (fn_link_song_as_version_core and fn_decline_song_link_suggestion raise 42501 "You cannot decide your own suggestion"); fn_open_song_link_suggestion_count does not count the caller's own open suggestions).
  (v3.17: review fixes of #598 in migration 20261124150000_song_link_suggestions.sql: trigger trg_close_link_suggestions_on_visibility_change closes the open suggestions of a song whose visibility changes; fn_link_song_as_version_core re-checks that a suggestion still names exactly the two songs and that both are public, and re-points no suggestion across a visibility; fn_suggest_song_link checks readability before "already linked" / "itself" and says "already linked" only when the song it lives in is readable; fn_reopen_song_link_suggestion holds both songs (FOR KEY SHARE) and enforces the limit of 10 open per member).
@@ -374,8 +375,8 @@ create policy "Users can update own profile" on public.profiles for
 update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
 -- id, email and created_at change only in a trusted server context (service role,
--- auth triggers). role changes there or through an admin. A trigger is used because
--- admin and member share the authenticated database role.
+-- auth triggers). role changes there or through admin_set_user_role (admins only; no direct
+-- UPDATE from the API). A trigger is used because admin and member share the authenticated database role.
 create or replace function public.fn_guard_profile_fields() returns trigger
 language plpgsql
 set search_path = ''
@@ -393,7 +394,8 @@ begin
     raise exception 'This profile field cannot be changed' using errcode = '42501';
   end if;
 
-  if new.role is distinct from old.role and not public.fn_is_admin() then
+  -- Roles change through admin_set_user_role only (guards and audit log), not by UPDATE.
+  if new.role is distinct from old.role then
     raise exception 'This profile field cannot be changed' using errcode = '42501';
   end if;
 
@@ -2255,6 +2257,108 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_search_filter_counts() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_search_filter_counts() TO anon, authenticated, service_role;
+
+-- Admin audit log and admin_set_user_role (Story 3.6.4, #277, migration 20261205100000_admin_set_user_role.sql)
+-- Audit log -------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.admin_audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  target_user_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  -- 'role_changed' (this story); 'user_suspended' / 'user_reactivated' (Story 3.6.3).
+  action text NOT NULL,
+  -- role_changed: {"old_role": "...", "new_role": "..."}
+  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS admin_audit_log_target_created_idx
+  ON public.admin_audit_log (target_user_id, created_at DESC);
+
+ALTER TABLE public.admin_audit_log ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.admin_audit_log FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.admin_audit_log TO authenticated;
+
+DROP POLICY IF EXISTS "Admins can read the audit log" ON public.admin_audit_log;
+CREATE POLICY "Admins can read the audit log"
+ON public.admin_audit_log FOR SELECT
+TO authenticated
+USING ((SELECT public.fn_is_admin()));
+
+-- Role change -----------------------------------------------------------------------------
+-- Returns true when the role changed, false when the user already had that role (nothing is
+-- written then). Errors: 42501 not an admin; P0001 own role / last active admin; P0002 no such user.
+CREATE OR REPLACE FUNCTION public.admin_set_user_role(target_user uuid, new_role public.user_role)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  caller uuid := auth.uid();
+  old_role public.user_role;
+  other_active_admins integer;
+BEGIN
+  -- Serialise role changes so two admins cannot demote each other at the same moment.
+  -- Take the lock before the admin check: each later statement gets a fresh snapshot, so a
+  -- caller demoted by a concurrent change is refused once that change commits.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  IF caller IS NULL OR NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can change roles' USING ERRCODE = '42501';
+  END IF;
+
+  IF target_user IS NULL OR new_role IS NULL THEN
+    RAISE EXCEPTION 'A user and a role are required' USING ERRCODE = '22023';
+  END IF;
+
+  -- The legacy musician role is shown on old accounts but can no longer be assigned.
+  IF new_role = 'musician' THEN
+    RAISE EXCEPTION 'This role can no longer be assigned' USING ERRCODE = '22023';
+  END IF;
+
+  IF target_user = caller THEN
+    RAISE EXCEPTION 'You cannot change your own role' USING ERRCODE = 'P0001';
+  END IF;
+
+  SELECT p.role INTO old_role FROM public.profiles p WHERE p.id = target_user FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'User not found' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF old_role IS NOT DISTINCT FROM new_role THEN
+    RETURN false;
+  END IF;
+
+  IF old_role = 'admin' AND new_role <> 'admin' THEN
+    -- "Active" = not suspended. Read through to_jsonb so this also works before the
+    -- profiles.status column of Story 3.6.3 exists.
+    SELECT count(*) INTO other_active_admins
+      FROM public.profiles p
+     WHERE p.role = 'admin'
+       AND p.id <> target_user
+       AND coalesce(to_jsonb(p) ->> 'status', 'active') <> 'suspended';
+    IF other_active_admins = 0 THEN
+      RAISE EXCEPTION 'At least one active admin is required' USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+
+  UPDATE public.profiles SET role = new_role WHERE id = target_user;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details)
+  VALUES (
+    caller,
+    target_user,
+    'role_changed',
+    jsonb_build_object('old_role', old_role::text, 'new_role', new_role::text)
+  );
+
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_set_user_role(uuid, public.user_role) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.admin_set_user_role(uuid, public.user_role) TO authenticated;
 
 -- 7. SEED DATA (Categories)
 with groups as (

@@ -77,6 +77,7 @@ export const TABLE_COLUMNS: Record<string, string[]> = {
     'shared_with_user_id',
     'created_at',
   ],
+  admin_audit_log: ['id', 'actor_id', 'target_user_id', 'action', 'details', 'created_at'],
 };
 
 /** Embedded relations supported in select strings: `<embed>(cols)` on `<table>` via `<fk>`. */
@@ -123,8 +124,10 @@ function splitTopLevel(fields: string): string[] {
 
 class FakeQuery implements PromiseLike<Result> {
   private filters: Array<[string, unknown]> = [];
+  private inFilters: Array<[string, unknown[]]> = [];
   private orderBy: { column: string; ascending: boolean } | null = null;
   private single = false;
+  private maxRows: number | null = null;
   private fields = '*';
 
   constructor(
@@ -141,6 +144,16 @@ class FakeQuery implements PromiseLike<Result> {
 
   eq(column: string, value: unknown) {
     this.filters.push([column, value]);
+    return this;
+  }
+
+  limit(count: number) {
+    this.maxRows = count;
+    return this;
+  }
+
+  in(column: string, values: unknown[]) {
+    this.inFilters.push([column, values]);
     return this;
   }
 
@@ -188,12 +201,13 @@ class FakeQuery implements PromiseLike<Result> {
         plain.push(part);
       }
     }
-    for (const [column] of this.filters) {
+    for (const [column] of [...this.filters, ...this.inFilters]) {
       if (!columns.includes(column)) return this.columnError(column);
     }
 
     let rows = [...(this.state.tables[this.table] ?? [])].filter((row) =>
       this.filters.every(([column, value]) => row[column] === value)
+        && this.inFilters.every(([column, values]) => values.includes(row[column]))
     );
 
     if (this.orderBy) {
@@ -204,6 +218,8 @@ class FakeQuery implements PromiseLike<Result> {
         return ascending ? av.localeCompare(bv) : bv.localeCompare(av);
       });
     }
+
+    if (this.maxRows !== null) rows = rows.slice(0, this.maxRows);
 
     rows = rows.map((row) => {
       const projected: Row = {};

@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Profile and playlist item access rules
-# Version: 1.3 | Date: Nov 13, 2026
+# Version: 1.4 | Date: Dec 5, 2026
 #
 # Living Gherkin description of who may read profile fields, who may read or
 # change playlist items, and who may write profile fields, categories, playlists
@@ -19,6 +19,8 @@
 #         search and singer attribution never reveal e-mail addresses.
 #   1.3 – Nov 13, 2026 – public_profiles carries the role for a signed-in
 #         reader and none for a guest (Story 6.1.38, #534).
+#   1.4 – Dec 5, 2026 – An admin changes another account's role through
+#         admin_set_user_role; a plain role UPDATE is refused (Story 3.6.4, #277).
 
 @accessPolicies
 Feature: Profile and playlist item access
