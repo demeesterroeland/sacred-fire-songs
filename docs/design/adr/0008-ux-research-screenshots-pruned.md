@@ -8,7 +8,7 @@
 | :--- | :--- | :--- |
 | 1.0 | Dec 5, 2026 | Recorded the owner decision for Chore 10.1.4 (#724, Epic #720). |
 
-**References:** #724 · Epic #720 · `docs/ux-research/README.md` · `testing/unit/tests/largeBinariesContract.test.ts`
+**References:** #724 · Epic #720 · `docs/ux-research/README.md` · `testing/contracts/vitest/layout/binaries.test.ts`
 
 ## Context
 
@@ -25,7 +25,7 @@ The owner chose **option 2 (pruning, not Git LFS)**:
 
 - **Keep only referenced screenshots:** Every image under `docs/ux-research/screenshots/` referenced by `docs/ux-research/*.md` (explicit paths, ellipsized shorthands in `ux-v2-validation.md`, and relative evidence paths in `2026-11-04-ux-research.md`) or `docs/manual/README.md` is retained (185 files, ~19.4 MiB). All 544 unreferenced screenshot dumps (~65.4 MiB) are removed with `git rm`.
 - **Re-capture locally instead of committing bulk dumps:** Future UX captures and validation runs use the scripts documented in [`docs/ux-research/README.md`](../../ux-research/README.md) (`scripts/dev/ux/capture-story.sh`, `capture-routes.mjs`, `capture-flows.mjs`) locally and only commit screenshots that are explicitly linked from a document (and within the binary size limit, or tracked with Git LFS if ever justified).
-- **Enforce a 500 KiB plain-git binary limit:** [`testing/unit/tests/largeBinariesContract.test.ts`](../../../testing/unit/tests/largeBinariesContract.test.ts) fails if any tracked non-LFS file outside `public/` exceeds 500 KiB (apart from a closed allowlist of 5 pre-existing grandfathered assets: `supabase/seeds/audio/heartbeat-of-the-earth.mp3`, `docs/screenshots/pwa_install_android.jpg`, `docs/screenshots/pwa_install_ios.jpg`, and the two referenced `02-songs-search.webp` captures in `386` and `387`), or if `docs/ux-research/screenshots/` exceeds 25 MiB, or if any referenced screenshot path stops resolving. Any future Playwright visual baselines must follow the same rule.
+- **Enforce a 500 KiB plain-git binary limit:** [`testing/contracts/vitest/layout/binaries.test.ts`](../../../testing/contracts/vitest/layout/binaries.test.ts) fails if any tracked non-LFS file outside `public/` exceeds 500 KiB (apart from a closed allowlist of 5 pre-existing grandfathered assets: `supabase/seeds/audio/heartbeat-of-the-earth.mp3`, `docs/screenshots/pwa_install_android.jpg`, `docs/screenshots/pwa_install_ios.jpg`, and the two referenced `02-songs-search.webp` captures in `386` and `387`), or if `docs/ux-research/screenshots/` exceeds 25 MiB, or if any referenced screenshot path stops resolving. Any future Playwright visual baselines must follow the same rule.
 - **Git history rewrite out of scope:** Rewriting historical commits (`git filter-repo`) to reclaim old pack objects is explicitly deferred and requires a separate owner decision because it forces history rewrites on every clone and fork.
 
 ## Consequences

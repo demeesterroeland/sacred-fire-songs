@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const REPO_ROOT = resolve(__dirname, '../../..');
+const REPO_ROOT = resolve(__dirname, '../../../..');
 
 /** Maximum size for a non-LFS tracked file outside `public/`. */
 export const MAX_PLAIN_GIT_BINARY_BYTES = 500 * 1024; // 500 KiB
