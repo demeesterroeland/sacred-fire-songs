@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // - testing/e2e/ and pr_issue-237.txt are gone; moved docs live in e2e/docs/
 // - Every npm test script in package.json is distinct and its paths resolve
 
-const ROOT = resolve(__dirname, '../../..');
+const ROOT = resolve(__dirname, '../../../..');
 
 // Out of scope for #721: #296 owns the broken k6 load-test path.
 const OUT_OF_SCOPE_BROKEN_PATHS = new Set([
