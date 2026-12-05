@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { checkAdminAccess } from '@/lib/admin/serverQueries';
 import { resolveSiteOrigin } from '@/lib/admin/siteOrigin';
 import { inviteOrCreateUser, type InviteMode, type InviteResult } from '@/lib/admin/inviteUser';
+import { regenerateUserOtp as regenerateUserOtpCore } from '@/lib/admin/regenerateOtp';
+import type { RegenerateOtpResult } from '@/lib/admin/inviteTypes';
 
 /**
  * Admin server actions for onboarding users (Story 3.6.2, #275). Both re-check the admin role on
@@ -32,4 +34,14 @@ export async function inviteUser(input: { email?: unknown; role?: unknown }): Pr
 /** Creates a confirmed account with a one-time password, returned once to the admin. */
 export async function createUser(input: { email?: unknown; role?: unknown }): Promise<InviteResult> {
   return run('create', input);
+}
+
+/** Regenerates a one-time password for an existing active user, returned once to the admin (Story 3.6.11, #766). */
+export async function regenerateUserOtp(targetUserId: unknown): Promise<RegenerateOtpResult> {
+  const result = await regenerateUserOtpCore({ access: checkAdminAccess, admin: createAdminClient() }, targetUserId);
+  if (result.ok) {
+    revalidatePath('/admin/users');
+    revalidatePath(`/admin/users/${result.userId}`);
+  }
+  return result;
 }
