@@ -16,10 +16,12 @@ type Ruleset = {
 
 const load = (name: string) => readRepoJson<Ruleset>(`.github/rulesets/${name}.json`);
 const rule = (rs: Ruleset, type: string) => rs.rules.find((r) => r.type === type);
-const requiredChecks = (rs: Ruleset) =>
-  ((rule(rs, 'required_status_checks')?.parameters?.required_status_checks ?? []) as { context: string }[]).map(
-    (c) => c.context,
-  );
+const requiredCheckEntries = (rs: Ruleset) =>
+  (rule(rs, 'required_status_checks')?.parameters?.required_status_checks ?? []) as {
+    context: string;
+    integration_id?: number;
+  }[];
+const requiredChecks = (rs: Ruleset) => requiredCheckEntries(rs).map((c) => c.context);
 const mergeMethods = (rs: Ruleset) => rule(rs, 'pull_request')?.parameters?.allowed_merge_methods as string[];
 
 describe.each([
@@ -43,6 +45,13 @@ describe.each([
   it('requires every ci.yml job plus pr-policy and e2e', () => {
     const expected = [...jobNames(loadWorkflow('ci.yml')), ...jobNames(loadWorkflow('pr-lint.yml')), 'e2e'];
     expect(requiredChecks(rs).sort()).toEqual(expected.sort());
+  });
+
+  it('requires the db check from GitHub Actions', () => {
+    expect(requiredCheckEntries(rs)).toContainEqual({
+      context: 'db',
+      integration_id: 15368,
+    });
   });
 
   it('never allows rebase merges', () => {
