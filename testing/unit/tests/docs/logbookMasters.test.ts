@@ -98,9 +98,9 @@ describe('buildMasters', () => {
   it('writes one time row per fragment row and a Total equal to history plus fragments', () => {
     expect(out.timetracking).toContain('| **December 5, 2026** | **Work (#277 role)**: done. (estimate) | ~3.0 Hours | Completed |');
     expect(out.timetracking).toContain('| **December 6, 2026** | **Work (#300 later)**: done. (estimate) | ~0.75 Hours | Completed |');
-    expect(out.timetracking).toContain('| **Total** | **Development + AI Collaboration** | **~13.3 Hours** | |');
+    expect(out.timetracking).toContain('| **Total** | **Development + AI Collaboration** | **~13.25 Hours** | |');
     const rows = [...out.timetracking.matchAll(/~([0-9.]+) Hours \| (?:✅ )?Completed/g)].map((m) => Number(m[1]));
-    expect(rows.reduce((a, b) => a + b, 0)).toBeCloseTo(13.3, 5);
+    expect(rows.reduce((a, b) => a + b, 0)).toBeCloseTo(13.25, 5);
   });
 
   it('is deterministic: building from its own output gives the same output, whatever the fragment order', () => {
