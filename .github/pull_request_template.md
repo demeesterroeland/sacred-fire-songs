@@ -21,6 +21,8 @@ The PR title is a Conventional Commit (`feat(scope): …`); it becomes the squas
 
 ## Test pyramid
 
+- [ ] TDD trail: the commits show `test(…): red – …` → `feat|fix(…): green – …` per behaviour (or the PR says why it is exempt)
+
 - [ ] L1 static: `npm run lint` and `npx tsc --noEmit`
 - [ ] L2 unit / BDD: `npm test` and `npm run test:bdd:unit` (failing test written first)
 - [ ] L3/L4 component, integration or `npm run test:bdd:seed` where relevant
