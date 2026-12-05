@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # Contract tests for the scripts/ folder layout (#274).
-# Every script lives in exactly one category folder: scripts/cicd, scripts/db
-# or scripts/dev. Only README.md may sit directly in scripts/.
+# Every script lives in exactly one category folder: scripts/cicd, scripts/db,
+# scripts/dev or scripts/docs (#670). Only README.md may sit directly in scripts/.
 # Run with: npm run test:scripts
 
 setup() {
@@ -14,7 +14,7 @@ setup() {
     [ -e "$entry" ] || continue
     name="$(basename "$entry")"
     case "$name" in
-      README.md | cicd | db | dev) ;;
+      README.md | cicd | db | dev | docs) ;;
       *) unexpected+=("$name") ;;
     esac
   done
@@ -26,9 +26,9 @@ setup() {
   [ -f "$ROOT/scripts/README.md" ]
 }
 
-@test "the cicd, db and dev category folders exist and are not empty" {
+@test "the cicd, db, dev and docs category folders exist and are not empty" {
   local category
-  for category in cicd db dev; do
+  for category in cicd db dev docs; do
     [ -d "$ROOT/scripts/$category" ]
     [ -n "$(ls -A "$ROOT/scripts/$category")" ]
   done
@@ -36,7 +36,7 @@ setup() {
 
 @test "every script name appears in exactly one category" {
   local duplicates
-  duplicates="$(find "$ROOT/scripts/cicd" "$ROOT/scripts/db" "$ROOT/scripts/dev" -type f -printf '%f\n' 2>/dev/null | sort | uniq -d)"
+  duplicates="$(find "$ROOT/scripts/cicd" "$ROOT/scripts/db" "$ROOT/scripts/dev" "$ROOT/scripts/docs" -type f -printf '%f\n' 2>/dev/null | sort | uniq -d)"
   echo "scripts in more than one category: $duplicates"
   [ -z "$duplicates" ]
 }
@@ -46,7 +46,7 @@ setup() {
   while IFS= read -r file; do
     rel="${file#"$ROOT"/scripts/}"
     grep -qF "$rel" "$ROOT/scripts/README.md" || missing+=("$rel")
-  done < <(find "$ROOT/scripts/cicd" "$ROOT/scripts/db" "$ROOT/scripts/dev" -type f 2>/dev/null)
+  done < <(find "$ROOT/scripts/cicd" "$ROOT/scripts/db" "$ROOT/scripts/dev" "$ROOT/scripts/docs" -type f 2>/dev/null)
   echo "scripts missing from README.md: ${missing[*]}"
   [ "${#missing[@]}" -eq 0 ]
 }
