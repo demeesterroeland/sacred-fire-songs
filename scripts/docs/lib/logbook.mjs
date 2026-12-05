@@ -79,7 +79,7 @@ export function parseSessionFragment(text, fileName) {
 }
 
 // Filled in by the next green commits.
-export const splitHistory = () => undefined;
-export const historyHours = () => undefined;
-export const formatHours = () => undefined;
-export const buildMasters = () => ({});
+export const splitHistory = () => '';
+export const historyHours = () => 0;
+export const formatHours = () => '';
+export const buildMasters = () => ({ tasks: '', walkthrough: '', timetracking: '' });
