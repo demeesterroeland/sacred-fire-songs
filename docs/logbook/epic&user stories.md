@@ -851,7 +851,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.2 (#275), 3.6.3 (#276), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented.
+> **Status:** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). The status of each story is the bracket in its own header line (`**Story 3.6.x: [Implemented]**`); this note does not list stories, so two stories of the epic never edit the same line (#670).
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
@@ -877,7 +877,7 @@ Scenario: Non-admin access restricted
 
 > **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `docs/testing/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
 
-**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. **[Implemented on feat/275-invite-users, in review]** (#275; needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
+**Story 3.6.2: [Implemented]** (#275) As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
 
 **Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
 

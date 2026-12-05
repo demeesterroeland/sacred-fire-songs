@@ -227,7 +227,19 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 
 ### Phase 3 & 4 (Future)
 * User Accounts, Favorites, Gatekeeper Role, Musician / Expert Role (not a profile setting), Playlists, PDF Export.
-* **[~]** Administrative Management (Epic 3.6): **[x]** Story 3.6.1 Admin user overview, details & contributions; **[x]** Story 3.6.2 invite or create users with a role; **[x]** Story 3.6.3 suspend and reactivate users; **[x]** Story 3.6.4 change a user's role; further admin stories (configuration, settings, songs) pending.
+* **[~]** Administrative Management (Epic 3.6): one status line per story below (further admin stories for configuration, settings and songs are pending).
+
+  * **[x]** Story 3.6.1 Admin user overview, details & contributions
+
+  * **[x]** Story 3.6.2 invite or create users with a role
+
+  * **[x]** Story 3.6.3 suspend and reactivate users
+
+  * **[x]** Story 3.6.4 change a user's role
+
+  * **[x]** Story 3.6.5 sort the users overview by name and by number of songs
+
+  * **[x]** Story 3.6.6 open a user's details from the whole row
 
 ## 5. Domain & Data Model (Implemented Codebase)
 
