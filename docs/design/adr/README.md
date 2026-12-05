@@ -19,3 +19,4 @@ Owner decisions that shape the architecture or the product. Agent-level choices 
 | [0005](0005-ux-v2-mini-player-on-play.md) | UXD-5 | Mini player appears only after play | Accepted |
 | [0006](0006-ux-v2-delivery-integration-branch.md) | UXD-6 | Delivery via integration branch `feat/ux-v2` | Accepted |
 | [0007](0007-ux-v2-theme-ready-tokens.md) | UXD-7 | Theme-ready semantic tokens; ship only the sober style | Accepted |
+| [0008](0008-ux-research-screenshots-pruned.md) | — | Prune `docs/ux-research/screenshots/` to referenced images; keep large binaries out of plain git | Accepted |
