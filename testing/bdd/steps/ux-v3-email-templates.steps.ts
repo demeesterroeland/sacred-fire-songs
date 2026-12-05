@@ -101,6 +101,11 @@ Then('it contains {string} in the button and the fallback link', function (this:
   assert.ok(block(html, 'primary-button').includes(variable));
   assert.ok(block(html, 'fallback-link').includes(variable));
 });
+Then('it links to {string} and not to {string}', function (this: object, path: string, variable: string) {
+  const html = all(this)[0].html;
+  assert.ok(block(html, 'primary-button').includes(`{{ .SiteURL }}${path}?`));
+  assert.ok(!html.includes(variable));
+});
 Then('the re-authentication template shows {string} as the code in large text', function (variable: string) {
   assert.match(file('reauthentication.html'), new RegExp(`font-size:\\s*(2[8-9]|[3-9]\\d)px[^>]*>\\s*${variable.replace(/[{}.]/g, '\\$&')}`));
 });

@@ -23,6 +23,13 @@ export interface AuthEmailTemplate {
 const FALLBACK = 'If the button does not work, copy this link into your browser:';
 const URL_VAR = '{{ .ConfirmationURL }}';
 const SITE_VAR = '{{ .SiteURL }}';
+/**
+ * Invites are created server-side (admin API, no PKCE verifier), so `{{ .ConfirmationURL }}` would end
+ * in a `#access_token=` fragment, which the PKCE browser client refuses ("Not a valid PKCE flow url.").
+ * The link goes through `/auth/confirm`, which verifies the token hash on the server and sets the session.
+ * The other links are created by the browser client (PKCE), so their `{{ .ConfirmationURL }}` ends in `?code=`.
+ */
+export const INVITE_URL_VAR = `${SITE_VAR}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/auth/finish-registration`;
 
 const base = { lang: 'en', wordmark: EMAIL_WORDMARK } as const;
 
@@ -50,7 +57,7 @@ export const AUTH_EMAIL_TEMPLATES: AuthEmailTemplate[] = [
         'You have been invited to join Sacred Fire Songs.',
         'Accept the invitation to choose your password and start singing along.',
       ],
-      cta: { label: 'Accept the invitation', url: URL_VAR, fallbackLabel: FALLBACK },
+      cta: { label: 'Accept the invitation', url: INVITE_URL_VAR, fallbackLabel: FALLBACK },
       footer: [{ text: 'If you were not expecting this invitation, you can ignore this e-mail.' }],
     },
   },
