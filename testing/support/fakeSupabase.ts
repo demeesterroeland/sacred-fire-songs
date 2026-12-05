@@ -26,6 +26,7 @@ export const TABLE_COLUMNS: Record<string, string[]> = {
     'avatar_url',
     'created_at',
     'last_seen_at',
+    'invited_at',
   ],
   compositions: [
     'id',

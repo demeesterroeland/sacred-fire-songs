@@ -1,8 +1,8 @@
 # E2E Test Overview & Matrix: Sacred Fire Songs
 
-**Version:** 1.32
+**Version:** 1.33
 **Status:** Living Document
-**Date:** Nov 24, 2026
+**Date:** Dec 5, 2026
 **Tracking:** GH #142
 
 ## Changelog
@@ -42,6 +42,7 @@
 | **1.30** | Nov 23, 2026 | #485 group 7: SONG-14 `ux-v2-sober-song-form.spec.ts` (member): axe colour contrast on the Add Song form with every section open, light and dark. |
 | **1.31** | Nov 24, 2026 | #573: the tables are `playlists` / `playlist_items` (were setlists); smoke teardown and seed queries use the new names; section 4.7 is titled Playlists. |
 | **1.32** | Nov 24, 2026 | Story 6.2.26 (#598): new spec `suggest-song-link.spec.ts` (a member suggests a song as a version of another song, an admin links from the suggestion on `/suggestions`, the old link opens the song that stays, the member has a bell item); row LIB-15. Fixture ids `SUGGEST_LINK_FIXTURE_IDS` removed by `global-teardown.ts`. Runs once (desktop project): the journey deletes the source song. |
+| **1.33** | Dec 5, 2026 | Story 3.6.2 (#275): ADMIN-10 (invite a user: mail link, password, signed in) covered by `e2e/tests/admin-invite-flow.spec.ts`; it needs the local stack's mail catcher and skips itself on the hosted CI database. |
 
 ---
 
@@ -265,6 +266,7 @@ Spec: `e2e/tests/admin-users.spec.ts` · Gherkin: `docs/testing/admin-users.feat
 | ADMIN-07 | Unknown user | `/admin/users/<unknown id>` shows "User Not Found" with link back | rendered with HTTP 200 (streamed by `app/loading.tsx`) | A | ✅ | ✅ | P2 | 3.6.1 |
 | ADMIN-08 | Sort users | "Most songs" orders rows by song count and survives a reload | name A-Z/Z-A and fewest songs covered by @unit | A | ✅ | ✅ | P2 | 3.6.5 |
 | ADMIN-09 | Clickable rows | Clicking a row outside "Details" opens the user's details | keyboard Enter via the row link | A | ✅ | ✅ | P2 | 3.6.6 |
+| ADMIN-10 | Invite a user | Admin invites an e-mail as Member; the mail link opens `/auth/finish-registration` signed in; name + password saved; the user is signed in as Member (`/admin/users` shows Access Denied, not login) | local stack with mail catcher only (skips elsewhere); Gherkin: `admin-invite-users.feature` | A | ✅ | ✅ | P1 | 3.6.2 |
 
 ---
 

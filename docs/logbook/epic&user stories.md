@@ -1,6 +1,6 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.36
+**Version:** 2.38
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -135,6 +135,8 @@
 | **2.34** | Dec 5, 2026 | Story 3.6.4 (#277) implemented: an admin changes a user's role (selector, confirmation dialog, guards for the own role and the last active admin, audit log with history on the user detail page). Gherkin mirrored from the issue; Epic 3.6 status and the Roles & Permissions note updated. |
 | **2.35** | Dec 5, 2026 | Story 3.6.3 (#276) implemented on `feat/276-suspend-reactivate-users` (PR into `develop`): admins suspend and reactivate user accounts from the user detail page (confirm dialog, reason required when suspending, *Suspended* badge in the detail and the list). Suspending bans the account in Supabase Auth (no sign-in, no refresh; the old session stops working) and sets `profiles.status`; the user's songs, versions, recordings and playlists stay untouched. An admin cannot suspend themselves and the last active admin cannot be suspended (database trigger, every path). Every change is written to `admin_audit_log` (who, when, why). Executable spec: `docs/testing/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`). Owner decisions assumed, to confirm: the reason is required; a suspended admin loses admin rights; reactivation asks for no reason. |
 | **2.36** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
+| **2.37** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `docs/testing/admin-invite-users.feature`. |
+| **2.38** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `docs/testing/admin-invite-users.feature` v1.1. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -849,7 +851,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.3 (#276), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Story 3.6.2 (#275) is **not started** in this document's view.
+> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.2 (#275), 3.6.3 (#276), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented.
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
@@ -875,7 +877,7 @@ Scenario: Non-admin access restricted
 
 > **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `docs/testing/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
 
-**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (#275 – acceptance criteria in the issue; needs a server-only `SUPABASE_SECRET_KEY`.)
+**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. **[Implemented on feat/275-invite-users, in review]** (#275; needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
 
 **Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
 
@@ -2258,6 +2260,35 @@ Scenario: Note is collapsed until opened
 ```
 
 Also: a whitespace-only note counts as empty (hidden); switching version shows that version's note and hides the panel when it has none; paragraph breaks are kept and the note is plain text (never HTML); design intent (not yet asserted by an E2E spec): the collapsed panel keeps the first lyric line above the fold at 390 × 844.
+
+**Story 3.6.2 acceptance criteria** (executable: `docs/testing/admin-invite-users.feature`, `@unit`, `@seed`):
+
+```gherkin
+Scenario: Invite a new user by e-mail
+  Given I am logged in as an Admin
+  When I invite "New.Person@example.com" as "member"
+  Then an invitation is sent to "new.person@example.com" that returns to "/auth/finish-registration"
+  And the new account has the role "member" and the status "Invited"
+  And the audit log records that I invited "new.person@example.com" as "member"
+
+Scenario: Create a user directly
+  Given I am logged in as an Admin
+  When I create a user "gate@example.com" as "gatekeeper"
+  Then the account is confirmed and has the role "gatekeeper"
+  And I am shown a one-time password once
+  And the audit log does not contain the one-time password
+
+Scenario: Invalid or duplicate e-mail
+  Given I am logged in as an Admin
+  And "member@sfs.example" is already registered
+  When I invite "Member@sfs.example" as "member"
+  Then I see the error "duplicate" and no account or invitation is created
+
+Scenario: Non-admins cannot invite or create users
+  Given I am logged in as a "member"
+  When I call the invite action directly with "new@example.com" as "member"
+  Then the request is rejected as "unauthorized" and nothing is created
+```
 
 **Story 6.2.27 acceptance criteria** (executable: `docs/testing/ux-v3-email-templates.feature`, `@unit`):
 

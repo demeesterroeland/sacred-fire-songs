@@ -108,7 +108,7 @@ export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminU
               <span>{t('admin.detail.lastActive')} <strong>{formatDate(user.last_seen_at)}</strong></span>
             </div>
             <div className="flex items-center gap-1.5">
-              <ActivityStatusBadge status={getActivityStatus(user.last_seen_at)} />
+              <ActivityStatusBadge status={getActivityStatus(user.last_seen_at, new Date(), user.invited_at)} />
             </div>
             <div className="flex items-center gap-1.5">
               <Guitar className="w-3.5 h-3.5 text-fg-subtle" />
