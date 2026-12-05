@@ -3732,3 +3732,11 @@ Nine more UX v2 stories landed on `feat/ux-v2`: a bottom bar Home · Search · L
 - A gatekeeper on their own public song sees both "Link as a version of…" and "Suggest as a version of…" (the target is picked later; the database refuses an own–own pair). `canDecideSuggestion` and the review tab fail closed without a user id, and the review list checks the same rule a second time.
 - Tests: a second seeded gatekeeper decides another gatekeeper's suggestion; self-accept with the direction swapped and self-preview are refused; a gatekeeper who owns one of the two songs can suggest; the limit of ten applies to gatekeepers; schema parity covers the replaced functions.
 
+
+## Session December 5, 2026 — #277: an admin changes a user's role
+
+- Database (`20261205100000_admin_set_user_role.sql`): `admin_audit_log` (RLS: admins read; no write grant) and `admin_set_user_role(target_user, new_role)`, a `SECURITY DEFINER` function that re-checks the caller, refuses the caller's own role and a change that leaves no other active admin, serialises with an advisory lock and writes the audit entry in the same transaction. `fn_guard_profile_fields` now refuses every role UPDATE from the API, so the guards cannot be bypassed with a plain UPDATE (the old "admin may update role" path is gone; the access-policies scenario now uses the function).
+- App: `changeUserRoleAction` (admin re-check, own id refused, revalidates the list and the detail page), `lib/admin/roleChange.ts` maps database refusals to translated reasons, role card with confirmation dialog on the user detail page, History section from `fetchAdminUserAuditLog`.
+- The role is read from `profiles` on every request (no role claim in the token), so a change applies on the user's next request; no session refresh needed.
+- Tests: Vitest (wrapper, action, audit query, schema parity, components), Cucumber `admin-user-roles.feature` (@unit, @seed as real database roles in rolled-back transactions), read-only Playwright spec (CI only).
+- Assumptions for the owner: the selector offers Member, Expert, Gatekeeper, Admin (legacy `musician` shown, not assignable); audit rows keep `actor_id` / `target_user_id` with `ON DELETE SET NULL`; "active admin" means not suspended (reads `profiles.status` when it exists).

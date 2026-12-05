@@ -480,12 +480,17 @@ Then('the member can update their own name, avatar and last seen time', async fu
 
 Then('the admin can change the role of the other member', async function (this: SongBddWorld) {
   const id = await profileIdByEmail(SEEDED_EMAILS.admin);
-  const rows = await queryAsUser<{ role: string }>(
+  const rows = await queryAsUser<{ changed: boolean }>(
     id,
-    `UPDATE public.profiles SET role = 'musician' WHERE id = $1 RETURNING role`,
+    `SELECT public.admin_set_user_role($1::uuid, 'expert') AS changed`,
     [access(this).otherMemberId]
   );
-  assert.deepEqual(rows, [{ role: 'musician' }]);
+  // Roles change through admin_set_user_role only (Story 3.6.4); a plain UPDATE is refused even for admins.
+  assert.deepEqual(rows, [{ changed: true }]);
+  await assert.rejects(
+    queryAsUser(id, `UPDATE public.profiles SET role = 'musician' WHERE id = $1`, [access(this).otherMemberId]),
+    /This profile field cannot be changed/
+  );
 });
 
 Then('the gatekeeper cannot change the role of the other member', async function (this: SongBddWorld) {
