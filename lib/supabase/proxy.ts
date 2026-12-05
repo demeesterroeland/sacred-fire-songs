@@ -2,6 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { shouldRedirectToLogin } from "@/lib/supabase/routeAccess";
 import { RETURN_PATH_HEADER, loginRedirectHref, returnPath } from "@/lib/auth/guestGate";
+import {
+    ACCOUNT_SUSPENDED_HREF,
+    ACCOUNT_SUSPENDED_PATH,
+    isAccountSuspendedError,
+    isAuthCookieName,
+} from "@/lib/auth/suspendedAccount";
 
 export async function updateSession(request: NextRequest) {
     // #600: Server Components get the current path + query, to build a sign-in link with next=.
@@ -47,7 +53,20 @@ export async function updateSession(request: NextRequest) {
     );
 
     // This refreshes the session even if the route is public
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+    // Story 3.6.3 (#276): a suspended account is banned in Supabase Auth, so the Auth server refuses its
+    // old access token with `user_banned`. Clear the session and say why on the sign-in page; do not
+    // leave the person as a guest with a broken session.
+    if (isAccountSuspendedError(userError)) {
+        const response = request.nextUrl.pathname === ACCOUNT_SUSPENDED_PATH
+            ? supabaseResponse
+            : NextResponse.redirect(new URL(ACCOUNT_SUSPENDED_HREF, request.url));
+        for (const { name } of request.cookies.getAll()) {
+            if (isAuthCookieName(name)) response.cookies.set(name, "", { maxAge: 0, path: "/" });
+        }
+        return response;
+    }
 
     // Only protected prefixes redirect a guest to login; unknown paths fall through to
     // app/not-found.tsx (see lib/supabase/routeAccess.ts).

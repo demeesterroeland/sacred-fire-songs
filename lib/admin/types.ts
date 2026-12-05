@@ -1,10 +1,14 @@
 /** Mirrors the `user_role` enum in the database. `expert` is the seeded musician account role. */
 export type UserRole = 'admin' | 'gatekeeper' | 'expert' | 'musician' | 'member';
 
+/** Mirrors `profiles.status` (Story 3.6.3): a suspended user cannot sign in; their content stays. */
+export type UserStatus = 'active' | 'suspended';
+
 export interface AdminUserSummary {
   id: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
@@ -43,6 +47,9 @@ export interface AdminUserDetails {
   id: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
+  suspended_at: string | null;
+  suspension_reason: string | null;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
@@ -56,5 +63,17 @@ export interface AdminUserDetails {
   };
 }
 
-/** Roles an admin can assign (Story 3.6.4) or invite with (Story 3.6.2). `expert` is a live role (Musician/Expert); only the legacy `musician` is not assignable. */
+/** Roles an admin can assign (Story 3.6.4) or invite with (Story 3.6.2). `expert` is shown as Expert; only the legacy `musician` is not assignable. */
 export const ASSIGNABLE_ROLES = ['member', 'expert', 'gatekeeper', 'admin'] as const satisfies readonly UserRole[];
+
+/** One row of `admin_audit_log` shown on the user detail page (newest first). */
+export interface AdminAuditEntry {
+  id: string;
+  /** `role_changed` (Story 3.6.4); `user_suspended` / `user_reactivated` (Story 3.6.3). */
+  action: string;
+  actor_id: string | null;
+  /** Display name of the admin who made the change; null once that account is gone. */
+  actor_name: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+}
