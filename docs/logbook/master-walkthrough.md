@@ -3740,3 +3740,11 @@ Nine more UX v2 stories landed on `feat/ux-v2`: a bottom bar Home · Search · L
 - The role is read from `profiles` on every request (no role claim in the token), so a change applies on the user's next request; no session refresh needed.
 - Tests: Vitest (wrapper, action, audit query, schema parity, components), Cucumber `admin-user-roles.feature` (@unit, @seed as real database roles in rolled-back transactions), read-only Playwright spec (CI only).
 - Assumptions for the owner: the selector offers Member, Expert, Gatekeeper, Admin (legacy `musician` shown, not assignable); audit rows keep `actor_id` / `target_user_id` with `ON DELETE SET NULL`; "active admin" means not suspended (reads `profiles.status` when it exists).
+
+## Session December 5, 2026 — #276: admins suspend and reactivate users
+
+- An admin suspends a user from the user detail page with a confirm dialog and a required reason (reactivating asks only for a confirmation). Two things change together: the Supabase Auth ban (`ban_duration`, set by a Server Action with the server-only secret key) and `profiles.status` with the suspension details and an `admin_audit_log` entry, written by one `SECURITY DEFINER` function that re-checks the caller. If the Auth call fails the database change is rolled back; without the secret key nothing changes.
+- A probe against the local Auth server showed what a ban does: sign-in and refresh are refused (`user_banned`) and the Auth server also refuses the old access token, so the app (which asks the Auth server for the user) stops at once. PostgREST only checks the token's signature, so restrictive INSERT / UPDATE / DELETE policies also stop a suspended user from writing for the rest of the token's life. The proxy clears the session of a banned user and sends them to sign-in with a notice. Reads are left alone: their songs, versions and playlists stay visible.
+- Guards: no self-suspension; the last active admin cannot be suspended or demoted by any path (trigger); the status fields cannot be changed by a plain UPDATE from the API; a suspended admin is no admin (`fn_is_admin()`).
+- `admin_audit_log` is created by this migration and by the role-change migration (#277) with the same definition, so the order they land in does not matter.
+

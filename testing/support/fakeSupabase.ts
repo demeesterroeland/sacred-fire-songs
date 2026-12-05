@@ -14,7 +14,19 @@
 import type { AdminQueryClient } from '@/lib/admin/userQueries';
 
 export const TABLE_COLUMNS: Record<string, string[]> = {
-  profiles: ['id', 'email', 'role', 'full_name', 'avatar_url', 'created_at', 'last_seen_at'],
+  profiles: [
+    'id',
+    'email',
+    'role',
+    'status',
+    'suspended_at',
+    'suspended_by',
+    'suspension_reason',
+    'full_name',
+    'avatar_url',
+    'created_at',
+    'last_seen_at',
+  ],
   compositions: [
     'id',
     'title',

@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import type { AdminAuditEntry, AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
-import { ActivityStatusBadge, RoleBadge } from './AdminBadges';
+import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
+import AdminUserSuspension from './AdminUserSuspension';
 import AdminUserRoleControl from './AdminUserRoleControl';
 import AdminUserAuditLog from './AdminUserAuditLog';
 
@@ -26,7 +27,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 interface AdminUserDetailViewProps {
   user: AdminUserDetails;
-  /** Id of the signed-in admin; their own role cannot be changed (Story 3.6.4). */
+  /** Id of the signed-in admin; their own role cannot be changed (Story 3.6.4) and their own account cannot be suspended (Story 3.6.3). */
   viewerId: string;
   auditLog: AdminAuditEntry[];
 }
@@ -81,6 +82,7 @@ export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminU
                   {displayName}
                 </h1>
                 <RoleBadge role={user.role} size="md" />
+                {user.status === 'suspended' && <SuspendedBadge size="md" />}
               </div>
 
               <div className="flex items-center gap-2 text-meta text-fg-muted">
@@ -128,6 +130,14 @@ export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminU
           isSelf={user.id === viewerId}
         />
       </div>
+      <AdminUserSuspension
+        userId={user.id}
+        displayName={displayName}
+        status={user.status}
+        suspendedAt={user.suspended_at}
+        suspensionReason={user.suspension_reason}
+        isSelf={viewerId === user.id}
+      />
 
       {/* Contribution Details Tab Content */}
       <section>

@@ -22,6 +22,11 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
         to: roleLabel(entry.details.new_role),
       });
     }
+    if (entry.action === 'user_suspended') {
+      const reason = typeof entry.details.reason === 'string' ? entry.details.reason : '';
+      return t('admin.audit.userSuspended', { actor, reason });
+    }
+    if (entry.action === 'user_reactivated') return t('admin.audit.userReactivated', { actor });
     // Unknown actions never show their raw identifier (no untranslated UX strings).
     return t('admin.audit.other', { actor });
   };

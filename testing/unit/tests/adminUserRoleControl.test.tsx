@@ -97,6 +97,19 @@ describe('AdminUserAuditLog', () => {
     expect(screen.getByText('Ada Admin changed the role from Member to Gatekeeper')).toBeTruthy();
   });
 
+  it('lists suspensions with the reason and reactivations (Story 3.6.3)', () => {
+    render(
+      <AdminUserAuditLog
+        entries={[
+          { id: '1', action: 'user_suspended', actor_id: 'x', actor_name: 'Ada Admin', details: { reason: 'Spam links' }, created_at: '2026-12-05T10:00:00Z' },
+          { id: '2', action: 'user_reactivated', actor_id: 'x', actor_name: 'Ada Admin', details: {}, created_at: '2026-12-05T11:00:00Z' },
+        ]}
+      />
+    );
+    expect(screen.getByText('Ada Admin suspended this account. Reason: Spam links')).toBeTruthy();
+    expect(screen.getByText('Ada Admin reactivated this account.')).toBeTruthy();
+  });
+
   it('names an unknown actor and shows an empty state', () => {
     const { rerender } = render(
       <AdminUserAuditLog
