@@ -6,7 +6,7 @@ import { SHARED_WITH_ME_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * Story 6.1.19 / G4.6 (#403), UXD-3: "Shared with me" + the bell. Gherkin:
- * docs/testing/ux-v2-shared-with-me.feature (@e2e).
+ * testing/bdd/features/ux-v2-shared-with-me.feature (@e2e).
  *
  * The gatekeeper owns a take and shares it with the member (inserted under fixed ids; the share
  * trigger creates the member's unread notification). The tests change the member's notification

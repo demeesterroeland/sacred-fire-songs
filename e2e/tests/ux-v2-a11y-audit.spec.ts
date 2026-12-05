@@ -8,7 +8,7 @@ import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * Story 6.1.34 / G9.2 (#418): the song page and the Practice panel pass an accessibility audit.
- * Gherkin: docs/testing/ux-v2-a11y-audit.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-a11y-audit.feature (@e2e).
  *
  * Part 1: axe-core (WCAG 2.0/2.1/2.2 A + AA + best practice) on the song page, the Practice panel
  * (Listen and Record tab) and every sheet or dialog opened from the song page or the Practice panel

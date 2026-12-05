@@ -95,7 +95,7 @@ Always follow **Test-Driven Development (TDD)** and **Behavior-Driven Developmen
   - Push after a green commit (CI on a red head fails by design). Never bypass hooks with `--no-verify`.
   - Exempt: pure docs, config, CI and dependency changes, and refactors fully covered by existing tests. Say so in the PR description with a line `TDD: exempt – <reason>` (the `pr-policy` trail check looks for it, case-insensitive; the reason is required).
   - Review fixes follow the same cycle: a finding that is a bug gets a red test first.
-- **BDD Gherkin Specifications:** Feature files in `docs/testing/*.feature` define user-visible behavior. Scenarios are tagged `@unit` (L2, in-memory/test-doubles via `npm run test:bdd:unit`), `@seed` (L2/L3 against local Supabase via `npm run test:bdd:seed`), or `@e2e` (L5 Playwright).
+- **BDD Gherkin Specifications:** Feature files in `testing/bdd/features/*.feature` define user-visible behavior. Scenarios are tagged `@unit` (L2, in-memory/test-doubles via `npm run test:bdd:unit`), `@seed` (L2/L3 against local Supabase via `npm run test:bdd:seed`), or `@e2e` (L5 Playwright).
 - **Testing Pyramid Layers:**
   1. **Layer 1 (L1) Static Quality:** TypeScript typecheck (`npx tsc --noEmit`) and ESLint (`npm run lint`).
   2. **Layer 2 (L2) Unit & Service Contract Tests:** Fast, in-memory Vitest unit tests in `testing/unit/tests/` and fast BDD steps.

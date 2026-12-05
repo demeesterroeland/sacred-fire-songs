@@ -7,7 +7,7 @@ import { sortVersions } from '../../../lib/songs/versionOrder';
 import { OTHER_MEMBER_ID, SEEDED_EMAILS } from './access-policies.steps';
 
 /**
- * Steps for docs/testing/songbook-data-model.feature (Story 6.2.1). Fixtures are
+ * Steps for testing/bdd/features/songbook-data-model.feature (Story 6.2.1). Fixtures are
  * written by the scenario's superuser connection; access checks run as the real
  * database roles inside the scenario's rolled-back transaction.
  */

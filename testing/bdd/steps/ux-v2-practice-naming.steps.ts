@@ -1,4 +1,4 @@
-// Story 6.1.14 / G4.1 (#398) — docs/testing/ux-v2-practice-naming.feature
+// Story 6.1.14 / G4.1 (#398) — testing/bdd/features/ux-v2-practice-naming.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

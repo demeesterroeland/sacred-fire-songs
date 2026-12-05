@@ -3,7 +3,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 6.1.23 / G5.2 (#407): the Library tab row fits a phone and has no dead tab.
- * Gherkin: docs/testing/ux-v2-library-tabs.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-library-tabs.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: ROLES.member.storage });
 

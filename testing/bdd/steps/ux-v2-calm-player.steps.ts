@@ -1,4 +1,4 @@
-// Story 6.1.13 / G3.2 (#397) — docs/testing/ux-v2-calm-player.feature
+// Story 6.1.13 / G3.2 (#397) — testing/bdd/features/ux-v2-calm-player.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import en from '../../../messages/en';

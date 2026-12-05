@@ -1,4 +1,4 @@
-// #623 — docs/testing/supabase-api-proxy.feature
+// #623 — testing/bdd/features/supabase-api-proxy.feature
 import { Given, When, Then, After } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { NextRequest } from 'next/server';

@@ -5,7 +5,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 6.1.38 (#534): one badge per role on a profile page.
- * Gherkin: docs/testing/ux-v2-profile-role-badge.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-profile-role-badge.feature (@e2e).
  *
  * A signed-in member sees every role; a guest reads no role from public_profiles.
  */
@@ -60,7 +60,7 @@ test('the gatekeeper and expert badges have their own label and icon @story-6.1.
 test('a guest reads no role from public_profiles @story-6.1.38', async () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  // Also covered at the database level by docs/testing/access-policies.feature (@seed).
+  // Also covered at the database level by testing/bdd/features/access-policies.feature (@seed).
   if (process.env.CI) expect(url && key, 'CI must provide the Supabase URL and publishable key').toBeTruthy();
   test.skip(!url || !key, 'needs the local Supabase URL and publishable key');
   const anon = createClient(url!, key!, { auth: { persistSession: false } });

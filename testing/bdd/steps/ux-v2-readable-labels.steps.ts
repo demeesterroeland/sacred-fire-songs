@@ -1,4 +1,4 @@
-// Story 6.1.3 / G1.3 (#387) — docs/testing/ux-v2-readable-labels.feature
+// Story 6.1.3 / G1.3 (#387) — testing/bdd/features/ux-v2-readable-labels.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

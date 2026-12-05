@@ -1,7 +1,7 @@
 /**
  * Issue #353 – a song id without a row must resolve to "not found" (null), not
  * to an error: the song page renders notFound() for null and "Couldn't load
- * this song" for errors (docs/testing/offline.feature, @unit @songLookup).
+ * this song" for errors (testing/bdd/features/offline.feature, @unit @songLookup).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 

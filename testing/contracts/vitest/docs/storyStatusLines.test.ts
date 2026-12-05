@@ -6,7 +6,7 @@ import { parseStories } from '../../../../scripts/cicd/lib/parseStories.mjs';
 // No shared status sentences (#670): the status of a story lives on ONE line of its own, so two stories of the
 // same epic never edit the same line (git also treats changes on adjacent lines as a conflict, so status lines of
 // different stories have a line between them). Convention: docs/guides/development-workflow.md §7.
-// Spec: docs/testing/docs-fragments.feature.
+// Spec: testing/bdd/features/docs-fragments.feature.
 
 const ROOT = resolve(__dirname, '../../../..');
 const epicDoc = readFileSync(resolve(ROOT, 'docs/logbook/epic&user stories.md'), 'utf8');

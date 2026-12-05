@@ -3,7 +3,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 3.6.4 – Admin changes a user's role (#277).
- * Gherkin: docs/testing/admin-user-roles.feature (@e2e scenarios).
+ * Gherkin: testing/bdd/features/admin-user-roles.feature (@e2e scenarios).
  *
  * These specs only read: they never confirm a role change, so the seeded accounts keep their roles
  * and the desktop and mobile projects cannot disturb each other. The role change itself, its guards,

@@ -5,7 +5,7 @@ import { ADMIN_USERS_FIXTURE_IDS } from '../fixtures/ids';
 
 /**
  * Story 3.6.1 – Admin users overview, details and contributions (#258).
- * Gherkin: docs/testing/admin-users.feature (@e2e scenarios).
+ * Gherkin: testing/bdd/features/admin-users.feature (@e2e scenarios).
  */
 
 const DATABASE_URL =

@@ -9,7 +9,7 @@
  * The generated data deliberately covers every song situation exercised by the
  * unit tests (testing/unit/tests) and the Playwright suite
  * (e2e/tests). The catalogue of those situations lives in
- * docs/testing/song.feature – keep the two in sync.
+ * testing/bdd/features/song.feature – keep the two in sync.
  *
  * Two layers:
  *   1. ANCHOR_SONGS  – deterministic songs, one per tested shape. Always seeded,

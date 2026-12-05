@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485) — docs/testing/ux-v2-sober-colours.feature (@unit scenarios)
+// Story 6.1.35 (#485) — testing/bdd/features/ux-v2-sober-colours.feature (@unit scenarios)
 import { Given, Then } from '@cucumber/cucumber';
 import type { DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
@@ -100,7 +100,7 @@ Then('it counts palette classes in app\\/, components\\/ and lib\\/', function (
   }
 });
 
-// Story 6.1.35 (#485), group 7 — docs/testing/ux-v2-sober-song-form.feature. The rendered buttons are covered in
+// Story 6.1.35 (#485), group 7 — testing/bdd/features/ux-v2-sober-song-form.feature. The rendered buttons are covered in
 // testing/unit/tests/design/soberSongForm.test.tsx.
 Given('the song form source', function () {});
 

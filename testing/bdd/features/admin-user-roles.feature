@@ -2,7 +2,7 @@
 # Version: 1.0 | Date: Dec 5, 2026
 #
 # Living Gherkin description of how an admin changes a user's role (Epic 3.6 #257 / Story 3.6.4 #277).
-# Same layering as docs/testing/admin-users.feature:
+# Same layering as testing/bdd/features/admin-users.feature:
 #   @unit – Cucumber steps in testing/bdd/steps/admin-user-roles.steps.ts driving lib/admin/roleChange.ts and
 #           lib/admin/userQueries.ts against the in-memory Supabase double (testing/support/fakeSupabase.ts);
 #           mirrored by vitest in testing/unit/tests/adminRoleChange.test.ts and adminUserRoleControl.test.tsx.

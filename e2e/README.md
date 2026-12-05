@@ -1,7 +1,7 @@
 # E2E Tests (Playwright)
 
 End-to-end tests for Sacred Fire Songs. The full coverage plan lives in
-[`docs/testing/e2e-test-overview.md`](../docs/testing/e2e-test-overview.md);
+[`testing/bdd/features/e2e-test-overview.md`](../testing/bdd/features/e2e-test-overview.md);
 this directory is the **Phase 0 foundation** plus the first P0 smoke specs.
 
 ## Layout
@@ -23,7 +23,7 @@ npx supabase start
 #    The Playwright globalSetup re-seeds via scripts/db/setup-test-db.mjs, which runs
 #    the generator live (scripts/db/random-seeder.mjs, E2E_RANDOM_SONGS_COUNT, default 80).
 #    Regenerate the static file with `npm run seed:generate`. The real song collection lives in
-#    ../sacred-fire-songs-collection. See docs/testing/song.feature for what
+#    ../sacred-fire-songs-collection. See testing/bdd/features/song.feature for what
 #    the generated data covers.
 
 # 2. Configure env (see .env.test.example) — grab the key from:

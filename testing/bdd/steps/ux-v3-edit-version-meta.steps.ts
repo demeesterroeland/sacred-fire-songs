@@ -1,4 +1,4 @@
-// Story 6.2.20 / G5.3 (#523) — docs/testing/ux-v3-edit-version-meta.feature
+// Story 6.2.20 / G5.3 (#523) — testing/bdd/features/ux-v3-edit-version-meta.feature
 // @unit: the real helpers the edit form uses (lib/songs/versionMeta.ts, versionUpdate.ts) and the real display code
 // (technicalItems, songNoteParagraphs, formatSourceLines). The rendered form itself is covered at L3 in
 // testing/unit/tests/songs/songFormVersionMeta.test.tsx. @seed: the same payload as SQL, run as the real roles.

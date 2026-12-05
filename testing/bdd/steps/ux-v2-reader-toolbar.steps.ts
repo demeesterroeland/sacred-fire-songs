@@ -1,4 +1,4 @@
-// Story 6.1.6 / G2.1 (#390) — docs/testing/ux-v2-reader-toolbar.feature
+// Story 6.1.6 / G2.1 (#390) — testing/bdd/features/ux-v2-reader-toolbar.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { DEFAULT_LYRIC_STEP, LYRIC_STEPS, MIN_FONT_PX } from '../../../lib/design/tokens';

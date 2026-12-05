@@ -1,4 +1,4 @@
-// Story 6.1.37 (#490) — docs/testing/ux-v2-profile-playback.feature
+// Story 6.1.37 (#490) — testing/bdd/features/ux-v2-profile-playback.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { signedUrlByPath, type SignedUrlResult } from '../../../lib/users/profileRecordings';

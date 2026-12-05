@@ -1,4 +1,4 @@
-// Story 6.1.28 / G6.3 (#412) — docs/testing/ux-v2-home-welcome.feature
+// Story 6.1.28 / G6.3 (#412) — testing/bdd/features/ux-v2-home-welcome.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

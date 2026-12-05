@@ -5,7 +5,7 @@ import { NO_ARTIST_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * #564: a song that is not public is "Private", never "Draft". #565: a song without an author shows
- * "No artist", never "Traditional". Gherkin: docs/testing/ux-v2-private-and-no-artist.feature (@e2e).
+ * "No artist", never "Traditional". Gherkin: testing/bdd/features/ux-v2-private-and-no-artist.feature (@e2e).
  *
  * The spec upserts one public song of the member without an author under fixed ids;
  * e2e/global-teardown.ts removes it.

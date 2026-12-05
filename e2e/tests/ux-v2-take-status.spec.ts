@@ -6,7 +6,7 @@ import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * Story 6.1.16 / G4.3 (#400): take status is readable text, not a tooltip.
- * Gherkin: docs/testing/ux-v2-take-status.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-take-status.feature (@e2e).
  *
  * The member owns a public take that is shared with two people and attributed to a
  * singer without an account. Fixed ids; e2e/global-teardown.ts removes the rows.

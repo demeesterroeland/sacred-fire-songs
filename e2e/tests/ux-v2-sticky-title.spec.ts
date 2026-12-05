@@ -4,7 +4,7 @@ import pg from 'pg';
 /**
  * Story 6.1.8 / G2.3 (#392): the sticky song title truncates at the end. Validation 2 (item 6): it is a copy that only
  * shows once the full, wrapping title in the page has scrolled away.
- * Gherkin: docs/testing/ux-v2-song-header.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-song-header.feature (@e2e).
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
