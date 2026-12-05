@@ -1,6 +1,6 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.38
+**Version:** 2.39
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -137,6 +137,7 @@
 | **2.36** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
 | **2.37** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `docs/testing/admin-invite-users.feature`. |
 | **2.38** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `docs/testing/admin-invite-users.feature` v1.1. |
+| **2.39** | Dec 5, 2026 | GitHub sync of the user stories (issue titles #165, #228, #229, #233, #480, #650, #714, #718 and #719 renamed to the story IDs used here, so the sync script matches them; chore and audit epics left out on purpose: 9.1 Course-Standards audit, 10.1 test-suite organisation, the 5.1 phase epics). New: Epic 7.1 Domain Integrity (user-facing stories 7.1.1–7.1.4 and 7.1.8; the maintainer stories 7.1.5–7.1.7 stay in #550 only) and Epic 8.1 MCP Server & Personal Access Tokens (8.1.1–8.1.7, #707–#713, plus the planned 8.1.8–8.1.11 from #681). Added implemented stories 1.1.10 (#233), 2.3.4 (#165) and 2.3.5 (#228), which had no row, and open story 6.2.34 (#650), plus open stories 3.1.5 (#718), 3.6.7 (#674), 3.6.8 (#675), 3.6.9 (#714), 3.6.10 (#719), 4.1.11 (#480), 6.1.41 (#621), 6.2.28 (#633), 6.2.29 (#653). Status corrected to what is merged in `develop`: 6.1.35 (#485), 6.1.40 follow-up (#617), 6.2.20 (#523), 6.2.21 (#524), 6.2.27 (#632, PR #676), 6.2.33 (#668, PR #669), 3.6.2 (#275, PR #679); 3.1.1 (#13) marked closed, not planned (no social login in the code); 5.1.8 (#297) implemented (PR #614 merged). |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -204,7 +205,7 @@ Scenario: Successful Admin Login
   And I should see Admin controls (e.g., Upload button, Delete icons)
 ```
 
-**Story 1.1.5: [Implemented]** As a Guest, I want to know before I type that saving a song needs an account, and to find my draft again after signing in, so that I understand this is a community feature. (Reworked by Story 6.1.27 / #411; executable in `docs/testing/ux-v2-guest-draft.feature`.)
+**Story 1.1.5: [Implemented]** (#229) As a Guest, I want to know before I type that saving a song needs an account, and to find my draft again after signing in, so that I understand this is a community feature. (Reworked by Story 6.1.27 / #411; executable in `docs/testing/ux-v2-guest-draft.feature`.)
 <!-- /songs/add renders SongForm for every visitor; there is no "Please join our circle" modal. A guest sees the form with the GuestDraftBanner ("Draft now — sign in to save"). Saving as a guest redirects to the sign-in page with a `next=` return path (signInHref). -->
 
 ```
@@ -245,6 +246,8 @@ Scenario: Persist and Display Media Links
   And when I view the song details
   Then I should see the corresponding embedded player(s) for the provided links
 ```
+
+**Story 1.1.10: [Implemented]** (#233) As an Authenticated User, I want my profile avatar and badge in the header to resolve instantly on page load, so that I don't see a flash of the "Sign In" button while the page queries render.
 
 ### Epic 1.2: Public Library & Discovery
 
@@ -505,13 +508,17 @@ Scenario: Browse by Category
 ```
 
 
+**Story 2.3.4: [Implemented]** (#165) As a User, I want to filter the song library by a dedicated artist parameter (`?artist=Name`) instead of a generic text search, so that I only see songs by that artist and can search within them.
+
+**Story 2.3.5: [Implemented]** (#228, sub-issue of #195) As a Musician or Contributor, I want to tag several artists on a song and pick existing artists with autocomplete while adding or editing a song, so that co-written songs are credited correctly and artist names stay consistent.
+
 ## Phase 3: Community & Evolution
 
 **Focus:** User engagement and crowdsourcing.
 
 ### Epic 3.1: User Accounts
 
-**Story 3.1.1:** (#13) As a Guest, I want to sign up with my Google account so that I don't have to remember another password.
+**Story 3.1.1: [Closed, not planned]** (#13; social login is out of scope since v1.24 and there is no OAuth provider in the code) As a Guest, I want to sign up with my Google account so that I don't have to remember another password.
 
 ```gherkin
 Scenario: Social Login
@@ -612,6 +619,8 @@ Scenario: Consistent playlist creation
   When I choose to create a playlist
   Then the same creation interface and validation are presented
 ```
+
+**Story 3.1.5: [Planned, not started]** (#718; owner decision on #632) As a new Member, I want the sign-up e-mail to show a short one-time code next to the link, so that I can confirm my account even when I open the e-mail on another device or a mail scanner already used the link. (The link uses PKCE and only works in the browser where sign-up started; the code is typed into that browser. Acceptance criteria in the issue.)
 
 ### Epic 3.2: Version Control
 
@@ -877,7 +886,7 @@ Scenario: Non-admin access restricted
 
 > **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `docs/testing/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
 
-**Story 3.6.2: [Implemented]** (#275) As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
+**Story 3.6.2: [Implemented]** (#275, PR #679) As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (Needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
 
 **Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
 
@@ -953,6 +962,14 @@ Scenario: Click a row to open the user's details
   Then I am on that user's detail page
   And Enter on the focused row, middle-click and Ctrl/Cmd-click work as for a link
 ```
+
+**Story 3.6.7: [Planned, not started]** (#674; blocked by #275 and #632, translations via #633) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording.
+
+**Story 3.6.8: [Planned, not started]** (#675; after #674) As a singer who was credited on recordings by e-mail, I want those recordings linked to my new account when I sign up with that address, so that I appear as the singer without the owner doing it by hand.
+
+**Story 3.6.9: [Planned, not started]** (#714; follow-up of #275) As an Admin, I want to resend an invitation whose link has expired, so that an invited person who was too late can still join without me deleting and re-creating the account. (Acceptance criteria in the issue.)
+
+**Story 3.6.10: [Planned, not started]** (#719; follow-up of #275) As a user created by an Admin with a one-time password, I want to be asked to choose my own password at my first sign-in, so that the one-time password stops working once I am in. (Acceptance criteria in the issue.)
 
 ### Epic 3.7: Multi-Language Support (i18n)
 
@@ -1157,6 +1174,8 @@ Scenario: Set playlist cover color
   Then I should see a color picker or icon selector
   And after selecting, the playlist card on the Playlists page should reflect the chosen color/icon
 ```
+
+**Story 4.1.11: [Planned, not started]** (#480) As a Member, I want to mark a playlist as an album with an artist or band name, so that listeners can browse albums and go from a song to the album it belongs to. (An album is a public playlist with an album flag: same table, items, order and PDF export. Albums are hidden today: `FEATURES.albums = false`, `/library/albums` renders not-found. Design notes and acceptance criteria in the issue.)
 
 ### Epic 4.2: Print & Export
 
@@ -1727,7 +1746,7 @@ Scenario: Staging reflects develop after a merge
   Then staging runs the new commit with all migrations applied
 ```
 
-**Story 5.1.8: [Partial]** (release images were also tagged `latest`; fix in review: PR #614) As a Maintainer, I want to promote `develop` to `main` with a merge-commit PR and get explicit `vX.Y.Z` release images, so that every release is traceable and deployable without `:latest`.
+**Story 5.1.8: [Implemented]** (release images were also tagged `latest`; fixed by PR #614) As a Maintainer, I want to promote `develop` to `main` with a merge-commit PR and get explicit `vX.Y.Z` release images, so that every release is traceable and deployable without `:latest`.
 
 > Re-scoped Nov 5, 2026: CI and image delivery live in this repo; deploying a release (CD, approvals, deploy secrets) lives outside the public repository. Requiring the full E2E and k6 checks on the promotion PR is deferred with Stories 5.1.2 / 5.1.11.
 
@@ -1859,12 +1878,13 @@ Owner decision of Nov 4, 2026: sober greyscale interface with one accent, smalle
 | 6.1.32 | #416 | `G8.3` | C | **[Implemented, in `develop` via #428]** As a Member, I want the New Playlist page to explain private vs public in one line so that I know what I am creating | #385 |
 | 6.1.33 | #417 | `G9.1` | A | **[Implemented, in `develop` via #428]** As a Contributor, I want the demo seed free of E2E and smoke-test playlists so that screenshots and demos show real-looking data | — |
 | 6.1.34 | #418 | `G9.2` | C | **[Implemented, in `develop` via #428; manual VoiceOver / TalkBack pass validated by the owner]** As a reader using assistive technology, I want the song page and Practice panel to pass an accessibility audit so that the app works with a screen reader | #393, #401 |
-| 6.1.35 | #485 | — | C | **[In progress]** As a Member, I want every screen, popup and tag in the same sober colours so that the app looks calm everywhere (palette ratchet: `PALETTE_BASELINE` is 980 on `develop`, should be 496; restored by PR #611, in review) | #375 |
+| 6.1.35 | #485 | — | C | **[Implemented, in `develop` via #567, #581, #635–#638, #647; released in v1.9.2]** As a Member, I want every screen, popup and tag in the same sober colours so that the app looks calm everywhere (palette ratchet: `PALETTE_BASELINE` is 980 on `develop`, should be 496; restored by PR #611, in review) | #375 |
 | 6.1.36 | #488 | — | C | **[Implemented]** As a Guest or Member, I want the recently added songs on Home in the same columns as the categories and the song list, with my personal library counts on top when signed in, so that the page reads as one tidy grid | #412 |
 | 6.1.37 | #490 | — | C | **[Implemented]** As a visitor of a singer's profile, I want to play the recordings listed there, one at a time, so that I can hear the singer without opening every song first | #375 |
 | 6.1.38 | #534 | — | C | **[Implemented, in `develop`]** As a Member, I want each role on a profile page shown with its own label and icon so that I can see at a glance who is an admin, gatekeeper, expert, musician or member | #490 |
 | 6.1.39 | #566 | — | B | **[Implemented, in `develop` via #585]** As a Musician, I want transpose next to the Chords switch and the chord details shown only while chords are on so that everything about chords lives in one place and singers see a clean page (toolbar `Chords [switch] · [− n +] · A− · A+`; key, capo and non-standard tuning only while chords are on, the key follows the transpose and shows only the new key; non-standard tuning is named `Tuning: Drop D`, while standard tuning is omitted; beats stay with chords off; Transpose is not in the ⋮ menu; a song without chords has none of these; acceptance: `docs/testing/ux-v3-chord-tools.feature`) | #394, #510 |
-| 6.1.40 | #586 | `G4` | B | **[Implemented, in `develop` via #585 / PR #595; follow-up fix in review: PR #617 (Practice tabs when takes but no media)]** As someone viewing a song, I want to see at a glance whether media or recordings are available, and in the Practice panel which tab holds them, so that I can choose what to listen to or practise without opening each tab first | #379 |
+| 6.1.40 | #586 | `G4` | B | **[Implemented, in `develop` via #585 / PR #595; follow-up fix PR #617 merged (Practice tabs when takes but no media)]** As someone viewing a song, I want to see at a glance whether media or recordings are available, and in the Practice panel which tab holds them, so that I can choose what to listen to or practise without opening each tab first | #379 |
+| 6.1.41 | #621 | — | C | **[Planned, not started]** As a visitor, I want the Sacred Fire Songs chakana flower logo on the browser tab, the installed app and the information pages so that I recognise the app as part of our community | — |
 
 Priority **A** = quick wins (one sprint together), **B** = flow work, **C** = backlog. Acceptance criteria (Gherkin) live in each GitHub issue and move to `docs/testing/*.feature` when a story starts.
 
@@ -1899,17 +1919,20 @@ GitHub epic **#498**. Many circles sing from printed songbooks: the same song ap
 | 6.2.17 | #520 | `G4.3` | C | **[Implemented, in `develop` via #585]** As a Member, I want the PDF export to include the version's book, capo, beats and repeat bars so that printed sheets match the screen | — |
 | 6.2.18 | #521 | `G5.1` | B | **[Implemented, in `develop` via #585]** As a Guest, I want search to find songs by alias, any author and their title in a songbook so that I find a song by the name I know | #504 |
 | 6.2.19 | #522 | `G5.2` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to filter songs by songbook and language so that I can browse one book or one language (two selects in the search filter sheet with a count per option; counts follow the other filters) | #513 |
-| 6.2.20 | #523 | `G5.3` | B | **[Implemented on feat/ux-v3, in review]** As a Contributor, I want to edit beats, note and source of a version in the edit form so that catalog data can be corrected in the app (beats and note are fields; the source is shown read-only with a *Correct source* button for admins) | #510, #511, #513 |
-| 6.2.21 | #524 | `G5.4` | B | **[Implemented on feat/ux-v3, in review]** As the Owner, I want app edits to catalog songs protected from the next re-import and listed for the source catalog so that corrections are never overwritten | #504 |
+| 6.2.20 | #523 | `G5.3` | B | **[Implemented, in `develop` via #585]** As a Contributor, I want to edit beats, note and source of a version in the edit form so that catalog data can be corrected in the app (beats and note are fields; the source is shown read-only with a *Correct source* button for admins) | #510, #511, #513 |
+| 6.2.21 | #524 | `G5.4` | B | **[Implemented, in `develop` via #585]** As the Owner, I want app edits to catalog songs protected from the next re-import and listed for the source catalog so that corrections are never overwritten | #504 |
 | 6.2.22 | #542 | `G5.5` | C | **[Implemented, in `develop` via #585]** As a Member, I want the "+ Add Songs" sheet of a playlist to find songs by alias, any author and their title in a songbook so that I add a song by the name I know | #521 |
 | 6.2.23 | #547 | `G5.6` | C | **[Implemented, in `develop` via #585]** As a Guest, I want search to find a song by the title of its translation so that I find a song by the name I know in my language | #521 (G5.1); unblocks #542 |
 | 6.2.24 | #569 | `G5.7` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to choose a language only in the Language filter so that the search options don't offer the same choice twice (excludes *Languages* from `TagSelector` and keeps legacy `?category=`/`?tag=`/`?tags=` language links working) | #522 (G5.2) |
 | 6.2.25 | #570 | `G5.8` | B | **[Implemented, in `develop` via #585]** As a Guest, I want the search window on every page to offer the Songbook and Language filters so that I can browse one book or one language from anywhere (`GlobalSearchModal` shows both selects lazily when open via `fn_search_filter_counts()`, respecting RLS and submitting `?songbook=<id>&language=<slug>`) | #522 |
 | 6.2.26 | #598 | `G1.5` | C | **[Implemented, in `develop` via #658]** As a Member, I want to suggest that a song is a version of another song so that duplicates get merged by someone who may do so (⋮ menu → "Suggest as a version of…" with search and note; gatekeepers and admins review every suggestion at `/suggestions`, link or decline, and choose which song stays; the member gets a bell item; public songs only; spec `docs/testing/ux-v3-suggest-song-link.feature`) | #499 |
-| 6.2.27 | #632 | — | B | **[Implemented on feat/632-email-templates-ux-v3, in review]** As a member or guest receiving an e-mail, I want every e-mail to look like the UX v3 app (sober greyscale, one accent) so that the mails feel trustworthy and readable (one shared layout; 8 auth templates incl. the new invite, wired in `supabase/config.toml`; recording-shared design reference; spec `docs/testing/ux-v3-email-templates.feature`) | #499 |
+| 6.2.27 | #632 | — | B | **[Implemented, in `develop` via #676]** As a member or guest receiving an e-mail, I want every e-mail to look like the UX v3 app (sober greyscale, one accent) so that the mails feel trustworthy and readable (one shared layout; 8 auth templates incl. the new invite, wired in `supabase/config.toml`; recording-shared design reference; spec `docs/testing/ux-v3-email-templates.feature`) | #499 |
+| 6.2.28 | #633 | — | B | **[Planned, not started]** As a Member who uses the app in my own language, I want every e-mail (sign-in, sign-up, password reset, change e-mail and share notifications) in that language so that I understand what to do without guessing | #632 |
+| 6.2.29 | #653 | `G1.7` | C | **[Planned, not started]** As a Gatekeeper or Admin, I want to choose which version a song opens with (its main version) so that, after duplicates are linked, the best version shows first | #512 |
 | 6.2.30 | #655 | `G1.8` | B | **[Planned, not started]** As a Member whose song was linked as a version of another song, I want to keep editing my own version so that a merge does not take my work out of my hands (split off #598) | #499 |
 | 6.2.31 | #656 | `G1.9` | C | **[Planned, not started]** As a Member whose version sits in another song, I want to make my version its own song again so that I am not kept in a merge I do not agree with (split off #598) | #499 |
-| 6.2.33 | #668 | `G1.11` | C | **[Implemented on `feat/668-gatekeeper-suggest-link`, PR into `develop`]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
+| 6.2.33 | #668 | `G1.11` | C | **[Implemented, in `develop` via #669]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
+| 6.2.34 | #650 | `G1.6` | C | **[Planned, not started]** As a Member, I want to see existing songs that look like the one I am adding so that I can open the existing song, suggest my song as a version of it, or cancel instead of creating a duplicate | #598 |
 | 6.2.32 | #667 | `G1.10` | C | **[Planned, not started]** As a Gatekeeper, I want to propose a change to a song's details (title, aliases, authors, original artist) so that quality improves without editing songs I do not own; decided by the owner, an admin or another gatekeeper; members too with tighter limits | #498 |
 
 **Story 6.2.2 acceptance criteria** (superseded by Story 6.1.40 / #586, owner decision Nov 13, 2026: Practice shows one availability dot for media or takes; kept for history; executable: `docs/testing/ux-v2-song-action-bar.feature` `@e2e`, with component coverage in `songActionBarComponent.test.tsx`):
@@ -2664,6 +2687,103 @@ Scenario: Counts respect what I may read
   Then the owner sees songbook "book-570" with count 5
   When an admin requests search filter counts
   Then the admin sees songbook "book-570" with count 5
+```
+
+## Phase 7: Domain Integrity
+
+Business rules that must hold under failure and concurrency: one user action that changes several rows is one transaction. Personas: **Contributor**, **Member**, **singer**. GitHub epic **#550** (DDD audit of Nov 13, 2026, re-audited Nov 14). Only the stories with a visible effect for users are listed here; the maintainer stories 7.1.5 (one server-side write path, #555), 7.1.6 (recordings module split, #556) and 7.1.7 (glossary and context map, #557) live in the issue only.
+
+### Epic 7.1: Domain Integrity
+
+| Story | Issue | Code | Pri | Title | Blocked by |
+|---|---|---|---|---|---|
+| 7.1.1 | #551 | `D1.1` | A | **[Planned, not started]** As a Contributor, I want the chords and melody badges of a song to always match its versions so that filters and badges never lie after an edit | — |
+| 7.1.2 | #552 | `D1.2` | A | **[Planned, not started]** As a Contributor, I want saving a song to succeed or fail as a whole so that I never end up with a song without a version or without its categories | #551 |
+| 7.1.3 | #553 | `D2.1` | A | **[Planned, not started]** As a Member, I want my Favorites to be a real system playlist so that a playlist I name "My Favorites" can never break it or get locked | — |
+| 7.1.4 | #554 | `D2.2` | B | **[Planned, not started]** As a Member, I want a song to appear at most once in a playlist, in a stable order, so that a double tap or two devices never create duplicates | #553 |
+| 7.1.8 | #558 | `D5.1` | A | **[Planned, not started]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
+
+Priority **A** = start first, **B** = after its blocker. Acceptance criteria (Gherkin) live in each GitHub issue and move to an executable feature file when a story starts.
+
+## Phase 8: Integrations (MCP & API)
+
+Members use Sacred Fire Songs from an AI assistant (Claude, ChatGPT, Cursor, …) through a **Model Context Protocol (MCP) server** built into the app, authenticated with a **personal access token** created in their settings. Example: *"Find three Spanish songs about water in the key of D, and put them in my playlist for Saturday's circle."* Personas: **Member**, **Musician**, **Admin**, **self-hoster**. GitHub epic **#681**.
+
+### Epic 8.1: MCP Server & Personal Access Tokens
+
+**Non-negotiables**
+- **RLS stays the only gatekeeper.** An MCP call runs as the token's owner (role `authenticated`) or as `anon`; no tool reads with the service role. A token never sees or does more than its owner can in the browser; scopes only narrow that.
+- **Tokens are secrets:** stored as a hash only, shown once, scoped, expiring, revocable, and checked against the owner's current status on every request.
+- **One write path:** MCP tools call the same server queries, Server Actions and database functions as the UI.
+- **No bulk export:** paged results, a hard page-size cap and rate limits.
+- **Off by default for self-hosters:** `FEATURES.mcp` plus an env switch; when off, the route returns 404 and the settings tab is hidden.
+
+**API exposed to AI clients** (`/api/mcp`, MCP Streamable HTTP, `Authorization: Bearer sfs_pat_…`)
+
+| Tier | Scope | Tools | Release |
+|---|---|---|---|
+| 1 Read the songbook | `songs:read` (anonymous: public songs only) | `search_songs`, `get_song`, `get_song_version` (ChordPro / text / lyrics only, transpose, capo), `list_categories`, `list_songbooks` / `get_songbook`, `list_artists`; resources `sfs://songs/{id}` and `sfs://songs/{id}/versions/{versionId}`; prompts `plan_playlist`, `explain_song` | 1 |
+| 2 My library | `library:read`, `library:write` | `list_playlists` / `get_playlist`, `create_playlist`, `add_to_playlist` / `remove_from_playlist` / `reorder_playlist`, `list_favorites` / `set_favorite`, `recently_viewed` | 1 |
+| 3 Contribute | `songs:write` | `create_song_draft` (always a private draft), `add_version_draft`, `suggest_song_link` | 2 |
+
+Deliberately **not** exposed: recordings and takes, deleting songs, versions or playlists, publishing a song, admin and gatekeeper decisions, account settings and tokens themselves (a token cannot create tokens).
+
+| Story | Issue | Group | Title | Release |
+|---|---|---|---|---|
+| 8.1.1 | #707 | `G1.1` Tokens | **[Planned, not started]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
+| 8.1.2 | #708 | `G1.2` Tokens | **[Planned, not started]** As a Member, I want to create, see and revoke access tokens in my settings so that I can connect an AI assistant to my songbook and cut it off again | 1 |
+| 8.1.3 | #709 | `G1.3` Tokens | **[Planned, not started]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
+| 8.1.4 | #710 | `G2.1` Server | **[Planned, not started]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
+| 8.1.5 | #711 | `G3.1` Read | **[Planned, not started]** As a Member, I want my AI assistant to search and browse the songbook so that it can find songs by words, language, theme or songbook | 1 |
+| 8.1.6 | #712 | `G3.2` Read | **[Planned, not started]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
+| 8.1.7 | #713 | `G4.1` Library | **[Planned, not started]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
+| 8.1.8 | — | `G5` Contribute | **[Planned, no issue yet]** As a Member, I want my AI assistant to create private song drafts and suggest song links so that I can add songs without typing them into the form | 2 |
+| 8.1.9 | — | `G6` Ops | **[Planned, no issue yet]** As an Admin, I want to list and revoke any token, switch MCP off globally and keep the usage log short so that I can stop misuse at once | 2 |
+| 8.1.10 | — | `G6` Docs | **[Planned, no issue yet]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 2 |
+| 8.1.11 | — | `G7` Later | **[Planned, no issue yet]** As a Member, I want my AI client to sign in with OAuth 2.1 instead of a pasted token so that connectors such as claude.ai and ChatGPT work without copying secrets | later |
+
+**Epic 8.1 acceptance criteria** (main scenarios from #681; every story issue holds its own):
+
+```gherkin
+Feature: MCP access with personal access tokens
+
+  Scenario: A member creates a token and sees it only once
+    Given I am signed in as a member
+    And the MCP feature is enabled
+    When I create an access token named "Claude Code" with scope "songs:read" that expires in 90 days
+    Then the full token is shown once with a copy button
+    And afterwards the token list shows only its name, prefix, scopes, expiry and last use
+
+  Scenario: Only the hash is stored
+    When a member creates an access token
+    Then the database holds a hash of the token, never the token itself
+
+  Scenario: A token reads what its owner may read
+    Given my token has scope "songs:read"
+    When my AI client calls "search_songs" with query "agua"
+    Then it gets public songs and my own private songs that match
+    And it never gets another member's private song
+
+  Scenario: Anonymous clients see the public catalog only
+    Given an MCP client without a token
+    When it calls "get_song" for a private song
+    Then the answer is "not found"
+
+  Scenario: Scopes narrow what a token may do
+    Given my token has only scope "songs:read"
+    When my AI client calls "create_playlist"
+    Then the call is refused with an "insufficient scope" error
+    And no playlist is created
+
+  Scenario: A token never escalates privileges
+    Given I am an admin and my token has every scope
+    When my AI client tries to change a member's role through any tool or database function
+    Then the call is refused
+
+  Scenario: A revoked or expired token stops working at once
+    Given I revoked my token "Claude Code"
+    When my AI client calls any tool with it
+    Then the call is refused with 401 and no data is returned
 ```
 
 ## Roles & Permissions Summary

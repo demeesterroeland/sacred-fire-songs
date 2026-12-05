@@ -32,8 +32,9 @@ describe('Epic 3.6 in the epics and user stories document', () => {
 
   it('gives every story a status in its own header line', () => {
     const stories = parseStories(epic);
-    expect(stories.map((s: { id: string }) => s.id)).toEqual(['3.6.1', '3.6.2', '3.6.3', '3.6.4', '3.6.5', '3.6.6']);
-    for (const s of stories) expect(s.status, `Story ${s.id}`).toBe('Implemented');
+    expect(stories.map((s: { id: string }) => s.id)).toEqual(Array.from({ length: 10 }, (_, i) => `3.6.${i + 1}`));
+    for (const s of stories) expect(s.status, `Story ${s.id}`).toMatch(/^(Implemented|Planned, not started)$/);
+    for (const s of stories.slice(0, 6)) expect(s.status, `Story ${s.id}`).toBe('Implemented');
   });
 });
 
