@@ -55,7 +55,7 @@ Feature: Admin changes a user's role
       Given the admin changed the role of the member to "gatekeeper"
       When the admin changes the role of the member to "member"
       Then the member's role is "member"
-      And the audit log for the member shows "member" to "gatekeeper", then "gatekeeper" to "member", newest first
+      And the audit log for the member holds both changes: "member" to "gatekeeper" and "gatekeeper" to "member"
 
     @e2e @adminRoles
     Scenario: Cancelling the confirmation changes nothing

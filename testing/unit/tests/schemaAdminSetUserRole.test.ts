@@ -49,6 +49,17 @@ describe('db-schema.sql: admin role change (Story 3.6.4)', () => {
     expect(body).toContain("insert into public.admin_audit_log");
   });
 
+  it('takes the lock before the admin check, so a concurrently demoted caller is refused', () => {
+    const body = fn(migration, 'admin_set_user_role') ?? '';
+    const lock = body.indexOf('pg_advisory_xact_lock');
+    expect(lock).toBeGreaterThan(-1);
+    expect(lock).toBeLessThan(body.indexOf('not public.fn_is_admin()'));
+  });
+
+  it('refuses the legacy musician role', () => {
+    expect(fn(migration, 'admin_set_user_role')).toContain("new_role = 'musician'");
+  });
+
   it('is executable by signed-in callers only', () => {
     for (const sql of [schema, migration]) {
       expect(sql).toContain('revoke all on function public.admin_set_user_role(uuid, public.user_role) from public, anon, service_role');

@@ -156,9 +156,21 @@ Then(/^the (musician|admin)'s role is "(\w+)"$/, async function (account: string
 });
 
 Then('the member gets gatekeeper permissions on the next request', async function () {
-  // The app reads the role from profiles on every request (no role claim in the session token).
-  const [row] = await queryAsUser<{ role: string }>(await idOf('member'), 'SELECT role::text AS role FROM public.profiles WHERE id = auth.uid()');
-  assert.equal(row.role, 'gatekeeper');
+  // The app reads the role from profiles on every request (no role claim in the session token), so a
+  // gatekeeper-only right must work at once: editing a public playlist the member does not own.
+  const db = await seedDb();
+  const {
+    rows: [playlist],
+  } = await db.query<{ id: string }>(
+    `INSERT INTO public.playlists (owner_id, title, is_public) VALUES ($1, 'BDD public playlist', true) RETURNING id`,
+    [await idOf('admin')]
+  );
+  const [row] = await queryAsUser<{ can_edit: boolean }>(
+    await idOf('member'),
+    'SELECT public.fn_can_edit_playlist($1) AS can_edit',
+    [playlist.id]
+  );
+  assert.equal(row.can_edit, true, 'a gatekeeper can edit a public playlist of someone else');
 });
 
 Then(
@@ -183,14 +195,15 @@ Then('the audit log has no entry for the member', async function (this: SongBddW
 });
 
 Then(
-  /^the audit log for the member shows "(\w+)" to "(\w+)", then "(\w+)" to "(\w+)", newest first$/,
+  /^the audit log for the member holds both changes: "(\w+)" to "(\w+)" and "(\w+)" to "(\w+)"$/,
   async function (a: string, b: string, c: string, d: string) {
     const db = await seedDb();
     const { rows } = await db.query<{ details: Row }>(
       `SELECT details FROM public.admin_audit_log WHERE target_user_id = $1 ORDER BY created_at DESC, id LIMIT 2`,
       [await idOf('member')]
     );
-    // Both changes ran in one transaction (same now()), so compare as a set of the two most recent entries.
+    // Both changes ran in one transaction (same now()), so this compares the two most recent entries as a set;
+    // the newest-first order of the history is covered by the @unit scenario.
     const seen = rows.map((r) => `${r.details.old_role}>${r.details.new_role}`).sort();
     assert.deepEqual(seen, [`${a}>${b}`, `${c}>${d}`].sort());
   }

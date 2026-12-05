@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { changeUserRoleAction } from '@/app/actions/adminUserRole';
@@ -35,7 +35,6 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
   const [selected, setSelected] = useState<UserRole>(role);
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
-  const applyButton = useRef<HTMLButtonElement>(null);
 
   // A legacy `musician` account keeps its role in the list so the selector shows the truth.
   const options: UserRole[] = ASSIGNABLE_ROLES.includes(role as (typeof ASSIGNABLE_ROLES)[number])
@@ -95,7 +94,6 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
         </div>
         {!isSelf && (
           <Button
-            ref={applyButton}
             type="button"
             disabled={!changed || pending}
             onClick={() => setConfirming(true)}
@@ -107,7 +105,7 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
       {isSelf && <p className="text-meta text-fg-muted">{t('admin.role.change.selfNote')}</p>}
 
       <Dialog open={confirming} onOpenChange={(open) => !open && cancel()}>
-        <DialogContent className="max-w-md rounded-panel border border-line bg-surface p-6 text-fg shadow-sheet">
+        <DialogContent className="rounded-panel border-line bg-surface text-fg sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-row font-semibold text-fg">
               {t('admin.role.change.confirmTitle', { role: t(`admin.role.${selected}`) })}

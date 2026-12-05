@@ -3,16 +3,15 @@
 import { History } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
-import type { AdminAuditEntry, UserRole } from '@/lib/admin/types';
-
-const ROLES: readonly string[] = ['admin', 'gatekeeper', 'expert', 'musician', 'member'];
+import type { AdminAuditEntry } from '@/lib/admin/types';
+import { isUserRole } from '@/lib/users/roleBadge';
 
 /** Story 3.6.4 (#277): role changes (and later suspensions) of one user, newest first. */
 export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntry[] }) {
   const { t, locale } = useLocale();
 
   const roleLabel = (value: unknown) =>
-    typeof value === 'string' && ROLES.includes(value) ? t(`admin.role.${value as UserRole}`) : String(value ?? '');
+    isUserRole(value) ? t(`admin.role.${value}`) : t('admin.audit.unknownRole');
 
   const describe = (entry: AdminAuditEntry) => {
     const actor = entry.actor_name ?? t('admin.audit.unknownActor');
@@ -23,7 +22,8 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
         to: roleLabel(entry.details.new_role),
       });
     }
-    return t('admin.audit.other', { actor, action: entry.action });
+    // Unknown actions never show their raw identifier (no untranslated UX strings).
+    return t('admin.audit.other', { actor });
   };
 
   return (

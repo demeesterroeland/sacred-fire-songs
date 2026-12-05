@@ -847,7 +847,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.2 and 3.6.3 (#275, #276) are **not started**.
+> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.2 and 3.6.3 (#275, #276) are **not started**.
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 

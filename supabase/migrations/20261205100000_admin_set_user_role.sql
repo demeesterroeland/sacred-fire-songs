@@ -50,6 +50,11 @@ DECLARE
   old_role public.user_role;
   other_active_admins integer;
 BEGIN
+  -- Serialise role changes so two admins cannot demote each other at the same moment.
+  -- Take the lock before the admin check: each later statement gets a fresh snapshot, so a
+  -- caller demoted by a concurrent change is refused once that change commits.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
   IF caller IS NULL OR NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can change roles' USING ERRCODE = '42501';
   END IF;
@@ -58,12 +63,14 @@ BEGIN
     RAISE EXCEPTION 'A user and a role are required' USING ERRCODE = '22023';
   END IF;
 
+  -- The legacy musician role is shown on old accounts but can no longer be assigned.
+  IF new_role = 'musician' THEN
+    RAISE EXCEPTION 'This role can no longer be assigned' USING ERRCODE = '22023';
+  END IF;
+
   IF target_user = caller THEN
     RAISE EXCEPTION 'You cannot change your own role' USING ERRCODE = 'P0001';
   END IF;
-
-  -- Serialise role changes so two admins cannot demote each other at the same moment.
-  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
 
   SELECT p.role INTO old_role FROM public.profiles p WHERE p.id = target_user FOR UPDATE;
   IF NOT FOUND THEN
