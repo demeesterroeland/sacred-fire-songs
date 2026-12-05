@@ -173,4 +173,5 @@
 | **November 24, 2026** | **Fix/A11y (#664)**: Practice drawer focus retry in `useModalFocus` (red unit test, hook fix, 10x E2E on mobile, docs). (estimate) | ~0.75 Hours | Completed |
 | **November 24, 2026** | **Feature/UX (Epic 6.2, #598)**: gatekeepers suggest links too, a reviewer never decides their own suggestion (migration, helpers, UI, @seed and unit tests, docs); story for change proposals written up. (estimate) | ~1.0 Hours | Completed |
 | **November 24, 2026** | **Fix/Review (Epic 6.2, #668)**: review fixes of PR #669 (preview and accept guards, superseded own suggestion, both menu items, fail-closed helpers, new @seed scenarios, docs). (estimate) | ~0.75 Hours | Completed |
-| **Total** | **Development + AI Collaboration** | **~298.8 Hours** | |
+| **December 5, 2026** | **Feature/Admin (Story 3.6.4, #277)**: admin changes a user's role: feature file and tests first, migration (audit log, `admin_set_user_role`, stricter profile guard), server action, role selector with confirmation dialog, history section, 8-locale i18n, @unit/@seed/@e2e scenarios, docs. (estimate) | ~3.0 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~301.8 Hours** | |
