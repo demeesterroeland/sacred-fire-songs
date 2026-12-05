@@ -63,6 +63,25 @@ describe('checkDocsGuard', () => {
     expect(r.warnings).toEqual([]);
   });
 
+  it('fails a renamed versioned docs file that also edits the version header', () => {
+    const r = checkDocsGuard({
+      head: 'feat/300-x',
+      files: [{ filename: 'docs/guides/renamed-guide.md', status: 'renamed', patch: versionPatch, versioned: true }],
+    });
+    expect(r.ok).toBe(false);
+    expect(r.errors[0]).toContain('renamed-guide.md');
+  });
+
+  it('warns when a renamed versioned docs file has no changelog fragment for it', () => {
+    const r = checkDocsGuard({
+      head: 'feat/300-x',
+      files: [{ filename: 'docs/guides/renamed-guide.md', status: 'renamed', patch: '@@ -1 +1,2 @@\n a\n+b\n', versioned: true }],
+    });
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]).toContain('docs/guides/renamed-guide.md');
+  });
+
   it('warns (does not fail) when a versioned docs file changes without a changelog fragment for it', () => {
     const r = checkDocsGuard({
       head: 'feat/300-x',

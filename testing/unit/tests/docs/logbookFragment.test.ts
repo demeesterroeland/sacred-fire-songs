@@ -67,6 +67,16 @@ describe('parseSessionFragment', () => {
     ]);
   });
 
+  it('escapes unescaped pipes in time row activities and preserves already-escaped pipes', () => {
+    const withPipes = `${FRAGMENT}| 2026-12-06 | Fix A | B and C \\| D | 1.25 |\n`;
+    const f = parseSessionFragment(withPipes, '2026-12-05-277-admin-role.md');
+    expect(f.time[2]).toEqual({
+      date: '2026-12-06',
+      activity: 'Fix A \\| B and C \\| D',
+      hours: 1.25,
+    });
+  });
+
   it.each(['## Tasks', '## Walkthrough', '## Time'])('refuses a fragment without "%s"', (heading) => {
     const broken = FRAGMENT.replace(heading, '## Other');
     expect(() => parseSessionFragment(broken, '2026-12-05-277-admin-role.md')).toThrow(heading);

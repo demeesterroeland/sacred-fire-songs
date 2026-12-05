@@ -48,6 +48,13 @@ describe('check-docs-guard.mjs', () => {
     expect(r.stdout).toContain('::error title=Docs fragments::');
   });
 
+  it('detects version headers on renamed docs files and warns when no fragment targets them', () => {
+    const r = run([{ filename: 'docs/guides/user-guide.md', status: 'renamed', patch: '@@ -1 +1,2 @@\n a\n+b\n' }]);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('::warning title=Docs fragments::');
+    expect(r.stdout).toContain('docs/guides/user-guide.md');
+  });
+
   it('never fails when it cannot read the pull request', () => {
     const r = spawnSync('node', [SCRIPT], { encoding: 'utf8', env: { ...process.env, PR_HEAD: 'feat/1-x', DOCS_GUARD_FILES: join(dir, 'missing.json'), GITHUB_STEP_SUMMARY: summary } });
     expect(r.status).toBe(0);
