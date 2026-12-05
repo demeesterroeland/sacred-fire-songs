@@ -44,7 +44,12 @@ jobs:
       - name: Run pgTAP database tests
         run: npm run test:db
       - name: Run seeded BDD scenarios
-        run: npm run test:bdd:seed
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY)=')"
+          export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
+          npm run test:bdd:seed
       - name: Verify fresh-install db-schema.sql
         env:
           PGPASSWORD: postgres
