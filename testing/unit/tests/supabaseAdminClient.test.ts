@@ -28,14 +28,14 @@ describe('createAdminClient', () => {
     expect(createAdminClient({ NODE_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL_DEV: 'http://127.0.0.1:54321', SUPABASE_SECRET_KEY: 'k' })).not.toBeNull();
   });
 
-  it('is imported only by the share e-mail and the user suspension server actions', () => {
+  it('is imported only by the share e-mail, the user suspension and the admin user server actions', () => {
     // The secret key bypasses row-level security: every new caller needs a review.
     const importers = ['app', 'components', 'hooks', 'context', 'lib']
       .flatMap((d) => sourceFiles(join(root, d)))
       .filter((f) => /from\s+['"](@\/lib\/supabase\/admin|\.{1,2}\/(supabase\/)?admin)['"]/.test(readFileSync(f, 'utf8')))
       .map((f) => relative(root, f));
-    expect(importers).toEqual(['app/actions/userSuspension.ts', 'lib/actions/notifications.ts']);
-    for (const file of importers) expect(readFileSync(join(root, file), 'utf8')).toMatch(/^'use server';/);
+    expect(importers).toEqual(['app/actions/userSuspension.ts', 'lib/actions/adminUsers.ts', 'lib/actions/notifications.ts']);
+    for (const f of importers) expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
   });
 
   it('the secret key is never a public (NEXT_PUBLIC_) variable', () => {
