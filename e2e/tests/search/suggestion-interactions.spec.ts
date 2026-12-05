@@ -1,11 +1,11 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
-import { songMenuButton } from '../fixtures/songMenu';
+import { openSongControls } from '../../fixtures/songControls';
+import { songMenuButton } from '../../fixtures/songMenu';
 import AxeBuilder from '@axe-core/playwright';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { VALIDATION_1_REVIEW_FIXTURE_IDS as IDS } from '../fixtures/ids';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../lib/i18n';
+import { ROLES } from '../../fixtures/roles';
+import { VALIDATION_1_REVIEW_FIXTURE_IDS as IDS } from '../../fixtures/ids';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
 
 /**
  * UX v2 validation round 1, review round: findings B1 and H1 (search suggestions panel).

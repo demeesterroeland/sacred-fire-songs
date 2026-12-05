@@ -3,7 +3,7 @@
 // list, as a member, light and dark. Read-only: nothing is saved.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 const THEMES = ['light', 'dark'] as const;
 

@@ -1,8 +1,8 @@
-import { openPracticeRecordTab, expectPracticeStaysOpen } from '../fixtures/songActions';
+import { openPracticeRecordTab, expectPracticeStaysOpen } from '../../fixtures/songActions';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { TAKE_ACTIONS_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { TAKE_ACTIONS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.17 / G4.4 (#401): the actions of a take open as a grouped bottom sheet.

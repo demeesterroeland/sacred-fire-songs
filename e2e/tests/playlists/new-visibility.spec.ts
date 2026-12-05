@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.32 / G8.3 (#416): New Playlist explains private vs public in one line

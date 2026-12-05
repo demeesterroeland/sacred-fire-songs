@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
+import { openSongControls } from '../../fixtures/songControls';
 import pg from 'pg';
-import { DEFAULT_LYRIC_STEP, LYRIC_STEPS } from '../../lib/design/tokens';
+import { DEFAULT_LYRIC_STEP, LYRIC_STEPS } from '../../../lib/design/tokens';
 
 /**
  * Story 6.1.6 / G2.1 (#390): `Chords · A− · A+` reader toolbar under the song title.

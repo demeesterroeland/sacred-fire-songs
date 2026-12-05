@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
-import { openSongMenu } from '../fixtures/songMenu';
+import { openSongControls } from '../../fixtures/songControls';
+import { openSongMenu } from '../../fixtures/songMenu';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { VALIDATION_1_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { VALIDATION_1_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * UX v2 validation round 1, fixes 3 to 7 (fixes 1 and 2 live in ux-v2-reader-tools / ux-v2-song-meta).

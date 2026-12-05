@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
 import { createClient } from '@supabase/supabase-js';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.38 (#534): one badge per role on a profile page.

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.5 / G1.5 (#389): no "Coming soon" placeholder in Library, Account Settings or the song form.

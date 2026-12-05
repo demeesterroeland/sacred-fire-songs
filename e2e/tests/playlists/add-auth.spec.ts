@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 // #321: a logged-in user opening "New Playlist" was bounced to /auth/login
 // (without next=) on the first render and from there to the home page.

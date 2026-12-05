@@ -2,7 +2,7 @@
 // browser: on the Add song page every category tag has the same colours in light and dark mode; a selected tag
 // shows inverted greys and is announced as pressed. Read-only: the form is never saved.
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 const THEMES = ['light', 'dark'] as const;
 

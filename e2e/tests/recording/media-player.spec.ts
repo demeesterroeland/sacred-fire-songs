@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { clickPractice } from '../fixtures/songActions';
+import { clickPractice } from '../../fixtures/songActions';
 
 test.describe('Practice Media Player E2E Tests', () => {
   let songUrl = '';

@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
+import { openSongControls } from '../../fixtures/songControls';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { VALIDATION_2_FIXTURE_IDS as IDS } from '../fixtures/ids';
-import { openSongMenu, songMenuButton } from '../fixtures/songMenu';
+import { ROLES } from '../../fixtures/roles';
+import { VALIDATION_2_FIXTURE_IDS as IDS } from '../../fixtures/ids';
+import { openSongMenu, songMenuButton } from '../../fixtures/songMenu';
 
 /**
  * UX v2 validation round 2 (batch 2): the owner's second phone and desktop run.

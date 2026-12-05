@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { ADMIN_USERS_FIXTURE_IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { ADMIN_USERS_FIXTURE_IDS } from '../../fixtures/ids';
 
 /**
  * Story 3.6.1 – Admin users overview, details and contributions (#258).

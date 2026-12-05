@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 3.6.4 – Admin changes a user's role (#277).

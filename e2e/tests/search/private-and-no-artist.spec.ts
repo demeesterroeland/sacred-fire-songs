@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { NO_ARTIST_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { NO_ARTIST_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * #564: a song that is not public is "Private", never "Draft". #565: a song without an author shows

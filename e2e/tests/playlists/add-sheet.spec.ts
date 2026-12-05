@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.30 / G8.1 (#414): Add to playlist is a bottom sheet with "New playlist"

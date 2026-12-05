@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { clickPractice } from '../fixtures/songActions';
-import { ROLES } from '../fixtures/roles';
+import { clickPractice } from '../../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.13 / G3.2 (#397): the player and the reference tab are calm and exact.

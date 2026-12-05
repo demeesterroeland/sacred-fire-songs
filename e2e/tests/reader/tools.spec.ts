@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
+import { openSongControls } from '../../fixtures/songControls';
 import pg from 'pg';
-import { openSongMenu, songMenuButton, songMenuSheet } from '../fixtures/songMenu';
-import { ROLES } from '../fixtures/roles';
+import { openSongMenu, songMenuButton, songMenuSheet } from '../../fixtures/songMenu';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.10 / G2.5 (#394): auto-scroll and transpose live in the reader toolbar (phones, 390 px).

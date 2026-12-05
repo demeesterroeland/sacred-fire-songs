@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { openPracticeRecordTab } from '../fixtures/songActions';
-import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { openPracticeRecordTab } from '../../fixtures/songActions';
+import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.16 / G4.3 (#400): take status is readable text, not a tooltip.

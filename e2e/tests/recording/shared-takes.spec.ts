@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { openPracticeRecordTab } from '../fixtures/songActions';
-import { SHARED_TAKES_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { openPracticeRecordTab } from '../../fixtures/songActions';
+import { SHARED_TAKES_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.15 / G4.2 (#399), UXD-3: takes shared with me are listed apart from

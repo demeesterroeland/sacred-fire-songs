@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.9 / G2.4 (#393): sticky Practice · Playlist · ♥ action bar on the song page (phones).

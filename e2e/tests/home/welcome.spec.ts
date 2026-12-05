@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.28 / G6.3 (#412): a first-time visitor sees a welcome line, a search field and a

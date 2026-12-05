@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 // Story 6.1.22 (G5.1, #406): an unknown URL is a real 404 for every role, never a login redirect.
 //

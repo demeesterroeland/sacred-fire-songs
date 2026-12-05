@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
-import { clickPractice } from '../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
+import { clickPractice } from '../../fixtures/songActions';
 
 /**
  * Story 6.1.20 / G4.7 (#404): level meter, optional count-in and remaining time in the

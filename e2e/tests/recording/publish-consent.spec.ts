@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { openPracticeRecordTab } from '../fixtures/songActions';
-import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { openPracticeRecordTab } from '../../fixtures/songActions';
+import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.21 / G4.8 (#405): the publish dialog names the song and says who will hear the take.

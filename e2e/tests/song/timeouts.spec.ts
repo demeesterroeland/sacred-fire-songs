@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 test.describe('Song Detail Timeout & Fallbacks', () => {
   let songUrl: string;

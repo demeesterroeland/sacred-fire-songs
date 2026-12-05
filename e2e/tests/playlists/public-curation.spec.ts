@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 import pg from 'pg';
 
 const testPlaylistId = 'aaaaaaaa-0001-4000-a000-000000000001';

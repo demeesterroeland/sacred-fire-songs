@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 3.6.3 – Admin suspends and reactivates user accounts (#276).

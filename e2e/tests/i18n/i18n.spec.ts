@@ -1,13 +1,13 @@
 import { test, expect, type Page, type BrowserContext, type Locator } from '@playwright/test';
-import en from '../../messages/en';
-import nl from '../../messages/nl';
-import es from '../../messages/es';
-import it from '../../messages/it';
-import ru from '../../messages/ru';
-import qu from '../../messages/qu';
-import fr from '../../messages/fr';
-import pt from '../../messages/pt';
-import { ROLES, passwordFor } from '../fixtures/roles';
+import en from '../../../messages/en';
+import nl from '../../../messages/nl';
+import es from '../../../messages/es';
+import it from '../../../messages/it';
+import ru from '../../../messages/ru';
+import qu from '../../../messages/qu';
+import fr from '../../../messages/fr';
+import pt from '../../../messages/pt';
+import { ROLES, passwordFor } from '../../fixtures/roles';
 
 /**
  * Story 3.7.1 (#246) – @e2e scenarios of testing/bdd/features/i18n.feature.

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
-import { clickPractice } from '../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
+import { clickPractice } from '../../fixtures/songActions';
 
 /**
  * Story 6.1.12 / G3.1 (#396), UXD-5: the mini player appears only after play.

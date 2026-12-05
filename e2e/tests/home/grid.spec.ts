@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.36 (#488): on Home the recently added songs sit in the columns of the category grid

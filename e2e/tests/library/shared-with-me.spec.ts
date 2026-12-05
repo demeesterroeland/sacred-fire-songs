@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { clickPractice } from '../fixtures/songActions';
-import { SHARED_WITH_ME_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { clickPractice } from '../../fixtures/songActions';
+import { SHARED_WITH_ME_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.19 / G4.6 (#403), UXD-3: "Shared with me" + the bell. Gherkin:

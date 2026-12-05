@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import pg from 'pg';
-import { ROLES, passwordFor } from '../fixtures/roles';
-import { clickPractice } from '../fixtures/songActions';
-import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES, passwordFor } from '../../fixtures/roles';
+import { clickPractice } from '../../fixtures/songActions';
+import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.21 / G4.8 (#405), UXD-2: guests hear public takes (with the singer consent) on the

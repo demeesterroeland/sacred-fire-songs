@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 // Story 6.1.26 / G6.1 (#410): one GuestGate on every members-only screen —
 // a locked preview with the reason and a "Sign in" link that carries next= back.

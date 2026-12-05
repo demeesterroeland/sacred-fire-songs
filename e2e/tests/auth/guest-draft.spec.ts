@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ROLES, passwordFor } from '../fixtures/roles';
+import { ROLES, passwordFor } from '../../fixtures/roles';
 
 // Story 6.1.27 / G6.2 (#411) — testing/bdd/features/ux-v2-guest-draft.feature
 // A guest on Add Song sees before typing that saving needs an account; the draft

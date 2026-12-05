@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import en from '../../messages/en';
-import { ROLES } from '../fixtures/roles';
+import en from '../../../messages/en';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Issue #353 – @e2e scenarios of testing/bdd/features/offline.feature. Service worker

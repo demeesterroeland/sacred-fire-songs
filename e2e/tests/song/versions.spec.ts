@@ -1,9 +1,9 @@
 import { test, expect as baseExpect, type Page } from '@playwright/test';
-import { openSongControls } from '../fixtures/songControls';
+import { openSongControls } from '../../fixtures/songControls';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { VARIANT_SLOT_FIXTURE_IDS as IDS } from '../fixtures/ids';
-import { clickPractice } from '../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
+import { VARIANT_SLOT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
+import { clickPractice } from '../../fixtures/songActions';
 
 // The first render of a song can need a retry of its 4.5 s query on a busy machine.
 const expect = baseExpect.configure({ timeout: 15_000 });

@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { SHARE_EXPLAIN_FIXTURE_IDS as IDS } from '../fixtures/ids';
-import { openPracticeRecordTab } from '../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
+import { SHARE_EXPLAIN_FIXTURE_IDS as IDS } from '../../fixtures/ids';
+import { openPracticeRecordTab } from '../../fixtures/songActions';
 
 /**
  * Story 6.1.18 / G4.5 (#402): the Share dialog explains who can be found and what sharing does on

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ROLES } from '../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.24 / G5.3 (#408), UXD-1: the bottom bar is Home · Search · Library.

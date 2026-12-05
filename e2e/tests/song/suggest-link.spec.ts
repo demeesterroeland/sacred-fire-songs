@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import en from '../../messages/en';
-import { ROLES } from '../fixtures/roles';
+import en from '../../../messages/en';
+import { ROLES } from '../../fixtures/roles';
 import {
   SUGGEST_BADGE_FIXTURE_IDS as BADGE,
   SUGGEST_BADGE_TITLES as BADGE_TITLES,
   SUGGEST_LINK_FIXTURE_IDS as IDS,
   SUGGEST_LINK_TITLES as TITLES,
-} from '../fixtures/ids';
-import { openSongMenu } from '../fixtures/songMenu';
+} from '../../fixtures/ids';
+import { openSongMenu } from '../../fixtures/songMenu';
 
 /**
  * Story 6.2.26 / G1.5 (#598): a member suggests a song as a version of another song, an admin links them from the

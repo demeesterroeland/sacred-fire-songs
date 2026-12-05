@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
 import { createClient } from '@supabase/supabase-js';
-import { ROLES, passwordFor } from '../fixtures/roles';
-import { PROFILE_PLAYBACK_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES, passwordFor } from '../../fixtures/roles';
+import { PROFILE_PLAYBACK_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * #490: recordings on a singer profile play on the page, one at a time, and the row opens

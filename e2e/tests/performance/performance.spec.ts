@@ -18,8 +18,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { performanceUtils } from '../fixtures/performance';
-import { PerformanceResult } from '../fixtures/performance';
+import { performanceUtils } from '../../fixtures/performance';
+import { PerformanceResult } from '../../fixtures/performance';
 
 // Helper function to clear browser cache
 const clearBrowserCache = async (page: Page) => {

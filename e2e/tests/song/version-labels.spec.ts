@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import { VERSION_LABELS_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { VERSION_LABELS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.2.6 / G1.1 (#509): each version is named after its songbook or language, in the order original,

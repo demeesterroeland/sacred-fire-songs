@@ -1,10 +1,10 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { songMenuButton } from '../fixtures/songMenu';
+import { songMenuButton } from '../../fixtures/songMenu';
 import AxeBuilder from '@axe-core/playwright';
 import pg from 'pg';
-import { ROLES } from '../fixtures/roles';
-import { clickPractice, expectPracticeStaysOpen } from '../fixtures/songActions';
-import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../fixtures/ids';
+import { ROLES } from '../../fixtures/roles';
+import { clickPractice, expectPracticeStaysOpen } from '../../fixtures/songActions';
+import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.34 / G9.2 (#418): the song page and the Practice panel pass an accessibility audit.
