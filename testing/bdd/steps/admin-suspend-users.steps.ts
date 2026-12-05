@@ -46,6 +46,13 @@ interface SuspendBddState {
   failure?: DbFailure | null;
   rowCount?: number | null;
   playlistId?: string;
+  previousSuspension?: SuspensionSnapshot;
+}
+
+interface SuspensionSnapshot extends QueryResultRow {
+  suspended_at: string | null;
+  suspended_by: string | null;
+  suspension_reason: string | null;
 }
 
 const states = new WeakMap<object, SuspendBddState>();
@@ -233,6 +240,27 @@ When('the admin reactivates the member in the database', async function (this: S
   assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
 });
 
+When("the admin's reactivation is rolled back after the Auth change fails", async function (this: SongBddWorld) {
+  const memberId = await idOf('member');
+  const [row] = await writeAs<{ snapshot: SuspensionSnapshot }>(
+    this,
+    'admin',
+    `SELECT public.fn_admin_set_user_suspension($1, false, NULL) AS snapshot`,
+    [memberId],
+  );
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+  assert.ok(row?.snapshot);
+  state(this).previousSuspension = row.snapshot;
+
+  await writeAs(
+    this,
+    'admin',
+    `SELECT public.fn_admin_set_user_suspension($1, true, $2, true, $3::jsonb)`,
+    [memberId, 'Reactivation rolled back: sign-in could not be restored', JSON.stringify(row.snapshot)],
+  );
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+});
+
 Given('the member is suspended', async function (this: SongBddWorld) {
   await asOwner(
     `UPDATE public.profiles
@@ -304,6 +332,16 @@ Then("the member's status is {string} and no suspension details remain", async f
   assert.equal(p.suspension_reason, null);
 });
 
+Then("the member's original suspension metadata is restored", async function (this: SongBddWorld) {
+  const previous = state(this).previousSuspension;
+  assert.ok(previous);
+  const current = await profileOf('member');
+  assert.equal(current.status, 'suspended');
+  assert.equal(current.suspended_at?.getTime(), Date.parse(previous.suspended_at ?? ''));
+  assert.equal(current.suspended_by, previous.suspended_by);
+  assert.equal(current.suspension_reason, previous.suspension_reason);
+});
+
 interface AuditRow extends QueryResultRow {
   action: string;
   actor_id: string | null;
@@ -340,6 +378,17 @@ Then(
     assert.equal(rows[0].actor_id, await idOf('admin'));
   },
 );
+
+Then('the rollback reason is recorded in the audit log', async function (this: SongBddWorld) {
+  const rows = await auditFor('member');
+  assert.equal(rows.length, 2);
+  const rollbackEntry = rows.find((row) => row.action === 'user_suspended');
+  assert.ok(rollbackEntry);
+  assert.deepEqual(rollbackEntry.details, {
+    reason: state(this).previousSuspension?.suspension_reason,
+    rollback_reason: 'Reactivation rolled back: sign-in could not be restored',
+  });
+});
 
 Then('a guest can still read the playlist {string}', async function (this: SongBddWorld, title: string) {
   const rows = await queryAsAnon('SELECT title FROM public.playlists WHERE title = $1', [title]);

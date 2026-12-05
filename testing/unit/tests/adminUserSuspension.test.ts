@@ -17,11 +17,21 @@ const TARGET = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';
 
 type RpcResult = { data: unknown; error: { code?: string; message: string; hint?: string } | null };
 
-function makeDeps(opts: { rpc?: RpcResult[]; ban?: { error: unknown }[]; adminClient?: null } = {}) {
+function makeDeps(opts: {
+  rpc?: RpcResult[];
+  ban?: { error: unknown }[];
+  banThrows?: Error[];
+  adminClient?: null;
+} = {}) {
   const rpcResults = [...(opts.rpc ?? [])];
   const banResults = [...(opts.ban ?? [])];
+  const banThrows = [...(opts.banThrows ?? [])];
   const rpc = vi.fn(async () => rpcResults.shift() ?? { data: null, error: null });
-  const updateUserById = vi.fn(async () => banResults.shift() ?? { error: null });
+  const updateUserById = vi.fn(async () => {
+    const thrown = banThrows.shift();
+    if (thrown) throw thrown;
+    return banResults.shift() ?? { error: null };
+  });
   const deps: SuspensionDeps = {
     userClient: { rpc } as unknown as SuspensionDeps['userClient'],
     adminClient: (opts.adminClient === null
@@ -123,6 +133,23 @@ describe('suspendUser', () => {
     expect(updateUserById).toHaveBeenCalledExactlyOnceWith(TARGET, { ban_duration: SUSPENDED_BAN_DURATION });
   });
 
+  it('keeps the database refusal when repairing the Auth ban throws', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { deps } = makeDeps({
+      rpc: [dbError('already_suspended')],
+      banThrows: [new Error('network failed')],
+    });
+    try {
+      expect(await suspendUser({ ...deps, reason: 'r' })).toEqual({ ok: false, code: 'already_suspended' });
+      expect(log).toHaveBeenCalledWith(
+        '[userSuspension] repairing the ban failed',
+        expect.objectContaining({ message: 'network failed' }),
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('logs a rollback that the database refuses', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { deps } = makeDeps({ rpc: [{ data: null, error: null }, dbError('not_admin')], ban: [{ error: { message: 'boom' } }] });
@@ -140,6 +167,17 @@ describe('suspendUser', () => {
     expect(rpc).toHaveBeenLastCalledWith('fn_admin_set_user_suspension', expect.objectContaining({
       p_target: TARGET,
       p_suspend: false,
+      p_rollback: true,
+    }));
+  });
+
+  it('rolls the database back when the Auth ban throws', async () => {
+    const { deps, rpc } = makeDeps({ banThrows: [new Error('network failed')] });
+    expect(await suspendUser({ ...deps, reason: 'r' })).toEqual({ ok: false, code: 'failed' });
+    expect(rpc).toHaveBeenLastCalledWith('fn_admin_set_user_suspension', expect.objectContaining({
+      p_target: TARGET,
+      p_suspend: false,
+      p_rollback: true,
     }));
   });
 });
@@ -169,11 +207,39 @@ describe('reactivateUser', () => {
   });
 
   it('suspends again when lifting the ban fails, so state stays consistent', async () => {
-    const { deps, rpc } = makeDeps({ ban: [{ error: { message: 'boom' } }] });
+    const previousSuspension = {
+      suspended_at: '2026-12-05T12:00:00.000Z',
+      suspended_by: 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
+      suspension_reason: 'Original reason',
+    };
+    const { deps, rpc } = makeDeps({
+      rpc: [{ data: previousSuspension, error: null }],
+      ban: [{ error: { message: 'boom' } }],
+    });
     expect(await reactivateUser(deps)).toEqual({ ok: false, code: 'failed' });
     expect(rpc).toHaveBeenCalledTimes(2);
     expect(rpc).toHaveBeenLastCalledWith('fn_admin_set_user_suspension', expect.objectContaining({
       p_suspend: true,
+      p_rollback: true,
+      p_previous_suspension: previousSuspension,
+    }));
+  });
+
+  it('restores suspension metadata when lifting the Auth ban throws', async () => {
+    const previousSuspension = {
+      suspended_at: '2026-12-05T12:00:00.000Z',
+      suspended_by: 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
+      suspension_reason: 'Original reason',
+    };
+    const { deps, rpc } = makeDeps({
+      rpc: [{ data: previousSuspension, error: null }],
+      banThrows: [new Error('network failed')],
+    });
+    expect(await reactivateUser(deps)).toEqual({ ok: false, code: 'failed' });
+    expect(rpc).toHaveBeenLastCalledWith('fn_admin_set_user_suspension', expect.objectContaining({
+      p_suspend: true,
+      p_rollback: true,
+      p_previous_suspension: previousSuspension,
     }));
   });
 });
