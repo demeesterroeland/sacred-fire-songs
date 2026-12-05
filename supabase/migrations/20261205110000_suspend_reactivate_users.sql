@@ -20,7 +20,10 @@
 --    PostgREST only checks the token's signature). Restrictive INSERT / UPDATE / DELETE policies on
 --    every table with row-level security, and on storage. Reads stay as they are; the songs, versions
 --    and playlists of a suspended user remain visible to everyone who could see them.
---    A table created later needs the same three policies (see fn_suspension_write_guard_policies).
+--    A table created later needs the same three policies (see fn_suspension_write_guard_policies;
+--    a @seed scenario fails when one is missing).
+--    Known gap until the token expires: older SECURITY DEFINER functions that write bypass RLS and
+--    do not check the status yet (song-link suggestions, fn_clear_catalog_edit); follow-up issue.
 -- The Supabase Auth ban (auth.admin.updateUserById ban_duration) is applied by the Server Action.
 
 -- 1. Status columns -----------------------------------------------------------------------------
@@ -114,7 +117,7 @@ SET search_path = ''
 AS $$
 BEGIN
   IF OLD.role = 'admin' AND OLD.status = 'active'
-    AND NOT (NEW.role = 'admin' AND NEW.status = 'active')
+    AND NOT coalesce(NEW.role = 'admin' AND NEW.status = 'active', false)
   THEN
     -- Serialise, so two admins cannot take each other out at the same moment. Same lock as
     -- admin_set_user_role (Story 3.6.4): a role change and a suspension never race each other.

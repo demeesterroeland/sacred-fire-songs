@@ -443,3 +443,17 @@ Then('the suspension function and the last-admin guard take the advisory lock of
     assert.match(row.def, /pg_advisory_xact_lock\(hashtext\('public\.admin_set_user_role'\)\)/, row.name);
   }
 });
+
+Then('every public table with row-level security has the three {string} policies', async function (prefix: string) {
+  const { rows } = await asOwner(
+    `SELECT c.relname AS table, count(p.polname) FILTER (WHERE p.polname LIKE $1 || '%' AND NOT p.polpermissive) AS guards
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       LEFT JOIN pg_policy p ON p.polrelid = c.oid
+      WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity
+      GROUP BY c.relname`,
+    [prefix],
+  );
+  const missing = (rows as Array<{ table: string; guards: string }>).filter((r) => Number(r.guards) < 3).map((r) => r.table);
+  assert.deepEqual(missing, [], `Tables without the suspension write guard (call fn_suspension_write_guard_policies): ${missing.join(', ')}`);
+});

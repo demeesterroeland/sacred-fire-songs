@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Admin suspends and reactivates user accounts (Story 3.6.3, issue #276)
-# Version: 1.0 | Date: Dec 5, 2026
+# Version: 1.1 | Date: Dec 5, 2026
 #
 # Living Gherkin description of suspending and reactivating a user account (Epic 3.6 #257).
 # Same layering as docs/testing/admin-users.feature:
@@ -19,6 +19,7 @@
 # through the API). The user's songs, versions, recordings and playlists are never touched.
 #
 # Changelog
+#   1.1 – Dec 5, 2026 – Review fixes: retrying repairs a half-done ban; every table with RLS carries the write guard.
 #   1.0 – Dec 5, 2026 – Initial catalogue for Story 3.6.3 acceptance criteria.
 
 @adminSuspend
@@ -159,6 +160,10 @@ Feature: Admin suspends and reactivates user accounts
     Scenario: An active user still writes as before
       When the member tries to create a playlist
       Then the playlist is created
+
+    @seed
+    Scenario: Every table with row-level security carries the suspension write guard
+      Then every public table with row-level security has the three "Suspended accounts" policies
 
   Rule: The audit log is for admins
 

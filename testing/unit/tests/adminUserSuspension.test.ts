@@ -108,7 +108,7 @@ describe('suspendUser', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it.each(['self', 'last_admin', 'not_admin', 'already_suspended', 'not_found'])(
+  it.each(['self', 'last_admin', 'not_admin', 'not_found'])(
     'passes the database refusal %s through and does not ban',
     async (hint) => {
       const { deps, updateUserById } = makeDeps({ rpc: [dbError(hint)] });
@@ -116,6 +116,20 @@ describe('suspendUser', () => {
       expect(updateUserById).not.toHaveBeenCalled();
     },
   );
+
+  it('refuses when the user is already suspended, but makes sure the ban is in place', async () => {
+    const { deps, updateUserById } = makeDeps({ rpc: [dbError('already_suspended')] });
+    expect(await suspendUser({ ...deps, reason: 'r' })).toEqual({ ok: false, code: 'already_suspended' });
+    expect(updateUserById).toHaveBeenCalledExactlyOnceWith(TARGET, { ban_duration: SUSPENDED_BAN_DURATION });
+  });
+
+  it('logs a rollback that the database refuses', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { deps } = makeDeps({ rpc: [{ data: null, error: null }, dbError('not_admin')], ban: [{ error: { message: 'boom' } }] });
+    expect(await suspendUser({ ...deps, reason: 'r' })).toEqual({ ok: false, code: 'failed' });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('rollback failed'), expect.objectContaining({ hint: 'not_admin' }));
+    log.mockRestore();
+  });
 
   it('rolls the database back when the ban fails', async () => {
     const { deps, rpc, updateUserById } = makeDeps({ ban: [{ error: { message: 'boom' } }] });
@@ -142,10 +156,10 @@ describe('reactivateUser', () => {
     expect(updateUserById).toHaveBeenCalledWith(TARGET, { ban_duration: 'none' });
   });
 
-  it('refuses when the user is not suspended and lifts nothing', async () => {
+  it('refuses when the user is not suspended, but makes sure the ban is lifted (repairs a half-done change)', async () => {
     const { deps, updateUserById } = makeDeps({ rpc: [dbError('not_suspended')] });
     expect(await reactivateUser(deps)).toEqual({ ok: false, code: 'not_suspended' });
-    expect(updateUserById).not.toHaveBeenCalled();
+    expect(updateUserById).toHaveBeenCalledExactlyOnceWith(TARGET, { ban_duration: 'none' });
   });
 
   it('refuses when the admin client is not configured, changing nothing', async () => {

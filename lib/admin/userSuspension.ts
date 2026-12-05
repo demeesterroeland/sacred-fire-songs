@@ -8,8 +8,13 @@ import { isUuid } from '@/lib/validation/uuid';
  * Two things change together: `profiles.status` (and the audit entry) in one SECURITY DEFINER
  * database function that re-checks the caller is an admin and enforces the guards, and the Supabase
  * Auth ban (`ban_duration`) so the user cannot sign in or refresh a session. The clients are injected,
- * so this runs against test doubles; the Server Action (`lib/actions/adminUsers.ts`) passes the real
- * ones. Never import this from a client component.
+ * so this runs against test doubles; the Server Action (`app/actions/userSuspension.ts`) passes the
+ * real ones. Client components may import the pure helpers and types (error keys, reason limit); the
+ * secret-key client is only ever created in the Server Action.
+ *
+ * A retry repairs a half-done change: when the database already has the wanted status
+ * (`already_suspended` / `not_suspended`), the Auth ban is still brought in line before the code is
+ * returned, so pressing the button again fixes a failed ban or a failed rollback.
  */
 
 /** Longest reason an admin can give (also checked by the database function). */
@@ -103,10 +108,19 @@ async function setStatus(
 /** Undo the database change after the ban call failed. Best effort: the original failure is reported. */
 async function rollBack(deps: SuspensionDeps, suspend: boolean, reason: string) {
   try {
-    await setStatus(deps.userClient, deps.targetId, suspend, reason);
+    const { error } = await setStatus(deps.userClient, deps.targetId, suspend, reason);
+    if (error) console.error('[userSuspension] rollback failed; retrying the action repairs it', error);
   } catch (error) {
-    console.error('[userSuspension] rollback failed', error);
+    console.error('[userSuspension] rollback failed; retrying the action repairs it', error);
   }
+}
+
+/** Bring the Auth ban in line with a status the database already has (retry after a half-done change). */
+async function repairBan(adminClient: NonNullable<SuspensionDeps['adminClient']>, targetId: string, banned: boolean) {
+  const { error } = await adminClient.auth.admin.updateUserById(targetId, {
+    ban_duration: banned ? SUSPENDED_BAN_DURATION : LIFT_BAN_DURATION,
+  });
+  if (error) console.error('[userSuspension] repairing the ban failed', error);
 }
 
 export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): Promise<SuspensionResult> {
@@ -117,7 +131,11 @@ export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): P
   if (!adminClient) return { ok: false, code: 'not_configured' };
 
   const { error } = await setStatus(userClient, targetId, true, reason);
-  if (error) return { ok: false, code: suspensionErrorCode(error) };
+  if (error) {
+    const code = suspensionErrorCode(error);
+    if (code === 'already_suspended') await repairBan(adminClient, targetId, true);
+    return { ok: false, code };
+  }
 
   const { error: banError } = await adminClient.auth.admin.updateUserById(targetId, {
     ban_duration: SUSPENDED_BAN_DURATION,
@@ -136,7 +154,11 @@ export async function reactivateUser(deps: SuspensionDeps): Promise<SuspensionRe
   if (!adminClient) return { ok: false, code: 'not_configured' };
 
   const { error } = await setStatus(userClient, targetId, false, null);
-  if (error) return { ok: false, code: suspensionErrorCode(error) };
+  if (error) {
+    const code = suspensionErrorCode(error);
+    if (code === 'not_suspended') await repairBan(adminClient, targetId, false);
+    return { ok: false, code };
+  }
 
   const { error: banError } = await adminClient.auth.admin.updateUserById(targetId, {
     ban_duration: LIFT_BAN_DURATION,
