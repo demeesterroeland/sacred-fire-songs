@@ -43,7 +43,7 @@ Save the plan to `docs/plans/YYYY-MM-DD-<story-slug>.md`.
 - Never squash, amend or force-push a red commit into its green one; docs/logbook/i18n go in separate commits.
 
 ### 7. PR, Merge & Cleanup
-- Run `/sync-artifacts` and commit the logbook updates on the branch.
+- Run `/sync-artifacts` and commit the session file (`docs/logbook/sessions/…`) on the branch; changed versioned docs get a changelog fragment (`/update-doc-changelog`), never a version bump.
 - Push the branch and open a PR into `develop` (`gh pr create --base develop`).
 - PR title: Conventional Commit, e.g. `feat(scope): <short description> (Story X.X.X)` — the `pr-policy` check rejects other titles.
 - Merge only after the user explicitly approves (squash into `develop`); then remove the worktree and local branch.

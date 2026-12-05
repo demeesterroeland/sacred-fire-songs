@@ -113,7 +113,8 @@
   },
   "ci": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature"
+      "docs/testing/gitflow-cicd.feature",
+      "docs/testing/docs-fragments.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -130,13 +131,14 @@
   },
   "ci-gate": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature"
+      "docs/testing/gitflow-cicd.feature",
+      "docs/testing/docs-fragments.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
       "testing/bdd/steps/**/*.ts"
     ],
-    "tags": "@ci-contract and not @deferred and (@story-5.1.1 or @story-5.1.3 or @story-5.1.5 or @story-5.1.7 or @story-5.1.8 or @story-5.1.9 or @story-5.1.12 or @story-5.1.13)",
+    "tags": "@ci-contract and not @deferred and (@story-5.1.1 or @story-5.1.3 or @story-5.1.5 or @story-5.1.7 or @story-5.1.8 or @story-5.1.9 or @story-5.1.12 or @story-5.1.13 or @story-670)",
     "format": [
       "summary"
     ],

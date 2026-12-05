@@ -31,7 +31,7 @@ Every script lives in exactly one category folder (`cicd`, `db`, `dev`, `docs`);
 
 ## `scripts/docs/`: logbook and changelog fragments (#670)
 
-Work branches write **fragments** (one new file each) and never edit the generated masters or a version header, so parallel branches merge without a docs conflict. The versions and masters are produced once per release. See `docs/guides/development-workflow.md` §5 and `docs/logbook/sessions/README.md`.
+Work branches write **fragments** (one new file each) and never edit the generated masters or a version header, so parallel branches merge without a docs conflict. The versions and masters are produced once per release. See `docs/guides/development-workflow.md` §7 and `docs/logbook/sessions/README.md`.
 
 | Script | Purpose | Usage |
 | --- | --- | --- |
