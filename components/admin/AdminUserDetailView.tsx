@@ -18,17 +18,20 @@ import {
 } from 'lucide-react';
 import type { AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
-import { ActivityStatusBadge, RoleBadge } from './AdminBadges';
+import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
+import AdminUserSuspension from './AdminUserSuspension';
 
 import { useLocale } from '@/context/LocaleContext';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 interface AdminUserDetailViewProps {
   user: AdminUserDetails;
+  /** Id of the admin looking at this page: their own account cannot be suspended. */
+  viewerId?: string | null;
 }
 
 type ContributionTab = 'songs' | 'versions' | 'playlists';
 
-export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) {
+export default function AdminUserDetailView({ user, viewerId = null }: AdminUserDetailViewProps) {
   const { t, locale } = useLocale();
   const [activeTab, setActiveTab] = useState<ContributionTab>('songs');
 
@@ -76,6 +79,7 @@ export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) 
                   {displayName}
                 </h1>
                 <RoleBadge role={user.role} size="md" />
+                {user.status === 'suspended' && <SuspendedBadge size="md" />}
               </div>
 
               <div className="flex items-center gap-2 text-meta text-fg-muted">
@@ -112,6 +116,15 @@ export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) 
           </div>
         </div>
       </div>
+
+      <AdminUserSuspension
+        userId={user.id}
+        displayName={displayName}
+        status={user.status}
+        suspendedAt={user.suspended_at}
+        suspensionReason={user.suspension_reason}
+        isSelf={viewerId === user.id}
+      />
 
       {/* Contribution Details Tab Content */}
       <section>

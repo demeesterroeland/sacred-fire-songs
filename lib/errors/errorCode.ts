@@ -18,6 +18,7 @@ const CODES: Readonly<Record<string, TranslationKey>> = {
   over_sms_send_rate_limit: 'errors.auth.rateLimited',
   otp_expired: 'errors.auth.linkExpired',
   flow_state_expired: 'errors.auth.linkExpired',
+  user_banned: 'errors.auth.accountSuspended',
   bad_jwt: 'errors.notSignedIn',
   session_not_found: 'errors.notSignedIn',
   not_authenticated: 'errors.notSignedIn',

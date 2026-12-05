@@ -1,8 +1,8 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.33
+**Version:** 2.34
 **Status:** Living Document
-**Date:** Nov 24, 2026
+**Date:** Dec 5, 2026
 
 ## Changelog
 
@@ -132,6 +132,7 @@
 | **2.31** | Nov 24, 2026 | Story 6.2.26 (#598, G1.5) implemented on `feat/598-suggest-version` (PR into `develop`): members suggest that a song is a version of another song, gatekeepers and admins review every suggestion (also on songs they own neither) and link or decline; queue at `/suggestions`, count badge on the user menu, bell item for the member; public songs only. The two other stories bundled in #598 are split off as sub-issues of #499: Story 6.2.30 (#655, contributors keep editing their own version) and Story 6.2.31 (#656, unlink my version). Acceptance criteria below; spec `docs/testing/ux-v3-suggest-song-link.feature`. |
 | **2.32** | Nov 24, 2026 | Story 6.2.33 (#668), follow-up of #598: gatekeepers suggest links too on songs they cannot link directly (admins never; a gatekeeper who owns both links directly), and a reviewer never decides their own suggestion. New Story 6.2.32 (#667, G1.10): gatekeepers (and, with tighter limits, members) propose changes to a song's details, decided by the owner, an admin or another gatekeeper; planned. |
 | **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
+| **2.34** | Dec 5, 2026 | Story 3.6.3 (#276) implemented on `feat/276-suspend-reactivate-users` (PR into `develop`): admins suspend and reactivate user accounts from the user detail page (confirm dialog, reason required when suspending, *Suspended* badge in the detail and the list). Suspending bans the account in Supabase Auth (no sign-in, no refresh; the old session stops working) and sets `profiles.status`; the user's songs, versions, recordings and playlists stay untouched. An admin cannot suspend themselves and the last active admin cannot be suspended (database trigger, every path). Every change is written to `admin_audit_log` (who, when, why). Executable spec: `docs/testing/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`). Owner decisions assumed, to confirm: the reason is required; a suspended admin loses admin rights; reactivation asks for no reason. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -846,7 +847,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.2, 3.6.3 and 3.6.4 (#275, #276, #277) are **not started**: the admin user overview is view-only today.
+> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.5 (#278) and 3.6.6 (#279) are implemented; Story 3.6.3 (#276) is implemented on `feat/276-suspend-reactivate-users` (Dec 5, 2026, in review). Stories 3.6.2 and 3.6.4 (#275, #277) are **not started** in this document's view: the admin user overview is view-only today.
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
@@ -874,7 +875,9 @@ Scenario: Non-admin access restricted
 
 **Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (#275 – acceptance criteria in the issue; needs a server-only `SUPABASE_SECRET_KEY`.)
 
-**Story 3.6.3:** As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (#276 – no self-suspend, at least one active admin, confirmation dialog, audit log.)
+**Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
+
+> **Implementation notes:** suspending sets a Supabase Auth ban (the server-only `SUPABASE_SECRET_KEY` client) and `profiles.status = 'suspended'` (+ `suspended_at`, `suspended_by`, `suspension_reason`); reactivating clears both. The database function `fn_admin_set_user_suspension` re-checks the admin, refuses a self-suspension and writes the `admin_audit_log` entry; the trigger `trg_guard_last_active_admin` keeps one active admin for every path. A suspended user cannot write even with an access token that is still valid (restrictive RLS policies). Executable spec: `docs/testing/admin-suspend-users.feature`.
 
 **Story 3.6.4:** As an Admin, I want to change a user's role, so that I can grant or withdraw permissions as responsibilities change. (#277 – no self-change, at least one active admin, confirmation dialog, audit log.)
 

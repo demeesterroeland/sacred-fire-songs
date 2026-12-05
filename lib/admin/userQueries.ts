@@ -6,6 +6,7 @@ import type {
   AdminUserContributionVersion,
   AdminUserContributionPlaylist,
   UserRole,
+  UserStatus,
 } from './types';
 import { countBy, isAdminRole } from './userOverview';
 
@@ -18,16 +19,25 @@ import { countBy, isAdminRole } from './userOverview';
 // Structural subset of SupabaseClient used here; keeps test doubles simple.
 export type AdminQueryClient = Pick<SupabaseClient, 'auth' | 'from'>;
 
-const PROFILE_COLUMNS = 'id, email, role, full_name, avatar_url, created_at, last_seen_at';
+const PROFILE_COLUMNS =
+  'id, email, role, status, suspended_at, suspension_reason, full_name, avatar_url, created_at, last_seen_at';
 
 interface ProfileRow {
   id: string;
   email: string;
   role: UserRole;
+  status?: UserStatus | null;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+}
+
+/** A row without a status (older data, test doubles) counts as active. */
+function statusOf(row: ProfileRow): UserStatus {
+  return row.status === 'suspended' ? 'suspended' : 'active';
 }
 
 export interface AdminAccessResult {
@@ -59,7 +69,8 @@ export async function fetchAdminAccess(supabase: AdminQueryClient): Promise<Admi
   logQueryError('fetchAdminAccess', error);
 
   const row = (profile as ProfileRow | null) ?? null;
-  return { authorized: isAdminRole(row?.role), user, profile: row };
+  // A suspended admin is no admin (the database says the same: fn_is_admin() is false for them).
+  return { authorized: isAdminRole(row?.role) && row?.status !== 'suspended', user, profile: row };
 }
 
 /**
@@ -105,6 +116,7 @@ export async function fetchAdminUsersList(
     id: p.id,
     email: p.email,
     role: p.role,
+    status: statusOf(p),
     full_name: p.full_name,
     avatar_url: p.avatar_url,
     created_at: p.created_at,
@@ -195,6 +207,9 @@ export async function fetchAdminUserDetails(
     id: p.id,
     email: p.email,
     role: p.role,
+    status: statusOf(p),
+    suspended_at: p.suspended_at ?? null,
+    suspension_reason: p.suspension_reason ?? null,
     full_name: p.full_name,
     avatar_url: p.avatar_url,
     created_at: p.created_at,

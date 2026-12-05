@@ -266,3 +266,41 @@ describe('serverQueries wrappers', () => {
     expect(await getAdminUserDetails(EXPERT)).toBeNull();
   });
 });
+
+describe('suspended accounts (Story 3.6.3)', () => {
+  const SUSPENDED_AT = '2026-12-01T10:00:00Z';
+
+  function withSuspended(id: string) {
+    const state = seededState();
+    const row = state.tables.profiles!.find((p) => p.id === id)!;
+    Object.assign(row, { status: 'suspended', suspended_at: SUSPENDED_AT, suspension_reason: 'Spam links' });
+    return state;
+  }
+
+  it('denies a suspended admin the admin area', async () => {
+    const fake = createFakeSupabase(withSuspended(ADMIN));
+    const result = await fetchAdminAccess(fake.client);
+    expect(result.authorized).toBe(false);
+    expect(await fetchAdminUsersList(fake.client)).toBeNull();
+  });
+
+  it('lists the status of every user; a row without status counts as active', async () => {
+    const fake = createFakeSupabase(withSuspended(MEMBER));
+    const users = await fetchAdminUsersList(fake.client);
+    const byId = Object.fromEntries(users!.map((u) => [u.id, u.status]));
+    expect(byId).toEqual({ [MEMBER]: 'suspended', [EXPERT]: 'active', [GATEKEEPER]: 'active', [ADMIN]: 'active' });
+  });
+
+  it('keeps the contributions of a suspended user in the details', async () => {
+    const fake = createFakeSupabase(withSuspended(EXPERT));
+    const details = await fetchAdminUserDetails(fake.client, EXPERT);
+    expect(details).toMatchObject({ status: 'suspended', suspended_at: SUSPENDED_AT, suspension_reason: 'Spam links' });
+    expect(details!.contributions.songs).toHaveLength(2);
+    expect(details!.contributions.playlists).toHaveLength(2);
+  });
+
+  it('shows an active user without suspension details', async () => {
+    const details = await fetchAdminUserDetails(current.client, MEMBER);
+    expect(details).toMatchObject({ status: 'active', suspended_at: null, suspension_reason: null });
+  });
+});
