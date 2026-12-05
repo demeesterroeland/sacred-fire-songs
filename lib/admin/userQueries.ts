@@ -5,7 +5,9 @@ import type {
   AdminUserContributionSong,
   AdminUserContributionVersion,
   AdminUserContributionPlaylist,
+  AdminAuditEntry,
   UserRole,
+  UserStatus,
 } from './types';
 import { countBy, isAdminRole } from './userOverview';
 
@@ -18,16 +20,25 @@ import { countBy, isAdminRole } from './userOverview';
 // Structural subset of SupabaseClient used here; keeps test doubles simple.
 export type AdminQueryClient = Pick<SupabaseClient, 'auth' | 'from'>;
 
-const PROFILE_COLUMNS = 'id, email, role, full_name, avatar_url, created_at, last_seen_at';
+const PROFILE_COLUMNS =
+  'id, email, role, status, suspended_at, suspension_reason, full_name, avatar_url, created_at, last_seen_at';
 
 interface ProfileRow {
   id: string;
   email: string;
   role: UserRole;
+  status?: UserStatus | null;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+}
+
+/** A row without a status (older data, test doubles) counts as active. */
+function statusOf(row: ProfileRow): UserStatus {
+  return row.status === 'suspended' ? 'suspended' : 'active';
 }
 
 export interface AdminAccessResult {
@@ -59,7 +70,8 @@ export async function fetchAdminAccess(supabase: AdminQueryClient): Promise<Admi
   logQueryError('fetchAdminAccess', error);
 
   const row = (profile as ProfileRow | null) ?? null;
-  return { authorized: isAdminRole(row?.role), user, profile: row };
+  // A suspended admin is no admin (the database says the same: fn_is_admin() is false for them).
+  return { authorized: isAdminRole(row?.role) && row?.status !== 'suspended', user, profile: row };
 }
 
 /**
@@ -105,6 +117,7 @@ export async function fetchAdminUsersList(
     id: p.id,
     email: p.email,
     role: p.role,
+    status: statusOf(p),
     full_name: p.full_name,
     avatar_url: p.avatar_url,
     created_at: p.created_at,
@@ -195,10 +208,67 @@ export async function fetchAdminUserDetails(
     id: p.id,
     email: p.email,
     role: p.role,
+    status: statusOf(p),
+    suspended_at: p.suspended_at ?? null,
+    suspension_reason: p.suspension_reason ?? null,
     full_name: p.full_name,
     avatar_url: p.avatar_url,
     created_at: p.created_at,
     last_seen_at: p.last_seen_at,
     contributions: { songs, versions, playlists },
   };
+}
+
+interface AuditRow {
+  id: string;
+  actor_id: string | null;
+  action: string;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+/**
+ * History of admin actions on one user (role changes, later suspensions), newest first.
+ * Returns null when the caller is not an admin; RLS on admin_audit_log enforces the same.
+ */
+export async function fetchAdminUserAuditLog(
+  supabase: AdminQueryClient,
+  userId: string
+): Promise<AdminAuditEntry[] | null> {
+  const { authorized } = await fetchAdminAccess(supabase);
+  if (!authorized) return null;
+
+  const { data, error } = await supabase
+    .from('admin_audit_log')
+    .select('id, actor_id, action, details, created_at')
+    .eq('target_user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error || !data) {
+    logQueryError('fetchAdminUserAuditLog', error);
+    return [];
+  }
+
+  const rows = data as AuditRow[];
+  const actorIds = [...new Set(rows.map((r) => r.actor_id).filter((id): id is string => !!id))];
+  const names = new Map<string, string>();
+  if (actorIds.length > 0) {
+    const { data: actors, error: actorsError } = await supabase
+      .from('profiles')
+      .select('id, email, full_name')
+      .in('id', actorIds);
+    logQueryError('fetchAdminUserAuditLog:actors', actorsError);
+    for (const a of (actors ?? []) as Array<{ id: string; email: string; full_name: string | null }>) {
+      names.set(a.id, a.full_name || a.email);
+    }
+  }
+
+  return rows.map((r) => ({
+    id: r.id,
+    action: r.action,
+    actor_id: r.actor_id,
+    actor_name: r.actor_id ? (names.get(r.actor_id) ?? null) : null,
+    details: r.details ?? {},
+    created_at: r.created_at,
+  }));
 }

@@ -8,10 +8,14 @@ import { errorKeyForCode, isKnownErrorCode } from '@/lib/errors/errorCode';
  */
 const NOTICE_KEYS: Readonly<Record<string, TranslationKey>> = {
   login_required: 'auth.notice.loginRequired',
+  account_suspended: 'auth.notice.accountSuspended',
 };
 
 /** The `message` parameter sent by the redirect to sign-in. */
 export const LOGIN_REQUIRED_NOTICE = 'login_required';
+
+/** The `message` parameter sent when the proxy signs out a suspended account (Story 3.6.3, #276). */
+export const ACCOUNT_SUSPENDED_NOTICE = 'account_suspended';
 
 /** Null without a parameter; the sentence of a known code; the default text for anything else. */
 export function authNoticeKey(value: string | null | undefined): TranslationKey | null {

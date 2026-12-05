@@ -3733,6 +3733,21 @@ Nine more UX v2 stories landed on `feat/ux-v2`: a bottom bar Home · Search · L
 - Tests: a second seeded gatekeeper decides another gatekeeper's suggestion; self-accept with the direction swapped and self-preview are refused; a gatekeeper who owns one of the two songs can suggest; the limit of ten applies to gatekeepers; schema parity covers the replaced functions.
 
 
+## Session December 5, 2026 — #277: an admin changes a user's role
+
+- Database (`20261205100000_admin_set_user_role.sql`): `admin_audit_log` (RLS: admins read; no write grant) and `admin_set_user_role(target_user, new_role)`, a `SECURITY DEFINER` function that re-checks the caller, refuses the caller's own role and a change that leaves no other active admin, serialises with an advisory lock and writes the audit entry in the same transaction. `fn_guard_profile_fields` now refuses every role UPDATE from the API, so the guards cannot be bypassed with a plain UPDATE (the old "admin may update role" path is gone; the access-policies scenario now uses the function).
+- App: `changeUserRoleAction` (admin re-check, own id refused, revalidates the list and the detail page), `lib/admin/roleChange.ts` maps database refusals to translated reasons, role card with confirmation dialog on the user detail page, History section from `fetchAdminUserAuditLog`.
+- The role is read from `profiles` on every request (no role claim in the token), so a change applies on the user's next request; no session refresh needed.
+- Tests: Vitest (wrapper, action, audit query, schema parity, components), Cucumber `admin-user-roles.feature` (@unit, @seed as real database roles in rolled-back transactions), read-only Playwright spec (CI only).
+- Assumptions for the owner: the selector offers Member, Expert, Gatekeeper, Admin (legacy `musician` shown, not assignable); audit rows keep `actor_id` / `target_user_id` with `ON DELETE SET NULL`; "active admin" means not suspended (reads `profiles.status` when it exists).
+
+## Session December 5, 2026 — #276: admins suspend and reactivate users
+
+- An admin suspends a user from the user detail page with a confirm dialog and a required reason (reactivating asks only for a confirmation). Two things change together: the Supabase Auth ban (`ban_duration`, set by a Server Action with the server-only secret key) and `profiles.status` with the suspension details and an `admin_audit_log` entry, written by one `SECURITY DEFINER` function that re-checks the caller. If the Auth call fails the database change is rolled back; without the secret key nothing changes.
+- A probe against the local Auth server showed what a ban does: sign-in and refresh are refused (`user_banned`) and the Auth server also refuses the old access token, so the app (which asks the Auth server for the user) stops at once. PostgREST only checks the token's signature, so restrictive INSERT / UPDATE / DELETE policies also stop a suspended user from writing for the rest of the token's life. The proxy clears the session of a banned user and sends them to sign-in with a notice. Reads are left alone: their songs, versions and playlists stay visible.
+- Guards: no self-suspension; the last active admin cannot be suspended or demoted by any path (trigger); the status fields cannot be changed by a plain UPDATE from the API; a suspended admin is no admin (`fn_is_admin()`).
+- `admin_audit_log` is created by this migration and by the role-change migration (#277) with the same definition, so the order they land in does not matter.
+
 ## Session December 5, 2026 — #632 e-mail templates in the UX v3 design
 
 - One shared e-mail layout (`lib/notifications/emailLayout.ts`) with the light token colours as hex constants (`lib/design/emailTokens.ts`): wordmark header, title and body, one accent button, the action URL as a plain-text link, muted footer; tables and inline styles only.

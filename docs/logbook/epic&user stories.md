@@ -1,6 +1,6 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.34
+**Version:** 2.36
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -132,7 +132,9 @@
 | **2.31** | Nov 24, 2026 | Story 6.2.26 (#598, G1.5) implemented on `feat/598-suggest-version` (PR into `develop`): members suggest that a song is a version of another song, gatekeepers and admins review every suggestion (also on songs they own neither) and link or decline; queue at `/suggestions`, count badge on the user menu, bell item for the member; public songs only. The two other stories bundled in #598 are split off as sub-issues of #499: Story 6.2.30 (#655, contributors keep editing their own version) and Story 6.2.31 (#656, unlink my version). Acceptance criteria below; spec `docs/testing/ux-v3-suggest-song-link.feature`. |
 | **2.32** | Nov 24, 2026 | Story 6.2.33 (#668), follow-up of #598: gatekeepers suggest links too on songs they cannot link directly (admins never; a gatekeeper who owns both links directly), and a reviewer never decides their own suggestion. New Story 6.2.32 (#667, G1.10): gatekeepers (and, with tighter limits, members) propose changes to a song's details, decided by the owner, an admin or another gatekeeper; planned. |
 | **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
-| **2.34** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
+| **2.34** | Dec 5, 2026 | Story 3.6.4 (#277) implemented: an admin changes a user's role (selector, confirmation dialog, guards for the own role and the last active admin, audit log with history on the user detail page). Gherkin mirrored from the issue; Epic 3.6 status and the Roles & Permissions note updated. |
+| **2.35** | Dec 5, 2026 | Story 3.6.3 (#276) implemented on `feat/276-suspend-reactivate-users` (PR into `develop`): admins suspend and reactivate user accounts from the user detail page (confirm dialog, reason required when suspending, *Suspended* badge in the detail and the list). Suspending bans the account in Supabase Auth (no sign-in, no refresh; the old session stops working) and sets `profiles.status`; the user's songs, versions, recordings and playlists stay untouched. An admin cannot suspend themselves and the last active admin cannot be suspended (database trigger, every path). Every change is written to `admin_audit_log` (who, when, why). Executable spec: `docs/testing/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`). Owner decisions assumed, to confirm: the reason is required; a suspended admin loses admin rights; reactivation asks for no reason. |
+| **2.36** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -847,7 +849,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.2, 3.6.3 and 3.6.4 (#275, #276, #277) are **not started**: the admin user overview is view-only today.
+> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.3 (#276), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Story 3.6.2 (#275) is **not started** in this document's view.
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
@@ -875,9 +877,50 @@ Scenario: Non-admin access restricted
 
 **Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (#275 – acceptance criteria in the issue; needs a server-only `SUPABASE_SECRET_KEY`.)
 
-**Story 3.6.3:** As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (#276 – no self-suspend, at least one active admin, confirmation dialog, audit log.)
+**Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
 
-**Story 3.6.4:** As an Admin, I want to change a user's role, so that I can grant or withdraw permissions as responsibilities change. (#277 – no self-change, at least one active admin, confirmation dialog, audit log.)
+> **Implementation notes:** suspending sets a Supabase Auth ban (the server-only `SUPABASE_SECRET_KEY` client) and `profiles.status = 'suspended'` (+ `suspended_at`, `suspended_by`, `suspension_reason`); reactivating clears both. The database function `fn_admin_set_user_suspension` re-checks the admin, refuses a self-suspension and writes the `admin_audit_log` entry; the trigger `trg_guard_last_active_admin` keeps one active admin for every path. A suspended user cannot write even with an access token that is still valid (restrictive RLS policies). Executable spec: `docs/testing/admin-suspend-users.feature`.
+
+**Story 3.6.4: [Implemented]** (#277) As an Admin, I want to change a user's role (Member, Musician/Expert, Gatekeeper, Admin), so that I can grant or withdraw permissions as community responsibilities change.
+
+```gherkin
+Scenario: Change a user's role
+  Given I am logged in as an Admin
+  And I am viewing the details of the Member "member@example.com"
+  When I select the role "Gatekeeper" and confirm the dialog
+  Then the user's role is "Gatekeeper" in the detail page and the users list
+  And the user gets Gatekeeper permissions on their next request
+  And the audit log records the old role "Member", the new role "Gatekeeper", who changed it and when
+
+Scenario: Cancelling the confirmation changes nothing
+  Given I am viewing the details of a Member
+  When I select another role and cancel the dialog
+  Then the role is unchanged and nothing is written to the audit log
+
+Scenario: An admin cannot change their own role
+  Given I am logged in as an Admin
+  When I view my own details
+  Then the role selector is disabled
+  And calling the role change for my own account is rejected
+
+Scenario: The last active admin keeps the admin role
+  Given there is exactly one active Admin
+  When a role change would demote that Admin
+  Then the request is rejected with "At least one active admin is required"
+
+Scenario: The audit log is visible to admins only
+  Given role changes have been made for "member@example.com"
+  When I open their details as an Admin
+  Then I see the history of role changes and suspensions, newest first
+  And a non-admin cannot read the audit log (RLS)
+
+Scenario: Non-admins cannot change roles
+  Given I am logged in as a Member or Gatekeeper
+  When I call the role change action or RPC directly
+  Then the request is rejected and the role is unchanged
+```
+
+> **Implementation notes:** the rules live in the `SECURITY DEFINER` function `admin_set_user_role(target_user, new_role)` (migration `20261205100000`), which also writes `admin_audit_log` in the same transaction; a plain `UPDATE` of `profiles.role` from the API is refused for everyone. The server action `changeUserRoleAction` re-checks the admin role. The role is read from `profiles` on every request, so a change applies on the user's next request. The selector offers Member, Expert, Gatekeeper and Admin ("Musician/Expert" is the `expert` role; the legacy `musician` role is shown for existing accounts but not assignable). "Active admin" means not suspended: the guard already reads `profiles.status` when Story 3.6.3 adds it. Executable spec: `docs/testing/admin-user-roles.feature` (`@unit`, `@seed`, `@e2e`).
 
 **Story 3.6.5: [Implemented]** As an Admin, I want to sort the users overview by name and by number of songs, so that I can quickly find a user or see who contributes most songs. (#278)
 
@@ -2596,7 +2639,7 @@ Scenario: Counts respect what I may read
 
 > **Updated Nov 23, 2026 (#642 follow-up), checked against the code.**
 > **Database role** (`profiles.role`, enum `user_role`): `admin`, `expert`, `member`, `musician` (legacy name, kept for existing accounts) and `gatekeeper`. A guest has no account.
-> **Musician / Expert** is one column: `is_musician` is derived (`role IN ('musician','expert')`, view `public_profiles`), not a profile setting. A member cannot switch it on; changing a role in the app is planned (#277).
+> **Musician / Expert** is one column: `is_musician` is derived (`role IN ('musician','expert')`, view `public_profiles`), not a profile setting. A member cannot switch it on; an admin changes a role on the user's detail page (#277, built).
 > A gatekeeper has the Member rights (not transpose) plus the Gatekeeper rows below. Only `admin` opens `/admin/*`.
 > Status: ✅ built, ❌ not allowed, **planned (#…)** = intended for that role but not built yet.
 
@@ -2626,7 +2669,7 @@ Scenario: Counts respect what I may read
 | **Edit Lyrics/Chords (any song)** | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **Delete Songs** | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **View Users Overview & Details** (#258) | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **Manage Users & Roles** (invite, suspend, change role) | ❌ | ❌ | ❌ | ❌ | planned (#275–#277; the overview is view-only) |
+| **Manage Users & Roles** (invite, suspend, change role) | ❌ | ❌ | ❌ | ❌ | change role ✅ (#277); invite and suspend planned (#275, #276) |
 
 *Musician and Expert have the same rights; "musician" is the legacy role name. Members and gatekeepers cannot transpose (`canTranspose` in `lib/reader/transpose.ts`).*
 

@@ -59,7 +59,12 @@ Then('nothing in the public schema carries the old name {string}', async functio
 Then('{string} has {int} policies and {string} has {int} policies', async function (t1: string, n1: number, t2: string, n2: number) {
   const db = await seedDb();
   for (const [table, n] of [[t1, n1], [t2, n2]] as const) {
-    const { rows } = await db.query(`SELECT count(*)::int AS c FROM pg_policies WHERE schemaname = 'public' AND tablename = $1`, [table]);
+    // The restrictive "Suspended accounts cannot ..." write guards (Story 3.6.3) are not part of the rename.
+    const { rows } = await db.query(
+      `SELECT count(*)::int AS c FROM pg_policies
+        WHERE schemaname = 'public' AND tablename = $1 AND policyname NOT LIKE 'Suspended accounts cannot %'`,
+      [table]
+    );
     assert.equal(rows[0].c, n, `${table} policies`);
   }
 });
