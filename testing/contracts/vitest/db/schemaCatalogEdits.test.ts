@@ -35,10 +35,12 @@ describe('db-schema.sql: catalog edit markers (Story 6.2.21)', () => {
   });
 
   it.each(['fn_track_catalog_edit', 'fn_catalog_edits_export', 'fn_clear_catalog_edit'])(
-    '%s matches the migration',
+    '%s matches the migration and pins search_path',
     (name) => {
-      expect(fn(schema, name)).toBeDefined();
-      expect(fn(schema, name)).toEqual(fn(migration, name));
+      const inSchema = fn(schema, name);
+      expect(inSchema).toBeDefined();
+      expect(inSchema).toEqual(fn(migration, name));
+      expect(inSchema).toContain("set search_path = ''");
     }
   );
 
@@ -55,7 +57,11 @@ describe('db-schema.sql: catalog edit markers (Story 6.2.21)', () => {
         'revoke all on function public.fn_clear_catalog_edit(text, uuid, timestamptz) from public, anon, service_role;'
       );
       expect(sql).toContain('grant execute on function public.fn_clear_catalog_edit(text, uuid, timestamptz) to authenticated;');
+      expect(sql).not.toMatch(
+        /grant execute on function public\.fn_(catalog_edits_export|clear_catalog_edit)\([^)]*\) to [^;]*service_role/
+      );
       expect(sql).toContain('revoke all on function public.fn_track_catalog_edit() from public, anon, authenticated, service_role;');
+      expect(sql).not.toMatch(/grant execute on function public\.fn_track_catalog_edit\(\)/);
     }
   });
 });

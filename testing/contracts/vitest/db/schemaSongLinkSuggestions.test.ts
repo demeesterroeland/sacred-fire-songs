@@ -64,22 +64,33 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
   });
 
   it.each([...PUBLIC_FUNCTIONS, ...INTERNAL_FUNCTIONS].map(([name]) => name))(
-    '%s matches the migration',
+    '%s matches the migration and pins search_path',
     (name) => {
       const inSchema = fn(schema, name);
       expect(inSchema, name).toBeTruthy();
       expect(inSchema).toBe(fn(REPLACED_LATER.has(name) ? followUp : migration, name));
+      expect(inSchema).toContain("set search_path = ''");
     }
   );
 
   it.each(PUBLIC_FUNCTIONS)('%s carries the authenticated-only execute grant from the migration', (name, args) => {
     expect(schema).toContain(`revoke all on function public.${name}${args} from public, anon, service_role;`);
     expect(schema).toContain(`grant execute on function public.${name}${args} to authenticated;`);
+    expect(schema).not.toContain(`grant execute on function public.${name}${args} to authenticated, service_role;`);
   });
 
   it.each(INTERNAL_FUNCTIONS)('%s revokes execute from all API roles in db-schema.sql', (name, args) => {
     expect(schema).toContain(`revoke all on function public.${name}${args} from public, anon, authenticated, service_role;`);
   });
+
+  it.each(['fn_suggest_song_link', 'fn_reopen_song_link_suggestion'])(
+    '%s locks the per-suggester open-suggestion limit',
+    (name) => {
+      const body = fn(schema, name) ?? '';
+      expect(body).toContain('pg_advisory_xact_lock');
+      expect(body).toContain("status = 'open'");
+    }
+  );
 
   it('carries both composition triggers that close stale open suggestions', () => {
     expect(schema).toContain('before delete on public.compositions for each row execute function public.fn_close_link_suggestions_on_song_delete()');

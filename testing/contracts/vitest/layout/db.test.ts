@@ -6,7 +6,8 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const UNIT_DIR = path.join(ROOT, 'testing/unit/tests');
 const DB_CONTRACT_DIR = path.join(ROOT, 'testing/contracts/vitest/db');
 const PG_TAP_DIR = path.join(ROOT, 'supabase/tests/database');
-const SCHEMA_CONTRACTS = [
+const DATABASE_CONTRACTS = [
+  'recordingColumnGrant.test.ts',
   'schemaAdminSetUserRole.test.ts',
   'schemaCatalogEdits.test.ts',
   'schemaSearchFilterCounts.test.ts',
@@ -14,6 +15,14 @@ const SCHEMA_CONTRACTS = [
   'schemaSongLinkSuggestions.test.ts',
   'schemaSongPolicies.test.ts',
   'schemaSongbookTables.test.ts',
+];
+const PG_TAP_SUITES = [
+  'link_suggestions.test.sql',
+  'playlists.test.sql',
+  'profiles.test.sql',
+  'recordings.test.sql',
+  'songbooks.test.sql',
+  'songs.test.sql',
 ];
 
 describe('database test layout', () => {
@@ -24,16 +33,18 @@ describe('database test layout', () => {
     const contractFiles = existsSync(DB_CONTRACT_DIR) ? readdirSync(DB_CONTRACT_DIR).sort() : [];
 
     expect(unitSchemaTests).toEqual([]);
-    expect(contractFiles).toEqual(SCHEMA_CONTRACTS);
+    expect(contractFiles).toEqual(DATABASE_CONTRACTS);
   });
 
   it('keeps pgTAP suites in Supabase database tests and wires the database command', () => {
     const packageJson = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
     };
-    const pgTapFiles = readdirSync(PG_TAP_DIR).filter((file) => file.endsWith('.test.sql'));
+    const pgTapFiles = readdirSync(PG_TAP_DIR)
+      .filter((file) => file.endsWith('.test.sql'))
+      .sort();
 
-    expect(pgTapFiles.length).toBeGreaterThan(0);
+    expect(pgTapFiles).toEqual(PG_TAP_SUITES);
     expect(packageJson.scripts['test:db']).toBe('supabase test db');
   });
 });

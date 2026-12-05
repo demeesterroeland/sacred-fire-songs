@@ -49,16 +49,18 @@ describe('db-schema.sql: link a song as a version (Story 6.2.9)', () => {
     expect(schema).toContain(`alter table public.${table} enable row level security`);
   });
 
-  it.each(FUNCTIONS)('%s matches the migration', (name) => {
+  it.each(FUNCTIONS)('%s matches the migration and pins search_path', (name) => {
     const inSchema = fn(schema, name);
     expect(inSchema, name).toBeTruthy();
     expect(inSchema).toBe(fn(MOVED_LATER.has(name) ? suggestionMigration : migration, name));
+    expect(inSchema).toContain("set search_path = ''");
   });
 
   it('carries the link function and table grants/revokes from the migration', () => {
     for (const name of ['fn_link_song_as_version', 'fn_preview_song_link']) {
       expect(schema).toContain(`revoke all on function public.${name}(uuid, uuid) from public, anon, service_role;`);
       expect(schema).toContain(`grant execute on function public.${name}(uuid, uuid) to authenticated;`);
+      expect(schema).not.toContain(`grant execute on function public.${name}(uuid, uuid) to authenticated, service_role;`);
     }
     expect(schema).toContain('revoke all on function public.fn_assert_can_link_song(uuid, uuid) from public, anon, authenticated;');
     expect(schema).toContain('revoke insert, update, delete, truncate on public.composition_redirects from anon, authenticated;');

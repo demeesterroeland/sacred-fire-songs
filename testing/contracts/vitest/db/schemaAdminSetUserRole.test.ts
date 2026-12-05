@@ -44,4 +44,15 @@ describe('db-schema.sql: admin role change (Story 3.6.4)', () => {
       expect(sql).toContain('grant execute on function public.admin_set_user_role(uuid, public.user_role) to authenticated');
     }
   });
+
+  it('pins search_path and serializes the last-active-admin check before authorization', () => {
+    for (const sql of [schema, migration]) {
+      const body = fn(sql, 'admin_set_user_role') ?? '';
+      expect(body).toContain("set search_path = ''");
+      expect(body).toContain("'at least one active admin is required'");
+      const lock = body.indexOf('pg_advisory_xact_lock');
+      expect(lock).toBeGreaterThan(-1);
+      expect(lock).toBeLessThan(body.indexOf('not public.fn_is_admin()'));
+    }
+  });
 });

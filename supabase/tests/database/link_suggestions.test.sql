@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(58);
+SELECT plan(65);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for link suggestions domain
 SELECT ok(
@@ -64,7 +64,12 @@ VALUES
   ('71111111-1111-4111-8111-111111110004', 'Link Public Gatekeeper 2',      'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true),
   ('71111111-1111-4111-8111-111111110005', 'Link Public Expert',            'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true),
   ('71111111-1111-4111-8111-111111110006', 'Link Private Member',           'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false),
-  ('71111111-1111-4111-8111-111111110007', 'Link Private Expert',           'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false);
+  ('71111111-1111-4111-8111-111111110007', 'Link Private Expert',           'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false),
+  ('71111111-1111-4111-8111-111111110008', 'Link Direct Source',             'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true),
+  ('71111111-1111-4111-8111-111111110009', 'Link Direct Target',             'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true),
+  ('71111111-1111-4111-8111-111111110010', 'Link Delete Source',             'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true),
+  ('71111111-1111-4111-8111-111111110011', 'Link Delete Target',             'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true),
+  ('71111111-1111-4111-8111-111111110012', 'Link Unrelated Target',          'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true);
 
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
 VALUES
@@ -72,7 +77,11 @@ VALUES
   ('72222222-2222-4222-8222-222222220002', '71111111-1111-4111-8111-111111110002', 'Main', '[G]Source',     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
   ('72222222-2222-4222-8222-222222220003', '71111111-1111-4111-8111-111111110003', 'Main', '[D]GK 1',       'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
   ('72222222-2222-4222-8222-222222220004', '71111111-1111-4111-8111-111111110004', 'Main', '[Em]GK 2',      'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
-  ('72222222-2222-4222-8222-222222220005', '71111111-1111-4111-8111-111111110005', 'Main', '[Am]Expert',    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12');
+  ('72222222-2222-4222-8222-222222220005', '71111111-1111-4111-8111-111111110005', 'Main', '[Am]Expert',    'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'),
+  ('72222222-2222-4222-8222-222222220006', '71111111-1111-4111-8111-111111110008', 'Main', '[A]Direct source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+  ('72222222-2222-4222-8222-222222220007', '71111111-1111-4111-8111-111111110009', 'Main', '[E]Direct target', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'),
+  ('72222222-2222-4222-8222-222222220008', '71111111-1111-4111-8111-111111110010', 'Main', '[D]Delete source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+  ('72222222-2222-4222-8222-222222220009', '71111111-1111-4111-8111-111111110011', 'Main', '[G]Delete target', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13');
 
 -- Extra public songs so member can hit the 10-open suggestion limit without colliding
 INSERT INTO public.compositions (id, title, owner_id, is_public)
@@ -223,6 +232,21 @@ SELECT lives_ok(
   'fn_withdraw_song_link_suggestion: member can withdraw own open suggestion'
 );
 
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
+SELECT lives_ok(
+  $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110008', '71111111-1111-4111-8111-111111110009', 'Direct link')$$,
+  'fn_suggest_song_link: expert can suggest a public pair owned by a gatekeeper'
+);
+
+SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110008', '71111111-1111-4111-8111-111111110012', 'Another possible link');
+
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
 -- Reach the 10-open limit with cap songs, then verify 11th throws 22023
 SELECT count(*)::int FROM (
   SELECT public.fn_suggest_song_link(
@@ -271,6 +295,18 @@ SELECT throws_ok(
 SELECT lives_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110003', '71111111-1111-4111-8111-111111110001', 'Cross owner')$$,
   'fn_suggest_song_link: gatekeeper can suggest when not owning both songs'
+);
+
+SELECT lives_ok(
+  $$SELECT public.fn_link_song_as_version('71111111-1111-4111-8111-111111110008', '71111111-1111-4111-8111-111111110009')$$,
+  'fn_link_song_as_version: gatekeeper can directly link songs they own'
+);
+
+SELECT is(
+  (SELECT status FROM public.song_link_suggestions
+   WHERE source_title = 'Link Direct Source' AND target_title = 'Link Unrelated Target' AND suggested_by = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'),
+  'superseded',
+  'fn_link_song_as_version: a direct link supersedes other open suggestions for the source song'
 );
 
 -- Gatekeeper's own suggestion must be excluded from badge count
@@ -336,6 +372,16 @@ SELECT lives_ok(
 );
 
 SELECT throws_ok(
+  $$SELECT public.fn_decline_song_link_suggestion(
+    (SELECT id FROM public.song_link_suggestions WHERE source_id = '71111111-1111-4111-8111-111111110002' AND status = 'declined'),
+    repeat('x', 281)
+  )$$,
+  '22023',
+  NULL,
+  'fn_decline_song_link_suggestion: refuses a reason over 280 characters'
+);
+
+SELECT throws_ok(
   $$SELECT public.fn_reopen_song_link_suggestion(
     (SELECT id FROM public.song_link_suggestions WHERE source_id = '71111111-1111-4111-8111-111111110002' AND status = 'declined' LIMIT 1)
   )$$,
@@ -344,10 +390,26 @@ SELECT throws_ok(
   'fn_reopen_song_link_suggestion: gatekeeper cannot reopen declined suggestion (admin only)'
 );
 
+-- A declined suggestion cannot be reopened when its suggester is already at the 10-open limit.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
+SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110010', '71111111-1111-4111-8111-111111110011', 'At reopen limit');
+
 -- ── ADMIN (a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11) ─────────────────────────────────
 RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+  $$SELECT public.fn_reopen_song_link_suggestion(
+    (SELECT id FROM public.song_link_suggestions WHERE source_id = '71111111-1111-4111-8111-111111110002' AND status = 'declined' LIMIT 1)
+  )$$,
+  '22023',
+  NULL,
+  'fn_reopen_song_link_suggestion: enforces the 10-open limit for a reopened suggestion'
+);
 
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110005', '71111111-1111-4111-8111-111111110001', null)$$,
@@ -355,6 +417,34 @@ SELECT throws_ok(
   NULL,
   'fn_suggest_song_link: admin cannot suggest links (can review/link directly)'
 );
+
+-- Free one slot, then prove owner deletion closes a different open suggestion.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
+SELECT public.fn_withdraw_song_link_suggestion(
+  (SELECT id FROM public.song_link_suggestions
+   WHERE source_id = '71111111-1111-4111-8111-111111110010' AND status = 'open')
+);
+
+SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110010', '71111111-1111-4111-8111-111111110011', 'Delete source');
+
+SELECT lives_ok(
+  $$DELETE FROM public.compositions WHERE id = '71111111-1111-4111-8111-111111110010'$$,
+  'compositions: owner can delete a song with an open suggestion'
+);
+
+SELECT is(
+  (SELECT count(*)::int FROM public.song_link_suggestions
+   WHERE source_title = 'Link Delete Source' AND status = 'superseded'),
+  1,
+  'song-delete trigger: supersedes open suggestions before removing a song'
+);
+
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
 
 SELECT lives_ok(
   $$SELECT public.fn_reopen_song_link_suggestion(

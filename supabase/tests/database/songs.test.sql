@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(46);
+SELECT plan(53);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -35,13 +35,17 @@ INSERT INTO public.compositions (id, title, owner_id, is_public, catalog_slug)
 VALUES
   ('11111111-1111-4111-8111-111111110001', 'pgTAP Public Song',  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true,  'pgtap-public-song'),
   ('11111111-1111-4111-8111-111111110002', 'pgTAP Private Song', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, NULL),
-  ('11111111-1111-4111-8111-111111110003', 'pgTAP Expert Private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, NULL);
+  ('11111111-1111-4111-8111-111111110003', 'pgTAP Expert Private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, NULL),
+  ('11111111-1111-4111-8111-111111110005', 'pgTAP Export Target', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, 'pgtap-export-target'),
+  ('11111111-1111-4111-8111-111111110006', 'pgTAP Export Source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, 'pgtap-export-source'),
+  ('11111111-1111-4111-8111-111111110007', 'pgTAP Service Role Song', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, 'pgtap-service-role');
 
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id, catalog_source_id)
 VALUES
   ('22222222-2222-4222-8222-222222220001', '11111111-1111-4111-8111-111111110001', 'Main', '[Am]Public lyrics', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'pgtap-book'),
   ('22222222-2222-4222-8222-222222220002', '11111111-1111-4111-8111-111111110002', 'Main', '[Em]Private lyrics', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL),
-  ('22222222-2222-4222-8222-222222220003', '11111111-1111-4111-8111-111111110003', 'Main', '[C]Expert private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL);
+  ('22222222-2222-4222-8222-222222220003', '11111111-1111-4111-8111-111111110003', 'Main', '[C]Expert private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL),
+  ('22222222-2222-4222-8222-222222220004', '11111111-1111-4111-8111-111111110006', 'Catalog', '[D]Catalog source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'pgtap-export-book');
 
 -- ── ANON (guest) ────────────────────────────────────────────────────────────────
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -287,6 +291,44 @@ SELECT lives_ok(
   'fn_catalog_edits_export: admin can export catalog edits'
 );
 
+UPDATE public.compositions SET catalog_slug = NULL WHERE id = '11111111-1111-4111-8111-111111110001';
+SELECT ok(
+  (SELECT edited_in_app AND 'catalog_slug' = ANY(edited_fields)
+   FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110001'),
+  'catalog edit trigger: clearing an existing song slug marks catalog_slug as changed'
+);
+
+SELECT lives_ok(
+  $$SELECT public.fn_link_song_as_version('11111111-1111-4111-8111-111111110006', '11111111-1111-4111-8111-111111110005')$$,
+  'fn_link_song_as_version: admin can move a catalog version to a destination song'
+);
+
+SELECT is(
+  (SELECT e.value #>> '{values,composition_id}'
+   FROM jsonb_array_elements(public.fn_catalog_edits_export() -> 'versions') AS e(value)
+   WHERE e.value ->> 'version_id' = '22222222-2222-4222-8222-222222220004'),
+  'pgtap-export-target',
+  'fn_catalog_edits_export: moved version value uses the destination catalog slug'
+);
+
+SELECT is(
+  (SELECT e.value #>> '{values,catalog_slug}'
+   FROM jsonb_array_elements(public.fn_catalog_edits_export() -> 'songs') AS e(value)
+   WHERE e.value ->> 'song_id' = '11111111-1111-4111-8111-111111110001'),
+  NULL,
+  'fn_catalog_edits_export: a cleared catalog slug is exported as null'
+);
+
+SELECT is(
+  public.fn_clear_catalog_edit(
+    'version',
+    '22222222-2222-4222-8222-222222220001',
+    (SELECT edited_at - interval '1 second' FROM public.song_versions WHERE id = '22222222-2222-4222-8222-222222220001')
+  ),
+  'changed',
+  'fn_clear_catalog_edit: does not clear a marker changed after export'
+);
+
 SELECT is(
   public.fn_clear_catalog_edit(
     'version',
@@ -297,9 +339,32 @@ SELECT is(
   'fn_clear_catalog_edit: admin can clear catalog edit marker'
 );
 
+SELECT is(
+  public.fn_clear_catalog_edit(
+    'version',
+    '22222222-2222-4222-8222-222222220001',
+    (SELECT edited_at FROM public.song_versions WHERE id = '22222222-2222-4222-8222-222222220001')
+  ),
+  'not_marked',
+  'fn_clear_catalog_edit: reports not_marked after the marker was cleared'
+);
+
 SELECT lives_ok(
   $$INSERT INTO public.categories (id, name, slug) VALUES ('33333333-3333-4333-8333-333333330001', 'Admin Group', 'admin-group')$$,
   'categories: admin can insert non-artist category'
+);
+
+-- A trusted service-role write must not become an app edit in the external catalog feed.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SET LOCAL ROLE service_role;
+
+UPDATE public.compositions SET title = 'Service Role Update' WHERE id = '11111111-1111-4111-8111-111111110007';
+SELECT is(
+  (SELECT edited_in_app FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110007'),
+  false,
+  'catalog edit trigger: service_role updates are not marked as app edits'
 );
 
 SELECT * FROM finish();
