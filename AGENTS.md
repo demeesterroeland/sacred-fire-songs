@@ -81,6 +81,17 @@ Implementation plans live in `docs/plans/YYYY-MM-DD-<feature>.md`.
 Always follow **Test-Driven Development (TDD)** and **Behavior-Driven Development (BDD)** structured by the project's **Testing Pyramid**:
 
 - **TDD First:** Write the failing test or executable specification before writing implementation code.
+- **Red → green commits (mandatory):** the branch history must show the TDD cycle, one behaviour at a time:
+  1. **Red:** add one failing test (Vitest, BDD scenario + steps, schema/contract test). Run it and check it fails *for the expected reason* (an assertion, not a typo or import error). Commit only the test: `test(<scope>): red – <behaviour>`.
+  2. **Green:** write the smallest change that makes it pass. Run the test plus the affected suites (`npx tsc --noEmit`, `npm run lint`, related Vitest / `test:bdd:*`). Commit only when green: `feat|fix(<scope>): green – <behaviour>`.
+  3. **Refactor (optional):** clean up with everything still green: `refactor(<scope>): …`.
+  4. Repeat for the next behaviour. Do not batch several behaviours into one red or one green commit.
+  - A migration follows the same cycle: the `@seed` scenario or schema test is the red commit, the migration plus `db-schema.sql` the green one.
+  - Docs, logbook and i18n-only updates go in their own commits (`docs(…)`, `chore(…)`), after the green they belong to.
+  - Never collapse the cycle: no local squash, amend or force-push that merges a red commit into its green one. The PR keeps the trail; the squash merge into `develop` is fine.
+  - Push after a green commit (CI on a red head fails by design). Never bypass hooks with `--no-verify`.
+  - Exempt: pure docs, config, CI and dependency changes, and refactors fully covered by existing tests. Say so in the PR description.
+  - Review fixes follow the same cycle: a finding that is a bug gets a red test first.
 - **BDD Gherkin Specifications:** Feature files in `docs/testing/*.feature` define user-visible behavior. Scenarios are tagged `@unit` (L2, in-memory/test-doubles via `npm run test:bdd:unit`), `@seed` (L2/L3 against local Supabase via `npm run test:bdd:seed`), or `@e2e` (L5 Playwright).
 - **Testing Pyramid Layers:**
   1. **Layer 1 (L1) Static Quality:** TypeScript typecheck (`npx tsc --noEmit`) and ESLint (`npm run lint`).

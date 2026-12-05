@@ -36,8 +36,11 @@ Save the plan to `docs/plans/YYYY-MM-DD-<story-slug>.md`.
 
 ### 6. Implementation
 - Follow the approved plan task by task.
-- Commit frequently with Conventional Commit messages referencing the story (`feat(scope): ... (Story X.X.X)`).
-- Run tests after each significant change.
+- Work in red → green commits, one behaviour at a time (see `AGENTS.md`, "Red → green commits"):
+  1. Add one failing test, run it, confirm it fails for the expected reason, commit `test(scope): red – <behaviour> (Story X.X.X)`.
+  2. Make the smallest change that turns it green, run the affected suites, commit `feat(scope): green – <behaviour> (Story X.X.X)`.
+  3. Optional `refactor(scope): …` commit while green, then the next behaviour.
+- Never squash, amend or force-push a red commit into its green one; docs/logbook/i18n go in separate commits.
 
 ### 7. PR, Merge & Cleanup
 - Run `/sync-artifacts` and commit the logbook updates on the branch.
