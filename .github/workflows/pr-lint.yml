@@ -3,6 +3,7 @@ name: PR lint
 # Gitflow pull-request policy (Epic 5.1, Story 5.1.5): Conventional Commit
 # title (drives Release Please) and allowed head → base branches.
 # Logic + tests: scripts/cicd/lib/prPolicy.mjs, testing/unit/tests/ci/prPolicy.test.ts.
+# Also runs the warning-only TDD trail check (scripts/cicd/lib/tddTrail.mjs, tddTrail.test.ts).
 # The job id `pr-policy` is a required status check on develop and main.
 
 on:
@@ -12,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: pr-lint-${{ github.event.pull_request.number }}
@@ -33,3 +35,13 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.ref }}
           PR_BASE: ${{ github.event.pull_request.base.ref }}
         run: node scripts/cicd/lib/prPolicy.mjs
+      # Warning-only: never fails the job (red → green commit rule in AGENTS.md)
+      - name: TDD trail (warning only)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/cicd/lib/tddTrail.mjs
