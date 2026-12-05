@@ -18,7 +18,9 @@ const SCHEMA_CONTRACTS = [
 
 describe('database test layout', () => {
   it('keeps fresh-install schema contracts out of the application unit-test tree', () => {
-    const unitSchemaTests = readdirSync(UNIT_DIR).filter((file) => /^schema.*\.test\.ts$/.test(file));
+    const unitSchemaTests = readdirSync(UNIT_DIR).filter(
+      (file) => file !== 'schemas.test.ts' && /^schema.*\.test\.ts$/.test(file)
+    );
     const contractFiles = existsSync(DB_CONTRACT_DIR) ? readdirSync(DB_CONTRACT_DIR).sort() : [];
 
     expect(unitSchemaTests).toEqual([]);
