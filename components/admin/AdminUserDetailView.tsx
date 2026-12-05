@@ -20,6 +20,7 @@ import type { AdminAuditEntry, AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
 import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
 import AdminUserSuspension from './AdminUserSuspension';
+import AdminUserOtpControl from './AdminUserOtpControl';
 import AdminUserRoleControl from './AdminUserRoleControl';
 import AdminUserAuditLog from './AdminUserAuditLog';
 
@@ -136,6 +137,13 @@ export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminU
         status={user.status}
         suspendedAt={user.suspended_at}
         suspensionReason={user.suspension_reason}
+        isSelf={viewerId === user.id}
+      />
+      <AdminUserOtpControl
+        userId={user.id}
+        displayName={displayName}
+        email={user.email}
+        status={user.status}
         isSelf={viewerId === user.id}
       />
 

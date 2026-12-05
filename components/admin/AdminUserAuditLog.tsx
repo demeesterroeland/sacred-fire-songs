@@ -27,6 +27,7 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
       return t('admin.audit.userSuspended', { actor, reason });
     }
     if (entry.action === 'user_reactivated') return t('admin.audit.userReactivated', { actor });
+    if (entry.action === 'otp_regenerated') return t('admin.audit.otpRegenerated', { actor });
     // Unknown actions never show their raw identifier (no untranslated UX strings).
     return t('admin.audit.other', { actor });
   };
