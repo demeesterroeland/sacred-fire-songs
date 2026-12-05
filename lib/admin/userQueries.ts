@@ -5,6 +5,7 @@ import type {
   AdminUserContributionSong,
   AdminUserContributionVersion,
   AdminUserContributionPlaylist,
+  AdminAuditEntry,
   UserRole,
 } from './types';
 import { countBy, isAdminRole } from './userOverview';
@@ -201,4 +202,58 @@ export async function fetchAdminUserDetails(
     last_seen_at: p.last_seen_at,
     contributions: { songs, versions, playlists },
   };
+}
+
+interface AuditRow {
+  id: string;
+  actor_id: string | null;
+  action: string;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+/**
+ * History of admin actions on one user (role changes, later suspensions), newest first.
+ * Returns null when the caller is not an admin; RLS on admin_audit_log enforces the same.
+ */
+export async function fetchAdminUserAuditLog(
+  supabase: AdminQueryClient,
+  userId: string
+): Promise<AdminAuditEntry[] | null> {
+  const { authorized } = await fetchAdminAccess(supabase);
+  if (!authorized) return null;
+
+  const { data, error } = await supabase
+    .from('admin_audit_log')
+    .select('id, actor_id, action, details, created_at')
+    .eq('target_user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error || !data) {
+    logQueryError('fetchAdminUserAuditLog', error);
+    return [];
+  }
+
+  const rows = data as AuditRow[];
+  const actorIds = [...new Set(rows.map((r) => r.actor_id).filter((id): id is string => !!id))];
+  const names = new Map<string, string>();
+  if (actorIds.length > 0) {
+    const { data: actors, error: actorsError } = await supabase
+      .from('profiles')
+      .select('id, email, full_name')
+      .in('id', actorIds);
+    logQueryError('fetchAdminUserAuditLog:actors', actorsError);
+    for (const a of (actors ?? []) as Array<{ id: string; email: string; full_name: string | null }>) {
+      names.set(a.id, a.full_name || a.email);
+    }
+  }
+
+  return rows.map((r) => ({
+    id: r.id,
+    action: r.action,
+    actor_id: r.actor_id,
+    actor_name: r.actor_id ? (names.get(r.actor_id) ?? null) : null,
+    details: r.details ?? {},
+    created_at: r.created_at,
+  }));
 }

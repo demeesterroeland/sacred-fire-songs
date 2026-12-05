@@ -1740,3 +1740,11 @@
 - [x] New @seed scenarios (other gatekeeper decides, self-accept with swap, self-preview, gatekeeper with one own song, limit of ten for gatekeepers, direct link by the suggester); feature 1.3
 - [ ] CI green, owner merge
 
+
+
+## Session December 5, 2026 (Story 3.6.4, #277: admin changes a user's role)
+- [x] Feature file `docs/testing/admin-user-roles.feature` (@unit, @seed, @e2e) and failing tests first
+- [x] Migration `20261205100000_admin_set_user_role.sql`: `admin_audit_log` (admins read, nobody writes through the API), `admin_set_user_role()` with the guards (own role, last active admin), `fn_guard_profile_fields` refuses any role UPDATE from the API
+- [x] `lib/admin/roleChange.ts`, `changeUserRoleAction`, audit-log query, role selector with confirmation dialog, History section on the user detail page, 8-locale i18n
+- [x] Docs: design doc 2.68, epic & stories 2.34, `db-schema.sql` 3.20, `access-policies.feature` 1.4
+- [ ] CI green, owner merge

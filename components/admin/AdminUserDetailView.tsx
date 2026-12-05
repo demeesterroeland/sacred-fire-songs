@@ -16,19 +16,24 @@ import {
   Mail,
   Fingerprint,
 } from 'lucide-react';
-import type { AdminUserDetails } from '@/lib/admin/types';
+import type { AdminAuditEntry, AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
 import { ActivityStatusBadge, RoleBadge } from './AdminBadges';
+import AdminUserRoleControl from './AdminUserRoleControl';
+import AdminUserAuditLog from './AdminUserAuditLog';
 
 import { useLocale } from '@/context/LocaleContext';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 interface AdminUserDetailViewProps {
   user: AdminUserDetails;
+  /** Id of the signed-in admin; their own role cannot be changed (Story 3.6.4). */
+  viewerId: string;
+  auditLog: AdminAuditEntry[];
 }
 
 type ContributionTab = 'songs' | 'versions' | 'playlists';
 
-export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) {
+export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminUserDetailViewProps) {
   const { t, locale } = useLocale();
   const [activeTab, setActiveTab] = useState<ContributionTab>('songs');
 
@@ -111,6 +116,17 @@ export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) 
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Role change (Story 3.6.4) */}
+      <div className="rounded-panel border border-line bg-surface p-5 md:p-6">
+        <AdminUserRoleControl
+          key={user.role}
+          userId={user.id}
+          userName={displayName}
+          role={user.role}
+          isSelf={user.id === viewerId}
+        />
       </div>
 
       {/* Contribution Details Tab Content */}
@@ -286,6 +302,8 @@ export default function AdminUserDetailView({ user }: AdminUserDetailViewProps) 
         )}
         </div>
       </section>
+
+      <AdminUserAuditLog entries={auditLog} />
     </div>
   );
 }
