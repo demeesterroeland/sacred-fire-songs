@@ -17,6 +17,15 @@ Feature: Gitflow branching and CI/CD pipeline
   I want main, develop and short-lived work branches with automated quality gates
   So that only verified changes reach staging and production
 
+  # ── Chore 10.1.5: database CI job ────────────────────────────
+  @story-10.1.5 @ci-contract
+  Scenario: Database tests gate every pull request
+    Given the workflow "ci.yml"
+    Then it defines a job "db"
+    And the "db" job runs "npm run test:db"
+    And the "db" job runs "npm run test:bdd:seed"
+    And the "db" job verifies "docs/design/db-schema.sql"
+
   # ── Story 5.1.1: PR quality gate ──────────────────────────────────────────
   @story-5.1.1 @ci-contract
   Scenario: CI runs the fast test layers on every pull request
