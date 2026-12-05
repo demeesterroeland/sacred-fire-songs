@@ -1756,4 +1756,5 @@
 - [x] Admin detail panel with confirm dialog (reason when suspending), `SuspendedBadge` in list and detail, 28 keys in 8 locales
 - [x] Checked on the local Auth server: a ban refuses the old access token (`user_banned`), sign-in and refresh; unban restores sign-in
 - [ ] CI green, owner review and merge; owner to confirm the assumed decisions (reason required, suspended admin loses admin rights)
+- [x] #632: UX v3 e-mail layout, 8 auth templates incl. the new invite wired in `supabase/config.toml`, recording-shared design reference, tests, docs (Dec 5, 2026). <!-- id: 632 -->
 

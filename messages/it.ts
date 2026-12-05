@@ -369,6 +369,8 @@ const it: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Ascolta la registrazione",
   "email.recordingShared.footer": "Ricevi questa email perché qualcuno ha condiviso una registrazione con te. Puoi disattivare le notifiche email nelle impostazioni del tuo account.",
   'email.recordingShared.manage': 'Gestisci le notifiche email',
+  'email.recordingShared.title': 'È stata condivisa una registrazione con te',
+  'email.fallbackLink': 'Se il pulsante non funziona, copia questo link nel tuo browser:',
   'settings.prefs.emailNotifications': 'Notifiche email',
   "settings.prefs.emailNotifications.description": "Inviami un’email quando qualcuno condivide una registrazione con me.",
   'settings.prefs.emailNotifications.saveError': 'Impossibile salvare la tua preferenza email.',

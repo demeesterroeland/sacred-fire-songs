@@ -19,6 +19,7 @@
     "test:scripts": "bats testing/scripts",
     "lint": "eslint . --max-warnings 132",
     "typecheck": "tsc --noEmit",
+    "emails:build": "tsx scripts/dev/build-email-templates.ts",
     "test:bdd:i18n": "NODE_OPTIONS=\"--import tsx\" cucumber-js --config cucumber.json --profile i18n",
     "test:bdd:offline": "NODE_OPTIONS=\"--import tsx\" cucumber-js --config cucumber.json --profile offline",
     "test:e2e": "playwright test --config playwright.config.ts",

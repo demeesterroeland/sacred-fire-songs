@@ -372,6 +372,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Слушать запись",
   "email.recordingShared.footer": "Вы получили это письмо, потому что кто-то поделился с вами записью. Отключить уведомления по почте можно в настройках аккаунта.",
   'email.recordingShared.manage': 'Настроить уведомления по почте',
+  'email.recordingShared.title': 'С вами поделились записью',
+  'email.fallbackLink': 'Если кнопка не работает, скопируйте эту ссылку в браузер:',
   'settings.prefs.emailNotifications': 'Уведомления по почте',
   "settings.prefs.emailNotifications.description": "Присылать письмо, когда кто-то делится со мной записью.",
   'settings.prefs.emailNotifications.saveError': 'Не удалось сохранить настройку почты.',

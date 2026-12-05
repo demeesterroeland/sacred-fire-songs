@@ -367,6 +367,8 @@ const en = {
   "email.recordingShared.cta": "Listen to the recording",
   "email.recordingShared.footer": "You receive this email because someone shared a recording with you. You can turn off email notifications in your account settings.",
   'email.recordingShared.manage': 'Manage email notifications',
+  'email.recordingShared.title': 'A recording was shared with you',
+  'email.fallbackLink': 'If the button does not work, copy this link into your browser:',
   'settings.prefs.emailNotifications': 'Email notifications',
   "settings.prefs.emailNotifications.description": "Email me when someone shares a recording with me.",
   'settings.prefs.emailNotifications.saveError': 'Could not save your email preference.',

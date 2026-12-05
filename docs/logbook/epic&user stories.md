@@ -1,6 +1,6 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.35
+**Version:** 2.36
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -134,6 +134,7 @@
 | **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
 | **2.34** | Dec 5, 2026 | Story 3.6.4 (#277) implemented: an admin changes a user's role (selector, confirmation dialog, guards for the own role and the last active admin, audit log with history on the user detail page). Gherkin mirrored from the issue; Epic 3.6 status and the Roles & Permissions note updated. |
 | **2.35** | Dec 5, 2026 | Story 3.6.3 (#276) implemented on `feat/276-suspend-reactivate-users` (PR into `develop`): admins suspend and reactivate user accounts from the user detail page (confirm dialog, reason required when suspending, *Suspended* badge in the detail and the list). Suspending bans the account in Supabase Auth (no sign-in, no refresh; the old session stops working) and sets `profiles.status`; the user's songs, versions, recordings and playlists stay untouched. An admin cannot suspend themselves and the last active admin cannot be suspended (database trigger, every path). Every change is written to `admin_audit_log` (who, when, why). Executable spec: `docs/testing/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`). Owner decisions assumed, to confirm: the reason is required; a suspended admin loses admin rights; reactivation asks for no reason. |
+| **2.36** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -1903,6 +1904,7 @@ GitHub epic **#498**. Many circles sing from printed songbooks: the same song ap
 | 6.2.24 | #569 | `G5.7` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to choose a language only in the Language filter so that the search options don't offer the same choice twice (excludes *Languages* from `TagSelector` and keeps legacy `?category=`/`?tag=`/`?tags=` language links working) | #522 (G5.2) |
 | 6.2.25 | #570 | `G5.8` | B | **[Implemented, in `develop` via #585]** As a Guest, I want the search window on every page to offer the Songbook and Language filters so that I can browse one book or one language from anywhere (`GlobalSearchModal` shows both selects lazily when open via `fn_search_filter_counts()`, respecting RLS and submitting `?songbook=<id>&language=<slug>`) | #522 |
 | 6.2.26 | #598 | `G1.5` | C | **[Implemented, in `develop` via #658]** As a Member, I want to suggest that a song is a version of another song so that duplicates get merged by someone who may do so (⋮ menu → "Suggest as a version of…" with search and note; gatekeepers and admins review every suggestion at `/suggestions`, link or decline, and choose which song stays; the member gets a bell item; public songs only; spec `docs/testing/ux-v3-suggest-song-link.feature`) | #499 |
+| 6.2.27 | #632 | — | B | **[Implemented on feat/632-email-templates-ux-v3, in review]** As a member or guest receiving an e-mail, I want every e-mail to look like the UX v3 app (sober greyscale, one accent) so that the mails feel trustworthy and readable (one shared layout; 8 auth templates incl. the new invite, wired in `supabase/config.toml`; recording-shared design reference; spec `docs/testing/ux-v3-email-templates.feature`) | #499 |
 | 6.2.30 | #655 | `G1.8` | B | **[Planned, not started]** As a Member whose song was linked as a version of another song, I want to keep editing my own version so that a merge does not take my work out of my hands (split off #598) | #499 |
 | 6.2.31 | #656 | `G1.9` | C | **[Planned, not started]** As a Member whose version sits in another song, I want to make my version its own song again so that I am not kept in a merge I do not agree with (split off #598) | #499 |
 | 6.2.33 | #668 | `G1.11` | C | **[Implemented on `feat/668-gatekeeper-suggest-link`, PR into `develop`]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
@@ -2256,6 +2258,36 @@ Scenario: Note is collapsed until opened
 ```
 
 Also: a whitespace-only note counts as empty (hidden); switching version shows that version's note and hides the panel when it has none; paragraph breaks are kept and the note is plain text (never HTML); design intent (not yet asserted by an E2E spec): the collapsed panel keeps the first lyric line above the fold at 390 × 844.
+
+**Story 6.2.27 acceptance criteria** (executable: `docs/testing/ux-v3-email-templates.feature`, `@unit`):
+
+```gherkin
+Scenario: Every e-mail uses the shared UX v3 layout
+  Given all e-mails of the app
+  Then each uses the shared layout: wordmark header, body text, a muted footer
+  And no e-mail contains gradients, glow or box shadows, or an emoji logo
+
+Scenario: Only UX v3 token colours are used
+  Given all e-mails of the app
+  Then every colour is one of the UX v3 token hex values
+  And the accent colour appears only on the primary button
+
+Scenario: The primary link always works
+  Given all e-mails of the app
+  Then the action URL is also shown as a plain-text link below each button
+
+Scenario: Every auth e-mail type has a template
+  Given the auth e-mail types confirmation, invite, magic link, recovery, e-mail change, re-authentication, password changed and e-mail changed
+  Then each has a template in "docs/design/emails/" that is generated from the layout code
+  And each is wired in "supabase/config.toml" with its content_path
+  And the two security notices stay disabled
+
+Scenario: New templates use the right placeholders
+  Given the invite template
+  Then it contains "{{ .ConfirmationURL }}" in the button and the fallback link
+  And the re-authentication template shows "{{ .Token }}" as the code in large text
+  And the password changed and e-mail changed notices contain no sign-in link
+```
 
 **Story 6.2.26 acceptance criteria** (executable: `docs/testing/ux-v3-suggest-song-link.feature`, `@unit`, `@seed` as the real database roles, `@e2e`):
 
