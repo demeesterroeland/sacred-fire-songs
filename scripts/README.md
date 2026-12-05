@@ -25,6 +25,7 @@ Every script lives in exactly one category folder; only this README sits directl
 | `cicd/sync-stories-to-gh.mjs` | Pushes the user stories in `docs/logbook/epic&user stories.md` to GitHub Issues (Claude Code `PostToolUse` hook in `.claude/settings.json`, or manually). | `node scripts/cicd/sync-stories-to-gh.mjs "<path to epic&user stories.md>"` |
 | `cicd/sync-stories-from-gh.mjs` | Marks stories whose GitHub issue is closed as `[Implemented]` in the epic document. | `node scripts/cicd/sync-stories-from-gh.mjs` (or `/sync-stories`) |
 | `cicd/lib/parseStories.mjs` | Shared parser used by the story-sync scripts (tested by `testing/unit/tests/parseStories.test.mjs`). | Imported, not run directly |
+| `cicd/lib/syncStoriesFromGh.mjs` | Pure status-update logic for `sync-stories-from-gh.mjs`: only issues closed as completed promote an open story; recorded statuses are never overridden (tested by `testing/unit/tests/scripts/syncStoriesFromGh.test.ts`). | Imported, not run directly |
 | `cicd/lib/prPolicy.mjs` | Gitflow PR policy: Conventional Commit title + allowed head → base branches. Run by `.github/workflows/pr-lint.yml`; tested by `testing/unit/tests/ci/prPolicy.test.ts`. | `PR_TITLE=… PR_HEAD=… PR_BASE=… node scripts/cicd/lib/prPolicy.mjs` |
 
 ## `scripts/db/`: database and seed data
