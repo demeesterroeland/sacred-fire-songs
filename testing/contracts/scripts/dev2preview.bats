@@ -13,7 +13,7 @@ setup() {
   git init -q --bare -b main "$TMP/origin.git"
   git clone -q "$TMP/origin.git" "$TMP/repo" 2>/dev/null
   mkdir -p "$TMP/repo/scripts/cicd"
-  cp "$BATS_TEST_DIRNAME/../../scripts/cicd/dev2preview.sh" "$TMP/repo/scripts/cicd/"
+  cp "$BATS_TEST_DIRNAME/../../../scripts/cicd/dev2preview.sh" "$TMP/repo/scripts/cicd/"
   cd "$TMP/repo" || return 1
   git add -A && git commit -q -m "chore: initial" && git push -q origin HEAD:main
   SCRIPT="$TMP/repo/scripts/cicd/dev2preview.sh"

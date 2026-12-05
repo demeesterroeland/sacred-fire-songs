@@ -19,6 +19,7 @@ import {
   listRepoFiles,
   listWorkflows,
   loadWorkflow,
+  npmScriptRuns,
   readRepoFile,
   readRepoJson,
   readRepoYaml,
@@ -348,9 +349,8 @@ Then('no {string} file exists in {string}', function (this: SongBddWorld, glob: 
 });
 
 Then('{string} runs {string}', function (this: SongBddWorld, script: string, target: string) {
-  const pkg = readRepoJson<{ scripts: Record<string, string> }>('package.json');
   const name = script.replace(/^npm (run )?/, '');
-  assert.ok(pkg.scripts[name]?.includes(target), `"${script}" (${pkg.scripts[name]}) does not run ${target}`);
+  assert.ok(npmScriptRuns(name, target), `"${script}" does not run ${target}`);
 });
 
 Then('the default profile includes {string}', function (this: SongBddWorld, feature: string) {
