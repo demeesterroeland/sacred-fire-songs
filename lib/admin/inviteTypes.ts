@@ -23,6 +23,20 @@ export type InviteResult =
   | { ok: true; mode: InviteMode; userId: string; email: string; role: InvitableRole; oneTimePassword?: string }
   | { ok: false; error: InviteError };
 
+/** Error codes returned by `regenerateUserOtp` (Story 3.6.11, #766). */
+export type RegenerateOtpError =
+  | 'unauthorized'
+  | 'self'
+  | 'suspended'
+  | 'notFound'
+  | 'weakPassword'
+  | 'notConfigured'
+  | 'failed';
+
+export type RegenerateOtpResult =
+  | { ok: true; userId: string; email: string; oneTimePassword: string }
+  | { ok: false; error: RegenerateOtpError };
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateInviteInput(
