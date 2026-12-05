@@ -42,7 +42,7 @@ describe('progress list of the design document (Epic 3.6)', () => {
   const storyLines = lines.map((l, i) => ({ l, i })).filter(({ l }) => /\*\*\[[ x~]\]\*\*\s+Story 3\.6\.\d/.test(l));
 
   it('has one line per story', () => {
-    expect(storyLines.map(({ l }) => /Story (3\.6\.\d)/.exec(l)![1])).toEqual(['3.6.1', '3.6.2', '3.6.3', '3.6.4']);
+    expect(storyLines.map(({ l }) => /Story (3\.6\.\d)/.exec(l)![1])).toEqual(['3.6.1', '3.6.2', '3.6.3', '3.6.4', '3.6.5', '3.6.6']);
     for (const { l } of storyLines) expect(l.match(/Story \d+\.\d+\.\d+/g)).toHaveLength(1);
   });
 
