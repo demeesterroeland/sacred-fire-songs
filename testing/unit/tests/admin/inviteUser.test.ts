@@ -191,9 +191,9 @@ describe('inviteOrCreateUser: rejections create nothing', () => {
     expect(redirectTo).not.toHaveBeenCalled();
   });
 
-  it('reports "notConfigured" when there is no site URL for the invitation link', async () => {
+  it('reports "siteNotConfigured" when there is no site URL for the invitation link', async () => {
     const { d, fake } = deps({ redirectTo: async () => null });
-    expect(await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'notConfigured' });
+    expect(await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'siteNotConfigured' });
     expect(fake.client.auth.admin.inviteUserByEmail).not.toHaveBeenCalled();
   });
 

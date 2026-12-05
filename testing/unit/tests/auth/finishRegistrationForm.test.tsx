@@ -10,6 +10,7 @@ const push = vi.fn();
 const updateUser = vi.fn();
 const profileUpdate = vi.fn();
 let user: Record<string, unknown> | null;
+let getUser: () => Promise<{ data: { user: Record<string, unknown> | null } }>;
 
 vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t: (k: string) => dict[k] ?? k }) }));
 vi.mock('next/navigation', () => ({
@@ -18,12 +19,13 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user } }), updateUser },
+    auth: { getUser: () => getUser(), updateUser },
     from: () => ({ update: (patch: unknown) => ({ eq: async () => profileUpdate(patch) }) }),
   }),
 }));
 
 beforeEach(() => {
+  getUser = async () => ({ data: { user } });
   updateUser.mockResolvedValue({ error: null });
   profileUpdate.mockResolvedValue({ error: null });
 });
@@ -38,6 +40,40 @@ const fillName = () => fireEvent.change(document.getElementById('full-name')!, {
 describe('FinishRegistrationForm for an invited user', () => {
   beforeEach(() => {
     user = { id: 'u1', invited_at: '2026-12-05T12:00:00Z', user_metadata: {} };
+  });
+
+  it('cannot be submitted before the user is known (re-review M2)', async () => {
+    let resolve!: () => void;
+    const pending = new Promise<void>((r) => (resolve = r));
+    getUser = async () => {
+      await pending;
+      return { data: { user } };
+    };
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    resolve();
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(screen.getByLabelText(dict['field.password'])).toBeTruthy();
+  });
+
+  it('asks for a password instead of saving when the first user check failed', async () => {
+    let calls = 0;
+    getUser = async () => {
+      calls += 1;
+      if (calls === 1) throw new Error('network');
+      return { data: { user } };
+    };
+    render(<FinishRegistrationForm />);
+    fillName();
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    submit();
+    expect(await screen.findByLabelText(dict['field.password'])).toBeTruthy();
+    expect(updateUser).not.toHaveBeenCalled();
+    expect(profileUpdate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('shows password and confirmation fields', async () => {

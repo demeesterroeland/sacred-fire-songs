@@ -16,6 +16,7 @@ export type InviteError =
   | 'duplicate'
   | 'weakPassword'
   | 'notConfigured'
+  | 'siteNotConfigured'
   | 'failed';
 
 export type InviteResult =

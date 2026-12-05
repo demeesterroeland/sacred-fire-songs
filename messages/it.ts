@@ -1056,6 +1056,7 @@ const it: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'Il servizio di accesso ha rifiutato la password generata perché troppo debole. Non è stato creato nulla. Riprova.',
   'admin.invite.error.duplicate': 'Questo indirizzo e-mail è già registrato.',
   'admin.invite.error.notConfigured': 'Il server non può creare account: la chiave segreta non è configurata.',
+  'admin.invite.error.siteNotConfigured': "Gli inviti richiedono l'URL pubblico del sito: imposta SITE_URL sul server.",
   'admin.invite.error.failed': 'Qualcosa è andato storto. Non è stato creato nulla.',
   'admin.detail.joined': 'Iscritto il:',
   'admin.detail.lastActive': 'Ultima attività:',

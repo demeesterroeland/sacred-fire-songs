@@ -1056,6 +1056,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'El servicio de inicio de sesión rechazó la contraseña generada por ser demasiado débil. No se creó nada. Inténtalo de nuevo.',
   'admin.invite.error.duplicate': 'Este correo electrónico ya está registrado.',
   'admin.invite.error.notConfigured': 'El servidor no puede crear cuentas: la clave secreta no está configurada.',
+  'admin.invite.error.siteNotConfigured': 'Las invitaciones necesitan la URL pública del sitio: configura SITE_URL en el servidor.',
   'admin.invite.error.failed': 'Algo salió mal. No se creó nada.',
   'admin.detail.joined': 'Se unió:',
   'admin.detail.lastActive': 'Última actividad:',

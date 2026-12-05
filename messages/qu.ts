@@ -1063,6 +1063,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'Yaykuna qillqa paqarichisqa rimataqa mana kallpayuqmi nispa mana chaskirqachu. Mana imapas paqarichisqachu. Huktawan ruway.',
   'admin.invite.error.duplicate': 'Kay correo electrónico ñam registrasqa.',
   'admin.invite.error.notConfigured': 'Servidorqa manam cuentakunata rurayta atinchu: secreto llavem mana churasqachu.',
+  'admin.invite.error.siteNotConfigured': 'Minkakuykunaqa sitiopa URL nisqanta munan: serverpi SITE_URL churay.',
   'admin.invite.error.failed': 'Imapas mana allinmi karqan. Mana imapas rurasqachu.',
   'admin.detail.joined': 'Yaykusqa:',
   'admin.detail.lastActive': 'Qhipa kallpasapa:',

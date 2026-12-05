@@ -1056,6 +1056,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'Le service de connexion a refusé le mot de passe généré, jugé trop faible. Rien n’a été créé. Réessayez.',
   'admin.invite.error.duplicate': 'Cette adresse e-mail est déjà enregistrée.',
   'admin.invite.error.notConfigured': 'Le serveur ne peut pas créer de comptes : la clé secrète n\'est pas configurée.',
+  'admin.invite.error.siteNotConfigured': "Les invitations ont besoin de l'URL publique du site : définissez SITE_URL sur le serveur.",
   'admin.invite.error.failed': 'Une erreur est survenue. Rien n\'a été créé.',
   'admin.detail.joined': "Inscrit :",
   'admin.detail.lastActive': "Dernière activité :",

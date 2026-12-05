@@ -1055,6 +1055,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'O serviço de início de sessão recusou a palavra-passe gerada por ser demasiado fraca. Nada foi criado. Tente novamente.',
   'admin.invite.error.duplicate': 'Este endereço de e-mail já está registado.',
   'admin.invite.error.notConfigured': 'O servidor não pode criar contas: a chave secreta não está configurada.',
+  'admin.invite.error.siteNotConfigured': 'Os convites precisam do URL público do site: defina SITE_URL no servidor.',
   'admin.invite.error.failed': 'Algo correu mal. Nada foi criado.',
   'admin.detail.joined': 'Entrada:',
   'admin.detail.lastActive': 'Última atividade:',

@@ -1054,6 +1054,7 @@ const en = {
   'admin.invite.error.weakPassword': 'The sign-in service refused the generated password as too weak. Nothing was created. Try again.',
   'admin.invite.error.duplicate': 'This e-mail address is already registered.',
   'admin.invite.error.notConfigured': 'The server cannot create accounts: the secret key is not configured.',
+  'admin.invite.error.siteNotConfigured': 'Invitations need the public site URL: set SITE_URL on the server.',
   'admin.invite.error.failed': 'Something went wrong. Nothing was created.',
   'admin.detail.joined': 'Joined:',
   'admin.detail.lastActive': 'Last Active:',

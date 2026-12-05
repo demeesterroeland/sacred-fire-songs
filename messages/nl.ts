@@ -1055,6 +1055,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'De inlogdienst weigerde het gegenereerde wachtwoord als te zwak. Er is niets aangemaakt. Probeer het opnieuw.',
   'admin.invite.error.duplicate': 'Dit e-mailadres is al geregistreerd.',
   'admin.invite.error.notConfigured': 'De server kan geen accounts aanmaken: de geheime sleutel is niet ingesteld.',
+  'admin.invite.error.siteNotConfigured': 'Uitnodigingen hebben de publieke site-URL nodig: stel SITE_URL in op de server.',
   'admin.invite.error.failed': 'Er ging iets mis. Er is niets aangemaakt.',
   'admin.detail.joined': 'Lid sinds:',
   'admin.detail.lastActive': 'Laatst actief:',

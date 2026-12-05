@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Admin invites or creates users with a role (Story 3.6.2, issue #275)
-# Version: 1.1 | Date: Dec 5, 2026
+# Version: 1.2 | Date: Dec 5, 2026
 #
 # Layering:
 #   @unit – steps in testing/bdd/steps/admin-invite-users.steps.ts drive lib/admin/inviteUser.ts with an
@@ -9,6 +9,7 @@
 # The invitation e-mail itself is the UX v3 template docs/design/emails/invite.html (Story 6.2.27, #632).
 #
 # Changelog
+#   1.2 – Dec 5, 2026 – A missing site URL is reported as "siteNotConfigured" (not the secret-key message).
 #   1.1 – Dec 5, 2026 – Review of PR #679: roles Member / Expert / Gatekeeper / Admin, audit actions user_invited / user_created,
 #                       invited users choose a password on /auth/finish-registration, strict-policy one-time password,
 #                       rollback and site-URL scenarios.
@@ -74,7 +75,7 @@ Feature: Admin invites or creates users with a role
     Given I am logged in as an Admin
     And the site URL is not configured
     When I invite "new@example.com" as "member"
-    Then I see the error "notConfigured" and no account or invitation is created
+    Then I see the error "siteNotConfigured" and no account or invitation is created
 
   @unit
   Scenario: The invitation link never comes from the request host in production

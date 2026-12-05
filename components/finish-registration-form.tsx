@@ -32,6 +32,8 @@ function FinishRegistrationFormContent({
   const [confirmation, setConfirmation] = useState("");
   // An invited user has no password yet: ask for one here (the invite e-mail promises it).
   const [askPassword, setAskPassword] = useState(false);
+  // Until the user is known, submitting could skip the password step of an invited user.
+  const [checkingUser, setCheckingUser] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -47,6 +49,9 @@ function FinishRegistrationFormContent({
       })
       .catch(() => {
         /* no session: submitting reports it */
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingUser(false);
       });
     return () => {
       cancelled = true;
@@ -70,6 +75,12 @@ function FinishRegistrationFormContent({
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("No user found");
+
+      // Safety net: never save an invited user without a password, even if the first check failed.
+      if (!askPassword && needsInvitePassword(user)) {
+        setAskPassword(true);
+        return;
+      }
 
       if (askPassword) {
         const { error: passwordError } = await supabase.auth.updateUser({ password, data: { [PASSWORD_SET_FLAG]: true } });
@@ -209,7 +220,7 @@ function FinishRegistrationFormContent({
           <Button
             type="submit"
             className="w-full"
-            disabled={isLoading}
+            disabled={isLoading || checkingUser}
           >
             {isLoading ? t('auth.finishRegistration.submitting') : t('auth.finishRegistration.submit')}
             <Compass />

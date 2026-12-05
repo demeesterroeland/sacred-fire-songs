@@ -63,7 +63,7 @@ test.describe('Admin invites a user and the user signs in (#275)', () => {
       const outcome = dialog.locator('[role="status"], [role="alert"]');
       await expect(outcome).toBeVisible();
       const text = (await outcome.textContent()) ?? '';
-      test.skip(/secret key is not configured|site URL/i.test(text), 'the app under test has no SUPABASE_SECRET_KEY / SITE_URL');
+      test.skip(/secret key is not configured|SITE_URL/i.test(text), 'the app under test has no SUPABASE_SECRET_KEY / SITE_URL');
       expect(text).toContain(`Invitation sent to ${email}`);
 
       // 2. The mail carries the /auth/confirm link with the token hash (not an implicit-flow #access_token link).

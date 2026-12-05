@@ -1058,6 +1058,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'admin.invite.error.weakPassword': 'Сервис входа отклонил сгенерированный пароль как слишком слабый. Ничего не создано. Попробуйте ещё раз.',
   'admin.invite.error.duplicate': 'Этот адрес электронной почты уже зарегистрирован.',
   'admin.invite.error.notConfigured': 'Сервер не может создавать учётные записи: секретный ключ не настроен.',
+  'admin.invite.error.siteNotConfigured': 'Для приглашений нужен публичный адрес сайта: задайте SITE_URL на сервере.',
   'admin.invite.error.failed': 'Что-то пошло не так. Ничего не создано.',
   'admin.detail.joined': 'Регистрация:',
   'admin.detail.lastActive': 'Последняя активность:',

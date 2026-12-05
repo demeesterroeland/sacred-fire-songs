@@ -27,7 +27,7 @@ export interface InviteDeps {
   admin: Pick<SupabaseClient, 'auth' | 'from'> | null;
   /**
    * Where the invitation link lands (`<site>/auth/finish-registration`), resolved lazily so request
-   * headers are only read for an admin. `null` = no site URL configured (invite → `notConfigured`).
+   * headers are only read for an admin. `null` = no site URL configured (invite → `siteNotConfigured`).
    */
   redirectTo: () => Promise<string | null>;
   now?: () => Date;
@@ -88,7 +88,7 @@ export async function inviteOrCreateUser(
 
   // 4. The account. (Only an invite needs the site URL, and it is resolved here, after the admin check.)
   const redirectTo = mode === 'invite' ? await deps.redirectTo() : null;
-  if (mode === 'invite' && !redirectTo) return { ok: false, error: 'notConfigured' };
+  if (mode === 'invite' && !redirectTo) return { ok: false, error: 'siteNotConfigured' };
   const password = mode === 'create' ? (deps.generatePassword ?? generateOneTimePassword)() : undefined;
   const created =
     mode === 'invite'
