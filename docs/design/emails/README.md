@@ -1,11 +1,12 @@
 # E-mail Templates (UX v3)
 
-**Version:** 1.0 | **Date:** Dec 5, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
+**Version:** 1.1 | **Date:** Dec 5, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.1 | Dec 5, 2026 | The invite link points at `/auth/confirm?token_hash=…&type=invite` instead of `{{ .ConfirmationURL }}` (an admin-created invite carries no PKCE verifier, so the default link ends in a `#access_token=` fragment that the PKCE browser client rejects). `/auth/confirm` sends invite links to `/auth/finish-registration` by default. |
 | 1.0 | Dec 5, 2026 | All e-mails share one UX v3 layout and the token colours. New templates: invite, re-authentication, password changed, e-mail changed, and `recording-shared.html` (design reference of the in-app notification). The HTML files are generated (`npm run emails:build`) and wired in `supabase/config.toml`. |
 
 ## What is here
@@ -23,6 +24,8 @@
 | `recording-shared.html` | **Design reference only.** The app builds this e-mail in code (`lib/notifications/email.ts`, copy from `messages/*`) | — |
 
 The two notices stay `enabled = false` until a story turns them on.
+
+**Why the invite link is different:** every other link is requested by the browser (PKCE), so `{{ .ConfirmationURL }}` ends in `?code=` and the session is exchanged in the browser. An invite is created by the server (admin API) and has no PKCE verifier, so its `{{ .ConfirmationURL }}` ends in a `#access_token=` fragment that the browser client refuses. `invite.html` therefore links to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/auth/finish-registration`; the route verifies the hash on the server and sets the session cookie. Self-hosters: `SiteURL` (`site_url` / `GOTRUE_SITE_URL`) must be the public URL of the app.
 
 ## One layout, one source
 

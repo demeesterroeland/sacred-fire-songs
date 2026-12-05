@@ -113,7 +113,7 @@ describe('auth e-mail templates', () => {
     for (const t of AUTH_EMAIL_TEMPLATES) expect(existsSync(join(root, 'docs/design/emails', t.file)), t.file).toBe(true);
   });
 
-  it.each(['signup-confirm.html', 'magic-link.html', 'password-reset.html', 'change-email.html', 'invite.html'])(
+  it.each(['signup-confirm.html', 'magic-link.html', 'password-reset.html', 'change-email.html'])(
     '%s keeps {{ .ConfirmationURL }} once in the button and once in the fallback link',
     (file) => {
       const page = html(file);
@@ -122,10 +122,17 @@ describe('auth e-mail templates', () => {
     },
   );
 
-  it('invite uses the confirmation URL in the button and the fallback link', () => {
+  // The admin invite is created server-side (no PKCE verifier), so `{{ .ConfirmationURL }}` would end in a
+  // `#access_token=` fragment that the PKCE browser client rejects. The link goes through /auth/confirm instead.
+  const INVITE_URL =
+    '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;next=/auth/finish-registration';
+
+  it('invite links to /auth/confirm with the token hash (not the implicit-flow confirmation URL)', () => {
     const page = html('invite.html');
-    expect(button(page)).toContain('href="{{ .ConfirmationURL }}"');
-    expect(fallback(page)).toContain('href="{{ .ConfirmationURL }}"');
+    expect(page).not.toContain('ConfirmationURL');
+    expect(button(page)).toContain(`href="${INVITE_URL}"`);
+    expect(fallback(page)).toContain(`href="${INVITE_URL}"`);
+    expect(fallback(page)).toContain(`>${INVITE_URL}</a>`);
   });
 
   it('re-authentication shows {{ .Token }} as a large code and has no link', () => {
