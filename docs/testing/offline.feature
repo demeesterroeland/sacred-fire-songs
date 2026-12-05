@@ -11,7 +11,7 @@
 # docs/testing/song.feature (epic #262):
 #   @unit – Cucumber steps in testing/bdd/steps/offline.steps.ts (npm run test:bdd)
 #           mirrored by vitest in testing/unit/tests/offlineFallback.test.ts
-#           (npm run test:unit). Both run public/sw.js and the script of
+#           (npm test). Both run public/sw.js and the script of
 #           public/offline.html in a Node vm sandbox: no browser, milliseconds.
 #   @e2e  – Playwright spec e2e/tests/offline.spec.ts (npm run test:e2e -- offline)
 #

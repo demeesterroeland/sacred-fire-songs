@@ -23,7 +23,6 @@
 # Testing artifacts
 testing/*/output/
 testing/**/output/
-testing/e2e/data/.auth/
 
 # next.js
 /.next/
