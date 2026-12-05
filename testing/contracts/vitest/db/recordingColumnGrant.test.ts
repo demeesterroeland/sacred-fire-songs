@@ -6,7 +6,7 @@ import { join } from 'node:path';
 // and the database grants SELECT on exactly those columns: every column except singer_email.
 // A column added to one side only would make every take query fail, so both lists must match.
 
-const root = join(__dirname, '..', '..', '..');
+const root = join(__dirname, '..', '..', '..', '..');
 
 function appColumns(): string[] {
   const src = readFileSync(join(root, 'lib/actions/rehearsal.ts'), 'utf8');

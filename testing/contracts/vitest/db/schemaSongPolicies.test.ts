@@ -7,13 +7,12 @@ const schema = readFileSync(join(process.cwd(), 'docs/design/db-schema.sql'), 'u
   .filter((line) => !line.trim().startsWith('--'))
   .join('\n');
 
-/** Every `create policy` statement in the fresh-install script, as one line of text. */
-const policies = (schema.match(/create policy[\s\S]*?;/gi) ?? []).map((p) => p.replace(/\s+/g, ' '));
-const on = (table: string) => policies.filter((p) => p.includes(`on public.${table} `));
+const policies = (schema.match(/create policy[\s\S]*?;/gi) ?? []).map((policy) => policy.replace(/\s+/g, ' '));
+const on = (table: string) => policies.filter((policy) => policy.includes(`on public.${table} `));
 
-describe('db-schema.sql: song and version policies match the migrations', () => {
+describe('db-schema.sql: song and version policies', () => {
   it.each(['compositions', 'song_versions'])('%s has no policy that is open to everyone', (table) => {
-    const open = on(table).filter((p) => /(using|with check) \(true\)/i.test(p));
+    const open = on(table).filter((policy) => /(using|with check) \(true\)/i.test(policy));
     expect(open).toEqual([]);
   });
 
