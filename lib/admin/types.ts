@@ -9,6 +9,8 @@ export interface AdminUserSummary {
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+  /** Set when an admin invited or created the account; with no `last_seen_at` the status is "Invited". */
+  invited_at?: string | null;
   songs_count: number;
   versions_count: number;
   playlists_count: number;
@@ -45,9 +47,14 @@ export interface AdminUserDetails {
   avatar_url: string | null;
   created_at: string;
   last_seen_at: string | null;
+  /** Set when an admin invited or created the account; with no `last_seen_at` the status is "Invited". */
+  invited_at?: string | null;
   contributions: {
     songs: AdminUserContributionSong[];
     versions: AdminUserContributionVersion[];
     playlists: AdminUserContributionPlaylist[];
   };
 }
+
+/** Roles an admin can assign (Story 3.6.4) or invite with (Story 3.6.2). `expert` is a live role (Musician/Expert); only the legacy `musician` is not assignable. */
+export const ASSIGNABLE_ROLES = ['member', 'expert', 'gatekeeper', 'admin'] as const satisfies readonly UserRole[];

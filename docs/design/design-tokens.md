@@ -1,11 +1,12 @@
 # Design Tokens & Component Sheet (UX v2, "sober" style)
 
-**Version:** 1.14 | **Date:** Nov 24, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
+**Version:** 1.15 | **Date:** Dec 5, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.15 | Dec 5, 2026 | §2: e-mails use the light values of these tokens as hex constants (`lib/design/emailTokens.ts`; clients have no CSS variables); the accent only on the one primary button (Story 6.2.27, #632). |
 | 1.14 | Nov 24, 2026 | §5: tags and tag categories show no emoji; names are plain text (Story 6.1.35 group 8, #485). |
 | 1.13 | Nov 23, 2026 | §5: form rule — one accent button per form (the publishing action), the secondary action is `outline`; brand icons (YouTube, Spotify, SoundCloud) are neutral `text-fg-muted` (Story 6.1.35 group 7, #485). |
 | 1.12 | Nov 15, 2026 | §6: the palette ratchet scans `app/`, `components/` and `lib/` and its baseline must equal the current count (496 after #605), so a raise fails CI. |
@@ -71,6 +72,8 @@ Accent text is allowed on `--bg` and `--surface`, not on `--surface-2` (4.4 : 1 
 **Text fields:** a boxed `<input>`, `<textarea>` or `<select>` shows the `--focus` outline (2 px, offset 2 px) and nothing else: the unlayered `input:focus-visible` rule in `app/globals.css` also resets `box-shadow`, so a Tailwind ring cannot stack on it. An underlined field uses `.field-underline`: a 2 px accent underline and no outline box. Never put `outline-none`, `focus:ring-*` or `focus:border-*` on a text field (`textFieldFocus.test.ts`). A field drawn as a container around its input (`.field-composite`: the Search options tag field, the artist field) shows the same outline on the container and none on the input; there is never a `focus-within` ring or border.
 
 **One accent:** `--accent` is the only accent hue. `--danger` is a status colour, not an accent: it appears only on destructive actions and errors, always next to a text label. The token test enforces "one saturated hue besides `--danger`".
+
+**E-mails:** e-mail clients support no CSS variables, so e-mails inline the light hex values of `--bg`, `--surface`, `--line`, `--text`, `--text-muted`, `--accent` and `--accent-ink` from one constant (`lib/design/emailTokens.ts`); the accent appears only on the one primary button. `emailTemplates.test.ts` fails when a value drifts from `sober.css`. See `docs/design/emails/README.md`.
 
 **Temporary bridge:** `app/globals.css` also remaps Tailwind's grey palettes (`gray`, `slate`, `zinc`, `neutral`, `stone`) to warm greys of the same lightness, so screens that still use palette classes look calmer. It is not part of the style file and is removed once the palette ratchet (§6) reaches zero (follow-up after Epic 6.1).
 

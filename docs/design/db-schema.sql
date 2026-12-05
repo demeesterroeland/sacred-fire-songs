@@ -1,11 +1,13 @@
 /*
- **Version:** 3.19
+ **Version:** 3.21
  **Status:** Current
- **Date:** November 24, 2026
+ **Date:** December 5, 2026
  
  ## Usage
  This script provides a complete setup for the "Sacred Fire Songs" database. 
- It consolidates the initial schema and all subsequent migrations up to November 24, 2026.
+ It consolidates the initial schema and all subsequent migrations up to December 5, 2026.
+ (v3.21: review fixes of PR #679 in migration 20261205120000_admin_invite_users.sql: admin_audit_log is now defined exactly like the role-change migration (revoke all from public, anon, authenticated; grant select to authenticated; no extra created_at index; the explicit grant all to service_role is kept, which Supabase grants by default anyway); audit actions are named user_invited / user_created.)
+ (v3.20: an admin invites or creates a user with a role, Story 3.6.2 (#275), migration 20261205120000_admin_invite_users.sql: profiles.invited_at (set by the server when an admin invites or creates the account; with no last_seen_at the users list shows "Invited") and the table admin_audit_log (actor_id, target_user_id, action, details; admins read, nobody writes through the API, the server writes with the service role; shared with the role-change and suspend actions).)
  (v3.19: review fixes of PR #669 in migration 20261124180000_gatekeepers_suggest_links.sql: fn_preview_song_link_suggestion refuses a reviewer previewing their own suggestion; fn_accept_song_link_suggestion checks it before any song check; a direct link by the suggester closes their own suggestion as superseded, not accepted).
  (v3.18: gatekeepers suggest too (owner decision on PR #658): fn_suggest_song_link refuses an admin, and a gatekeeper only when they own both songs; a reviewer never decides their own suggestion (fn_link_song_as_version_core and fn_decline_song_link_suggestion raise 42501 "You cannot decide your own suggestion"); fn_open_song_link_suggestion_count does not count the caller's own open suggestions).
  (v3.17: review fixes of #598 in migration 20261124150000_song_link_suggestions.sql: trigger trg_close_link_suggestions_on_visibility_change closes the open suggestions of a song whose visibility changes; fn_link_song_as_version_core re-checks that a suggestion still names exactly the two songs and that both are public, and re-points no suggestion across a visibility; fn_suggest_song_link checks readability before "already linked" / "itself" and says "already linked" only when the song it lives in is readable; fn_reopen_song_link_suggestion holds both songs (FOR KEY SHARE) and enforces the limit of 10 open per member).
@@ -52,7 +54,8 @@ create table public.profiles (
   avatar_url text,
   email_notifications boolean not null default true,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  last_seen_at timestamp with time zone
+  last_seen_at timestamp with time zone,
+  invited_at timestamptz
 );
 -- CATEGORIES (Recursive Structure)
 create table public.categories (
@@ -2965,3 +2968,22 @@ set has_chords = calc.chords,
 from calc
 where c.id = calc.id
   and (c.has_chords is distinct from calc.chords or c.has_melody is distinct from calc.melody);
+
+-- Story 3.6.2 (#275), migration 20261205120000_admin_invite_users.sql: audit trail of admin actions on users.
+create table if not exists public.admin_audit_log (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid references public.profiles(id) on delete set null,
+  target_user_id uuid references public.profiles(id) on delete set null,
+  -- 'role_changed', 'user_suspended', 'user_reactivated', 'user_invited', 'user_created'
+  action text not null,
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists admin_audit_log_target_created_idx on public.admin_audit_log (target_user_id, created_at desc);
+alter table public.admin_audit_log enable row level security;
+revoke all on public.admin_audit_log from public, anon, authenticated;
+grant select on public.admin_audit_log to authenticated;
+grant all on public.admin_audit_log to service_role;
+drop policy if exists "Admins can read the audit log" on public.admin_audit_log;
+create policy "Admins can read the audit log" on public.admin_audit_log
+  for select to authenticated using ((select public.fn_is_admin()));

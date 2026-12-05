@@ -1740,3 +1740,5 @@
 - [x] New @seed scenarios (other gatekeeper decides, self-accept with swap, self-preview, gatekeeper with one own song, limit of ten for gatekeepers, direct link by the suggester); feature 1.3
 - [ ] CI green, owner merge
 
+- [x] #632: UX v3 e-mail layout, 8 auth templates incl. the new invite wired in `supabase/config.toml`, recording-shared design reference, tests, docs (Dec 5, 2026). <!-- id: 632 -->
+- [x] #275: admin invites or creates users with a role (server actions, secret-key client, audit log, "Invited" status, dialog, 8 locales, tests, docs) (Dec 5, 2026). <!-- id: 275 -->

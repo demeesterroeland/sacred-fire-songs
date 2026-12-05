@@ -1,0 +1,131 @@
+// @vitest-environment jsdom
+// #275 review: an invited user chooses a password on the finish-registration page (RTL, L3).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { FinishRegistrationForm } from '@/components/finish-registration-form';
+import { DICTIONARIES } from '@/lib/i18n';
+
+const dict = DICTIONARIES.en as Record<string, string>;
+const push = vi.fn();
+const updateUser = vi.fn();
+const profileUpdate = vi.fn();
+let user: Record<string, unknown> | null;
+let getUser: () => Promise<{ data: { user: Record<string, unknown> | null } }>;
+
+vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t: (k: string) => dict[k] ?? k }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => new URLSearchParams(''),
+}));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({
+    auth: { getUser: () => getUser(), updateUser },
+    from: () => ({ update: (patch: unknown) => ({ eq: async () => profileUpdate(patch) }) }),
+  }),
+}));
+
+beforeEach(() => {
+  getUser = async () => ({ data: { user } });
+  updateUser.mockResolvedValue({ error: null });
+  profileUpdate.mockResolvedValue({ error: null });
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+const submit = () => fireEvent.click(screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }));
+const fillName = () => fireEvent.change(document.getElementById('full-name')!, { target: { value: 'New Person' } });
+
+describe('FinishRegistrationForm for an invited user', () => {
+  beforeEach(() => {
+    user = { id: 'u1', invited_at: '2026-12-05T12:00:00Z', user_metadata: {} };
+  });
+
+  it('cannot be submitted before the user is known (re-review M2)', async () => {
+    let resolve!: () => void;
+    const pending = new Promise<void>((r) => (resolve = r));
+    getUser = async () => {
+      await pending;
+      return { data: { user } };
+    };
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    resolve();
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(screen.getByLabelText(dict['field.password'])).toBeTruthy();
+  });
+
+  it('asks for a password instead of saving when the first user check failed', async () => {
+    let calls = 0;
+    getUser = async () => {
+      calls += 1;
+      if (calls === 1) throw new Error('network');
+      return { data: { user } };
+    };
+    render(<FinishRegistrationForm />);
+    fillName();
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    submit();
+    expect(await screen.findByLabelText(dict['field.password'])).toBeTruthy();
+    expect(updateUser).not.toHaveBeenCalled();
+    expect(profileUpdate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('shows password and confirmation fields', async () => {
+    render(<FinishRegistrationForm />);
+    expect(await screen.findByLabelText(dict['field.password'])).toBeTruthy();
+    expect(screen.getByLabelText(dict['field.confirmPasswordShort'])).toBeTruthy();
+  });
+
+  it('refuses mismatching passwords and saves nothing', async () => {
+    render(<FinishRegistrationForm />);
+    fireEvent.change(await screen.findByLabelText(dict['field.password']), { target: { value: 'Abcdef1!x' } });
+    fireEvent.change(screen.getByLabelText(dict['field.confirmPasswordShort']), { target: { value: 'different' } });
+    fillName();
+    submit();
+    expect((await screen.findByRole('alert')).textContent).toBe(dict['settings.security.mismatch']);
+    expect(updateUser).not.toHaveBeenCalled();
+    expect(profileUpdate).not.toHaveBeenCalled();
+  });
+
+  it('saves the password (and marks it as chosen) and the name, then continues', async () => {
+    render(<FinishRegistrationForm />);
+    fireEvent.change(await screen.findByLabelText(dict['field.password']), { target: { value: 'Abcdef1!x' } });
+    fireEvent.change(screen.getByLabelText(dict['field.confirmPasswordShort']), { target: { value: 'Abcdef1!x' } });
+    fillName();
+    submit();
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+    expect(updateUser).toHaveBeenCalledWith({ password: 'Abcdef1!x', data: { password_set: true } });
+    expect(profileUpdate).toHaveBeenCalledWith({ full_name: 'New Person' });
+  });
+
+  it('shows the translated "too weak" message and does not continue', async () => {
+    updateUser.mockResolvedValue({ error: { code: 'weak_password', message: 'weak' } });
+    render(<FinishRegistrationForm />);
+    fireEvent.change(await screen.findByLabelText(dict['field.password']), { target: { value: 'abcdef' } });
+    fireEvent.change(screen.getByLabelText(dict['field.confirmPasswordShort']), { target: { value: 'abcdef' } });
+    fillName();
+    submit();
+    expect((await screen.findByRole('alert')).textContent).toBe(dict['errors.auth.weakPassword']);
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('FinishRegistrationForm for everyone else', () => {
+  it('does not ask for a password after sign-up confirmation', async () => {
+    user = { id: 'u2', user_metadata: {} };
+    render(<FinishRegistrationForm />);
+    await waitFor(() => expect(document.getElementById('full-name')).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByLabelText(dict['field.password'])).toBeNull();
+    fillName();
+    submit();
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+});

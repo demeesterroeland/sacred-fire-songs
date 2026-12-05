@@ -17,6 +17,9 @@ import {
 import { ActivityStatusBadge, RoleBadge } from './AdminBadges';
 import { WickSelect, type WickSelectOption } from '@/components/common/ui/WickSelect';
 import { roleFilterAccent } from '@/lib/admin/roleColors';
+import InviteUserDialog from './InviteUserDialog';
+import { Button } from '@/components/ui/button';
+import type { InviteMode } from '@/lib/admin/inviteTypes';
 
 const SORT_STORAGE_KEY = 'admin-users-sort';
 const SORT_CHANGE_EVENT = 'admin-users-sort-change';
@@ -58,6 +61,7 @@ export default function AdminUsersTable({ initialUsers }: AdminUsersTableProps) 
   ];
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRole, setSelectedRole] = useState<AdminRoleFilter>('all');
+  const [inviteMode, setInviteMode] = useState<InviteMode | null>(null);
   // Sort is remembered in localStorage across reloads and visits to a user's details (#278).
   const sortBy = parseAdminUserSort(
     useSyncExternalStore(subscribeToSort, () => window.localStorage.getItem(SORT_STORAGE_KEY), () => null)
@@ -132,6 +136,19 @@ export default function AdminUsersTable({ initialUsers }: AdminUsersTableProps) 
           ))}
         </div>
       </section>
+
+      {/* Onboarding (Story 3.6.2): one accent button; the second action is an outline button */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" onClick={() => setInviteMode('invite')} data-testid="admin-invite-user">
+          {t('admin.invite.button')}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setInviteMode('create')} data-testid="admin-create-user">
+          {t('admin.create.button')}
+        </Button>
+      </div>
+      {(['invite', 'create'] as const).map((mode) => (
+        <InviteUserDialog key={mode} mode={mode} open={inviteMode === mode} onOpenChange={(open) => setInviteMode(open ? mode : null)} />
+      ))}
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
@@ -260,7 +277,7 @@ export default function AdminUsersTable({ initialUsers }: AdminUsersTableProps) 
 
                     {/* Join Date */}
                     <div className="flex flex-col items-end text-right text-caption text-fg-muted">
-                      <ActivityStatusBadge status={getActivityStatus(user.last_seen_at)} />
+                      <ActivityStatusBadge status={getActivityStatus(user.last_seen_at, new Date(), user.invited_at)} />
                       <span>{t('admin.user.joined', { date: formatDate(user.created_at) })}</span>
                     </div>
 

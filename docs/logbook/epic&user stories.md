@@ -1,8 +1,8 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.33
+**Version:** 2.36
 **Status:** Living Document
-**Date:** Nov 24, 2026
+**Date:** Dec 5, 2026
 
 ## Changelog
 
@@ -132,6 +132,9 @@
 | **2.31** | Nov 24, 2026 | Story 6.2.26 (#598, G1.5) implemented on `feat/598-suggest-version` (PR into `develop`): members suggest that a song is a version of another song, gatekeepers and admins review every suggestion (also on songs they own neither) and link or decline; queue at `/suggestions`, count badge on the user menu, bell item for the member; public songs only. The two other stories bundled in #598 are split off as sub-issues of #499: Story 6.2.30 (#655, contributors keep editing their own version) and Story 6.2.31 (#656, unlink my version). Acceptance criteria below; spec `docs/testing/ux-v3-suggest-song-link.feature`. |
 | **2.32** | Nov 24, 2026 | Story 6.2.33 (#668), follow-up of #598: gatekeepers suggest links too on songs they cannot link directly (admins never; a gatekeeper who owns both links directly), and a reviewer never decides their own suggestion. New Story 6.2.32 (#667, G1.10): gatekeepers (and, with tighter limits, members) propose changes to a song's details, decided by the owner, an admin or another gatekeeper; planned. |
 | **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
+| **2.34** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
+| **2.35** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `docs/testing/admin-invite-users.feature`. |
+| **2.36** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `docs/testing/admin-invite-users.feature` v1.1. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -846,7 +849,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.2, 3.6.3 and 3.6.4 (#275, #276, #277) are **not started**: the admin user overview is view-only today.
+> **Status (Nov 23, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Story 3.6.2 (#275) is implemented (Dec 5, 2026, in review). Stories 3.6.3 and 3.6.4 (#276, #277) are **not started** on this branch.
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
@@ -872,7 +875,7 @@ Scenario: Non-admin access restricted
 
 > **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `docs/testing/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
 
-**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (#275 – acceptance criteria in the issue; needs a server-only `SUPABASE_SECRET_KEY`.)
+**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. **[Implemented on feat/275-invite-users, in review]** (#275; needs a server-only `SUPABASE_SECRET_KEY`; spec `docs/testing/admin-invite-users.feature`.)
 
 **Story 3.6.3:** As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (#276 – no self-suspend, at least one active admin, confirmation dialog, audit log.)
 
@@ -1860,6 +1863,7 @@ GitHub epic **#498**. Many circles sing from printed songbooks: the same song ap
 | 6.2.24 | #569 | `G5.7` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to choose a language only in the Language filter so that the search options don't offer the same choice twice (excludes *Languages* from `TagSelector` and keeps legacy `?category=`/`?tag=`/`?tags=` language links working) | #522 (G5.2) |
 | 6.2.25 | #570 | `G5.8` | B | **[Implemented, in `develop` via #585]** As a Guest, I want the search window on every page to offer the Songbook and Language filters so that I can browse one book or one language from anywhere (`GlobalSearchModal` shows both selects lazily when open via `fn_search_filter_counts()`, respecting RLS and submitting `?songbook=<id>&language=<slug>`) | #522 |
 | 6.2.26 | #598 | `G1.5` | C | **[Implemented, in `develop` via #658]** As a Member, I want to suggest that a song is a version of another song so that duplicates get merged by someone who may do so (⋮ menu → "Suggest as a version of…" with search and note; gatekeepers and admins review every suggestion at `/suggestions`, link or decline, and choose which song stays; the member gets a bell item; public songs only; spec `docs/testing/ux-v3-suggest-song-link.feature`) | #499 |
+| 6.2.27 | #632 | — | B | **[Implemented on feat/632-email-templates-ux-v3, in review]** As a member or guest receiving an e-mail, I want every e-mail to look like the UX v3 app (sober greyscale, one accent) so that the mails feel trustworthy and readable (one shared layout; 8 auth templates incl. the new invite, wired in `supabase/config.toml`; recording-shared design reference; spec `docs/testing/ux-v3-email-templates.feature`) | #499 |
 | 6.2.30 | #655 | `G1.8` | B | **[Planned, not started]** As a Member whose song was linked as a version of another song, I want to keep editing my own version so that a merge does not take my work out of my hands (split off #598) | #499 |
 | 6.2.31 | #656 | `G1.9` | C | **[Planned, not started]** As a Member whose version sits in another song, I want to make my version its own song again so that I am not kept in a merge I do not agree with (split off #598) | #499 |
 | 6.2.33 | #668 | `G1.11` | C | **[Implemented on `feat/668-gatekeeper-suggest-link`, PR into `develop`]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
@@ -2213,6 +2217,65 @@ Scenario: Note is collapsed until opened
 ```
 
 Also: a whitespace-only note counts as empty (hidden); switching version shows that version's note and hides the panel when it has none; paragraph breaks are kept and the note is plain text (never HTML); design intent (not yet asserted by an E2E spec): the collapsed panel keeps the first lyric line above the fold at 390 × 844.
+
+**Story 3.6.2 acceptance criteria** (executable: `docs/testing/admin-invite-users.feature`, `@unit`, `@seed`):
+
+```gherkin
+Scenario: Invite a new user by e-mail
+  Given I am logged in as an Admin
+  When I invite "New.Person@example.com" as "member"
+  Then an invitation is sent to "new.person@example.com" that returns to "/auth/finish-registration"
+  And the new account has the role "member" and the status "Invited"
+  And the audit log records that I invited "new.person@example.com" as "member"
+
+Scenario: Create a user directly
+  Given I am logged in as an Admin
+  When I create a user "gate@example.com" as "gatekeeper"
+  Then the account is confirmed and has the role "gatekeeper"
+  And I am shown a one-time password once
+  And the audit log does not contain the one-time password
+
+Scenario: Invalid or duplicate e-mail
+  Given I am logged in as an Admin
+  And "member@sfs.example" is already registered
+  When I invite "Member@sfs.example" as "member"
+  Then I see the error "duplicate" and no account or invitation is created
+
+Scenario: Non-admins cannot invite or create users
+  Given I am logged in as a "member"
+  When I call the invite action directly with "new@example.com" as "member"
+  Then the request is rejected as "unauthorized" and nothing is created
+```
+
+**Story 6.2.27 acceptance criteria** (executable: `docs/testing/ux-v3-email-templates.feature`, `@unit`):
+
+```gherkin
+Scenario: Every e-mail uses the shared UX v3 layout
+  Given all e-mails of the app
+  Then each uses the shared layout: wordmark header, body text, a muted footer
+  And no e-mail contains gradients, glow or box shadows, or an emoji logo
+
+Scenario: Only UX v3 token colours are used
+  Given all e-mails of the app
+  Then every colour is one of the UX v3 token hex values
+  And the accent colour appears only on the primary button
+
+Scenario: The primary link always works
+  Given all e-mails of the app
+  Then the action URL is also shown as a plain-text link below each button
+
+Scenario: Every auth e-mail type has a template
+  Given the auth e-mail types confirmation, invite, magic link, recovery, e-mail change, re-authentication, password changed and e-mail changed
+  Then each has a template in "docs/design/emails/" that is generated from the layout code
+  And each is wired in "supabase/config.toml" with its content_path
+  And the two security notices stay disabled
+
+Scenario: New templates use the right placeholders
+  Given the invite template
+  Then it contains "{{ .ConfirmationURL }}" in the button and the fallback link
+  And the re-authentication template shows "{{ .Token }}" as the code in large text
+  And the password changed and e-mail changed notices contain no sign-in link
+```
 
 **Story 6.2.26 acceptance criteria** (executable: `docs/testing/ux-v3-suggest-song-link.feature`, `@unit`, `@seed` as the real database roles, `@e2e`):
 
