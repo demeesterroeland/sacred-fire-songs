@@ -1,10 +1,14 @@
 /** Mirrors the `user_role` enum in the database. `expert` is the seeded musician account role. */
 export type UserRole = 'admin' | 'gatekeeper' | 'expert' | 'musician' | 'member';
 
+/** Mirrors `profiles.status` (Story 3.6.3): a suspended user cannot sign in; their content stays. */
+export type UserStatus = 'active' | 'suspended';
+
 export interface AdminUserSummary {
   id: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
@@ -41,6 +45,9 @@ export interface AdminUserDetails {
   id: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
+  suspended_at: string | null;
+  suspension_reason: string | null;
   full_name: string | null;
   avatar_url: string | null;
   created_at: string;
