@@ -3,7 +3,8 @@ name: PR lint
 # Gitflow pull-request policy (Epic 5.1, Story 5.1.5): Conventional Commit
 # title (drives Release Please) and allowed head → base branches.
 # Logic + tests: scripts/cicd/lib/prPolicy.mjs, testing/unit/tests/ci/prPolicy.test.ts.
-# Also runs the warning-only TDD trail check (scripts/cicd/lib/tddTrail.mjs, tddTrail.test.ts).
+# Also runs the warning-only TDD trail check (scripts/cicd/lib/tddTrail.mjs, tddTrail.test.ts) and the
+# warning-only docs fragments guard (scripts/docs/check-docs-guard.mjs, #670).
 # The job id `pr-policy` is a required status check on develop and main.
 
 on:
@@ -45,3 +46,13 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/cicd/lib/tddTrail.mjs
+      # Warning-only (set DOCS_GUARD_STRICT=1 to make it fail): work branches write logbook session and changelog
+      # fragments; they never edit the generated masters or a version header (scripts/docs/lib/docsGuard.mjs, #670)
+      - name: Docs fragments (warning only)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+        run: node scripts/docs/check-docs-guard.mjs

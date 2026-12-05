@@ -140,7 +140,7 @@ Before each meaningful commit:
 * Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/adminQueries.test.ts`).
 * Keep docs in sync (see `CLAUDE.md`):
   * new `supabase/migrations/*.sql` → update `docs/design/db-schema.sql` (`/update-schema`),
-  * changed `docs/**` files → bump version, date and changelog (`/update-doc-changelog`),
+  * changed versioned `docs/**` files → add a changelog fragment, no version bump (`/update-doc-changelog`); the logbook goes into one new `docs/logbook/sessions/…` file (`/sync-artifacts`); see `docs/guides/development-workflow.md` §7,
   * code changes → reflect them in `docs/design/application-analysis&design.md`.
 
 Run a local server per issue on its own port: `3<issue#>` for `next dev`, `4<issue#>` for a production build (e.g. `4261`).
@@ -162,7 +162,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
 
 ### Step 5: Sync Artifacts & Open the Pull Request
 
-1. Run `/sync-artifacts` and **commit the logbook updates** (`docs/logbook/`) on the branch. The promotion script refuses to run with uncommitted logbook changes.
+1. Run `/sync-artifacts` and **commit the session file** (`docs/logbook/sessions/…`) on the branch, plus the changelog fragments of `/update-doc-changelog`. Never edit the generated `master-*.md` files.
 2. Open the PR to `develop` (hotfixes: `--base main`):
 
    ```bash
@@ -189,7 +189,7 @@ Only after the feature has been verified on preview **and** the project owner ha
 gh pr merge <pr> --squash
 ```
 
-To release, run the promotion script. It opens (or reuses) the PR `develop` → `main`, waits for its checks, asks for your confirmation and merges it with a **merge commit**; then it merges the Release Please PR, which creates the `vX.Y.Z` tag and GitHub Release:
+To release, first **release the docs fragments** through a PR into `develop` (`npm run docs:release` on a `chore/docs-release-<date>` branch: it assigns the versions and rebuilds the logbook masters, see `docs/guides/development-workflow.md` §7); the promotion script stops while fragments are pending. Then run the promotion script. It opens (or reuses) the PR `develop` → `main`, waits for its checks, asks for your confirmation and merges it with a **merge commit**; then it merges the Release Please PR, which creates the `vX.Y.Z` tag and GitHub Release:
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run                       # show what would happen

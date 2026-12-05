@@ -7,10 +7,11 @@ scripts/
 ├── cicd/     # Issue worktrees, preview/production promotion, benchmarks, GitHub roadmap & story sync
 ├── db/       # Migrations, test-database setup, random seeding, staging clone, Supabase settings
 ├── dev/      # Local development helpers (icons, ChordPro debugging, sample audio, isolation and ops guards, UX screenshot capture)
+├── docs/     # Docs fragments: logbook session files → generated masters, changelog fragments → versions, guard
 └── README.md
 ```
 
-Every script lives in exactly one category folder; only this README sits directly in `scripts/`. `testing/scripts/scripts-layout.bats` (`npm run test:scripts`) enforces this and checks that every script is listed below. When you add a script, put it in a category and add a row here. The ChordPro song collection and the songbook/PDF scripts live in the sibling repository `sacred-fire-songs-collection`.
+Every script lives in exactly one category folder (`cicd`, `db`, `dev`, `docs`); only this README sits directly in `scripts/`. `testing/scripts/scripts-layout.bats` (`npm run test:scripts`) enforces this and checks that every script is listed below. When you add a script, put it in a category and add a row here. The ChordPro song collection and the songbook/PDF scripts live in the sibling repository `sacred-fire-songs-collection`.
 
 ## `scripts/cicd/`: workflow, delivery and GitHub sync
 
@@ -19,7 +20,7 @@ Every script lives in exactly one category folder; only this README sits directl
 | `cicd/start-issue.sh` | Creates worktree `.worktrees/issue-<n>` and branch `<type>/<n>-<desc>` from `origin/develop` (`hotfix` from `origin/main`), symlinks `.env.local`, adds an empty commit holding the Conventional Commit PR title. Rejects unknown types (allowed: `feat`, `fix`, `chore`, `docs`, `hotfix`) and non-numeric issue numbers (exit 2). | `scripts/cicd/start-issue.sh <issue> <type> <description...>` |
 | `cicd/restart.sh` | Builds the worktree of an issue and starts the production server on port `4<issue>`. | `scripts/cicd/restart.sh <issue>` |
 | `cicd/dev2preview.sh` | Pushes the current work branch, triggers the Docker build (branch tag + rolling `:preview`) and prints the `sacred-fire-songs-app` / `-migrator` image names. Refuses `main`/`develop`. `--dry-run` only prints the names. | `scripts/cicd/dev2preview.sh [--force] [--dry-run]` |
-| `cicd/develop2main.sh` | Gitflow promotion: opens/reuses the PR `develop` → `main`, waits for checks, asks for confirmation and merges with a **merge commit** (never `--squash`/`--admin`), then merges the Release Please PR and prints the explicit `vX.Y.Z` images. Deploying is outside this repo. `--dry-run` calls no `gh` command. | `scripts/cicd/develop2main.sh [--yes] [--skip-release] [--notes-file <f>] [--dry-run]` |
+| `cicd/develop2main.sh` | Gitflow promotion: first checks that origin/develop has no pending docs fragments (`docs/**/changelog.d/`) and up-to-date logbook masters (stops with the `npm run docs:release` steps otherwise), then opens/reuses the PR `develop` → `main`, waits for checks, asks for confirmation and merges with a **merge commit** (never `--squash`/`--admin`), then merges the Release Please PR and prints the explicit `vX.Y.Z` images. Deploying is outside this repo. `--dry-run` calls no `gh` command. | `scripts/cicd/develop2main.sh [--yes] [--skip-release] [--skip-docs-check] [--notes-file <f>] [--dry-run]` |
 | `cicd/run-performance-benchmark.sh` | Runs the performance benchmark against a URL, lists saved runs or builds a comparison report. | `npm run test:perf` or `scripts/cicd/run-performance-benchmark.sh [url] [--sample N] [--reuse <runId>]` |
 | `cicd/setup_github_roadmap.py` | Idempotently creates the Epic 5.1 GitHub issue tree from `docs/testing/gitflow-cicd.feature`. | `python3 scripts/cicd/setup_github_roadmap.py [--dry-run]` |
 | `cicd/sync-stories-to-gh.mjs` | Pushes the user stories in `docs/logbook/epic&user stories.md` to GitHub Issues (Claude Code `PostToolUse` hook in `.claude/settings.json`, or manually). | `node scripts/cicd/sync-stories-to-gh.mjs "<path to epic&user stories.md>"` |
@@ -28,6 +29,21 @@ Every script lives in exactly one category folder; only this README sits directl
 | `cicd/lib/syncStoriesFromGh.mjs` | Pure status-update logic for `sync-stories-from-gh.mjs`: only issues closed as completed promote an open story; recorded statuses are never overridden (tested by `testing/unit/tests/scripts/syncStoriesFromGh.test.ts`). | Imported, not run directly |
 | `cicd/lib/prPolicy.mjs` | Gitflow PR policy: Conventional Commit title + allowed head → base branches. Run by `.github/workflows/pr-lint.yml`; tested by `testing/unit/tests/ci/prPolicy.test.ts`. | `PR_TITLE=… PR_HEAD=… PR_BASE=… node scripts/cicd/lib/prPolicy.mjs` |
 | `cicd/lib/tddTrail.mjs` | Warning-only TDD trail check: a PR touching `app/`, `lib/`, `components/` or `supabase/` should have a `test(…): red – …` commit before its first `green – …` commit (or a `TDD: exempt – <reason>` line). Never fails; run by `.github/workflows/pr-lint.yml`; tested by `testing/unit/tests/ci/tddTrail.test.ts`. | `PR_HEAD=… PR_BODY=… PR_NUMBER=… GITHUB_REPOSITORY=… GH_TOKEN=… node scripts/cicd/lib/tddTrail.mjs` |
+
+## `scripts/docs/`: logbook and changelog fragments (#670)
+
+Work branches write **fragments** (one new file each) and never edit the generated masters or a version header, so parallel branches merge without a docs conflict. The versions and masters are produced once per release. See `docs/guides/development-workflow.md` §7 and `docs/logbook/sessions/README.md`.
+
+| Script | Purpose | Usage |
+| --- | --- | --- |
+| `docs/build-logbook.mjs` | Rebuilds `master-tasks.md`, `master-walkthrough.md` and `master-timetracking.md` (everything below the marker line) from `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` in date order, with the computed time total. Deterministic; the history above the marker is frozen. `--check` writes nothing and exits 1 when a master is out of date. | `npm run docs:logbook` (`-- --check`) |
+| `docs/release-changelogs.mjs` | Gives every `docs/**/changelog.d/*.md` fragment the next version of its target file, writes the changelog rows (or the SQL header entries) and the `**Version:**` / `**Date:**` header once, and deletes the fragments. `--check` lists pending fragments (exit 1), `--dry-run` prints the versions. | `npm run docs:release-changelogs` (`-- --check`, `-- --dry-run`) |
+| `docs/check-docs-guard.mjs` | Warning-only guard for pull requests (run by `.github/workflows/pr-lint.yml`): a generated master or a version header edited on a work branch, a fragment with a version, a versioned docs file without a changelog fragment. `DOCS_GUARD_STRICT=1` makes it fail. | `PR_HEAD=… PR_NUMBER=… GITHUB_REPOSITORY=… GH_TOKEN=… node scripts/docs/check-docs-guard.mjs` |
+| `docs/lib/logbook.mjs` | Fragment parser and master builder used by `build-logbook.mjs` (tested by `testing/unit/tests/docs/logbook*.test.ts`). | Imported, not run directly |
+| `docs/lib/changelog.mjs` | Changelog fragment parser and version/row writer for markdown, HTML and SQL headers (tested by `testing/unit/tests/docs/changelog*.test.ts`, including every versioned file of `docs/`). | Imported, not run directly |
+| `docs/lib/docsGuard.mjs` | The guard rules as a pure function (tested by `testing/unit/tests/docs/docsGuard.test.ts`). | Imported, not run directly |
+
+The release step is `npm run docs:release` (= `docs:release-changelogs` + `docs:logbook`), run on a `chore/docs-release-<date>` branch and merged into `develop` before `scripts/cicd/develop2main.sh` promotes it.
 
 ## `scripts/db/`: database and seed data
 

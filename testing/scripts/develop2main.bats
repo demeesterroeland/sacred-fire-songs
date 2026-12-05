@@ -90,3 +90,63 @@ add_develop_commit() {
   run bash "$SCRIPT" --bogus
   [ "$status" -eq 2 ]
 }
+
+# ── Docs release check (#670): fragments are released into develop BEFORE the promotion ──────────────────────────
+
+add_docs_tooling_commit() {
+  # develop with the docs scripts, a versioned doc and the logbook masters, the way this repository has them
+  git switch -q -C develop origin/develop
+  mkdir -p scripts/docs docs/design docs/logbook/sessions
+  cp -r "$BATS_TEST_DIRNAME/../../scripts/docs/." scripts/docs/
+  printf '# Doc\n\n**Version:** 1.0\n**Date:** Dec 1, 2026\n\n## Changelog\n\n| Version | Date | Description of Changes |\n| ----- | ----- | ----- |\n| **1.0** | Dec 1, 2026 | First. |\n' > docs/design/a.md
+  printf '# Tasks\n' > docs/logbook/master-tasks.md
+  printf '# Walkthrough\n' > docs/logbook/master-walkthrough.md
+  printf '# Time\n\n| Date | A | Effort | Status |\n|--|--|--|--|\n| **Dec 25** | **x** | ~2.0 Hours | ✅ Completed |\n| **Total** | **y** | **~2.0 Hours** | |\n' > docs/logbook/master-timetracking.md
+  node scripts/docs/build-logbook.mjs --root . > /dev/null
+  git add -A && git commit -q -m "feat: docs tooling" && git push -q origin develop
+}
+
+@test "stops before any gh call when changelog fragments are pending on develop" {
+  add_docs_tooling_commit
+  mkdir -p docs/design/changelog.d
+  printf -- '---\nfile: docs/design/a.md\ndate: 2026-12-02\n---\nChange.\n' > docs/design/changelog.d/1-x.md
+  git add -A && git commit -q -m "docs: fragment" && git push -q origin develop
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"docs/design/changelog.d/1-x.md"* ]]
+  [[ "$output" == *"npm run docs:release"* ]]
+  [ ! -s "$GH_LOG" ]
+}
+
+@test "stops when the logbook masters on develop lag behind the session fragments" {
+  add_docs_tooling_commit
+  printf '# S\n\n## Tasks\n\n- [x] a\n\n## Walkthrough\n\nw\n\n## Time\n\n| Date | Activity | Hours |\n| --- | --- | --- |\n| 2026-12-02 | **W**: x | 1.0 |\n' > docs/logbook/sessions/2026-12-02-1-x.md
+  git add -A && git commit -q -m "docs: session" && git push -q origin develop
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"master-tasks.md"* ]]
+  [ ! -s "$GH_LOG" ]
+}
+
+@test "promotes when fragments are released and the masters are up to date" {
+  add_docs_tooling_commit
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  grep -q -- "pr create --base main --head develop" "$GH_LOG"
+}
+
+@test "--skip-docs-check promotes although fragments are pending" {
+  add_docs_tooling_commit
+  mkdir -p docs/design/changelog.d
+  printf -- '---\nfile: docs/design/a.md\ndate: 2026-12-02\n---\nChange.\n' > docs/design/changelog.d/1-x.md
+  git add -A && git commit -q -m "docs: fragment" && git push -q origin develop
+  run bash "$SCRIPT" --yes --skip-release --skip-docs-check
+  [ "$status" -eq 0 ]
+  grep -q -- "pr create --base main --head develop" "$GH_LOG"
+}
+
+@test "an older develop without the docs scripts is promoted as before" {
+  add_develop_commit a
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+}

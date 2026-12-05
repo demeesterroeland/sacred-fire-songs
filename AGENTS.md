@@ -29,7 +29,7 @@ All project artifacts must stay 100% synchronized with the codebase.
 - Before completing a task, verify the implementation against acceptance criteria in `epic&user stories.md`.
 - If a UI screen is modified, compare against the visual description in `docs/design/screens/screen*.html` mockups.
 - Propose specific edits to inconsistent files as soon as discrepancies are found.
-- Update version status in `application-analysis&design.md` and related docs if significant changes are made.
+- Record significant changes to `application-analysis&design.md` and related docs in a changelog fragment (no version bump on a work branch).
 - **Definition of Done**: A task is not "Done" until documentation, tests, and code are in 100% alignment.
 
 ## Artifact Synchronization Policy
@@ -38,26 +38,28 @@ Agents do NOT retain memory across conversations. To avoid data loss:
 
 | Artifact | Strategy |
 | :--- | :--- |
-| `master-walkthrough.md` | **APPEND** only – safe |
-| `master-tasks.md` | **READ first**, then append/merge |
-| `master-timetracking.md` | **READ first**, then update totals |
+| `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` | **ONE NEW FILE per session** (`## Tasks`, `## Walkthrough`, `## Time`); this is all a work branch writes to the logbook |
+| `master-tasks.md`, `master-walkthrough.md`, `master-timetracking.md` | **GENERATED** (`npm run docs:logbook`): frozen history + marker line + the session files in date order + the computed time total. **Never edit them on a work branch.** |
+| `docs/**/changelog.d/<issue>-<slug>.md` | **ONE NEW FILE per changed versioned docs file and change** (target file, date, description; **no version number**) |
 
 Implementation plans live in `docs/plans/YYYY-MM-DD-<feature>.md`.
 
-- At the start of a session, **READ** files in `docs/logbook/` to initialize context.
-- Commit logbook updates on the feature branch **before** opening the PR; never push them directly to `develop` or `main`.
-- Never overwrite any of those files with an empty or partial list.
+- At the start of a session, **READ** files in `docs/logbook/` (and the newest files in `docs/logbook/sessions/`) to initialize context.
+- Run `/sync-artifacts` at the end of the session: it writes the session file. Commit it on the feature branch **before** opening the PR; never push logbook files directly to `develop` or `main`.
+- Why: parallel branches that append to the same masters or take the same next version number conflict on every merge. Two branches that add two different files never do. The masters and the version numbers are produced once per release by `npm run docs:release` (on a `chore/docs-release-<date>` branch merged into `develop` before `scripts/cicd/develop2main.sh` promotes it; the script stops while fragments are pending). Format and rules: `docs/logbook/sessions/README.md`, `docs/guides/development-workflow.md` §7.
+- Status of a story is **one line of its own**: the bracket in its story header (`**Story 3.6.3: [Implemented]**`) and one bullet per story in the design document progress list, never a shared sentence like "Stories 3.6.1, 3.6.3 are implemented". Keep a line between the status lines of different stories: git also reports a conflict for changes on adjacent lines.
+- Never overwrite any logbook file with an empty or partial list. The `pr-policy` job warns (never fails, `DOCS_GUARD_STRICT=1` makes it fail) when a work branch edits a generated master or a version header.
 
 ## Glob-Triggered Rules
 
 ### When modifying `docs/**/*.{md,sql,html}`
-1. Increment the version number in the file header.
-2. Update the date to today.
-3. Add a new changelog entry.
+1. **Do not** touch the `**Version:**` header, the `**Date:**` line or the changelog table of a versioned file on a work branch.
+2. Add a changelog fragment `docs/<area>/changelog.d/<issue>-<slug>.md` (one per change; `file:` target path, `date:` YYYY-MM-DD, description, **no version number**; see `/update-doc-changelog`). `npm run docs:release` assigns the versions, writes the changelog rows and sets the header version and date when `develop` is promoted to `main`.
+3. A brand-new docs file starts with `**Version:** 1.0` and a first changelog row (no fragment needed).
 
 ### When modifying `supabase/migrations/*.sql`
 1. Update `docs/design/db-schema.sql` to reflect the changes.
-2. Keep `docs/design/db-schema.sql` valid as a single-file fresh-install setup script.
+2. Keep `docs/design/db-schema.sql` valid as a single-file fresh-install setup script, and add a changelog fragment for it (`docs/design/changelog.d/<issue>-<slug>.md`, `file: docs/design/db-schema.sql`).
 3. A new table with row-level security also gets the suspension write guard: `SELECT public.fn_suspension_write_guard_policies('public.<table>');` (a `@seed` scenario fails without it).
 
 ## Local Server Ports

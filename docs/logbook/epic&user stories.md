@@ -860,7 +860,7 @@ Scenario: Onboarding question
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
 >
-> **Status (Dec 5, 2026):** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). Stories 3.6.1 (#258), 3.6.2 (#275), 3.6.3 (#276), 3.6.4 (#277), 3.6.5 (#278) and 3.6.6 (#279) are implemented. Stories 3.6.7 (#674), 3.6.8 (#675), 3.6.9 (#714) and 3.6.10 (#719) are planned.
+> **Status:** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). The status of each story is the bracket in its own header line (`**Story 3.6.x: [Implemented]**`); this note does not list stories, so two stories of the epic never edit the same line (#670).
 
 **Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
