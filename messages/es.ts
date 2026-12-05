@@ -369,6 +369,8 @@ const es: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Escuchar la grabación",
   "email.recordingShared.footer": "Recibes este correo porque alguien compartió una grabación contigo. Puedes desactivar las notificaciones por correo en la configuración de tu cuenta.",
   'email.recordingShared.manage': 'Gestionar notificaciones por correo',
+  'email.recordingShared.title': 'Han compartido una grabación contigo',
+  'email.fallbackLink': 'Si el botón no funciona, copia este enlace en tu navegador:',
   'settings.prefs.emailNotifications': 'Notificaciones por correo',
   "settings.prefs.emailNotifications.description": "Envíame un correo cuando alguien comparta una grabación conmigo.",
   'settings.prefs.emailNotifications.saveError': 'No se pudo guardar tu preferencia de correo.',

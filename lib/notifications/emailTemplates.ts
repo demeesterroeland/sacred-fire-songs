@@ -1,0 +1,154 @@
+/**
+ * Auth e-mail templates in the UX v3 layout (Story 6.2.27, #632).
+ *
+ * The HTML files in `docs/design/emails/` are generated from this list (`npm run emails:build`)
+ * and wired in `supabase/config.toml`; a unit test fails when a file differs from the generator.
+ * Copy is English: the auth server renders one template for every user (translating it is a
+ * follow-up story). `{{ … }}` are Go-template variables filled in by the auth server.
+ */
+import { buildRecordingSharedEmail } from '@/lib/notifications/email';
+import { EMAIL_WORDMARK, renderEmailLayout, type EmailLayoutInput } from '@/lib/notifications/emailLayout';
+
+export interface AuthEmailTemplate {
+  /** File name in `docs/design/emails/`. */
+  file: string;
+  /** Section of `supabase/config.toml` that points at the file. */
+  configSection: string;
+  subject: string;
+  /** Notices are wired but stay `enabled = false` until a story turns them on. */
+  notice?: boolean;
+  input: EmailLayoutInput;
+}
+
+const FALLBACK = 'If the button does not work, copy this link into your browser:';
+const URL_VAR = '{{ .ConfirmationURL }}';
+const SITE_VAR = '{{ .SiteURL }}';
+
+const base = { lang: 'en', wordmark: EMAIL_WORDMARK } as const;
+
+export const AUTH_EMAIL_TEMPLATES: AuthEmailTemplate[] = [
+  {
+    file: 'signup-confirm.html',
+    configSection: 'auth.email.template.confirmation',
+    subject: 'Confirm your e-mail address',
+    input: {
+      ...base,
+      title: 'Confirm your e-mail address',
+      paragraphs: ['Welcome to Sacred Fire Songs. Confirm your e-mail address to finish creating your account.'],
+      cta: { label: 'Confirm e-mail address', url: URL_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'If you did not create an account, you can ignore this e-mail.' }],
+    },
+  },
+  {
+    file: 'invite.html',
+    configSection: 'auth.email.template.invite',
+    subject: 'You are invited to Sacred Fire Songs',
+    input: {
+      ...base,
+      title: 'You are invited',
+      paragraphs: [
+        'You have been invited to join Sacred Fire Songs.',
+        'Accept the invitation to choose your password and start singing along.',
+      ],
+      cta: { label: 'Accept the invitation', url: URL_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'If you were not expecting this invitation, you can ignore this e-mail.' }],
+    },
+  },
+  {
+    file: 'magic-link.html',
+    configSection: 'auth.email.template.magic_link',
+    subject: 'Your sign-in link',
+    input: {
+      ...base,
+      title: 'Sign in to Sacred Fire Songs',
+      paragraphs: ['Use the button below to sign in. The link works once and expires shortly.'],
+      cta: { label: 'Sign in', url: URL_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'If you did not ask for this link, you can safely ignore this e-mail.' }],
+    },
+  },
+  {
+    file: 'password-reset.html',
+    configSection: 'auth.email.template.recovery',
+    subject: 'Reset your password',
+    input: {
+      ...base,
+      title: 'Reset your password',
+      paragraphs: ['We received a request to reset the password of your Sacred Fire Songs account.'],
+      cta: { label: 'Choose a new password', url: URL_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'If you did not ask for this, you can ignore this e-mail. Your password stays the same.' }],
+    },
+  },
+  {
+    file: 'change-email.html',
+    configSection: 'auth.email.template.email_change',
+    subject: 'Confirm your new e-mail address',
+    input: {
+      ...base,
+      title: 'Confirm your new e-mail address',
+      paragraphs: ['You asked to change the e-mail address of your account from {{ .Email }} to {{ .NewEmail }}.'],
+      cta: { label: 'Confirm new e-mail address', url: URL_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'If you did not ask for this change, you can ignore this e-mail.' }],
+    },
+  },
+  {
+    file: 'reauthentication.html',
+    configSection: 'auth.email.template.reauthentication',
+    subject: 'Your confirmation code',
+    input: {
+      ...base,
+      title: 'Confirm it is you',
+      paragraphs: ['Enter this code to confirm your identity:'],
+      code: '{{ .Token }}',
+      footer: [{ text: 'If you did not ask for this code, you can ignore this e-mail. Never share the code with anyone.' }],
+    },
+  },
+  {
+    file: 'password-changed.html',
+    configSection: 'auth.email.notification.password_changed',
+    subject: 'Your password was changed',
+    notice: true,
+    input: {
+      ...base,
+      title: 'Your password was changed',
+      paragraphs: [
+        'The password of your Sacred Fire Songs account {{ .Email }} was changed.',
+        'If you made this change, you do not need to do anything. If you did not make this change, reset your password now and tell the administrator of this site.',
+      ],
+      cta: { label: 'Open Sacred Fire Songs', url: SITE_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'This is a security notice. It does not contain a sign-in link.' }],
+    },
+  },
+  {
+    file: 'email-changed.html',
+    configSection: 'auth.email.notification.email_changed',
+    subject: 'Your e-mail address was changed',
+    notice: true,
+    input: {
+      ...base,
+      title: 'Your e-mail address was changed',
+      paragraphs: [
+        'The e-mail address of your Sacred Fire Songs account was changed from {{ .OldEmail }} to {{ .NewEmail }}.',
+        'If you made this change, you do not need to do anything. If you did not make this change, contact the administrator of this site right away.',
+      ],
+      cta: { label: 'Open Sacred Fire Songs', url: SITE_VAR, fallbackLabel: FALLBACK },
+      footer: [{ text: 'This is a security notice. It does not contain a sign-in link.' }],
+    },
+  },
+];
+
+export function renderTemplate(t: AuthEmailTemplate): string {
+  return renderEmailLayout(t.input);
+}
+
+/** Design reference for the in-app notification: English sample copy, `{{ … }}` link placeholders. */
+export const RECORDING_SHARED_REFERENCE = buildRecordingSharedEmail(
+  {
+    actorName: 'Maria',
+    songTitle: 'Danza del Cielo',
+    recordingName: 'Take 2',
+    recipientName: 'Ana',
+    link: '{{ link }}',
+    settingsLink: '{{ settingsLink }}',
+  },
+  'en',
+).html;

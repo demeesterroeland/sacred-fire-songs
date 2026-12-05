@@ -369,6 +369,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Beluister de opname",
   "email.recordingShared.footer": "Je krijgt deze e-mail omdat iemand een opname met je deelde. Je kunt e-mailmeldingen uitzetten in je accountinstellingen.",
   'email.recordingShared.manage': 'E-mailmeldingen beheren',
+  'email.recordingShared.title': 'Er is een opname met je gedeeld',
+  'email.fallbackLink': 'Werkt de knop niet? Kopieer dan deze link in je browser:',
   'settings.prefs.emailNotifications': 'E-mailmeldingen',
   "settings.prefs.emailNotifications.description": "Stuur me een e-mail wanneer iemand een opname met me deelt.",
   'settings.prefs.emailNotifications.saveError': 'Je e-mailvoorkeur kon niet worden opgeslagen.',

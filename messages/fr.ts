@@ -369,6 +369,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Écouter l’enregistrement",
   "email.recordingShared.footer": "Vous recevez cet e-mail parce que quelqu’un a partagé un enregistrement avec vous. Vous pouvez désactiver les notifications par e-mail dans les paramètres de votre compte.",
   'email.recordingShared.manage': 'Gérer les notifications par e-mail',
+  'email.recordingShared.title': 'Un enregistrement a été partagé avec vous',
+  'email.fallbackLink': 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :',
   'settings.prefs.emailNotifications': 'Notifications par e-mail',
   "settings.prefs.emailNotifications.description": "M’envoyer un e-mail quand quelqu’un partage un enregistrement avec moi.",
   'settings.prefs.emailNotifications.saveError': 'Impossible d’enregistrer votre préférence e-mail.',
