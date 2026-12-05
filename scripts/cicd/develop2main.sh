@@ -5,7 +5,10 @@
 # Gitflow promotion of `develop` into `main` (Epic 5.1, Story 5.1.8).
 #
 # Steps:
-# 1. Check that origin/develop has commits that origin/main does not have.
+# 1. Check that origin/develop has commits that origin/main does not have, and that its docs
+#    fragments are released (#670): no pending `changelog.d/` fragment, logbook masters up to date.
+#    Versions and generated masters are written by `npm run docs:release` on a chore branch that
+#    is merged into develop first (this script never commits to develop). `--skip-docs-check` bypasses.
 # 2. Open (or reuse) the promotion PR develop → main and wait for all checks.
 # 3. Ask the owner for explicit confirmation, then merge with a MERGE COMMIT
 #    (never --squash, --admin, --auto or --delete-branch: develop is long-lived).
@@ -23,6 +26,7 @@
 #
 # Options:
 #   --yes                 Skip the interactive confirmation (owner already approved)
+#   --skip-docs-check     Promote although docs fragments are pending (they are released later)
 #   --skip-release        Only promote develop → main; do not merge the Release Please PR
 #   --notes-file <file>   Markdown summary to prepend to the GitHub Release notes
 #   --notes <string>      Summary text to prepend to the GitHub Release notes
@@ -40,6 +44,7 @@ PROMOTION_TITLE="chore(release): promote develop to main"
 
 ASSUME_YES=0
 SKIP_RELEASE=0
+SKIP_DOCS_CHECK=0
 DRY_RUN=0
 NOTES_FILE=""
 NOTES_TEXT=""
@@ -52,6 +57,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --yes) ASSUME_YES=1; shift ;;
     --skip-release) SKIP_RELEASE=1; shift ;;
+    --skip-docs-check) SKIP_DOCS_CHECK=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --notes-file) NOTES_FILE="${2:?--notes-file needs a path}"; shift 2 ;;
     --notes) NOTES_TEXT="${2:?--notes needs a text}"; shift 2 ;;
@@ -87,6 +93,36 @@ if [[ "$AHEAD" -eq 0 ]]; then
   exit 1
 fi
 echo "🌿 origin/develop is $AHEAD commit(s) ahead of origin/main."
+
+# 1b. Docs fragments of origin/develop must be released first (#670). Older develop commits without the
+#     docs scripts are promoted as before.
+docs_release_pending() {
+  git cat-file -e origin/develop:scripts/docs/release-changelogs.mjs 2>/dev/null || return 0
+  command -v node >/dev/null 2>&1 || { echo "⚠️  node not found; docs fragments not checked."; return 0; }
+  local tmp rc=0 fragments="" masters=""
+  tmp="$(mktemp -d)"
+  git archive origin/develop docs scripts/docs | tar -x -C "$tmp"
+  fragments="$(node "$tmp/scripts/docs/release-changelogs.mjs" --root "$tmp" --check 2>&1)" || rc=1
+  masters="$(node "$tmp/scripts/docs/build-logbook.mjs" --root "$tmp" --check 2>&1)" || rc=1
+  rm -rf "$tmp"
+  if [[ "$rc" -ne 0 ]]; then
+    echo "❌ origin/develop has docs fragments that are not released yet:"
+    [[ -z "$fragments" ]] || echo "$fragments" | sed 's/^/   /'
+    [[ -z "$masters" ]] || echo "$masters" | sed 's/^/   /'
+    echo ""
+    echo "   Release them first, through a PR into develop (this script never commits to develop):"
+    echo "     git switch -c chore/docs-release-<date> origin/develop"
+    echo "     npm run docs:release"
+    echo "     git add -A docs && git commit -m 'chore(docs): release changelog versions and logbook masters'"
+    echo "   Merge that PR, then run this script again (or pass --skip-docs-check)."
+  fi
+  return "$rc"
+}
+if [[ "$SKIP_DOCS_CHECK" -eq 1 ]]; then
+  echo "⚠️  --skip-docs-check: docs fragments are not checked."
+elif ! docs_release_pending; then
+  exit 1
+fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "🧪 Dry run — would run:"
