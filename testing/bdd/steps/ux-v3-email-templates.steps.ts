@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EMAIL_COLORS } from '../../../lib/design/emailTokens';
 import { contrastRatio } from '../../../lib/design/tokens';
-import { AUTH_EMAIL_TEMPLATES, renderTemplate } from '../../../lib/notifications/emailTemplates';
+import { AUTH_EMAIL_TEMPLATES, configContentPath, renderTemplate } from '../../../lib/notifications/emailTemplates';
 import { buildRecordingSharedEmail } from '../../../lib/notifications/email';
 import { DICTIONARIES, tWithLocale, type Locale } from '../../../lib/i18n';
 
@@ -83,7 +83,7 @@ Then('each is wired in {string} with its content_path', function (cfg: string) {
   const toml = read('supabase/config.toml');
   for (const t of AUTH_EMAIL_TEMPLATES) {
     assert.ok(toml.includes(`[${t.configSection}]`), t.configSection);
-    assert.ok(toml.includes(`content_path = "./docs/design/emails/${t.file}"`), t.file);
+    assert.ok(toml.includes(`content_path = "${configContentPath(t)}"`), t.file);
   }
 });
 Then('the two security notices stay disabled', function () {
@@ -111,6 +111,16 @@ Then('the re-authentication template shows {string} as the code in large text', 
 });
 Then('the password changed and e-mail changed notices contain no sign-in link', function () {
   for (const n of ['password-changed.html', 'email-changed.html']) assert.doesNotMatch(file(n), /ConfirmationURL|TokenHash|\.Token\b/);
+});
+Then('each notice tells the member what to do if they did not make the change', function () {
+  for (const n of ['password-changed.html', 'email-changed.html']) {
+    assert.match(file(n), /If you did not make this change, (reset your password|contact the administrator)/, n);
+  }
+});
+Then('the e-mail changed notice names the old and the new address', function () {
+  const html = file('email-changed.html');
+  assert.ok(html.includes('{{ .OldEmail }}') && html.includes('{{ .Email }}'));
+  assert.ok(!html.includes('{{ .NewEmail }}'));
 });
 
 Given('the sign-up, magic link, password reset and change e-mail templates', function (this: object) {

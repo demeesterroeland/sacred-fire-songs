@@ -58,7 +58,7 @@ export function renderEmailLayout(input: EmailLayoutInput): string {
 
   const cta = input.cta
     ? `<!-- primary-button -->
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td bgcolor="${C.accent}" style="background-color:${C.accent};border-radius:${EMAIL_RADIUS_PX}px;"><a href="${e(input.cta.url)}" style="display:inline-block;padding:14px 24px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:600;color:${C.accentInk};text-decoration:none;">${e(input.cta.label)}</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;"><tr><td bgcolor="${C.accent}" style="background-color:${C.accent};mso-padding-alt:14px 24px;border-radius:${EMAIL_RADIUS_PX}px;"><a href="${e(input.cta.url)}" style="display:inline-block;padding:14px 24px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:600;color:${C.accentInk};text-decoration:none;">${e(input.cta.label)}</a></td></tr></table>
 <!-- /primary-button -->
 <!-- fallback-link -->
 <p style="${muted}font-size:14px;line-height:22px;margin:0 0 8px 0;">${e(input.cta.fallbackLabel)}</p>
@@ -102,7 +102,9 @@ ${footer}
 </head>
 <body style="margin:0;padding:0;background-color:${C.bg};">
 ${table(` bgcolor="${C.bg}" style="background-color:${C.bg};"`, `<tr><td align="center" style="padding:32px 16px;">
+<!--[if mso]><table role="presentation" width="520" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 ${table(' style="max-width:520px;"', `\n${inner}\n`)}
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr>`)}
 </body>
 </html>
