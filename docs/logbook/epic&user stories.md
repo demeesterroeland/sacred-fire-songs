@@ -971,6 +971,8 @@ Scenario: Click a row to open the user's details
 
 **Story 3.6.10: [Planned, not started]** (#719; follow-up of #275) As a user created by an Admin with a one-time password, I want to be asked to choose my own password at my first sign-in, so that the one-time password stops working once I am in. (Acceptance criteria in the issue.)
 
+**Story 3.6.11: [Implemented]** (#766; follow-up of #275) As an Admin, I want to regenerate a one-time password for an existing active user, so that someone who lost access can sign in again without deleting and re-creating their account. (Confirmation dialog on `/admin/users/[id]`, shown once with copy button, `otp_regenerated` audit log without storing the password, self and suspended guards; executable spec `docs/testing/admin-regenerate-otp.feature`.)
+
 ### Epic 3.7: Multi-Language Support (i18n)
 
 > **Scope:** the app interface (navigation, buttons, forms, messages) is available in English, Dutch, Spanish, Italian, Russian, Quechua (Runasimi), French and Portuguese. Song content (titles, lyrics, artist names, tags) is **not** translated. Executable scenarios: `docs/testing/i18n.feature` (issue #246).

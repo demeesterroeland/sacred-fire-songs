@@ -241,6 +241,8 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 
   * **[x]** Story 3.6.6 open a user's details from the whole row
 
+  * **[x]** Story 3.6.11 regenerate a one-time password for an existing active user
+
 ## 5. Domain & Data Model (Implemented Codebase)
 
 ### 5.1 Schema: `public`
@@ -627,8 +629,9 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 * **Status:** Implemented (`app/admin/users/[id]/page.tsx`, `components/admin/AdminUserDetailView.tsx`, `app/admin/users/[id]/not-found.tsx`).
 * **Features:** Breadcrumb (Administration › Users), profile card (name, e-mail, id, role, join date, last active, activity status, musician status), a **role card** (Story 3.6.4), pill tabs with counts listing songs added, versions submitted and playlists (with public count, public/private badges), and a **History** section. An unknown id shows "User Not Found" with a link back to the list.
 * **Role card:** `components/admin/AdminUserRoleControl.tsx`: a native select with Member, Expert, Gatekeeper and Admin (a legacy `musician` account keeps its own role in the list) and a *Change role* button that stays disabled until another role is picked. The button opens a confirmation dialog (`components/ui/dialog.tsx`, cancel resets the selection and writes nothing); confirming calls the server action `changeUserRoleAction` (`app/actions/adminUserRole.ts`), which checks the caller's admin role again, refuses the admin's own id and calls the RPC. Refusals show a translated toast (own role, last active admin, not an admin, unknown user). On the admin's own page the select is disabled and a note says why.
-* **History:** `components/admin/AdminUserAuditLog.tsx`: role changes of this user, newest first ("{actor} changed the role from {from} to {to}", date and time); empty state when nothing is recorded; suspensions ("{actor} suspended this account. Reason: {reason}") and reactivations (Story 3.6.3) have their own lines; other unknown actions fall back to a generic line.
+* **History:** `components/admin/AdminUserAuditLog.tsx`: role changes of this user, newest first ("{actor} changed the role from {from} to {to}", date and time); empty state when nothing is recorded; suspensions ("{actor} suspended this account. Reason: {reason}"), reactivations (Story 3.6.3) and one-time password regenerations ("{actor} generated a new one-time password", Story 3.6.11) have their own lines; other unknown actions fall back to a generic line.
 * **Suspension (Story 3.6.3):** under the profile card, *Account access* shows whether the account can sign in (when suspended: date and reason). *Suspend account* opens a confirm dialog with a required reason; *Reactivate account* a confirm dialog without one; cancelling writes nothing. A suspended user shows a *Suspended* badge here and in the users list. On the admin's own details the button is replaced by a note.
+* **One-time password (Story 3.6.11, #766):** `components/admin/AdminUserOtpControl.tsx` under *Account access* lets an active admin issue a fresh 20+ character random one-time password (`generateOneTimePassword()`) for an active non-self user via `regenerateUserOtp` (`lib/actions/adminUsers.ts` → `lib/admin/regenerateOtp.ts` → `auth.admin.updateUserById`). Shown once inside the confirmation dialog with a copy button, cleared on close, never stored, and recorded in `admin_audit_log` as `otp_regenerated` (`{ email }`). Not offered on the admin's own profile or on suspended accounts. Executable spec: `docs/testing/admin-regenerate-otp.feature`.
 
 ### 7.14 Admin Catalog Edits
 * **Status:** Implemented (`app/admin/catalog-edits/page.tsx`, `components/admin/CatalogEditsList.tsx`, `app/admin/catalog-edits/export/route.ts`, `app/actions/catalogEdits.ts`; Story 6.2.21). No mockup; it reuses the admin header (new pill tab *Catalog edits*) and token classes only.
