@@ -4,11 +4,13 @@ import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocale } from '@/context/LocaleContext';
 import { createUser, inviteUser } from '@/lib/actions/adminUsers';
-import { INVITABLE_ROLES, type InvitableRole, type InviteMode, type InviteResult } from '@/lib/admin/inviteTypes';
+import { ASSIGNABLE_ROLES } from '@/lib/admin/types';
+import type { InvitableRole, InviteMode, InviteResult } from '@/lib/admin/inviteTypes';
 
 /**
  * Admin → Users: "Invite user" (e-mail with a link) and "Create user" (one-time password shown once)
@@ -111,7 +113,7 @@ export default function InviteUserDialog({ mode, open, onOpenChange }: { mode: I
               <label htmlFor={emailId} className="text-caption font-semibold text-fg-muted">
                 {t('admin.invite.email')}
               </label>
-              <input
+              <Input
                 id={emailId}
                 type="email"
                 autoComplete="off"
@@ -122,16 +124,14 @@ export default function InviteUserDialog({ mode, open, onOpenChange }: { mode: I
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${emailId}-error` : undefined}
                 placeholder={t('field.email.placeholder')}
-                className="w-full min-h-tap rounded-control border border-line-strong bg-surface px-3 text-body text-fg placeholder:text-fg-subtle"
+                className="w-full min-h-tap h-auto rounded-control border-line-strong bg-surface px-3 py-2 text-body text-fg shadow-none placeholder:text-fg-subtle"
               />
             </div>
             <div className="space-y-1.5">
-              <p className="text-caption font-semibold text-fg-muted" id={`${emailId}-role`}>
-                {t('admin.invite.role')}
-              </p>
+              <p className="text-caption font-semibold text-fg-muted">{t('admin.invite.role')}</p>
               <Segmented
                 aria-label={t('admin.invite.role')}
-                options={INVITABLE_ROLES.map((r) => ({ value: r, label: roleLabel(r) }))}
+                options={ASSIGNABLE_ROLES.map((r) => ({ value: r, label: roleLabel(r) }))}
                 value={role}
                 onChange={(v) => setRole(v as InvitableRole)}
               />

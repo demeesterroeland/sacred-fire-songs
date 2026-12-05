@@ -1,6 +1,6 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.35
+**Version:** 2.36
 **Status:** Living Document
 **Date:** Dec 5, 2026
 
@@ -133,7 +133,8 @@
 | **2.32** | Nov 24, 2026 | Story 6.2.33 (#668), follow-up of #598: gatekeepers suggest links too on songs they cannot link directly (admins never; a gatekeeper who owns both links directly), and a reviewer never decides their own suggestion. New Story 6.2.32 (#667, G1.10): gatekeepers (and, with tighter limits, members) propose changes to a song's details, decided by the owner, an admin or another gatekeeper; planned. |
 | **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
 | **2.34** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `docs/testing/ux-v3-email-templates.feature`. |
-| **2.35** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `docs/testing/admin-invite-users.feature`. |
+| **2.35** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `docs/testing/admin-invite-users.feature`. |
+| **2.36** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `docs/testing/admin-invite-users.feature` v1.1. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 

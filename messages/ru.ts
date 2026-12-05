@@ -46,6 +46,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': 'Почта успешно подтверждена!',
   'auth.finishRegistration.description': 'Дым рассеялся, и твоё приглашение теперь в силе. Круг ждёт тебя — скажи, как нам звать тебя, когда ты присоединишься к нам у огня.',
+  'auth.finishRegistration.invitedDescription': 'Вас пригласили. Выберите пароль для следующего входа.',
   'auth.finishRegistration.nameLabel': 'Как нам тебя звать?',
   'auth.finishRegistration.submit': 'Завершить и исследовать',
   'auth.finishRegistration.submitting': 'Завершаем…',
@@ -1053,7 +1054,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Скопировано',
   'admin.invite.error.unauthorized': 'Это могут делать только администраторы.',
   'admin.invite.error.invalidEmail': 'Введите действительный адрес электронной почты.',
-  'admin.invite.error.invalidRole': 'Выберите роль: участник, модератор или администратор.',
+  'admin.invite.error.invalidRole': 'Выберите одну из доступных ролей.',
+  'admin.invite.error.weakPassword': 'Сервис входа отклонил сгенерированный пароль как слишком слабый. Ничего не создано. Попробуйте ещё раз.',
   'admin.invite.error.duplicate': 'Этот адрес электронной почты уже зарегистрирован.',
   'admin.invite.error.notConfigured': 'Сервер не может создавать учётные записи: секретный ключ не настроен.',
   'admin.invite.error.failed': 'Что-то пошло не так. Ничего не создано.',

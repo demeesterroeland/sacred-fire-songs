@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getActivityStatus } from '@/lib/admin/userOverview';
-import { INVITABLE_ROLES } from '@/lib/admin/inviteTypes';
+import { ASSIGNABLE_ROLES } from '@/lib/admin/types';
+import { resolveSiteOrigin } from '@/lib/admin/siteOrigin';
 import { SUPPORTED_LOCALES, tWithLocale } from '@/lib/i18n';
 
 /** Story 3.6.2 (#275): wiring rules that keep the secret key on the server. */
@@ -42,13 +43,33 @@ describe('server-only secret key', () => {
     expect(src).toMatch(/^'use server';/);
     expect(src).toContain('checkAdminAccess');
     expect(src).toContain('createAdminClient()');
+    // The request headers are read lazily (`redirectTo` resolver), only after the admin check in the core.
+    expect(src).toMatch(/redirectTo\s*\}/);
     expect(src).not.toMatch(/NEXT_PUBLIC_[A-Z_]*(SECRET|SERVICE)/);
   });
 
   it('the invite core never trusts the client for the role', () => {
     const src = read('lib/admin/inviteUser.ts');
-    expect(src.indexOf('deps.access()')).toBeLessThan(src.indexOf('inviteUserByEmail'));
-    expect(INVITABLE_ROLES).not.toContain('musician');
+    expect(src.indexOf('deps.access()')).toBeLessThan(src.indexOf('.inviteUserByEmail('));
+    expect(ASSIGNABLE_ROLES).not.toContain('musician');
+  });
+});
+
+describe('site origin of the invitation link', () => {
+  const hdrs = (h: Record<string, string>) => ({ get: (k: string) => h[k.toLowerCase()] ?? null });
+
+  it('uses SITE_URL without a trailing slash', () => {
+    expect(resolveSiteOrigin({ siteUrl: 'https://songs.example//', nodeEnv: 'production', headers: hdrs({}) })).toBe('https://songs.example');
+  });
+
+  it('in production without SITE_URL there is no origin (the host header is attacker-controlled)', () => {
+    expect(resolveSiteOrigin({ siteUrl: ' ', nodeEnv: 'production', headers: hdrs({ host: 'evil.example' }) })).toBeNull();
+    expect(resolveSiteOrigin({ siteUrl: undefined, nodeEnv: 'test', headers: hdrs({ 'x-forwarded-host': 'evil.example' }) })).toBeNull();
+  });
+
+  it('in development falls back to the request host', () => {
+    expect(resolveSiteOrigin({ siteUrl: undefined, nodeEnv: 'development', headers: hdrs({ host: 'localhost:3275' }) })).toBe('http://localhost:3275');
+    expect(resolveSiteOrigin({ siteUrl: undefined, nodeEnv: 'development', headers: hdrs({}) })).toBe('http://localhost:3000');
   });
 });
 

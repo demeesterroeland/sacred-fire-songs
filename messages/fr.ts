@@ -43,6 +43,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': "E-mail vérifié avec succès !",
   'auth.finishRegistration.description': "La fumée s'est dissipée et ton invitation est désormais officielle. Le cercle t'attend — dis-nous comment t'appeler quand tu rejoins le feu avec nous.",
+  'auth.finishRegistration.invitedDescription': 'Vous avez été invité·e. Choisissez un mot de passe pour vos prochaines connexions.',
   'auth.finishRegistration.nameLabel': "Comment devons-nous t'appeler ?",
   'auth.finishRegistration.submit': "Terminer et explorer",
   'auth.finishRegistration.submitting': "Finalisation…",
@@ -1051,7 +1052,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Copié',
   'admin.invite.error.unauthorized': 'Seuls les administrateurs peuvent faire cela.',
   'admin.invite.error.invalidEmail': 'Saisissez une adresse e-mail valide.',
-  'admin.invite.error.invalidRole': 'Choisissez un rôle : Membre, Gatekeeper ou Administrateur.',
+  'admin.invite.error.invalidRole': 'Choisissez l’un des rôles disponibles.',
+  'admin.invite.error.weakPassword': 'Le service de connexion a refusé le mot de passe généré, jugé trop faible. Rien n’a été créé. Réessayez.',
   'admin.invite.error.duplicate': 'Cette adresse e-mail est déjà enregistrée.',
   'admin.invite.error.notConfigured': 'Le serveur ne peut pas créer de comptes : la clé secrète n\'est pas configurée.',
   'admin.invite.error.failed': 'Une erreur est survenue. Rien n\'a été créé.',

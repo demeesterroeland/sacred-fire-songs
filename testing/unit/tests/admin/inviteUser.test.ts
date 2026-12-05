@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ASSIGNABLE_ROLES } from '@/lib/admin/types';
 import {
-  INVITABLE_ROLES,
   generateOneTimePassword,
   inviteOrCreateUser,
   validateInviteInput,
@@ -11,7 +11,18 @@ import {
  * Story 3.6.2 (#275): invite or create a user with a role. The core takes its collaborators
  * (admin check, server-only secret-key client) as arguments, so the rules run here without a server.
  */
-function fakeAdmin(opts: { existing?: boolean; createdId?: string; roleRows?: number; authError?: { code?: string; message: string } } = {}) {
+function fakeAdmin(
+  opts: {
+    existing?: boolean;
+    createdId?: string;
+    roleRows?: number;
+    authError?: { code?: string; message: string };
+    lookupError?: boolean;
+    roleError?: boolean;
+    auditError?: boolean;
+    deleteError?: boolean;
+  } = {},
+) {
   const inserted: Array<{ table: string; row: Record<string, unknown> }> = [];
   const updates: Array<Record<string, unknown>> = [];
   const id = opts.createdId ?? 'new-user-id';
@@ -23,22 +34,25 @@ function fakeAdmin(opts: { existing?: boolean; createdId?: string; roleRows?: nu
       admin: {
         inviteUserByEmail: vi.fn(async () => result),
         createUser: vi.fn(async () => result),
-        deleteUser: vi.fn(async () => ({ data: null, error: null })),
+        deleteUser: vi.fn(async () => ({ data: null, error: opts.deleteError ? { message: 'cannot delete' } : null })),
       },
     },
     from: vi.fn((table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: opts.existing ? { id: 'someone' } : null, error: null }) }),
+        eq: () => ({ maybeSingle: async () =>
+          opts.lookupError ? { data: null, error: { message: 'boom' } } : { data: opts.existing ? { id: 'someone' } : null, error: null } }),
       }),
       update: (patch: Record<string, unknown>) => ({
         eq: () => ({
           select: async () => {
             updates.push(patch);
+            if (opts.roleError) return { data: null, error: { message: 'update failed' } };
             return { data: Array.from({ length: opts.roleRows ?? 1 }, () => ({ id })), error: null };
           },
         }),
       }),
       insert: async (row: Record<string, unknown>) => {
+        if (opts.auditError) return { error: { message: 'audit failed' } };
         inserted.push({ table, row });
         return { error: null };
       },
@@ -54,7 +68,7 @@ function deps({ admin, ...over }: Partial<Omit<InviteDeps, 'admin'>> & { admin?:
     d: {
       access: async () => ({ authorized: true, user: { id: 'admin-id' } }),
       admin: fake.client as unknown as InviteDeps['admin'],
-      redirectTo: 'https://songs.example/auth/finish-registration',
+      redirectTo: async () => 'https://songs.example/auth/finish-registration',
       now: () => new Date('2026-12-05T12:00:00Z'),
       generatePassword: () => 'one-time-pass',
       ...over,
@@ -63,8 +77,8 @@ function deps({ admin, ...over }: Partial<Omit<InviteDeps, 'admin'>> & { admin?:
 }
 
 describe('validateInviteInput', () => {
-  it('normalises the e-mail and accepts the three roles', () => {
-    expect(INVITABLE_ROLES).toEqual(['member', 'gatekeeper', 'admin']);
+  it('normalises the e-mail and accepts the four roles', () => {
+    expect(ASSIGNABLE_ROLES).toEqual(['member', 'expert', 'gatekeeper', 'admin']);
     expect(validateInviteInput({ email: '  New.Person@Example.com ', role: 'gatekeeper' })).toEqual({
       ok: true,
       email: 'new.person@example.com',
@@ -76,16 +90,28 @@ describe('validateInviteInput', () => {
     expect(validateInviteInput({ email, role: 'member' })).toEqual({ ok: false, error: 'invalidEmail' });
   });
 
-  it.each(['expert', 'musician', 'root', '', null, undefined, 7])('rejects the role %j', (role) => {
+  it.each(['musician', 'root', '', null, undefined, 7])('rejects the role %j', (role) => {
     expect(validateInviteInput({ email: 'a@b.example', role })).toEqual({ ok: false, error: 'invalidRole' });
   });
 });
 
 describe('generateOneTimePassword', () => {
-  it('is long, random and URL-safe', () => {
+  it('is long and random', () => {
     const a = generateOneTimePassword();
-    expect(a).toMatch(/^[A-Za-z0-9_-]{16,}$/);
+    expect(a.length).toBeGreaterThanOrEqual(20);
     expect(generateOneTimePassword()).not.toBe(a);
+  });
+
+  // Strict auth password policies ("lower, upper, digit and symbol") must accept every generated password.
+  it('always has a lower-case letter, an upper-case letter, a digit and a symbol', () => {
+    for (let i = 0; i < 500; i += 1) {
+      const p = generateOneTimePassword();
+      expect(p).toMatch(/[a-z]/);
+      expect(p).toMatch(/[A-Z]/);
+      expect(p).toMatch(/[0-9]/);
+      expect(p).toMatch(/[^A-Za-z0-9]/);
+      expect(p).not.toMatch(/\s/);
+    }
   });
 });
 
@@ -101,7 +127,7 @@ describe('inviteOrCreateUser: invite', () => {
     expect(fake.inserted).toEqual([
       {
         table: 'admin_audit_log',
-        row: { actor_id: 'admin-id', action: 'user.invited', target_user_id: 'new-user-id', details: { role: 'member', email: 'new.person@example.com' } },
+        row: { actor_id: 'admin-id', action: 'user_invited', target_user_id: 'new-user-id', details: { role: 'member', email: 'new.person@example.com' } },
       },
     ]);
   });
@@ -119,7 +145,7 @@ describe('inviteOrCreateUser: create', () => {
     const res = await inviteOrCreateUser(d, 'create', { email: 'g@example.com', role: 'gatekeeper' });
     expect(res).toEqual({ ok: true, mode: 'create', userId: 'new-user-id', email: 'g@example.com', role: 'gatekeeper', oneTimePassword: 'one-time-pass' });
     expect(fake.client.auth.admin.createUser).toHaveBeenCalledWith({ email: 'g@example.com', password: 'one-time-pass', email_confirm: true });
-    expect(fake.inserted[0].row.action).toBe('user.created');
+    expect(fake.inserted[0].row.action).toBe('user_created');
     expect(JSON.stringify(fake.inserted)).not.toContain('one-time-pass');
   });
 });
@@ -158,6 +184,24 @@ describe('inviteOrCreateUser: rejections create nothing', () => {
     expect(fake.inserted).toEqual([]);
   });
 
+  it('does not resolve the redirect target for a caller who is not an admin', async () => {
+    const redirectTo = vi.fn(async () => 'https://songs.example/auth/finish-registration');
+    const { d } = deps({ access: async () => ({ authorized: false, user: { id: 'member-id' } }), redirectTo });
+    await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' });
+    expect(redirectTo).not.toHaveBeenCalled();
+  });
+
+  it('reports "notConfigured" when there is no site URL for the invitation link', async () => {
+    const { d, fake } = deps({ redirectTo: async () => null });
+    expect(await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'notConfigured' });
+    expect(fake.client.auth.admin.inviteUserByEmail).not.toHaveBeenCalled();
+  });
+
+  it('create does not need a site URL', async () => {
+    const { d } = deps({ redirectTo: async () => null });
+    expect((await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' })).ok).toBe(true);
+  });
+
   it('reports a missing secret key without side effects', async () => {
     const { d } = deps();
     expect(await inviteOrCreateUser({ ...d, admin: null }, 'invite', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'notConfigured' });
@@ -168,5 +212,66 @@ describe('inviteOrCreateUser: rejections create nothing', () => {
     expect(await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'admin' })).toEqual({ ok: false, error: 'failed' });
     expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledWith('new-user-id');
     expect(fake.inserted).toEqual([]);
+  });
+});
+
+describe('inviteOrCreateUser: failures after the account exists', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('removes the account when the role update errors', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ roleError: true }) });
+    expect(await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledWith('new-user-id');
+  });
+
+  it('removes the account when the audit entry cannot be written', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true }) });
+    expect(await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledWith('new-user-id');
+    expect(fake.inserted).toEqual([]);
+  });
+
+  it('still answers "failed" (never a success, never the password) when the rollback itself fails', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true, deleteError: true }) });
+    const res = await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' });
+    expect(res).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledTimes(1);
+  });
+
+  // The invitation e-mail is sent by the auth server inside inviteUserByEmail, before the role and audit
+  // steps: after a rollback that mail may already be on its way, but its link no longer has an account.
+  it('may already have sent the invitation e-mail when it rolls back (documented behaviour)', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true }) });
+    await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' });
+    expect(fake.client.auth.admin.inviteUserByEmail).toHaveBeenCalledTimes(1);
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('inviteOrCreateUser: errors from the services', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('answers "failed" when the profile lookup errors, without creating anything', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ lookupError: true }) });
+    expect(await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.inviteUserByEmail).not.toHaveBeenCalled();
+  });
+
+  it.each(['invite', 'create'] as const)('answers "failed" for an unexpected error from the auth server (%s)', async (mode) => {
+    const { d, fake } = deps({ admin: fakeAdmin({ authError: { code: 'unexpected_failure', message: 'boom' } }) });
+    expect(await inviteOrCreateUser(d, mode, { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).not.toHaveBeenCalled();
+    expect(fake.inserted).toEqual([]);
+  });
+
+  it('answers "weakPassword" when the auth server rejects the password policy', async () => {
+    const { d } = deps({ admin: fakeAdmin({ authError: { code: 'weak_password', message: 'Password should contain at least one symbol' } }) });
+    expect(await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'weakPassword' });
   });
 });

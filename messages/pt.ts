@@ -43,6 +43,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': 'E-mail verificado com sucesso!',
   'auth.finishRegistration.description': 'A fumaça se dissipou e seu convite agora é oficial. A roda espera por você — diga-nos como devemos chamar você ao se juntar a nós ao redor do fogo.',
+  'auth.finishRegistration.invitedDescription': 'Recebeu um convite. Escolha uma palavra-passe para entrar da próxima vez.',
   'auth.finishRegistration.nameLabel': 'Como podemos chamar você?',
   'auth.finishRegistration.submit': 'Concluir e explorar',
   'auth.finishRegistration.submitting': 'Concluindo…',
@@ -1050,7 +1051,8 @@ const pt: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Copiada',
   'admin.invite.error.unauthorized': 'Apenas os administradores podem fazer isto.',
   'admin.invite.error.invalidEmail': 'Introduza um endereço de e-mail válido.',
-  'admin.invite.error.invalidRole': 'Escolha uma função: Membro, Gatekeeper ou Administrador.',
+  'admin.invite.error.invalidRole': 'Escolha uma das funções disponíveis.',
+  'admin.invite.error.weakPassword': 'O serviço de início de sessão recusou a palavra-passe gerada por ser demasiado fraca. Nada foi criado. Tente novamente.',
   'admin.invite.error.duplicate': 'Este endereço de e-mail já está registado.',
   'admin.invite.error.notConfigured': 'O servidor não pode criar contas: a chave secreta não está configurada.',
   'admin.invite.error.failed': 'Algo correu mal. Nada foi criado.',

@@ -1,9 +1,9 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AdminAccessResult } from './userQueries';
-import { validateInviteInput, type InviteError, type InviteMode, type InviteResult } from './inviteTypes';
+import { validateInviteInput, type InviteMode, type InviteResult } from './inviteTypes';
 
-export { INVITABLE_ROLES, validateInviteInput } from './inviteTypes';
+export { validateInviteInput } from './inviteTypes';
 export type { InvitableRole, InviteError, InviteMode, InviteResult } from './inviteTypes';
 
 /**
@@ -15,7 +15,9 @@ export type { InvitableRole, InviteError, InviteMode, InviteResult } from './inv
  *
  * Rules: the caller is re-checked as admin here (not only in the UI); the role is set server-side
  * from a fixed list; a failure after the account exists removes the account again, so there is never
- * a half-made user with the default role. Extension point for #674 / #675 (invite a credited singer):
+ * a half-made user with the default role. The invitation e-mail is sent by the auth server inside
+ * `inviteUserByEmail`, i.e. before the role and audit steps: after a rollback that e-mail may already
+ * be on its way, but its link no longer has an account behind it. Extension point for #674 / #675 (invite a credited singer):
  * `inviteOrCreateUser` takes the caller check as `access`, so another actor rule can be passed later.
  */
 
@@ -23,15 +25,37 @@ export interface InviteDeps {
   access: () => Promise<Pick<AdminAccessResult, 'authorized' | 'user'>>;
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
   admin: Pick<SupabaseClient, 'auth' | 'from'> | null;
-  /** Where the invitation link lands (`<site>/auth/finish-registration`). */
-  redirectTo: string;
+  /**
+   * Where the invitation link lands (`<site>/auth/finish-registration`), resolved lazily so request
+   * headers are only read for an admin. `null` = no site URL configured (invite → `notConfigured`).
+   */
+  redirectTo: () => Promise<string | null>;
   now?: () => Date;
   generatePassword?: () => string;
 }
 
-/** 16 random bytes, URL-safe: the one-time password an admin hands over out of band. */
+const LOWER = 'abcdefghijkmnopqrstuvwxyz'; // no l (looks like 1 / I)
+const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I, O
+const DIGITS = '23456789'; // no 0, 1
+const SYMBOLS = '!#$%&*+-=?@^_';
+const ONE_TIME_PASSWORD_LENGTH = 20;
+
+/**
+ * The one-time password an admin hands over out of band: 20 random characters with at least one
+ * lower-case letter, upper-case letter, digit and symbol, so strict auth password policies accept it.
+ * Characters that are easy to misread (l, I, O, 0, 1) are left out.
+ */
 export function generateOneTimePassword(): string {
-  return randomBytes(16).toString('base64url');
+  const pick = (set: string) => set[randomInt(set.length)];
+  const all = LOWER + UPPER + DIGITS + SYMBOLS;
+  const chars = [pick(LOWER), pick(UPPER), pick(DIGITS), pick(SYMBOLS)];
+  while (chars.length < ONE_TIME_PASSWORD_LENGTH) chars.push(pick(all));
+  // Fisher-Yates, so the guaranteed characters are not always at the front.
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
 }
 
 const isDuplicate = (error: { code?: string; message?: string; status?: number } | null) =>
@@ -62,14 +86,17 @@ export async function inviteOrCreateUser(
   }
   if (existing) return { ok: false, error: 'duplicate' };
 
-  // 4. The account.
+  // 4. The account. (Only an invite needs the site URL, and it is resolved here, after the admin check.)
+  const redirectTo = mode === 'invite' ? await deps.redirectTo() : null;
+  if (mode === 'invite' && !redirectTo) return { ok: false, error: 'notConfigured' };
   const password = mode === 'create' ? (deps.generatePassword ?? generateOneTimePassword)() : undefined;
   const created =
     mode === 'invite'
-      ? await admin.auth.admin.inviteUserByEmail(email, { redirectTo: deps.redirectTo })
+      ? await admin.auth.admin.inviteUserByEmail(email, { redirectTo: redirectTo! })
       : await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (created.error || !created.data.user) {
     if (isDuplicate(created.error)) return { ok: false, error: 'duplicate' };
+    if (created.error?.code === 'weak_password') return { ok: false, error: 'weakPassword' };
     console.error('[inviteUser] account was not created', created.error);
     return { ok: false, error: 'failed' };
   }
@@ -95,7 +122,7 @@ export async function inviteOrCreateUser(
   // 6. The audit entry. Never contains the one-time password.
   const { error: auditError } = await admin.from('admin_audit_log').insert({
     actor_id: access.user.id,
-    action: mode === 'invite' ? 'user.invited' : 'user.created',
+    action: mode === 'invite' ? 'user_invited' : 'user_created',
     target_user_id: userId,
     details: { role, email },
   });

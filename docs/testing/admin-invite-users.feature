@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Admin invites or creates users with a role (Story 3.6.2, issue #275)
-# Version: 1.0 | Date: Dec 5, 2026
+# Version: 1.1 | Date: Dec 5, 2026
 #
 # Layering:
 #   @unit – steps in testing/bdd/steps/admin-invite-users.steps.ts drive lib/admin/inviteUser.ts with an
@@ -9,6 +9,9 @@
 # The invitation e-mail itself is the UX v3 template docs/design/emails/invite.html (Story 6.2.27, #632).
 #
 # Changelog
+#   1.1 – Dec 5, 2026 – Review of PR #679: roles Member / Expert / Gatekeeper / Admin, audit actions user_invited / user_created,
+#                       invited users choose a password on /auth/finish-registration, strict-policy one-time password,
+#                       rollback and site-URL scenarios.
 #   1.0 – Dec 5, 2026 – Initial specification for Story 3.6.2.
 
 @adminInvite
@@ -31,6 +34,7 @@ Feature: Admin invites or creates users with a role
     Then the account is confirmed and has the role "gatekeeper"
     And I am shown a one-time password once
     And the audit log records the creation of "gate@example.com"
+    And the one-time password has a lower-case letter, an upper-case letter, a digit and a symbol
     And the audit log does not contain the one-time password
 
   @unit
@@ -53,6 +57,38 @@ Feature: Admin invites or creates users with a role
     Then I see the error "invalidRole" and no account or invitation is created
 
   @unit
+  Scenario: An expert can be invited (only the legacy musician role cannot)
+    Given I am logged in as an Admin
+    When I invite "singer@example.com" as "expert"
+    Then the new account has the role "expert" and the status "Invited"
+
+  @unit
+  Scenario: A failing audit write removes the new account again
+    Given I am logged in as an Admin
+    And the auth server is not available for the audit entry
+    When I create a user "gate@example.com" as "gatekeeper"
+    Then the new account is removed again and nothing is audited
+
+  @unit
+  Scenario: Without a configured site URL an invitation is not sent
+    Given I am logged in as an Admin
+    And the site URL is not configured
+    When I invite "new@example.com" as "member"
+    Then I see the error "notConfigured" and no account or invitation is created
+
+  @unit
+  Scenario: The invitation link never comes from the request host in production
+    When the admin Users page builds the invitation link in production
+    Then no link is built from the request host
+
+  @unit
+  Scenario: An invited user chooses a password
+    When an invited user without a password opens the finish-registration page
+    Then the page asks for a password and its confirmation
+    And mismatching passwords are refused
+    And a user who signed up themselves is not asked for a password there
+
+  @unit
   Scenario Outline: Non-admins cannot invite or create users
     Given I am logged in as a "<role>"
     When I call the invite action directly with "new@example.com" as "member"
@@ -69,6 +105,11 @@ Feature: Admin invites or creates users with a role
     Then the admin account can read the admin audit log
     And the member account cannot read the admin audit log
     And the member account cannot write to the admin audit log
+
+  @seed
+  Scenario: Only the server (service role) can write to the admin audit log
+    Then the server can write an audit entry with the service role
+    And anonymous visitors have no access to the admin audit log
 
   @seed
   Scenario: Profiles can carry the invitation marker

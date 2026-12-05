@@ -43,6 +43,7 @@ const it: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': 'Email verificata con successo!',
   'auth.finishRegistration.description': "Il fumo si è diradato e il tuo invito è ora ufficiale. Il cerchio ti attende: dicci come dobbiamo chiamarti mentre ti unisci a noi attorno al fuoco.",
+  'auth.finishRegistration.invitedDescription': 'Hai ricevuto un invito. Scegli una password per accedere la prossima volta.',
   'auth.finishRegistration.nameLabel': 'Come dobbiamo chiamarti?',
   'auth.finishRegistration.submit': 'Completa e inizia a esplorare',
   'auth.finishRegistration.submitting': 'Completamento…',
@@ -1051,7 +1052,8 @@ const it: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Copiata',
   'admin.invite.error.unauthorized': 'Solo gli amministratori possono farlo.',
   'admin.invite.error.invalidEmail': 'Inserisci un indirizzo e-mail valido.',
-  'admin.invite.error.invalidRole': 'Scegli un ruolo: Membro, Gatekeeper o Amministratore.',
+  'admin.invite.error.invalidRole': 'Scegli uno dei ruoli disponibili.',
+  'admin.invite.error.weakPassword': 'Il servizio di accesso ha rifiutato la password generata perché troppo debole. Non è stato creato nulla. Riprova.',
   'admin.invite.error.duplicate': 'Questo indirizzo e-mail è già registrato.',
   'admin.invite.error.notConfigured': 'Il server non può creare account: la chiave segreta non è configurata.',
   'admin.invite.error.failed': 'Qualcosa è andato storto. Non è stato creato nulla.',

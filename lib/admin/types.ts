@@ -55,3 +55,6 @@ export interface AdminUserDetails {
     playlists: AdminUserContributionPlaylist[];
   };
 }
+
+/** Roles an admin can assign (Story 3.6.4) or invite with (Story 3.6.2). `expert` is a live role (Musician/Expert); only the legacy `musician` is not assignable. */
+export const ASSIGNABLE_ROLES = ['member', 'expert', 'gatekeeper', 'admin'] as const satisfies readonly UserRole[];

@@ -47,6 +47,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': 'Correo allinta qhawasqa!',
   'auth.finishRegistration.description': 'Qusñi chinkarqan, invitacionniykiqa allinña. Muyu suyasunki. Willaway imayna sutichasqayki, ninapa kantunpi kuska kanaykipaq.',
+  'auth.finishRegistration.invitedDescription': 'Waqyasqa kanki. Qatiq yaykunaykipaq rimata akllay.',
   'auth.finishRegistration.nameLabel': 'Imata sutichasqayki?',
   'auth.finishRegistration.submit': 'Tukuy hinaspa Maskay',
   'auth.finishRegistration.submitting': 'Tukuchashan…',
@@ -1058,7 +1059,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Copiasqa',
   'admin.invite.error.unauthorized': 'Administradorkunalla kayta ruwayta atinku.',
   'admin.invite.error.invalidEmail': 'Allin correo electrónicota qillqay.',
-  'admin.invite.error.invalidRole': 'Rolta akllay: Miembro, Gatekeeper utaq Administrador.',
+  'admin.invite.error.invalidRole': 'Kay rolkunamanta huknintam akllay.',
+  'admin.invite.error.weakPassword': 'Yaykuna qillqa paqarichisqa rimataqa mana kallpayuqmi nispa mana chaskirqachu. Mana imapas paqarichisqachu. Huktawan ruway.',
   'admin.invite.error.duplicate': 'Kay correo electrónico ñam registrasqa.',
   'admin.invite.error.notConfigured': 'Servidorqa manam cuentakunata rurayta atinchu: secreto llavem mana churasqachu.',
   'admin.invite.error.failed': 'Imapas mana allinmi karqan. Mana imapas rurasqachu.',

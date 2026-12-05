@@ -43,6 +43,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
 
   'auth.finishRegistration.emailVerified': 'E-mailadres succesvol bevestigd!',
   'auth.finishRegistration.description': 'De rook is opgetrokken en je uitnodiging is officieel. De cirkel wacht — vertel ons hoe wij jou mogen noemen terwijl je bij het vuur aanschuift.',
+  'auth.finishRegistration.invitedDescription': 'Je bent uitgenodigd. Kies een wachtwoord om de volgende keer mee in te loggen.',
   'auth.finishRegistration.nameLabel': 'Hoe mogen wij je noemen?',
   'auth.finishRegistration.submit': 'Instelling voltooien & verkennen',
   'auth.finishRegistration.submitting': 'Voltooien…',
@@ -1050,7 +1051,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'admin.create.copied': 'Gekopieerd',
   'admin.invite.error.unauthorized': 'Alleen beheerders kunnen dit doen.',
   'admin.invite.error.invalidEmail': 'Vul een geldig e-mailadres in.',
-  'admin.invite.error.invalidRole': 'Kies een rol: Lid, Poortwachter of Beheerder.',
+  'admin.invite.error.invalidRole': 'Kies een van de beschikbare rollen.',
+  'admin.invite.error.weakPassword': 'De inlogdienst weigerde het gegenereerde wachtwoord als te zwak. Er is niets aangemaakt. Probeer het opnieuw.',
   'admin.invite.error.duplicate': 'Dit e-mailadres is al geregistreerd.',
   'admin.invite.error.notConfigured': 'De server kan geen accounts aanmaken: de geheime sleutel is niet ingesteld.',
   'admin.invite.error.failed': 'Er ging iets mis. Er is niets aangemaakt.',

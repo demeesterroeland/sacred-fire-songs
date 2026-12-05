@@ -41,6 +41,7 @@ const en = {
 
   'auth.finishRegistration.emailVerified': 'Email successfully verified!',
   'auth.finishRegistration.description': 'The smoke has cleared, and your invitation is now official. The circle awaits—tell us how we shall call you as you join us by the fire.',
+  'auth.finishRegistration.invitedDescription': 'You were invited. Choose a password to sign in with next time.',
   'auth.finishRegistration.nameLabel': 'What should we call you?',
   'auth.finishRegistration.submit': 'Finish Setup & Explore',
   'auth.finishRegistration.submitting': 'Finishing…',
@@ -1049,7 +1050,8 @@ const en = {
   'admin.create.copied': 'Copied',
   'admin.invite.error.unauthorized': 'Only administrators can do this.',
   'admin.invite.error.invalidEmail': 'Enter a valid e-mail address.',
-  'admin.invite.error.invalidRole': 'Choose a role: Member, Gatekeeper or Admin.',
+  'admin.invite.error.invalidRole': 'Choose one of the available roles.',
+  'admin.invite.error.weakPassword': 'The sign-in service refused the generated password as too weak. Nothing was created. Try again.',
   'admin.invite.error.duplicate': 'This e-mail address is already registered.',
   'admin.invite.error.notConfigured': 'The server cannot create accounts: the secret key is not configured.',
   'admin.invite.error.failed': 'Something went wrong. Nothing was created.',
