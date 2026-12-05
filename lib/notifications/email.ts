@@ -5,6 +5,7 @@
  */
 import { tWithLocale, type Locale } from '@/lib/i18n';
 import { recordingPermalink } from '@/lib/songs/recordingLink';
+import { EMAIL_WORDMARK, renderEmailLayout } from '@/lib/notifications/emailLayout';
 
 export interface SmtpConfig {
   host: string;
@@ -51,15 +52,6 @@ export function emailSettingsLink(siteUrl: string | undefined, requestOrigin: st
   return `${siteBase(siteUrl, requestOrigin)}/account/settings?tab=preferences`;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 export interface RecordingSharedEmailInput {
   /** The sharer's name; null falls back to a neutral label (never an e-mail address). */
   actorName: string | null;
@@ -91,14 +83,14 @@ export function buildRecordingSharedEmail(input: RecordingSharedEmailInput, loca
 
   const text = [greeting, '', body, '', `${cta}: ${input.link}`, '', '—', footer, `${manage}: ${input.settingsLink}`].join('\n');
 
-  const html = `<!doctype html>
-<html><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;line-height:1.5;max-width:560px;margin:0 auto;padding:24px">
-<p>${escapeHtml(greeting)}</p>
-<p>${escapeHtml(body)}</p>
-<p><a href="${escapeHtml(input.link)}" style="display:inline-block;background:#f45d1a;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:10px">${escapeHtml(cta)}</a></p>
-<hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">
-<p style="font-size:12px;color:#6b7280">${escapeHtml(footer)}<br><a href="${escapeHtml(input.settingsLink)}" style="color:#6b7280">${escapeHtml(manage)}</a></p>
-</body></html>`;
+  const html = renderEmailLayout({
+    lang: locale,
+    wordmark: EMAIL_WORDMARK,
+    title: tWithLocale(locale, 'email.recordingShared.title'),
+    paragraphs: [greeting, body],
+    cta: { label: cta, url: input.link, fallbackLabel: tWithLocale(locale, 'email.fallbackLink') },
+    footer: [{ text: footer, link: { label: manage, url: input.settingsLink } }],
+  });
 
   return { subject, text, html };
 }

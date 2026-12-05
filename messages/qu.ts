@@ -374,6 +374,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "email.recordingShared.cta": "Grabaciónta uyariy",
   "email.recordingShared.footer": "Kay correota chaskinki, pipas huk grabaciónta qamwan rakinakusqanrayku. Cuentayki churanakunapi correo willakuykunata wañuchiyta atinki.",
   'email.recordingShared.manage': 'Correo willakuykunata kamachiy',
+  'email.recordingShared.title': 'Qanwan huk grabacionta rakirqanku',
+  'email.fallbackLink': 'Botón mana llamkaptinqa, kay linkta browserniykipi copiay:',
   'settings.prefs.emailNotifications': 'Correo willakuykuna',
   "settings.prefs.emailNotifications.description": "Pipas grabaciónta ñuqawan rakinakuptin correota apachimuway.",
   'settings.prefs.emailNotifications.saveError': 'Correo akllasqaykita mana waqaychayta atikurqanchu.',
