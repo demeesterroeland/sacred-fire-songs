@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(53);
+SELECT plan(54);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -284,6 +284,12 @@ SELECT is(
 SELECT lives_ok(
   $$UPDATE public.compositions SET title = 'Admin Updated' WHERE id = '11111111-1111-4111-8111-111111110002'$$,
   'compositions: admin can update any song'
+);
+
+SELECT is(
+  (SELECT title FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110002'),
+  'Admin Updated',
+  'compositions: admin title update persisted'
 );
 
 SELECT lives_ok(

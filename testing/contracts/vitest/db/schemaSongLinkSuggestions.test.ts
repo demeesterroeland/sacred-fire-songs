@@ -55,6 +55,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
     expect(schema).toContain('alter table public.song_link_suggestions enable row level security');
     expect(schema).toContain('revoke all on public.song_link_suggestions from anon, authenticated;');
     expect(schema).toContain('grant select on public.song_link_suggestions to authenticated;');
+    expect(schema).not.toMatch(/grant (insert|update|delete|all)[^;]* on public\.song_link_suggestions to/);
   });
 
   it('carries the notification types, audit column and unique open-pair index from the migration', () => {
@@ -81,6 +82,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
 
   it.each(INTERNAL_FUNCTIONS)('%s revokes execute from all API roles in db-schema.sql', (name, args) => {
     expect(schema).toContain(`revoke all on function public.${name}${args} from public, anon, authenticated, service_role;`);
+    expect(schema).not.toContain(`grant execute on function public.${name}`);
   });
 
   it.each(['fn_suggest_song_link', 'fn_reopen_song_link_suggestion'])(

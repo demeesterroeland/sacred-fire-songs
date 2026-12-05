@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(38);
+SELECT plan(42);
 
 -- 1. Global DB security invariants across EVERY public base table & SECURITY DEFINER function
 SELECT is(
@@ -12,16 +12,20 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_class c
+  (SELECT count(*)::int
+   FROM pg_class c
    JOIN pg_namespace n ON n.oid = c.relnamespace
+   CROSS JOIN unnest(ARRAY['INSERT', 'UPDATE', 'DELETE']) AS req(cmd)
    WHERE n.nspname = 'public' AND c.relkind = 'r'
      AND NOT EXISTS (
        SELECT 1 FROM pg_policies p
        WHERE p.schemaname = 'public' AND p.tablename = c.relname
+         AND p.permissive = 'RESTRICTIVE'
+         AND p.cmd = req.cmd
          AND p.policyname LIKE 'Suspended accounts cannot%'
      )),
   0,
-  'all public RLS tables have restrictive suspension write guard policies'
+  'all public RLS tables have restrictive INSERT/UPDATE/DELETE suspension write guard policies'
 );
 
 SELECT is(
@@ -39,7 +43,7 @@ SELECT ok(
   NOT pg_catalog.has_column_privilege('anon', 'public.profiles', 'email', 'SELECT')
   AND pg_catalog.has_column_privilege('anon', 'public.profiles', 'id', 'SELECT')
   AND pg_catalog.has_column_privilege('anon', 'public.profiles', 'role', 'SELECT'),
-  'profiles: anon has column SELECT on (id, role) only, never email'
+  'profiles: anon can read safe public profile columns (id, role), never email'
 );
 
 -- handle_new_user defaults to member even when signup metadata claims admin
@@ -132,6 +136,12 @@ SELECT ok(
 SELECT lives_ok(
   $$UPDATE public.profiles SET full_name = 'pgTAP Member Name' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
   'profiles: member can update own full_name'
+);
+
+SELECT is(
+  (SELECT full_name FROM public.profiles WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+  'pgTAP Member Name',
+  'profiles: member own full_name update persisted'
 );
 
 SELECT throws_ok(
@@ -269,8 +279,30 @@ SELECT throws_ok(
   'compositions: suspended member is blocked from writing via RLS'
 );
 
--- Last active admin protection & service_role revocation
+-- Last active admin protection (trigger fn_guard_last_active_admin guards SQL & service_role paths)
 RESET ROLE;
+
+SELECT is(
+  (SELECT count(*)::int FROM public.profiles WHERE role = 'admin' AND status = 'active'),
+  1,
+  'profiles: seeded database has exactly one active admin for guard verification'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.profiles SET role = 'member'::public.user_role WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'$$,
+  'P0001',
+  'At least one active admin is required',
+  'fn_guard_last_active_admin: refuses demoting the last active admin'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'$$,
+  'P0001',
+  'At least one active admin is required',
+  'fn_guard_last_active_admin: refuses suspending the last active admin'
+);
+
+-- service_role revocation
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 SET LOCAL ROLE service_role;
 

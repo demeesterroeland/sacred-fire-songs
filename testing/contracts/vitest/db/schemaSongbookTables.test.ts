@@ -34,8 +34,8 @@ const guard = (sql: string, name: string) => {
 };
 
 const CATALOG_GUARDS = [
-  ['fn_guard_catalog_slug'],
-  ['fn_guard_catalog_source_id'],
+  'fn_guard_catalog_slug',
+  'fn_guard_catalog_source_id',
 ];
 
 describe('db-schema.sql: songbook data model (Story 6.2.1)', () => {

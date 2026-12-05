@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(42);
+SELECT plan(43);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for recordings domain
 SELECT ok(
@@ -254,6 +254,12 @@ SELECT is(
 SELECT lives_ok(
   $$UPDATE public.notifications SET read_at = now() WHERE recording_id = '53333333-3333-4333-8333-333333330003'$$,
   'notifications: recipient can mark own notification read'
+);
+
+SELECT is(
+  (SELECT read_at IS NOT NULL FROM public.notifications WHERE recording_id = '53333333-3333-4333-8333-333333330003'),
+  true,
+  'notifications: recipient read_at update persisted'
 );
 
 SELECT throws_ok(
