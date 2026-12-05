@@ -22,6 +22,7 @@ export interface WorkflowStep {
   with?: Dict;
   env?: Dict;
   if?: string;
+  'continue-on-error'?: boolean;
 }
 
 export interface WorkflowJob {

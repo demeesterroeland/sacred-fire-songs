@@ -399,6 +399,32 @@ Then('the title check fails', function (this: SongBddWorld) {
   assert.equal(policy.titleOk, false, `title "${pr.title}" unexpectedly passed`);
 });
 
+// ── TDD trail warning (story 5.1.5): pr-lint.yml runs scripts/cicd/lib/tddTrail.mjs ──
+function stepRunning(wf: Workflow, script: string) {
+  const step = allSteps(wf).find((s) => (s.run ?? '').includes(script));
+  assert.ok(step, `${wf.file} has no step that runs ${script}`);
+  return step;
+}
+
+Then('it runs {string} in a step that cannot fail the job', function (this: SongBddWorld, script: string) {
+  const wf = current(this);
+  assert.equal(stepRunning(wf, script)['continue-on-error'], true, `the ${script} step must set continue-on-error: true`);
+});
+
+Then('that step receives pull request data only through environment variables', function (this: SongBddWorld) {
+  const wf = current(this);
+  const step = stepRunning(wf, 'scripts/cicd/lib/tddTrail.mjs');
+  assert.doesNotMatch(step.run ?? '', /\$\{\{/, 'the step inlines an expression into run:');
+  for (const key of ['GH_TOKEN', 'PR_NUMBER', 'PR_HEAD', 'PR_BODY']) {
+    assert.ok(step.env && key in step.env, `the step does not pass ${key} through env`);
+  }
+});
+
+Then('it may read pull requests', function (this: SongBddWorld) {
+  const wf = current(this);
+  assert.equal((wf.permissions as Record<string, string> | undefined)?.['pull-requests'], 'read');
+});
+
 // ── Documentation describes Gitflow (story 5.1.13) ──────────────────────────
 /** File text without the changelog table rows (they keep historic wording). */
 function bodyText(world: SongBddWorld): { path: string; body: string } {
