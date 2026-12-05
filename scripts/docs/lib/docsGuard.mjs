@@ -55,11 +55,12 @@ export function checkDocsGuard({ head = '', files = [] }) {
       continue;
     }
     if (!isDocsFile(f.filename) || isExcluded(f.filename)) continue;
-    if (f.status === 'modified' && f.patch && VERSION_LINE_RE.test(f.patch)) {
+    const isExistingEdit = f.status === 'modified' || f.status === 'renamed';
+    if (isExistingEdit && f.patch && VERSION_LINE_RE.test(f.patch)) {
       errors.push(
         `${f.filename}: the **Version:** header changed. Do not bump versions on a work branch; add a changelog fragment \`<area>/changelog.d/<issue>-<slug>.md\` (file, date, description; no version) instead (see /update-doc-changelog).`,
       );
-    } else if (f.status === 'modified' && f.versioned && !targeted.has(f.filename)) {
+    } else if (isExistingEdit && f.versioned && !targeted.has(f.filename)) {
       warnings.push(`${f.filename} changed but no changelog fragment in this pull request targets it. Add \`<area>/changelog.d/<issue>-<slug>.md\` with \`file: ${f.filename}\`.`);
     }
   }

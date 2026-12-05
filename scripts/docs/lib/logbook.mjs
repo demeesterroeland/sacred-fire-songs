@@ -43,12 +43,17 @@ function parseTimeRows(body, fileName) {
   const rows = [];
   for (const line of body.split('\n')) {
     if (!line.trim().startsWith('|')) continue;
-    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+    const cells = line
+      .trim()
+      .replace(/^\|/, '')
+      .replace(/(?<!\\)\|$/, '')
+      .split(/(?<!\\)\|/)
+      .map((c) => c.trim());
     if (/^(date|-+)$/i.test(cells[0]) || /^:?-+:?$/.test(cells[0])) continue;
     if (cells.length < 3) throw new Error(`${fileName}: time row needs date, activity and hours: ${line}`);
     const [date, ...rest] = cells;
     const hoursText = rest[rest.length - 1];
-    const activity = rest.slice(0, -1).join(' | ');
+    const activity = rest.slice(0, -1).join(' \\| ').replace(/(?<!\\)\|/g, '\\|');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${fileName}: time row date must be YYYY-MM-DD: ${line}`);
     if (!/^\d+(\.\d+)?$/.test(hoursText)) throw new Error(`${fileName}: time row hours must be a number: ${line}`);
     rows.push({ date, activity, hours: Number(hoursText) });

@@ -42,7 +42,7 @@ function report(lines) {
 function main() {
   const strict = process.env.DOCS_GUARD_STRICT === '1';
   try {
-    const files = loadFiles().map((f) => (f.versioned === undefined && f.status === 'modified' ? { ...f, versioned: hasVersionHeader(f.filename) } : f));
+    const files = loadFiles().map((f) => (f.versioned === undefined && (f.status === 'modified' || f.status === 'renamed') ? { ...f, versioned: hasVersionHeader(f.filename) } : f));
     const result = checkDocsGuard({ head: process.env.PR_HEAD ?? '', files });
     const lines = [];
     for (const e of result.errors) {
