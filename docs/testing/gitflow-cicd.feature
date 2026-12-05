@@ -1,6 +1,6 @@
 # Gitflow CI/CD acceptance specification — Epic 5.1
-# Version: 1.3 | Date: Dec 5, 2026
-# Changelog: 1.3 (Dec 5, 2026) agent instructions, the story command, the PR template and the development guide describe the red → green TDD commit cycle; 1.2 (Nov 24, 2026) the PDF feature file is now playlist-pdf-export.feature (#573); 1.1 (Nov 23, 2026) reworded a comment on the deferred 5.1.8 scenario; 1.0 first version.
+# Version: 1.4 | Date: Dec 5, 2026
+# Changelog: 1.4 (Dec 5, 2026) story 5.1.5: the warning-only TDD trail check in pr-lint.yml (never fails the job, PR data only via env); 1.3 (Dec 5, 2026) agent instructions, the story command, the PR template and the development guide describe the red → green TDD commit cycle; 1.2 (Nov 24, 2026) the PDF feature file is now playlist-pdf-export.feature (#573); 1.1 (Nov 23, 2026) reworded a comment on the deferred 5.1.8 scenario; 1.0 first version.
 # Plan: docs/plans/2026-10-30-gitflow-cicd-migration.md
 #
 # Tags:
@@ -109,6 +109,13 @@ Feature: Gitflow branching and CI/CD pipeline
     Given a pull request titled "added stuff"
     When the "pr-lint" workflow runs
     Then the title check fails
+
+  @story-5.1.5 @ci-contract
+  Scenario: The TDD trail check in pr-lint only warns
+    Given the workflow "pr-lint.yml"
+    Then it runs "scripts/cicd/lib/tddTrail.mjs" in a step that cannot fail the job
+    And that step receives pull request data only through environment variables
+    And it may read pull requests
 
   # ── Story 5.1.6: scripts follow Gitflow ───────────────────────────────────
   @story-5.1.6 @script
