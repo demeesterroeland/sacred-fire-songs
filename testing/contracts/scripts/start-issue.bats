@@ -5,7 +5,7 @@
 # Run with: npm run test:scripts
 
 setup() {
-  SCRIPT="$BATS_TEST_DIRNAME/../../scripts/cicd/start-issue.sh"
+  SCRIPT="$BATS_TEST_DIRNAME/../../../scripts/cicd/start-issue.sh"
   TMP="$(mktemp -d)"
   export GIT_AUTHOR_NAME="bats" GIT_AUTHOR_EMAIL="bats@example.invalid"
   export GIT_COMMITTER_NAME="bats" GIT_COMMITTER_EMAIL="bats@example.invalid"

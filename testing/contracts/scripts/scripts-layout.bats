@@ -5,7 +5,7 @@
 # Run with: npm run test:scripts
 
 setup() {
-  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
 }
 
 @test "only README.md and the category folders sit directly in scripts/" {

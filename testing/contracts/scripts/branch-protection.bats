@@ -3,7 +3,7 @@
 # Run with: npm run test:scripts
 
 setup() {
-  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
 }
 
 @test "no script merges pull requests with --admin" {

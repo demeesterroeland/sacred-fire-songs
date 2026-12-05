@@ -13,7 +13,7 @@ setup() {
   git init -q --bare -b main "$TMP/origin.git"
   git clone -q "$TMP/origin.git" "$TMP/repo" 2>/dev/null
   mkdir -p "$TMP/repo/scripts/cicd"
-  cp "$BATS_TEST_DIRNAME/../../scripts/cicd/develop2main.sh" "$TMP/repo/scripts/cicd/"
+  cp "$BATS_TEST_DIRNAME/../../../scripts/cicd/develop2main.sh" "$TMP/repo/scripts/cicd/"
   cd "$TMP/repo" || return 1
   git add -A && git commit -q -m "chore: initial" && git push -q origin HEAD:main
   git push -q origin HEAD:develop
@@ -97,7 +97,7 @@ add_docs_tooling_commit() {
   # develop with the docs scripts, a versioned doc and the logbook masters, the way this repository has them
   git switch -q -C develop origin/develop
   mkdir -p scripts/docs docs/design docs/logbook/sessions
-  cp -r "$BATS_TEST_DIRNAME/../../scripts/docs/." scripts/docs/
+  cp -r "$BATS_TEST_DIRNAME/../../../scripts/docs/." scripts/docs/
   printf '# Doc\n\n**Version:** 1.0\n**Date:** Dec 1, 2026\n\n## Changelog\n\n| Version | Date | Description of Changes |\n| ----- | ----- | ----- |\n| **1.0** | Dec 1, 2026 | First. |\n' > docs/design/a.md
   printf '# Tasks\n' > docs/logbook/master-tasks.md
   printf '# Walkthrough\n' > docs/logbook/master-walkthrough.md

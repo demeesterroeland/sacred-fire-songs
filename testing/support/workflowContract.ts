@@ -186,3 +186,14 @@ export function listRepoFiles(relDir: string, pattern: RegExp): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => pattern.test(f));
 }
+
+/** True when `npm [run] <name>` in package.json references `target` directly or via vitest.config.ts projects. */
+export function npmScriptRuns(scriptName: string, target: string): boolean {
+  const pkg = readRepoJson<{ scripts?: Record<string, string> }>('package.json');
+  const cmd = pkg.scripts?.[scriptName] ?? '';
+  if (cmd.includes(target)) return true;
+  if (/\bvitest\b/.test(cmd) && repoFileExists('vitest.config.ts')) {
+    return readRepoFile('vitest.config.ts').includes(target);
+  }
+  return false;
+}

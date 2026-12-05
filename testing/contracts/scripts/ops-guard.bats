@@ -5,7 +5,7 @@
 # Run with: npm run test:scripts
 
 setup() {
-  SCRIPT="$BATS_TEST_DIRNAME/../../scripts/dev/ops-guard.sh"
+  SCRIPT="$BATS_TEST_DIRNAME/../../../scripts/dev/ops-guard.sh"
 }
 
 # Feed a Claude Code PreToolUse call to the hook.
