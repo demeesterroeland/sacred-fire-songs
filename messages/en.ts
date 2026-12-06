@@ -1393,6 +1393,8 @@ const en = {
   "notifications.linkSuggestionAccepted": "{source} was linked as a version of {target}.",
   "notifications.linkSuggestionDeclined": "Your suggestion for {source} was declined.",
   "notifications.linkSuggestionDeclinedReason": "Your suggestion for {source} was declined: {reason}.",
+  "notifications.creditedSingerLinked": "{singer} joined and is linked to your recording.",
+  "notifications.creditedSingerLinkedMany": "{singer} joined and is linked to {count} of your recordings.",
   "errors.auth.accountSuspended": "This account is suspended. Contact an admin if you think this is a mistake.",
   "auth.notice.accountSuspended": "Your account is suspended. Contact an admin if you think this is a mistake.",
   "admin.suspend.badge": "Suspended",
