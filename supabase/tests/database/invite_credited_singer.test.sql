@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(41);
+SELECT plan(48);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -204,6 +204,54 @@ SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333
 SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330001')->>'outcome', 'none', 'someone who does not own the take invites nobody');
 SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333399ff')->>'outcome', 'none', 'a take that does not exist invites nobody');
 SELECT is(pg_temp.process(NULL, '73333333-3333-4333-8333-333333330001')->>'outcome', 'none', 'no caller invites nobody');
+
+-- ── An address that belongs to a confirmed member links that member instead of inviting ──
+CREATE FUNCTION pg_temp.new_user(p_id uuid, p_email text, p_confirmed boolean) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at)
+  VALUES (p_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email,
+          CASE WHEN p_confirmed THEN now() END, now(), now());
+$$;
+
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440001', 'Member.Two@Invite.example.org', true);
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440002', 'unconfirmed@invite.example.org', false);
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330011', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Kim', ' member.two@INVITE.example.org ');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330012', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Lo', 'unconfirmed@invite.example.org');
+
+CREATE TEMP TABLE r3 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330011') AS res;
+
+SELECT is((SELECT res FROM r3), '{"outcome": "linked"}'::jsonb, 'a confirmed member is linked, and the result says nothing more than that');
+SELECT is(
+  (SELECT singer_profile_id::text || ':' || coalesce(singer_email, 'no-address') FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-333333330011'),
+  '74444444-4444-4444-8444-444444440001:no-address',
+  'the take is linked to that member and no longer stores the address'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'member.two@invite.example.org' AND status IN ('reserved', 'sent')),
+  0,
+  'no invitation is reserved or sent for a member'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'member.two@invite.example.org' AND status = 'linked' AND inviter_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+  1,
+  'the lookup is recorded (it counts toward the daily limit)'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' AND type = 'credited_singer_linked' AND actor_id = '74444444-4444-4444-8444-444444440001'),
+  1,
+  'the owner is told through the bell that the singer is linked'
+);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330012')->>'outcome',
+  'reserved',
+  'an account whose address is not confirmed does not count as a member: the address is invited'
+);
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-333333330012'),
+  NULL,
+  'and the take stays unlinked'
+);
 
 -- ── Without mail configured nothing is reserved ──
 SELECT pg_temp.take('73333333-3333-4333-8333-333333330009', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ivo', 'ivo@invite.example.org');
