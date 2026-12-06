@@ -48,6 +48,24 @@ describe('/auth/confirm', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/error');
   });
 
+  // Story 3.6.9 (#714): the error page words an expired invitation link differently from other expired links.
+  it('marks an expired invitation link on the way to the error page', async () => {
+    verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
+    const res = await call('token_hash=old&type=invite&next=/auth/finish-registration');
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/auth/error');
+    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.get('flow')).toBe('invite');
+  });
+
+  it.each(['recovery', 'signup', 'email_change'])('does not mark an expired %s link as an invitation', async (type) => {
+    verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
+    const res = await call(`token_hash=old&type=${type}`);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.has('flow')).toBe(false);
+  });
+
   it('sends a request without a code or token hash to the error page', async () => {
     const res = await call('type=invite');
     expect(verifyOtp).not.toHaveBeenCalled();

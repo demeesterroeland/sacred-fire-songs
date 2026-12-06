@@ -93,6 +93,33 @@ describe('the error page', () => {
   });
 });
 
+describe('the error page: expired invitation link (Story 3.6.9, #714)', () => {
+  it('tells the invitee the link expired and to ask an administrator for a new invitation', () => {
+    query = 'code=otp_expired&flow=invite';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['auth.error.inviteExpired'])).toBeTruthy();
+    expect(dict['auth.error.inviteExpired']).toContain('Ask an administrator to send you a new invitation');
+    expect(screen.queryByText(dict['errors.auth.linkExpired'])).toBeNull();
+  });
+  it('keeps the general sentence for an expired link of any other kind', () => {
+    query = 'code=otp_expired';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
+    expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
+  });
+  it.each(['recovery', ARBITRARY, 'constructor', ''])('ignores the flow value %j', (flow) => {
+    query = `code=otp_expired&flow=${encodeURIComponent(flow)}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
+  });
+  it('words only an expired link as an invitation, never another failure', () => {
+    query = 'code=weak_password&flow=invite';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.weakPassword'])).toBeTruthy();
+    expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
+  });
+});
+
 describe.each([
   ['LoginForm', () => <LoginForm />],
   ['SignUpForm', () => <SignUpForm />],
