@@ -83,3 +83,17 @@ Feature: A personal access token acts as its owner and never more
     Given docker-compose.yml
     Then the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback
     And the same file with a literal SUPABASE_JWT_SECRET is rejected
+
+  @story-8.1.3 @seed
+  Scenario Outline: A token session cannot link songs
+    Given the member "<email>" has an access token with scopes "songs:read,library:read,library:write,songs:write"
+    When a request with that token calls the sensitive function "<function>"
+    Then the call is refused with "Not allowed with a personal access token"
+
+    Examples:
+      | email              | function                        |
+      | member@sfs.example | fn_link_song_as_version         |
+      | admin@sfs.example  | fn_link_song_as_version         |
+      | admin@sfs.example  | fn_accept_song_link_suggestion  |
+      | admin@sfs.example  | fn_decline_song_link_suggestion |
+      | admin@sfs.example  | fn_reopen_song_link_suggestion  |

@@ -39,6 +39,13 @@ const GUARDED_LATER = new Set([
   'fn_reopen_song_link_suggestion',
   'fn_link_song_as_version',
 ]);
+// #808: a personal access token session never links songs or decides a suggestion.
+const TOKEN_GUARDED = new Set([
+  'fn_link_song_as_version',
+  'fn_accept_song_link_suggestion',
+  'fn_decline_song_link_suggestion',
+  'fn_reopen_song_link_suggestion',
+]);
 const latest = (name: string) => (GUARDED_LATER.has(name) ? suspensionGuard : REPLACED_LATER.has(name) ? followUp : migration);
 
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
@@ -85,6 +92,10 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
       expect(inSchema).toContain("set search_path = ''");
     }
   );
+
+  it.each([...TOKEN_GUARDED])('%s refuses token sessions first and keeps the suspension check (#808)', (name) => {
+    expect(fn(schema, name)).toMatch(/ begin perform public\.fn_refuse_pat_session\(\); if public\.fn_is_suspended\(\) then /);
+  });
 
   it.each(PUBLIC_FUNCTIONS)('%s carries the authenticated-only execute grant from the migration', (name, args) => {
     expect(schema).toContain(`revoke all on function public.${name}${args} from public, anon, service_role;`);

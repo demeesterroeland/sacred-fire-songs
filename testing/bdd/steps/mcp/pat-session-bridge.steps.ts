@@ -185,6 +185,10 @@ const SENSITIVE_CALLS: Record<string, string> = {
     (SELECT id FROM public.profiles WHERE email = 'member@sfs.example'), 'gatekeeper')`,
   fn_catalog_edits_export: 'SELECT public.fn_catalog_edits_export()',
   fn_create_pat: `SELECT public.fn_create_pat('From a token', ARRAY['songs:read'], 30)`,
+  fn_link_song_as_version: 'SELECT public.fn_link_song_as_version(gen_random_uuid(), gen_random_uuid())',
+  fn_accept_song_link_suggestion: 'SELECT public.fn_accept_song_link_suggestion(gen_random_uuid())',
+  fn_decline_song_link_suggestion: 'SELECT public.fn_decline_song_link_suggestion(gen_random_uuid())',
+  fn_reopen_song_link_suggestion: 'SELECT public.fn_reopen_song_link_suggestion(gen_random_uuid())',
 };
 
 When(
