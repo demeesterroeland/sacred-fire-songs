@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: { cookies: [], origins: [] } });
 
-test('Category links are easy to tap on a phone', async ({ page }) => {
+test('Category links are easy to tap on a phone', { tag: '@scenario:6.1.4-category-links-easy-tap-phone' }, async ({ page }) => {
   await page.goto('/');
   const grid = page.getByTestId('category-grid');
   await expect(grid).toBeVisible();

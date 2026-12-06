@@ -129,6 +129,6 @@ describe('no English left in code', () => {
   });
   it.each(SUPPORTED_LOCALES)('%s has all the new keys', (locale) => {
     const dict = DICTIONARIES[locale] as Record<string, string>;
-    for (const key of NEW_KEYS) expect(dict[key], `${locale}: ${key}`).toBeTruthy();
+    for (const key of NEW_KEYS) expect(dict[key], `${locale}: ${key}`).toMatch(/\S/);
   });
 });

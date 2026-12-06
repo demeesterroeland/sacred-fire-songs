@@ -57,6 +57,7 @@ Feature: Recorder level meter, count-in and remaining time
     Then each defines the meter, limit, time left and count-in messages
 
   @e2e
+  @scenario:6.1.20-level-meter-moves-fake-microphone
   Scenario: Level meter moves with a fake microphone
     Given a member recording in the Practice drawer with the fake microphone
     Then the level meter moves with the input

@@ -132,7 +132,7 @@ describe('search.songbook / search.language copy', () => {
   const KEYS = ['search.songbook', 'search.language', 'search.songbook.all', 'search.language.all'] as const;
   it.each(SUPPORTED_LOCALES)('%s has all four labels', (locale) => {
     const dict = DICTIONARIES[locale] as Record<string, string>;
-    for (const key of KEYS) expect(dict[key]?.trim(), `${locale}: ${key}`).toBeTruthy();
+    for (const key of KEYS) expect(dict[key], `${locale}: ${key}`).toMatch(/\S/);
   });
   it.each(SUPPORTED_LOCALES.filter((l) => l !== 'en'))('%s is translated, not the English text', (locale) => {
     const dict = DICTIONARIES[locale] as Record<string, string>;

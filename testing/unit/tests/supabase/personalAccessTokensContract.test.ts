@@ -11,7 +11,7 @@ describe('personal access token database contract', () => {
       .map((file) => fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations', file), 'utf8'))
       .find((sql) => sql.includes('personal_access_tokens'));
 
-    expect(migration).toBeDefined();
+    expect(migration).toMatch(/create table[^;(]*personal_access_tokens/i);
     expect(fs.existsSync(path.resolve(process.cwd(), 'supabase/tests/database/tokens.test.sql'))).toBe(true);
   });
 });

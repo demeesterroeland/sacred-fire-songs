@@ -51,9 +51,9 @@ describe('SongDetailPage error state (#578)', () => {
   it('has translated song.error.loadFailed, song.error.unexpected and song.error.retry in all 8 locales', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const dict = DICTIONARIES[locale];
-      expect(dict['song.error.loadFailed']).toBeTruthy();
-      expect(dict['song.error.unexpected']).toBeTruthy();
-      expect(dict['song.error.retry']).toBeTruthy();
+      expect(dict['song.error.loadFailed']).toMatch(/\S/);
+      expect(dict['song.error.unexpected']).toMatch(/\S/);
+      expect(dict['song.error.retry']).toMatch(/\S/);
     }
   });
 });

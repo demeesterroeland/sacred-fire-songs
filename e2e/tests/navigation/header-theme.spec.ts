@@ -37,7 +37,7 @@ test.describe('sober header, user menu and notifications', () => {
   test.describe.configure({ timeout: 60_000 });
 
   for (const theme of THEMES) {
-    test(`header, user menu and notifications are readable (${theme})`, async ({ page }) => {
+    test(`header, user menu and notifications are readable (${theme})`, { tag: '@scenario:6.1.35-user-menu-notifications-stay-readable' }, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/songs');
       if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);

@@ -34,7 +34,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('a member sees the admin badge and no e-mail address @story-6.1.38', async ({ page }) => {
+test('a member sees the admin badge and no e-mail address @story-6.1.38', { tag: '@scenario:6.1.38-member-sees-admins-role-nothing' }, async ({ page }) => {
   await page.goto(`/users/${ids.admin}`);
   const badge = page.getByTestId('profile-role-badge');
   await expect(badge).toHaveText('Admin');
@@ -61,7 +61,7 @@ test('a guest reads no role from public_profiles @story-6.1.38', async () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   // Also covered at the database level by testing/bdd/features/access-policies.feature (@seed).
-  if (process.env.CI) expect(url && key, 'CI must provide the Supabase URL and publishable key').toBeTruthy();
+  if (process.env.CI) expect([url, key].filter(Boolean), 'CI must provide the Supabase URL and publishable key').toHaveLength(2);
   test.skip(!url || !key, 'needs the local Supabase URL and publishable key');
   const anon = createClient(url!, key!, { auth: { persistSession: false } });
   const { data, error } = await anon.from('public_profiles').select('id, role').eq('id', ids.admin).maybeSingle();

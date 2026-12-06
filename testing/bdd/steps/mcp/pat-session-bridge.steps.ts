@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
+import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
 import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
+import { literalAppJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
+import { readRepoFile } from '../../../support/workflowContract';
 import { profileIdByEmail, queryAsServiceRole, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
 
@@ -28,6 +31,9 @@ interface BridgeState {
   songs?: SongRow[];
   error?: McpAuthError;
   dbError?: string;
+  /** Outcome of each concurrent request: `token` or the refusal code. */
+  outcomes?: string[];
+  compose?: string;
 }
 
 const states = new WeakMap<SongBddWorld, BridgeState>();
@@ -123,6 +129,8 @@ Given(
         anonymous: createRateLimiter(MCP_RATE_LIMITS.anonymous),
         failedAuth: createRateLimiter(MCP_RATE_LIMITS.failedAuth),
       },
+      lookups: createLookupLanes(),
+      knownTokens: createKnownTokens(),
     };
   }
 );
@@ -177,6 +185,10 @@ const SENSITIVE_CALLS: Record<string, string> = {
     (SELECT id FROM public.profiles WHERE email = 'member@sfs.example'), 'gatekeeper')`,
   fn_catalog_edits_export: 'SELECT public.fn_catalog_edits_export()',
   fn_create_pat: `SELECT public.fn_create_pat('From a token', ARRAY['songs:read'], 30)`,
+  fn_link_song_as_version: 'SELECT public.fn_link_song_as_version(gen_random_uuid(), gen_random_uuid())',
+  fn_accept_song_link_suggestion: 'SELECT public.fn_accept_song_link_suggestion(gen_random_uuid())',
+  fn_decline_song_link_suggestion: 'SELECT public.fn_decline_song_link_suggestion(gen_random_uuid())',
+  fn_reopen_song_link_suggestion: 'SELECT public.fn_reopen_song_link_suggestion(gen_random_uuid())',
 };
 
 When(
@@ -225,6 +237,8 @@ function unitDeps(world: SongBddWorld, tokens: Record<string, PatLookup>): McpAu
       anonymous: createRateLimiter({ ...MCP_RATE_LIMITS.anonymous, now }),
       failedAuth: createRateLimiter({ ...MCP_RATE_LIMITS.failedAuth, now }),
     },
+    lookups: createLookupLanes(),
+    knownTokens: createKnownTokens(),
   };
 }
 
@@ -294,4 +308,85 @@ Then('a client with a valid token at the same address is not affected', async fu
   const s = state(this);
   await attempt(this, { 'x-forwarded-for': s.ip!, authorization: `Bearer ${s.token}` });
   assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+});
+
+// #808: rate limits never lock out valid tokens
+
+Given('the proxy is not trusted', function (this: SongBddWorld) {
+  const s = state(this);
+  s.token = newToken();
+  const deps = unitDeps(this, {
+    [hashPatToken(s.token)]: { tokenId: 'token-1', ownerId: 'owner-1', scopes: ['songs:read'] },
+  });
+  s.deps = { ...deps, trustProxy: false };
+});
+
+Given('{int} requests with unknown tokens were refused', async function (this: SongBddWorld, count: number) {
+  for (let i = 0; i < count; i += 1) {
+    await attempt(this, { authorization: `Bearer ${newToken()}` });
+    assert.equal(state(this).error?.code, 'invalid_token');
+  }
+});
+
+When('a request arrives with a valid token', async function (this: SongBddWorld) {
+  await attempt(this, { authorization: `Bearer ${state(this).token}` });
+});
+
+Then('it is served, not rate limited', function (this: SongBddWorld) {
+  const s = state(this);
+  assert.equal(s.error?.code, undefined);
+  assert.equal(s.caller?.kind, 'token');
+});
+
+Given(
+  '{int} concurrent requests with valid tokens from one address',
+  async function (this: SongBddWorld, count: number) {
+    const s = state(this);
+    const tokens = Array.from({ length: count }, newToken);
+    const deps = unitDeps(
+      this,
+      Object.fromEntries(
+        tokens.map((token, i) => [hashPatToken(token), { tokenId: `token-${i}`, ownerId: 'owner-1', scopes: ['songs:read'] }])
+      )
+    );
+    s.deps = { ...deps, trustProxy: true };
+    s.outcomes = await Promise.all(
+      tokens.map(async (token) => {
+        try {
+          const headers = { authorization: `Bearer ${token}`, 'x-forwarded-for': '203.0.113.7' };
+          return (await authenticateMcpRequest(request(headers), s.deps!)).kind;
+        } catch (error) {
+          if (!(error instanceof McpAuthError)) throw error;
+          return error.code;
+        }
+      })
+    );
+  }
+);
+
+Then('none is answered {string} by the refused-token limiter', function (this: SongBddWorld, code: string) {
+  const { outcomes = [] } = state(this);
+  assert.equal(outcomes.filter((outcome) => outcome === code).length, 0);
+  assert.deepEqual([...new Set(outcomes)], ['token']);
+});
+
+// @ci-contract: docker-compose.yml
+
+Given('docker-compose.yml', function (this: SongBddWorld) {
+  state(this).compose = readRepoFile('docker-compose.yml');
+});
+
+Then(
+  "the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback",
+  function (this: SongBddWorld) {
+    const compose = state(this).compose!;
+    const names = serviceEnvironment(compose, 'app').map(([name]) => name);
+    assert.ok(names.includes('SUPABASE_JWT_SECRET'), 'the app gets SUPABASE_JWT_SECRET');
+    assert.deepEqual(literalAppJwtSecrets(compose), []);
+  }
+);
+
+Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
+  const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
+  assert.deepEqual(literalAppJwtSecrets(literal), ['SUPABASE_JWT_SECRET=super-secret']);
 });

@@ -85,7 +85,7 @@ describe('ReaderToolbar', () => {
 
     it('marks itself as a place where touches do not stop auto-scroll', () => {
       render(<ReaderToolbar {...base} onToggleScroll={() => {}} />);
-      expect(screen.getByTestId('reader-toolbar').closest('[data-autoscroll-keep]')).toBeTruthy();
+      expect(screen.getByTestId('reader-toolbar').closest('[data-autoscroll-keep]')).toBeInstanceOf(HTMLElement);
     });
 
     it('shows the stay-awake indicator only while the wake lock is active', () => {

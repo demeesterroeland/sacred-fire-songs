@@ -11,7 +11,7 @@ const DATABASE_URL =
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('long title in the sticky bar (after scrolling past the full title) shows its beginning and an ellipsis', async ({ page }) => {
+test('long title in the sticky bar (after scrolling past the full title) shows its beginning and an ellipsis', { tag: '@scenario:6.1.8-long-title-sticky-header' }, async ({ page }) => {
   const client = new pg.Client({ connectionString: DATABASE_URL });
   await client.connect();
   const {
@@ -29,7 +29,7 @@ test('long title in the sticky bar (after scrolling past the full title) shows i
         LIMIT 1`
     )
     .finally(() => client.end());
-  test.skip(!song, 'no public song with a long title and enough lyrics to scroll seeded');
+  expect(song, 'seed has no public song with a long title and enough lyrics to scroll').toHaveProperty('id');
 
   await page.goto(`/songs/${song.id}`);
   const title = page.getByTestId('sticky-song-title');

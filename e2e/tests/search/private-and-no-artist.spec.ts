@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
 test.describe('member', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('#564: the filter popup on /songs offers Public and Private, never Draft', async ({ page }) => {
+  test('#564: the filter popup on /songs offers Public and Private, never Draft', { tag: '@scenario:issue-564-search-filter-popup' }, async ({ page }) => {
     await page.goto('/songs');
     await page.getByRole('button', { name: 'Search options' }).click();
     const status = page.getByRole('radiogroup', { name: 'Status' });
@@ -60,13 +60,13 @@ test.describe('member', () => {
     await expect(popup).not.toContainText(/draft/i);
   });
 
-  test('#564: the song form saves a song that is not public "as private"', async ({ page }) => {
+  test('#564: the song form saves a song that is not public "as private"', { tag: '@scenario:issue-564-song-form' }, async ({ page }) => {
     await page.goto('/songs/add');
     await expect(page.getByRole('button', { name: 'Save as private' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Save as draft/i })).toHaveCount(0);
   });
 
-  test('#565: a song without an author shows "No artist" in the list and on its page', async ({ page }) => {
+  test('#565: a song without an author shows "No artist" in the list and on its page', { tag: '@scenario:issue-564-song-row-song-page' }, async ({ page }) => {
     await page.goto(`/songs?q=${encodeURIComponent(TITLE)}`);
     const row = page.getByTestId('song-row').filter({ hasText: TITLE });
     await expect(row.getByTestId('song-row-meta')).toHaveText('No artist');
@@ -82,7 +82,7 @@ test.describe('member', () => {
 test.describe('admin', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('#565: the admin member page shows "No artist" for a song without an author', async ({ page }) => {
+  test('#565: the admin member page shows "No artist" for a song without an author', { tag: '@scenario:issue-564-admin-detail' }, async ({ page }) => {
     await page.goto(`/admin/users/${memberId}`);
     const row = page.getByText(TITLE, { exact: true }).locator('xpath=..');
     await expect(row).toContainText('No artist');

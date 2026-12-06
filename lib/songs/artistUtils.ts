@@ -86,7 +86,8 @@ export class ArtistNotSavedError extends Error {
  * Finds or creates the artist sub-categories (under "Artists") for the given names and returns their ids, one per
  * non-empty name, in order. The database does the work in one call (`fn_ensure_artist_categories`): names match
  * literally, ignoring only case and spacing, and a new artist whose slug is taken gets a free suffixed slug.
- * Rejects with an {@link ArtistNotSavedError} when any artist could not be saved: an artist is never dropped.
+ * Rejects with an {@link ArtistNotSavedError} when the database refused an artist (hint `sfs_artist_not_saved`) or
+ * returned fewer ids than names: an artist is never dropped. Any other error is rejected unchanged.
  */
 export async function ensureArtistCategoryIds(
   supabase: SupabaseClient,
@@ -96,7 +97,12 @@ export async function ensureArtistCategoryIds(
   if (names.length === 0) return [];
 
   const { data, error } = await supabase.rpc('fn_ensure_artist_categories', { p_names: names });
-  if (error) throw new ArtistNotSavedError(error);
+  if (error) {
+    // Only the database's own refusal of an artist is an unsaved artist; an expired session, a refused write or a
+    // network failure keeps its own error, so the form can explain it.
+    if ((error as { hint?: unknown }).hint === ARTIST_NOT_SAVED) throw new ArtistNotSavedError(error);
+    throw error;
+  }
   if (!Array.isArray(data) || data.length !== names.length || data.some((id) => typeof id !== 'string' || !id)) {
     throw new ArtistNotSavedError(data);
   }

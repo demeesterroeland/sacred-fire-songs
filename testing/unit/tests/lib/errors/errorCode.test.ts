@@ -48,7 +48,7 @@ describe('every locale defines the new keys', () => {
     'errors.auth.samePassword', 'errors.auth.rateLimited', 'errors.auth.linkExpired', 'errors.auth.signUpAgain', 'errors.network', 'errors.alreadyExists'];
   it.each([...SUPPORTED_LOCALES])('%s', (locale) => {
     const d = DICTIONARIES[locale as keyof typeof DICTIONARIES] as Record<string, string>;
-    for (const k of KEYS) expect(d[k], k).toBeTruthy();
+    for (const k of KEYS) expect(d[k], k).toMatch(/\S/);
   });
 });
 

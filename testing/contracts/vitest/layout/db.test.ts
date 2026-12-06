@@ -7,9 +7,11 @@ const UNIT_DIR = path.join(ROOT, 'testing/unit/tests');
 const DB_CONTRACT_DIR = path.join(ROOT, 'testing/contracts/vitest/db');
 const PG_TAP_DIR = path.join(ROOT, 'supabase/tests/database');
 const DATABASE_CONTRACTS = [
+  'artistNameNfcMigration.test.ts',
   'recordingColumnGrant.test.ts',
   'schemaAdminSetUserRole.test.ts',
   'schemaCatalogEdits.test.ts',
+  'schemaLinkCreditedRecordings.test.ts',
   'schemaSearchFilterCounts.test.ts',
   'schemaSongLink.test.ts',
   'schemaSongLinkSuggestions.test.ts',
@@ -18,6 +20,7 @@ const DATABASE_CONTRACTS = [
 ];
 const PG_TAP_SUITES = [
   'artists.test.sql',
+  'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',

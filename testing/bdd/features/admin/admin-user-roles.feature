@@ -58,6 +58,7 @@ Feature: Admin changes a user's role
       And the audit log for the member holds both changes: "member" to "gatekeeper" and "gatekeeper" to "member"
 
     @e2e @adminRoles
+    @scenario:admin-user-roles-cancelling-confirmation-changes-nothing
     Scenario: Cancelling the confirmation changes nothing
       Given I am logged in as the admin and viewing the details of the member
       When I select the role "Gatekeeper" and cancel the dialog
@@ -72,6 +73,7 @@ Feature: Admin changes a user's role
       And the admin's role is "admin"
 
     @e2e @adminRoles
+    @scenario:admin-user-roles-role-selector-disabled-admins-own
     Scenario: The role selector is disabled on the admin's own page
       Given I am logged in as the admin
       When I view my own details
@@ -137,6 +139,7 @@ Feature: Admin changes a user's role
       And a non-admin cannot read the history
 
     @e2e @adminRoles
+    @scenario:admin-user-roles-details-page-shows-history-section
     Scenario: The details page shows the history section
       Given I am logged in as the admin and viewing the details of the member
       Then I see the "History" section

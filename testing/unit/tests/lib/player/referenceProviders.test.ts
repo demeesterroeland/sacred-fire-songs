@@ -60,7 +60,7 @@ describe('copy', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const dict = DICTIONARIES[locale] as Record<string, string>;
       for (const key of keys) {
-        expect(dict[key], `${locale} ${key}`).toBeTruthy();
+        expect(dict[key], `${locale} ${key}`).toMatch(/\S/);
         if (locale !== 'en' && key === 'miniPlayer.paused') expect(dict[key], `${locale} ${key} is not the English copy`).not.toBe((en as Record<string, string>)[key]);
       }
       if (locale !== 'en') expect(dict['rehearsal.controlTrack']).not.toBe('Open player');

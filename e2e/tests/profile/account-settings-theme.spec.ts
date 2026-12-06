@@ -36,7 +36,7 @@ test.describe('sober account settings', () => {
   test.describe.configure({ timeout: 60_000 });
 
   for (const theme of THEMES) {
-    test(`account settings tabs are readable (${theme})`, async ({ page }) => {
+    test(`account settings tabs are readable (${theme})`, { tag: '@scenario:6.1.35-account-settings-tabs-stay-readable' }, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/account/settings');
       if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);

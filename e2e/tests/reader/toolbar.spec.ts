@@ -36,7 +36,8 @@ const lyricPx = (page: Page) =>
 
 test.beforeEach(async ({ page }) => {
   await openSongControls(page);
-  test.skip(!songId, 'no public song with chords in the seed');
+  // #697: fail, never skip, on a seed gap: a skipped spec reads as green.
+  expect(songId, 'seed has no public song with chords (run: npx supabase db reset)').not.toBe('');
   // Start every test from the defaults on this device, in English.
   await page.goto(`/songs/${songId}`);
   await page.evaluate(() => {
@@ -47,7 +48,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('reader-toolbar')).toBeVisible();
 });
 
-test('Text size persists across reload', async ({ page }) => {
+test('Text size persists across reload', { tag: '@scenario:6.1.6-text-size-persists-across-reload' }, async ({ page }) => {
   const toolbar = page.getByTestId('reader-toolbar');
   await expect.poll(() => lyricPx(page)).toBe(LYRIC_STEPS[DEFAULT_LYRIC_STEP]);
 
@@ -61,14 +62,14 @@ test('Text size persists across reload', async ({ page }) => {
   await expect.poll(() => lyricPx(page)).toBe(LYRIC_STEPS[DEFAULT_LYRIC_STEP + 2]);
 
   // Every toolbar control is at least 44 px tall.
-  for (const box of await toolbar.locator('button').evaluateAll((els) =>
+  const heights = await toolbar.locator('button').evaluateAll((els) =>
     els.map((el) => el.getBoundingClientRect().height),
-  )) {
-    expect(box).toBeGreaterThanOrEqual(44);
-  }
+  );
+  expect(heights.length).toBeGreaterThanOrEqual(3); // Chords, A−, A+: the loop below must not run zero times
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
 });
 
-test('Chords off hides the chord layer without merging lines', async ({ page }) => {
+test('Chords off hides the chord layer without merging lines', { tag: '@scenario:6.1.6-chords-off-hides-chord-layer' }, async ({ page }) => {
   const lines = page.getByTestId('lyric-line');
   const before = await lines.count();
   expect(before).toBeGreaterThan(0);
@@ -85,5 +86,6 @@ test('Chords off hides the chord layer without merging lines', async ({ page }) 
 
   // Distinct lyric lines still sit on distinct rows.
   const tops = await lines.evaluateAll((els) => els.slice(0, 6).map((el) => el.getBoundingClientRect().top));
+  expect(tops.length).toBeGreaterThan(1); // one line would compare nothing
   for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1]);
 });

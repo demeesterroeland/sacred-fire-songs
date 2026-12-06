@@ -138,7 +138,7 @@ describe('linkPreviewLines', () => {
       ...Object.values(SONG_LINK_ERROR_KEYS),
     ];
     for (const locale of SUPPORTED_LOCALES) {
-      for (const key of keys) expect(DICTIONARIES[locale][key], `${locale}: ${key}`).toBeTruthy();
+      for (const key of keys) expect(DICTIONARIES[locale][key], `${locale}: ${key}`).toMatch(/\S/);
     }
   });
 });

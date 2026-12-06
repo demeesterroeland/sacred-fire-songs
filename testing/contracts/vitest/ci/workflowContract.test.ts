@@ -125,7 +125,7 @@ describe('current repository workflows', () => {
   it('defines a db job running pgTAP, @seed BDD scenarios, and fresh-install schema verification', () => {
     const wf = loadWorkflow('ci.yml');
     const db = wf.jobs.db;
-    expect(db, 'ci.yml must define a db job').toBeDefined();
+    expect(db, 'ci.yml must define a db job').toHaveProperty('steps');
 
     const steps = db?.steps ?? [];
     const uses = steps.map((s) => s.uses).filter((u): u is string => Boolean(u));

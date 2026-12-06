@@ -45,8 +45,8 @@ describe('SongMetaLines — every author', () => {
 
   it('uses original_author when authors is empty, splitting it into links', () => {
     render(<SongMetaLines authors={[]} originalAuthor="Herbert Quinteros, Cari El" />);
-    expect(authorLink('Herbert Quinteros')).toBeTruthy();
-    expect(authorLink('Cari El')).toBeTruthy();
+    expect(authorLink('Herbert Quinteros').getAttribute('href')).toBe('/songs?artist=Herbert%20Quinteros');
+    expect(authorLink('Cari El').getAttribute('href')).toBe('/songs?artist=Cari%20El');
   });
 
   it('drops duplicate and blank authors', () => {

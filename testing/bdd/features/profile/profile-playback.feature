@@ -28,12 +28,14 @@ Feature: Play recordings from a singer profile
     Then the play URL of "t.webm" is "/supabase-api/storage/v1/object/sign/rehearsals/t.webm?token=x"
 
   @e2e
+  @scenario:6.1.37-pause-play-again
   Scenario: Pause and play again
     Given a singer profile lists a recording I am allowed to hear
     When I press its play button, then pause, then play again
     Then the recording plays again and the button reads "Pause <name>"
 
   @e2e
+  @scenario:6.1.37-play-recording-profile
   Scenario: Play a recording on the profile
     Given a singer profile lists a recording I am allowed to hear
     When I press its play button
@@ -41,18 +43,21 @@ Feature: Play recordings from a singer profile
     And the button reads "Pause <name>"
 
   @e2e
+  @scenario:6.1.37-recording-time
   Scenario: One recording at a time
     Given a recording on the profile is playing
     When I press play on another recording
     Then the first recording stops and the second one plays
 
   @e2e
+  @scenario:6.1.37-open-take-song
   Scenario: Open the take in its song
     Given a singer profile lists a recording
     When I open the recording's row
     Then the song page opens with that take selected
 
   @e2e
+  @scenario:6.1.37-play-button-44-px-target
   Scenario: The play button is a 44 px target
     Given a singer profile lists a recording
     Then its play button is at least 44 by 44 px

@@ -39,7 +39,19 @@ const GUARDED_LATER = new Set([
   'fn_reopen_song_link_suggestion',
   'fn_link_song_as_version',
 ]);
-const latest = (name: string) => (GUARDED_LATER.has(name) ? suspensionGuard : REPLACED_LATER.has(name) ? followUp : migration);
+// Migration 20261206200000 (#808) made these refuse a personal access token session: it holds their newest text.
+const tokenGuard = normalise(read('supabase/migrations/20261206200000_song_link_pat_guard.sql'));
+const TOKEN_GUARDED = new Set([
+  'fn_link_song_as_version',
+  'fn_accept_song_link_suggestion',
+  'fn_decline_song_link_suggestion',
+  'fn_reopen_song_link_suggestion',
+]);
+const latest = (name: string) => {
+  if (TOKEN_GUARDED.has(name)) return tokenGuard;
+  if (GUARDED_LATER.has(name)) return suspensionGuard;
+  return REPLACED_LATER.has(name) ? followUp : migration;
+};
 
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
@@ -71,7 +83,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
   });
 
   it('carries the notification types, audit column and unique open-pair index from the migration', () => {
-    expect(schema).toContain("check (type in ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined'))");
+    expect(schema).toContain("check (type in ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked'))");
     expect(schema).toContain('suggestion_id uuid references public.song_link_suggestions(id) on delete set null');
     expect(schema).toContain("(least(source_id, target_id), greatest(source_id, target_id)) where status = 'open'");
   });
@@ -80,11 +92,15 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
     '%s matches the migration and pins search_path',
     (name) => {
       const inSchema = fn(schema, name);
-      expect(inSchema, name).toBeTruthy();
+      expect(inSchema, name).toMatch(/^create or replace function/i);
       expect(inSchema).toBe(fn(latest(name), name));
       expect(inSchema).toContain("set search_path = ''");
     }
   );
+
+  it.each([...TOKEN_GUARDED])('%s refuses token sessions first and keeps the suspension check (#808)', (name) => {
+    expect(fn(schema, name)).toMatch(/ begin perform public\.fn_refuse_pat_session\(\); if public\.fn_is_suspended\(\) then /);
+  });
 
   it.each(PUBLIC_FUNCTIONS)('%s carries the authenticated-only execute grant from the migration', (name, args) => {
     expect(schema).toContain(`revoke all on function public.${name}${args} from public, anon, service_role;`);

@@ -74,7 +74,7 @@ test.describe('Admin users – access (AC 3)', () => {
     test.describe(`as ${role}`, () => {
       test.use({ storageState: ROLES[role].storage });
 
-      test(`a ${role} is shown an unauthorized notice`, async ({ page }) => {
+      test(`a ${role} is shown an unauthorized notice`, { tag: '@scenario:admin-users-role-shown-unauthorized-notice' }, async ({ page }) => {
         await page.goto('/admin/users');
         await expect(page.getByRole('heading', { name: 'Access Denied' })).toBeVisible();
         await expect(usersList(page)).toHaveCount(0);
@@ -83,7 +83,7 @@ test.describe('Admin users – access (AC 3)', () => {
     });
   }
 
-  test('a guest is sent to the login page', async ({ page }) => {
+  test('a guest is sent to the login page', { tag: '@scenario:admin-users-guest-sent-login-page' }, async ({ page }) => {
     // proxy.ts redirects unauthenticated requests for non-public routes before the admin layout runs.
     await page.goto('/admin/users');
     await page.waitForURL((url) => url.pathname === '/auth/login');
@@ -95,7 +95,7 @@ test.describe('Admin users – access (AC 3)', () => {
 
     test.describe('as admin', () => {
       test.use({ storageState: ROLES.admin.storage });
-      test('shows the Admin Portal link', async ({ page }) => {
+      test('shows the Admin Portal link', { tag: '@scenario:admin-users-only-admin-sees-admin-portal' }, async ({ page }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Account menu' }).click();
         await expect(page.getByRole('link', { name: 'Admin Portal' })).toHaveAttribute('href', '/admin/users');
@@ -104,7 +104,7 @@ test.describe('Admin users – access (AC 3)', () => {
 
     test.describe('as member', () => {
       test.use({ storageState: ROLES.member.storage });
-      test('hides the Admin Portal link', async ({ page }) => {
+      test('hides the Admin Portal link', { tag: '@scenario:admin-users-only-admin-sees-admin-portal' }, async ({ page }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Account menu' }).click();
         await expect(page.getByRole('link', { name: 'Account Settings' })).toBeVisible();
@@ -117,7 +117,7 @@ test.describe('Admin users – access (AC 3)', () => {
 test.describe('Admin users – overview (AC 1)', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('lists every seeded account with summary details', async ({ page }) => {
+  test('lists every seeded account with summary details', { tag: '@scenario:admin-users-admin-sees-every-seeded-account' }, async ({ page }) => {
     await page.goto('/admin/users');
     const list = usersList(page);
     await expect(list).toBeVisible();
@@ -136,7 +136,7 @@ test.describe('Admin users – overview (AC 1)', () => {
     }
   });
 
-  test('search, empty state and role filter', async ({ page }) => {
+  test('search, empty state and role filter', { tag: '@scenario:admin-users-searching-filtering-browser' }, async ({ page }) => {
     await page.goto('/admin/users');
     const search = page.getByRole('textbox', { name: 'Search users' });
 
@@ -154,7 +154,7 @@ test.describe('Admin users – overview (AC 1)', () => {
     await expect(userRow(page, ROLES.musician.email)).toBeVisible();
   });
 
-  test('the chosen sort is remembered (#278)', async ({ page }) => {
+  test('the chosen sort is remembered (#278)', { tag: '@scenario:admin-users-chosen-sort-remembered-278' }, async ({ page }) => {
     await page.goto('/admin/users');
     await pick(page, 'Sort users', /Most Songs/);
 
@@ -168,7 +168,7 @@ test.describe('Admin users – overview (AC 1)', () => {
     expect(await songCounts()).toEqual(counts);
   });
 
-  test('clicking anywhere on a row opens the details (#279)', async ({ page }) => {
+  test('clicking anywhere on a row opens the details (#279)', { tag: '@scenario:admin-users-clicking-anywhere-row-opens-users' }, async ({ page }) => {
     await page.goto('/admin/users');
     // Click near the row's left edge, away from the "Details" button.
     await userRow(page, ROLES.gatekeeper.email).click({ position: { x: 8, y: 8 } });
@@ -180,7 +180,7 @@ test.describe('Admin users – overview (AC 1)', () => {
 test.describe('Admin users – details and contributions (AC 2)', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('opens a user and browses their contributions', async ({ page }) => {
+  test('opens a user and browses their contributions', { tag: '@scenario:admin-users-admin-opens-user-browses-their' }, async ({ page }) => {
     await page.goto('/admin/users');
     await userRow(page, ROLES.gatekeeper.email).getByRole('link', { name: /View details/ }).click();
     await page.waitForURL(/\/admin\/users\/[0-9a-f-]{36}$/);
@@ -207,14 +207,14 @@ test.describe('Admin users – details and contributions (AC 2)', () => {
     await page.waitForURL((url) => url.pathname === '/admin/users');
   });
 
-  test('shows musician status for the expert account', async ({ page }) => {
+  test('shows musician status for the expert account', { tag: '@scenario:admin-users-musician-shown-musician-status' }, async ({ page }) => {
     await page.goto('/admin/users');
     await userRow(page, ROLES.musician.email).getByRole('link', { name: /View details/ }).click();
     await expect(page.getByText('Expert', { exact: true })).toBeVisible();
     await expect(page.getByText('Musician:')).toContainText('Yes');
   });
 
-  test('an unknown user id shows the not-found page', async ({ page }) => {
+  test('an unknown user id shows the not-found page', { tag: '@scenario:admin-users-unknown-user-id-shows-not' }, async ({ page }) => {
     // app/loading.tsx streams the response, so notFound() renders the UI with HTTP 200.
     await page.goto('/admin/users/00000000-0000-4000-a000-000000000000');
     await expect(page.getByRole('heading', { name: 'User Not Found' })).toBeVisible();

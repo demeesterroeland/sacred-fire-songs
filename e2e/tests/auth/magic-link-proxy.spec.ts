@@ -32,7 +32,7 @@ async function latestMailTo(address: string): Promise<string> {
 }
 
 test.describe('Magic link through the Supabase API proxy (#623)', () => {
-  test('the verify redirect reaches the browser and signs the user in', async ({ page, baseURL }, testInfo) => {
+  test('the verify redirect reaches the browser and signs the user in', { tag: '@scenario:bug-623-magic-link-opened-through-proxy' }, async ({ page, baseURL }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-desktop-headless', 'one browser is enough');
     test.skip(!(await fetch(`${MAIL_API}/messages`).then((r) => r.ok).catch(() => false)), 'no local mail catcher');
     await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
@@ -43,7 +43,7 @@ test.describe('Magic link through the Supabase API proxy (#623)', () => {
 
     const body = await latestMailTo(EMAIL);
     const raw = body.match(/https?:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>]+/)?.[0];
-    expect(raw, 'verify link in the mail').toBeTruthy();
+    expect(raw, 'verify link in the mail').toMatch(/\/auth\/v1\/verify\?/);
     const emailed = new URL(raw!.replace(/&amp;/g, '&'));
     const viaProxy = `${baseURL}/supabase-api/auth/v1/verify${emailed.search}`;
 
@@ -51,7 +51,7 @@ test.describe('Magic link through the Supabase API proxy (#623)', () => {
     expect(verify.status()).toBe(303);
     const location = new URL(verify.headers()['location'], baseURL);
     const code = location.searchParams.get('code');
-    expect(code, `code in Location ${location}`).toBeTruthy();
+    expect(code, `code in Location ${location}`).toMatch(/\S/);
 
     // The local auth server only allows its default site URL, so open the callback on the app under test.
     // Not followed: a production build behind no TLS proxy answers with an https:// redirect.

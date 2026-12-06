@@ -12,6 +12,7 @@ Feature: UX v2 Home grid
   # @e2e: e2e/tests/ux-v2-home-grid.spec.ts (390, 768 and 1280 px)
 
   @e2e
+  @scenario:6.1.36-ten-recently-added-songs-two
   Scenario: Ten recently added songs in two columns
     Given I am a guest on a screen at least 768 px wide
     When I open the home page
@@ -19,18 +20,21 @@ Feature: UX v2 Home grid
     And the left and right song columns start at the same x as the left and right category columns
 
   @e2e
+  @scenario:6.1.36-same-columns-songs-page
   Scenario: The same columns as the Songs page
     Given I am a guest on a screen at least 768 px wide
     When I compare the home page with the Songs page
     Then the song columns start at the same x on both pages
 
   @e2e
+  @scenario:6.1.36-titles-line-up-categories
   Scenario: Titles line up with the categories
     When I open the home page as a guest
     Then the song titles, the category headings and the category links start at the same x
     And the section labels "Recently added" and "Explore by category" start at the x of the search field
 
   @e2e
+  @scenario:6.1.36-members-get-same-layout-their
   Scenario: Members get the same layout with their library on top
     Given I am a signed-in member
     When I open the home page
@@ -43,6 +47,7 @@ Feature: UX v2 Home grid
     And "Your recordings" counts the songs that /songs?myRecordings=true lists
 
   @e2e
+  @scenario:6.1.36-shared-by-me
   Scenario: Shared by me
     Given I am a signed-in member
     And I shared one of my recordings with another member
@@ -52,12 +57,14 @@ Feature: UX v2 Home grid
     And the count on the home page equals the number of rows
 
   @e2e
+  @scenario:6.1.36-background-dark-mode
   Scenario: One background in dark mode
     Given the dark theme
     When I open the Songs page or a Library page
     Then the content area has the same background as the page
 
   @e2e
+  @scenario:6.1.36-phone
   Scenario: Phone
     Given I am a guest on a phone (390 px)
     When I open the home page

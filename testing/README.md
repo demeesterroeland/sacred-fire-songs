@@ -79,6 +79,36 @@ Never add entries or raise a count for new work. A PR can still edit the file, s
 `cucumber.json` and drop the ratchet. `ci-gate` is strict already and needs no baseline; `ci`, `i18n` and
 `offline` are not run by CI as separate profiles.
 
+### @e2e scenario traceability (Chore 10.1.15, #798)
+No Cucumber profile and no CI job runs the `@e2e` scenarios; the Playwright specs in `e2e/tests/` prove them. A
+scenario and its spec are linked by one id:
+
+- the scenario carries `@scenario:<id>` on the line above `Scenario:` (lowercase letters, digits, dots and dashes; it
+  starts with the story number or a name, e.g. `@scenario:6.1.17-grouped-actions`). A scenario outline has one id for
+  all its example rows;
+- the Playwright test that proves it repeats that string in its `tag` option:
+  `test('grouped actions…', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => { … })`. A list of tags,
+  a tag on a `test.describe` (inherited by its tests) and a static tag inside a `for` loop (all generated tests) work too;
+- several tests may carry the same id when they prove the scenario together. One test may carry several ids.
+
+An id has no `@` after its first character, so a link never changes which tests the `--grep @smoke` PR job, the
+`@headed` filters or the nightly run select (`npx playwright test --list` prints the same tests with and without them).
+
+`testing/contracts/vitest/layout/e2eTraceability.test.ts` (logic: `testing/support/e2eTraceability.ts`) fails when:
+- an `@e2e` scenario has no id, an id is not valid, or two scenarios share an id;
+- an `@e2e` scenario has no linked test and is not on the allowlist;
+- a test links to an id that no `@e2e` scenario carries, or its `tag` is not a string literal;
+- a `test(...)` or `test.describe(...)` call passes its body after the third argument (Playwright never runs that body);
+- an allowlisted scenario is linked now, or no longer exists (**stale entry**: delete it).
+
+`testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids] }`; it holds 27 scenarios today
+and can only shrink. Never add an entry for new work: write the Playwright test, or the scenario is not done.
+Link only a test that asserts the scenario's *Then* steps; a test that proves part of them leaves the scenario on the
+list. A test quarantined with `test.fixme(true, '#<issue>: …')`, or declared with `test.skip`/`test.fixme`, proves
+nothing: its link is recorded, the scenario stays on the allowlist, and once the test is fixed the contract asks you
+to remove the entry. The two acceptance scenarios are `testing/bdd/features/cicd/e2e-traceability.feature` (story
+10.1.15, `npm run test:bdd:ci-gate`). A hand edit can still grow the file; review it like the pending baseline.
+
 ### E2E Tests
 ```bash
 npm run test:e2e          # All E2E tests
@@ -101,6 +131,16 @@ npm run test:bdd:ci-gate               # strict contract scenarios of implemente
 npm run test:perf          # Run all performance tests
 npm run test:perf:load     # Load test against URL
 ```
+
+## Assertions that must be able to fail (#697)
+
+`testing/contracts/vitest/assertions/vacuousAssertions.test.ts` runs with `npm test` and rejects:
+
+- **Data-dependent skips** in `e2e/` (`test.skip`, `test.fixme`, `testInfo.skip`, `test.describe.skip` / `.fixme`): assert the seed row with a message (`expect(id, 'seed has no …').not.toBe('')`). A skip whose condition uses only the browser project (`testInfo.project`, `isMobile`, `browserName`) is fine; `isMobile || !songId` is not. An environment precondition (mail catcher, preview URL) must be listed in `ENVIRONMENT_SKIPS`. A known app bug is quarantined with `test.fixme(true, '#<issue>: <what fails>')`: unconditional and tied to an open issue; remove it when the issue is fixed.
+- **`toBeTruthy()` / `toBeDefined()` / `not.toBeUndefined()`**: assert the value, type or shape (`toBe`, `toMatch(/\S/)` for translated text, `toBeInstanceOf`, `toHaveProperty`; `not.toBeNull()` only for a `queryBy*` result). Only a Testing Library `expect(getBy…/findBy…)` outside `e2e/` is exempt, because the query itself throws; a Playwright locator never throws.
+- **Tautologies**: `expect(x).toBe(x)`, `expect(true).toBe(true)`.
+
+Not detected automatically, so check in review: a loop of assertions over a list whose length was never asserted.
 
 ## Test Results
 

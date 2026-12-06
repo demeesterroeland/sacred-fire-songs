@@ -11,6 +11,7 @@ Feature: UX v2 Library tab row
   So that every tab I see works
 
   @e2e
+  @scenario:6.1.23-library-tabs-phone
   Scenario: Library tabs on a phone
     Given the Library on a 390 px viewport
     Then the tabs are Playlists, Smart, History, New, Artists and Songbooks, in that order
@@ -19,6 +20,7 @@ Feature: UX v2 Library tab row
     And no tab leads to a "Coming soon" page
 
   @e2e
+  @scenario:6.1.23-rows-start-same-x-every
   Scenario: Rows start at the same x on every tab
     Given I am a signed-in member on a phone
     When I open Playlists, Smart, History, New and Artists in turn

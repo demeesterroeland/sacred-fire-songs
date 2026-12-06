@@ -237,7 +237,7 @@ describe.each(fields)('$name suggestion panel', ({ name, render: mount, role }) 
   });
 
   it('closes when focus tabs out of the field to something outside', async () => {
-    const { container } = mount();
+    mount();
     const outside = document.createElement('button');
     outside.textContent = 'elsewhere';
     document.body.appendChild(outside);
@@ -248,7 +248,6 @@ describe.each(fields)('$name suggestion panel', ({ name, render: mount, role }) 
     act(() => outside.focus());
     expect(screen.queryByTestId('search-suggestions')).toBeNull();
     outside.remove();
-    expect(container).toBeTruthy();
   });
 
   // Validation 1 review, B1: the panel is in the page flow, so closing it moves the list. A press that lands on a

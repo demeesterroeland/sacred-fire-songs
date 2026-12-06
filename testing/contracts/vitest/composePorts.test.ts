@@ -46,7 +46,7 @@ describe('docker-compose.yml host ports (#654)', () => {
 
   it('keeps the default Supabase URLs in line with the published API port', () => {
     const api = compose.match(/^\s+-\s+"\$\{SFS_API_PORT:-(\d+)\}:8000"\s*$/m)?.[1];
-    expect(api).toBeDefined();
+    expect(api).toMatch(/^\d+$/);
     expect(compose).toContain(`NEXT_PUBLIC_SUPABASE_URL=\${NEXT_PUBLIC_SUPABASE_URL:-http://localhost:${api}}`);
     expect(compose).toContain(`SUPABASE_PUBLIC_URL: \${API_EXTERNAL_URL:-http://localhost:${api}}`);
   });

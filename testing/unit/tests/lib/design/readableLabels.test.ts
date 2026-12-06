@@ -59,7 +59,7 @@ describe('section title copy', () => {
     const { default: en } = await import('@/messages/en');
     for (const k of KEYS) {
       const v = (en as Record<string, string>)[k];
-      expect(v, k).toBeTruthy();
+      expect(v, k).toMatch(/\S/);
       expect(v.slice(1), `${k}: "${v}"`).not.toMatch(/\b[A-Z][a-z]/);
     }
   });
@@ -69,7 +69,7 @@ describe('section title copy', () => {
       const { default: m } = await import(`@/messages/${locale}`);
       for (const k of KEYS) {
         const v = (m as Record<string, string>)[k];
-        expect(v, `${locale} ${k}`).toBeTruthy();
+        expect(v, `${locale} ${k}`).toMatch(/\S/);
         expect(v === v.toUpperCase() && /\p{L}{4}/u.test(v), `${locale} ${k}: "${v}"`).toBe(false);
       }
     }

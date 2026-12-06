@@ -33,9 +33,9 @@ async function openPractice(page: Page) {
     .toBeLessThanOrEqual(page.viewportSize()!.height + 1);
 }
 
-test('a playing take shows the bar, never covers the last row, and does not follow to another song', async ({ page }) => {
+test('a playing take shows the bar, never covers the last row, and does not follow to another song', { tag: ['@scenario:6.1.12-player-appears-after-play-does', '@scenario:6.1.12-playback-does-not-follow-user'] }, async ({ page }) => {
   const [songA, songB] = await songLinks(page);
-  test.skip(!songA || !songB, 'needs two seeded songs');
+  expect([songA, songB].filter(Boolean), 'seed needs two songs on /songs').toHaveLength(2);
 
   // Open song A from the list (client-side navigation keeps the global audio provider alive).
   // The card link is an invisible overlay under the tag chips: dispatch the click (Next's Link navigates client-side).
