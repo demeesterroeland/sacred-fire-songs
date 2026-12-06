@@ -7,6 +7,8 @@ import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
 import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
+import { literalAppJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
+import { readRepoFile } from '../../../support/workflowContract';
 import { profileIdByEmail, queryAsServiceRole, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
 
@@ -31,6 +33,7 @@ interface BridgeState {
   dbError?: string;
   /** Outcome of each concurrent request: `token` or the refusal code. */
   outcomes?: string[];
+  compose?: string;
 }
 
 const states = new WeakMap<SongBddWorld, BridgeState>();
@@ -361,4 +364,25 @@ Then('none is answered {string} by the refused-token limiter', function (this: S
   const { outcomes = [] } = state(this);
   assert.equal(outcomes.filter((outcome) => outcome === code).length, 0);
   assert.deepEqual([...new Set(outcomes)], ['token']);
+});
+
+// @ci-contract: docker-compose.yml
+
+Given('docker-compose.yml', function (this: SongBddWorld) {
+  state(this).compose = readRepoFile('docker-compose.yml');
+});
+
+Then(
+  "the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback",
+  function (this: SongBddWorld) {
+    const compose = state(this).compose!;
+    const names = serviceEnvironment(compose, 'app').map(([name]) => name);
+    assert.ok(names.includes('SUPABASE_JWT_SECRET'), 'the app gets SUPABASE_JWT_SECRET');
+    assert.deepEqual(literalAppJwtSecrets(compose), []);
+  }
+);
+
+Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
+  const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
+  assert.deepEqual(literalAppJwtSecrets(literal), ['SUPABASE_JWT_SECRET=super-secret']);
 });

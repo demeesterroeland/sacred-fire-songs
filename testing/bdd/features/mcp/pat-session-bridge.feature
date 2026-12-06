@@ -9,8 +9,9 @@
 #           fn_resolve_pat (service role), and the minted JWT's claims run the query as the `authenticated`
 #           role, exactly as the Supabase API does. Writes run in a rolled-back transaction.
 #           pgTAP: supabase/tests/database/pat_sessions.test.sql, pat_session_guards.test.sql.
+#   @ci-contract – repository files (docker-compose.yml), checked by testing/support/composeSecrets.ts.
 #
-# Run: npm run test:bdd:unit, npm run test:bdd:seed
+# Run: npm run test:bdd:unit, npm run test:bdd:seed, npm run test:bdd:ci-gate
 #
 # Changelog
 #   1.1 – Dec 6, 2026 – #808: rate limits never lock out valid tokens; song-link functions refuse token sessions.
@@ -76,3 +77,9 @@ Feature: A personal access token acts as its owner and never more
   Scenario: Concurrent valid requests are not refused by the lookup cap
     Given 25 concurrent requests with valid tokens from one address
     Then none is answered "rate_limited" by the refused-token limiter
+
+  @story-8.1.3 @ci-contract
+  Scenario: The app never gets a literal JWT secret
+    Given docker-compose.yml
+    Then the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback
+    And the same file with a literal SUPABASE_JWT_SECRET is rejected
