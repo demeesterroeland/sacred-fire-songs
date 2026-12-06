@@ -114,6 +114,15 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(error.code).toBe('not_configured');
   });
 
+  it('answers 503 for a JWT secret under 32 characters, before any lookup', async () => {
+    const { deps, resolvePat } = fixture({ jwtSecret: 'too-short-secret' });
+    await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({
+      status: 503,
+      code: 'not_configured',
+    });
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+
   it('lets a request without a token read as anonymous', async () => {
     const { deps, resolvePat } = fixture();
     const caller = await authenticateMcpRequest(request(), deps);
