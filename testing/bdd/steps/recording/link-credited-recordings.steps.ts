@@ -7,6 +7,7 @@ import { takeStatusPills } from '../../../../lib/songs/takeStatus';
 // Story 3.6.8 (#675): @seed steps. Bart is the seeded member who owns the recordings; Ana is a new account.
 
 const OWNER_EMAIL = 'member@sfs.example';
+const OWNERS: Record<string, string> = { Bart: OWNER_EMAIL, gatekeeper: 'gatekeeper@sfs.example' };
 
 interface TakeRow {
   id: string;
@@ -262,4 +263,61 @@ Then('both takes keep their visibility and consent as they were', async function
   assert.deepEqual(after, s.before);
   assert.deepEqual(after.map((t) => [t.is_public, t.singer_consent_confirmed]).sort(), [[false, false], [true, true]]);
   for (const row of await readRecordings(s.recordingIds)) assert.equal(row.singer_profile_id, s.anaId);
+});
+
+// ─── Notifications ───────────────────────────────────────────────────────────────
+
+interface NotificationRow {
+  user_id: string;
+  actor_id: string | null;
+  type: string;
+  recording_id: string | null;
+  metadata: Record<string, unknown>;
+}
+
+async function joinedNotifications(): Promise<NotificationRow[]> {
+  const db = await seedDb();
+  const { rows } = await db.query<NotificationRow>(
+    `SELECT user_id, actor_id, type, recording_id, metadata FROM public.notifications WHERE type = 'credited_singer_linked'`,
+  );
+  return rows;
+}
+
+Given('the gatekeeper credited {string} with the e-mail {string} on {int} recording(s)', async function (
+  this: object, name: string, email: string, count: number,
+) {
+  const owner = await profileIdByEmail(OWNERS.gatekeeper);
+  for (let i = 0; i < count; i++) getState(this).recordingIds.push(await addRecording(owner, name, email));
+});
+
+async function assertOneJoinedNotification(world: object, who: string): Promise<NotificationRow> {
+  const ownerId = await profileIdByEmail(OWNERS[who]);
+  const rows = (await joinedNotifications()).filter((n) => n.user_id === ownerId);
+  assert.equal(rows.length, 1, `${who} should get exactly one notification`);
+  assert.equal(rows[0].actor_id, getState(world).anaId);
+  return rows[0];
+}
+
+Then('Bart gets one notification that Ana joined and is linked', async function (this: object) {
+  const row = await assertOneJoinedNotification(this, 'Bart');
+  assert.equal(row.metadata.singer_name, 'Ana');
+  assert.equal(row.metadata.recording_count, 2);
+});
+
+Then('the gatekeeper gets one notification that Ana joined and is linked', async function (this: object) {
+  const row = await assertOneJoinedNotification(this, 'gatekeeper');
+  assert.equal(row.metadata.singer_name, 'Ana B');
+  assert.equal(row.metadata.recording_count, 1);
+});
+
+Then('that notification contains no e-mail address', async function () {
+  const rows = await joinedNotifications();
+  assert.ok(rows.length > 0);
+  for (const row of rows) assert.equal(JSON.stringify(row).includes('@'), false, JSON.stringify(row));
+});
+
+Then('nobody else is notified', async function () {
+  const owners = await Promise.all([OWNERS.Bart, OWNERS.gatekeeper].map(profileIdByEmail));
+  const rows = await joinedNotifications();
+  assert.deepEqual(rows.map((r) => r.user_id).sort(), owners.sort());
 });

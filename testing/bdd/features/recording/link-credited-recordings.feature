@@ -20,6 +20,8 @@ Feature: Link credited recordings at sign-up
     Then both recordings show Ana's profile as the singer
     And the stored singer e-mail is removed from those recordings
     And the credited name "Ana" is kept on those recordings
+    And Bart gets one notification that Ana joined and is linked
+    And that notification contains no e-mail address
 
   @seed
   Scenario: Unconfirmed sign-up links nothing
@@ -64,3 +66,12 @@ Feature: Link credited recordings at sign-up
     Given Bart credited "Ana" with the e-mail "ana@example.org" on a private take and on a public take with consent
     When Ana signs up with "ana@example.org" and confirms her e-mail
     Then both takes keep their visibility and consent as they were
+
+  @seed
+  Scenario: Every owner is told once per singer
+    Given Bart credited "Ana" with the e-mail "ana@example.org" on 2 recordings
+    And the gatekeeper credited "Ana B" with the e-mail "ana@example.org" on 1 recording
+    When Ana signs up with "ana@example.org" and confirms her e-mail
+    Then Bart gets one notification that Ana joined and is linked
+    And the gatekeeper gets one notification that Ana joined and is linked
+    And nobody else is notified
