@@ -21,7 +21,7 @@ async function seedHistory(page: Page, terms: string[]) {
   await page.reload();
 }
 
-test('a search made earlier is offered under "Recent searches"', async ({ page }) => {
+test('a search made earlier is offered under "Recent searches"', { tag: '@scenario:6.1.29-recent-searches' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/songs');
   await field(page).fill('agua');
@@ -86,7 +86,7 @@ test('category chips narrow the song list and show the selected one', async ({ p
   await expect(page).not.toHaveURL(/category=/);
 });
 
-test('Escape and an outside tap close the panel', async ({ page }) => {
+test('Escape and an outside tap close the panel', { tag: '@scenario:6.1.29-panel-closes' }, async ({ page }) => {
   await pinEnglish(page);
   await seedHistory(page, ['agua']);
   await field(page).click();
@@ -114,7 +114,7 @@ test('the keyboard reaches the suggestions and Escape returns to the field', asy
   await expect(field(page)).toBeFocused();
 });
 
-test('the Search tab of the bottom bar opens the suggestions', async ({ page }) => {
+test('the Search tab of the bottom bar opens the suggestions', { tag: '@scenario:6.1.29-search-tab-opens-suggestions' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/');
   const bar = page.getByTestId('bottom-nav');

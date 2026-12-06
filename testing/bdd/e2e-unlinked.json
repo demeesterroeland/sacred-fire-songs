@@ -1,0 +1,32 @@
+{
+  "count": 27,
+  "scenarios": [
+    "6.1.10-row-44-px-controls-does",
+    "6.1.11-version-link-opens-version-coexists",
+    "6.1.23-rows-start-same-x-every",
+    "6.1.29-category-chips-narrow-song-list",
+    "6.1.34-recorder-announces-what-does",
+    "6.1.36-members-get-same-layout-their",
+    "6.1.7-lyrics-above-fold",
+    "6.1.9-guest-taps-playlist",
+    "6.1.9-menu-keeps-song-actions-reading",
+    "admin-user-roles-cancelling-confirmation-changes-nothing",
+    "offline-signed-session-survives-offline-page",
+    "song-filter-modal-offers-least-category",
+    "song-gatekeeper-curates-public-playlists-other",
+    "song-guest-sees-public-songs-only",
+    "song-listen-tab-only-exists-when",
+    "song-member-can-view-but-not",
+    "song-member-creates-playlist",
+    "song-mini-player-keeps-playing-while",
+    "song-recording-playing-downloading-deleting-take",
+    "song-search-feedback",
+    "song-search-test-returns-within-budget",
+    "song-youtube-spotify-but-no",
+    "song-youtube-spotify-soundcloud-references",
+    "validation-1-search-options-use-accent",
+    "validation-2-admin-sees-their-own-favourites",
+    "validation-2-song-buttons-desktop-neutral-practice",
+    "validation-2-your-recordings-card-true"
+  ]
+}

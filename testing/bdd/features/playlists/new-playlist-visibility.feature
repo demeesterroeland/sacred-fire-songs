@@ -40,6 +40,7 @@ Feature: New Playlist explains private versus public
     Then every locale has the New Playlist visibility copy
 
   @e2e
+  @scenario:6.1.32-creating-public-playlist-from-phone
   Scenario: Creating a public playlist from the phone
     Given a member on New Playlist at 390 px
     When they type a name, switch to public and tap Create

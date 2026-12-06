@@ -69,7 +69,7 @@ async function openRecordTab(page: Page) {
   await openPracticeRecordTab(page);
 }
 
-test('a take shared with me is listed under "Shared with me", not under "My takes"', async ({ page }) => {
+test('a take shared with me is listed under "Shared with me", not under "My takes"', { tag: '@scenario:6.1.15-member-sees-take-shared-them' }, async ({ page }) => {
   await openRecordTab(page);
 
   const body = page.getByTestId('rehearsal-drawer-body');

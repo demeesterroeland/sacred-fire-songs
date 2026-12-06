@@ -47,12 +47,14 @@ Feature: UX v2 variant slot under the song title
     Then the first version is shown
 
   @e2e
+  @scenario:6.1.11-single-version-song-has-no
   Scenario: Single-version song has no control and no extra space
     Given a seeded song with one version on a 390 x 844 viewport
     Then no variant control is rendered
     And the reader toolbar follows the meta lines with no extra gap
 
   @e2e
+  @scenario:6.1.11-switching-versions-changes-lyrics
   Scenario: Switching versions changes the lyrics
     Given a seeded song with versions "Original" and "Simplified" on a 390 x 844 viewport
     Then the segmented control with both names is shown under the title
@@ -93,6 +95,7 @@ Feature: UX v2 variant slot under the song title
     Then the return address is the song with that version
 
   @e2e
+  @scenario:6.1.11-keyboard-arrow-keys-move-through
   Scenario: Keyboard: arrow keys move through the versions
     Given a seeded song with versions "Original" and "Simplified" on a 390 x 844 viewport
     When I focus "Original" and press the right arrow
@@ -100,6 +103,7 @@ Feature: UX v2 variant slot under the song title
     And Home returns to "Original"
 
   @e2e
+  @scenario:6.1.11-practice-follows-chosen-version
   Scenario: Practice follows the chosen version
     Given a seeded song whose "Simplified" version has a reference track and "Original" has none
     Then Practice opens on Record for "Original" without a Listen tab
@@ -107,6 +111,7 @@ Feature: UX v2 variant slot under the song title
     Then Practice shows the Listen tab
 
   @e2e
+  @scenario:6.1.11-switching-versions-stops-playing-take
   Scenario: Switching versions stops a playing take and hides the mini player
     Given a signed-in member who saved a take on "Original" and plays it
     When I close the drawer and choose "Simplified"
@@ -114,6 +119,7 @@ Feature: UX v2 variant slot under the song title
     And the take and its audio file are removed again at the end of the test
 
   @e2e
+  @scenario:6.1.11-take-progress-survives-tap-another
   Scenario: A take in progress survives a tap on another version
     Given a signed-in member who picked an audio file and typed a take name in the Practice drawer
     When I close the drawer and tap "Simplified"
@@ -123,6 +129,7 @@ Feature: UX v2 variant slot under the song title
     Then "Simplified" is selected at once
 
   @e2e
+  @scenario:6.1.11-version-link-opens-version-coexists
   Scenario: A version link opens that version and coexists with a take link
     Given a seeded song with versions "Original" and "Simplified"
     When I open the song with the version link of "Simplified"
@@ -132,6 +139,7 @@ Feature: UX v2 variant slot under the song title
     And a take link next to the version link still shows "Simplified"
 
   @e2e
+  @scenario:6.1.11-editing-second-version-returns-names
   Scenario: Editing the second version returns to it and names it
     Given a signed-in owner of a song whose "Original" version has chords and whose "Simplified" version is lyrics only
     When I open Edit on the "Simplified" version

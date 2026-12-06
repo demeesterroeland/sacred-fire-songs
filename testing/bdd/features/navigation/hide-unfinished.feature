@@ -8,18 +8,21 @@ Feature: Unfinished features are hidden
   So that I do not meet "Coming soon" placeholders
 
   @e2e
+  @scenario:6.1.5-no-placeholders-navigation
   Scenario: No placeholders in navigation
     Given a signed-in member
     When they open Library and Account Settings
     Then no element labelled "Coming soon" is visible
 
   @e2e
+  @scenario:6.1.5-deep-link-hidden-privacy-tab
   Scenario: A deep link to the hidden Privacy tab opens Profile
     Given a signed-in member
     When they open Account Settings with the tab "privacy"
     Then the Profile tab is shown and no privacy settings are visible
 
   @e2e
+  @scenario:6.1.5-song-form-has-no-melody
   Scenario: The song form has no Melody notation section
     Given a signed-in member
     When they open Add song

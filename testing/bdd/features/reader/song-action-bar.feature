@@ -48,24 +48,28 @@ Feature: Sticky action bar on the song page
     Then the bottom nav height is "3.5rem"
 
   @e2e
+  @scenario:6.1.9-two-taps-recorder
   Scenario: Two taps to the recorder
     Given a signed-in member on a song page
     When they tap "Practice" and then "Record"
     Then the recorder is ready within two taps
 
   @e2e
+  @scenario:6.1.9-guest-taps-heart
   Scenario: Guest taps the heart
     Given a guest on a song page
     When they tap the heart in the action bar
     Then the sign-in sheet opens with the reason "favorites" and the current path in next=
 
   @e2e
+  @scenario:6.1.9-guest-taps-playlist
   Scenario: Guest taps Playlist
     Given a guest on a song page
     When they tap "Playlist" in the action bar
     Then the sign-in sheet opens with the reason "add to playlist" and the current path in next=
 
   @e2e
+  @scenario:6.1.9-menu-keeps-song-actions-reading
   Scenario: The ⋮ menu keeps the song actions and the reading tools
     Given a member who owns a song
     When they open the ⋮ menu on the song page
@@ -73,6 +77,7 @@ Feature: Sticky action bar on the song page
     And it no longer offers Practice, Playlist or the heart
 
   @story-6.2.2 @story-6.1.40 @e2e
+  @scenario:6.1.9-practice-indicates-availability-selected-version
   Scenario: Practice indicates availability for the selected version
     Given a signed-in member on a song with versions "Original" and "Simplified"
     And only "Simplified" has a reference media URL

@@ -11,7 +11,7 @@ const DATABASE_URL =
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('long title in the sticky bar (after scrolling past the full title) shows its beginning and an ellipsis', async ({ page }) => {
+test('long title in the sticky bar (after scrolling past the full title) shows its beginning and an ellipsis', { tag: '@scenario:6.1.8-long-title-sticky-header' }, async ({ page }) => {
   const client = new pg.Client({ connectionString: DATABASE_URL });
   await client.connect();
   const {

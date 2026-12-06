@@ -22,7 +22,7 @@ async function waitForServiceWorker(page: Page) {
 test.describe('Offline navigation @offline', () => {
   test.use({ locale: 'en-US' });
 
-  test('opening a song while offline shows the offline page until the connection is back', async ({ page, context }) => {
+  test('opening a song while offline shows the offline page until the connection is back', { tag: '@scenario:offline-opening-song-while-offline' }, async ({ page, context }) => {
     await page.goto('/songs');
     await waitForServiceWorker(page);
     const href = await songLink(page).getAttribute('href');
@@ -70,7 +70,7 @@ test.describe('Offline navigation @offline', () => {
     });
   });
 
-  test('a song id that does not exist shows "not found", not a load error', async ({ page }) => {
+  test('a song id that does not exist shows "not found", not a load error', { tag: '@scenario:offline-song-really-does-not-exist' }, async ({ page }) => {
     await page.goto('/songs/00000000-0000-4000-a000-000000000000');
     await expect(page.getByRole('heading', { name: en['feedback.notFound.title'] })).toBeVisible();
     await expect(page.getByText(en['song.error.loadFailed'])).toHaveCount(0);

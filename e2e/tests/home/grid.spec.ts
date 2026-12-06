@@ -73,7 +73,7 @@ for (const width of [768, 1280]) {
   test.describe(`${width} px`, () => {
     test.use({ viewport: { width, height: 1000 }, storageState: GUEST });
 
-    test('ten recently added songs in the two category columns, filled row by row', async ({ page }) => {
+    test('ten recently added songs in the two category columns, filled row by row', { tag: '@scenario:6.1.36-ten-recently-added-songs-two' }, async ({ page }) => {
       const g = await homeGeometry(page);
       expect(g.rows).toHaveLength(10);
       const [left, right] = [g.sections[0], g.sections[1]];
@@ -86,7 +86,7 @@ for (const width of [768, 1280]) {
       });
     });
 
-    test('titles, category headings, category links and labels start at the same x', async ({ page }) => {
+    test('titles, category headings, category links and labels start at the same x', { tag: '@scenario:6.1.36-titles-line-up-categories' }, async ({ page }) => {
       const g = await homeGeometry(page);
       const leftText = g.titles[0].x;
       expect(g.categoryHeadings[0].x).toBe(leftText);
@@ -98,7 +98,7 @@ for (const width of [768, 1280]) {
       expect(g.exploreLabel.x).toBe(g.sections[0].x);
     });
 
-    test('the song columns sit at the same x as on the Songs page', async ({ page }) => {
+    test('the song columns sit at the same x as on the Songs page', { tag: '@scenario:6.1.36-same-columns-songs-page' }, async ({ page }) => {
       const g = await homeGeometry(page);
       const songs = await songsPageColumns(page);
       expect(songs).toEqual([g.rows[0].x, g.rows[1].x]);
@@ -109,7 +109,7 @@ for (const width of [768, 1280]) {
 test.describe('390 px phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, storageState: GUEST });
 
-  test('five recently added songs in one column, lined up with the categories, no sideways scroll', async ({ page }) => {
+  test('five recently added songs in one column, lined up with the categories, no sideways scroll', { tag: '@scenario:6.1.36-phone' }, async ({ page }) => {
     const g = await homeGeometry(page);
     expect(g.rows).toHaveLength(5);
     for (const row of g.rows) expect(row.x).toBe(g.sections[0].x);
@@ -125,7 +125,7 @@ for (const [width, height] of [[1280, 1000], [390, 844]] as const) {
   test.describe(`signed in, ${width} px`, () => {
     test.use({ viewport: { width, height }, storageState: ROLES.member.storage });
 
-    test('Your library on top, then Recently added and the categories, in the guest grid', async ({ page }) => {
+    test('Your library on top, then Recently added and the categories, in the guest grid', { tag: '@scenario:6.1.28-members-keep-your-library' }, async ({ page }) => {
       const g = await homeGeometry(page);
       expect(g.library).not.toBeNull();
       const lib = g.library!;
@@ -156,7 +156,7 @@ test.describe('Shared by me', () => {
   // #601 (#488): the list names the song and the member, not only the count. The seed shares nothing, so this test
   // shares one of the member's seeded takes with the gatekeeper and removes the share afterwards (the delete trigger
   // also removes the notification).
-  test('the Home count matches the rows on the Shared by me page, each naming the song and the member', async ({ page }) => {
+  test('the Home count matches the rows on the Shared by me page, each naming the song and the member', { tag: '@scenario:6.1.36-shared-by-me' }, async ({ page }) => {
     const db = new pg.Client({ connectionString: DATABASE_URL });
     await db.connect();
     // The desktop and phone projects run this test at the same time against the same member:
@@ -219,7 +219,7 @@ test.describe('one background in dark mode', () => {
   test.use({ viewport: { width: 1280, height: 1000 }, storageState: ROLES.member.storage });
 
   for (const path of ['/songs', '/library/playlists']) {
-    test(`${path} uses the app background`, async ({ page }) => {
+    test(`${path} uses the app background`, { tag: '@scenario:6.1.36-background-dark-mode' }, async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.addInitScript(() => {
         localStorage.setItem('sacred-fire-songs-locale', 'en');

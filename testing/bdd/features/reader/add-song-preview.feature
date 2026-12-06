@@ -25,6 +25,7 @@ Feature: A member sees what they are writing on Add Song
     And the melody notation section stays hidden behind its switch
 
   @e2e
+  @scenario:6.1.31-preview-while-typing
   Scenario: Preview while typing
     Given a member on Add Song on a phone
     When they type "[Dm]Abre tus alas" and switch on Preview

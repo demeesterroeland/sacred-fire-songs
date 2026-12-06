@@ -8,6 +8,7 @@ Feature: UX v2 song page meta lines
   So that the first lyric line is visible without scrolling
 
   @e2e
+  @scenario:6.1.7-lyrics-above-fold
   Scenario: Lyrics above the fold
     Given a seeded song on a 390 x 844 viewport
     When the page loads

@@ -30,6 +30,7 @@ Feature: Access tokens in the settings
     Then the token status is "revoked"
 
   @e2e
+  @scenario:8.1.2-tab-hidden-when-mcp-off
   Scenario: The tab is hidden when MCP is off
     Given a signed-in member and MCP switched off
     When they open Account Settings with the tab "tokens"

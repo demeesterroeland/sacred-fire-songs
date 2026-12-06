@@ -110,7 +110,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sacred-fire-songs-locale', 'en'));
 });
 
-test('Single-version song has no control and no extra space', async ({ page }) => {
+test('Single-version song has no control and no extra space', { tag: '@scenario:6.1.11-single-version-song-has-no' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.singleSong}`);
   await expect(page.getByText('Single verse for the variant slot')).toBeVisible();
   await expect(page.getByTestId('song-version-switch')).toHaveCount(0);
@@ -126,7 +126,7 @@ test('Single-version song has no control and no extra space', async ({ page }) =
   expect(gap).toBeLessThanOrEqual(9);
 });
 
-test('Switching versions changes the lyrics', async ({ page }) => {
+test('Switching versions changes the lyrics', { tag: '@scenario:6.1.11-switching-versions-changes-lyrics' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}`);
   const control = page.getByRole('radiogroup', { name: 'Song version' });
   await expect(control).toBeVisible();
@@ -158,7 +158,7 @@ test('Switching versions changes the lyrics', async ({ page }) => {
   expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(afterBox!.y + 1);
 });
 
-test('Keyboard: arrow keys move through the versions', async ({ page }) => {
+test('Keyboard: arrow keys move through the versions', { tag: '@scenario:6.1.11-keyboard-arrow-keys-move-through' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}`);
   const control = page.getByRole('radiogroup', { name: 'Song version' });
   const original = control.getByRole('radio', { name: 'Original' });
@@ -175,7 +175,7 @@ test('Keyboard: arrow keys move through the versions', async ({ page }) => {
 test.describe('Practice follows the chosen version', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('the Listen tab follows the version', async ({ page }) => {
+  test('the Listen tab follows the version', { tag: ['@scenario:6.1.11-practice-follows-chosen-version', '@scenario:6.1.9-practice-indicates-availability-selected-version'] }, async ({ page }) => {
     await page.goto(`/songs/${IDS.song}`);
     const control = page.getByRole('radiogroup', { name: 'Song version' });
     const practice = page.getByTestId('song-action-practice');
@@ -229,7 +229,7 @@ test.describe('a take in progress survives a tap on another version', () => {
   test.use({ storageState: ROLES.member.storage });
   test.describe.configure({ timeout: 90_000 });
 
-  test('the switch is refused, the drawer reopens on Record and the picked file stays', async ({ page }) => {
+  test('the switch is refused, the drawer reopens on Record and the picked file stays', { tag: '@scenario:6.1.11-take-progress-survives-tap-another' }, async ({ page }) => {
     await page.goto(`/songs/${IDS.song}`);
     const control = page.getByRole('radiogroup', { name: 'Song version' });
     await expect(page.getByText('Original verse for the variant slot')).toBeVisible();
@@ -270,7 +270,7 @@ test.describe('editing a second version', () => {
   test.use({ storageState: ROLES.member.storage });
   test.describe.configure({ timeout: 90_000 });
 
-  test('Save returns to that version, names it on the form, and keeps the song\'s chords flag', async ({ page }) => {
+  test('Save returns to that version, names it on the form, and keeps the song\'s chords flag', { tag: '@scenario:6.1.11-editing-second-version-returns-names' }, async ({ page }) => {
     await queryOne('UPDATE public.compositions SET has_chords = true WHERE id = $1', [IDS.flagsSong]);
     await page.goto(`/songs/${IDS.flagsSong}/edit?version=${IDS.flagsSimplified}`);
     // The caption names the version being edited (the song has more than one).
@@ -288,7 +288,7 @@ test.describe('editing a second version', () => {
     expect(row?.has_chords).toBe(true);
   });
 
-  test('a single-version song gets no caption', async ({ page }) => {
+  test('a single-version song gets no caption', { tag: '@scenario:6.1.11-editing-second-version-returns-names' }, async ({ page }) => {
     await page.goto(`/songs/${IDS.singleSong}/edit`);
     await expect(page.locator('textarea').first()).toHaveValue('Single verse for the variant slot');
     await expect(page.getByTestId('edit-version-caption')).toHaveCount(0);
@@ -299,7 +299,7 @@ test.describe('a playing take does not outlive its version', () => {
   test.use({ storageState: ROLES.member.storage });
   test.describe.configure({ timeout: 90_000 });
 
-  test('switching versions stops the take and hides the mini player', async ({ page }) => {
+  test('switching versions stops the take and hides the mini player', { tag: '@scenario:6.1.11-switching-versions-stops-playing-take' }, async ({ page }) => {
     // Remember every audio element that was asked to play, so "stopped" can be asserted.
     await page.addInitScript(() => {
       const w = window as unknown as { __played: HTMLMediaElement[] };

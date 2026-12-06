@@ -70,7 +70,7 @@ async function expectReadable(page: Page, where: string) {
 
 for (const theme of THEMES) {
   // Light runs in the CI @smoke subset; dark runs in the full suite (keeps smoke fast and stable).
-  test.describe(`Readable labels, ${theme}${theme === 'light' ? ' @smoke' : ''}`, () => {
+  test.describe(`Readable labels, ${theme}${theme === 'light' ? ' @smoke' : ''}`, { tag: '@scenario:6.1.3-minimum-text-size-contrast' }, () => {
     test.describe('guest', () => {
       test.beforeEach(({ page }) => setTheme(page, theme));
 

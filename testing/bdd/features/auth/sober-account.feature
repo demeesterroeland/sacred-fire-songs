@@ -32,6 +32,7 @@ Feature: Sober colours in account settings
     And the Preferences theme buttons are 44 px targets that announce the chosen theme as pressed
 
   @e2e
+  @scenario:6.1.35-account-settings-tabs-stay-readable
   Scenario: Account settings tabs stay readable in light and dark mode
     Given a member opens each visible account settings tab
     When I switch between light and dark mode

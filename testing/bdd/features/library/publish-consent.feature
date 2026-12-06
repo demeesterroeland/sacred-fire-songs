@@ -71,6 +71,7 @@ Feature: The publish dialog makes consent informed
     And the reversible line is reworded in every language
 
   @e2e
+  @scenario:6.1.21-informed-publish-browser
   Scenario: Informed publish in the browser
     Given the member owns a private take on a public song
     When they open "Make Public" in the take actions on a phone
@@ -80,12 +81,14 @@ Feature: The publish dialog makes consent informed
     And confirming makes the take public with the singer consent recorded
 
   @e2e
+  @scenario:6.1.21-long-unbroken-name-does-not
   Scenario: A long unbroken name does not push the dialog off the screen
     Given the member owns a take with a very long name on a public song
     When they open "Make Public" in the take actions on a phone
     Then the dialog stays inside the screen and the Publish button can be reached
 
   @e2e
+  @scenario:6.1.21-take-private-song-cannot-be
   Scenario: A take on a private song cannot be published
     Given the member owns a take on a private song
     When they open "Make Public" in the take actions on a phone
@@ -94,6 +97,7 @@ Feature: The publish dialog makes consent informed
     And making the song public lets the member publish the take
 
   @e2e
+  @scenario:6.1.21-guests-hear-public-takes-listen
   Scenario: Guests hear public takes on the Listen tab
     Given a public song with a public take that has the singer consent
     When a guest opens Practice on the song page
@@ -101,6 +105,7 @@ Feature: The publish dialog makes consent informed
     And a song without public takes shows an empty state
 
   @e2e
+  @scenario:6.1.21-take-link-opens-guest-take
   Scenario: A take link opens a guest on the take
     Given a public song with a public take that has the singer consent
     When a guest opens the song page with the link of that take
@@ -108,6 +113,7 @@ Feature: The publish dialog makes consent informed
     And the take plays
 
   @e2e
+  @scenario:6.1.21-practice-wide-screen-opens-guest
   Scenario: Practice on a wide screen opens a guest on Listen
     Given a public song with a public take that has the singer consent
     When a guest taps Practice in the header of a wide screen

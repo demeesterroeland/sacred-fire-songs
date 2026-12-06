@@ -89,7 +89,7 @@ async function openActions(page: Page) {
   return { row, sheet };
 }
 
-test('grouped actions: Delete sits alone at the bottom and every row is at least 44 px', async ({ page }) => {
+test('grouped actions: Delete sits alone at the bottom and every row is at least 44 px', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => {
   const { sheet } = await openActions(page);
 
   await expect(sheet.getByText(TAKE, { exact: true })).toBeVisible();
@@ -130,7 +130,7 @@ test('grouped actions: Delete sits alone at the bottom and every row is at least
   expect((await handle.boundingBox())!.height).toBe(32);
 });
 
-test('the sheet closes on a swipe down and on Escape', async ({ page }) => {
+test('the sheet closes on a swipe down and on Escape', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => {
   const { sheet } = await openActions(page);
   const handle = (await sheet.locator('[data-sheet-handle]').boundingBox())!;
   const x = handle.x + handle.width / 2;
@@ -148,14 +148,14 @@ test('the sheet closes on a swipe down and on Escape', async ({ page }) => {
   await expect(sheets(page)).toHaveCount(0);
 });
 
-test('choosing Share closes the sheet and opens the share dialog', async ({ page }) => {
+test('choosing Share closes the sheet and opens the share dialog', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => {
   const { sheet } = await openActions(page);
   await sheet.getByRole('button', { name: 'Share', exact: true }).click();
   await expect(sheets(page).filter({ hasText: 'Share recording' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('button', { name: 'Delete recording' })).toHaveCount(0);
 });
 
-test('choosing Edit recording name closes the sheet and focuses the rename field', async ({ page }) => {
+test('choosing Edit recording name closes the sheet and focuses the rename field', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => {
   const { sheet } = await openActions(page);
   await sheet.getByRole('button', { name: 'Edit recording name', exact: true }).click();
   await expect(sheets(page)).toHaveCount(0);
@@ -168,7 +168,7 @@ test('choosing Edit recording name closes the sheet and focuses the rename field
   await expect(page.locator('[data-recording-id]', { hasText: TAKE })).toHaveCount(1);
 });
 
-test('Delete still asks for confirmation; cancelling keeps the take', async ({ page }) => {
+test('Delete still asks for confirmation; cancelling keeps the take', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => {
   const { row, sheet } = await openActions(page);
   await sheet.getByRole('button', { name: 'Delete recording', exact: true }).click();
   await expect(sheets(page)).toHaveCount(0);

@@ -102,7 +102,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
   }
 
   test.describe('As Guest User with Reference Media', () => {
-    test('Can view reference media embeds but is prompted to login to record', async ({ page }) => {
+    test('Can view reference media embeds but is prompted to login to record', { tag: '@scenario:song-guest-cannot-record' }, async ({ page }) => {
       // Mock the song query to ensure we have media URLs.
       // Supabase .single() sends Accept: application/vnd.pgrst.object+json
       // and expects a plain JSON object back (not an array).
@@ -314,7 +314,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
     });
 
     
-    test('Can explicitly upload a file from disk and play it back', async ({ page }) => {
+    test('Can explicitly upload a file from disk and play it back', { tag: '@scenario:song-uploading-audio-file-recording' }, async ({ page }) => {
       await page.goto(songUrl);
       await page.waitForLoadState('networkidle');
 
@@ -399,7 +399,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await expect(savedTake).toHaveCount(0, { timeout: 10000 });
     });
 
-    test('Automatically stops recording at 3 minutes', async ({ page }) => {
+    test('Automatically stops recording at 3 minutes', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
       await page.goto(songUrl);
 
       // Open drawer
@@ -440,7 +440,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await expect(durationDisplay).toBeVisible({ timeout: 10000 });
     });
 
-    test('Blocks saving when recording exceeds 10MB', async ({ page }) => {
+    test('Blocks saving when recording exceeds 10MB', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
       await page.goto(songUrl);
 
       // Open drawer

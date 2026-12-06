@@ -42,14 +42,14 @@ test.describe('Admin users – role change (Story 3.6.4)', () => {
     await expect(page.getByLabel(/^Role of /)).toHaveValue('member');
   });
 
-  test("the role selector is disabled on the admin's own page", async ({ page }) => {
+  test("the role selector is disabled on the admin's own page", { tag: '@scenario:admin-user-roles-role-selector-disabled-admins-own' }, async ({ page }) => {
     await openDetails(page, ROLES.admin.email);
     await expect(page.getByLabel(/^Role of /)).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Change role' })).toHaveCount(0);
     await expect(page.getByText('You cannot change your own role.')).toBeVisible();
   });
 
-  test('the details page shows the history section', async ({ page }) => {
+  test('the details page shows the history section', { tag: '@scenario:admin-user-roles-details-page-shows-history-section' }, async ({ page }) => {
     await openDetails(page, ROLES.member.email);
     // The header also has a History link; the section is the region it labels.
     await expect(page.getByRole('region', { name: 'History' })).toBeVisible();

@@ -22,6 +22,7 @@ Feature: UX v2 compact song rows
     Then the meta line reads "No artist"
 
   @e2e
+  @scenario:6.1.2-compact-song-rows
   Scenario: Compact song rows
     Given the /songs list on a 390 px wide viewport
     Then at least 6 song rows are visible without scrolling
@@ -29,6 +30,7 @@ Feature: UX v2 compact song rows
     And no row contains more than two coloured elements
 
   @e2e
+  @scenario:6.1.2-no-delete-button-song-row
   Scenario: No delete button on a song row
     Given I am signed in as an admin, who may delete every song
     When I look at the /songs list
