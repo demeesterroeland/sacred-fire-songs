@@ -2,7 +2,7 @@ BEGIN;
 
 -- Story 7.1.12 / D1.5 (#751): saving a song finds or creates its artist categories through
 -- public.fn_ensure_artist_categories. Names match literally (no wildcards), ignoring case and spacing.
-SELECT plan(8);
+SELECT plan(11);
 
 -- Seeded member: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13
 INSERT INTO public.categories (name, slug, emoji)
@@ -13,7 +13,8 @@ INSERT INTO public.categories (id, name, slug, emoji, parent_id)
 SELECT v.id::uuid, v.name, v.slug, '👤', (SELECT id FROM public.categories WHERE slug = 'artists')
 FROM (VALUES
   ('75100000-0000-4000-8000-000000000001', 'AxB',     'artist-pgtap-751-axb'),
-  ('75100000-0000-4000-8000-000000000002', 'Zora Pgtap El', 'artist-pgtap-751-zora')
+  ('75100000-0000-4000-8000-000000000002', 'Zora Pgtap El', 'artist-pgtap-751-zora'),
+  ('75100000-0000-4000-8000-000000000003', 'Pgtap Jose',    'artist-pgtap-jose')
 ) AS v(id, name, slug);
 
 SELECT has_function('public', 'fn_ensure_artist_categories', ARRAY['text[]'], 'fn_ensure_artist_categories(text[]) exists');
@@ -64,6 +65,25 @@ SELECT is(
   public.fn_ensure_artist_categories(ARRAY['', '   ']),
   ARRAY[]::uuid[],
   'empty names are skipped'
+);
+
+-- A similar name whose slug is taken gets its own artist with a suffixed slug, never an error or a drop.
+SELECT isnt(
+  (public.fn_ensure_artist_categories(ARRAY['Pgtap José']))[1],
+  '75100000-0000-4000-8000-000000000003'::uuid,
+  'Pgtap José is not Pgtap Jose'
+);
+SELECT is(
+  (SELECT slug FROM public.categories WHERE id = (public.fn_ensure_artist_categories(ARRAY['Pgtap José']))[1]),
+  'artist-pgtap-jose-2',
+  'Pgtap José gets the next free slug'
+);
+
+-- A name without Latin letters gets a URL-friendly slug derived from the name, not from the clock.
+SELECT matches(
+  (SELECT slug FROM public.categories WHERE id = (public.fn_ensure_artist_categories(ARRAY['Пгтап Иван']))[1]),
+  '^artist-[a-z0-9]+(-[a-z0-9]+)*$',
+  'a name without Latin letters gets a URL-friendly slug'
 );
 
 SELECT * FROM finish();

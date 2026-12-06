@@ -47,6 +47,24 @@ Feature: Every artist added to a song is saved
       Then the song lists exactly the artist "Cari El"
       And there is still one artist named like "Cari El"
 
+  Rule: A new artist always gets its own stable slug
+
+    @seed
+    Scenario: A similar name does not drop the artist
+      Given the artist "Jose" exists with the slug "artist-jose"
+      When the member saves the song with the artist "José"
+      Then the song lists exactly the artist "José"
+      And the artist "Jose" is not linked to the song
+      And the new artist's slug starts with "artist-jose-"
+
+    @seed
+    Scenario: A name without Latin letters gets a slug from its name
+      When the member saves the song with the artist "Иван Купала"
+      Then the song lists exactly the artist "Иван Купала"
+      And the new artist's slug is the same when the name is saved again
+
+  Rule: Only signed-in contributors create artists
+
     @seed
     Scenario: A guest cannot create artists
       When a guest asks for the artist "Guest Artist"

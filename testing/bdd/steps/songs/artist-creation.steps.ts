@@ -69,6 +69,10 @@ Given('the artists {string} and {string}', async function (this: object, a: stri
   await createArtist(this, b, 'artist-bdd-751-b');
 });
 
+Given('the artist {string} exists with the slug {string}', async function (this: object, name: string, slug: string) {
+  await createArtist(this, name, slug);
+});
+
 Given('the artist {string} exists', async function (this: object, name: string) {
   await createArtist(this, name, `artist-bdd-751-${Buffer.from(name).toString('hex')}`);
 });
@@ -139,6 +143,37 @@ Then('there is still one artist named like {string}', function (this: object, na
     [s.fixtures.get(name)],
     'the existing artist was not reused'
   );
+});
+
+Then("the new artist's slug starts with {string}", function (this: object, prefix: string) {
+  const s = state(this);
+  const artist = s.linked?.[0];
+  assert.ok(artist, 'no artist linked');
+  assert.ok(artist.slug.startsWith(prefix), `slug ${artist.slug} does not start with ${prefix}`);
+});
+
+Then("the new artist's slug is the same when the name is saved again", async function (this: object) {
+  const s = state(this);
+  const first = s.linked?.[0];
+  assert.ok(first, 'no artist linked');
+  assert.match(first.slug, /^artist-[a-z0-9-]+$/, `slug ${first.slug} is not a URL-friendly artist slug`);
+  // Saved again from scratch (the first save was rolled back), the name gets the same slug.
+  const db = await seedDb();
+  const member = await profileIdByEmail(SEEDED_EMAILS.member);
+  await db.query('SAVEPOINT artist_again');
+  try {
+    await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [
+      JSON.stringify({ sub: member, role: 'authenticated' }),
+    ]);
+    await db.query('SET LOCAL ROLE authenticated');
+    const { rows } = await db.query<{ slug: string }>(
+      `SELECT c.slug FROM public.categories c WHERE c.id = (public.fn_ensure_artist_categories($1::text[]))[1]`,
+      [[first.name]]
+    );
+    assert.equal(rows[0]?.slug, first.slug);
+  } finally {
+    await db.query('ROLLBACK TO SAVEPOINT artist_again');
+  }
 });
 
 Then('the request is refused', function (this: object) {
