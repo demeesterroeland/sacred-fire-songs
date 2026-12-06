@@ -37,11 +37,13 @@ describe('createAdminClient', () => {
     expect(importers).toEqual([
       'app/actions/userSuspension.ts',
       'app/admin/users/[id]/page.tsx',
+      'app/auth/update-password/submit/route.ts',
       'lib/actions/adminUsers.ts',
       'lib/actions/notifications.ts',
       'lib/mcp/auth.ts',
     ]);
-    for (const f of importers.filter((f) => f !== 'lib/mcp/auth.ts' && f !== 'app/admin/users/[id]/page.tsx')) {
+    const notServerActionModules = ['lib/mcp/auth.ts', 'app/admin/users/[id]/page.tsx', 'app/auth/update-password/submit/route.ts'];
+    for (const f of importers.filter((f) => !notServerActionModules.includes(f))) {
       expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
     }
   });
@@ -62,6 +64,15 @@ describe('createAdminClient', () => {
     expect(src.match(/createAdminClient\(\)/g)).toHaveLength(1);
     expect(src.match(/\badmin\.\w+/g)).toEqual(['admin.rpc']);
     expect(src).toContain("admin.rpc('fn_resolve_pat'");
+  });
+
+  it('the password endpoint hands the secret-key client only to changePassword (Story 3.6.10, #719)', () => {
+    const src = readFileSync(join(root, 'app/auth/update-password/submit/route.ts'), 'utf8');
+    // A route handler, not a Server Action module: it exports POST only and takes no user id from the request.
+    expect(src).not.toMatch(/^'use (server|client)';/m);
+    expect(src.match(/createAdminClient\(\)/g)).toHaveLength(1);
+    expect(src).toContain('admin: createAdminClient(),');
+    expect(src.match(/^export (async )?function \w+/gm)).toEqual(['export async function POST']);
   });
 
   it('the secret key is never a public (NEXT_PUBLIC_) variable', () => {

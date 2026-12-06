@@ -39,6 +39,7 @@ describe('authNoticeKey', () => {
   });
   it('maps a known code to its key', () => {
     expect(authNoticeKey('login_required')).toBe('auth.notice.loginRequired');
+    expect(authNoticeKey('password_change_required')).toBe('auth.notice.passwordChangeRequired');
   });
   it('gives the default key for any other value', () => {
     expect(authNoticeKey(ARBITRARY)).toBe('auth.error.default');
