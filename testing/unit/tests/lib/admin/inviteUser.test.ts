@@ -28,8 +28,7 @@ function fakeAdmin(
   const updates: Array<Record<string, unknown>> = [];
   // Story 3.6.8 (#675): what the rollback writes back, in call order together with the account removal.
   const calls: string[] = [];
-  const restores: Array<{ table: string; patch: Record<string, unknown>; column: string; value: unknown }> = [];
-  const removals: Array<{ table: string; filters: Record<string, unknown> }> = [];
+  const restores: Array<{ name: string; args: Record<string, unknown> }> = [];
   const id = opts.createdId ?? 'new-user-id';
   const result = opts.authError
     ? { data: { user: null }, error: opts.authError }
@@ -45,45 +44,25 @@ function fakeAdmin(
         }),
       },
     },
+    rpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+      calls.push('restoreTakes');
+      restores.push({ name, args });
+      return { data: null, error: opts.restoreError ? { code: '55P03', message: 'restore failed' } : null };
+    }),
     from: vi.fn((table: string) => ({
       select: () => ({
         eq: () => ({ maybeSingle: async () =>
           opts.lookupError ? { data: null, error: { message: 'boom' } } : { data: opts.existing ? { id: 'someone' } : null, error: null } }),
       }),
       update: (patch: Record<string, unknown>) => ({
-        eq: (column: string, value: unknown) => {
-          const restore = table === 'user_recordings';
-          if (restore) {
-            calls.push('restoreTakes');
-            restores.push({ table, patch, column, value });
-          }
-          return Object.assign(
-            Promise.resolve({ error: restore && opts.restoreError ? { message: 'restore failed' } : null }),
-            {
-              select: async () => {
-                updates.push(patch);
-                if (opts.roleError) return { data: null, error: { message: 'update failed' } };
-                return { data: Array.from({ length: opts.roleRows ?? 1 }, () => ({ id })), error: null };
-              },
-            },
-          );
-        },
+        eq: () => ({
+          select: async () => {
+            updates.push(patch);
+            if (opts.roleError) return { data: null, error: { message: 'update failed' } };
+            return { data: Array.from({ length: opts.roleRows ?? 1 }, () => ({ id })), error: null };
+          },
+        }),
       }),
-      delete: () => {
-        const filters: Record<string, unknown> = {};
-        const chain = {
-          eq: (column: string, value: unknown) => {
-            filters[column] = value;
-            return chain;
-          },
-          then: (resolve: (v: unknown) => unknown) => {
-            calls.push('removeNotifications');
-            removals.push({ table, filters });
-            return resolve({ error: opts.restoreError ? { message: 'delete failed' } : null });
-          },
-        };
-        return chain;
-      },
       insert: async (row: Record<string, unknown>) => {
         if (opts.auditError) return { error: { message: 'audit failed' } };
         inserted.push({ table, row });
@@ -91,7 +70,7 @@ function fakeAdmin(
       },
     })),
   };
-  return { client, inserted, updates, calls, restores, removals };
+  return { client, inserted, updates, calls, restores };
 }
 
 function deps({ admin, ...over }: Partial<Omit<InviteDeps, 'admin'>> & { admin?: ReturnType<typeof fakeAdmin> } = {}): { d: InviteDeps; fake: ReturnType<typeof fakeAdmin> } {
@@ -293,22 +272,19 @@ describe('inviteOrCreateUser: the rollback gives credited takes back', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('puts the address back on the takes linked to the new account, and removes the notifications, before the account', async () => {
+  it('gives the credit back (address on the takes, notifications removed) before the account goes', async () => {
     const { d, fake } = deps({ admin: fakeAdmin({ auditError: true }) });
     expect(await inviteOrCreateUser(d, 'create', { email: '  New.Person@Example.com ', role: 'member' })).toEqual({ ok: false, error: 'failed' });
     expect(fake.restores).toEqual([
-      { table: 'user_recordings', patch: { singer_email: 'new.person@example.com', singer_profile_id: null }, column: 'singer_profile_id', value: 'new-user-id' },
+      { name: 'fn_restore_credited_recordings', args: { p_user_id: 'new-user-id', p_email: 'new.person@example.com' } },
     ]);
-    expect(fake.removals).toEqual([
-      { table: 'notifications', filters: { actor_id: 'new-user-id', type: 'credited_singer_linked' } },
-    ]);
-    expect(fake.calls).toEqual(['restoreTakes', 'removeNotifications', 'deleteUser']);
+    expect(fake.calls).toEqual(['restoreTakes', 'deleteUser']);
   });
 
   it('does the same when the role cannot be set', async () => {
     const { d, fake } = deps({ admin: fakeAdmin({ roleError: true }) });
     await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' });
-    expect(fake.calls).toEqual(['restoreTakes', 'removeNotifications', 'deleteUser']);
+    expect(fake.calls).toEqual(['restoreTakes', 'deleteUser']);
   });
 
   it('still removes the account, and logs without the address, when the restore fails', async () => {
@@ -319,6 +295,14 @@ describe('inviteOrCreateUser: the rollback gives credited takes back', () => {
     const logged = JSON.stringify(errorSpy.mock.calls);
     expect(logged).toContain('restoring credited takes failed');
     expect(logged).not.toContain('secret.address');
+  });
+
+  it('still removes the account when the restore call itself throws', async () => {
+    const fake = fakeAdmin({ auditError: true });
+    fake.client.rpc.mockRejectedValueOnce(new Error('connection reset'));
+    const { d } = deps({ admin: fake });
+    expect(await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledWith('new-user-id');
   });
 
   it('leaves the takes alone for an invitation: the address is not confirmed, so nothing was linked', async () => {
