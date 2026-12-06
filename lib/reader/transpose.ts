@@ -1,5 +1,5 @@
 import ChordSheetJS from 'chordsheetjs';
-import { READABLE_CHORD, convertChordsOverLyricsToChordPro, isChordLine, isChordOrAlternative, isChordToken, isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
+import { READABLE_CHORD, convertChordsOverLyricsToChordPro, isBareChordLine, isChordOrAlternative, isChordToken, isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
 
 /**
  * Transpose for the reader toolbar (Epic 6.1, Story 6.1.10 / G2.5, #394).
@@ -107,7 +107,7 @@ export interface TransposeOptions {
 
 function firstChord(chordPro: string): string | null {
   for (const line of chordPro.split('\n')) {
-    const tokens = isChordLine(line) ? line.split(/\s+/) : [...line.matchAll(/\[([^\]\n]+)\]/g)].map((m) => m[1]);
+    const tokens = isBareChordLine(line) ? line.split(/\s+/) : [...line.matchAll(/\[([^\]\n]+)\]/g)].map((m) => m[1]);
     const chord = tokens.find((t) => isChordOrAlternative(t));
     if (chord) return chord.split('/')[0];
   }
@@ -171,7 +171,7 @@ export function transposeChordPro(content: string, semitones: number, options: T
     .map((line) => {
       const directive = line.match(KEY_DIRECTIVE);
       if (directive?.[1].trim()) accidental = accidentalFor(directive[1].trim());
-      return isChordLine(line)
+      return isBareChordLine(line)
         ? line.replace(/\S+/g, (tok) => transposeToken(tok, semitones, accidental))
         : line.replace(/\[([^\]\n]+)\]/g, (_m, chord: string) => `[${transposeToken(chord, semitones, accidental)}]`);
     })

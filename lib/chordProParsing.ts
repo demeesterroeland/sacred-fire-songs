@@ -114,6 +114,20 @@ export function hasChords(text: string): boolean {
     return lines.some(line => isChordLine(line));
 }
 
+/** A directive, or a line with a `[chord]` in it: it is ChordPro already. */
+function isChordProLine(line: string): boolean {
+    if (line.trim().startsWith('{')) return true;
+    return [...line.matchAll(/\[([^\][]*)\]/g)].some((m) => isChordOrAlternative(m[1]) || isReadableChord(m[1]));
+}
+
+/**
+ * A line of chords written above the lyrics. A ChordPro line never is one, whatever its words are ("A E" in a mantra).
+ * `hasChords` keeps the plain `isChordLine`, which the flags migration mirrors.
+ */
+export function isBareChordLine(line: string): boolean {
+    return !isChordProLine(line) && isChordLine(line);
+}
+
 export function convertChordsOverLyricsToChordPro(text: string): string {
     const lines = text.split('\n');
     const outputLines: string[] = [];
@@ -124,7 +138,7 @@ export function convertChordsOverLyricsToChordPro(text: string): string {
 
         // Check if current line is chords and next line exists and is NOT chords (lyrics)
         // Also ensure next line isn't metadata (starts with {)
-        if (isChordLine(currentLine) && nextLine !== undefined && !isChordLine(nextLine) && !nextLine.trim().startsWith('{')) {
+        if (isBareChordLine(currentLine) && nextLine !== undefined && !isBareChordLine(nextLine) && !nextLine.trim().startsWith('{')) {
             // Merge strategy
             const mergedLine = "";
             const lyricIndex = 0;
