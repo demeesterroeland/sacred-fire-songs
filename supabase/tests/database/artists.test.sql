@@ -2,7 +2,7 @@ BEGIN;
 
 -- Story 7.1.12 / D1.5 (#751): saving a song finds or creates its artist categories through
 -- public.fn_ensure_artist_categories. Names match literally (no wildcards), ignoring case and spacing.
-SELECT plan(12);
+SELECT plan(15);
 
 -- Seeded member: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13
 INSERT INTO public.categories (name, slug, emoji)
@@ -14,7 +14,8 @@ SELECT v.id::uuid, v.name, v.slug, '👤', (SELECT id FROM public.categories WHE
 FROM (VALUES
   ('75100000-0000-4000-8000-000000000001', 'AxB',     'artist-pgtap-751-axb'),
   ('75100000-0000-4000-8000-000000000002', 'Zora Pgtap El', 'artist-pgtap-751-zora'),
-  ('75100000-0000-4000-8000-000000000003', 'Pgtap Jose',    'artist-pgtap-jose')
+  ('75100000-0000-4000-8000-000000000003', 'Pgtap Jose',    'artist-pgtap-jose'),
+  ('75100000-0000-4000-8000-000000000004', U&'Pgtap Zzjos\00E9', 'artist-pgtap-zzjose')
 ) AS v(id, name, slug);
 
 SELECT has_function('public', 'fn_ensure_artist_categories', ARRAY['text[]'], 'fn_ensure_artist_categories(text[]) exists');
@@ -77,6 +78,20 @@ SELECT is(
   (SELECT slug FROM public.categories WHERE id = (public.fn_ensure_artist_categories(ARRAY['Pgtap José']))[1]),
   'artist-pgtap-jose-2',
   'Pgtap José gets the next free slug'
+);
+
+-- The same name in another Unicode form (NFD: "e" + combining accent, from pasted text or an imported file)
+-- is the existing artist (stored as NFC: one "é"), not a second identical-looking one.
+SELECT is(
+  (public.fn_ensure_artist_categories(ARRAY[U&'Pgtap Zzjose\0301']))[1],
+  '75100000-0000-4000-8000-000000000004'::uuid,
+  'the NFD spelling of a name reuses the NFC artist'
+);
+SELECT isnt(public.fn_ensure_artist_categories(ARRAY[U&'Pgtap Nfd Rene\0301']), ARRAY[]::uuid[], 'a name typed in NFD is saved');
+SELECT is(
+  (SELECT name FROM public.categories WHERE id = (public.fn_ensure_artist_categories(ARRAY[U&'Pgtap Nfd Rene\0301']))[1]),
+  U&'Pgtap Nfd Ren\00E9',
+  'a new artist typed in NFD is saved in NFC'
 );
 
 -- A name without Latin letters gets a URL-friendly slug derived from the name, not from the clock.

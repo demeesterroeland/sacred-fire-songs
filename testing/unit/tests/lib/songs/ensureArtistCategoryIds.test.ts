@@ -38,8 +38,20 @@ describe('ensureArtistCategoryIds', () => {
   });
 
   it('rejects instead of dropping an artist the database could not save', async () => {
-    const { client } = fakeSupabase({ data: null, error: { code: 'P0001', message: 'The artist "José" could not be saved' } });
+    const { client } = fakeSupabase({
+      data: null,
+      error: { code: 'P0001', hint: 'sfs_artist_not_saved', message: 'The artist "José" could not be saved' },
+    });
     await expect(ensureArtistCategoryIds(client, ['José'])).rejects.toMatchObject({ code: 'sfs_artist_not_saved' });
+  });
+
+  it.each([
+    ['an expired session', { code: 'PGRST301', message: 'JWT expired' }],
+    ['a refused write', { code: '42501', message: 'permission denied' }],
+    ['a network failure', { message: 'TypeError: Failed to fetch' }],
+  ])('passes %s through unchanged instead of calling it an unsaved artist', async (_label, cause) => {
+    const { client } = fakeSupabase({ data: null, error: cause });
+    await expect(ensureArtistCategoryIds(client, ['José'])).rejects.toBe(cause);
   });
 
   it('rejects when the database answers with fewer ids than artists', async () => {
