@@ -3,7 +3,7 @@
 -- for an admin with every scope, and a token session cannot read or change tokens.
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(23);
 
 INSERT INTO public.personal_access_tokens
   (id, owner_id, name, token_hash, token_prefix, scopes, expires_at)
@@ -19,11 +19,13 @@ SELECT is(
   (SELECT array_agg(p.proname::text ORDER BY p.proname)
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
-      AND p.proname IN ('admin_set_user_role', 'fn_admin_set_user_suspension', 'fn_catalog_edits_export',
-                        'fn_clear_catalog_edit', 'fn_create_pat')
+      AND p.proname IN ('admin_set_user_role', 'fn_accept_song_link_suggestion', 'fn_admin_set_user_suspension',
+                        'fn_catalog_edits_export', 'fn_clear_catalog_edit', 'fn_create_pat',
+                        'fn_decline_song_link_suggestion', 'fn_link_song_as_version', 'fn_reopen_song_link_suggestion')
       AND p.prosrc LIKE '%public.fn_refuse_pat_session()%'),
-  ARRAY['admin_set_user_role', 'fn_admin_set_user_suspension', 'fn_catalog_edits_export',
-        'fn_clear_catalog_edit', 'fn_create_pat'],
+  ARRAY['admin_set_user_role', 'fn_accept_song_link_suggestion', 'fn_admin_set_user_suspension',
+        'fn_catalog_edits_export', 'fn_clear_catalog_edit', 'fn_create_pat',
+        'fn_decline_song_link_suggestion', 'fn_link_song_as_version', 'fn_reopen_song_link_suggestion'],
   'every sensitive function calls fn_refuse_pat_session()'
 );
 
@@ -66,6 +68,31 @@ SELECT throws_ok(
   $$SELECT public.fn_create_pat('From a token', ARRAY['songs:read'], 30)$$,
   '42501', 'Not allowed with a personal access token',
   'admin token session: a token cannot create a token'
+);
+
+-- Linking songs and deciding link suggestions (#808)
+SELECT throws_ok(
+  $$SELECT public.fn_link_song_as_version(gen_random_uuid(), gen_random_uuid())$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: linking songs is refused'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fn_accept_song_link_suggestion(gen_random_uuid())$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: accepting a link suggestion is refused'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fn_decline_song_link_suggestion(gen_random_uuid())$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: declining a link suggestion is refused'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fn_reopen_song_link_suggestion(gen_random_uuid())$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: reopening a link suggestion is refused'
 );
 
 SELECT is_empty(
@@ -126,6 +153,12 @@ SELECT ok(NOT public.fn_is_pat_session(), 'fn_is_pat_session: false for a browse
 SELECT lives_ok(
   $$SELECT public.fn_catalog_edits_export()$$,
   'admin browser session: the catalog-edit export still works'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fn_decline_song_link_suggestion(gen_random_uuid())$$,
+  'P0002', 'Suggestion not found',
+  'admin browser session: a decision still reaches the suggestion lookup'
 );
 
 SELECT lives_ok(
