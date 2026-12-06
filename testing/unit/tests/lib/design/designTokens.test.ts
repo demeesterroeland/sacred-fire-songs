@@ -18,7 +18,8 @@ const s = loadTokenSources();
 describe('design tokens (sober style)', () => {
   it('defines light tokens and dark overrides', () => {
     expect(Object.keys(s.light).length).toBeGreaterThan(30);
-    expect(s.darkOverrides['--bg']).toBeDefined();
+    expect(s.darkOverrides['--bg']).toMatch(/\S/);
+    expect(s.darkOverrides['--bg']).not.toBe(s.light['--bg']);
   });
 
   it('every token used by the Tailwind theme exists in the style file', () => {

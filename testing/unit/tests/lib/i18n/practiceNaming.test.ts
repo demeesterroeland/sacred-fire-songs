@@ -87,7 +87,7 @@ describe.each([...SUPPORTED_LOCALES])('Practice naming (%s)', (locale) => {
   const d = dict(locale);
 
   it('defines every new key with a non-empty string', () => {
-    for (const key of NEW_KEYS) expect(d[key], key).toBeTruthy();
+    for (const key of NEW_KEYS) expect(d[key], key).toMatch(/\S/);
   });
 
   it('has removed the superseded keys', () => {

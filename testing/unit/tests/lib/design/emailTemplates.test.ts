@@ -81,7 +81,7 @@ describe('every e-mail follows the shared UX v3 layout', () => {
     const btn = button(html);
     if (!btn) return; // re-authentication shows a code, no link
     const href = btn.match(/href="([^"]+)"/)?.[1];
-    expect(href).toBeTruthy();
+    expect(href).toMatch(/\S/);
     expect(fallback(html)).toContain(`>${href}</a>`);
   });
 

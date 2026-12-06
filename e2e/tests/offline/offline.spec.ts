@@ -26,7 +26,7 @@ test.describe('Offline navigation @offline', () => {
     await page.goto('/songs');
     await waitForServiceWorker(page);
     const href = await songLink(page).getAttribute('href');
-    expect(href).toBeTruthy();
+    expect(href).toMatch(/^\/songs\//);
 
     await context.setOffline(true);
     // Client-side navigation, the path that fell back to the browser's error page.

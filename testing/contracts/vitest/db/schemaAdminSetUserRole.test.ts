@@ -32,7 +32,7 @@ const fn = (sql: string, name: string) =>
 
 describe('db-schema.sql: admin role change (Story 3.6.4)', () => {
   it.each(['admin_set_user_role', 'fn_guard_profile_fields'])('%s matches the migration', (name) => {
-    expect(fn(schema, name)).toBeDefined();
+    expect(fn(schema, name)).toMatch(/^create or replace function/i);
     expect(fn(schema, name)).toEqual(fn(latestMigration[name], name));
   });
 

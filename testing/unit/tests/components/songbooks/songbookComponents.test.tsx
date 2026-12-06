@@ -84,8 +84,8 @@ describe('SongbookPageContent', () => {
 
   it('anchors every row to its source ids, so the source line can jump to it', () => {
     const { container } = render(<SongbookPageContent book={book({ entries: [entry({ sourceIds: ['x1', 'x2'] })] })} />);
-    expect(container.querySelector('#source-x1')).toBeTruthy();
-    expect(container.querySelector('#source-x2')).toBeTruthy();
+    expect(container.querySelector('#source-x1')).toBeInstanceOf(HTMLElement);
+    expect(container.querySelector('#source-x2')).toBeInstanceOf(HTMLElement);
   });
 
   it('highlights the row and keeps the scroll offset for every merged anchor', () => {

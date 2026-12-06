@@ -63,20 +63,20 @@ describe('LoginForm login mode persistence (#770)', () => {
     render(<LoginForm />);
     fireEvent.click(screen.getByRole('button', { name: dict['auth.login.switchToPassword'] }));
 
-    expect(document.getElementById('password')).toBeTruthy();
+    expect(document.getElementById('password')).toBeInstanceOf(HTMLInputElement);
     expect(document.cookie).toContain('sfs_login_mode=password');
 
     // A fresh mount in the same browser opens straight in password mode.
     cleanup();
     render(<LoginForm />);
-    expect(document.getElementById('password')).toBeTruthy();
+    expect(document.getElementById('password')).toBeInstanceOf(HTMLInputElement);
     expect(screen.getByRole('button', { name: dict['auth.login.switchToMagicLink'] })).toBeTruthy();
   });
 
   it('updates cookie back to magic-link when switching back from password mode', () => {
     document.cookie = 'sfs_login_mode=password; Path=/';
     render(<LoginForm />);
-    expect(document.getElementById('password')).toBeTruthy();
+    expect(document.getElementById('password')).toBeInstanceOf(HTMLInputElement);
 
     fireEvent.click(screen.getByRole('button', { name: dict['auth.login.switchToMagicLink'] }));
     expect(document.getElementById('password')).toBeNull();
@@ -99,7 +99,7 @@ describe('LoginForm login mode persistence (#770)', () => {
     cookieJar.serverCookies.set('sfs_login_mode', 'password');
     const view = await LoginPage({ searchParams: Promise.resolve({}) });
     render(view);
-    expect(document.getElementById('password')).toBeTruthy();
+    expect(document.getElementById('password')).toBeInstanceOf(HTMLInputElement);
     expect(screen.getByRole('button', { name: dict['auth.login.switchToMagicLink'] })).toBeTruthy();
   });
 });

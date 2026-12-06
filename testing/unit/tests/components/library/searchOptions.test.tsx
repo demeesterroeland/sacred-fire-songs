@@ -81,7 +81,7 @@ describe('TagSelector', () => {
     const chip = screen.getByRole('button', { name: /Fire/ });
     expect(chip.getAttribute('aria-pressed')).toBe('true');
     expect(chip.className).toMatch(/bg-chip-active/);
-    expect(chip.querySelector('svg')).toBeTruthy(); // the check
+    expect(chip.querySelector('svg')).toBeInstanceOf(SVGSVGElement); // the check
     expect(countPaletteClasses(container.innerHTML)).toBe(0);
   });
 

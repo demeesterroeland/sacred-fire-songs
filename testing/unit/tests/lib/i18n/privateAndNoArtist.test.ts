@@ -25,14 +25,14 @@ describe.each([...SUPPORTED_LOCALES])('Song visibility wording (%s)', (locale) =
   it('no song-visibility label uses the local word for "draft" (#564)', () => {
     const d = dict(locale);
     for (const key of SONG_VISIBILITY_KEYS) {
-      expect(d[key], key).toBeTruthy();
+      expect(d[key], key).toMatch(/\S/);
       expect(d[key], key).not.toMatch(DRAFT_WORD);
     }
   });
 
   it('has its own "No artist", different from "Traditional" (#565)', () => {
     const d = dict(locale);
-    expect(d['song.noArtist'], 'song.noArtist').toBeTruthy();
+    expect(d['song.noArtist'], 'song.noArtist').toMatch(/\S/);
     expect(d['song.noArtist']).not.toBe(d['song.traditional']);
     expect(d['admin.detail.unknownArtist']).toBe(d['song.noArtist']);
   });

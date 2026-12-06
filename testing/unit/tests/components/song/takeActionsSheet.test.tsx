@@ -93,7 +93,7 @@ describe('TakeActionsSheet', () => {
   it('offers a 32 px drag handle', () => {
     const { dialog } = open();
     const handle = dialog.querySelector('[data-sheet-handle]') as HTMLElement;
-    expect(handle).toBeTruthy();
+    expect(handle).toBeInstanceOf(HTMLElement);
     expect(handle.className).toContain('h-8');
   });
 
@@ -156,7 +156,7 @@ describe('copy', () => {
     ];
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
-      for (const k of keys) expect(d[k], `${locale} ${k}`).toBeTruthy();
+      for (const k of keys) expect(d[k], `${locale} ${k}`).toMatch(/\S/);
     }
   });
 });

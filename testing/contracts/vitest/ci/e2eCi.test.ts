@@ -14,7 +14,7 @@ describe('PR E2E local Supabase contract', () => {
   const scripts = runScripts(wf).join('\n');
 
   it('runs PR smoke tests against a local Supabase stack', () => {
-    expect(prJob, 'e2e job').toBeDefined();
+    expect(prJob, 'e2e job').toHaveProperty('steps');
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
     expect(actionRefs(wf)).toContain('supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb');
     expect(scripts).toContain('supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor');
@@ -42,7 +42,7 @@ describe('PR E2E local Supabase contract', () => {
   it('preserves hosted staging for schedule and manual full runs', () => {
     expect(hasTrigger(wf, 'schedule')).toBe(true);
     expect(hasTrigger(wf, 'workflow_dispatch')).toBe(true);
-    expect(hostedJob, 'e2e-hosted job').toBeDefined();
+    expect(hostedJob, 'e2e-hosted job').toHaveProperty('steps');
     expect(hostedJob?.steps?.map((step) => step.run ?? '').join('\n')).toContain('npx playwright test');
   });
 

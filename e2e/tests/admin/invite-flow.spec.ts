@@ -72,7 +72,7 @@ test.describe('Admin invites a user and the user signs in (#275)', () => {
       test.skip(!raw, 'the local stack still renders the default invite template: restart it (npx supabase stop && npx supabase start)');
       const emailed = new URL(raw!.replace(/&amp;/g, '&'));
       expect(emailed.searchParams.get('type')).toBe('invite');
-      expect(emailed.searchParams.get('token_hash')).toBeTruthy();
+      expect(emailed.searchParams.get('token_hash')).toMatch(/\S/);
 
       // 3. Another browser (no admin session) follows the link on the app under test. The auth server
       // builds the link from its own site URL, so the origin is rewritten onto the app under test.

@@ -91,7 +91,7 @@ describe('lock and globe', () => {
   it.each([[false, 'Private'], [true, 'Public']] as const)('public=%s says "%s" to a screen reader and on hover', (isPublic, label) => {
     const { container } = render(<VisibilityIcon isPublic={isPublic} className="size-4" />);
     expect(screen.getByText(label).className).toContain('sr-only');
-    expect(container.querySelector(`[title="${label}"]`)).toBeTruthy();
+    expect(container.querySelector(`[title="${label}"]`)).toBeInstanceOf(Element);
   });
 
   // #488 owner review: playlist rows dropped their leading icon (the section headings say private or public).
@@ -102,8 +102,8 @@ describe('lock and globe', () => {
   it('the label exists in every language', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
-      expect(d['song.visibility.private'], locale).toBeTruthy();
-      expect(d['song.visibility.public'], locale).toBeTruthy();
+      expect(d['song.visibility.private'], locale).toMatch(/\S/);
+      expect(d['song.visibility.public'], locale).toMatch(/\S/);
     }
   });
 });
@@ -126,8 +126,8 @@ describe('song page', () => {
     expect(meta).toContain("song.meta.hideDetails");
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
-      expect(d['song.meta.showDetails'], locale).toBeTruthy();
-      expect(d['song.meta.hideDetails'], locale).toBeTruthy();
+      expect(d['song.meta.showDetails'], locale).toMatch(/\S/);
+      expect(d['song.meta.hideDetails'], locale).toMatch(/\S/);
       expect(d, locale).not.toHaveProperty(['song.meta.showTags']);
     }
   });

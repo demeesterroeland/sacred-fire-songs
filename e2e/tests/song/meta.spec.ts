@@ -126,7 +126,7 @@ test('the technical line keeps the beats on screen on a phone', async ({ page })
      LIMIT 1`);
   const target = rows[0];
   // Fail, not skip, when the seed has no such song: a vacuous pass would hide a regression.
-  expect(target, 'seed has a public song with lyrics').toBeTruthy();
+  expect(target, 'seed has a public song with lyrics').toHaveProperty('id');
   await client.query('UPDATE public.song_versions SET beats = $1 WHERE id = $2', ['8y4 then 6y3 to the end', target.version_id]);
   try {
     await page.goto(`/songs/${target.id}?version=${target.version_id}`);

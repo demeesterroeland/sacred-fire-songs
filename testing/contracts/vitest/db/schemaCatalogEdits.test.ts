@@ -49,14 +49,14 @@ describe('db-schema.sql: catalog edit markers (Story 6.2.21)', () => {
     '%s matches the migration and pins search_path',
     (name) => {
       const inSchema = fn(schema, name);
-      expect(inSchema).toBeDefined();
+      expect(inSchema).toMatch(/^create or replace function/i);
       expect(inSchema).toEqual(fn(latestMigration[name], name));
       expect(inSchema).toContain("set search_path = ''");
     }
   );
 
   it.each(['compositions', 'song_versions'])('the %s trigger tracks the same columns as the migration', (table) => {
-    expect(trigger(schema, table)).toBeDefined();
+    expect(trigger(schema, table)).toMatch(/^create trigger/i);
     expect(trigger(schema, table)).toEqual(trigger(migration, table));
   });
 

@@ -11,14 +11,14 @@ const root = join(__dirname, '..', '..', '..', '..');
 function appColumns(): string[] {
   const src = readFileSync(join(root, 'lib/actions/rehearsal.ts'), 'utf8');
   const match = src.match(/const RECORDING_COLUMNS =([\s\S]*?);/);
-  expect(match, 'RECORDING_COLUMNS not found').toBeTruthy();
+  expect(match?.[1], 'RECORDING_COLUMNS not found').toMatch(/"/);
   const joined = [...match![1].matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('');
   return joined.split(',').map((c) => c.trim()).filter(Boolean).sort();
 }
 
 function grantedColumns(sql: string): string[] {
   const match = sql.match(/grant select \(([^)]*)\)\s*on public\.user_recordings to anon, authenticated/i);
-  expect(match, 'column grant on user_recordings not found').toBeTruthy();
+  expect(match?.[1], 'column grant on user_recordings not found').toMatch(/\bid\b/);
   return match![1].split(',').map((c) => c.trim()).filter(Boolean).sort();
 }
 
