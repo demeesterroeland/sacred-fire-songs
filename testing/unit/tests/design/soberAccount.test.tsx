@@ -100,7 +100,10 @@ describe('sober account settings', () => {
     expect(signOutAll.className).toMatch(/\btext-danger\b/);
     expect(screen.getByText(dict['settings.security.emailReverifyHint'])).toBeTruthy();
 
-    // Password visibility buttons are 44 px targets and toggle translated labels.
+    // Password visibility buttons appear once a char is entered, use 44 px targets, and toggle translated labels.
+    expect(screen.queryAllByRole('button', { name: dict['settings.security.showPassword'] })).toHaveLength(0);
+    fireEvent.change(document.getElementById('security-new-password')!, { target: { value: 'a' } });
+    fireEvent.change(document.getElementById('security-confirm-password')!, { target: { value: 'a' } });
     const showBtns = screen.getAllByRole('button', { name: dict['settings.security.showPassword'] });
     expect(showBtns).toHaveLength(2);
     expect(showBtns[0].className).toMatch(/\bsize-tap\b/);
