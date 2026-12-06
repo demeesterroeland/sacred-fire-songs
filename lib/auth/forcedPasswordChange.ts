@@ -12,6 +12,8 @@
  * server stays directly reachable with their token. Row-level security remains the source of truth.
  */
 
+import { PASSWORD_CHANGE_REQUIRED_NOTICE } from '@/lib/auth/notice';
+
 /** The `app_metadata` key. Written by admin code with the secret key only. */
 export const MUST_CHANGE_PASSWORD_KEY = 'must_change_password';
 
@@ -75,5 +77,7 @@ export function forcedPasswordDecision(request: { method: string; pathname: stri
   if (!isNavigation) return { kind: 'deny' };
 
   const wanted = wantedPage(pathname, request.search ?? '');
-  return { kind: 'redirect', href: wanted === '/' ? FORCED_PASSWORD_PATH : `${FORCED_PASSWORD_PATH}?next=${encodeURIComponent(wanted)}` };
+  // `message` only lets the page explain why the person is here; access never depends on it.
+  const page = `${FORCED_PASSWORD_PATH}?message=${PASSWORD_CHANGE_REQUIRED_NOTICE}`;
+  return { kind: 'redirect', href: wanted === '/' ? page : `${page}&next=${encodeURIComponent(wanted)}` };
 }
