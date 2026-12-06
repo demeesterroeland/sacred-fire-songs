@@ -594,7 +594,7 @@ IMMUTABLE
 PARALLEL SAFE
 SET search_path = ''
 AS $$
-  SELECT lower(btrim(regexp_replace(p_name, '\s+', ' ', 'g')));
+  SELECT lower(btrim(regexp_replace(normalize(p_name, NFC), '\s+', ' ', 'g')));
 $$;
 
 COMMENT ON FUNCTION public.fn_artist_name_key(text) IS
@@ -661,7 +661,7 @@ BEGIN
   END IF;
 
   FOREACH v_raw IN ARRAY p_names LOOP
-    v_name := btrim(regexp_replace(coalesce(v_raw, ''), '\s+', ' ', 'g'));
+    v_name := btrim(regexp_replace(normalize(coalesce(v_raw, ''), NFC), '\s+', ' ', 'g'));
     CONTINUE WHEN v_name = '';
 
     SELECT id INTO v_id
