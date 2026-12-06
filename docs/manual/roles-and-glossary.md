@@ -60,7 +60,7 @@
 | Smart playlist | Automatic list (Favorites, Your Songs, Private, Your recordings). |
 | Private song | A song that is not public; it is visible to its owner and admins. The app labels its visibility **Private**, not Draft. |
 | No artist | The localized label shown when a song has no author; **Traditional** is shown only when it was entered as an author. |
-| Artist | A person or group credited on a song. One artist per name, ignoring capitals and spacing but not accents ("José" and "Jose" are two artists). In the data a song's artists live in three places: the author text as entered (`original_author`), the list of credited names (`authors`), and one artist category per name under **Artists** (listed with the categories); saving a song keeps all three in step and never drops an artist. |
+| Artist | A person or group credited on a song. One artist per name, ignoring capitals and spacing but not accents ("José" and "Jose" are two artists; the artist filter and the Artists page ignore accents and show them as one). In the data a song's artists live in three places: the author text as entered (`original_author`), the list of credited names (`authors`), and one artist category per name under **Artists** (listed with the categories); saving a song never drops an artist. An edit does not yet unlink the artist category of a removed or renamed artist (#803). |
 | Magic Link | Sign-in link sent by e-mail, no password needed. |
 | ChordPro (.cho) | Text format for songs with chords in brackets. |
 | Capo | Fret where the capo goes; shown above the lyrics. |

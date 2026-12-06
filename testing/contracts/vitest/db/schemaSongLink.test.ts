@@ -52,7 +52,7 @@ describe('db-schema.sql: link a song as a version (Story 6.2.9)', () => {
 
   it.each(FUNCTIONS)('%s matches the migration and pins search_path', (name) => {
     const inSchema = fn(schema, name);
-    expect(inSchema, name).toBeTruthy();
+    expect(inSchema, name).toMatch(/^create or replace function/i);
     expect(inSchema).toBe(fn(CHANGED_LATER.has(name) ? tokenGuard : migration, name));
     expect(inSchema).toContain("set search_path = ''");
   });

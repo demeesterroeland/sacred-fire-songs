@@ -8,7 +8,7 @@ describe('pr-lint pending baseline warning', () => {
   const step = steps.find((s) => s.run?.includes('scripts/cicd/lib/pendingBaselineWarning.mjs'));
 
   it('is a step of pr-policy that cannot fail the job', () => {
-    expect(step).toBeDefined();
+    expect(step, 'pending baseline step in pr-policy').toHaveProperty('run');
     expect(step!['continue-on-error']).toBe(true);
   });
 

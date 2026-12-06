@@ -33,7 +33,7 @@ describe('GuestDraftBanner', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
       for (const k of ['songForm.guestDraft.title', 'songForm.guestDraft.body', 'songForm.guestDraft.signIn']) {
-        expect(d[k], `${locale} ${k}`).toBeTruthy();
+        expect(d[k], `${locale} ${k}`).toMatch(/\S/);
       }
     }
   });

@@ -131,12 +131,12 @@ describe('song flags: the SQL rule and the TypeScript rule agree (#551)', () => 
   });
 
   it('a migration defines the permanent rule public.fn_has_chords', () => {
-    expect(ruleMigration(), 'no migration creates public.fn_has_chords(text)').toBeDefined();
+    expect(ruleMigration(), 'no migration creates public.fn_has_chords(text)').toMatch(/create or replace function public\.fn_has_chords/i);
   });
 
   it('gives the same answers for chords, melody and whole songs', async () => {
     const sql = ruleMigration();
-    expect(sql, 'no migration creates public.fn_has_chords(text)').toBeDefined();
+    expect(sql, 'no migration creates public.fn_has_chords(text)').toMatch(/create or replace function public\.fn_has_chords/i);
     const db = new PGlite();
     try {
       await db.exec(sql!);

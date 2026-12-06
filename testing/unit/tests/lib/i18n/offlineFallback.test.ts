@@ -12,7 +12,7 @@ describe('service worker (public/sw.js)', () => {
   it('stores the offline page on install', async () => {
     const sw = loadServiceWorker();
     await sw.install();
-    expect(await sw.caches.match('/offline.html')).toBeDefined();
+    expect(await sw.caches.match('/offline.html')).toMatchObject({ url: '/offline.html' });
   });
 
   it('answers a page navigation with the offline page while offline', async () => {
@@ -64,7 +64,7 @@ describe('offline page (public/offline.html)', () => {
     for (const locale of SUPPORTED_LOCALES) {
       for (const key of OFFLINE_KEYS) {
         const expected = DICTIONARIES[locale][key];
-        expect(expected, `${locale} ${key} missing from messages/${locale}.ts`).toBeTruthy();
+        expect(expected, `${locale} ${key} missing from messages/${locale}.ts`).toMatch(/\S/);
         expect(messages[locale][key], `${locale} ${key}`).toBe(expected);
       }
     }

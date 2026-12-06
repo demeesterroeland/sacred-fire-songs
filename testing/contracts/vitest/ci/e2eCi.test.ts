@@ -27,7 +27,7 @@ describe('PR E2E local Supabase contract', () => {
   const scripts = runScripts(wf).join('\n');
 
   it('runs PR smoke tests against a local Supabase stack', () => {
-    expect(prJob, 'e2e job').toBeDefined();
+    expect(prJob, 'e2e job').toHaveProperty('steps');
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
     expect(prJob?.if).toBe("github.event_name == 'pull_request'");
     expect(actionRefs(wf)).toContain('supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb');
@@ -79,7 +79,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   });
 
   it('defines an e2e-full job that never runs on pull requests', () => {
-    expect(full, 'e2e-full job').toBeDefined();
+    expect(full, 'e2e-full job').toHaveProperty('steps');
     expect(full?.if).toBe("github.event_name != 'pull_request'");
   });
 
@@ -120,7 +120,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   });
 
   it('merges the shard reports into one uploaded HTML report', () => {
-    expect(merge, 'merge-reports job').toBeDefined();
+    expect(merge, 'merge-reports job').toHaveProperty('steps');
     expect(merge?.needs).toEqual(['e2e-full']);
     expect(merge?.if).toBe("${{ !cancelled() && github.event_name != 'pull_request' }}");
     const steps = merge?.steps ?? [];

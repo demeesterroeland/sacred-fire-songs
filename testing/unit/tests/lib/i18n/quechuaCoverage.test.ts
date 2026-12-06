@@ -19,7 +19,7 @@ const LEGAL_BODY = LEGAL_KEYS.filter((k) => /^legal\.(terms|privacy)\./.test(k))
 
 describe('qu coverage', () => {
   it.each(TRANSLATED)('%s is not the English text', (key) => {
-    expect(qu[key], key).toBeTruthy();
+    expect(qu[key], key).toMatch(/\S/);
     expect(qu[key], key).not.toBe(en[key]);
   });
   it('keeps the placeholder of the operator line', () => {

@@ -80,7 +80,7 @@ describe('SongCard match hint', () => {
     render(<SongCard id="s1" title="Huey Tonantzin" author="Anna Lee" matchHint="Also known as Gran Venerable Madre Tierra" />);
     const link = screen.getByRole('link', { name: 'View Huey Tonantzin' });
     const hint = screen.getByTestId('song-row-match');
-    expect(hint.id).toBeTruthy();
+    expect(hint.id).toMatch(/\S/);
     expect(link.getAttribute('aria-describedby')).toBe(hint.id);
   });
 

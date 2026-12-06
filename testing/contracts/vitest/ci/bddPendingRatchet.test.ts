@@ -33,7 +33,7 @@ describe('CI pending-scenario ratchet', () => {
       (s) => s.job === job && s.run.trim() === `node scripts/cicd/lib/bddPendingRatchet.mjs ${profile}`,
     );
 
-    expect(ratchet, `ratchet step for ${profile} in job ${job}`).toBeDefined();
+    expect(ratchet, `ratchet step for ${profile} in job ${job}`).toHaveProperty('step');
     expect(ratchet!.index).toBeGreaterThan(index);
     expect(ratchet!.step['continue-on-error']).toBeUndefined();
     expect(ratchet!.step.if).toBeUndefined();
@@ -62,7 +62,7 @@ describe('CI keeps the reports the ratchet read', () => {
       (s) => s.job === 'db' && s.step.uses?.startsWith('actions/upload-artifact@') && String(s.step.with?.path).includes('reports/cucumber/'),
     );
 
-    expect(upload, 'upload step in job db').toBeDefined();
+    expect(upload, 'upload step in job db').toHaveProperty('step');
     expect(upload!.step.if).toBe('always()');
   });
 });

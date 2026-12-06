@@ -57,7 +57,7 @@ describe('ChordPreview', () => {
         'songForm.upload.error',
         'songForm.upload.tooLarge',
       ]) {
-        expect(d[k], `${locale} ${k}`).toBeTruthy();
+        expect(d[k], `${locale} ${k}`).toMatch(/\S/);
       }
     }
   });

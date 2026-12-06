@@ -384,7 +384,7 @@ describe('the minted JWT never leaves the server (#709)', () => {
     const caller = await authenticateMcpRequest(withToken(), deps);
     const returned = { ...caller, supabase: undefined };
     const jwt = tokenJwts[0];
-    expect(jwt).toBeTruthy();
+    expect(jwt).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
     const serialized = JSON.stringify(returned);
     expect(serialized).not.toContain(jwt);
     expect(serialized).not.toContain(jwt.split('.')[2]);

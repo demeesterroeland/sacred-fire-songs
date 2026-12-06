@@ -114,7 +114,7 @@ describe('SongMenuSheet', () => {
 
   it('is a place where touches do not stop auto-scroll', () => {
     setup();
-    expect(screen.getByRole('dialog').closest('[data-autoscroll-keep]') ?? screen.getByRole('dialog').hasAttribute('data-autoscroll-keep')).toBeTruthy();
+    expect(screen.getByRole('dialog').closest('[data-autoscroll-keep]')).toBeInstanceOf(HTMLElement);
   });
 });
 

@@ -168,7 +168,7 @@ describe('source copy in every locale', () => {
     for (const [locale, dict] of Object.entries(DICTIONARIES)) {
       for (const [key, placeholder] of Object.entries(keys)) {
         const value = (dict as Record<string, string>)[key];
-        expect(value, `${locale} ${key}`).toBeTruthy();
+        expect(value, `${locale} ${key}`).toMatch(/\S/);
         if (placeholder) expect(value, `${locale} ${key}`).toContain(placeholder);
       }
     }

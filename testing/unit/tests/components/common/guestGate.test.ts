@@ -48,10 +48,10 @@ describe('GuestGate reason keys', () => {
       const dict = DICTIONARIES[locale] as Record<string, string>;
       for (const feature of GUEST_GATE_FEATURES) {
         const { title, reason } = guestGateKeys(feature);
-        expect(dict[title], `${locale} ${title}`).toBeTruthy();
-        expect(dict[reason], `${locale} ${reason}`).toBeTruthy();
+        expect(dict[title], `${locale} ${title}`).toMatch(/\S/);
+        expect(dict[reason], `${locale} ${reason}`).toMatch(/\S/);
       }
-      expect(dict['guestGate.signIn'], `${locale} guestGate.signIn`).toBeTruthy();
+      expect(dict['guestGate.signIn'], `${locale} guestGate.signIn`).toMatch(/\S/);
     }
   });
 });

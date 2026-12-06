@@ -27,7 +27,7 @@ describe('SuggestionsSlot', () => {
     const slot = screen.getByTestId('search-suggestions-slot');
     expect(slot.contains(panel)).toBe(true);
     // The slot comes before the list in the document: opening the panel pushes the list down.
-    expect(slot.compareDocumentPosition(screen.getByTestId('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(slot.compareDocumentPosition(screen.getByTestId('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // And it takes part in the flow (never positioned out of it).
     expect(slot.className).not.toMatch(/\babsolute\b|\bfixed\b/);
   });

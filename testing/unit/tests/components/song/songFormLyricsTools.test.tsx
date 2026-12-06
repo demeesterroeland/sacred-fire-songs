@@ -199,7 +199,7 @@ describe('SongForm lyrics tools', () => {
   it('has the size error in every language', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
-      expect(d['songForm.upload.tooLarge'], `${locale} songForm.upload.tooLarge`).toBeTruthy();
+      expect(d['songForm.upload.tooLarge'], `${locale} songForm.upload.tooLarge`).toMatch(/\S/);
     }
   });
 });

@@ -44,7 +44,7 @@ test.beforeAll(async () => {
 });
 
 async function openSong(page: Page, id: string) {
-  expect(id, 'the seed has a public one-version song of the shape this test needs').toBeTruthy();
+  expect(id, 'the seed has a public one-version song of the shape this test needs').toMatch(/^[0-9a-f-]{36}$/);
   await page.goto(`/songs/${id}`);
   await page.evaluate(() => localStorage.setItem('sacred-fire-songs-locale', 'en'));
   await page.reload();

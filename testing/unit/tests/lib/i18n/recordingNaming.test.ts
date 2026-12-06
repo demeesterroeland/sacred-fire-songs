@@ -28,7 +28,7 @@ describe.each([...SUPPORTED_LOCALES])('Recording naming (%s)', (locale) => {
 
   it('has no "Record Audio" second name: the recorder toggle is called Record like the Practice tab', () => {
     expect(Object.keys(dict(locale))).not.toContain('recorder.tab.recordAudio');
-    expect(dict(locale)['recorder.tab.record']).toBeTruthy();
+    expect(dict(locale)['recorder.tab.record']).toMatch(/\S/);
   });
 });
 

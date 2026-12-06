@@ -52,13 +52,13 @@ describe('PDF Export - TDD Suite', () => {
             const introSection = formatted.sections.find(s =>
                 s.lines.some(l => l.items.some(i => i.comment === 'Intro'))
             );
-            expect(introSection).toBeDefined();
+            expect(introSection).toHaveProperty('lines');
 
             // Verify chords are paired with atomized lyrics
             const lyricLine = formatted.sections.flatMap(s => s.lines).find(l =>
                 l.items.some(i => i.chords === 'Am' && i.lyrics?.includes('Morning'))
             );
-            expect(lyricLine).toBeDefined();
+            expect(lyricLine).toHaveProperty('items');
         });
 
         it('extracts metadata embedded directly in ChordPro directives when missing from root object', () => {

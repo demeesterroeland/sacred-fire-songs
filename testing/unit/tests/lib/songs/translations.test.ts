@@ -49,7 +49,7 @@ describe('languageOptions', () => {
   it('every app language names the three views and the language switch', () => {
     for (const locale of Object.keys(DICTIONARIES) as (keyof typeof DICTIONARIES)[]) {
       for (const key of ['song.translation.view.original', 'song.translation.view.translation', 'song.translation.view.both', 'song.language.label']) {
-        expect((DICTIONARIES[locale] as Record<string, string>)[key], `${locale} ${key}`).toBeTruthy();
+        expect((DICTIONARIES[locale] as Record<string, string>)[key], `${locale} ${key}`).toMatch(/\S/);
       }
     }
   });

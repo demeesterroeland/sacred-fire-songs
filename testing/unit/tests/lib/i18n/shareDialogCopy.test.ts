@@ -24,8 +24,8 @@ describe('share dialog copy (#603)', () => {
     const dict = DICTIONARIES[locale] as Record<string, string>;
     expect(dict['recording.sharing.cannotDownload'], 'old key is gone').toBeUndefined();
     const notice = dict['recording.sharing.respectNotice'];
-    expect(notice, 'respect notice').toBeTruthy();
-    expect(dict['recording.sharing.downloadOwnerOnly'], 'owner-only download message').toBeTruthy();
+    expect(notice, 'respect notice').toMatch(/\S/);
+    expect(dict['recording.sharing.downloadOwnerOnly'], 'owner-only download message').toMatch(/\S/);
     for (const value of Object.values(dict)) expect(value).not.toMatch(OLD_PROMISE[locale]);
   });
 

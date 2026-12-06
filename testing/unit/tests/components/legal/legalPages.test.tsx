@@ -155,7 +155,7 @@ describe('the privacy text names what the operator can reach', () => {
     expect(section.paragraphKeys).toContain('legal.privacy.visible.p5');
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale as keyof typeof DICTIONARIES] as Record<string, string>;
-      expect(d['legal.privacy.visible.p5'], locale).toBeTruthy();
+      expect(d['legal.privacy.visible.p5'], locale).toMatch(/\S/);
     }
     expect(dict['legal.privacy.visible.p5']).toMatch(/private recordings/i);
   });

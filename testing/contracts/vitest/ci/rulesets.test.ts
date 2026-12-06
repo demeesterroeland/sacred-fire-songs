@@ -37,8 +37,8 @@ describe.each([
   });
 
   it('blocks force pushes and deletion, requires a PR with resolved threads', () => {
-    expect(rule(rs, 'non_fast_forward')).toBeDefined();
-    expect(rule(rs, 'deletion')).toBeDefined();
+    expect(rule(rs, 'non_fast_forward')).toMatchObject({ type: 'non_fast_forward' });
+    expect(rule(rs, 'deletion')).toMatchObject({ type: 'deletion' });
     expect(rule(rs, 'pull_request')?.parameters?.required_review_thread_resolution).toBe(true);
   });
 

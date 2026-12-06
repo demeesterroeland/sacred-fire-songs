@@ -92,7 +92,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
     '%s matches the migration and pins search_path',
     (name) => {
       const inSchema = fn(schema, name);
-      expect(inSchema, name).toBeTruthy();
+      expect(inSchema, name).toMatch(/^create or replace function/i);
       expect(inSchema).toBe(fn(latest(name), name));
       expect(inSchema).toContain("set search_path = ''");
     }
