@@ -1,0 +1,83 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { MUST_CHANGE_PASSWORD_KEY, mustChangePassword } from '@/lib/auth/forcedPasswordChange';
+
+/**
+ * The person chooses a new password (Story 3.6.10, #719). Behind `POST /auth/update-password/submit`,
+ * used by the "Choose a new password" page for both a forced change after a one-time password and the
+ * reset by e-mail.
+ *
+ * Pure of Next.js: the signed-in user, the user's own auth client, the secret-key client and the
+ * "is this the current password?" probe are passed in, so the rules run in unit tests.
+ *
+ * - The caller is the signed-in user, verified by the auth server (`getUser`), never a user id from the request.
+ * - Flagged person: the new password and the cleared flag go in ONE admin call. There is no state with a
+ *   new password and a flag that is still set (or the other way round), so there is no partial failure to
+ *   recover from: when the call fails nothing changed and the same request can simply be sent again.
+ *   The flag can therefore not be cleared without a new password.
+ * - The auth server accepts a "new" password that equals the old one when an admin sets it (the person's
+ *   own `updateUser` would refuse it), so `passwordMatchesCurrent` rejects the one-time password first.
+ * - An admin password change ends the person's sessions, so the person is signed in again with the new
+ *   password through `userAuth` (which sets the session cookies). If that step fails the change is still
+ *   done and the person signs in with the new password: `signedIn: false`.
+ * - Everybody else changes the password with their own `updateUser`, as before.
+ */
+export type ChangePasswordError = 'unauthenticated' | 'invalid' | 'samePassword' | 'weakPassword' | 'notConfigured' | 'failed';
+
+export type ChangePasswordResult =
+  | { ok: true; forced: boolean; signedIn: boolean }
+  | { ok: false; error: ChangePasswordError };
+
+type AuthError = { code?: string; message?: string } | null;
+
+export interface ChangePasswordDeps {
+  /** The signed-in user as the auth server sees them now (fresh `app_metadata`); null when signed out. */
+  getUser: () => Promise<{ id: string; email?: string | null; app_metadata?: Record<string, unknown> | null } | null>;
+  /** The person's own client (session cookies). */
+  userAuth: {
+    updateUser: (attrs: { password: string }) => Promise<{ error: AuthError }>;
+    signInWithPassword: (credentials: { email: string; password: string }) => Promise<{ error: AuthError }>;
+  };
+  /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
+  admin: Pick<SupabaseClient, 'auth'> | null;
+  /** True when `email` + `password` is the person's current password (a sign-in on a throwaway client). */
+  passwordMatchesCurrent: (email: string, password: string) => Promise<boolean>;
+}
+
+const MAX_PASSWORD_LENGTH = 256;
+
+export async function changePassword(deps: ChangePasswordDeps, input: unknown): Promise<ChangePasswordResult> {
+  const user = await deps.getUser();
+  if (!user) return { ok: false, error: 'unauthenticated' };
+  if (typeof input !== 'string' || input.length === 0 || input.length > MAX_PASSWORD_LENGTH) return { ok: false, error: 'invalid' };
+  const password = input;
+
+  if (!mustChangePassword(user)) {
+    const { error } = await deps.userAuth.updateUser({ password });
+    if (error) return { ok: false, error: error.code === 'same_password' ? 'samePassword' : error.code === 'weak_password' ? 'weakPassword' : 'failed' };
+    return { ok: true, forced: false, signedIn: true };
+  }
+
+  const admin = deps.admin;
+  if (!admin) return { ok: false, error: 'notConfigured' };
+  const email = user.email;
+  if (!email) return { ok: false, error: 'failed' };
+
+  if (await deps.passwordMatchesCurrent(email, password)) return { ok: false, error: 'samePassword' };
+
+  try {
+    // `null` removes the key (the auth server merges `app_metadata` and drops keys set to null).
+    const { error } = await admin.auth.admin.updateUserById(user.id, { password, app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: null } });
+    if (error) {
+      if (error.code === 'weak_password') return { ok: false, error: 'weakPassword' };
+      console.error('[changePassword] admin password change failed', error);
+      return { ok: false, error: 'failed' };
+    }
+  } catch (err) {
+    console.error('[changePassword] admin password change threw', err);
+    return { ok: false, error: 'failed' };
+  }
+
+  const { error: signInError } = await deps.userAuth.signInWithPassword({ email, password });
+  if (signInError) console.error('[changePassword] signing in again failed', signInError);
+  return { ok: true, forced: true, signedIn: !signInError };
+}
