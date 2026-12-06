@@ -33,12 +33,14 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     Then the second tab is selected
 
   @e2e
+  @scenario:6.1.34-automated-audit
   Scenario: Automated audit
     Given the song page with the Practice drawer open
     When axe-core runs
     Then there are no serious or critical violations
 
   @e2e
+  @scenario:6.1.34-every-state-guest-or-member
   Scenario: Every state a guest or member can reach is audited, light and dark
     Given a guest and a member on a phone, in light and in dark
     When axe-core runs on the song page, the Practice Listen tab, the Practice Record tab and the recorder
@@ -46,6 +48,7 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     Then there are no serious, critical, moderate or minor violations and no rule is excluded
 
   @e2e
+  @scenario:6.1.34-practice-modal-dialog-gives-focus
   Scenario: Practice is a modal dialog that gives focus back
     Given the song page on a phone with a keyboard
     When the user opens Practice with Enter
@@ -55,12 +58,14 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     Then Practice closes and focus is back on the Practice button
 
   @e2e
+  @scenario:6.1.34-sheets-dialogs-return-focus-their
   Scenario: Sheets and dialogs return focus to their opener
     Given a take with the actions sheet, the playlist sheet and the song menu
     When each one is closed with Escape
     Then focus is back on the control that opened it
 
   @e2e
+  @scenario:6.1.34-recorder-announces-what-does
   Scenario: The recorder announces what it does
     Given the recorder is open
     When the user starts, pauses, resumes and stops a take
@@ -68,6 +73,7 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     And every control has an accessible name
 
   @e2e
+  @scenario:6.1.34-delete-confirmation-real-dialog
   Scenario: The delete confirmation is a real dialog
     Given the Practice panel is open on the Record tab with a take
     When the user chooses Delete recording from the take's actions sheet
@@ -78,12 +84,14 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     And focus is back on the take's More actions button
 
   @e2e
+  @scenario:6.1.34-escape-while-renaming-take-only
   Scenario: Escape while renaming a take only ends the edit
     Given the user is renaming a take in the Practice panel
     When the user presses Escape
     Then the name field closes and the Practice panel stays open
 
   @e2e
+  @scenario:6.1.34-escape-while-moving-take-keyboard
   Scenario: Escape while moving a take with the keyboard only cancels the move
     Given the user picked up a take with Space and moved it with an arrow key
     When the user presses Escape
@@ -91,6 +99,7 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     And the next Escape closes the Practice panel
 
   @e2e
+  @scenario:6.1.34-dialogs-opened-from-menu-give
   Scenario: Dialogs opened from a menu give focus back to the control that opened the menu
     Given the user opened Delete from the song menu, or Share or Singer Attribution from a take's actions
     When the user presses Escape
@@ -98,6 +107,7 @@ Feature: UX v2 accessibility audit of the song page and the Practice panel
     And focus is on the song menu button, or on the take's More actions button
 
   @e2e
+  @scenario:6.1.34-tab-goes-embedded-player-focus
   Scenario: Tab goes on to the embedded player and focus never stays outside the panel
     Given the Listen tab shows a reference video
     When the user presses Tab past the last control

@@ -22,6 +22,7 @@ Feature: Sober colours in the Practice drawer and the singer attribution dialog
     And the control that clears the chosen singer has a translated name in every locale
 
   @e2e
+  @scenario:6.1.35-dialogs-stay-readable-light-dark
   Scenario: The dialogs stay readable in light and dark mode
     Given a member opens the Practice drawer or the singer attribution dialog
     When I switch between light and dark mode

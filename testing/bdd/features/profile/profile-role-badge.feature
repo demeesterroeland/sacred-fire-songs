@@ -42,6 +42,7 @@ Feature: Role badge on a profile page
     Then the badge shows the "Poortwachter" label
 
   @e2e
+  @scenario:6.1.38-member-sees-admins-role-nothing
   Scenario: A member sees an admin's role and nothing private
     Given a signed-in member
     When the member opens the profile page of an admin

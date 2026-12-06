@@ -46,6 +46,7 @@ Feature: Shared with me
     And the musician can mark the song's notifications read
 
   @e2e
+  @scenario:6.1.19-recipient-sees-badge-opens-song
   Scenario: Recipient sees a badge and opens the song through "Shared with me"
     Given Alice shares a take with Bob
     When Bob opens the app

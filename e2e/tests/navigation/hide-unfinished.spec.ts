@@ -12,7 +12,7 @@ const pinEnglish = (page: import('@playwright/test').Page) =>
   page.addInitScript(([k, v]) => localStorage.setItem(k, v), [LOCALE_KEY, 'en']);
 const COMING_SOON = /coming soon|will be available soon|not yet active/i;
 
-test('Library shows no "Coming soon" element', async ({ page }) => {
+test('Library shows no "Coming soon" element', { tag: '@scenario:6.1.5-no-placeholders-navigation' }, async ({ page }) => {
   await pinEnglish(page);
   for (const path of ['/library/playlists', '/library/recently-viewed', '/library/artists']) {
     await page.goto(path);
@@ -21,7 +21,7 @@ test('Library shows no "Coming soon" element', async ({ page }) => {
   }
 });
 
-test('Account Settings: no Privacy & Data tab, no avatar block, no placeholder rows', async ({ page }) => {
+test('Account Settings: no Privacy & Data tab, no avatar block, no placeholder rows', { tag: '@scenario:6.1.5-no-placeholders-navigation' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/account/settings');
   const tabs = page.getByRole('button', { name: /^(Profile|Security|Preferences|Privacy)/ });
@@ -36,14 +36,14 @@ test('Account Settings: no Privacy & Data tab, no avatar block, no placeholder r
   await expect(page.getByText(COMING_SOON)).toHaveCount(0);
 });
 
-test('a hidden ?tab=privacy deep link opens Profile', async ({ page }) => {
+test('a hidden ?tab=privacy deep link opens Profile', { tag: '@scenario:6.1.5-deep-link-hidden-privacy-tab' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/account/settings?tab=privacy');
   await expect(page.getByLabel(/display name/i)).toBeVisible();
   await expect(page.getByText('Privacy Settings')).toHaveCount(0);
 });
 
-test('Add song form has no "Melody notation (Coming soon)" section', async ({ page }) => {
+test('Add song form has no "Melody notation (Coming soon)" section', { tag: '@scenario:6.1.5-song-form-has-no-melody' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/songs/add');
   await expect(page.getByRole('button', { name: /^save|publish/i }).first()).toBeVisible();

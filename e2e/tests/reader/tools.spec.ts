@@ -79,7 +79,7 @@ const box = async (page: Page, testId: string) => (await page.getByTestId(testId
 test.describe('Musician @story-6.1.10', () => {
   test.use({ storageState: ROLES.musician.storage });
 
-  test('Transpose "+" twice from the toolbar: every chord two semitones higher, key reads F#', async ({ page }) => {
+  test('Transpose "+" twice from the toolbar: every chord two semitones higher, key reads F#', { tag: '@scenario:6.1.10-musician-transposes-from-toolbar-phone' }, async ({ page }) => {
     await openSong(page, keyESong);
     await expect(page.getByTestId('song-meta-lines')).toContainText('Key E');
     await expect(page.getByTestId('chord').first()).toHaveText('E');
@@ -141,7 +141,7 @@ test.describe('Musician @story-6.1.10', () => {
     expect(last.y + last.height - 20).toBeLessThanOrEqual(bar.y + 1);
   });
 
-  test('Auto-scroll: starts, keeps the toolbar under the title bar, pauses on a touch', async ({ page, hasTouch }) => {
+  test('Auto-scroll: starts, keeps the toolbar under the title bar, pauses on a touch', { tag: '@scenario:6.1.10-auto-scroll-keeps-toolbar-reach' }, async ({ page, hasTouch }) => {
     await openSong(page, longSong);
     await makeScrollable(page);
     const toggle = page.getByTestId('autoscroll-toggle');
@@ -212,7 +212,7 @@ test.describe('Musician @story-6.1.10', () => {
     await expect(songMenuSheet(page).getByTestId('scroll-speed')).toHaveText('Speed 2 of 5');
   });
 
-  test('shows the stay-awake indicator while the screen lock is held', async ({ page }) => {
+  test('shows the stay-awake indicator while the screen lock is held', { tag: '@scenario:6.1.10-stay-awake-indicator' }, async ({ page }) => {
     await openSong(page, longSong, { wakeLock: true });
     await expect(page.getByTestId('stay-awake-indicator')).toBeVisible();
     await expect(page.getByTestId('stay-awake-indicator')).toHaveAttribute('aria-label', 'Screen stays on');
@@ -225,7 +225,7 @@ test.describe('Musician @story-6.1.10', () => {
 test.describe('Member @story-6.1.10', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('has auto-scroll but no Transpose', async ({ page }) => {
+  test('has auto-scroll but no Transpose', { tag: '@scenario:6.1.10-members-guests-get-auto-scroll' }, async ({ page }) => {
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 520 });
     await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
@@ -237,7 +237,7 @@ test.describe('Member @story-6.1.10', () => {
 });
 
 test.describe('Guest @story-6.1.10', () => {
-  test('has auto-scroll but no Transpose', async ({ page }) => {
+  test('has auto-scroll but no Transpose', { tag: '@scenario:6.1.10-members-guests-get-auto-scroll' }, async ({ page }) => {
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 520 });
     await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
@@ -248,7 +248,7 @@ test.describe('Guest @story-6.1.10', () => {
 });
 
 test.describe('Auto-scroll only when the song does not fit @validation-1', () => {
-  test('a song that fits the screen has no ▶ for a guest, but still the ⋮ menu; shrinking the window brings ▶ back', async ({ page }) => {
+  test('a song that fits the screen has no ▶ for a guest, but still the ⋮ menu; shrinking the window brings ▶ back', { tag: '@scenario:validation-1-auto-scroll-follows-size-lyrics' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 5000 });
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 5000 });

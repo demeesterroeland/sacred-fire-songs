@@ -43,6 +43,7 @@ Feature: One sober colour language
     Then it counts palette classes in app/, components/ and lib/
 
   @e2e
+  @scenario:6.1.35-category-tags-look-same-browser
   Scenario: Category tags look the same in the browser, light and dark
     Given a member on the Add song page with the tag picker open
     Then every unselected tag has the same background and text colour

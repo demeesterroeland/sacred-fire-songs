@@ -18,7 +18,7 @@ test.afterEach(async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem('song-form-draft')).catch(() => {});
 });
 
-test('preview while typing: the chord is rendered above its word, the box does not jump @story-6.1.31', async ({ page }) => {
+test('preview while typing: the chord is rendered above its word, the box does not jump @story-6.1.31', { tag: '@scenario:6.1.31-preview-while-typing' }, async ({ page }) => {
   await page.goto('/songs/add');
   const box = page.getByTestId('lyrics-box');
   await page.locator('form textarea').first().fill('[Dm]Abre tus alas');
@@ -53,7 +53,7 @@ test('preview while typing: the chord is rendered above its word, the box does n
   await expect(page.locator('form textarea').first()).toHaveValue('[Dm]Abre tus alas');
 });
 
-test('Upload .cho / .txt is visible without opening anything, at least 44 px tall, and fills the form @story-6.1.31', async ({ page }) => {
+test('Upload .cho / .txt is visible without opening anything, at least 44 px tall, and fills the form @story-6.1.31', { tag: '@scenario:6.1.31-preview-while-typing' }, async ({ page }) => {
   await page.goto('/songs/add');
   const upload = page.getByRole('button', { name: 'Upload .cho / .txt' });
   await expect(upload).toBeVisible();
@@ -78,7 +78,7 @@ test('melody notation stays hidden @story-6.1.31', async ({ page }) => {
 });
 
 for (const locale of ['en', 'ru', 'fr']) {
-  test(`Preview and Upload share one row at 390 px in ${locale} @story-6.1.31`, async ({ page, context, baseURL }) => {
+  test(`Preview and Upload share one row at 390 px in ${locale} @story-6.1.31`, { tag: '@scenario:6.1.31-preview-while-typing' }, async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: LOCALE_KEY, value: locale, url: baseURL! }]);
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [LOCALE_KEY, locale]);
     await page.goto('/songs/add');

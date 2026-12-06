@@ -89,7 +89,7 @@ async function expectContrast(page: Page, selector: string, context: string) {
 }
 
 for (const theme of THEMES) {
-  test(`playlist details, menu, Add Songs sheet and export dialog are readable (${theme})`, async ({ page, browser }) => {
+  test(`playlist details, menu, Add Songs sheet and export dialog are readable (${theme})`, { tag: '@scenario:6.1.35-playlist-details-menus-add-songs' }, async ({ page, browser }) => {
     await setTheme(page, theme);
     await page.goto(`/library/playlists/${playlistId}`);
     if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);

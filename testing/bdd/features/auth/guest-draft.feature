@@ -21,6 +21,7 @@ Feature: A guest knows before typing that saving a song needs an account
     And a guest who saves is sent to sign in with a way back to Add Song
 
   @e2e
+  @scenario:6.1.27-guest-drafts-song
   Scenario: Guest drafts a song
     Given a guest on Add Song
     Then a banner says that saving needs an account

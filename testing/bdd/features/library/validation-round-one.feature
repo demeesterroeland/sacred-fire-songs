@@ -20,6 +20,7 @@ Feature: UX v2 validation round 1 fixes
     Then auto-scroll is offered
 
   @e2e
+  @scenario:validation-1-auto-scroll-follows-size-lyrics
   Scenario: Auto-scroll follows the size of the lyrics and of the window
     Given a guest on a seeded song with chords on a 390 px wide phone
     When the window is tall enough for the whole song
@@ -29,6 +30,7 @@ Feature: UX v2 validation round 1 fixes
 
   # Fix 2 ─────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-1-expanded-meta-line-shows-each
   Scenario: The expanded meta line shows each author and tag once, as underlined links
     Given a seeded song with an author and tags
     When I expand the meta line
@@ -37,6 +39,7 @@ Feature: UX v2 validation round 1 fixes
 
   # Fix 3 ─────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-1-text-field-shows-focus-cue
   Scenario: A text field shows one focus cue
     Given the New Playlist page
     When the name field has focus
@@ -45,6 +48,7 @@ Feature: UX v2 validation round 1 fixes
 
   # Fix 4 ─────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-1-search-suggestions-push-page-down
   Scenario: The search suggestions push the page down
     Given the song list on a phone
     When I focus the search field
@@ -59,6 +63,7 @@ Feature: UX v2 validation round 1 fixes
     And a category that is not known yet reads "Medicine and healing" for "medicine-and-healing"
 
   @e2e
+  @scenario:validation-1-search-options-use-accent
   Scenario: Search options use the one accent
     Given the song list filtered on a category
     When I open the search options
@@ -78,6 +83,7 @@ Feature: UX v2 validation round 1 fixes
     And the Simplified offers neither
 
   @e2e
+  @scenario:validation-1-showing-lyrics-only-version-hides
   Scenario: Showing the lyrics-only version hides the Chords switch, the song is still found by the chords filter
     Given a public song whose Original has chords and whose Simplified is lyrics only
     When I show the Simplified version
@@ -94,12 +100,14 @@ Scenario: A press on a song under the open suggestions opens that song
   And they close on the click that follows
 
 @e2e
+@scenario:validation-1-pressing-song-below-open-suggestions
 Scenario: Pressing a song below the open suggestions opens that song, on a phone and on a desktop
   Given the song list with the suggestions open
   When I press and release a song that lies below the panel
   Then that song opens and the panel is closed
 
 @e2e
+@scenario:validation-1-opening-closing-suggestions-keeps-scroll
 Scenario: Opening and closing the suggestions keeps the scroll position of the page column
   Given a desktop window with the song list scrolled down
   When I open the suggestions and close them again
@@ -112,11 +120,13 @@ Scenario: Lyrics behind the fixed bars count as below the fold
   Then auto-scroll is offered
 
 @e2e
+@scenario:validation-1-padding-below-text-not-lyrics
 Scenario: Padding below the text is not lyrics
   Given a desktop window where the whole text is visible with 30 px to spare
   Then there is no play button
 
 @e2e
+@scenario:validation-1-focus-play-button-moves-larger
 Scenario: Focus on the play button moves to the larger text button when the song starts to fit
   Given the play button has focus on a song that runs below the fold
   When the window becomes tall enough for the whole song
@@ -124,12 +134,14 @@ Scenario: Focus on the play button moves to the larger text button when the song
   # Validation round 2 (item 11): the ⋮ menu always holds Share and the Screen stays on switch, so it no longer closes by itself.
 
 @e2e
+@scenario:validation-1-field-has-focus-cue
 Scenario: A field has one focus cue
   Given the tag field of Search options, the artist field and the key, capo and tuning selects
   When each has focus
   Then it shows the 2 px outline once, with no ring and no border change on top
 
 @e2e
+@scenario:validation-1-tag-counts-open-tag-browser
 Scenario: Tag counts in the open tag browser meet AA contrast
   Given the open tag browser in light and dark
   Then axe finds no colour contrast violation
@@ -140,6 +152,7 @@ Scenario: Failures reach the person in their language, never as sent by the serv
   Then the first is shown as its translated message and the second as the generic message
 
 @e2e
+@scenario:validation-1-search-options-show-full-labels
 Scenario: Search options show full labels on a phone in every language
   Given a member on a 390 px phone
   When I open Search options in each of the eight languages
@@ -151,18 +164,21 @@ Scenario: A bracketed section label is not a chord
   Then only the version with "[Am]" has chords
 
 @e2e
+@scenario:validation-1-bracketed-section-label-stays-visible
 Scenario: A bracketed section label stays visible as text
   Given a version whose only brackets are section labels
   When I open that version
   Then there is no Chords switch and the label "Chorus" is shown
 
 @e2e
+@scenario:validation-1-song-action-bar-does-not
 Scenario: The song action bar does not cover the suggestions on a low phone window
   Given a phone held sideways on a song page with a long search history
   When I scroll the open suggestions to their end
   Then the last category can be tapped
 
 @e2e
+@scenario:validation-1-right-click-song-closes-suggestions
 Scenario: A right-click on a song closes the suggestions once focus has left them
   Given the suggestions are open on the desktop song list
   When I right-click a song

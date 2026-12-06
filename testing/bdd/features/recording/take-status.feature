@@ -43,6 +43,7 @@ Feature: Take status is readable without hovering
     Then every language has the status texts, including the spoken share count
 
   @e2e
+  @scenario:6.1.16-status-readable-phone-without-hovering
   Scenario: Status is readable on a phone without hovering
     Given a member with a public take shared with two people
     When they open the Record tab on a phone

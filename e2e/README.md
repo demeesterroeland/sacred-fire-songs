@@ -61,6 +61,19 @@ Notes:
 - **`Executable doesn't exist at .../ffmpeg-linux`**: after a Playwright
   upgrade, run `npx playwright install ffmpeg` (needed for video recording).
 
+## Linking a test to its scenario
+
+A spec that proves an `@e2e` scenario of `testing/bdd/features/**` carries the scenario's id in its `tag` option:
+
+```ts
+test('the heart opens the favourites gate', { tag: '@scenario:6.1.9-guest-taps-heart' }, async ({ page }) => { … });
+```
+
+Link a test only when it asserts the scenario's *Then* steps. The contract
+`testing/contracts/vitest/layout/e2eTraceability.test.ts` fails for an `@e2e` scenario with no linked test, a link to
+nothing, a duplicate id and a stale allowlist entry. The allowlist `testing/bdd/e2e-unlinked.json` only shrinks.
+Details: `testing/README.md`, section "@e2e scenario traceability".
+
 ## Roles
 
 `auth.setup.ts` signs in every seeded role from `fixtures/roles.ts` (`admin`,

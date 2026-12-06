@@ -24,7 +24,7 @@ test.afterEach(async ({ page }) => {
 });
 
 for (const theme of THEMES) {
-  test(`Add Song form is readable (${theme}) @story-6.1.35`, async ({ page }) => {
+  test(`Add Song form is readable (${theme}) @story-6.1.35`, { tag: '@scenario:6.1.35-add-song-stays-readable-light' }, async ({ page }) => {
     await setTheme(page, theme);
     await page.goto('/songs/add');
     if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);

@@ -27,7 +27,7 @@ test.beforeAll(async () => {
 });
 
 test.describe('Auth pages: an honest way back', () => {
-  test('login: no ✕, Back returns to the song the guest came from', async ({ page }) => {
+  test('login: no ✕, Back returns to the song the guest came from', { tag: '@scenario:6.1.25-leaving-login-page' }, async ({ page }) => {
     await page.goto(`/auth/login?next=${encodeURIComponent(songPath)}`);
     await expect(page.getByRole('button', { name: /close/i })).toHaveCount(0);
     const back = page.getByTestId('auth-back');
