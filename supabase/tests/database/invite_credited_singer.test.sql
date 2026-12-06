@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(96);
+SELECT plan(102);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -488,6 +488,53 @@ SELECT is(
   'an unknown outcome is not shown as "pending invite" to the owner who tried'
 );
 RESET ROLE;
+
+-- ── A "+tag" does not get round the 30-day rule (review S2 of #842) ──
+-- user+1@x and user+2@x reach the same mailbox. The 30-day rule compares addresses without the +tag; sending
+-- and the member lookup keep the exact address.
+SELECT pg_temp.new_day();
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Rut', 'plus@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Rut', 'plus+two@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Rut', 'Plus+three@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Rut', 'plus.other@invite.example.org');
+CREATE TEMP TABLE s2_first AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300b0') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM s2_first), true);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-3333333300b1')->>'outcome',
+  'suppressed',
+  'plus+two@ is the mailbox of plus@, invited a moment ago: another owner sends nothing'
+);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300b2')->>'outcome',
+  'suppressed',
+  'and the same owner cannot invite the same mailbox under a second tag either'
+);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-3333333300b3')->>'outcome',
+  'reserved',
+  'a different mailbox that merely starts the same is invited'
+);
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440006', 'tagged.member+club@invite.example.org', true);
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Sol', 'tagged.member+club@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300b4')->>'outcome',
+  'linked',
+  'the member lookup keeps the exact address, tag included'
+);
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Sol', 'tagged.member@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300b5')->>'email',
+  'tagged.member@invite.example.org',
+  'and an address without the tag is not that member, and is mailed as typed'
+);
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300b6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Tia', 'fresh+tag@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-3333333300b6')->>'email',
+  'fresh+tag@invite.example.org',
+  'a first invitation to an address with a tag goes to the exact address, tag included'
+);
+SELECT pg_temp.new_day();
 
 -- ── At most 5 per member per day; over the limit nothing is looked up ──
 SELECT pg_temp.new_day();
