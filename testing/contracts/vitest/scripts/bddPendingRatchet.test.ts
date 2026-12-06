@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs module without types
 import { checkRatchet, pendingScenarios } from '../../../../scripts/cicd/lib/bddPendingRatchet.mjs';
 
@@ -98,5 +102,56 @@ describe('checkRatchet: the baseline tightens', () => {
 
     expect(result.ok).toBe(false);
     expect(result.message).toContain('"count" is 5 but "scenarios" lists 1');
+  });
+});
+
+describe('bddPendingRatchet CLI', () => {
+  const cli = path.resolve(__dirname, '../../../../scripts/cicd/lib/bddPendingRatchet.mjs');
+  const dir = mkdtempSync(path.join(tmpdir(), 'bdd-ratchet-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const write = (name: string, content: unknown) => {
+    const file = path.join(dir, name);
+    writeFileSync(file, JSON.stringify(content));
+    return file;
+  };
+  const baseline = write('baseline.json', { unit: entry('a') });
+  const run = (...args: string[]) => {
+    const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+    return { status: r.status, output: r.stdout + r.stderr };
+  };
+
+  it('exits 0 when the report matches the baseline', () => {
+    const file = write('same.json', report(scenario('a', 7, 'pending'), scenario('b', 9, 'passed')));
+    const r = run('unit', '--report', file, '--baseline', baseline);
+
+    expect(r.output).toContain('1 pending or undefined scenarios, baseline 1');
+    expect(r.status).toBe(0);
+  });
+
+  it('exits 1 and names the new pending scenario', () => {
+    const file = write('more.json', report(scenario('a', 7, 'pending'), scenario('b', 9, 'undefined')));
+    const r = run('unit', '--report', file, '--baseline', baseline);
+
+    expect(r.output).toContain(`new pending: ${FEATURE} :: b (${FEATURE}:9)`);
+    expect(r.status).toBe(1);
+  });
+
+  it.each([
+    ['the report is missing', 'unit', () => path.join(dir, 'nope.json'), /nope\.json/],
+    ['the report has no scenarios', 'unit', () => write('empty.json', []), /no scenarios/],
+    ['the profile has no baseline entry', 'seed', () => write('ok.json', report(scenario('a', 7, 'passed'))), /no "seed" entry/],
+  ])('fails closed when %s', (_case, profile, file, expected) => {
+    const r = run(profile, '--report', file(), '--baseline', baseline);
+
+    expect(r.output).toMatch(expected);
+    expect(r.status).toBe(1);
+  });
+
+  it('fails with usage help when no profile is given', () => {
+    const r = run();
+
+    expect(r.output).toMatch(/usage/i);
+    expect(r.status).toBe(1);
   });
 });
