@@ -47,7 +47,8 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/cicd/lib/tddTrail.mjs
       # Warning-only (set DOCS_GUARD_STRICT=1 to make it fail): work branches write logbook session and changelog
-      # fragments; they never edit the generated masters or a version header (scripts/docs/lib/docsGuard.mjs, #670)
+      # fragments; they never edit the generated masters or a version header, or add story rows or progress bullets by
+      # hand (scripts/docs/lib/docsGuard.mjs, #670, #784)
       - name: Docs fragments (warning only)
         continue-on-error: true
         env:

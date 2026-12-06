@@ -5,7 +5,7 @@
  * `## Tasks`, `## Walkthrough` and `## Time` and never edits the three `master-*.md` files. The masters are
  * "frozen history + marker line + generated block"; `scripts/docs/build-logbook.mjs` rebuilds the generated block.
  *
- * Tested by testing/unit/tests/docs/. Spec: testing/bdd/features/docs-fragments.feature.
+ * Tested by testing/unit/tests/docs/. Spec: testing/bdd/features/docs/docs-fragments.feature.
  */
 
 export const MARKER_PREFIX = '<!-- logbook:generated-below';
