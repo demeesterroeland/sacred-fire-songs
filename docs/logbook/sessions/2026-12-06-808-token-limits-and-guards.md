@@ -8,6 +8,7 @@
 - [x] Contract + BDD red → green: a literal app JWT secret in `docker-compose.yml` is rejected; `.env.example` sets no demo `JWT_SECRET`
 - [x] pgTAP, `@seed` and schema contract red → green: the four song-link functions refuse a token session (owner decision), migration 20261206200000
 - [x] Design §7.15, `.env.example`, changelog fragments
+- [x] Review fixes, red → green: a port or a non-address makes no new limit bucket; a failed lookup answers 503 `unavailable`; a test pins that a revoked token leaves the known lane
 
 ## Walkthrough
 
