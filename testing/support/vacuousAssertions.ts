@@ -3,7 +3,7 @@
 import ts from 'typescript';
 
 export interface Violation {
-  rule: 'data-skip' | 'weak-presence';
+  rule: 'data-skip' | 'weak-presence' | 'tautology';
   line: number;
   detail: string;
 }
@@ -86,4 +86,8 @@ export function findWeakPresence(file: string, source: string): Violation[] {
     });
   });
   return found;
+}
+
+export function findTautologies(_file: string, _source: string): Violation[] {
+  return [];
 }

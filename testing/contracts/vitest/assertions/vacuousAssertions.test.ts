@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findDataSkips, findWeakPresence } from '../../../support/vacuousAssertions';
+import { findDataSkips, findTautologies, findWeakPresence } from '../../../support/vacuousAssertions';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
@@ -83,5 +83,30 @@ describe('weak presence assertions', () => {
     const violations = [...sources('testing'), ...sources('e2e')]
       .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
     expect(violations, 'assert the value, type or shape (toBe, toMatch, toBeInstanceOf, not.toBeNull)').toEqual([]);
+  });
+});
+
+describe('tautological assertions', () => {
+  it('reports a value compared with itself and a literal compared with a literal', () => {
+    const spec = `
+      expect(row.title).toBe(row.title);
+      expect(true).toBe(true);
+      expect('a').toEqual('b');`;
+    expect(findTautologies('a.test.ts', spec).map((v) => v.line)).toEqual([2, 3, 4]);
+  });
+
+  it('accepts a repeated call, which checks that a function is stable', () => {
+    const spec = `
+      expect(slug('A')).toBe(slug('A'));
+      expect(rows.length).toBe(2);
+      expect(actual).not.toBe(actual);`;
+    expect(findTautologies('a.test.ts', spec)).toEqual([]);
+  });
+
+  it('no test asserts a tautology', () => {
+    const violations = [...sources('testing'), ...sources('e2e')].flatMap(({ file, source }) =>
+      findTautologies(file, source).map((v) => `${file}:${v.line} ${v.detail}`),
+    );
+    expect(violations).toEqual([]);
   });
 });
