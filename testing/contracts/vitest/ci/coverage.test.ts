@@ -13,7 +13,7 @@ import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
  * coverage improves, raise the threshold in vitest.config.ts and the floor here
  * together. Never lower either to make a pull request pass.
  */
-const FLOORS = { lines: 80, statements: 78, functions: 82, branches: 75 };
+const FLOORS = { lines: 80, statements: 78, functions: 82, branches: 76 };
 const LIB_LINES_FLOOR = 83;
 
 type Thresholds = Partial<typeof FLOORS> & { 'lib/**'?: { lines?: number } };
