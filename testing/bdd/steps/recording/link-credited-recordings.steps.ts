@@ -23,6 +23,8 @@ interface LinkState {
   /** The profile a recording was already linked to. */
   existingProfileId?: string;
   before?: TakeRow[];
+  /** Set on the new account's profile before its address is confirmed. */
+  profileName?: string;
 }
 
 const state = new WeakMap<object, LinkState>();
@@ -76,6 +78,10 @@ async function confirmAuthUser(id: string): Promise<void> {
 When('Ana signs up with {string} and confirms her e-mail', async function (this: object, email: string) {
   const s = getState(this);
   s.anaId = await createAuthUser(email, false);
+  if (s.profileName !== undefined) {
+    const db = await seedDb();
+    await db.query('UPDATE public.profiles SET full_name = $2 WHERE id = $1', [s.anaId, s.profileName]);
+  }
   await confirmAuthUser(s.anaId);
 });
 
@@ -272,13 +278,14 @@ interface NotificationRow {
   actor_id: string | null;
   type: string;
   recording_id: string | null;
+  composition_id: string | null;
   metadata: Record<string, unknown>;
 }
 
 async function joinedNotifications(): Promise<NotificationRow[]> {
   const db = await seedDb();
   const { rows } = await db.query<NotificationRow>(
-    `SELECT user_id, actor_id, type, recording_id, metadata FROM public.notifications WHERE type = 'credited_singer_linked'`,
+    `SELECT user_id, actor_id, type, recording_id, composition_id, metadata FROM public.notifications WHERE type = 'credited_singer_linked'`,
   );
   return rows;
 }
@@ -295,6 +302,17 @@ async function assertOneJoinedNotification(world: object, who: string): Promise<
   const rows = (await joinedNotifications()).filter((n) => n.user_id === ownerId);
   assert.equal(rows.length, 1, `${who} should get exactly one notification`);
   assert.equal(rows[0].actor_id, getState(world).anaId);
+  // The bell opens the owner's first linked take (oldest, then lowest id) and its song.
+  const db = await seedDb();
+  const { rows: first } = await db.query<{ id: string; composition_id: string }>(
+    `SELECT ur.id, sv.composition_id FROM public.user_recordings ur
+       JOIN public.song_versions sv ON sv.id = ur.song_version_id
+      WHERE ur.id = ANY($1) AND ur.user_id = $2
+      ORDER BY ur.created_at, ur.id LIMIT 1`,
+    [getState(world).recordingIds, ownerId],
+  );
+  assert.equal(rows[0].recording_id, first[0].id);
+  assert.equal(rows[0].composition_id, first[0].composition_id);
   return rows[0];
 }
 
@@ -320,4 +338,22 @@ Then('nobody else is notified', async function () {
   const owners = await Promise.all([OWNERS.Bart, OWNERS.gatekeeper].map(profileIdByEmail));
   const rows = await joinedNotifications();
   assert.deepEqual(rows.map((r) => r.user_id).sort(), owners.sort());
+});
+
+Given('Bart credited a singer without a name with the e-mail {string} on {int} recording(s)', async function (
+  this: object, email: string, count: number,
+) {
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  for (let i = 0; i < count; i++) getState(this).recordingIds.push(await addRecording(owner, null, email));
+});
+
+Given("the new account's profile name is {string}", function (this: object, name: string) {
+  getState(this).profileName = name;
+});
+
+Then('the notification to Bart names no singer', async function () {
+  const ownerId = await profileIdByEmail(OWNER_EMAIL);
+  const rows = (await joinedNotifications()).filter((n) => n.user_id === ownerId);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].metadata.singer_name, '');
 });

@@ -75,3 +75,18 @@ Feature: Link credited recordings at sign-up
     Then Bart gets one notification that Ana joined and is linked
     And the gatekeeper gets one notification that Ana joined and is linked
     And nobody else is notified
+
+  @seed
+  Scenario: A singer name that is an e-mail address is not copied into the notification
+    Given Bart credited "ana@example.org" with the e-mail "ana@example.org" on 1 recording
+    When Ana signs up with "ana@example.org" and confirms her e-mail
+    Then the notification to Bart names no singer
+    And that notification contains no e-mail address
+
+  @seed
+  Scenario: A profile name that is an e-mail address is not copied into the notification
+    Given Bart credited a singer without a name with the e-mail "ana@example.org" on 1 recording
+    And the new account's profile name is "ana@example.org"
+    When Ana signs up with "ana@example.org" and confirms her e-mail
+    Then the notification to Bart names no singer
+    And that notification contains no e-mail address
