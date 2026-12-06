@@ -113,4 +113,23 @@ CREATE POLICY "Token sessions remove categories only from own songs" ON public.s
     )
   );
 
+-- Categories: admins curate them in the browser. What every member may add stays open: the group "Artists" and an
+-- artist in it, the same condition as "Users can add artist categories" (a new song creates its artists).
+DROP POLICY IF EXISTS "Token sessions insert only artist categories" ON public.categories;
+CREATE POLICY "Token sessions insert only artist categories" ON public.categories
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (
+    NOT (SELECT public.fn_is_pat_session())
+    OR (parent_id IS NULL AND slug = 'artists' AND name = 'Artists')
+    OR (slug LIKE 'artist-%' AND parent_id = (SELECT c.id FROM public.categories c WHERE c.slug = 'artists'))
+  );
+DROP POLICY IF EXISTS "Token sessions cannot update categories" ON public.categories;
+CREATE POLICY "Token sessions cannot update categories" ON public.categories
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot delete categories" ON public.categories;
+CREATE POLICY "Token sessions cannot delete categories" ON public.categories
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+
 COMMIT;
