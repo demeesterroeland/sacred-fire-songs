@@ -40,6 +40,38 @@ describe('pendingScenarios', () => {
   });
 });
 
+// Example rows share the outline's name; only their expanded steps differ.
+const exampleRow = (line: number, step: object, status: string, keyword = 'Scenario Outline') => ({
+  type: 'scenario',
+  keyword,
+  name: 'outline',
+  line,
+  steps: [{ keyword: 'Given ', ...step, result: { status } }],
+});
+const entryOf = (found: { id: string }[]) => ({ count: found.length, scenarios: found.map((p) => p.id).sort() });
+
+describe('pendingScenarios: example rows of an outline are told apart', () => {
+  const baseline = entryOf(pendingScenarios(report(exampleRow(20, { name: 'a drum' }, 'pending'))));
+
+  it('fails when one example row of an outline is swapped for another', () => {
+    const swapped = report(
+      exampleRow(20, { name: 'a drum' }, 'passed'),
+      exampleRow(21, { name: 'a flute' }, 'pending'),
+    );
+    const result = checkRatchet('unit', baseline, pendingScenarios(swapped));
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`new pending: ${FEATURE} :: outline [`);
+    expect(result.message).toContain(`(${FEATURE}:21)`);
+  });
+
+  it('keeps the id of a row when lines shift', () => {
+    const moved = report(exampleRow(90, { name: 'a drum' }, 'pending'));
+
+    expect(checkRatchet('unit', baseline, pendingScenarios(moved)).ok).toBe(true);
+  });
+});
+
 const pending = (name: string, line: number) => ({ id: `${FEATURE} :: ${name}`, location: `${FEATURE}:${line}` });
 const entry = (...names: string[]) => ({ count: names.length, scenarios: names.map((n) => `${FEATURE} :: ${n}`) });
 
