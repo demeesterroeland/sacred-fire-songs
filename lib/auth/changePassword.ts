@@ -24,6 +24,7 @@ import { MUST_CHANGE_PASSWORD_KEY, mustChangePassword } from '@/lib/auth/forcedP
 export type ChangePasswordError =
   | 'unauthenticated'
   | 'invalid'
+  | 'tooLong'
   | 'samePassword'
   | 'weakPassword'
   | 'rateLimited'
@@ -59,12 +60,14 @@ export interface ChangePasswordDeps {
   passwordMatchesCurrent: (email: string, password: string) => Promise<PasswordProbe>;
 }
 
-const MAX_PASSWORD_LENGTH = 256;
+/** The auth server hashes at most 72 BYTES of a password (bcrypt) and refuses more. */
+const MAX_PASSWORD_BYTES = 72;
 
 export async function changePassword(deps: ChangePasswordDeps, input: unknown): Promise<ChangePasswordResult> {
   const user = await deps.getUser();
   if (!user) return { ok: false, error: 'unauthenticated' };
-  if (typeof input !== 'string' || input.length === 0 || input.length > MAX_PASSWORD_LENGTH) return { ok: false, error: 'invalid' };
+  if (typeof input !== 'string' || input.length === 0) return { ok: false, error: 'invalid' };
+  if (Buffer.byteLength(input, 'utf8') > MAX_PASSWORD_BYTES) return { ok: false, error: 'tooLong' };
   const password = input;
 
   if (!mustChangePassword(user)) {

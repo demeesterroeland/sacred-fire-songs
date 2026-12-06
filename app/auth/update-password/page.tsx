@@ -22,6 +22,7 @@ import type { TranslationKey } from '@/messages/en';
 /** Sentence for what the endpoint answered; unknown answers give the default text. */
 const ERROR_KEYS: Readonly<Record<ChangePasswordError, TranslationKey>> = {
     samePassword: 'errors.auth.samePassword',
+    tooLong: 'auth.updatePassword.tooLong',
     weakPassword: 'errors.auth.weakPassword',
     rateLimited: 'errors.auth.rateLimited',
     unavailable: 'common.errorOccurred',

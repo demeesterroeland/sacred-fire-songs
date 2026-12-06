@@ -14,6 +14,7 @@ const STATUS: Record<ChangePasswordError | 'badRequest' | 'unsupported', number>
   invalid: 400,
   badRequest: 400,
   unsupported: 415,
+  tooLong: 422,
   samePassword: 422,
   weakPassword: 422,
   rateLimited: 429,
