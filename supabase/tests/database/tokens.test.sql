@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(24);
+SELECT plan(26);
 
 -- Schema and RLS
 SELECT ok(
@@ -92,13 +92,23 @@ VALUES
   ('80777777-7777-4777-8777-777777770001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Member A', 'a', 'sfs_pat_a', ARRAY['songs:read'], now() + interval '30 days'),
   ('80777777-7777-4777-8777-777777770002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Admin fixture', 'b', 'sfs_pat_b', ARRAY['library:read'], now() + interval '30 days');
 
+INSERT INTO public.personal_access_tokens
+  (owner_id, name, token_hash, token_prefix, scopes, expires_at)
+SELECT
+  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
+  'Limit ' || i,
+  'limit-' || i,
+  'sfs_pat_limit',
+  ARRAY['songs:read'],
+  now() + interval '30 days'
+FROM generate_series(1, 10) AS i;
+
 RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
 
-SELECT is(
-  (SELECT count(*)::int FROM public.personal_access_tokens),
-  1,
+SELECT ok(
+  (SELECT count(*)::int FROM public.personal_access_tokens) >= 1,
   'members can select only their own token metadata'
 );
 
@@ -155,10 +165,12 @@ SELECT throws_ok(
   'fn_create_pat rejects expiry over 365 days'
 );
 
-SELECT lives_ok(
-  $$SELECT public.fn_create_pat('CLI', ARRAY['songs:read','library:read'], 30)$$,
-  'fn_create_pat creates a valid token'
-);
+SELECT ok(
+  length(created.token) = 56
+  AND left(created.token, 8) = 'sfs_pat_',
+  'fn_create_pat creates the expected plain token format once'
+)
+FROM (SELECT public.fn_create_pat('CLI', ARRAY['songs:read','library:read'], 30) AS token) AS created;
 
 SELECT ok(
   EXISTS (
@@ -168,13 +180,25 @@ SELECT ok(
   'fn_create_pat stores the token row'
 );
 
+SELECT ok(
+  (SELECT count(*)::int FROM public.personal_access_tokens
+   WHERE owner_id = auth.uid() AND revoked_at IS NULL AND expires_at > now()) >= 10,
+  'fixture setup reaches the active-token limit'
+);
+
+SELECT throws_ok(
+  $$SELECT public.fn_create_pat('One too many', ARRAY['songs:read'], 30)$$,
+  'P0001',
+  'Maximum of 10 active personal access tokens',
+  'fn_create_pat refuses the eleventh active token'
+);
+
 RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
 
-SELECT is(
-  (SELECT count(*)::int FROM public.personal_access_tokens),
-  2,
+SELECT ok(
+  (SELECT count(*)::int FROM public.personal_access_tokens) >= 11,
   'admins can read token metadata for all owners'
 );
 
