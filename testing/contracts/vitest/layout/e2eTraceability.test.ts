@@ -449,11 +449,19 @@ describe('the shape of a scenario id', () => {
 // yet. It can only shrink: link a spec (and delete the entry) or write the missing spec; never add an entry.
 describe('the repository: every @e2e scenario is proven by a Playwright test', () => {
   const ALLOWLIST = 'testing/bdd/e2e-unlinked.json';
-  const allowlist: { count: number; scenarios: string[] } = JSON.parse(readRepoFile(ALLOWLIST));
+  const allowlist: { count: number; scenarios: string[]; reasons?: Record<string, string> } = JSON.parse(readRepoFile(ALLOWLIST));
 
   it('lists each unlinked scenario once, sorted, with a count that matches', () => {
     expect(allowlist.scenarios).toEqual([...new Set(allowlist.scenarios)].sort());
     expect(allowlist.count).toBe(allowlist.scenarios.length);
+  });
+
+  // The reason says what is missing, so the next PR writes the missing assertion and not a spec that exists.
+  it('gives each listed scenario a reason, and no reason to an unlisted scenario', () => {
+    const reasons = allowlist.reasons ?? {};
+
+    expect(Object.keys(reasons).sort()).toEqual(allowlist.scenarios);
+    for (const [id, reason] of Object.entries(reasons)) expect(reason.trim().length, id).toBeGreaterThan(30);
   });
 
   it('has no unlinked scenario outside the allowlist, no dangling link and no stale entry', () => {
