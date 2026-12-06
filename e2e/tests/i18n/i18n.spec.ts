@@ -153,11 +153,15 @@ test.describe('Interface language @i18n', () => {
       const signIn = async (dict: Dict) => {
         await page.goto('/auth/login');
         const switchToPassword = page.getByRole('button', { name: dict['auth.login.switchToPassword'] });
-        if (await switchToPassword.isVisible()) {
-          await switchToPassword.click();
-        }
+        const password = page.locator('#password');
+        // The form can render after `goto` returns, and a cookie remembers password mode for
+        // the second sign-in. So wait for the field itself, and switch only while it is missing.
+        await expect(async () => {
+          if (!(await password.isVisible())) await switchToPassword.click({ timeout: 1_000 });
+          await expect(password).toBeVisible({ timeout: 1_000 });
+        }).toPass({ timeout: 10_000 });
         await page.locator('#email').fill(email);
-        await page.locator('#password').fill(passwordFor('musician'));
+        await password.fill(passwordFor('musician'));
         await page.getByRole('button', { name: dict['auth.login.submit'], exact: true }).click();
         await page.waitForURL((url) => url.pathname === '/');
       };
