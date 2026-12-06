@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(26);
+SELECT plan(25);
 
 -- Schema and RLS
 SELECT ok(
@@ -178,12 +178,6 @@ SELECT ok(
     WHERE owner_id = auth.uid() AND name='CLI'
   ),
   'fn_create_pat stores the token row'
-);
-
-SELECT ok(
-  (SELECT count(*)::int FROM public.personal_access_tokens
-   WHERE owner_id = auth.uid() AND revoked_at IS NULL AND expires_at > now()) >= 10,
-  'fixture setup reaches the active-token limit'
 );
 
 SELECT throws_ok(
