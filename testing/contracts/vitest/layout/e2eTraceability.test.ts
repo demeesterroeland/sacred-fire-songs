@@ -263,6 +263,28 @@ test('constant', { tag: TAG }, async () => {});
   });
 });
 
+// Playwright takes the body as argument 2 or 3 and ignores the rest: with the options written twice it calls the second
+// options object as the body, so the real body (and a `test.fixme` in it) never runs. `--list` and lint accept the call.
+describe('a call that passes its body after the third argument', () => {
+  it.each([
+    ['test', "test('opens', { tag: '@scenario:demo-opens' }, { tag: '@scenario:demo-opens' }, async () => {});"],
+    [
+      'test.describe',
+      "test.describe('group', { tag: '@scenario:demo-opens' }, {}, () => {\n  test('opens', async () => {});\n});",
+    ],
+  ])('fails the contract and names the %s call', (callee, declaration) => {
+    const root = repo({
+      features: { 'demo.feature': feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens') },
+      specs: { 'demo.spec.ts': `${SPEC_HEAD}${declaration}\n` },
+    });
+
+    const violations = checkTraceability(root, []).filter((violation) => violation.includes('argument 4'));
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain(`e2e/tests/demo.spec.ts:2 passes the body of ${callee}(...)`);
+  });
+});
+
 // A test under `test.fixme(true, '#<issue>: …')` is a known app bug (#811, #812, #813): the test is skipped, so
 // it proves nothing yet. Its link stays in place, and the scenario stays on the allowlist until the quarantine goes.
 describe('a quarantined Playwright test', () => {
