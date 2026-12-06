@@ -253,8 +253,7 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 * `original_author`: text
 * `owner_id`: uuid (FK -> profiles.id)
 * `is_public`: boolean
-* `has_chords`: boolean
-* `has_melody`: boolean
+* `has_chords`: boolean, `has_melody`: boolean. Derived, never written by the app (Story 7.1.1 / D1.1, #551): true when ANY version has chords (`public.fn_has_chords`, the rule of `hasChords()` in `lib/chordProParsing.ts`, alternative chords such as `[A7/C7]` included) or a melody source (`public.fn_version_has_melody`: a YouTube / Spotify / SoundCloud link or a melody notation). Trigger `trg_sync_song_flags` (AFTER INSERT / DELETE / UPDATE OF `composition_id`, `content_chordpro`, the three links and `melody_notation` on `song_versions`, `SECURITY DEFINER` so a contributor's save on another owner's song counts) recomputes the song's flags with `fn_recompute_song_flags` (a move recomputes both songs); trigger `trg_derive_song_flags` (BEFORE INSERT / UPDATE OF the flags on `compositions`) replaces any written value with what the versions give (`fn_song_flags`), so an older client, a seed or an import cannot store stale flags. Migrations `20261206150000_song_flags_rule.sql` (pure functions) and `20261206150100_song_flags_trigger.sql` (triggers, backfill of every song). `lib/songs/versionFlags.ts` is the TypeScript mirror for the UI; `testing/unit/tests/lib/songs/songFlagsParity.test.ts` checks that both rules give the same answers
 * `catalog_slug`: text, unique when set, no surrounding spaces (stable external id of a song imported from a songbook catalog; Story 6.2.1). Set only by the service role or an admin (see 5.2)
 * `aliases`: text[] (other titles; default empty)
 * `authors`: text[] (every author; default empty. `original_author` stays the display text)
@@ -598,7 +597,7 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 
 ### 7.5 Screen 5: Edit Song
 * **Status:** Implemented (`app/songs/[id]/edit/page.tsx`).
-* **Features:** Route Protection (Owner/Admin), Data Prefill, Save Mutation. Story 6.2.20 (#523): the *Songbook details* section edits the beats and the note of the version (only changed fields are written, blank saves NULL) and shows its source read-only, with a *Correct source* button for admins (see changelog 2.23).
+* **Features:** Route Protection (Owner/Admin), Data Prefill, Save Mutation. The form writes neither `has_chords` nor `has_melody` (create or edit) and no longer reads the other versions to compute them: the database derives them after the save (Story 7.1.1, #551, see 5.1 A). Story 6.2.20 (#523): the *Songbook details* section edits the beats and the note of the version (only changed fields are written, blank saves NULL) and shows its source read-only, with a *Correct source* button for admins (see changelog 2.23).
 
 ### 7.6 Screen 6: Access Denied
 * **Status:** Implemented (`components/common/AccessDenied.tsx`).
