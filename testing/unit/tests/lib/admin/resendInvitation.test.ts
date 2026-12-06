@@ -114,4 +114,72 @@ describe('resendInvitation', () => {
     expect(fake.update).not.toHaveBeenCalled();
     expect(fake.deleteUser).not.toHaveBeenCalled();
   });
+
+  describe('refuses, and sends nothing, when', () => {
+    const refused = async (
+      error: string,
+      fake: ReturnType<typeof fakeAdmin>,
+      overrides: { authorized?: boolean; target?: unknown; redirectTo?: () => Promise<string | null> } = {},
+    ) => {
+      const { resendInvitation } = await loadCore();
+      const deps = {
+        ...asAdmin(fake.client, overrides.redirectTo),
+        ...(overrides.authorized === false ? { access: async () => ({ authorized: false, user: null }) } : {}),
+      };
+      const result = await resendInvitation(deps, 'target' in overrides ? overrides.target : TARGET_ID);
+      expect(result).toEqual({ ok: false, error });
+      expect(fake.inviteUserByEmail).not.toHaveBeenCalled();
+      expect(fake.inserted).toEqual([]);
+      expect(fake.deleteUser).not.toHaveBeenCalled();
+    };
+
+    it('the caller is not an active admin', async () => {
+      await refused('unauthorized', fakeAdmin(), { authorized: false });
+    });
+
+    it('the target is not a valid id', async () => {
+      await refused('notFound', fakeAdmin(), { target: 'not-a-uuid' });
+    });
+
+    it('the secret key is not configured', async () => {
+      const { resendInvitation } = await loadCore();
+      expect(await resendInvitation(asAdmin(null), TARGET_ID)).toEqual({ ok: false, error: 'notConfigured' });
+    });
+
+    it('the user does not exist', async () => {
+      await refused('notFound', fakeAdmin({ profile: null }));
+    });
+
+    it('the profile lookup fails', async () => {
+      await refused('failed', fakeAdmin({ lookupError: true }));
+    });
+
+    it('the account is suspended', async () => {
+      await refused(
+        'suspended',
+        fakeAdmin({ profile: { id: TARGET_ID, email: 'invitee@sfs.example', role: 'member', status: 'suspended' } }),
+      );
+    });
+
+    it('the auth user is banned', async () => {
+      await refused('suspended', fakeAdmin({ authUser: { ...PENDING_AUTH, banned_until: '2999-01-01T00:00:00Z' } }));
+    });
+
+    it('there is no site URL to point the link at', async () => {
+      await refused('siteNotConfigured', fakeAdmin(), { redirectTo: async () => null });
+    });
+
+    it('the auth user is gone', async () => {
+      await refused('notFound', fakeAdmin({ authUser: null }));
+    });
+
+    it.each([
+      ['has confirmed the invitation (no password chosen yet)', { email_confirmed_at: '2026-12-06T11:00:00Z' }],
+      ['has signed in', { last_sign_in_at: '2026-12-06T11:00:00Z' }],
+      ['was created with a one-time password, not invited', { invited_at: null, email_confirmed_at: '2026-12-06T10:00:00Z' }],
+      ['signed up by themselves and was never invited', { invited_at: null }],
+    ])('the account %s', async (_name, change) => {
+      await refused('notInvited', fakeAdmin({ authUser: { ...PENDING_AUTH, ...change } }));
+    });
+  });
 });
