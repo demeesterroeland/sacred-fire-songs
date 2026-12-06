@@ -1,0 +1,66 @@
+-- Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked to the singer's profile
+-- once that e-mail address is confirmed.
+
+CREATE INDEX IF NOT EXISTS idx_user_recordings_credited_email
+  ON public.user_recordings (lower(btrim(singer_email)))
+  WHERE singer_profile_id IS NULL AND singer_email IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.fn_link_credited_recordings(p_user_id uuid)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_email text;
+  v_linked integer;
+BEGIN
+  SELECT lower(btrim(u.email))
+    INTO v_email
+    FROM auth.users u
+   WHERE u.id = p_user_id
+     AND u.email_confirmed_at IS NOT NULL;
+
+  IF v_email IS NULL OR v_email = '' THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.user_recordings ur
+     SET singer_profile_id = p_user_id,
+         singer_email = NULL
+   WHERE ur.singer_profile_id IS NULL
+     AND ur.singer_email IS NOT NULL
+     AND lower(btrim(ur.singer_email)) = v_email;
+  GET DIAGNOSTICS v_linked = ROW_COUNT;
+
+  RETURN v_linked;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_on_auth_user_email_confirmed()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  PERFORM public.fn_link_credited_recordings(NEW.id);
+  RETURN NEW;
+END;
+$$;
+
+-- AFTER INSERT triggers fire in name order: this one must sort after on_auth_user_created
+-- (handle_new_user), which creates the profile the recordings are linked to.
+DROP TRIGGER IF EXISTS on_auth_user_created_link_recordings ON auth.users;
+CREATE TRIGGER on_auth_user_created_link_recordings
+AFTER INSERT ON auth.users
+FOR EACH ROW
+WHEN (NEW.email_confirmed_at IS NOT NULL)
+EXECUTE FUNCTION public.fn_on_auth_user_email_confirmed();
+
+DROP TRIGGER IF EXISTS on_auth_user_email_confirmed_link_recordings ON auth.users;
+CREATE TRIGGER on_auth_user_email_confirmed_link_recordings
+AFTER UPDATE OF email_confirmed_at ON auth.users
+FOR EACH ROW
+WHEN (OLD.email_confirmed_at IS NULL AND NEW.email_confirmed_at IS NOT NULL)
+EXECUTE FUNCTION public.fn_on_auth_user_email_confirmed();
