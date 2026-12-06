@@ -50,6 +50,19 @@ describe('docker-compose.yml app secrets (#709)', () => {
     }
   );
 
+  it.each([
+    ['db', 'JWT_SECRET'],
+    ['auth', 'GOTRUE_JWT_SECRET'],
+    ['rest', 'PGRST_JWT_SECRET'],
+    ['realtime', 'API_JWT_SECRET'],
+    ['realtime', 'METRICS_JWT_SECRET'],
+    ['studio', 'AUTH_JWT_SECRET'],
+  ])('the stack stops without JWT_SECRET: %s %s (#822)', (service, name) => {
+    expect(Object.fromEntries(serviceEnvironment(compose, service))[name]).toBe(
+      '${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}'
+    );
+  });
+
   it('.env.example does not set SUPABASE_JWT_SECRET, so it can never override a rotated JWT_SECRET', () => {
     expect(envExample).not.toMatch(/^\s*SUPABASE_JWT_SECRET\s*=/m);
     expect(envExample).toMatch(/^#\s*SUPABASE_JWT_SECRET=/m);

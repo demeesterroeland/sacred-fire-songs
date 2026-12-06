@@ -1,5 +1,6 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
@@ -36,6 +37,9 @@ interface BridgeState {
   /** Outcome of each concurrent request: `token` or the refusal code. */
   outcomes?: string[];
   compose?: string;
+  /** Environment for `docker compose config`, and its result (#822). */
+  composeEnv?: Record<string, string>;
+  rendered?: { status: number | null; stdout: string; stderr: string };
 }
 
 const states = new WeakMap<SongBddWorld, BridgeState>();
@@ -427,4 +431,40 @@ Then(
 Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
   const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
   assert.deepEqual(literalAppJwtSecrets(literal), ['SUPABASE_JWT_SECRET=super-secret']);
+});
+
+// #822: the real `docker compose config` (renders only, starts nothing). Only PATH and HOME come from the
+// machine and no .env file is read, so a JWT_SECRET of the developer never decides the outcome.
+
+const TEST_JWT_SECRET = 'test-only-jwt-secret-with-at-least-32-characters';
+
+Given('JWT_SECRET is not set', function (this: SongBddWorld) {
+  state(this).composeEnv = {};
+});
+
+Given('JWT_SECRET is set to a test value', function (this: SongBddWorld) {
+  state(this).composeEnv = { JWT_SECRET: TEST_JWT_SECRET };
+});
+
+When('the compose file is rendered', function (this: SongBddWorld) {
+  const s = state(this);
+  const env = { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...s.composeEnv } as unknown as NodeJS.ProcessEnv;
+  // A contributor without Docker skips this scenario; CI never does.
+  if (!process.env.CI && spawnSync('docker', ['compose', 'version'], { env }).status !== 0) return 'skipped';
+  const args = ['compose', '--env-file', '/dev/null', '-f', '-', 'config'];
+  const { status, stdout, stderr } = spawnSync('docker', args, { env, input: s.compose, encoding: 'utf8' });
+  s.rendered = { status, stdout, stderr };
+});
+
+Then('it fails with a message that names JWT_SECRET', function (this: SongBddWorld) {
+  const { status, stderr } = state(this).rendered!;
+  assert.notEqual(status, 0, 'docker compose config should fail');
+  assert.match(stderr, /required variable JWT_SECRET is missing a value: set JWT_SECRET/);
+});
+
+Then('every JWT secret in it is that test value', function (this: SongBddWorld) {
+  const { status, stdout, stderr } = state(this).rendered!;
+  assert.equal(status, 0, stderr);
+  const secrets = [...stdout.matchAll(/^\s+\w*JWT_SECRET: (.*)$/gm)].map(([, value]) => value);
+  assert.deepEqual(secrets, Array(7).fill(TEST_JWT_SECRET));
 });

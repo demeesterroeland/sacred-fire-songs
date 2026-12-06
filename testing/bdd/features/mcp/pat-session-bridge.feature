@@ -86,6 +86,20 @@ Feature: A personal access token acts as its owner and never more
     Then the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback
     And the same file with a literal SUPABASE_JWT_SECRET is rejected
 
+  @story-8.1.3 @ci-contract
+  Scenario: The stack does not start on the public demo secret
+    Given docker-compose.yml
+    And JWT_SECRET is not set
+    When the compose file is rendered
+    Then it fails with a message that names JWT_SECRET
+
+  @story-8.1.3 @ci-contract
+  Scenario: The whole stack uses the JWT secret of the install
+    Given docker-compose.yml
+    And JWT_SECRET is set to a test value
+    When the compose file is rendered
+    Then every JWT secret in it is that test value
+
   @story-8.1.3 @seed
   Scenario Outline: A token session cannot link songs
     Given the member "<email>" has an access token with scopes "songs:read,library:read,library:write,songs:write"
