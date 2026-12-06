@@ -138,7 +138,8 @@ export function convertChordsOverLyricsToChordPro(text: string): string {
 
         // Check if current line is chords and next line exists and is NOT chords (lyrics)
         // Also ensure next line isn't metadata (starts with {)
-        if (isBareChordLine(currentLine) && nextLine !== undefined && !isBareChordLine(nextLine) && !nextLine.trim().startsWith('{')) {
+        // Chords are only merged into a lyric line: a line that is ChordPro already keeps its own brackets.
+        if (isBareChordLine(currentLine) && nextLine !== undefined && !isBareChordLine(nextLine) && !isChordProLine(nextLine)) {
             // Merge strategy
             const mergedLine = "";
             const lyricIndex = 0;
