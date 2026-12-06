@@ -39,11 +39,13 @@ export function parseStoryFragment(text, fileName) {
 }
 
 function buildRow(header, fragment) {
-  const values = tableCells(header).map((column) => {
-    const key = columnKey(column);
+  const columns = tableCells(header).map(columnKey);
+  const hasStatusColumn = columns.includes('status');
+  const values = columns.map((key) => {
     if (key === 'story') return fragment.story;
     if (key === 'issue') return `#${fragment.issue}`;
-    if (key === 'title') return `**[${fragment.status}]** ${fragment.cells.title}`;
+    if (key === 'status') return `[${fragment.status}]`;
+    if (key === 'title' && !hasStatusColumn) return `**[${fragment.status}]** ${fragment.cells.title}`;
     return fragment.cells[key] || EMPTY_CELL;
   });
   return `| ${values.join(' | ')} |`;
