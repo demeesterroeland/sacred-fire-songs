@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkTraceability } from '../../../support/e2eTraceability';
-import { REPO_ROOT, readRepoFile } from '../../../support/workflowContract';
+import { REPO_ROOT, readRepoFile, readRepoJson, repoFileExists } from '../../../support/workflowContract';
 
 // Chore 10.1.15 (#798): every `@e2e` scenario names a stable id (`@scenario:<id>`) and a Playwright test
 // proves it by repeating that id in its `tag` option. Specification:
@@ -360,5 +360,25 @@ describe('the repository: every @e2e scenario is proven by a Playwright test', (
 
   it('has no unlinked scenario outside the allowlist, no dangling link and no stale entry', () => {
     expect(checkTraceability(REPO_ROOT, allowlist.scenarios)).toEqual([]);
+  });
+});
+
+// The two acceptance scenarios of the issue run in the strict ci-gate profile, so a change to the contract that
+// breaks the behaviour they describe fails the pipeline job and not only this file.
+describe('the acceptance scenarios run in the ci-gate profile', () => {
+  const FEATURE = 'testing/bdd/features/cicd/e2e-traceability.feature';
+  const feature = () => (repoFileExists(FEATURE) ? readRepoFile(FEATURE) : '');
+  const tagged = (name: string) =>
+    new RegExp(`@story-10\\.1\\.15 @ci-contract\\n\\s*Scenario: ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n`);
+
+  it('includes @story-10.1.15 in the strict ci-gate profile', () => {
+    const profiles = readRepoJson<Record<string, { tags?: string; strict?: boolean }>>('cucumber.json');
+
+    expect(profiles['ci-gate'].strict).toBe(true);
+    expect(profiles['ci-gate'].tags).toContain('@story-10.1.15');
+  });
+
+  it('specifies "An @e2e scenario without a Playwright test fails the build"', () => {
+    expect(feature()).toMatch(tagged('An @e2e scenario without a Playwright test fails the build'));
   });
 });
