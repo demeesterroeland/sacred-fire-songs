@@ -4347,7 +4347,8 @@ grant all privileges on public.song_versions to service_role;
 
 CREATE TABLE IF NOT EXISTS public.singer_invitations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  inviter_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  -- An account that is deleted takes the invitations it made with it.
+  inviter_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE,
   recording_id uuid REFERENCES public.user_recordings(id) ON DELETE SET NULL,
   email_norm text NOT NULL,
   -- The mailbox without a "+tag" (user+1@x and user+2@x are one mailbox): what the 30-day rule compares.
@@ -4367,6 +4368,35 @@ CREATE INDEX IF NOT EXISTS idx_singer_invitations_inviter ON public.singer_invit
 ALTER TABLE public.singer_invitations ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.singer_invitations FROM PUBLIC, anon, authenticated, service_role;
 SELECT public.fn_suspension_write_guard_policies('public.singer_invitations');
+
+-- When an account is deleted, the records about that person's address go too (the ones they made go through
+-- the foreign key above). It runs after the profile is deleted and must never stop the deletion: a failure is
+-- only reported as a warning, without the address.
+CREATE OR REPLACE FUNCTION public.fn_forget_singer_invitations()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF OLD.email IS NOT NULL THEN
+    BEGIN
+      DELETE FROM public.singer_invitations
+       WHERE email_key = regexp_replace(lower(btrim(OLD.email)), '\+[^@]*@', '@');
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'fn_forget_singer_invitations: clean-up failed (SQLSTATE %)', SQLSTATE;
+    END;
+  END IF;
+  RETURN OLD;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_forget_singer_invitations() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_forget_singer_invitations ON public.profiles;
+CREATE TRIGGER trg_forget_singer_invitations
+  AFTER DELETE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.fn_forget_singer_invitations();
 
 -- Decides what saving a singer's address on a take leads to, and records it. Internal: trusted server
 -- code (service_role) only, with the caller's id taken from the verified session, never from the browser.
