@@ -70,80 +70,35 @@ export function sortTagSuggestions<T extends { song_count?: number; name: string
   });
 }
 
+/** Error code of a save that could not save every artist (shown as `errors.artistNotSaved`). */
+export const ARTIST_NOT_SAVED = 'sfs_artist_not_saved';
+
+/** An artist could not be found or created: the save stops instead of dropping the artist (Story 7.1.12, #751). */
+export class ArtistNotSavedError extends Error {
+  readonly code = ARTIST_NOT_SAVED;
+  constructor(readonly cause?: unknown) {
+    super(ARTIST_NOT_SAVED);
+    this.name = 'ArtistNotSavedError';
+  }
+}
+
 /**
- * Ensures the parent 'Artists' category exists in Supabase and creates subcategories
- * for the specified artist names if they don't already exist.
- * Returns the array of category IDs for the artists.
+ * Finds or creates the artist sub-categories (under "Artists") for the given names and returns their ids, one per
+ * non-empty name, in order. The database does the work in one call (`fn_ensure_artist_categories`): names match
+ * literally, ignoring only case and spacing, and a new artist whose slug is taken gets a free suffixed slug.
+ * Rejects with an {@link ArtistNotSavedError} when any artist could not be saved: an artist is never dropped.
  */
 export async function ensureArtistCategoryIds(
   supabase: SupabaseClient,
   artistNames: string[]
 ): Promise<string[]> {
-  if (!artistNames || artistNames.length === 0) return [];
+  const names = (artistNames ?? []).map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0) return [];
 
-  // 1. Ensure top-level 'Artists' category exists
-  let parentId: string | null = null;
-  const { data: parentCat } = await supabase
-    .from('categories')
-    .select('id')
-    .eq('slug', 'artists')
-    .maybeSingle();
-
-  if (parentCat) {
-    parentId = parentCat.id;
-  } else {
-    const { data: newParent, error: createParentErr } = await supabase
-      .from('categories')
-      .insert({
-        name: 'Artists',
-        slug: 'artists',
-        emoji: '👤',
-        parent_id: null,
-      })
-      .select('id')
-      .single();
-
-    if (!createParentErr && newParent) {
-      parentId = newParent.id;
-    }
+  const { data, error } = await supabase.rpc('fn_ensure_artist_categories', { p_names: names });
+  if (error) throw new ArtistNotSavedError(error);
+  if (!Array.isArray(data) || data.length !== names.length || data.some((id) => typeof id !== 'string' || !id)) {
+    throw new ArtistNotSavedError(data);
   }
-
-  if (!parentId) return [];
-
-  const categoryIds: string[] = [];
-
-  // 2. Process each artist
-  for (const name of artistNames) {
-    const trimmed = name.trim();
-    if (!trimmed) continue;
-    const slug = slugifyArtist(trimmed);
-
-    const { data: existingSub } = await supabase
-      .from('categories')
-      .select('id')
-      .eq('parent_id', parentId)
-      .ilike('name', trimmed)
-      .maybeSingle();
-
-    if (existingSub) {
-      categoryIds.push(existingSub.id);
-    } else {
-      const { data: newSub, error: createSubErr } = await supabase
-        .from('categories')
-        .insert({
-          name: trimmed,
-          slug: `artist-${slug || Date.now()}`,
-          emoji: '👤',
-          parent_id: parentId,
-        })
-        .select('id')
-        .single();
-
-      if (!createSubErr && newSub) {
-        categoryIds.push(newSub.id);
-      }
-    }
-  }
-
-  return categoryIds;
+  return data as string[];
 }

@@ -17,7 +17,10 @@ const DATABASE_CONTRACTS = [
   'schemaSongbookTables.test.ts',
 ];
 const PG_TAP_SUITES = [
+  'artists.test.sql',
   'link_suggestions.test.sql',
+  'pat_session_guards.test.sql',
+  'pat_sessions.test.sql',
   'playlists.test.sql',
   'profiles.test.sql',
   'recordings.test.sql',
@@ -57,5 +60,27 @@ describe('Supabase migration versions', () => {
       .map((file) => file.split('_')[0]);
     const duplicates = versions.filter((version, i) => versions.indexOf(version) !== i);
     expect(duplicates, 'duplicate migration versions break supabase db reset').toEqual([]);
+  });
+});
+
+describe('SQL source characters', () => {
+  // Review S1 of PR #792: a raw invisible or format character (U+2028, U+FEFF, a no-break space, ...) cannot be seen
+  // in review, and an editor, formatter or copy-paste may silently change it. Write it as a backslash-u escape
+  // (a regex escape, or an E'' string).
+  const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}]/gu;
+  const ALLOWED = new Set(['\t', '\n', '\r', ' ']);
+  const files = [
+    ...readdirSync(path.join(ROOT, 'supabase/migrations'))
+      .filter((file) => file.endsWith('.sql'))
+      .map((file) => `supabase/migrations/${file}`),
+    'docs/design/db-schema.sql',
+  ];
+
+  it.each(files)('%s has no raw invisible or format Unicode characters', (file) => {
+    const found = [...readFileSync(path.join(ROOT, file), 'utf8').matchAll(INVISIBLE)]
+      .map((m) => m[0])
+      .filter((ch) => !ALLOWED.has(ch))
+      .map((ch) => `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`);
+    expect([...new Set(found)]).toEqual([]);
   });
 });

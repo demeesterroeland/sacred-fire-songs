@@ -5,6 +5,11 @@
  * whole song. Since a song can have several versions (`?version=` makes editing one the normal case), a
  * flag is true when ANY version has it: saving a lyrics-only "Simplified" must not clear the chords of
  * "Original".
+ *
+ * The stored flags are derived by the database (Story 7.1.1 / D1.1, #551): trigger trg_sync_song_flags runs
+ * public.fn_has_chords / fn_version_has_melody after every version write, so no client writes them. This module
+ * is the TypeScript mirror of that rule (the reader uses versionHasChords for the version being shown; songFlags
+ * has no app caller); testing/unit/tests/lib/songs/songFlagsParity.test.ts keeps both rules in step.
  */
 import { hasChords } from '@/lib/chordProParsing';
 

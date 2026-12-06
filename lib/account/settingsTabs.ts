@@ -1,10 +1,11 @@
 import { FEATURES, type Features } from "@/lib/features";
 
-export type SettingsTab = "profile" | "account" | "preferences" | "privacy";
+export type SettingsTab = "profile" | "account" | "preferences" | "tokens" | "privacy";
 
 /** Tabs a member can open. "Privacy & Data" stays hidden while `privacySettings` is off (Story 6.1.5, #389). */
 export function visibleSettingsTabs(features: Features = FEATURES): SettingsTab[] {
   const tabs: SettingsTab[] = ["profile", "account", "preferences"];
+  if (features.mcp) tabs.push("tokens");
   if (features.privacySettings) tabs.push("privacy");
   return tabs;
 }
