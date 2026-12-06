@@ -329,3 +329,19 @@ test('wide', { tag: '@scenario:demo-opens' }, async () => {});
     expect(checkTraceability(root, [])).toHaveLength(1);
   });
 });
+
+// Playwright filters tests by regular expression over title and tags (`--grep @smoke`, `grepInvert: /@headed/`).
+// An id without a second `@` can never match them, so a link never changes which tests run where.
+describe('the shape of a scenario id', () => {
+  it.each(['Capital', 'with_underscore', 'a@headed', 'a:b', '-leading-dash'])('rejects %s', (id) => {
+    const root = repo({ features: { 'demo.feature': feature(`  @e2e @scenario:${id}\n  Scenario: Odd id\n    Then x`) } });
+
+    expect(checkTraceability(root, [id]).filter((violation) => violation.includes('not a valid'))).toHaveLength(1);
+  });
+
+  it.each(['6.1.24-bottom-bar', 'bug-623-magic-link', 'i18n-01-english'])('accepts %s', (id) => {
+    const root = repo({ features: { 'demo.feature': feature(`  @e2e @scenario:${id}\n  Scenario: Fine id\n    Then x`) } });
+
+    expect(checkTraceability(root, [id])).toEqual([]);
+  });
+});
