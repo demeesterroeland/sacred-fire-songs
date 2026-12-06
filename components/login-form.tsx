@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -149,21 +150,22 @@ function LoginFormContent({
               <div className={authIconClass}>
                 <Lock className="size-5" />
               </div>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
-                required
                 placeholder={t('field.password.placeholder')}
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={cn(authInputClass, 'pr-24')}
+                className={authInputClass}
+                endAdornment={
+                  <Link
+                    href={authPageHref('forgot-password', { next, email })}
+                    className="flex min-h-tap items-center border-l border-line pl-4 pr-3.5 text-caption font-medium text-fg-muted hover:text-accent"
+                  >
+                    {t('auth.login.forgotShort')}
+                  </Link>
+                }
               />
-              <Link
-                href={authPageHref('forgot-password', { next, email })}
-                className="absolute right-0 top-1/2 flex min-h-tap -translate-y-1/2 items-center border-l border-line pl-4 pr-4 text-caption font-medium text-fg-muted hover:text-accent"
-              >
-                {t('auth.login.forgotShort')}
-              </Link>
             </div>
           </div>
         )}

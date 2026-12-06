@@ -23,6 +23,7 @@ const PG_TAP_SUITES = [
   'recordings.test.sql',
   'songbooks.test.sql',
   'songs.test.sql',
+  'tokens.test.sql',
 ];
 
 describe('database test layout', () => {

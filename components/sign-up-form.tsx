@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -116,9 +117,8 @@ function SignUpFormContent({
             <div className={authIconClass}>
               <Lock className="size-5" />
             </div>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               placeholder={t('field.password.placeholder')}
               required
               value={password}
@@ -134,9 +134,8 @@ function SignUpFormContent({
             <div className={authIconClass}>
               <ShieldCheck className="size-5" />
             </div>
-            <Input
+            <PasswordInput
               id="repeat-password"
-              type="password"
               placeholder={t('field.password.placeholder')}
               required
               value={repeatPassword}

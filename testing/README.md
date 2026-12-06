@@ -7,13 +7,11 @@ testing/
 ├── unit/           # Unit tests (Vitest)
 │   ├── doc/        # Documentation
 │   ├── tests/      # Test files
-│   ├── output/     # Generated reports
 │   ├── data/       # Fixtures & mocks
 │   └── other/      # Config & utilities
 └── performance/    # Load tests (k6)
     ├── doc/        # Documentation
     ├── tests/      # Test scripts
-    ├── output/     # Results & reports
     ├── data/       # Test scenarios
     └── other/      # Config & utilities
 ```
@@ -61,6 +59,9 @@ npm run test:perf:load     # Load test against URL
 
 ## Test Results
 
-- Unit tests: `testing/unit/output/`
-- E2E reports: `playwright-report/`
-- Performance results: `testing/performance/output/results/`
+- Generated reports: `reports/`
+- Unit tests: `reports/vitest/`
+- Cucumber results: `reports/cucumber/`
+- Coverage: `reports/coverage/`
+- E2E reports: `reports/playwright/{html,artifacts}`
+- Performance results: `reports/performance/`

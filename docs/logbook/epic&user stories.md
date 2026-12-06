@@ -1887,6 +1887,7 @@ Owner decision of Nov 4, 2026: sober greyscale interface with one accent, smalle
 | 6.1.39 | #566 | — | B | **[Implemented, in `develop` via #585]** As a Musician, I want transpose next to the Chords switch and the chord details shown only while chords are on so that everything about chords lives in one place and singers see a clean page (toolbar `Chords [switch] · [− n +] · A− · A+`; key, capo and non-standard tuning only while chords are on, the key follows the transpose and shows only the new key; non-standard tuning is named `Tuning: Drop D`, while standard tuning is omitted; beats stay with chords off; Transpose is not in the ⋮ menu; a song without chords has none of these; acceptance: `testing/bdd/features/ux-v3-chord-tools.feature`) | #394, #510 |
 | 6.1.40 | #586 | `G4` | B | **[Implemented, in `develop` via #585 / PR #595; follow-up fix PR #617 merged (Practice tabs when takes but no media)]** As someone viewing a song, I want to see at a glance whether media or recordings are available, and in the Practice panel which tab holds them, so that I can choose what to listen to or practise without opening each tab first | #379 |
 | 6.1.41 | #621 | — | C | **[Planned, not started]** As a visitor, I want the Sacred Fire Songs chakana flower logo on the browser tab, the installed app and the information pages so that I recognise the app as part of our community | — |
+| 6.1.42 | #768 | — | A | **[Implemented]** As a user entering a password, I want every password field to show and hide the typed text only once a character is entered so that I can verify my input without cluttering blank fields (shared `PasswordInput` in `components/ui/password-input.tsx`, used across `LoginForm`, `SignUpForm`, `FinishRegistrationForm`, `/auth/update-password`, `UpdatePasswordForm`, and `SecuritySettings`; acceptance: `testing/bdd/features/ux-v2-password-visibility.feature`) | — |
 | 6.1.43 | #770 | — | B | **[Implemented]** As a user who signs in with password, I want `/auth/login` to remember my sign-in mode via cookie (`sfs_login_mode`) when I switch so future visits open directly in password mode while first-time visitors keep Magic Link as the default (`lib/auth/loginMode.ts`, `app/auth/login/page.tsx`, `components/login-form.tsx`; acceptance: `testing/bdd/features/ux-v2-remember-login-mode.feature`) | — |
 
 Priority **A** = quick wins (one sprint together), **B** = flow work, **C** = backlog. Acceptance criteria (Gherkin) live in each GitHub issue and move to `testing/bdd/features/*.feature` when a story starts.
@@ -1937,6 +1938,7 @@ GitHub epic **#498**. Many circles sing from printed songbooks: the same song ap
 | 6.2.33 | #668 | `G1.11` | C | **[Implemented, in `develop` via #669]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
 | 6.2.34 | #650 | `G1.6` | C | **[Planned, not started]** As a Member, I want to see existing songs that look like the one I am adding so that I can open the existing song, suggest my song as a version of it, or cancel instead of creating a duplicate | #598 |
 | 6.2.32 | #667 | `G1.10` | C | **[Planned, not started]** As a Gatekeeper, I want to propose a change to a song's details (title, aliases, authors, original artist) so that quality improves without editing songs I do not own; decided by the owner, an admin or another gatekeeper; members too with tighter limits | #498 |
+| 6.2.35 | #779 | — | B | **[Implemented]** As a Gatekeeper or Admin, I want a `Link suggestions` link with open count badge in the Sidebar navigation so I can reach `/suggestions` directly without opening the avatar menu (`components/common/Sidebar.tsx` via `isSuggestionReviewer` and `useOpenSuggestionCount`; gatekeepers do not see `Users Overview`; spec: `testing/bdd/features/ux-v3-sidebar-suggestions.feature`) | #598 |
 
 **Story 6.2.2 acceptance criteria** (superseded by Story 6.1.40 / #586, owner decision Nov 13, 2026: Practice shows one availability dot for media or takes; kept for history; executable: `testing/bdd/features/ux-v2-song-action-bar.feature` `@e2e`, with component coverage in `songActionBarComponent.test.tsx`):
 
@@ -2704,7 +2706,7 @@ Business rules that must hold under failure and concurrency: one user action tha
 | 7.1.2 | #552 | `D1.2` | A | **[Planned, not started]** As a Contributor, I want saving a song to succeed or fail as a whole so that I never end up with a song without a version or without its categories | #551 |
 | 7.1.3 | #553 | `D2.1` | A | **[Planned, not started]** As a Member, I want my Favorites to be a real system playlist so that a playlist I name "My Favorites" can never break it or get locked | — |
 | 7.1.4 | #554 | `D2.2` | B | **[Planned, not started]** As a Member, I want a song to appear at most once in a playlist, in a stable order, so that a double tap or two devices never create duplicates | #553 |
-| 7.1.8 | #558 | `D5.1` | A | **[Planned, not started]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
+| 7.1.8 | #558 | `D5.1` | A | **[Implemented]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
 
 Priority **A** = start first, **B** = after its blocker. Acceptance criteria (Gherkin) live in each GitHub issue and move to an executable feature file when a story starts.
 
@@ -2733,7 +2735,7 @@ Deliberately **not** exposed: recordings and takes, deleting songs, versions or 
 
 | Story | Issue | Group | Title | Release |
 |---|---|---|---|---|
-| 8.1.1 | #707 | `G1.1` Tokens | **[Planned, not started]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
+| 8.1.1 | #707 | `G1.1` Tokens | **[Implemented]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
 | 8.1.2 | #708 | `G1.2` Tokens | **[Planned, not started]** As a Member, I want to create, see and revoke access tokens in my settings so that I can connect an AI assistant to my songbook and cut it off again | 1 |
 | 8.1.3 | #709 | `G1.3` Tokens | **[Planned, not started]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
 | 8.1.4 | #710 | `G2.1` Server | **[Planned, not started]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
