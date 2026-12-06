@@ -170,7 +170,8 @@ When('all of them save at the same moment', async function (this: object) {
   s.results = await Promise.all(s.takes.map((t) => decide(p, t.owner, t.take)));
 });
 
-Then('exactly one invitation is sent for {string}', function (this: object, _email: string) {
+Then('exactly one invitation is sent for {string}', function (this: object, email: string) {
+  assert.match(email, /@/);
   const reserved = getState(this).results.filter((r) => r === 'reserved');
   assert.equal(reserved.length, 1, `outcomes: ${getState(this).results.join(', ')}`);
 });
