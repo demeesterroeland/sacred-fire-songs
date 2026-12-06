@@ -44,7 +44,7 @@ export interface SingerAttributionDeps {
   smtpConfigured: boolean;
   /** Absolute link to the sign-up page; null when no site address is configured (production needs `SITE_URL`). */
   signUpLink(): Promise<string | null>;
-  sendMail(mail: { to: string; subject: string; text: string; html: string }): Promise<boolean>;
+  sendMail(mail: { to: { name: string; address: string }; subject: string; text: string; html: string }): Promise<boolean>;
   /** How long to wait for the mail server before the send counts as failed. */
   sendTimeoutMs?: number;
   locale: Locale;
@@ -152,7 +152,7 @@ async function inviteStep(deps: SingerAttributionDeps, userId: string, recording
         },
         deps.locale,
       );
-      sent = await withTimeout(deps.sendMail({ to, ...mail }), deps.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS);
+      sent = await withTimeout(deps.sendMail({ to: { name: '', address: to }, ...mail }), deps.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS);
     } catch (error) {
       log('sending the invitation failed', codeOf(error));
     }

@@ -2,7 +2,8 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import { getSmtpConfig } from './email';
 
 export interface OutgoingMail {
-  to: string;
+  /** A plain string is parsed by the mail library (a list, a name plus an address). An object is not. */
+  to: string | { name: string; address: string };
   subject: string;
   text: string;
   html: string;
