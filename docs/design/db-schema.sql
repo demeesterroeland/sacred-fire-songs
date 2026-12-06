@@ -3196,12 +3196,12 @@ as $$
     select 1
     from regexp_split_to_table(coalesce(content, ''), E'\n') as raw(line)
     cross join lateral (
-      select regexp_replace(raw.line, '^[\t\n\v\f\r    -     　﻿]+|[\t\n\v\f\r    -     　﻿]+$', '', 'g') as line
+      select regexp_replace(raw.line, '^[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+|[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$', '', 'g') as line
     ) as trimmed
     cross join lateral (
       select array(
         select tok
-        from regexp_split_to_table(trimmed.line, '[\t\n\v\f\r    -     　﻿]+') as t(tok)
+        from regexp_split_to_table(trimmed.line, '[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+') as t(tok)
         where tok <> '' and tok not like '(%' and tok not like '%)'
       ) as toks
     ) as r
