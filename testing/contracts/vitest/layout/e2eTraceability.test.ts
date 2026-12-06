@@ -288,3 +288,44 @@ test('opens', { tag: '@scenario:demo-opens' }, async () => {
     expect(checkTraceability(root, ['demo-opens'])).toEqual([]);
   });
 });
+
+describe('a test declared as skipped', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+
+  it.each([
+    ["test.fixme('opens', { tag: '@scenario:demo-opens' }, async () => {});", 'test.fixme'],
+    ["test.skip('opens', { tag: '@scenario:demo-opens' }, async () => {});", 'test.skip'],
+    ["test.describe.skip('group', { tag: '@scenario:demo-opens' }, () => {\n  test('opens', async () => {});\n});", 'test.describe.skip'],
+    ["test.describe('group', { tag: '@scenario:demo-opens' }, () => {\n  test.fixme(true, '#812: whole group');\n  test('opens', async () => {});\n});", '#812'],
+  ])('proves nothing: %s', (declaration, reason) => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': `${SPEC_HEAD}${declaration}\n` } });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain(reason);
+  });
+
+  it('is outweighed by a second test that runs and carries the same id', () => {
+    const root = repo({
+      features: { 'demo.feature': scenario },
+      specs: {
+        'demo.spec.ts': `${SPEC_HEAD}
+test.fixme('narrow', { tag: '@scenario:demo-opens' }, async () => {});
+test('wide', { tag: '@scenario:demo-opens' }, async () => {});
+`,
+      },
+    });
+
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+
+  it('does not count a tagged describe without tests as a link', () => {
+    const root = repo({
+      features: { 'demo.feature': scenario },
+      specs: { 'demo.spec.ts': `${SPEC_HEAD}test.describe('empty', { tag: '@scenario:demo-opens' }, () => {});\n` },
+    });
+
+    expect(checkTraceability(root, [])).toHaveLength(1);
+  });
+});
