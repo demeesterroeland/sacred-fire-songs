@@ -8,8 +8,8 @@
  *
  * The stored flags are derived by the database (Story 7.1.1 / D1.1, #551): trigger trg_sync_song_flags runs
  * public.fn_has_chords / fn_version_has_melody after every version write, so no client writes them. This module
- * is the TypeScript mirror of that rule, for what the UI shows before a save (the reader follows the version
- * being shown with versionHasChords); testing/unit/tests/lib/songs/songFlagsParity.test.ts keeps both in step.
+ * is the TypeScript mirror of that rule (the reader uses versionHasChords for the version being shown; songFlags
+ * has no app caller); testing/unit/tests/lib/songs/songFlagsParity.test.ts keeps both rules in step.
  */
 import { hasChords } from '@/lib/chordProParsing';
 

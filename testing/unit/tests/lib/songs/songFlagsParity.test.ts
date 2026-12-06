@@ -1,6 +1,6 @@
 // Story 7.1.1 (D1.1, #551): compositions.has_chords / has_melody are derived in the database. The rule lives in
 // SQL (public.fn_has_chords, public.fn_version_has_melody) and in TypeScript (lib/chordProParsing.ts hasChords,
-// lib/songs/versionFlags.ts) for the form preview. This parity test feeds one fixture list to both and expects the
+// lib/songs/versionFlags.ts, used by the reader). This parity test feeds one fixture list to both and expects the
 // same answers. The SQL runs in an in-memory Postgres (PGlite, WebAssembly): no database to start, so it runs in CI.
 import fs from 'node:fs';
 import path from 'node:path';

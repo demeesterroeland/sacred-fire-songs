@@ -6,7 +6,7 @@
 -- date with lib/chordProParsing.ts hasChords() (alternative chords such as "A7/C7", Story 6.2.16 / #519).
 -- Migration 20261206150100_song_flags_trigger.sql uses them in a trigger, so the database derives the flags.
 --
--- The TypeScript rule stays for the form preview; testing/unit/tests/lib/songs/songFlagsParity.test.ts feeds one
+-- The TypeScript rule stays (the reader uses versionHasChords for the version on screen); testing/unit/tests/lib/songs/songFlagsParity.test.ts feeds one
 -- fixture list to both and expects the same answers. Pure functions only (no table access), so the test can load
 -- this file into an in-memory Postgres.
 --
