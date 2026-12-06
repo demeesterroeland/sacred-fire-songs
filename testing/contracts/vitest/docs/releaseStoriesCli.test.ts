@@ -221,3 +221,13 @@ describe('release-stories.mjs --check', () => {
     expect(r.status, r.stderr).toBe(0);
   });
 });
+
+describe('release-stories.mjs: a "|" in the text', () => {
+  it('is escaped in a table cell and left alone in a bullet', () => {
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'title: Mode `a | b`', 'section: 6.13', 'progress: **Mode (Story 6.1.43, #770):** `a | b`.']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(EPICS)).toContain('**[Implemented]** Mode `a \\| b` |');
+    expect(read(DESIGN)).toContain('* **Mode (Story 6.1.43, #770):** `a | b`.\n');
+  });
+});
