@@ -28,6 +28,10 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  // Set when a revoke succeeds: the row's button is gone, so focus goes to the heading instead.
+  const revoked = useRef(false);
+  // The Revoke button that opened the dialog; the dialog has no Radix trigger to return focus to.
+  const opener = useRef<HTMLButtonElement | null>(null);
 
   const close = () => {
     if (pending) return;
@@ -42,6 +46,7 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
     const result = await revokeAccessTokenAction(revoking.id).catch(() => ({ ok: false }));
     setPending(false);
     if (result.ok) {
+      revoked.current = true;
       setRevoking(null);
       router.refresh();
     } else {
@@ -85,7 +90,10 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setRevoking(token)}
+                    onClick={(event) => {
+                      opener.current = event.currentTarget;
+                      setRevoking(token);
+                    }}
                     aria-label={t("settings.tokens.revoke.named", { name: token.name })}
                     className="text-danger hover:text-danger"
                   >
@@ -101,10 +109,14 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
       <Dialog open={revoking !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent
           className="max-w-md rounded-panel border border-line bg-surface p-6 text-fg shadow-sheet"
-          // The row's button is gone once the token is revoked, so focus goes to the list's heading.
+          // Cancel: focus goes back to the Revoke button that opened the dialog.
+          // After a revoke that button is gone, so focus goes to the list's heading.
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            heading.current?.focus();
+            const target = revoked.current || !opener.current?.isConnected ? heading.current : opener.current;
+            revoked.current = false;
+            opener.current = null;
+            target?.focus();
           }}
         >
           <DialogHeader>
