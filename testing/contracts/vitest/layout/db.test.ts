@@ -11,6 +11,7 @@ const DATABASE_CONTRACTS = [
   'recordingColumnGrant.test.ts',
   'schemaAdminSetUserRole.test.ts',
   'schemaCatalogEdits.test.ts',
+  'schemaReference.test.ts',
   'schemaSearchFilterCounts.test.ts',
   'schemaSongLink.test.ts',
   'schemaSongLinkSuggestions.test.ts',
