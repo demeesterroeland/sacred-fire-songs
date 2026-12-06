@@ -30,7 +30,8 @@
     "format": [
       "summary",
       "junit:reports/cucumber/unit.xml",
-      "html:reports/cucumber/unit.html"
+      "html:reports/cucumber/unit.html",
+      "json:reports/cucumber/unit.json"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
@@ -49,7 +50,8 @@
     "format": [
       "summary",
       "junit:reports/cucumber/seed.xml",
-      "html:reports/cucumber/seed.html"
+      "html:reports/cucumber/seed.html",
+      "json:reports/cucumber/seed.json"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
