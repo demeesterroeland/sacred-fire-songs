@@ -147,6 +147,23 @@ jobs:
           name: coverage-report
           path: reports/coverage/
           retention-days: 14
+      - name: Summarize coverage
+        if: always()
+        run: |
+          report=reports/coverage/coverage-summary.json
+          {
+            echo "### Unit-test coverage"
+            echo
+            if [ -f "$report" ]; then
+              echo "| Metric | Coverage | Covered |"
+              echo "| --- | --- | --- |"
+              jq -r '.total as $t
+                | ("lines", "statements", "functions", "branches") as $m
+                | "| \($m[0:1] | ascii_upcase)\($m[1:]) | \($t[$m].pct)% | \($t[$m].covered)/\($t[$m].total) |"' "$report"
+            else
+              echo "No coverage report was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   bdd:
     runs-on: ubuntu-latest
