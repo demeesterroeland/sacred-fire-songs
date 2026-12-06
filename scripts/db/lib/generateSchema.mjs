@@ -7,7 +7,7 @@
  * or an interrupt. It never resets or writes to the developer's own local database.
  * Environment: SUPABASE_BIN   Supabase CLI to use (default: the one in node_modules, else `supabase` on the PATH)
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -48,18 +48,46 @@ function supabaseBin() {
 
 const log = (message) => process.stderr.write(`[db:schema] ${message}\n`);
 
-function run(command, args, { input, quiet = true } = {}) {
-  const result = spawnSync(command, args, {
-    input,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    stdio: ['pipe', 'pipe', 'pipe'],
+/** Child processes that are running now: an interrupt stops them. */
+const active = new Set();
+
+/**
+ * Runs a command and resolves with its stdout. Asynchronous on purpose: a synchronous call would hold back every
+ * signal until the child ends, so Ctrl-C and SIGTERM could not remove the stack in time.
+ */
+function run(command, args, { input } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    active.add(child);
+    const out = [];
+    const err = [];
+    child.stdout.on('data', (chunk) => out.push(chunk));
+    child.stderr.on('data', (chunk) => err.push(chunk));
+    child.stdin.on('error', () => {}); // the child may end before it has read all of the input
+    child.stdin.end(input);
+    child.on('error', (error) => {
+      active.delete(child);
+      reject(new Error(`${command}: ${error.message}`));
+    });
+    child.on('close', (code, signal) => {
+      active.delete(child);
+      if (code === 0) return resolve(Buffer.concat(out).toString('utf8'));
+      const how = signal ? `signal ${signal}` : `exit ${code}`;
+      reject(new Error(`${command} ${args.join(' ')} failed (${how})\n${Buffer.concat(err).toString('utf8')}`));
+    });
   });
-  if (result.error) throw new Error(`${command}: ${result.error.message}`);
-  if (result.status !== 0) {
-    throw new Error(`${command} ${args.join(' ')} failed (exit ${result.status})\n${result.stderr}${quiet ? '' : result.stdout}`);
-  }
-  return result.stdout;
+}
+
+/**
+ * `supabase stop` in a process group of its own: Ctrl-C in a terminal goes to the whole foreground group, and it must
+ * not kill the command that removes the stack. Resolves with true when the stop succeeded.
+ */
+function stopStack(bin, work) {
+  return new Promise((resolve) => {
+    const child = spawn(bin, ['stop', '--no-backup', '--workdir', work], { detached: true, stdio: 'ignore' });
+    child.on('error', () => resolve(false));
+    child.on('close', (code) => resolve(code === 0));
+  });
 }
 
 /**
@@ -78,18 +106,24 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
   const container = `supabase_db_${projectId}`;
   const work = mkdtempSync(join(tmpdir(), 'sfs-schema-'));
   let started = false;
-  const cleanup = () => {
-    if (started) spawnSync(bin, ['stop', '--no-backup', '--workdir', work], { stdio: 'ignore' });
-    started = false;
-    rmSync(work, { recursive: true, force: true });
-  };
-  const onSignal = (signal) => {
-    cleanup();
-    process.exit(signal === 'SIGINT' ? 130 : 143);
-  };
-  process.once('SIGINT', onSignal);
-  process.once('SIGTERM', onSignal);
+  let interrupted = null;
 
+  // An interrupt stops what runs now; the cleanup below then removes the stack. The handlers stay in place during the
+  // cleanup, so a second Ctrl-C cannot cut it short. Only a stack this run started is ever stopped.
+  const onSignal = (signal) => {
+    if (interrupted) return;
+    interrupted = signal;
+    for (const child of active) child.kill('SIGTERM');
+  };
+  const step = (command, args, options) => {
+    if (interrupted) return Promise.reject(new Error(`interrupted by ${interrupted}`));
+    return run(command, args, options);
+  };
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
+
+  let failure = null;
+  let texts;
   try {
     const config = readFileSync(join(ROOT, 'supabase/config.toml'), 'utf8');
     const ports = await pickFreePorts(24);
@@ -99,29 +133,41 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
 
     log(`starting a throwaway stack (${projectId}); the first run pulls the images`);
     started = true;
-    run(bin, ['start', '--workdir', work, '-x', EXCLUDED_SERVICES]);
+    await step(bin, ['start', '--workdir', work, '-x', EXCLUDED_SERVICES]);
 
-    run('docker', ['exec', '-i', container, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', '-'], {
+    await step('docker', ['exec', '-i', container, 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', '-'], {
       input: CLEAR_DEFAULT_PRIVILEGES,
     });
 
     log('applying supabase/migrations/');
     cpSync(join(ROOT, 'supabase/migrations'), join(work, 'supabase/migrations'), { recursive: true });
-    run(bin, ['migration', 'up', '--workdir', work]);
+    await step(bin, ['migration', 'up', '--workdir', work]);
 
     log('dumping the schema');
-    return Array.from({ length: dumps }, () =>
-      formatSchema(
-        run('docker', [
-          'exec', container, 'pg_dump', '-U', 'postgres', '--schema-only', '--no-owner',
-          '--schema=public', '--schema=auth', '--schema=storage',
-        ]),
-      ),
-    );
-  } finally {
-    log('removing the throwaway stack');
-    cleanup();
-    process.removeListener('SIGINT', onSignal);
-    process.removeListener('SIGTERM', onSignal);
+    texts = [];
+    for (let i = 0; i < dumps; i++) {
+      const dump = await step('docker', [
+        'exec', container, 'pg_dump', '-U', 'postgres', '--schema-only', '--no-owner',
+        '--schema=public', '--schema=auth', '--schema=storage',
+      ]);
+      texts.push(formatSchema(dump));
+    }
+  } catch (error) {
+    failure = error;
   }
+
+  log('removing the throwaway stack');
+  let removed = true;
+  if (started) removed = (await stopStack(bin, work)) || (await stopStack(bin, work));
+  rmSync(work, { recursive: true, force: true });
+  process.removeListener('SIGINT', onSignal);
+  process.removeListener('SIGTERM', onSignal);
+
+  if (!removed) {
+    log(`could not remove the throwaway stack ${projectId}; remove it with: ${bin} stop --no-backup --project-id ${projectId}`);
+    throw Object.assign(new Error(`could not remove the throwaway stack ${projectId}${failure ? ` (after: ${failure.message})` : ''}`), { exitCode: 1 });
+  }
+  if (interrupted) throw Object.assign(new Error(`interrupted by ${interrupted}; the throwaway stack was removed`), { exitCode: interrupted === 'SIGINT' ? 130 : 143 });
+  if (failure) throw failure;
+  return texts;
 }
