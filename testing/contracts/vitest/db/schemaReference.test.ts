@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatSchema } from '../../../../scripts/db/lib/schemaDump.mjs';
+import { rewriteStackConfig, schemaDiffMessage } from '../../../../scripts/db/lib/throwawayStack.mjs';
 
 // Issue #821: docs/design/db-schema.sql is generated from the migrations (npm run db:schema).
 // These tests cover the pure formatting step on a pg_dump excerpt; the real generation and the CI comparison are
@@ -134,5 +135,50 @@ describe('formatSchema: Supabase-managed schemas', () => {
   it('lists the managed tables after the tables of the application, alphabetically', () => {
     const titles = sectionTitles(out);
     expect(titles.slice(-2)).toEqual(['Managed table auth.users', 'Managed table storage.objects']);
+  });
+});
+
+describe('rewriteStackConfig: the throwaway stack never shares anything with the local stack', () => {
+  const config = readFileSync(join(process.cwd(), 'supabase/config.toml'), 'utf8');
+  const ports = Array.from({ length: 20 }, (_, i) => 61000 + i);
+  const rewritten = rewriteStackConfig(config, { projectId: 'sfs-schema-abc123', ports });
+  const active = (text: string) => text.split('\n').filter((line) => !line.trimStart().startsWith('#'));
+
+  it('gives the stack its own project id, so containers and volumes do not collide', () => {
+    expect(rewritten).toContain('project_id = "sfs-schema-abc123"');
+    expect(rewritten).not.toContain('project_id = "sacred-fire-songs"');
+  });
+
+  it('moves every port to the ports it was given, each used once', () => {
+    const used = active(rewritten)
+      .map((line) => /^\s*(?:port|shadow_port|smtp_port|pop3_port|inspector_port)\s*=\s*(\d+)/.exec(line)?.[1])
+      .filter((port): port is string => port !== undefined);
+    expect(used.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(used).size).toBe(used.length);
+    expect(used.every((port) => Number(port) >= 61000 && Number(port) < 61020)).toBe(true);
+  });
+
+  it('turns the seed files off and keeps every other setting', () => {
+    expect(active(rewritten).join('\n')).toMatch(/\[db\.seed\]\s*enabled = false/);
+    expect(rewritten).toContain('major_version = 17');
+    expect(rewritten).toContain('site_url = "http://localhost:3000"');
+  });
+
+  it('refuses to run with too few ports', () => {
+    expect(() => rewriteStackConfig(config, { projectId: 'x', ports: [61000] })).toThrow(/ports/);
+  });
+});
+
+describe('schemaDiffMessage: what CI shows when the reference is stale', () => {
+  const message = schemaDiffMessage('--- docs/design/db-schema.sql\n+++ generated\n@@ -1 +1 @@\n-old line\n+new line\n');
+
+  it('shows the difference and names the command that fixes it', () => {
+    expect(message).toContain('+new line');
+    expect(message).toContain('docs/design/db-schema.sql is out of date');
+    expect(message).toContain('npm run db:schema');
+  });
+
+  it('says that a hand edit is not the way to fix it', () => {
+    expect(message).toMatch(/never edit it by hand/i);
   });
 });
