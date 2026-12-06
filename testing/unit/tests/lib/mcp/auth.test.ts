@@ -1,7 +1,12 @@
 import { createHmac } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { authenticateMcpRequest, clientIpFromHeaders, defaultMcpAuthDeps, type McpAuthDeps } from '@/lib/mcp/auth';
+import {
+  authenticateMcpRequest,
+  clientIpFromHeaders,
+  defaultMcpAuthDeps,
+  type McpAuthDeps,
+} from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
 import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter } from '@/lib/mcp/rateLimit';
@@ -266,6 +271,59 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     for (let i = 0; i < 4; i += 1) await authenticateMcpRequest(withToken(), deps);
     const unknown = `sfs_pat_${'z'.repeat(48)}`;
     await expect(authenticateMcpRequest(withToken(unknown), deps)).rejects.toMatchObject({ code: 'invalid_token' });
+  });
+});
+
+describe('token lookup timeout (#808)', () => {
+  it('gives up on a lookup that hangs with 503, aborts it, frees its slot and counts no refusal', async () => {
+    vi.useFakeTimers();
+    try {
+      const { deps, resolvePat } = fixture();
+      const signals: (AbortSignal | undefined)[] = [];
+      resolvePat.mockImplementation((_hash: string, signal?: AbortSignal) => {
+        signals.push(signal);
+        return new Promise(() => {});
+      });
+      const outcome = vi.fn();
+      // As many hanging lookups as there are slots.
+      for (let i = 0; i < 10; i += 1) void authenticateMcpRequest(withToken(), deps).then(outcome, outcome);
+
+      await vi.advanceTimersByTimeAsync(4_999);
+      expect(outcome).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(outcome).toHaveBeenCalledTimes(10);
+      for (const [error] of outcome.mock.calls) {
+        expect(error).toMatchObject({ status: 503, code: 'unavailable', retryAfterSeconds: 1 });
+      }
+      expect(signals.map((signal) => signal?.aborted)).toEqual(Array(10).fill(true));
+      expect(deps.limiters.failedAuth.check('203.0.113.7')).toEqual({ ok: true, remaining: 2 });
+
+      resolvePat.mockImplementation(async () => ({ tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read'] }));
+      await expect(authenticateMcpRequest(withToken(), deps)).resolves.toMatchObject({ kind: 'token' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('default token lookup (#808)', () => {
+  it('cancels its database request when the lookup is aborted', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:9');
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'secret-key');
+    const requestSignals: (AbortSignal | null | undefined)[] = [];
+    vi.stubGlobal('fetch', async (_url: unknown, init?: RequestInit) => {
+      requestSignals.push(init?.signal);
+      return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+    });
+    try {
+      const controller = new AbortController();
+      await expect(defaultMcpAuthDeps().resolvePat('a'.repeat(64), controller.signal)).resolves.toBe(null);
+      controller.abort();
+      expect(requestSignals.map((signal) => signal?.aborted)).toEqual([true]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 });
 
