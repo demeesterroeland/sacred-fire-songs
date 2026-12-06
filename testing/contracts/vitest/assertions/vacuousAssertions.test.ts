@@ -4,6 +4,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findDataSkips, findTautologies, findWeakPresence } from '../../../support/vacuousAssertions';
 
+// The whole-repo scans parse every test file: give them room on a busy CI runner.
+const SCAN_TIMEOUT = 60_000;
+
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
 /**
@@ -48,7 +51,7 @@ describe('data-dependent Playwright skips', () => {
       findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
     );
     expect(violations, 'assert the precondition with a message instead of test.skip').toEqual([]);
-  });
+  }, SCAN_TIMEOUT);
 
   it('keeps no stale environment skip in the allow-list', () => {
     const stale = Object.entries(ENVIRONMENT_SKIPS).flatMap(([file, reasons]) => {
@@ -83,7 +86,7 @@ describe('weak presence assertions', () => {
     const violations = [...sources('testing'), ...sources('e2e')]
       .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
     expect(violations, 'assert the value, type or shape (toBe, toMatch, toBeInstanceOf, not.toBeNull)').toEqual([]);
-  });
+  }, SCAN_TIMEOUT);
 });
 
 describe('tautological assertions', () => {
@@ -108,5 +111,5 @@ describe('tautological assertions', () => {
       findTautologies(file, source).map((v) => `${file}:${v.line} ${v.detail}`),
     );
     expect(violations).toEqual([]);
-  });
+  }, SCAN_TIMEOUT);
 });
