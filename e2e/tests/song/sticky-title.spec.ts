@@ -29,7 +29,7 @@ test('long title in the sticky bar (after scrolling past the full title) shows i
         LIMIT 1`
     )
     .finally(() => client.end());
-  expect(song, 'seed has no public song with a long title and enough lyrics to scroll').not.toBeUndefined();
+  expect(song, 'seed has no public song with a long title and enough lyrics to scroll').toHaveProperty('id');
 
   await page.goto(`/songs/${song.id}`);
   const title = page.getByTestId('sticky-song-title');

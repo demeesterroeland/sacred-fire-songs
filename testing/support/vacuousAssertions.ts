@@ -66,23 +66,26 @@ function expectCall(matcher: ts.PropertyAccessExpression): { call: ts.CallExpres
 }
 
 /**
- * `expect(x).toBeTruthy()` / `.toBeDefined()` accept almost any value (`toBeDefined` even accepts `null`).
- * Assert the value, type or shape instead. Only the throwing Testing Library queries are exempt.
+ * `expect(x).toBeTruthy()` / `.toBeDefined()` / `.not.toBeUndefined()` accept almost any value (the last two
+ * even accept `null`). Assert the value, type or shape instead. Only the throwing Testing Library queries are
+ * exempt.
  */
 export function findWeakPresence(file: string, source: string): Violation[] {
   const sf = parse(file, source);
   const found: Violation[] = [];
   walk(sf, (node) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
-    if (!/^to(BeTruthy|BeDefined)$/.test(node.expression.name.text)) return;
+    const matcher = node.expression.name.text;
+    if (!/^to(BeTruthy|BeDefined|BeUndefined)$/.test(matcher)) return;
     const chain = expectCall(node.expression);
-    if (!chain || chain.negated) return;
+    // `toBeUndefined` is only weak when negated; the other two only when not negated.
+    if (!chain || chain.negated !== (matcher === 'toBeUndefined')) return;
     const actual = chain.call.arguments[0];
     if (actual && isThrowingQuery(actual)) return;
     found.push({
       rule: 'weak-presence',
       line: sf.getLineAndCharacterOfPosition(node.expression.name.getStart()).line + 1,
-      detail: `${actual?.getText().replace(/\s+/g, ' ').slice(0, 60)} → ${node.expression.name.text}`,
+      detail: `${actual?.getText().replace(/\s+/g, ' ').slice(0, 60)} → ${chain.negated ? 'not.' : ''}${matcher}`,
     });
   });
   return found;
