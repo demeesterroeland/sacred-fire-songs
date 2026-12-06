@@ -186,3 +186,30 @@ describe('Story 9.1.12 (#694): nightly mutation workflow', () => {
     expect(upload?.with?.['retention-days']).toBe(14);
   });
 });
+
+/**
+ * Mutation-score ratchet (Story 9.1.12, #694). Baseline measured on Dec 6, 2026 over
+ * the scope of stryker.config.json: 81.21% (2,857 of 3,518 mutants killed or timed out;
+ * 531 survived, 130 not covered). `thresholds.break` sits just below it. It may only go up:
+ * raise the break value in stryker.config.json and BREAK_FLOOR here together, after a
+ * full run that measured more. Never lower either to make a nightly run pass.
+ */
+const BASELINE = 81.21;
+const BREAK_FLOOR = 80;
+
+describe('Story 9.1.12 (#694): mutation-score ratchet', () => {
+  const config = repoFileExists('stryker.config.json')
+    ? readRepoJson<StrykerConfig>('stryker.config.json')
+    : {};
+  const thresholds = config.thresholds;
+
+  it(`fails the run below a score of ${BREAK_FLOOR} or higher, just under the baseline of ${BASELINE}`, () => {
+    expect(thresholds?.break).toBeGreaterThanOrEqual(BREAK_FLOOR);
+    expect(thresholds?.break).toBeLessThan(BASELINE);
+  });
+
+  it('keeps the break value at or under the low mark, and low under high (Stryker rule)', () => {
+    expect(thresholds?.low).toBeGreaterThanOrEqual(thresholds?.break ?? Infinity);
+    expect(thresholds?.high).toBeGreaterThan(thresholds?.low ?? Infinity);
+  });
+});
