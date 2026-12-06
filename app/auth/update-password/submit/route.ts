@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { changePassword, type ChangePasswordError, type ChangePasswordResult } from '@/lib/auth/changePassword';
+import { changePassword, type ChangePasswordError, type ChangePasswordResult, type PasswordProbe } from '@/lib/auth/changePassword';
 
 /**
  * The person chooses a new password (Story 3.6.10, #719): the only way to clear `must_change_password`.
@@ -16,6 +16,8 @@ const STATUS: Record<ChangePasswordError | 'badRequest' | 'unsupported', number>
   unsupported: 415,
   samePassword: 422,
   weakPassword: 422,
+  rateLimited: 429,
+  unavailable: 503,
   notConfigured: 503,
   failed: 500,
 };
@@ -25,8 +27,11 @@ const NO_STORE = { 'cache-control': 'no-store' };
 const reply = (result: ChangePasswordResult | { ok: false; error: 'badRequest' | 'unsupported' }) =>
   NextResponse.json(result, { status: result.ok ? 200 : STATUS[result.error], headers: NO_STORE });
 
-/** True when `email` + `password` signs in, i.e. is the person's current password. The probe session is ended again. */
-async function passwordMatchesCurrent(email: string, password: string): Promise<boolean> {
+/**
+ * Does `email` + `password` sign in, i.e. is it the person's current password? The probe session is ended again.
+ * Only a refused sign-in (`invalid_credentials`) means "a different password".
+ */
+async function passwordMatchesCurrent(email: string, password: string): Promise<PasswordProbe> {
   const isDev = process.env.NODE_ENV === 'development';
   const probe = createSupabaseClient(
     (isDev ? process.env.NEXT_PUBLIC_SUPABASE_URL_DEV : process.env.NEXT_PUBLIC_SUPABASE_URL)!,
@@ -34,9 +39,10 @@ async function passwordMatchesCurrent(email: string, password: string): Promise<
     { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
   );
   const { data, error } = await probe.auth.signInWithPassword({ email, password });
-  if (error || !data?.session) return false;
+  if (error) return error.code === 'invalid_credentials' ? { kind: 'different' } : { kind: 'error', code: error.code };
+  if (!data?.session) return { kind: 'error' };
   await probe.auth.signOut({ scope: 'local' });
-  return true;
+  return { kind: 'same' };
 }
 
 export async function POST(request: NextRequest) {

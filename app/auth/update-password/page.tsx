@@ -23,6 +23,8 @@ import type { TranslationKey } from '@/messages/en';
 const ERROR_KEYS: Readonly<Record<ChangePasswordError, TranslationKey>> = {
     samePassword: 'errors.auth.samePassword',
     weakPassword: 'errors.auth.weakPassword',
+    rateLimited: 'errors.auth.rateLimited',
+    unavailable: 'common.errorOccurred',
     notConfigured: 'auth.updatePassword.notConfigured',
     unauthenticated: 'errors.notSignedIn',
     invalid: 'common.errorOccurred',

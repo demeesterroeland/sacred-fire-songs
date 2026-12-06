@@ -140,7 +140,7 @@ function fakeServer(): Server {
     admin,
     adminOrNull: (enabled) => (enabled ? admin : null),
     signIn,
-    passwordMatchesCurrent: async (email, password) => (await signIn(email, password)).session !== null,
+    passwordMatchesCurrent: async (email, password) => ((await signIn(email, password)).session ? { kind: 'same' } : { kind: 'different' }),
     finishInvitation: async (id, password) => {
       accounts.get(id)!.password = password;
     },
@@ -208,9 +208,9 @@ function realServer(): Server {
     passwordMatchesCurrent: async (email, password) => {
       const probe = createClient(url, publishable, options);
       const { data, error } = await probe.auth.signInWithPassword({ email, password });
-      if (error || !data.session) return false;
+      if (error) return error.code === 'invalid_credentials' ? { kind: 'different' } : { kind: 'error', code: error.code };
       await probe.auth.signOut({ scope: 'local' });
-      return true;
+      return data.session ? { kind: 'same' } : { kind: 'error' };
     },
     finishInvitation: async (id, password) => {
       const { error } = await admin.auth.admin.updateUserById(id, { password, email_confirm: true });

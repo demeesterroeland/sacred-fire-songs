@@ -21,13 +21,26 @@ import { MUST_CHANGE_PASSWORD_KEY, mustChangePassword } from '@/lib/auth/forcedP
  *   done and the person signs in with the new password: `signedIn: false`.
  * - Everybody else changes the password with their own `updateUser`, as before.
  */
-export type ChangePasswordError = 'unauthenticated' | 'invalid' | 'samePassword' | 'weakPassword' | 'notConfigured' | 'failed';
+export type ChangePasswordError =
+  | 'unauthenticated'
+  | 'invalid'
+  | 'samePassword'
+  | 'weakPassword'
+  | 'rateLimited'
+  | 'notConfigured'
+  | 'unavailable'
+  | 'failed';
 
 export type ChangePasswordResult =
   | { ok: true; forced: boolean; signedIn: boolean }
   | { ok: false; error: ChangePasswordError };
 
 type AuthError = { code?: string; message?: string } | null;
+
+/** What the probe found out about a password: it is the current one, it is not, or it could not tell. */
+export type PasswordProbe = { kind: 'same' } | { kind: 'different' } | { kind: 'error'; code?: string };
+
+const RATE_LIMIT_CODES: ReadonlySet<string> = new Set(['over_request_rate_limit', 'over_email_send_rate_limit']);
 
 export interface ChangePasswordDeps {
   /** The signed-in user as the auth server sees them now (fresh `app_metadata`); null when signed out. */
@@ -39,8 +52,11 @@ export interface ChangePasswordDeps {
   };
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
   admin: Pick<SupabaseClient, 'auth'> | null;
-  /** True when `email` + `password` is the person's current password (a sign-in on a throwaway client). */
-  passwordMatchesCurrent: (email: string, password: string) => Promise<boolean>;
+  /**
+   * Is `email` + `password` the person's current password (a sign-in on a throwaway client)? Only a refused
+   * sign-in (`invalid_credentials`) is `different`; any other answer is `error`, which stops the change.
+   */
+  passwordMatchesCurrent: (email: string, password: string) => Promise<PasswordProbe>;
 }
 
 const MAX_PASSWORD_LENGTH = 256;
@@ -62,7 +78,20 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
   const email = user.email;
   if (!email) return { ok: false, error: 'failed' };
 
-  if (await deps.passwordMatchesCurrent(email, password)) return { ok: false, error: 'samePassword' };
+  // Fail closed: the admin call below accepts the one-time password itself, so every answer other than
+  // "different" (rate limit, server error, timeout) must leave everything as it was.
+  let probe: PasswordProbe;
+  try {
+    probe = await deps.passwordMatchesCurrent(email, password);
+  } catch (err) {
+    console.error('[changePassword] password probe threw', err);
+    return { ok: false, error: 'unavailable' };
+  }
+  if (probe.kind === 'same') return { ok: false, error: 'samePassword' };
+  if (probe.kind === 'error') {
+    console.error('[changePassword] password probe could not tell', probe.code);
+    return { ok: false, error: probe.code && RATE_LIMIT_CODES.has(probe.code) ? 'rateLimited' : 'unavailable' };
+  }
 
   try {
     // `null` removes the key (the auth server merges `app_metadata` and drops keys set to null).
