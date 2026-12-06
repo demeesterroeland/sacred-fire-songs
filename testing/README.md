@@ -37,7 +37,9 @@ npm run test:bdd:i18n     # @unit scenarios of testing/bdd/features/i18n.feature
 ### Pending-scenario ratchet (Chore 10.1.16, #799)
 The `unit` and `seed` profiles run with `"strict": false`, so a pending or undefined step does not fail
 Cucumber. Their number may only go down: `testing/bdd/pending-baseline.json` lists, per profile, the count
-and every pending scenario as `feature path :: scenario name` (a scenario outline once per pending example).
+and every pending scenario as `feature path :: scenario name`, without line numbers. Each pending example of a
+scenario outline has its own entry, `… :: scenario name [hash]`, where the hash covers the expanded step texts,
+data tables and doc strings: editing those values (or a Background step of that feature) means renaming the entry.
 CI compares it with the JSON report (`reports/cucumber/<profile>.json`) in the `bdd` job (`unit`) and the
 `db` job (`seed`).
 
@@ -48,11 +50,15 @@ npm run test:bdd:seed && node scripts/cicd/lib/bddPendingRatchet.mjs seed   # ne
 
 The check fails when:
 - **a pending or undefined scenario is not in the baseline** (also when the count stays equal because another
-  one was implemented): implement it. For a renamed or moved scenario, rename its baseline entry.
+  one was implemented, also within one outline): implement it. For a renamed or moved scenario, rename its
+  baseline entry; the check prints the replacement when the change looks like a rename.
 - **a baseline scenario is no longer pending** (implemented, retagged or deleted): replace the profile's entry
   with the one the check prints, in the same PR.
 
-Never add entries or raise a count for new work. When every count is 0, set `"strict": true` in
+Never add entries or raise a count for new work. A PR can still edit the file, so the `pr-policy` job warns
+(annotation and step summary, never fails) when a count is higher than on the base branch
+(`scripts/cicd/lib/pendingBaselineWarning.mjs`). The acceptance scenario is
+`testing/bdd/features/cicd/pending-ratchet.feature` (`npm run test:bdd:ci-gate`). When every count is 0, set `"strict": true` in
 `cucumber.json` and drop the ratchet. `ci-gate` is strict already and needs no baseline; `ci`, `i18n` and
 `offline` are not run by CI as separate profiles.
 
