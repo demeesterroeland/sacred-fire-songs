@@ -150,4 +150,26 @@ describe('header when the server cleared the session (#785)', () => {
     expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the signed-in header on a navigation while the session cookie is there', async () => {
+    const header = mountHeader();
+    await act(async () => {});
+
+    await header.navigate('/account/settings');
+
+    expectSignedIn();
+    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(nav.refresh).not.toHaveBeenCalled();
+  });
+
+  it('shows the guest header on the sign-in page the proxy redirects a suspended user to', async () => {
+    const header = mountHeader();
+    await act(async () => {});
+
+    // The proxy answers the navigation with a redirect to /auth/login?message=account_suspended.
+    clearSessionCookie();
+    await header.navigate('/auth/login');
+
+    expectGuest();
+  });
 });
