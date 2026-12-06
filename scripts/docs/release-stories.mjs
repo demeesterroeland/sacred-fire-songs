@@ -30,11 +30,14 @@ function main() {
   const dir = join(root, FRAGMENT_DIR);
   const names = readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort();
   const fragments = names.map((n) => parseStoryFragment(readFileSync(join(dir, n), 'utf8'), n));
+  // Compute everything first so a bad fragment changes nothing.
+  const results = [];
   for (const [file, fold, wanted] of [[EPICS_FILE, addStoryRows, (f) => f.epic], [DESIGN_FILE, addProgressBullets, (f) => f.progress]]) {
     if (!fragments.some(wanted)) continue;
     const path = join(root, file);
-    writeFileSync(path, fold(readFileSync(path, 'utf8'), fragments));
+    results.push([path, fold(readFileSync(path, 'utf8'), fragments)]);
   }
+  for (const [path, text] of results) writeFileSync(path, text);
   console.log(`Folded ${fragments.length} story fragment(s).`);
 }
 
