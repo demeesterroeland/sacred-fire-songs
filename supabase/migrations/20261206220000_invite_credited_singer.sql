@@ -56,6 +56,12 @@ BEGIN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
 
+  -- Requests of one member are handled one after the other, and so are requests for one address, so the
+  -- limits hold when several arrive at the same moment (a counter that is read and then written would let
+  -- them all through). Fixed order: member first, address second, so two requests can never wait for
+  -- each other. The locks are released at the end of the transaction.
+  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.member:' || p_user_id::text, 0));
+
   SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
     INTO v_email, v_profile, v_composition_title
     FROM public.user_recordings ur
@@ -68,6 +74,8 @@ BEGIN
      OR char_length(v_email) > 254 OR v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
     RETURN jsonb_build_object('outcome', 'none');
   END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:' || v_email, 0));
 
   -- The same owner, take and address are not processed again while the first attempt stands.
   IF EXISTS (
