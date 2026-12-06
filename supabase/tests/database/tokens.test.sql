@@ -101,7 +101,7 @@ SELECT
   'sfs_pat_limit',
   ARRAY['songs:read'],
   now() + interval '30 days'
-FROM generate_series(1, 10) AS i;
+FROM generate_series(1, 9) AS i;
 
 RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
@@ -140,7 +140,7 @@ SELECT throws_ok(
 );
 
 SELECT lives_ok(
-  $$UPDATE public.personal_access_tokens SET revoked_at=now() WHERE owner_id=auth.uid()$$,
+  $$UPDATE public.personal_access_tokens SET revoked_at=now() WHERE owner_id=auth.uid() AND token_hash='limit-1'$$,
   'members can revoke their own token'
 );
 
