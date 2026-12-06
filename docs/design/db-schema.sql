@@ -2041,6 +2041,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2205,6 +2207,8 @@ DECLARE
   v_reviewer text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2307,6 +2311,8 @@ DECLARE
   v_role text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2352,6 +2358,8 @@ DECLARE
   v_source public.compositions%ROWTYPE;
   v_target public.compositions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;

@@ -26,9 +26,10 @@ const migration = normalise(
 );
 
 // Migration 20261124150000 (#598) moved the body of fn_link_song_as_version into fn_link_song_as_version_core and left a
-// wrapper; migration 20261206170000 (#717) added the suspension check to that wrapper, so it holds the newest text.
-const suspensionGuard = normalise(
-  readFileSync(join(process.cwd(), 'supabase/migrations/20261206170000_suspended_definer_write_guard.sql'), 'utf8')
+// wrapper; migration 20261206170000 (#717) added the suspension check and 20261206200000 (#808)
+// the token session guard, so the last one holds the newest text.
+const tokenGuard = normalise(
+  readFileSync(join(process.cwd(), 'supabase/migrations/20261206200000_song_link_pat_guard.sql'), 'utf8')
 );
 const CHANGED_LATER = new Set(['fn_link_song_as_version']);
 
@@ -52,7 +53,7 @@ describe('db-schema.sql: link a song as a version (Story 6.2.9)', () => {
   it.each(FUNCTIONS)('%s matches the migration and pins search_path', (name) => {
     const inSchema = fn(schema, name);
     expect(inSchema, name).toBeTruthy();
-    expect(inSchema).toBe(fn(CHANGED_LATER.has(name) ? suspensionGuard : migration, name));
+    expect(inSchema).toBe(fn(CHANGED_LATER.has(name) ? tokenGuard : migration, name));
     expect(inSchema).toContain("set search_path = ''");
   });
 

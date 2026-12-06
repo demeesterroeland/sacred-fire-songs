@@ -39,14 +39,19 @@ const GUARDED_LATER = new Set([
   'fn_reopen_song_link_suggestion',
   'fn_link_song_as_version',
 ]);
-// #808: a personal access token session never links songs or decides a suggestion.
+// Migration 20261206200000 (#808) made these refuse a personal access token session: it holds their newest text.
+const tokenGuard = normalise(read('supabase/migrations/20261206200000_song_link_pat_guard.sql'));
 const TOKEN_GUARDED = new Set([
   'fn_link_song_as_version',
   'fn_accept_song_link_suggestion',
   'fn_decline_song_link_suggestion',
   'fn_reopen_song_link_suggestion',
 ]);
-const latest = (name: string) => (GUARDED_LATER.has(name) ? suspensionGuard : REPLACED_LATER.has(name) ? followUp : migration);
+const latest = (name: string) => {
+  if (TOKEN_GUARDED.has(name)) return tokenGuard;
+  if (GUARDED_LATER.has(name)) return suspensionGuard;
+  return REPLACED_LATER.has(name) ? followUp : migration;
+};
 
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
