@@ -201,7 +201,8 @@ describe('Story 9.1.12 (#694): nightly mutation workflow', () => {
  * Mutation-score ratchet (Story 9.1.12, #694). Baseline measured on Dec 6, 2026 over
  * the scope of stryker.config.json: 80.99% (2,915 of 3,599 mutants killed or timed out;
  * 551 survived, 133 not covered), the sum of a full run and a later run of songs/queries.ts.
- * `thresholds.break` sits just below it. It may only go up, after a full run that measured
+ * A full run of the whole scope the same day measured 81.20% with more timeouts, so the
+ * lower value stays. `thresholds.break` sits just below it. It may only go up, after a full run that measured
  * more: raise `break` (and `low`, never under it) in stryker.config.json and BASELINE and
  * BREAK_FLOOR here together. Never lower one to make a nightly run pass.
  */
