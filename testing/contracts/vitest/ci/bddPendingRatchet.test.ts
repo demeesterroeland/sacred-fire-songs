@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { loadWorkflow, readRepoJson, repoFileExists } from '../../../support/workflowContract';
+
+// Chore 10.1.16 (#799): CI runs the shrink-only pending-scenario ratchet after
+// every non-strict Cucumber profile it executes. Strict profiles (ci-gate)
+// already fail on a pending or undefined step by themselves.
+
+interface Profile {
+  format?: string[];
+  strict?: boolean;
+}
+
+const profiles = readRepoJson<Record<string, Profile>>('cucumber.json');
+const steps = Object.entries(loadWorkflow('ci.yml').jobs).flatMap(([job, { steps = [] }]) =>
+  steps.map((step, index) => ({ job, index, run: step.run ?? '', step })),
+);
+const bddRuns = steps.flatMap(({ job, index, run }) =>
+  [...run.matchAll(/npm run test:bdd:([\w-]+)/g)].map(([, profile]) => ({ job, index, profile })),
+);
+const ratcheted = bddRuns.filter(({ profile }) => profiles[profile]?.strict !== true);
+
+describe('CI pending-scenario ratchet', () => {
+  it('covers the unit profile (bdd job) and the seed profile (db job)', () => {
+    expect(ratcheted.map(({ job, profile }) => `${job}:${profile}`).sort()).toEqual(['bdd:unit', 'db:seed']);
+  });
+
+  it.each(ratcheted)('$profile writes the JSON report the ratchet reads', ({ profile }) => {
+    expect(profiles[profile].format).toContain(`json:reports/cucumber/${profile}.json`);
+  });
+
+  it.each(ratcheted)('$job runs the ratchet for $profile after its scenarios', ({ job, index, profile }) => {
+    const ratchet = steps.find(
+      (s) => s.job === job && s.run.trim() === `node scripts/cicd/lib/bddPendingRatchet.mjs ${profile}`,
+    );
+
+    expect(ratchet, `ratchet step for ${profile} in job ${job}`).toBeDefined();
+    expect(ratchet!.index).toBeGreaterThan(index);
+    expect(ratchet!.step['continue-on-error']).toBeUndefined();
+    expect(ratchet!.step.if).toBeUndefined();
+  });
+
+  it.each(ratcheted)('$profile has a committed baseline entry', ({ profile }) => {
+    expect(repoFileExists('testing/bdd/pending-baseline.json')).toBe(true);
+    const entry = readRepoJson<Record<string, { count: number; scenarios: string[] }>>(
+      'testing/bdd/pending-baseline.json',
+    )[profile];
+
+    expect(entry.scenarios).toHaveLength(entry.count);
+    expect(entry.scenarios).toEqual([...entry.scenarios].sort());
+  });
+});
