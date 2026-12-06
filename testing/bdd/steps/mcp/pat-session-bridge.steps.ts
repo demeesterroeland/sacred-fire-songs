@@ -9,7 +9,7 @@ import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
 import { literalAppJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
 import { readRepoFile } from '../../../support/workflowContract';
-import { profileIdByEmail, queryAsServiceRole, seedDb } from '../../support/db';
+import { profileIdByEmail, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
@@ -31,6 +31,8 @@ interface BridgeState {
   songs?: SongRow[];
   error?: McpAuthError;
   dbError?: string;
+  /** A direct catalog write and the rows it changed in the token session (#822). */
+  write?: { sql: string; changed: Record<string, unknown>[] };
   /** Outcome of each concurrent request: `token` or the refusal code. */
   outcomes?: string[];
   compose?: string;
@@ -207,6 +209,41 @@ When(
 
 Then('the call is refused with {string}', function (this: SongBddWorld, message: string) {
   assert.equal(state(this).dbError, message);
+});
+
+// #822: direct catalog writes. Each write returns the rows it changed.
+const CATALOG_WRITES: Record<string, (fixture: { song: string; other: string }) => string> = {
+  'move a translation to another song': ({ song, other }) =>
+    `UPDATE public.song_translations SET composition_id = '${other}'
+      WHERE composition_id = '${song}' AND language = 'xx' RETURNING id`,
+};
+
+When(/^a request with that token tries to (.+)$/, async function (this: SongBddWorld, write: string) {
+  const s = state(this);
+  const expert = await profileIdByEmail('expert@sfs.example');
+  const db = await seedDb();
+  const { rows } = await db.query<{ id: string }>(
+    `INSERT INTO public.compositions (title, owner_id, is_public)
+     VALUES ('BDD 822 song', $1, true), ('BDD 822 other', $1, true) RETURNING id`,
+    [expert]
+  );
+  const [song, other] = rows.map((row) => row.id);
+  await db.query(`INSERT INTO public.song_translations (composition_id, language, title) VALUES ($1, 'xx', 'BDD')`, [song]);
+
+  await attempt(this, { authorization: `Bearer ${s.token}` });
+  assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+  const sql = CATALOG_WRITES[write]({ song, other });
+  s.write = { sql, changed: await queryWithJwt(s.minted.at(-1)!, sql) };
+});
+
+Then('nothing changes', function (this: SongBddWorld) {
+  assert.deepEqual(state(this).write!.changed, []);
+});
+
+Then('the same write still works for that admin in the browser', async function (this: SongBddWorld) {
+  const s = state(this);
+  const changed = await queryAsUser(s.ownerId!, s.write!.sql);
+  assert.equal(changed.length, 1);
 });
 
 When('a request uses that token', async function (this: SongBddWorld) {

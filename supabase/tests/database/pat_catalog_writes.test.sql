@@ -1,0 +1,117 @@
+-- Token sessions and direct catalog writes (#822): songs are linked and curated in the browser. In the
+-- catalog a personal access token session has no more rights than a plain member, also when its owner is
+-- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
+BEGIN;
+
+SELECT plan(22);
+
+\set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+\set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+\set admin_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated","sfs_pat":{"id":"82200000-0000-4000-8000-0000000000f1","scopes":["songs:read","library:read","library:write","songs:write"]}}'
+\set admin_browser '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}'
+
+-- Songs 1 and 2 belong to another member, song 3 to the admin. Version n belongs to song n.
+INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES
+  ('82200000-0000-4000-8000-000000000001', 'PAT 822 one', :'expert', true),
+  ('82200000-0000-4000-8000-000000000002', 'PAT 822 two', :'expert', true),
+  ('82200000-0000-4000-8000-000000000003', 'PAT 822 admin', :'admin', false);
+INSERT INTO public.song_versions (id, composition_id, content_chordpro, contributor_id) VALUES
+  ('82200000-0000-4000-8000-000000000011', '82200000-0000-4000-8000-000000000001', 'one', :'expert'),
+  ('82200000-0000-4000-8000-000000000012', '82200000-0000-4000-8000-000000000002', 'two', :'expert'),
+  ('82200000-0000-4000-8000-000000000013', '82200000-0000-4000-8000-000000000003', 'admin', :'admin');
+INSERT INTO public.song_translations (id, composition_id, language, title) VALUES
+  ('82200000-0000-4000-8000-000000000021', '82200000-0000-4000-8000-000000000001', 'nl', 'Een');
+INSERT INTO public.songbooks (id, title) VALUES ('pat-822-used', 'Used'), ('pat-822-free', 'Free');
+INSERT INTO public.song_version_sources (id, song_version_id, songbook_id) VALUES
+  ('82200000-0000-4000-8000-000000000031', '82200000-0000-4000-8000-000000000011', 'pat-822-used');
+
+-- 1. Tables only an admin writes: translations, songbooks, songbook sources ---------------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_translations (composition_id, language) VALUES ('82200000-0000-4000-8000-000000000001', 'fr')$$,
+  '42501', NULL, 'admin token session: cannot add a translation');
+SELECT is_empty(
+  $$UPDATE public.song_translations SET composition_id = '82200000-0000-4000-8000-000000000002'
+     WHERE id = '82200000-0000-4000-8000-000000000021' RETURNING id$$,
+  'admin token session: cannot move a translation to another song');
+SELECT is_empty(
+  $$DELETE FROM public.song_translations WHERE id = '82200000-0000-4000-8000-000000000021' RETURNING id$$,
+  'admin token session: cannot delete a translation');
+SELECT throws_ok(
+  $$INSERT INTO public.songbooks (id, title) VALUES ('pat-822-new', 'New')$$,
+  '42501', NULL, 'admin token session: cannot add a songbook');
+SELECT is_empty(
+  $$UPDATE public.songbooks SET title = 'Changed' WHERE id = 'pat-822-used' RETURNING id$$,
+  'admin token session: cannot change a songbook');
+SELECT is_empty(
+  $$DELETE FROM public.songbooks WHERE id = 'pat-822-free' RETURNING id$$,
+  'admin token session: cannot delete a songbook');
+SELECT throws_ok(
+  $$INSERT INTO public.song_version_sources (song_version_id, songbook_id)
+    VALUES ('82200000-0000-4000-8000-000000000012', 'pat-822-used')$$,
+  '42501', NULL, 'admin token session: cannot add a songbook source');
+SELECT is_empty(
+  $$UPDATE public.song_version_sources SET song_version_id = '82200000-0000-4000-8000-000000000013'
+     WHERE id = '82200000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin token session: cannot move a songbook source to another version');
+SELECT is_empty(
+  $$DELETE FROM public.song_version_sources WHERE id = '82200000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin token session: cannot delete a songbook source');
+
+-- Reading is unchanged: the restrictive policies cover writes only.
+SELECT isnt_empty(
+  $$SELECT id FROM public.song_translations WHERE id = '82200000-0000-4000-8000-000000000021'$$,
+  'admin token session: still reads translations');
+SELECT isnt_empty(
+  $$SELECT id FROM public.songbooks WHERE id = 'pat-822-used'$$,
+  'admin token session: still reads songbooks');
+SELECT isnt_empty(
+  $$SELECT id FROM public.song_version_sources WHERE id = '82200000-0000-4000-8000-000000000031'$$,
+  'admin token session: still reads songbook sources');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.song_translations (composition_id, language) VALUES ('82200000-0000-4000-8000-000000000001', 'fr')$$,
+  'admin browser session: adds a translation');
+SELECT isnt_empty(
+  $$UPDATE public.song_translations SET composition_id = '82200000-0000-4000-8000-000000000002'
+     WHERE id = '82200000-0000-4000-8000-000000000021' RETURNING id$$,
+  'admin browser session: moves a translation to another song');
+SELECT isnt_empty(
+  $$DELETE FROM public.song_translations WHERE id = '82200000-0000-4000-8000-000000000021' RETURNING id$$,
+  'admin browser session: deletes a translation');
+SELECT lives_ok(
+  $$INSERT INTO public.songbooks (id, title) VALUES ('pat-822-new', 'New')$$,
+  'admin browser session: adds a songbook');
+SELECT isnt_empty(
+  $$UPDATE public.songbooks SET title = 'Changed' WHERE id = 'pat-822-used' RETURNING id$$,
+  'admin browser session: changes a songbook');
+SELECT isnt_empty(
+  $$DELETE FROM public.songbooks WHERE id = 'pat-822-free' RETURNING id$$,
+  'admin browser session: deletes a songbook');
+SELECT lives_ok(
+  $$INSERT INTO public.song_version_sources (song_version_id, songbook_id)
+    VALUES ('82200000-0000-4000-8000-000000000013', 'pat-822-used')$$,
+  'admin browser session: adds a songbook source');
+SELECT isnt_empty(
+  $$UPDATE public.song_version_sources SET song_version_id = '82200000-0000-4000-8000-000000000012'
+     WHERE id = '82200000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin browser session: moves a songbook source to another version');
+SELECT isnt_empty(
+  $$DELETE FROM public.song_version_sources WHERE id = '82200000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin browser session: deletes a songbook source');
+
+RESET ROLE;
+
+-- The guard never covers reading: a FOR ALL or FOR SELECT policy would also hide rows.
+SELECT is_empty(
+  $$SELECT tablename, policyname FROM pg_policies
+     WHERE schemaname = 'public' AND permissive = 'RESTRICTIVE' AND cmd IN ('ALL', 'SELECT')
+       AND tablename <> 'personal_access_tokens'$$,
+  'no restrictive policy limits reading the catalog');
+
+SELECT * FROM finish();
+ROLLBACK;
