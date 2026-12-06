@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
  * valid sessions for any user. Unset must stay unset, so the token bridge answers 503.
  */
 const compose = readFileSync(join(process.cwd(), 'docker-compose.yml'), 'utf8');
+const envExample = readFileSync(join(process.cwd(), '.env.example'), 'utf8');
 
 /** The `environment:` list entries of one compose service, as `NAME=value` strings. */
 function serviceEnvironment(service: string): string[] {
@@ -30,5 +31,10 @@ describe('docker-compose.yml app secrets (#709)', () => {
     const secrets = serviceEnvironment('app').filter((entry) => /^[A-Z0-9_]*JWT_SECRET=/.test(entry));
     expect(secrets.length).toBeGreaterThan(0);
     for (const entry of secrets) expect(literalFallbacks(entry), entry).toEqual([]);
+  });
+
+  it('.env.example does not set SUPABASE_JWT_SECRET, so it can never override a rotated JWT_SECRET', () => {
+    expect(envExample).not.toMatch(/^\s*SUPABASE_JWT_SECRET\s*=/m);
+    expect(envExample).toMatch(/^#\s*SUPABASE_JWT_SECRET=/m);
   });
 });
