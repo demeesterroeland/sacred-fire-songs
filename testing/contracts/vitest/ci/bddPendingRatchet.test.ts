@@ -49,3 +49,9 @@ describe('CI pending-scenario ratchet', () => {
     expect(entry.scenarios).toEqual([...entry.scenarios].sort());
   });
 });
+
+describe('CI runs the ratchet acceptance scenario', () => {
+  it('includes @story-10.1.16 in the strict ci-gate profile of the pipeline job', () => {
+    expect((profiles['ci-gate'] as { tags?: string }).tags).toContain('@story-10.1.16');
+  });
+});
