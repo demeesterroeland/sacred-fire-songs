@@ -101,7 +101,7 @@ function fakeServer(): Server {
           },
         }),
       }),
-      update: () => ({ eq: () => ({ select: async (_: string) => ({ data: [{ id: 'any' }], error: null }) }) }),
+      update: () => ({ eq: () => ({ select: async () => ({ data: [{ id: 'any' }], error: null }) }) }),
       insert: async () => ({ error: null }),
     }),
   };
@@ -323,7 +323,7 @@ Given('the server has no secret key', function (this: object) {
   w(this).hasSecretKey = false;
 });
 
-Then('they are sent to {string} before anything else', async function (this: object, _page: string) {
+Then('they are sent to {string} before anything else', async function (this: object) {
   const user = await freshUser(w(this));
   assert.equal(mustChangePassword(user), true);
   const decision = forcedPasswordDecision({ method: 'GET', pathname: '/', search: '' });
@@ -426,7 +426,7 @@ When('an admin regenerates the one-time password for the user', async function (
   s.oneTimePassword = result.oneTimePassword;
 });
 
-Then("the user's next request redirects to {string}", async function (this: object, _page: string) {
+Then("the user's next request redirects to {string}", async function (this: object) {
   const s = w(this);
   const { session, error } = await s.server.signIn(s.email!, s.oneTimePassword!);
   assert.equal(error, null);
@@ -435,7 +435,7 @@ Then("the user's next request redirects to {string}", async function (this: obje
   assert.match((forcedPasswordDecision({ method: 'GET', pathname: '/songs', search: '' }) as { href: string }).href, FORCED_HREF);
 });
 
-Then('they are never sent to {string}', async function (this: object, _page: string) {
+Then('they are never sent to {string}', async function (this: object) {
   const s = w(this);
   const user = await freshUser(s);
   assert.equal(mustChangePassword(user), false);
