@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ANCHOR_SONGS } from '../../../../scripts/db/random-seeder.mjs';
 
 // #601 (#393): the action-bar E2E must not pass vacuously when the seed lacks a song.
-const SPEC = 'e2e/tests/ux-v2-song-action-bar.spec.ts';
+const SPEC = 'e2e/tests/song/action-bar.spec.ts';
 const src = readFileSync(path.resolve(__dirname, '../../../..', SPEC), 'utf8');
 
 interface Anchor {
@@ -20,7 +20,7 @@ interface Anchor {
 const hasMedia = (a: Anchor) => !!(a.youtube || a.spotify || a.soundcloud);
 const singlePublic = (ANCHOR_SONGS as Anchor[]).filter((a) => a.is_public && !a.no_version && !a.versions?.length);
 
-describe('ux-v2-song-action-bar.spec.ts', () => {
+describe('e2e/tests/song/action-bar.spec.ts', () => {
   it('never skips a test because the seed lacks a song', () => {
     expect(src).not.toMatch(/test\.skip\s*\(/);
   });
