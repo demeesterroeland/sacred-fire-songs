@@ -16,7 +16,7 @@ function pickRuleMigration(migrations: { name: string; sql: string }[]): string 
   return [...migrations]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((m) => m.sql)
-    .find((sql) => /create or replace function public\.fn_has_chords\(/i.test(sql));
+    .findLast((sql) => /create or replace function public\.fn_has_chords\(/i.test(sql));
 }
 
 /** The migration that defines the permanent rule (pure functions only, so PGlite can load it as a whole). */
