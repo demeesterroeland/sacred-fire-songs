@@ -1,0 +1,58 @@
+// Story 8.1.2 (#708): the settings page offers the Access tokens tab only while MCP is on.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
+
+let mcp = true;
+const list = vi.fn();
+
+vi.mock('@/lib/mcp/enabled', async () => {
+  const { FEATURES } = await import('@/lib/features');
+  return { effectiveFeatures: () => ({ ...FEATURES, mcp }) };
+});
+vi.mock('@/lib/tokens/serverQueries', () => ({ listAccessTokens: (...a: unknown[]) => list(...a) }));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: 'owner-1' } } }) },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }),
+  }),
+}));
+vi.mock('@/components/common/GuestGate', () => ({ default: () => null }));
+vi.mock('@/components/account/settings/AccountSettings', () => ({ default: () => null }));
+
+import SettingsPage from '@/app/account/settings/page';
+
+async function props(tab = 'tokens') {
+  const page = (await SettingsPage({ searchParams: Promise.resolve({ tab }) })) as ReactElement<{
+    children: ReactElement<Record<string, unknown>>;
+  }>;
+  return page.props.children.props;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mcp = true;
+  list.mockResolvedValue([{ id: 't1' }]);
+});
+
+describe('settings page', () => {
+  it('opens ?tab=tokens with the member\'s tokens while MCP is on', async () => {
+    await expect(props()).resolves.toMatchObject({
+      initialTab: 'tokens',
+      mcpEnabled: true,
+      tokens: [{ id: 't1' }],
+    });
+    expect(list).toHaveBeenCalledWith(expect.anything(), 'owner-1');
+  });
+
+  it('reads no tokens and opens Profile while MCP is off', async () => {
+    mcp = false;
+    await expect(props()).resolves.toMatchObject({ initialTab: 'profile', mcpEnabled: false });
+    expect(list).not.toHaveBeenCalled();
+  });
+
+  it('still renders when the tokens cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    list.mockRejectedValue(new Error('boom'));
+    await expect(props()).resolves.toMatchObject({ initialTab: 'tokens', tokens: null });
+  });
+});
