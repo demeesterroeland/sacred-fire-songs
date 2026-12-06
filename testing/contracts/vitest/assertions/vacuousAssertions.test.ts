@@ -82,6 +82,12 @@ describe('weak presence assertions', () => {
     expect(findWeakPresence('a.test.tsx', spec)).toEqual([]);
   });
 
+  it('reports not.toBeUndefined, which accepts null like toBeDefined', () => {
+    const spec = `
+      expect(song, 'no song').not.toBeUndefined();`;
+    expect(findWeakPresence('a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
+  });
+
   it('no test uses toBeTruthy or toBeDefined where it could assert a value', () => {
     const violations = [...sources('testing'), ...sources('e2e')]
       .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
