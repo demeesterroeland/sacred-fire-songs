@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(63);
+SELECT plan(64);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -397,6 +397,18 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.fn_recompute_song_flags(uuid)', 'execute')
   AND NOT has_function_privilege('authenticated', 'public.fn_sync_song_flags()', 'execute'),
   'song flags: API roles cannot call the recompute or trigger functions'
+);
+
+-- Review N1 of PR #792: the pure rule helpers run only inside the owner's functions; fn_has_chords costs CPU on
+-- bracket-heavy input, so the API roles cannot call them as RPCs.
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_has_chords(text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_has_chords(text)', 'execute')
+  AND NOT has_function_privilege('anon', 'public.fn_split_alternative_chords(text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_split_alternative_chords(text)', 'execute')
+  AND NOT has_function_privilege('anon', 'public.fn_version_has_melody(text, text, text, text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_version_has_melody(text, text, text, text)', 'execute'),
+  'song flags: API roles cannot call the pure rule helpers'
 );
 
 INSERT INTO public.compositions (id, title, owner_id, is_public)
