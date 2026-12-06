@@ -34,8 +34,24 @@ describe('createAdminClient', () => {
       .flatMap((d) => sourceFiles(join(root, d)))
       .filter((f) => /from\s+['"](@\/lib\/supabase\/admin|\.{1,2}\/(supabase\/)?admin)['"]/.test(readFileSync(f, 'utf8')))
       .map((f) => relative(root, f));
-    expect(importers).toEqual(['app/actions/userSuspension.ts', 'lib/actions/adminUsers.ts', 'lib/actions/notifications.ts']);
-    for (const f of importers) expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
+    expect(importers).toEqual([
+      'app/actions/userSuspension.ts',
+      'lib/actions/adminUsers.ts',
+      'lib/actions/notifications.ts',
+      'lib/mcp/auth.ts',
+    ]);
+    for (const f of importers.filter((f) => f !== 'lib/mcp/auth.ts')) {
+      expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
+    }
+  });
+
+  it('lib/mcp/auth.ts uses the secret key only for the token lookup (Story 8.1.3, #709)', () => {
+    const src = readFileSync(join(root, 'lib/mcp/auth.ts'), 'utf8');
+    // Not a Server Action module: its exports must never be callable from the browser.
+    expect(src).not.toMatch(/^'use (server|client)';/m);
+    expect(src.match(/createAdminClient\(\)/g)).toHaveLength(1);
+    expect(src.match(/\badmin\.\w+/g)).toEqual(['admin.rpc']);
+    expect(src).toContain("admin.rpc('fn_resolve_pat'");
   });
 
   it('the secret key is never a public (NEXT_PUBLIC_) variable', () => {
