@@ -54,3 +54,17 @@ migration() {
   [[ "$output" != *"Applying migration"* ]]
   [ ! -s "$DB" ]
 }
+
+@test "an applied version recorded under another name stops the migrator before anything is applied" {
+  echo "20990101000000|20990101000000_a" > "$DB"
+  migration 20980101000000_earlier
+  migration 20990101000000_b
+
+  run sh "$SCRIPT"
+
+  echo "$output"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"20990101000000_a"* ]]
+  [[ "$output" == *"20990101000000_b.sql"* ]]
+  [[ "$output" != *"Applying migration"* ]]
+}
