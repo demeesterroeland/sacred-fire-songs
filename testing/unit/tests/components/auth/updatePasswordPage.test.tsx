@@ -8,6 +8,7 @@ import { DICTIONARIES } from '@/lib/i18n';
 const dict = DICTIONARIES.en as Record<string, string>;
 let query = '';
 const push = vi.fn();
+const navigate = vi.fn();
 const refresh = vi.fn();
 const signOut = vi.fn();
 const updateUser = vi.fn();
@@ -16,6 +17,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, refresh }),
   useSearchParams: () => new URLSearchParams(query),
 }));
+// A full document load drops the client router's cache, which holds the redirects of prefetched links (#719).
+vi.mock('@/lib/auth/hardNavigate', () => ({ hardNavigate: (href: string) => navigate(href) }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: { signOut, updateUser } }) }));
 
 import UpdatePassword from '@/app/auth/update-password/page';
@@ -33,6 +36,7 @@ const submit = () => fireEvent.click(screen.getByRole('button', { name: dict['se
 beforeEach(() => {
   query = '';
   push.mockReset();
+  navigate.mockReset();
   refresh.mockReset();
   signOut.mockReset().mockResolvedValue({ error: null });
   updateUser.mockReset();
@@ -55,7 +59,8 @@ describe('Choose a new password page', () => {
     render(<UpdatePassword />);
     expect(screen.getByRole('status').textContent).toBe(dict['auth.notice.passwordChangeRequired']);
     fireEvent.click(screen.getByRole('button', { name: dict['userMenu.signOut'] }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/auth/login'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/auth/login'));
+    expect(push).not.toHaveBeenCalled();
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
@@ -78,13 +83,15 @@ describe('Choose a new password page', () => {
     render(<UpdatePassword />);
     fill('My-own#Pass-2026');
     submit();
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/'));
+    // Never the client router: it would reuse the prefetched redirect back to this page.
+    expect(push).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledWith('/auth/update-password/submit', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ password: 'My-own#Pass-2026' }),
     });
-    expect(refresh).toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
     expect(updateUser).not.toHaveBeenCalled();
   });
 
@@ -95,14 +102,14 @@ describe('Choose a new password page', () => {
       ['https://evil.example', '/'],
       ['/auth/update-password?message=x', '/'],
     ] as const) {
-      push.mockReset();
+      navigate.mockReset();
       cleanup();
       query = `message=password_change_required&next=${encodeURIComponent(next)}`;
       answer(200, { ok: true, forced: true, signedIn: true });
       render(<UpdatePassword />);
       fill('My-own#Pass-2026');
       submit();
-      await waitFor(() => expect(push).toHaveBeenCalledWith(expected));
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith(expected));
     }
   });
 
@@ -112,7 +119,7 @@ describe('Choose a new password page', () => {
     render(<UpdatePassword />);
     fill('My-own#Pass-2026');
     submit();
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/auth/login?next=%2Fsongs'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/auth/login?next=%2Fsongs'));
   });
 
   it.each([
@@ -132,7 +139,7 @@ describe('Choose a new password page', () => {
     fill('My-own#Pass-2026');
     submit();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(dict[key]));
-    expect(push).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('shows the network sentence when the request itself fails', async () => {
