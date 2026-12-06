@@ -12,8 +12,24 @@ import { Button } from '@/components/ui/button';
 import { AuthCard, AuthHeader, AuthNotice, AuthPage, authFooterClass, authIconClass, authInputClass, authLabelClass, authLinkClass } from '@/components/auth/AuthShell';
 
 import { useLocale } from '@/context/LocaleContext';
-import { authNoticeKey } from '@/lib/auth/notice';
+import { authNoticeKey, PASSWORD_CHANGE_REQUIRED_NOTICE } from '@/lib/auth/notice';
 import { errorMessage } from '@/lib/errors/errorCode';
+import { safeNextPath } from '@/lib/auth/safeNext';
+import { CHANGE_PASSWORD_ENDPOINT, FORCED_PASSWORD_PATH } from '@/lib/auth/forcedPasswordChange';
+import type { ChangePasswordError } from '@/lib/auth/changePassword';
+import type { TranslationKey } from '@/messages/en';
+
+/** Sentence for what the endpoint answered; unknown answers give the default text. */
+const ERROR_KEYS: Readonly<Record<ChangePasswordError, TranslationKey>> = {
+    samePassword: 'errors.auth.samePassword',
+    weakPassword: 'errors.auth.weakPassword',
+    notConfigured: 'auth.updatePassword.notConfigured',
+    unauthenticated: 'errors.notSignedIn',
+    invalid: 'common.errorOccurred',
+    failed: 'common.errorOccurred',
+};
+
+/** Story 3.6.10 (#719): choose a new password. Shared by the forced change after a one-time password and the reset by e-mail. */
 function UpdatePasswordContent() {
     const { t } = useLocale();
     const [password, setPassword] = useState("");
@@ -22,7 +38,12 @@ function UpdatePasswordContent() {
     const [isLoading, setIsLoading] = useState(false);
     const searchParams = useSearchParams();
     const router = useRouter();
-    const messageKey = authNoticeKey(searchParams.get('message'));
+    const message = searchParams.get('message');
+    const messageKey = authNoticeKey(message);
+    const forced = message === PASSWORD_CHANGE_REQUIRED_NOTICE;
+    // Back to the page the person wanted. Never the password page itself, never an off-site address.
+    const next = safeNextPath(searchParams.get('next'));
+    const target = next === FORCED_PASSWORD_PATH || next.startsWith(`${FORCED_PASSWORD_PATH}?`) || next.startsWith(`${FORCED_PASSWORD_PATH}/`) ? '/' : next;
 
     const handleUpdatePassword = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -32,18 +53,29 @@ function UpdatePasswordContent() {
             return;
         }
 
-        const supabase = createClient();
         setIsLoading(true);
         setError(null);
 
         try {
-            const { error } = await supabase.auth.updateUser({ password });
-            if (error) throw error;
+            // The server changes the password (and, after a one-time password, clears the flag in the same step).
+            const response = await fetch(CHANGE_PASSWORD_ENDPOINT, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ password }),
+            });
+            const result: { ok?: boolean; error?: string; signedIn?: boolean } | null = await response.json().catch(() => null);
+            if (!response.ok || !result?.ok) {
+                const key = result?.error && Object.hasOwn(ERROR_KEYS, result.error) ? ERROR_KEYS[result.error as ChangePasswordError] : 'common.errorOccurred';
+                setError(t(key));
+                return;
+            }
 
             // Notify other components like Sidebar to refresh auth state
             window.dispatchEvent(new Event("auth-role-change"));
 
-            router.push("/");
+            // `signedIn: false`: the password is set, but the server could not start a new session; sign in with it.
+            router.push(result.signedIn === false ? `/auth/login?next=${encodeURIComponent(target)}` : target);
+            router.refresh();
         } catch (error: unknown) {
             setError(errorMessage(error, t, 'common.errorOccurred'));
         } finally {
@@ -51,18 +83,25 @@ function UpdatePasswordContent() {
         }
     };
 
+    const handleSignOut = async () => {
+        await createClient().auth.signOut();
+        window.dispatchEvent(new Event("auth-role-change"));
+        router.push('/auth/login');
+        router.refresh();
+    };
+
     return (
         <AuthPage>
             <AuthCard>
                 <AuthHeader
                     icon={<ShieldCheck />}
-                    title={t('field.newPassword')}
+                    title={t('auth.updatePassword.chooseTitle')}
                     description={t('auth.updatePassword.pageDescription')}
                 />
 
                 {messageKey && (
                     <div className="mb-6">
-                        <AuthNotice tone="error">{t(messageKey)}</AuthNotice>
+                        <AuthNotice tone={forced ? 'info' : 'error'}>{t(messageKey)}</AuthNotice>
                     </div>
                 )}
 
@@ -110,12 +149,19 @@ function UpdatePasswordContent() {
                 </form>
 
                 <div className={authFooterClass}>
-                    <p>
-                        {t('auth.updatePassword.backTo')}
-                        <Link href="/auth/login" className={`${authLinkClass} ml-1`}>
-                            {t('auth.signInLink')}
-                        </Link>
-                    </p>
+                    {forced ? (
+                        // The sign-in page would send a signed-in person straight back here: offer sign-out instead.
+                        <button type="button" onClick={handleSignOut} className={authLinkClass}>
+                            {t('userMenu.signOut')}
+                        </button>
+                    ) : (
+                        <p>
+                            {t('auth.updatePassword.backTo')}
+                            <Link href="/auth/login" className={`${authLinkClass} ml-1`}>
+                                {t('auth.signInLink')}
+                            </Link>
+                        </p>
+                    )}
                 </div>
             </AuthCard>
         </AuthPage>
