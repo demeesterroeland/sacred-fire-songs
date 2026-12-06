@@ -53,6 +53,24 @@ run_psql -c "
   ADD COLUMN IF NOT EXISTS statements TEXT[];
 " > /dev/null
 
+# Pre-flight: an applied version must belong to the file on disk, otherwise that
+# file would be skipped although it never ran.
+mismatches=0
+for f in "$MIGRATIONS_DIR"/*.sql; do
+  [ -f "$f" ] || continue
+  fname=$(basename "$f")
+  ver="${fname%%_*}"
+  recorded=$(run_psql -tA -c "SELECT name FROM supabase_migrations.schema_migrations WHERE version='$ver';")
+  if [ -n "$recorded" ] && [ "$recorded" != "${fname%.sql}" ]; then
+    echo "[MIGRATOR] Error: version $ver is recorded as '$recorded' but the file on disk is $fname." >&2
+    mismatches=$((mismatches + 1))
+  fi
+done
+if [ "$mismatches" -gt 0 ]; then
+  echo "[MIGRATOR] Nothing was applied." >&2
+  exit 1
+fi
+
 # 3. Apply migration files sequentially in strict natural version order
 if [ -d "$MIGRATIONS_DIR" ]; then
   for f in $(ls "$MIGRATIONS_DIR"/*.sql 2>/dev/null | sort -V); do
