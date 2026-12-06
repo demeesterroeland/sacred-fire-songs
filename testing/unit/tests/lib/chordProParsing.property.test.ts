@@ -7,6 +7,7 @@ import {
   anyText,
   bareChordLine,
   bracketChords,
+  chordProSong,
   plainLyricLine,
   withoutBrackets,
   words,
@@ -33,6 +34,17 @@ describe('parsing ChordPro text', () => {
       fc.property(words, words, fc.constantFrom('C', 'F#m', 'Bb'), fc.integer({ min: 0, max: 11 }), plainLyricLine, (title, author, key, capo, lyric) => {
         const parsed = parseChordPro(`{title: ${title}}\n{author: ${author}}\n{key: ${key}}\n{capo: ${capo}}\n${lyric}`);
         expect(parsed).toEqual({ title, author, key, capo: String(capo), cleanContent: lyric });
+      }),
+      PROPERTY_RUN,
+    );
+  });
+});
+
+describe('text that is already ChordPro', () => {
+  it('comes through the chords-over-lyrics conversion unchanged', () => {
+    fc.assert(
+      fc.property(chordProSong, (song) => {
+        expect(convertChordsOverLyricsToChordPro(song)).toBe(song);
       }),
       PROPERTY_RUN,
     );

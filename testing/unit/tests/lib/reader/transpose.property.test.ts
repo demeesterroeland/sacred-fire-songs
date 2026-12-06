@@ -6,8 +6,11 @@ import { transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import {
   PROPERTY_RUN,
   anyText,
+  bracketChords,
   chordOrAlternative,
+  chordProSong,
   pitches,
+  withoutBrackets,
 } from '../../../../support/chordArbitraries';
 
 const semitones = fc.integer({ min: -11, max: 11 });
@@ -101,6 +104,17 @@ describe('transposing a key', () => {
 });
 
 describe('transposing a song', () => {
+  it('keeps the number of chords, the lyrics, the comments and the line breaks', () => {
+    fc.assert(
+      fc.property(chordProSong, semitones, (song, n) => {
+        const moved = transposeChordPro(song, n);
+        expect(bracketChords(moved).length).toBe(bracketChords(song).length);
+        expect(withoutBrackets(moved)).toBe(withoutBrackets(song));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
   it('never throws, whatever the text, the shift and the key', () => {
     fc.assert(
       fc.property(anyText, fc.integer({ min: -48, max: 48 }), fc.option(anyText, { nil: undefined }), (text, n, key) => {
