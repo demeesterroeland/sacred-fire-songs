@@ -28,7 +28,7 @@ describe('createAdminClient', () => {
     expect(createAdminClient({ NODE_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL_DEV: 'http://127.0.0.1:54321', SUPABASE_SECRET_KEY: 'k' })).not.toBeNull();
   });
 
-  it('is imported only by the share e-mail, the user suspension and the admin user server actions', () => {
+  it('is imported only by the share e-mail, the singer invitation, the user suspension and the admin user server actions', () => {
     // The secret key bypasses row-level security: every new caller needs a review.
     const importers = ['app', 'components', 'hooks', 'context', 'lib']
       .flatMap((d) => sourceFiles(join(root, d)))
@@ -38,6 +38,7 @@ describe('createAdminClient', () => {
       'app/actions/userSuspension.ts',
       'lib/actions/adminUsers.ts',
       'lib/actions/notifications.ts',
+      'lib/actions/singerAttribution.ts',
       'lib/mcp/auth.ts',
     ]);
     for (const f of importers.filter((f) => f !== 'lib/mcp/auth.ts')) {
