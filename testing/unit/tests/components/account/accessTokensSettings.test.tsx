@@ -105,3 +105,47 @@ describe('creating a token', () => {
     expect(nameField().value).toBe('Eleventh');
   });
 });
+
+const token = (over: Partial<AccessToken> = {}): AccessToken => ({
+  id: 't1',
+  name: 'Claude Code',
+  prefix: 'sfs_pat_abcdefgh',
+  scopes: ['songs:read', 'library:read'],
+  createdAt: '2026-01-05T10:00:00Z',
+  expiresAt: '2999-03-01T10:00:00Z',
+  lastUsedAt: null,
+  revokedAt: null,
+  ...over,
+});
+const rowOf = (name: string) => screen.getByText(name).closest('li') as HTMLElement;
+
+describe('token list', () => {
+  it('shows name, prefix, scopes, created, expiry, last use and status', async () => {
+    await renderSettings({
+      tokens: [
+        token(),
+        token({ id: 't2', name: 'Used', lastUsedAt: '2026-02-07T10:00:00Z' }),
+        token({ id: 't3', name: 'Old', expiresAt: '2026-02-01T10:00:00Z' }),
+        token({ id: 't4', name: 'Cut off', revokedAt: '2026-02-02T10:00:00Z' }),
+      ],
+    });
+    const row = rowOf('Claude Code').textContent;
+    for (const part of ['sfs_pat_abcdefgh…', 'songs:read', 'library:read', 'Jan 5, 2026', 'Mar 1, 2999', 'Never used', 'Active']) {
+      expect(row).toContain(part);
+    }
+    expect(rowOf('Used').textContent).toContain('Feb 7, 2026');
+    expect(within(rowOf('Old')).getByText('Expired')).toBeTruthy();
+    expect(within(rowOf('Cut off')).getByText('Revoked')).toBeTruthy();
+  });
+
+  it('says there are no tokens yet', async () => {
+    await renderSettings({ tokens: [] });
+    expect(screen.getByText('You have no tokens yet.')).toBeTruthy();
+  });
+
+  it('says the list could not be loaded instead of showing it empty', async () => {
+    await renderSettings({ tokens: null });
+    expect(screen.getByRole('alert').textContent).toMatch(/could not load/i);
+    expect(screen.queryByText('You have no tokens yet.')).toBeNull();
+  });
+});
