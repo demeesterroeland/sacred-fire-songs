@@ -49,6 +49,8 @@ const ALLOWED_REQUESTS: ReadonlySet<string> = new Set([
   'POST /supabase-api/auth/v1/logout',
   'POST /supabase-api/auth/v1/token',
   'GET /supabase-api/auth/v1/user',
+  // E-mail links (reset password, magic link) open this through the proxy when the auth server's public address is the app (#623).
+  'GET /supabase-api/auth/v1/verify',
 ]);
 
 function withoutTrailingSlash(pathname: string): string {
