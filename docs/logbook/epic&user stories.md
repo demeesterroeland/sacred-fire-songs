@@ -2732,7 +2732,7 @@ Deliberately **not** exposed: recordings and takes, deleting songs, versions or 
 
 | Story | Issue | Group | Title | Release |
 |---|---|---|---|---|
-| 8.1.1 | #707 | `G1.1` Tokens | **[Planned, not started]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
+| 8.1.1 | #707 | `G1.1` Tokens | **[Implemented]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
 | 8.1.2 | #708 | `G1.2` Tokens | **[Planned, not started]** As a Member, I want to create, see and revoke access tokens in my settings so that I can connect an AI assistant to my songbook and cut it off again | 1 |
 | 8.1.3 | #709 | `G1.3` Tokens | **[Planned, not started]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
 | 8.1.4 | #710 | `G2.1` Server | **[Planned, not started]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
