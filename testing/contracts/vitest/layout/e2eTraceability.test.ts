@@ -102,3 +102,22 @@ test('renamed scenario', { tag: '@scenario:demo-was-renamed' }, async () => {});
     expect(violations[0]).toContain('@scenario:demo-was-renamed');
   });
 });
+
+describe('two scenarios with the same id', () => {
+  it('fail the contract and name both scenarios, even when a test links to the id', () => {
+    const root = repo({
+      features: {
+        'one.feature': feature('  @e2e @scenario:same-id\n  Scenario: First\n    Then x'),
+        'two.feature': feature('  @e2e @scenario:same-id\n  Scenario: Second\n    Then x'),
+      },
+      specs: { 'demo.spec.ts': `${SPEC_HEAD}test('t', { tag: '@scenario:same-id' }, async () => {});\n` },
+    });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('@scenario:same-id');
+    expect(violations[0]).toContain('one.feature:');
+    expect(violations[0]).toContain('two.feature:');
+  });
+});
