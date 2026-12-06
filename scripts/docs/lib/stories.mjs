@@ -18,7 +18,10 @@
  * Tested by testing/contracts/vitest/docs/. Spec: testing/bdd/features/docs-fragments.feature.
  */
 
+import { compareVersions } from './changelog.mjs';
+
 const EMPTY_CELL = '—';
+const ROW_ID_RE = /^\|\s*(\d+(?:\.\d+)+)\s*\|/;
 const STORY_TABLE_RE = /^\|\s*Story\s*\|\s*Issue\s*\|/i;
 
 const tableCells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
@@ -38,6 +41,9 @@ export function parseStoryFragment(text, fileName) {
   return { fileName, story, issue: issue.replace(/^#/, ''), epic, status, cells };
 }
 
+const byStoryId = (a, b) => compareVersions(a.story, b.story);
+const isLater = (id, story) => id !== undefined && compareVersions(id, story) > 0;
+
 function buildRow(header, fragment) {
   const columns = tableCells(header).map(columnKey);
   const hasStatusColumn = columns.includes('status');
@@ -54,12 +60,14 @@ function buildRow(header, fragment) {
 /** Adds one row per fragment to the story table (`| Story | Issue | …`) under its `### Epic <id>:` heading. */
 export function addStoryRows(text, fragments) {
   const lines = text.split('\n');
-  for (const fragment of fragments) {
+  for (const fragment of [...fragments].sort(byStoryId)) {
     const heading = lines.findIndex((l) => l.startsWith(`### Epic ${fragment.epic}:`));
     const header = lines.findIndex((l, i) => i > heading && STORY_TABLE_RE.test(l));
     let end = header;
     while (end + 1 < lines.length && lines[end + 1].startsWith('|')) end++;
-    lines.splice(end + 1, 0, buildRow(lines[header], fragment));
+    let at = header + 2;
+    while (at <= end && !isLater(ROW_ID_RE.exec(lines[at])?.[1], fragment.story)) at++;
+    lines.splice(at, 0, buildRow(lines[header], fragment));
   }
   return lines.join('\n');
 }
