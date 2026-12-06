@@ -92,7 +92,11 @@ describe('regenerateUserOtp', () => {
     expect(otp).toMatch(/[^A-Za-z0-9]/);
 
     expect(fake.updateUserById).toHaveBeenCalledTimes(1);
-    expect(fake.updateUserById).toHaveBeenCalledWith(TARGET_ID, { password: otp });
+    expect(fake.updateUserById).toHaveBeenCalledWith(TARGET_ID, {
+      password: otp,
+      // #719: password and flag in ONE call, so a regenerated one-time password never exists without the flag.
+      app_metadata: { must_change_password: true },
+    });
     expect(fake.inserted).toEqual([
       {
         table: 'admin_audit_log',
