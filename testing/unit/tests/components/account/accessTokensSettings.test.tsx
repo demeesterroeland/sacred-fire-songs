@@ -176,6 +176,20 @@ describe('revoking a token', () => {
     expect(revoke).not.toHaveBeenCalled();
   });
 
+  it('returns focus to the Revoke button on cancel, and to the list heading after a revoke', async () => {
+    await renderSettings({ tokens: [token()] });
+    const trigger = screen.getByRole('button', { name: 'Revoke Claude Code' });
+    let dialog = await openConfirm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+
+    dialog = await openConfirm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Revoke token' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('H3'));
+  });
+
   it('says when revoking failed and keeps the dialog open', async () => {
     revoke.mockResolvedValue({ ok: false });
     await renderSettings({ tokens: [token()] });
