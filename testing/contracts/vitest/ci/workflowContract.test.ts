@@ -17,7 +17,7 @@ import {
 } from '../../../support/workflowContract';
 
 // Contract-test helpers for Epic 5.1 (Gitflow CI/CD). Story-specific contracts
-// live in testing/bdd/features/gitflow-cicd.feature (Cucumber profile "ci").
+// live in testing/bdd/features/cicd/gitflow-cicd.feature (Cucumber profile "ci").
 
 const FIXTURE = `
 name: Fixture

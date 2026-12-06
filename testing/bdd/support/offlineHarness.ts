@@ -4,7 +4,7 @@
  * Runs public/sw.js and the inline script of public/offline.html in a Node vm
  * sandbox with small fakes for the browser APIs they use (Cache Storage,
  * navigator, localStorage, document). Shared by the Cucumber steps
- * (testing/bdd/steps/offline.steps.ts) and Vitest
+ * (testing/bdd/steps/offline/offline.steps.ts) and Vitest
  * (testing/unit/tests/offlineFallback.test.ts): no browser, milliseconds.
  */
 import { readFileSync } from 'node:fs';

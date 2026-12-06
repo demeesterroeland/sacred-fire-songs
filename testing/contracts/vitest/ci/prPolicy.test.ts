@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkBranches, checkPullRequest, checkTitle } from '../../../../scripts/cicd/lib/prPolicy.mjs';
 
 // Gitflow PR policy enforced by .github/workflows/pr-lint.yml (Epic 5.1, Story 5.1.5).
-// Spec: testing/bdd/features/gitflow-cicd.feature (@story-5.1.5).
+// Spec: testing/bdd/features/cicd/gitflow-cicd.feature (@story-5.1.5).
 
 describe('checkBranches (head → base policy)', () => {
   it.each([

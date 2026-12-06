@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bumpVersion, isChangelogFragmentName, parseChangelogFragment } from '../../../../scripts/docs/lib/changelog.mjs';
 
 // Changelog fragments (#670): a work branch adds docs/<area>/changelog.d/<issue>-<slug>.md with the target file,
-// a date and a description and NO version number. Spec: testing/bdd/features/docs-fragments.feature.
+// a date and a description and NO version number. Spec: testing/bdd/features/docs/docs-fragments.feature.
 
 const FRAGMENT = `---
 file: docs/design/application-analysis&design.md

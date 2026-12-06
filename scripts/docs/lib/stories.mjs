@@ -18,7 +18,7 @@
  * It adds no row or bullet to the shared documents itself; `npm run docs:release`
  * (scripts/docs/release-stories.mjs) writes them.
  *
- * Tested by testing/contracts/vitest/docs/. Spec: testing/bdd/features/docs-fragments.feature.
+ * Tested by testing/contracts/vitest/docs/. Spec: testing/bdd/features/docs/docs-fragments.feature.
  */
 
 import { compareVersions } from './changelog.mjs';

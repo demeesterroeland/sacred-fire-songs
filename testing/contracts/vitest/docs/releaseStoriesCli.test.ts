@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // scripts/docs/release-stories.mjs (#784), part of `npm run docs:release`: a work branch adds
 // docs/logbook/stories.d/<issue>-<slug>.md instead of appending to the two shared lists; the release folds the
-// fragments into the story table and the design progress list. Spec: testing/bdd/features/docs-fragments.feature.
+// fragments into the story table and the design progress list. Spec: testing/bdd/features/docs/docs-fragments.feature.
 
 const SCRIPT = resolve(__dirname, '../../../../scripts/docs/release-stories.mjs');
 const EPICS = 'docs/logbook/epic&user stories.md';

@@ -14,19 +14,19 @@ export class SongBddWorld extends World {
   public convertedContent = '';
   public parsedMetadata?: ParsedChordPro;
   public displaySections: ChordProSection[] = [];
-  /** Scenario state for testing/bdd/features/admin-users.feature (see admin-users.steps.ts). */
+  /** Scenario state for testing/bdd/features/admin/admin-users.feature (see admin-users.steps.ts). */
   public admin?: AdminBddState;
-  /** Scenario state for testing/bdd/features/admin-user-roles.feature (see admin-user-roles.steps.ts). */
+  /** Scenario state for testing/bdd/features/admin/admin-user-roles.feature (see admin-user-roles.steps.ts). */
   public adminRoles?: AdminRolesBddState;
-  /** Scenario state for testing/bdd/features/gitflow-cicd.feature (see gitflow-cicd.steps.ts). */
+  /** Scenario state for testing/bdd/features/cicd/gitflow-cicd.feature (see gitflow-cicd.steps.ts). */
   public ci?: CiBddState;
-  /** Scenario state for testing/bdd/features/recording-sharing.feature. */
+  /** Scenario state for testing/bdd/features/recording/recording-sharing.feature. */
   public recordingSharing?: RecordingSharingBddState;
-  /** Scenario state for testing/bdd/features/access-policies.feature (see access-policies.steps.ts). */
+  /** Scenario state for testing/bdd/features/admin/access-policies.feature (see access-policies.steps.ts). */
   public access?: AccessBddState;
-  /** Scenario state for testing/bdd/features/songbook-data-model.feature (see songbook-data-model.steps.ts). */
+  /** Scenario state for testing/bdd/features/songs/songbook-data-model.feature (see songbook-data-model.steps.ts). */
   public songbook?: SongbookBddState;
-  /** Scenario state for testing/bdd/features/ux-v3-protect-app-edits.feature (see ux-v3-protect-app-edits.steps.ts). */
+  /** Scenario state for testing/bdd/features/reader/protect-app-edits.feature (see ux-v3-protect-app-edits.steps.ts). */
   public protectEdits?: ProtectEditsBddState;
 
   constructor(options: IWorldOptions) {
