@@ -43,6 +43,8 @@ DECLARE
   v_profile uuid;
   v_composition_title text;
   v_owner_name text;
+  v_member uuid;
+  v_linked boolean;
   v_id uuid;
 BEGIN
   IF p_user_id IS NULL OR p_recording_id IS NULL THEN
@@ -74,6 +76,30 @@ BEGIN
        AND (i.status IN ('sent', 'linked', 'suppressed') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
   ) THEN
     RETURN jsonb_build_object('outcome', 'unchanged');
+  END IF;
+
+  -- An address that belongs to a confirmed member links that member's profile (the same function the
+  -- confirmation trigger uses) and sends nothing. The result is the same shape and wording as for any
+  -- other address towards the caller; only this server-side outcome differs.
+  SELECT u.id INTO v_member
+    FROM auth.users u
+   WHERE lower(btrim(u.email)) = v_email
+     AND u.email_confirmed_at IS NOT NULL
+   ORDER BY u.created_at
+   LIMIT 1;
+
+  IF v_member IS NOT NULL THEN
+    v_linked := true;
+    BEGIN
+      PERFORM public.fn_link_credited_recordings(v_member);
+    EXCEPTION WHEN OTHERS THEN
+      -- Never the address in the message: the SQLSTATE and the take only.
+      v_linked := false;
+      RAISE WARNING 'fn_process_singer_invite: linking take % failed (SQLSTATE %)', p_recording_id, SQLSTATE;
+    END;
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
+    RETURN jsonb_build_object('outcome', 'linked');
   END IF;
 
   IF NOT p_can_send THEN
