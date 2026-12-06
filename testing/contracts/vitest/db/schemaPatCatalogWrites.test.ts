@@ -23,11 +23,19 @@ describe('db-schema.sql: token sessions and catalog writes (#822)', () => {
     'songbooks',
     'song_version_sources',
     'compositions',
+    'song_versions',
   ])('%s guards every write of a token session', (table) => {
     expect(schema.filter((guard) => guard.startsWith(`${table} `))).toEqual([
       `${table} DELETE`,
       `${table} INSERT`,
       `${table} UPDATE`,
+    ]);
+  });
+
+  it('song_category_map guards adding and removing (it has no update policy)', () => {
+    expect(schema.filter((guard) => guard.startsWith('song_category_map '))).toEqual([
+      'song_category_map DELETE',
+      'song_category_map INSERT',
     ]);
   });
 });

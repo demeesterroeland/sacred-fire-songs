@@ -3,7 +3,7 @@
 -- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(53);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
@@ -23,7 +23,13 @@ INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES
 INSERT INTO public.song_versions (id, composition_id, content_chordpro, contributor_id) VALUES
   ('82200000-0000-4000-8000-000000000011', '82200000-0000-4000-8000-000000000001', 'one', :'expert'),
   ('82200000-0000-4000-8000-000000000012', '82200000-0000-4000-8000-000000000002', 'two', :'expert'),
-  ('82200000-0000-4000-8000-000000000013', '82200000-0000-4000-8000-000000000003', 'admin', :'admin');
+  ('82200000-0000-4000-8000-000000000013', '82200000-0000-4000-8000-000000000003', 'admin', :'admin'),
+  ('82200000-0000-4000-8000-000000000016', '82200000-0000-4000-8000-000000000006', 'member', :'member');
+INSERT INTO public.categories (id, name, slug, parent_id) VALUES
+  ('82200000-0000-4000-8000-000000000041', 'PAT 822 group', 'pat-822-group', NULL),
+  ('82200000-0000-4000-8000-000000000042', 'PAT 822 theme', 'pat-822-theme', '82200000-0000-4000-8000-000000000041');
+INSERT INTO public.song_category_map (song_id, category_id) VALUES
+  ('82200000-0000-4000-8000-000000000001', '82200000-0000-4000-8000-000000000042');
 INSERT INTO public.song_translations (id, composition_id, language, title) VALUES
   ('82200000-0000-4000-8000-000000000021', '82200000-0000-4000-8000-000000000001', 'nl', 'Een');
 INSERT INTO public.songbooks (id, title) VALUES ('pat-822-used', 'Used'), ('pat-822-free', 'Free');
@@ -164,6 +170,70 @@ SELECT isnt_empty(
 SELECT isnt_empty(
   $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000005' RETURNING id$$,
   'admin browser session: deletes an own song');
+
+-- 3. Versions and category links: the owner's rights only, and no version delete ----------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id)
+    VALUES ('82200000-0000-4000-8000-000000000001', 'new', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')$$,
+  '42501', NULL, 'admin token session: cannot add a version to another member''s song');
+SELECT is_empty(
+  $$UPDATE public.song_versions SET song_note = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000011' RETURNING id$$,
+  'admin token session: cannot change another member''s version');
+SELECT is_empty(
+  $$DELETE FROM public.song_versions WHERE id = '82200000-0000-4000-8000-000000000011' RETURNING id$$,
+  'admin token session: cannot delete another member''s version');
+SELECT is_empty(
+  $$DELETE FROM public.song_versions WHERE id = '82200000-0000-4000-8000-000000000013' RETURNING id$$,
+  'admin token session: cannot delete the admin''s own version');
+SELECT throws_ok(
+  $$INSERT INTO public.song_category_map (song_id, category_id)
+    VALUES ('82200000-0000-4000-8000-000000000002', '82200000-0000-4000-8000-000000000042')$$,
+  '42501', NULL, 'admin token session: cannot add a category to another member''s song');
+SELECT is_empty(
+  $$DELETE FROM public.song_category_map WHERE song_id = '82200000-0000-4000-8000-000000000001' RETURNING song_id$$,
+  'admin token session: cannot remove a category from another member''s song');
+
+SELECT set_config('request.jwt.claims', :'member_token', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id)
+    VALUES ('82200000-0000-4000-8000-000000000006', 'new', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13')$$,
+  'member token session: adds a version to an own song');
+SELECT isnt_empty(
+  $$UPDATE public.song_versions SET song_note = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000016' RETURNING id$$,
+  'member token session: changes an own version');
+SELECT is_empty(
+  $$DELETE FROM public.song_versions WHERE id = '82200000-0000-4000-8000-000000000016' RETURNING id$$,
+  'member token session: cannot delete an own version');
+SELECT lives_ok(
+  $$INSERT INTO public.song_category_map (song_id, category_id)
+    VALUES ('82200000-0000-4000-8000-000000000006', '82200000-0000-4000-8000-000000000042')$$,
+  'member token session: adds a category to an own song');
+SELECT isnt_empty(
+  $$DELETE FROM public.song_category_map WHERE song_id = '82200000-0000-4000-8000-000000000006' RETURNING song_id$$,
+  'member token session: removes a category from an own song');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id)
+    VALUES ('82200000-0000-4000-8000-000000000001', 'new', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')$$,
+  'admin browser session: adds a version to another member''s song');
+SELECT isnt_empty(
+  $$UPDATE public.song_versions SET song_note = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000011' RETURNING id$$,
+  'admin browser session: changes another member''s version');
+SELECT isnt_empty(
+  $$DELETE FROM public.song_versions WHERE id = '82200000-0000-4000-8000-000000000011' RETURNING id$$,
+  'admin browser session: deletes another member''s version');
+SELECT lives_ok(
+  $$INSERT INTO public.song_category_map (song_id, category_id)
+    VALUES ('82200000-0000-4000-8000-000000000002', '82200000-0000-4000-8000-000000000042')$$,
+  'admin browser session: adds a category to another member''s song');
+SELECT isnt_empty(
+  $$DELETE FROM public.song_category_map WHERE song_id = '82200000-0000-4000-8000-000000000001' RETURNING song_id$$,
+  'admin browser session: removes a category from another member''s song');
 
 RESET ROLE;
 
