@@ -463,6 +463,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'recording.status.shared': 'Qusqa · {count}',
   'recording.status.sharedLabel': 'Qusqa, runakuna: {count}',
   'recording.status.pending': 'Suyachkaq',
+  'recording.status.unlinked': 'Takiq manaraq tinkichisqachu',
   'recording.status.verified': 'Takyasqa takiq',
   'recording.publish.privateBadge': 'Pakasqa',
   "recording.publish.success": "Grabación kunan llapapaqña.",

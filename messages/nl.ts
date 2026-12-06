@@ -458,6 +458,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'recording.status.shared': 'Gedeeld · {count}',
   'recording.status.sharedLabel': 'Gedeeld, aantal personen: {count}',
   'recording.status.pending': 'Uitnodiging in behandeling',
+  'recording.status.unlinked': 'Zanger niet gekoppeld',
   'recording.status.verified': 'Geverifieerde muzikant',
   'recording.publish.privateBadge': 'Privé',
   "recording.publish.success": "Opname is nu openbaar.",

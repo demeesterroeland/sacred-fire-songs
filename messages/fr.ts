@@ -458,6 +458,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'recording.status.shared': 'Partagée · {count}',
   'recording.status.sharedLabel': 'Partagée, nombre de personnes : {count}',
   'recording.status.pending': 'Invitation en attente',
+  'recording.status.unlinked': 'Chanteur non lié',
   'recording.status.verified': 'Musicien vérifié',
   'recording.publish.privateBadge': 'Privée',
   "recording.publish.success": "L’enregistrement est désormais public.",

@@ -461,6 +461,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'recording.status.shared': 'Доступен · {count}',
   'recording.status.sharedLabel': 'Доступен, число людей: {count}',
   'recording.status.pending': 'Ожидает регистрации',
+  'recording.status.unlinked': 'Исполнитель не привязан',
   'recording.status.verified': 'Подтверждённый музыкант',
   'recording.publish.privateBadge': 'Личный',
   "recording.publish.success": "Запись теперь публичная.",
