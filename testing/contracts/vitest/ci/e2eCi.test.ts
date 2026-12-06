@@ -9,12 +9,12 @@ import {
 
 describe('PR E2E local Supabase contract', () => {
   const wf = loadWorkflow('e2e.yml');
-  const prJob = wf.jobs['e2e-pr'];
+  const prJob = wf.jobs['e2e'];
   const hostedJob = wf.jobs['e2e-hosted'];
   const scripts = runScripts(wf).join('\n');
 
   it('runs PR smoke tests against a local Supabase stack', () => {
-    expect(prJob, 'e2e-pr job').toBeDefined();
+    expect(prJob, 'e2e job').toBeDefined();
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
     expect(actionRefs(wf)).toContain('supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb');
     expect(scripts).toContain('supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor');
@@ -28,7 +28,7 @@ describe('PR E2E local Supabase contract', () => {
   it('does not detect or skip PR smoke tests for missing staging secrets', () => {
     expect(wf.raw).not.toContain('Check staging secrets availability');
     expect(wf.raw).not.toContain('skipping E2E');
-    expect(wf.raw).not.toMatch(/e2e-pr[\s\S]*secrets_available/);
+    expect(wf.raw).not.toMatch(/\be2e:\n[\s\S]*secrets_available/);
   });
 
   it('preserves hosted staging for schedule and manual full runs', () => {

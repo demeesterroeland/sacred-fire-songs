@@ -197,10 +197,6 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await page.goto(songUrl);
       await page.waitForLoadState('networkidle');
 
-      // Takes from earlier runs may exist: compare against the count before saving
-      const recordingsBtn = page.locator('button[title="Practice"]');
-      const countBefore = Number((await recordingsBtn.innerText()).match(/\d+/)?.[0] ?? 0);
-
       // Open recordings drawer
       await openRecordingsDrawer(page);
 
@@ -262,12 +258,10 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       const savedTake = page.locator(`h4:has-text("${customName}")`);
       await expect(savedTake).toBeVisible({ timeout: 10000 });
 
-      // Close the drawer to verify the header pill count updates without a reload
+      // Close the drawer to verify the Practice availability indicator updates without a reload
       await page.locator('button[aria-label="Close"]').click(); // Better to rely on close buttons
-      // Other projects may save takes for the same song in parallel: check it went up
-      await expect
-        .poll(async () => Number((await recordingsBtn.innerText()).match(/\d+/)?.[0] ?? 0), { timeout: 10000 })
-        .toBeGreaterThan(countBefore);
+      const practiceDot = page.getByTestId(isMobile ? 'song-action-practice-dot' : 'song-header-practice-dot');
+      await expect(practiceDot).toBeVisible({ timeout: 10000 });
 
       // Re-open drawer
       await openRecordingsDrawer(page);
