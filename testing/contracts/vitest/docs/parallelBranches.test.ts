@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // Proof (#670): two work branches from the same develop commit that each update a story status, add a
 // changelog fragment and add a logbook session file merge one after the other without a conflict in docs/,
 // whatever the order, and the generated result is the same. Real git, throw-away repositories.
-// Spec: docs/testing/docs-fragments.feature (@unit).
+// Spec: testing/bdd/features/docs-fragments.feature (@unit).
 
 const REPO = resolve(__dirname, '../../../..');
 const GIT_ENV = {

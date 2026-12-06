@@ -4,7 +4,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 6.1.9 / G2.4 (#393): sticky Practice · Playlist · ♥ action bar on the song page (phones).
- * Gherkin: docs/testing/ux-v2-song-action-bar.feature (@e2e). Read-only: seeded public songs only.
+ * Gherkin: testing/bdd/features/ux-v2-song-action-bar.feature (@e2e). Read-only: seeded public songs only.
  * The seed's anchor songs always include one public one-version song with media and one without
  * (scripts/db/random-seeder.mjs, pinned by testing/unit/tests/e2e/actionBarSpecNoVacuousSkip.test.ts). A test whose
  * song is missing fails instead of skipping, so the spec can never pass vacuously (#601, #393).

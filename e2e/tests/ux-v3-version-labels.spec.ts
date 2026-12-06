@@ -5,7 +5,7 @@ import { VERSION_LABELS_FIXTURE_IDS as IDS } from '../fixtures/ids';
 /**
  * Story 6.2.6 / G1.1 (#509): each version is named after its songbook or language, in the order original,
  * variants, translations, and four of them fit a 375 px phone without the page scrolling sideways.
- * Gherkin: docs/testing/ux-v3-version-labels.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v3-version-labels.feature (@e2e).
  * Fixture ids in e2e/fixtures/ids.ts; removed by e2e/global-teardown.ts.
  */
 const DATABASE_URL =

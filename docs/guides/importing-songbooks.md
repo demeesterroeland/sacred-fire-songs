@@ -84,7 +84,7 @@ An importer that re-imports the catalog:
    Reading the marker columns directly is the importer's way in: the RPCs below are for signed-in admins and refuse the service role.
 4. **Reports the skipped rows**, with their keys, `edited_at` and `edited_fields`, so the correction can be taken over into the source catalog.
 
-`lib/catalog/importContract.ts` holds the same rules as pure TypeScript helpers (`planCatalogImport`, `formatSkippedReport`, `catalogVersionKey`) for importers written in TypeScript; the behaviour is specified in `docs/testing/ux-v3-protect-app-edits.feature`.
+`lib/catalog/importContract.ts` holds the same rules as pure TypeScript helpers (`planCatalogImport`, `formatSkippedReport`, `catalogVersionKey`) for importers written in TypeScript; the behaviour is specified in `testing/bdd/features/ux-v3-protect-app-edits.feature`.
 
 ```sql
 -- Versions corrected in the app, by their catalog keys (run as the service role).

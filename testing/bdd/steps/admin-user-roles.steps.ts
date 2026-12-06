@@ -9,7 +9,7 @@ import type pg from 'pg';
 import type { SongBddWorld } from '../support/world';
 
 // ---------------------------------------------------------------------------
-// Scenario state (docs/testing/admin-user-roles.feature)
+// Scenario state (testing/bdd/features/admin-user-roles.feature)
 // ---------------------------------------------------------------------------
 
 type Row = Record<string, unknown>;

@@ -7,7 +7,7 @@ import { VALIDATION_1_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * UX v2 validation round 1, fixes 3 to 7 (fixes 1 and 2 live in ux-v2-reader-tools / ux-v2-song-meta).
- * Gherkin: docs/testing/ux-v2-validation-1.feature (@e2e). Read-only on seeded data; the one fixture song
+ * Gherkin: testing/bdd/features/ux-v2-validation-1.feature (@e2e). Read-only on seeded data; the one fixture song
  * has a fixed id and is removed by e2e/global-teardown.ts.
  */
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';

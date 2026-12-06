@@ -1,4 +1,4 @@
-// Story 6.1.16 / G4.3 (#400) — docs/testing/ux-v2-take-status.feature
+// Story 6.1.16 / G4.3 (#400) — testing/bdd/features/ux-v2-take-status.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { takeStatusPills, type TakeStatusInput, type TakeStatusPill } from '../../../lib/songs/takeStatus';

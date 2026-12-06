@@ -3,7 +3,7 @@
 #
 # Living Gherkin description of Story 3.7.1 (issue #246) – acceptance criteria
 # I18N-01 … I18N-12 in docs/logbook/epic&user stories.md. Each scenario names
-# the test that covers it, following the testing pyramid of docs/testing/song.feature:
+# the test that covers it, following the testing pyramid of testing/bdd/features/song.feature:
 #   @unit   – Cucumber steps in testing/bdd/steps/i18n.steps.ts (npm run test:bdd)
 #             mirrored by vitest in testing/unit/tests/i18n.test.ts and
 #             testing/unit/tests/localePersistence.test.ts (npm test)

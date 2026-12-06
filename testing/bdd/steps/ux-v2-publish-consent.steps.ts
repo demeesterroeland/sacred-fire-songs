@@ -1,4 +1,4 @@
-// Story 6.1.21 / G4.8 (#405) — docs/testing/ux-v2-publish-consent.feature
+// Story 6.1.21 / G4.8 (#405) — testing/bdd/features/ux-v2-publish-consent.feature
 // The steps run the real audience rules (lib/songs/publishAudience.ts) and the real messages.
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ROLES, passwordFor } from '../fixtures/roles';
 
-// Story 6.1.27 / G6.2 (#411) — docs/testing/ux-v2-guest-draft.feature
+// Story 6.1.27 / G6.2 (#411) — testing/bdd/features/ux-v2-guest-draft.feature
 // A guest on Add Song sees before typing that saving needs an account; the draft
 // stays in localStorage, so signing in from the banner brings them back to a filled form.
 test.describe('Guest draft on Add Song', () => {

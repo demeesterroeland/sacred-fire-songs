@@ -1,4 +1,4 @@
-// Story 6.2.24 / G5.7 (#569) — docs/testing/ux-v3-language-filter-only.feature
+// Story 6.2.24 / G5.7 (#569) — testing/bdd/features/ux-v3-language-filter-only.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import {

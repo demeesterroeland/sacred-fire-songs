@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Story 6.2.8 / G1.3 (#511): "About this song" shows the selected version's note, collapsed by default under the
-// meta line. Gherkin: docs/testing/ux-v3-about-this-song.feature (@unit). Disclosure semantics are checked here (L3).
+// meta line. Gherkin: testing/bdd/features/ux-v3-about-this-song.feature (@unit). Disclosure semantics are checked here (L3).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AboutThisSong } from '@/components/song/AboutThisSong';

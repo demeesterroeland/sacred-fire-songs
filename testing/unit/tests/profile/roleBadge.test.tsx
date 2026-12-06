@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.1.38 (#534) — docs/testing/ux-v2-profile-role-badge.feature
+// Story 6.1.38 (#534) — testing/bdd/features/ux-v2-profile-role-badge.feature
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';

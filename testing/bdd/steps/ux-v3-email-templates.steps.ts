@@ -1,4 +1,4 @@
-// Story 6.2.27 (#632) — docs/testing/ux-v3-email-templates.feature (@unit scenarios)
+// Story 6.2.27 (#632) — testing/bdd/features/ux-v3-email-templates.feature (@unit scenarios)
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

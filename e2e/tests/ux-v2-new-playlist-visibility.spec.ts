@@ -4,7 +4,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 6.1.32 / G8.3 (#416): New Playlist explains private vs public in one line
- * and has a visibility switch. Gherkin: docs/testing/ux-v2-new-playlist-visibility.feature (@e2e).
+ * and has a visibility switch. Gherkin: testing/bdd/features/ux-v2-new-playlist-visibility.feature (@e2e).
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ mode: 'serial', timeout: 90_000 });

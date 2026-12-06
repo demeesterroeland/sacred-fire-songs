@@ -10,7 +10,7 @@ following the masterplan-orchestrator skill (.agents/skills/masterplan-orchestra
    │    └── [Story 5.1.x] / [Task 5.1.0] (sub-issues)
    └── labels model:tier-1 / model:tier-2, blocked-by dependencies
 
-Gherkin acceptance criteria are read from docs/testing/gitflow-cicd.feature
+Gherkin acceptance criteria are read from testing/bdd/features/gitflow-cicd.feature
 (scenarios tagged @story-5.1.x), so the spec stays the single source of truth.
 
 Re-running updates bodies and links instead of creating duplicates.
@@ -28,7 +28,7 @@ from pathlib import Path
 
 REPO = "demeesterroeland/sacred-fire-songs"
 ROOT = Path(__file__).resolve().parents[2]
-FEATURE = ROOT / "docs/testing/gitflow-cicd.feature"
+FEATURE = ROOT / "testing/bdd/features/gitflow-cicd.feature"
 PLAN = "docs/plans/2026-10-30-gitflow-cicd-migration.md"
 DRY = "--dry-run" in sys.argv
 
@@ -51,7 +51,7 @@ PHASES = [
 ITEMS = [
     ("5.1.0", 0, "Task", "Scaffold Gitflow CI spec & test harness (Cucumber ci profile, YAML contract tests, bats, lint/typecheck scripts)", 2,
      [], ["5.1.3", "5.1.12"],
-     ["Add `docs/testing/gitflow-cicd.feature` to `cucumber.json` as profile `ci` (`@ci-contract`)",
+     ["Add `testing/bdd/features/gitflow-cicd.feature` to `cucumber.json` as profile `ci` (`@ci-contract`)",
       "Add `yaml` devDependency; scaffold `testing/unit/tests/ci/workflowContract.test.ts` with `loadWorkflow(name)` helper",
       "Add `bats` devDependency + `testing/scripts/*.bats` scaffold; `npm run test:scripts`",
       "Add `npm run lint` (`eslint .`) and `npm run typecheck` (`tsc --noEmit`); record error baseline"],
@@ -286,7 +286,7 @@ def item_body(it, num):
         f"- **Unblocks:** {', '.join(ref(u, num) for u in unblocks) or 'None'}",
         f"- **Parallelizable With:** {', '.join(ref(p, num) for p in parallel) or 'None'}", "",
         "## Acceptance Criteria (Gherkin)",
-        f"Source: `docs/testing/gitflow-cicd.feature` (`@story-{code}`)" if g else "Harness exists and runs: `npm run test:bdd -- --profile ci`, contract tests and `npm run test:scripts` execute (red until stories land).",
+        f"Source: `testing/bdd/features/gitflow-cicd.feature` (`@story-{code}`)" if g else "Harness exists and runs: `npm run test:bdd -- --profile ci`, contract tests and `npm run test:scripts` execute (red until stories land).",
     ]
     if g:
         lines += ["```gherkin", g, "```"]
@@ -327,7 +327,7 @@ Migrate Sacred Fire Songs from GitHub Flow to a lightweight Gitflow: `main` = pr
 - Production deploys an explicit `vX.Y.Z` tag, never `:latest`, after owner approval.
 - Docs, tests and code stay 100% aligned (CLAUDE.md Definition of Done).
 
-**Sources of truth:** plan `{PLAN}` · spec `docs/testing/gitflow-cicd.feature` · stories `docs/logbook/epic&user stories.md` (Epic 5.1)
+**Sources of truth:** plan `{PLAN}` · spec `testing/bdd/features/gitflow-cicd.feature` · stories `docs/logbook/epic&user stories.md` (Epic 5.1)
 
 ## 2. Architecture Blueprint
 ```mermaid

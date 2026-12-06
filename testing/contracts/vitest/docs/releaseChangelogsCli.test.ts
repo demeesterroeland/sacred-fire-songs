@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // `npm run docs:release-changelogs` (#670): at promotion every changelog fragment gets the next version of its
-// target file; the fragments are consumed. Spec: docs/testing/docs-fragments.feature.
+// target file; the fragments are consumed. Spec: testing/bdd/features/docs-fragments.feature.
 
 const SCRIPT = resolve(__dirname, '../../../../scripts/docs/release-changelogs.mjs');
 

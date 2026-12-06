@@ -2,7 +2,7 @@
 # Version: 1.2 | Date: Dec 5, 2026
 #
 # Living Gherkin description of suspending and reactivating a user account (Epic 3.6 #257).
-# Same layering as docs/testing/admin-users.feature:
+# Same layering as testing/bdd/features/admin-users.feature:
 #   @unit – Cucumber steps in testing/bdd/steps/admin-suspend-users.steps.ts driving
 #           lib/admin/userSuspension.ts with in-memory doubles for the database function and the
 #           Auth ban; mirrored by testing/unit/tests/adminUserSuspension.test.ts,

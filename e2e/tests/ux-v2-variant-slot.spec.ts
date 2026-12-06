@@ -53,7 +53,7 @@ async function storedObjects(storagePath: string): Promise<number> {
 /**
  * Story 6.1.11 / G2.6 (#395): the slot under the song title holds a greyscale segmented control
  * for song versions, only when the song has more than one version.
- * Gherkin: docs/testing/ux-v2-variant-slot.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-variant-slot.feature (@e2e).
  *
  * Fixed-id public fixtures, removed by e2e/global-teardown.ts. Most tests only read them, so desktop
  * and mobile projects can share them; the edit round trip writes to its own song (flags*).

@@ -12,7 +12,7 @@ import { openSongMenu } from '../fixtures/songMenu';
 
 /**
  * Story 6.2.26 / G1.5 (#598): a member suggests a song as a version of another song, an admin links them from the
- * suggestion, the member is told in the bell. Gherkin: docs/testing/ux-v3-suggest-song-link.feature (@e2e).
+ * suggestion, the member is told in the bell. Gherkin: testing/bdd/features/ux-v3-suggest-song-link.feature (@e2e).
  * The journey deletes the source song, so it runs once (the desktop project) on fixed rows it resets first.
  */
 const ADMIN_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';

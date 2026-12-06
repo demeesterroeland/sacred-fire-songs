@@ -27,13 +27,13 @@ npm test
 ```
 
 ### BDD (Cucumber, non-browser)
-Feature files live in `docs/testing/*.feature`, steps in `testing/bdd/steps/`,
+Feature files live in `testing/bdd/features/*.feature`, steps in `testing/bdd/steps/`,
 shared fakes in `testing/support/`.
 ```bash
 npm run test:bdd          # @unit and @seed scenarios of every feature
 npm run test:bdd:unit     # @unit only
 npm run test:bdd:seed     # @seed only (needs the seeded local database)
-npm run test:bdd:i18n     # @unit scenarios of docs/testing/i18n.feature
+npm run test:bdd:i18n     # @unit scenarios of testing/bdd/features/i18n.feature
 ```
 
 ### E2E Tests
@@ -46,7 +46,7 @@ npm run test:e2e:ui       # Interactive UI mode
 ### Pipeline Contract Tests (Epic 5.1, Gitflow CI/CD)
 ```bash
 npx vitest run testing/unit/tests/ci   # workflow contract helper + current invariants
-npm run test:bdd:ci                    # @ci-contract scenarios of docs/testing/gitflow-cicd.feature (red until each story lands)
+npm run test:bdd:ci                    # @ci-contract scenarios of testing/bdd/features/gitflow-cicd.feature (red until each story lands)
 npm run test:scripts                   # bats tests for scripts/ (testing/scripts/*.bats)
 npm run typecheck                      # tsc --noEmit
 npm run lint                           # eslint . --max-warnings 181 (ratchet: never raise the cap)

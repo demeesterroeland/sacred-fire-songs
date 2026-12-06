@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.1.35 (#485), group 1 — docs/testing/ux-v2-sober-colours.feature. Tags and categories use one neutral
+// Story 6.1.35 (#485), group 1 — testing/bdd/features/ux-v2-sober-colours.feature. Tags and categories use one neutral
 // tag style; the song form tag editors use semantic tokens and translated copy.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';

@@ -6,7 +6,7 @@ import { SHARED_TAKES_FIXTURE_IDS as IDS } from '../fixtures/ids';
 
 /**
  * Story 6.1.15 / G4.2 (#399), UXD-3: takes shared with me are listed apart from
- * my own takes. Gherkin: docs/testing/ux-v2-shared-takes.feature (@e2e).
+ * my own takes. Gherkin: testing/bdd/features/ux-v2-shared-takes.feature (@e2e).
  *
  * No seeded account has received a shared take, so the spec inserts one under
  * fixed ids (gatekeeper owns it and shares it with the member). Both projects

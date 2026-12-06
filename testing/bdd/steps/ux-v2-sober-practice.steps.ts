@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 3 — docs/testing/ux-v2-sober-practice.feature (@unit scenarios). The @e2e scenario is
+// Story 6.1.35 (#485), group 3 — testing/bdd/features/ux-v2-sober-practice.feature (@unit scenarios). The @e2e scenario is
 // covered by the axe colour-contrast runs in e2e/tests/ux-v2-a11y-audit.spec.ts (Practice drawer, singer dialog).
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';

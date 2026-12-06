@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 4 — docs/testing/ux-v2-sober-header.feature (@unit scenarios). The rendered user
+// Story 6.1.35 (#485), group 4 — testing/bdd/features/ux-v2-sober-header.feature (@unit scenarios). The rendered user
 // menu and bell are covered in testing/unit/tests/design/soberHeader.test.tsx; the @e2e scenario in
 // e2e/tests/ux-v2-sober-header.spec.ts.
 import { Given, Then } from '@cucumber/cucumber';

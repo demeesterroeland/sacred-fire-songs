@@ -28,7 +28,7 @@ import {
   type FakeLocaleEnvironmentInit,
 } from '../../support/fakeLocaleEnvironment';
 
-// Scenario state for docs/testing/i18n.feature, kept off the shared SongBddWorld.
+// Scenario state for testing/bdd/features/i18n.feature, kept off the shared SongBddWorld.
 interface I18nState {
   envInit: FakeLocaleEnvironmentInit;
   env?: FakeLocaleEnvironment;

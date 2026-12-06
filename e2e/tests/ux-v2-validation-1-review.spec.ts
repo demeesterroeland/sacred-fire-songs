@@ -9,7 +9,7 @@ import { DICTIONARIES, SUPPORTED_LOCALES } from '../../lib/i18n';
 
 /**
  * UX v2 validation round 1, review round: findings B1 and H1 (search suggestions panel).
- * Gherkin: docs/testing/ux-v2-validation-1.feature (@e2e). Read-only on seeded data.
+ * Gherkin: testing/bdd/features/ux-v2-validation-1.feature (@e2e). Read-only on seeded data.
  *
  *  B1  A press on a song while the suggestions panel is open opens THAT song: the panel closes, but the page
  *      must not move between press and release (it did: the list jumped up and the click landed elsewhere).

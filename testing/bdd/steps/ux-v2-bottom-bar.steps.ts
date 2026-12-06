@@ -1,4 +1,4 @@
-// Story 6.1.24 / G5.3 (#408) — docs/testing/ux-v2-bottom-bar.feature
+// Story 6.1.24 / G5.3 (#408) — testing/bdd/features/ux-v2-bottom-bar.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

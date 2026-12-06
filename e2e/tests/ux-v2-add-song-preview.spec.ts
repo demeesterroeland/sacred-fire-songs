@@ -3,7 +3,7 @@ import { ROLES } from '../fixtures/roles';
 
 /**
  * Story 6.1.31 / G8.2 (#415): live chord preview and a visible upload button on Add Song.
- * Gherkin: docs/testing/ux-v2-add-song-preview.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-add-song-preview.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: ROLES.member.storage });
 

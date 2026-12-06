@@ -1,5 +1,5 @@
 /**
- * Issue #353 – offline navigation fallback (docs/testing/offline.feature, @unit).
+ * Issue #353 – offline navigation fallback (testing/bdd/features/offline.feature, @unit).
  * public/sw.js and the script of public/offline.html run in a Node vm sandbox.
  */
 import { describe, it, expect } from 'vitest';

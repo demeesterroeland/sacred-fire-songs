@@ -6,7 +6,7 @@ import { ROLES } from '../fixtures/roles';
  * Story 6.1.36 (#488): on Home the recently added songs sit in the columns of the category grid
  * and of the song list on /songs, with titles lined up with the categories; signed in, the same
  * grid with Your library on top. One page background in dark mode.
- * Gherkin: docs/testing/ux-v2-home-grid.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-home-grid.feature (@e2e).
  */
 const GUEST = { cookies: [], origins: [] };
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';

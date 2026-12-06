@@ -8,7 +8,7 @@
 # handler, so nothing could answer that navigation offline.
 #
 # Each scenario names the test that covers it, following the testing pyramid of
-# docs/testing/song.feature (epic #262):
+# testing/bdd/features/song.feature (epic #262):
 #   @unit – Cucumber steps in testing/bdd/steps/offline.steps.ts (npm run test:bdd)
 #           mirrored by vitest in testing/unit/tests/offlineFallback.test.ts
 #           (npm test). Both run public/sw.js and the script of

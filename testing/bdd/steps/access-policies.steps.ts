@@ -5,7 +5,7 @@ import type { SongBddWorld } from '../support/world';
 import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../support/db';
 
 /**
- * Steps for docs/testing/access-policies.feature. Every statement runs as the
+ * Steps for testing/bdd/features/access-policies.feature. Every statement runs as the
  * real database role (see testing/bdd/support/db.ts) inside the scenario's
  * rolled-back transaction.
  */

@@ -1,4 +1,4 @@
-// Story 6.1.29 / G7.1 (#413) — docs/testing/ux-v2-search-suggestions.feature
+// Story 6.1.29 / G7.1 (#413) — testing/bdd/features/ux-v2-search-suggestions.feature
 import { After, Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

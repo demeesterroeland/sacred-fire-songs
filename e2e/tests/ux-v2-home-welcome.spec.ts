@@ -4,7 +4,7 @@ import { ROLES } from '../fixtures/roles';
 /**
  * Story 6.1.28 / G6.3 (#412): a first-time visitor sees a welcome line, a search field and a
  * "Recently added" row on Home. Members keep "Your library".
- * Gherkin: docs/testing/ux-v2-home-welcome.feature (@e2e).
+ * Gherkin: testing/bdd/features/ux-v2-home-welcome.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 } });
 
