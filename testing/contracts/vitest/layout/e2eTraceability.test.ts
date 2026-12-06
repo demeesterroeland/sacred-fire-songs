@@ -154,4 +154,12 @@ describe('the allowlist of unlinked scenarios', () => {
     expect(violations[0]).toMatch(/linked.*remove/i);
     expect(checkTraceability(root, [])).toEqual([]);
   });
+
+  it('fails when a listed id belongs to no @e2e scenario any more', () => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': link } });
+
+    const violations = checkTraceability(root, ['demo-opens', 'deleted-scenario']);
+
+    expect(violations.join('\n')).toMatch(/deleted-scenario.*no @e2e scenario/);
+  });
 });
