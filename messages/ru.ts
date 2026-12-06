@@ -1155,6 +1155,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "admin.invitation.error.notConfigured": "Сервер не может отправлять приглашения: секретный ключ не настроен.",
   "admin.invitation.error.siteNotConfigured": "Для приглашений нужен публичный URL сайта: задайте SITE_URL на сервере.",
   "admin.invitation.error.failed": "Не удалось отправить приглашение. Попробуйте снова.",
+  "admin.invitation.error.unexpectedAccount": "Приглашение ушло на другой аккаунт, не на тот, что ожидался, — значит, что-то изменилось. Проверьте список пользователей: возможно, появился новый или дублирующий аккаунт.",
   'admin.detail.joined': 'Регистрация:',
   'admin.detail.lastActive': 'Последняя активность:',
   'admin.detail.musician': 'Музыкант:',

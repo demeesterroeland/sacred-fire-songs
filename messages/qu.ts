@@ -1160,6 +1160,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "admin.invitation.error.notConfigured": "Servidorqa invitacionkunata mana kachayta atinchu: secreto llave manam churasqachu.",
   "admin.invitation.error.siteNotConfigured": "Invitacionkunaqa sitio URL publicota necesitanku: servidorpi SITE_URL churay.",
   "admin.invitation.error.failed": "Invitacionta kachayta mana atikurqanchu. Musuqmanta ruray.",
+  "admin.invitation.error.unexpectedAccount": "Invitacionqa mana suyasqa cuentamanmi rirqa, chayrayku chaypi imapas tikrarqan. Ruraqkuna listapi musuq icha iskay kaq cuentata qhaway.",
   'admin.detail.joined': 'Yaykusqa:',
   'admin.detail.lastActive': 'Qhipa kallpasapa:',
   'admin.detail.musician': 'Músico:',

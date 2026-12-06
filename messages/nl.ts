@@ -1152,6 +1152,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "admin.invitation.error.notConfigured": "De server kan geen uitnodigingen versturen: de geheime sleutel is niet ingesteld.",
   "admin.invitation.error.siteNotConfigured": "Uitnodigingen hebben de publieke site-URL nodig: stel SITE_URL in op de server.",
   "admin.invitation.error.failed": "Kon de uitnodiging niet versturen. Probeer opnieuw.",
+  "admin.invitation.error.unexpectedAccount": "De uitnodiging ging naar een ander account dan verwacht, dus er is intussen iets veranderd. Controleer de gebruikerslijst op een nieuw of dubbel account.",
   'admin.detail.joined': 'Lid sinds:',
   'admin.detail.lastActive': 'Laatst actief:',
   'admin.detail.musician': 'Musicus:',

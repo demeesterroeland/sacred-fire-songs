@@ -1151,6 +1151,7 @@ const en = {
   "admin.invitation.error.notConfigured": "The server cannot send invitations: the secret key is not configured.",
   "admin.invitation.error.siteNotConfigured": "Invitations need the public site URL: set SITE_URL on the server.",
   "admin.invitation.error.failed": "Could not send the invitation. Try again.",
+  "admin.invitation.error.unexpectedAccount": "The invitation went to an account other than the one expected, so something changed meanwhile. Check the user list for a new or duplicate account.",
   'admin.detail.joined': 'Joined:',
   'admin.detail.lastActive': 'Last Active:',
   'admin.detail.musician': 'Musician:',

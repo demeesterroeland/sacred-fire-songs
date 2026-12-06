@@ -1152,6 +1152,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
   "admin.invitation.error.notConfigured": "O servidor não pode enviar convites: a chave secreta não está configurada.",
   "admin.invitation.error.siteNotConfigured": "Os convites precisam do URL público do site: defina SITE_URL no servidor.",
   "admin.invitation.error.failed": "Não foi possível enviar o convite. Tente novamente.",
+  "admin.invitation.error.unexpectedAccount": "O convite foi para uma conta diferente da esperada, por isso algo mudou entretanto. Verifique a lista de utilizadores à procura de uma conta nova ou duplicada.",
   'admin.detail.joined': 'Entrada:',
   'admin.detail.lastActive': 'Última atividade:',
   'admin.detail.musician': 'Músico:',

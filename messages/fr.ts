@@ -1153,6 +1153,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "admin.invitation.error.notConfigured": "Le serveur ne peut pas envoyer d’invitations : la clé secrète n’est pas configurée.",
   "admin.invitation.error.siteNotConfigured": "Les invitations nécessitent l’URL publique du site : définissez SITE_URL sur le serveur.",
   "admin.invitation.error.failed": "Impossible d’envoyer l’invitation. Réessayez.",
+  "admin.invitation.error.unexpectedAccount": "L’invitation est partie vers un autre compte que celui attendu : quelque chose a changé entre-temps. Vérifiez la liste des utilisateurs à la recherche d’un compte nouveau ou en double.",
   'admin.detail.joined': "Inscrit :",
   'admin.detail.lastActive': "Dernière activité :",
   'admin.detail.musician': "Musicien :",
