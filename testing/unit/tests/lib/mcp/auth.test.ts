@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { authenticateMcpRequest, clientIpFromHeaders, type McpAuthDeps } from '@/lib/mcp/auth';
+import { authenticateMcpRequest, clientIpFromHeaders, defaultMcpAuthDeps, type McpAuthDeps } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
 import { createRateLimiter } from '@/lib/mcp/rateLimit';
 import { hashPatToken } from '@/lib/mcp/token';
@@ -227,5 +227,58 @@ describe('authenticateMcpRequest without a trusted proxy (#709)', () => {
     const error = await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.3' }), deps));
     expect(error.code).toBe('rate_limited');
     expect(resolvePat).not.toHaveBeenCalled();
+  });
+});
+
+describe('the minted JWT never leaves the server (#709)', () => {
+  it('is only handed to the Supabase client, never returned on the caller', async () => {
+    const { deps, tokenJwts } = fixture();
+    const caller = await authenticateMcpRequest(withToken(), deps);
+    const returned = { ...caller, supabase: undefined };
+    const jwt = tokenJwts[0];
+    expect(jwt).toBeTruthy();
+    const serialized = JSON.stringify(returned);
+    expect(serialized).not.toContain(jwt);
+    expect(serialized).not.toContain(jwt.split('.')[2]);
+    expect(serialized).not.toMatch(/eyJ[\w-]+\.eyJ/);
+  });
+
+  it('never puts a JWT in a refusal (message, details or headers the route builds from it)', async () => {
+    const errors: McpAuthError[] = [];
+    const unknown = fixture({}, {});
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), fixture({ jwtSecret: undefined }).deps)));
+    const limited = fixture();
+    for (let i = 0; i < 5; i += 1) await authenticateMcpRequest(withToken(), limited.deps);
+    errors.push(await refusal(authenticateMcpRequest(withToken(), limited.deps)));
+
+    expect(errors.map((error) => error.code)).toEqual([
+      'invalid_token',
+      'invalid_token',
+      'rate_limited',
+      'not_configured',
+      'rate_limited',
+    ]);
+    for (const error of errors) {
+      const exposed = JSON.stringify({ message: error.message, ...error });
+      expect(exposed).not.toMatch(/eyJ[\w-]+\.eyJ/);
+      for (const jwt of limited.tokenJwts) expect(exposed).not.toContain(jwt);
+    }
+  });
+
+  it('gives the default token client no auth API, so the JWT cannot reach /auth/v1', () => {
+    const env = { ...process.env };
+    try {
+      process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321';
+      process.env.NEXT_PUBLIC_SUPABASE_URL_DEV = 'http://127.0.0.1:54321';
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'publishable-key';
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV = 'publishable-key';
+      const client = defaultMcpAuthDeps().createTokenClient('header.payload.signature');
+      expect(() => client.auth.getUser()).toThrow(/accessToken/);
+    } finally {
+      process.env = env;
+    }
   });
 });
