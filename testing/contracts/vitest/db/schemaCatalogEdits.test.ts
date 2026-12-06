@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 /**
  * Story 6.2.21 (#524): the fresh-install script must carry the catalog edit markers, the
  * trigger, the export and the clear function of migration
- * 20261112160000_protect_catalog_app_edits.sql, unchanged.
+ * 20261112160000_protect_catalog_app_edits.sql, unchanged. The export was last
+ * redefined by 20261206120100_pat_session_guards.sql (Story 8.1.3, #709: token sessions refused), the clear function
+ * by 20261206170000_suspended_definer_write_guard.sql (#717: suspended accounts refused).
  * Runtime role/trigger enforcement lives in pgTAP (songs.test.sql).
  */
 const normalize = (sql: string) =>
@@ -20,6 +22,20 @@ const schema = normalize(readFileSync(join(process.cwd(), 'docs/design/db-schema
 const migration = normalize(
   readFileSync(join(process.cwd(), 'supabase/migrations/20261112160000_protect_catalog_app_edits.sql'), 'utf8')
 );
+
+// Latest definition of each function: a later migration replaces an earlier one.
+const patGuards = normalize(
+  readFileSync(join(process.cwd(), 'supabase/migrations/20261206120100_pat_session_guards.sql'), 'utf8')
+);
+// Migration 20261206170000 (#717) added the suspension check to fn_clear_catalog_edit.
+const suspensionGuard = normalize(
+  readFileSync(join(process.cwd(), 'supabase/migrations/20261206170000_suspended_definer_write_guard.sql'), 'utf8')
+);
+const latestMigration: Record<string, string> = {
+  fn_track_catalog_edit: migration,
+  fn_catalog_edits_export: patGuards,
+  fn_clear_catalog_edit: suspensionGuard,
+};
 
 const fn = (sql: string, name: string) =>
   sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
@@ -39,7 +55,7 @@ describe('db-schema.sql: catalog edit markers (Story 6.2.21)', () => {
     (name) => {
       const inSchema = fn(schema, name);
       expect(inSchema).toBeDefined();
-      expect(inSchema).toEqual(fn(migration, name));
+      expect(inSchema).toEqual(fn(latestMigration[name], name));
       expect(inSchema).toContain("set search_path = ''");
     }
   );

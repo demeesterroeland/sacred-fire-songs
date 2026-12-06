@@ -139,11 +139,13 @@ When(
 Given('the musician is a second admin and the admin account is suspended', async function () {
   const db = await seedDb();
   // Whatever the status rules of Story 3.6.3 are, the guard in admin_set_user_role must hold on its own, so
-  // this scenario makes fn_is_admin() role-only and adds the status column if that migration is not applied
-  // yet. DDL is transactional: both changes are rolled back with the scenario.
+  // this scenario makes fn_is_admin() role-only and fn_is_suspended() false (#717 checks it too) and adds the
+  // status column if that migration is not applied yet. DDL is transactional: it all rolls back with the scenario.
   await db.query(`ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active'`);
   await db.query(`CREATE OR REPLACE FUNCTION public.fn_is_admin() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public
                   AS $$ SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin') $$`);
+  await db.query(`CREATE OR REPLACE FUNCTION public.fn_is_suspended() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+                  SET search_path = '' AS $$ SELECT false $$`);
   await db.query(`UPDATE public.profiles SET role = 'admin' WHERE id = $1`, [await idOf('musician')]);
   await db.query(`UPDATE public.profiles SET status = 'suspended' WHERE id = $1`, [await idOf('admin')]);
 });
