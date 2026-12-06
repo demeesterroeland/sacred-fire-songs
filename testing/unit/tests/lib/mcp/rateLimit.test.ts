@@ -58,4 +58,24 @@ describe('MCP_RATE_LIMITS', () => {
     expect(perMinute(MCP_RATE_LIMITS.anonymous)).toBeLessThan(perMinute(MCP_RATE_LIMITS.token));
     expect(perMinute(MCP_RATE_LIMITS.failedAuth)).toBeLessThan(perMinute(MCP_RATE_LIMITS.anonymous));
   });
+  it('counts reserved calls against the limit until they are released or committed', () => {
+    const time = clock();
+    const limiter = createRateLimiter({ limit: 2, windowMs: 60_000, now: time.now });
+    const first = limiter.reserve('a');
+    const second = limiter.reserve('a');
+    expect(first.ok && second.ok).toBe(true);
+    expect(limiter.reserve('a')).toEqual({ ok: false, retryAfterSeconds: 1 });
+
+    if (first.ok) first.release();
+    if (second.ok) second.commit();
+    if (second.ok) second.commit(); // settling twice counts once
+    expect(limiter.check('a')).toEqual({ ok: true, remaining: 1 });
+
+    const third = limiter.reserve('a');
+    expect(third.ok).toBe(true);
+    if (third.ok) third.commit();
+    time.advance(30_000);
+    expect(limiter.reserve('a')).toEqual({ ok: false, retryAfterSeconds: 30 });
+    expect(limiter.reserve('b').ok).toBe(true);
+  });
 });
