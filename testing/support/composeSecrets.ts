@@ -16,9 +16,15 @@ export function serviceEnvironment(composeText: string, service: string): [strin
   });
 }
 
-/** True when a compose value can never contain a literal secret. */
+/**
+ * True when the whole value is one variable reference that can never yield a literal: `$VAR`,
+ * `${VAR}`, `${VAR:?message}`, or `${VAR:-fallback}` / `${VAR-fallback}` whose fallback is empty or
+ * such a reference itself.
+ */
 export function isPureReference(value: string): boolean {
-  return !/:?-([^$}][^}]*)\}/.test(value);
+  if (/^\$\w+$/.test(value) || /^\$\{\w+(:?\?[^${}]*)?\}$/.test(value)) return true;
+  const fallback = /^\$\{\w+:?-(.*)\}$/.exec(value)?.[1];
+  return fallback !== undefined && (fallback === '' || isPureReference(fallback));
 }
 
 /** JWT secrets of the app service that carry (or fall back to) a literal value, as `NAME=value`. */
