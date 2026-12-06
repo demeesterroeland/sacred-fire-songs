@@ -1,13 +1,13 @@
-// Story 6.1.42 (#768) — testing/bdd/features/ux-v2-password-visibility.feature (@unit scenarios).
+// Story 6.1.42 (#768) — testing/bdd/features/auth/password-visibility.feature (@unit scenarios).
 // Rendered RTL interaction tests live in testing/unit/tests/components/auth/passwordVisibility.test.tsx.
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
-const ROOT = path.resolve(__dirname, '../../..');
+const ROOT = path.resolve(__dirname, '../../../..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const PASSWORD_FORMS = [
