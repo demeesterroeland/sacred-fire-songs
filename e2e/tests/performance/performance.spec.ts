@@ -176,7 +176,7 @@ test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:so
 });
 
 // Test search interaction performance (desktop)
-test('@performance Desktop: Search interaction performance', { tag: '@scenario:song-search-test-returns-within-budget' }, async ({ page }) => {
+test('@performance Desktop: Search interaction performance', async ({ page }) => {
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -241,7 +241,7 @@ test('@performance Desktop: Search interaction performance', { tag: '@scenario:s
 });
 
 // Test filter interaction performance (desktop)
-test('@performance Desktop: Filter interaction performance', { tag: '@scenario:song-filter-modal-offers-least-category' }, async ({ page }) => {
+test('@performance Desktop: Filter interaction performance', async ({ page }) => {
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   

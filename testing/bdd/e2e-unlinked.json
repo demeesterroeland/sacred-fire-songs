@@ -1,5 +1,5 @@
 {
-  "count": 25,
+  "count": 27,
   "scenarios": [
     "6.1.10-row-44-px-controls-does",
     "6.1.11-version-link-opens-version-coexists",
@@ -12,6 +12,7 @@
     "6.1.9-menu-keeps-song-actions-reading",
     "admin-user-roles-cancelling-confirmation-changes-nothing",
     "offline-signed-session-survives-offline-page",
+    "song-filter-modal-offers-least-category",
     "song-gatekeeper-curates-public-playlists-other",
     "song-guest-sees-public-songs-only",
     "song-listen-tab-only-exists-when",
@@ -20,6 +21,7 @@
     "song-mini-player-keeps-playing-while",
     "song-recording-playing-downloading-deleting-take",
     "song-search-feedback",
+    "song-search-test-returns-within-budget",
     "song-youtube-spotify-but-no",
     "song-youtube-spotify-soundcloud-references",
     "validation-1-search-options-use-accent",

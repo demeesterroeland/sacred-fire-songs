@@ -94,7 +94,7 @@ An id has no `@` after its first character, so a link never changes which tests 
 - a `test(...)` or `test.describe(...)` call passes its body after the third argument (Playwright never runs that body);
 - an allowlisted scenario is linked now, or no longer exists (**stale entry**: delete it).
 
-`testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids] }`; it holds 25 scenarios today
+`testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids] }`; it holds 27 scenarios today
 and can only shrink. Never add an entry for new work: write the Playwright test, or the scenario is not done.
 Link only a test that asserts the scenario's *Then* steps; a test that proves part of them leaves the scenario on the
 list. A test quarantined with `test.fixme(true, '#<issue>: …')`, or declared with `test.skip`/`test.fixme`, proves

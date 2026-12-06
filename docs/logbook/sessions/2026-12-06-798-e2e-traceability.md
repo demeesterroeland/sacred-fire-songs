@@ -6,11 +6,12 @@
 - [x] Red → green: the contract reads all features and all specs (outlines, Feature/Rule tags, loops, `describe` tags) and fails on an unlinked scenario, a dangling link, a duplicate id and a stale allowlist entry
 - [x] Red → green: a test quarantined with `test.fixme` or declared with `test.skip`/`test.fixme` proves nothing
 - [x] Every `@e2e` scenario (180) carries an id; shrink-only allowlist `testing/bdd/e2e-unlinked.json`
-- [x] Link the existing specs: 155 scenarios linked, 25 stay on the allowlist
+- [x] Link the existing specs: 153 scenarios linked, 27 stay on the allowlist
+- [x] Review fixes, red → green: the contract rejects a `test(...)` call with its body after the third argument; two false performance links moved to the allowlist
 - [x] Red → green: both acceptance scenarios run in the strict `ci-gate` profile (`@story-10.1.15`)
 - [x] Testing guide, e2e README, design §6.6 and changelog fragment
 - [ ] CI green, owner review and merge
-- [ ] Burn down the 25 scenarios on the allowlist: write the missing specs, one red → green per scenario (later PRs)
+- [ ] Burn down the 27 scenarios on the allowlist: write the missing specs, one red → green per scenario (later PRs)
 
 ## Walkthrough
 
@@ -23,10 +24,12 @@ Decisions:
 - A quarantined test (#811, #812, #813) is linked but proves nothing: its scenario stays on the allowlist, and the contract asks to remove the entry once the test runs again.
 - The issue counted 198 `@e2e` scenarios; the features hold 180 today.
 
-Limits: a PR can still grow the allowlist by editing the JSON file (same limit as the pending baseline of #799); a warning in `pr-policy` is a possible follow-up. Writing the 25 missing specs is out of scope here.
+Review fixes: `song/meta.spec.ts` passed its `tag` option twice, so Playwright would have called the second options object as the body and never reached the `test.fixme` of #812; the contract now rejects such a call. The search and filter tests of `performance.spec.ts` measure the earlier page load and assert neither the results nor the toggle, so their two scenarios are on the allowlist.
+
+Limits: a PR can still grow the allowlist by editing the JSON file (same limit as the pending baseline of #799); a warning in `pr-policy` is a possible follow-up. Writing the 27 missing specs is out of scope here.
 
 ## Time
 
 | Date | Activity | Hours |
 | --- | --- | --- |
-| 2026-12-06 | **Chore/Tests (#798)**: scenario ids, traceability contract, linking 155 scenarios to their specs, ci-gate scenarios, docs. (estimate) | 4.0 |
+| 2026-12-06 | **Chore/Tests (#798)**: scenario ids, traceability contract, linking 153 scenarios to their specs, ci-gate scenarios, docs. (estimate) | 4.0 |
