@@ -24,7 +24,8 @@ function setup(opts: {
   admin?: boolean;
   adminError?: AuthErr;
   adminThrows?: boolean;
-  matchesCurrent?: boolean;
+  probe?: 'same' | 'different' | { kind: 'error'; code?: string };
+  probeThrows?: boolean;
   updateUserError?: AuthErr;
   signInError?: AuthErr;
 } = {}) {
@@ -34,7 +35,11 @@ function setup(opts: {
   });
   const updateUser = vi.fn(async () => ({ error: opts.updateUserError ?? null }));
   const signInWithPassword = vi.fn(async () => ({ error: opts.signInError ?? null }));
-  const passwordMatchesCurrent = vi.fn(async () => opts.matchesCurrent ?? false);
+  const passwordMatchesCurrent = vi.fn(async () => {
+    if (opts.probeThrows) throw new Error('network');
+    const probe = opts.probe ?? 'different';
+    return typeof probe === 'string' ? { kind: probe } : probe;
+  });
   const deps = {
     getUser: async () => (opts.user === undefined ? FLAGGED : opts.user),
     userAuth: { updateUser, signInWithPassword },
@@ -55,7 +60,7 @@ describe('changePassword: person who must change a one-time password', () => {
   });
 
   it('refuses the one-time password itself and changes nothing (the auth server would accept it)', async () => {
-    const s = setup({ matchesCurrent: true });
+    const s = setup({ probe: 'same' });
     expect(await changePassword(s.deps, GOOD)).toEqual({ ok: false, error: 'samePassword' });
     expect(s.passwordMatchesCurrent).toHaveBeenCalledWith('mia@sfs.example', GOOD);
     expect(s.updateUserById).not.toHaveBeenCalled();
@@ -79,6 +84,18 @@ describe('changePassword: person who must change a one-time password', () => {
     // The retry of the same request succeeds: nothing was changed by the failed attempts.
     const retry = setup();
     expect(await changePassword(retry.deps, GOOD)).toMatchObject({ ok: true });
+  });
+
+  it('fails closed when the probe cannot tell (rate limit, server error, network): nothing changes, a retry is possible', async () => {
+    for (const probe of [{ kind: 'error', code: 'over_request_rate_limit' }, { kind: 'error' }, { kind: 'error', code: 'unexpected_failure' }] as const) {
+      const s = setup({ probe });
+      const result = await changePassword(s.deps, GOOD);
+      expect(result, JSON.stringify(probe)).toEqual({ ok: false, error: probe.code === 'over_request_rate_limit' ? 'rateLimited' : 'unavailable' });
+      expect(s.updateUserById).not.toHaveBeenCalled();
+    }
+    const throwing = setup({ probeThrows: true });
+    expect(await changePassword(throwing.deps, GOOD)).toEqual({ ok: false, error: 'unavailable' });
+    expect(throwing.updateUserById).not.toHaveBeenCalled();
   });
 
   it('maps the password policy error', async () => {

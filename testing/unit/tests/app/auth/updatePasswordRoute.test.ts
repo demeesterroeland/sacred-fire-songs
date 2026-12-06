@@ -68,6 +68,22 @@ describe('POST /auth/update-password/submit', () => {
     expect(probeAuth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
+  it('fails closed when the probe cannot tell: only invalid_credentials means "a different password"', async () => {
+    probeAuth.signInWithPassword.mockResolvedValue({ data: { session: null }, error: { code: 'over_request_rate_limit', status: 429, message: 'slow down' } });
+    const limited = await POST(post({ password: 'My-own#Pass-2026' }));
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toEqual({ ok: false, error: 'rateLimited' });
+
+    probeAuth.signInWithPassword.mockResolvedValue({ data: { session: null }, error: { name: 'AuthRetryableFetchError', status: 502, message: 'bad gateway' } });
+    const down = await POST(post({ password: 'My-own#Pass-2026' }));
+    expect(down.status).toBe(503);
+    expect(await down.json()).toEqual({ ok: false, error: 'unavailable' });
+
+    probeAuth.signInWithPassword.mockRejectedValue(new Error('timeout'));
+    expect((await POST(post({ password: 'My-own#Pass-2026' }))).status).toBe(503);
+    expect(updateUserById).not.toHaveBeenCalled();
+  });
+
   it('does not end a session when the probe sign-in failed (nothing was opened)', async () => {
     await POST(post({ password: 'My-own#Pass-2026' }));
     expect(probeAuth.signOut).not.toHaveBeenCalled();
