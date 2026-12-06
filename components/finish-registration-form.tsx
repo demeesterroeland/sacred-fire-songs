@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
@@ -184,9 +185,8 @@ function FinishRegistrationFormContent({
                   <div className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted pointer-events-none">
                     <Lock className="size-5" />
                   </div>
-                  <Input
+                  <PasswordInput
                     id="new-password"
-                    type="password"
                     autoComplete="new-password"
                     required
                     value={password}
@@ -201,9 +201,8 @@ function FinishRegistrationFormContent({
                   <div className="absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted pointer-events-none">
                     <Lock className="size-5" />
                   </div>
-                  <Input
+                  <PasswordInput
                     id="confirm-password"
-                    type="password"
                     autoComplete="new-password"
                     required
                     value={confirmation}
