@@ -126,6 +126,10 @@ describe('Story 9.1.12 (#694): stryker.config.json', () => {
     expect(ignored).toContain('.stryker-tmp/**');
   });
 
+  it('keeps the sandbox and the reports out of the Docker build context', () => {
+    expect(readRepoFile('.dockerignore').split('\n')).toEqual(expect.arrayContaining(['.stryker-tmp', 'reports']));
+  });
+
   it('keeps the generated report out of the lint warning ratchet and out of git', () => {
     expect(eslintConfig.flatMap((entry) => entry.ignores ?? [])).toContain('reports/**');
     expect(readRepoFile('.gitignore').split('\n')).toContain('/reports/');
