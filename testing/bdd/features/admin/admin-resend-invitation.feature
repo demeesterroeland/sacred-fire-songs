@@ -4,8 +4,11 @@
 # Layering:
 #   @unit – steps in testing/bdd/steps/admin/admin-resend-invitation.steps.ts drive lib/admin/resendInvitation.ts
 #           with an in-memory admin client (the auth server is a double), plus the error-page wording of
-#           lib/auth/notice.ts; mirrored by testing/unit/tests/lib/admin/resendInvitation.test.ts (Vitest).
-#   @seed – the audit entry against the local Supabase database (rolled-back transaction).
+#           lib/auth/notice.ts; mirrored by testing/unit/tests/lib/admin/resendInvitation.test.ts (Vitest). The
+#           "expired link" scenario builds the error address with authErrorPath itself; that /auth/confirm really adds
+#           flow=invite to it is pinned by testing/unit/tests/app/auth/confirm/confirmRoute.test.ts (Vitest).
+#   @seed – the access rules of the audit table against the local Supabase database (rolled-back transaction). It
+#           inserts the row with its own SQL and does NOT run resendInvitation.
 # What the real auth server does for a second inviteUserByEmail (same user id, a new mail with a fresh link,
 # the earlier link stops working, `email_exists` once the link was used) was measured on a local stack and is
 # recorded in the pull request; it cannot be a @seed scenario because the CI database job has no auth secret key.
@@ -89,7 +92,7 @@ Feature: Admin resends an expired invitation
     And an expired link of another kind keeps the general sentence
 
   @seed
-  Scenario: Audit log records user_invite_resent entries for admins only
+  Scenario: The audit table takes a user_invite_resent row from the service role and shows it to admins only (SQL access rules, resendInvitation is not run)
     Then the server can record a user_invite_resent audit entry with the service role
     And the admin account can read the user_invite_resent audit entry
     And the member account cannot read the admin audit log for resend entries
