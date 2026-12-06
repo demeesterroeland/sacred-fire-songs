@@ -585,8 +585,9 @@ insert to authenticated with check (
     )
   );
 -- Story 7.1.12 / D1.5 (#751, migration 20261206140000): artist find-or-create on song save.
--- The artist identity: lower case, one space between words, no surrounding spaces. Accents are kept:
---    "José" and "Jose" are two artists. Same rule as the artist filter (lib/songs/authors.ts).
+-- The artist identity: one Unicode form (NFC, migration 20261206190000), lower case, one space between words, no
+--    surrounding spaces. Accents are kept: "José" and "Jose" are two artists. Not the rule of the artist filter and
+--    the Artists page (lib/songs/authors.ts, artistIndex.ts, filterConfig.ts), which ignore accents.
 CREATE OR REPLACE FUNCTION public.fn_artist_name_key(p_name text)
 RETURNS text
 LANGUAGE sql
@@ -598,7 +599,7 @@ AS $$
 $$;
 
 COMMENT ON FUNCTION public.fn_artist_name_key(text) IS
-  'Story 7.1.12 (#751): normalised artist name (lower case, single spaces, trimmed; accents kept).';
+  'Story 7.1.12 (#751): normalised artist name (NFC, lower case, single spaces, trimmed; accents kept).';
 
 -- The base slug of a new artist: "artist-" and the name in lower case without accents, words joined by "-"
 -- (same as slugifyArtist in lib/songs/artistUtils.ts). A name without Latin letters or digits ("Иван") gets
