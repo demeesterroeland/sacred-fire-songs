@@ -63,7 +63,7 @@ test('creating without touching the switch makes a private playlist', async ({ p
   expect(await visibilityOf(PRIVATE_NAME)).toBe(false);
 });
 
-test('switching to public changes the line and creates a public playlist', async ({ page }) => {
+test('switching to public changes the line and creates a public playlist', { tag: '@scenario:6.1.32-creating-public-playlist-from-phone' }, async ({ page }) => {
   await page.goto('/library/playlists/add');
   await page.getByPlaceholder('Playlist name…').fill(PUBLIC_NAME);
   await page.getByRole('switch', { name: 'Make public' }).click();

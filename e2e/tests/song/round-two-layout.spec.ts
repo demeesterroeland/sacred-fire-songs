@@ -71,7 +71,7 @@ const rgb = (page: Page, cssValue: string) =>
 const box = async (page: Page, locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!;
 
 // ── 1 · Sign In ─────────────────────────────────────────────────────────────────────────────────────────────
-test('1: the Sign In button is the accent primary button, the same as the login form\'s', async ({ page }) => {
+test('1: the Sign In button is the accent primary button, the same as the login form\'s', { tag: '@scenario:validation-2-every-sign-button-accent-primary' }, async ({ page }) => {
   await page.goto('/songs');
   const signIn = page.getByRole('link', { name: 'Sign In', exact: true }).first();
   await expect(signIn).toBeVisible();
@@ -89,7 +89,7 @@ test('1: the Sign In button is the accent primary button, the same as the login 
 test.describe('member', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('2: the Library "+" floats bottom right, above the bottom bar, and stays put on scroll', async ({ page }, testInfo) => {
+  test('2: the Library "+" floats bottom right, above the bottom bar, and stays put on scroll', { tag: '@scenario:validation-2-library-floats-bottom-right' }, async ({ page }, testInfo) => {
     test.skip(!/mobile/.test(testInfo.project.name), 'phone only: from lg the Library header has a Create menu and there is no bottom bar');
     await page.goto('/library/playlists');
     const fab = page.getByRole('button', { name: 'Create', exact: true });
@@ -109,7 +109,7 @@ test.describe('member', () => {
     await expect(page.getByRole('dialog').getByRole('button', { name: 'New Playlist' })).toBeVisible();
   });
 
-  test('3: History, Artists and Shared with me have the same heading size', async ({ page }) => {
+  test('3: History, Artists and Shared with me have the same heading size', { tag: '@scenario:validation-2-history-artists-shared-me-share' }, async ({ page }) => {
     const size = async (path: string) => {
       await page.goto(path);
       return page.getByTestId('library-subpage-heading').evaluate((el) => getComputedStyle(el).fontSize);
@@ -139,7 +139,7 @@ test('4: category counts are written between parentheses', async ({ page }) => {
 });
 
 // ── 5 · version link ───────────────────────────────────────────────────────────────────────────────────────
-test('5: switching version updates ?version= in place, Share shares it, the first version is clean', async ({ page }) => {
+test('5: switching version updates ?version= in place, Share shares it, the first version is clean', { tag: '@scenario:validation-2-switching-version-replaces-address-place' }, async ({ page }) => {
   const phone = page.viewportSize()!.width < 1024;
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
@@ -172,7 +172,7 @@ test('5: switching version updates ?version= in place, Share shares it, the firs
 });
 
 // ── 6 · full title ─────────────────────────────────────────────────────────────────────────────────────────
-test('6: the full title wraps at the top of the page; the truncated copy shows only after scrolling past it', async ({ page }, testInfo) => {
+test('6: the full title wraps at the top of the page; the truncated copy shows only after scrolling past it', { tag: '@scenario:validation-2-full-title-wraps-phone' }, async ({ page }, testInfo) => {
   test.skip(!/mobile/.test(testInfo.project.name), 'phone only (#392): from lg the title sits in the sticky desktop header, with no truncated copy');
   await page.goto(`/songs/${IDS.song}`);
   const title = page.getByTestId('song-title');
@@ -197,7 +197,7 @@ test('6: the full title wraps at the top of the page; the truncated copy shows o
 });
 
 // ── 10 · screen stays on ───────────────────────────────────────────────────────────────────────────────────
-test('10: "Screen stays on" is a switch in the menu: remembered on this device, the wake lock is released when off', async ({ page }) => {
+test('10: "Screen stays on" is a switch in the menu: remembered on this device, the wake lock is released when off', { tag: '@scenario:validation-2-screen-stays-switch' }, async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __requests: number; __released: number };
     w.__requests = 0;
@@ -220,7 +220,7 @@ test('10: "Screen stays on" is a switch in the menu: remembered on this device, 
 });
 
 // ── 11 · one menu ──────────────────────────────────────────────────────────────────────────────────────────
-test('11: there is one overflow menu, with Share, the reading tools and the screen switch', async ({ page }) => {
+test('11: there is one overflow menu, with Share, the reading tools and the screen switch', { tag: '@scenario:validation-2-overflow-menu' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}`);
   await expect(page.locator('[data-testid^="song-menu-button"]:visible')).toHaveCount(1);
   await expect(page.getByTestId('reader-tools-button')).toHaveCount(0);
@@ -241,7 +241,7 @@ test('11: there is one overflow menu, with Share, the reading tools and the scre
 
 // ── 15 · one main ──────────────────────────────────────────────────────────────────────────────────────────
 for (const path of ['/', '/songs', '/auth/login', '/terms', '/privacy', `/songs/${IDS.song}`]) {
-  test(`15: ${path} has exactly one main landmark`, async ({ page }) => {
+  test(`15: ${path} has exactly one main landmark`, { tag: '@scenario:validation-2-main-landmark-per-page' }, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('main')).toHaveCount(1);
   });
@@ -249,7 +249,7 @@ for (const path of ['/', '/songs', '/auth/login', '/terms', '/privacy', `/songs/
 
 // ── 12 · Terms and Privacy ─────────────────────────────────────────────────────────────────────────────────
 for (const [path, heading] of [['/terms', 'Terms Of Service'], ['/privacy', 'Privacy Policy']] as const) {
-  test(`12: ${path} is a real page with a Draft note and the operator section`, async ({ page }) => {
+  test(`12: ${path} is a real page with a Draft note and the operator section`, { tag: '@scenario:validation-2-terms-privacy-real-pages-draft' }, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -258,7 +258,7 @@ for (const [path, heading] of [['/terms', 'Terms Of Service'], ['/privacy', 'Pri
   });
 }
 
-test('12: the sign-up form links to the Terms and Privacy pages', async ({ page }) => {
+test('12: the sign-up form links to the Terms and Privacy pages', { tag: '@scenario:validation-2-terms-privacy-real-pages-draft' }, async ({ page }) => {
   await page.goto('/auth/sign-up');
   await page.getByRole('link', { name: 'Terms Of Service' }).click();
   await expect(page).toHaveURL(/\/terms$/);
@@ -271,7 +271,7 @@ test('12: the sign-up form links to the Terms and Privacy pages', async ({ page 
 test.describe('admin', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('13: the Drafts count counts only the admin\'s own drafts', async ({ page }) => {
+  test('13: the Drafts count counts only the admin\'s own drafts', { tag: '@scenario:validation-2-my-drafts-counts-only-my' }, async ({ page }) => {
     const client = new pg.Client({ connectionString: DATABASE_URL });
     await client.connect();
     const own = Number(
@@ -335,7 +335,7 @@ test.describe('auth pages show translated messages by code', () => {
     await expect(page.getByText('This link or code has expired. Request a new one.')).toBeVisible();
   });
 
-  test('sign-in shows the sentence of a known code, the default text for anything else', async ({ page }) => {
+  test('sign-in shows the sentence of a known code, the default text for anything else', { tag: '@scenario:validation-2-auth-pages-show-translated-messages' }, async ({ page }) => {
     await page.goto(`/auth/login?message=${encodeURIComponent(ARBITRARY)}`);
     await expect(page.getByText(ARBITRARY)).toHaveCount(0);
     await expect(page.getByText('We encountered an error during authentication')).toBeVisible();
@@ -356,7 +356,7 @@ test.describe('auth pages show translated messages by code', () => {
   });
 });
 
-test('2 (review): opening the menu does not stop auto-scroll, and the speed changes while it runs', async ({ page }) => {
+test('2 (review): opening the menu does not stop auto-scroll, and the speed changes while it runs', { tag: '@scenario:validation-2-opening-menu-does-not-stop' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}`);
   await page.setViewportSize({ width: 390, height: 520 });
   await page.evaluate(() => { document.body.style.minHeight = '6000px'; });
@@ -378,7 +378,7 @@ test('2 (review): opening the menu does not stop auto-scroll, and the speed chan
 test.describe('member', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('3 (review): switching version drops a recording link, so a reload shows the version that was chosen', async ({ page }) => {
+  test('3 (review): switching version drops a recording link, so a reload shows the version that was chosen', { tag: '@scenario:validation-2-version-switch-drops-recording-link' }, async ({ page }) => {
     await page.goto(`/songs/${IDS.song}?recording=${IDS.recording}`);
     await expect(page.getByRole('radio', { name: 'Original' })).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click().catch(() => {});
@@ -422,7 +422,7 @@ test.describe('admin', () => {
     await expect(page.getByTestId('song-row')).toHaveCount(own);
   });
 
-  test('4 (review): the Drafts link opens exactly the drafts it counts', async ({ page }) => {
+  test('4 (review): the Drafts link opens exactly the drafts it counts', { tag: '@scenario:validation-2-my-drafts-opens-drafts-counts' }, async ({ page }) => {
     const client = new pg.Client({ connectionString: DATABASE_URL });
     await client.connect();
     const own = Number(

@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sacred-fire-songs-locale', 'en'));
 });
 
-test('Compact song rows: at least 6 visible on a 390 px phone', async ({ page }) => {
+test('Compact song rows: at least 6 visible on a 390 px phone', { tag: '@scenario:6.1.2-compact-song-rows' }, async ({ page }) => {
   await page.goto('/songs');
   const rows = page.getByTestId('song-row');
   await expect(rows.first()).toBeVisible();
@@ -37,7 +37,7 @@ test('Compact song rows: at least 6 visible on a 390 px phone', async ({ page })
   expect(visible).toBeGreaterThanOrEqual(6);
 });
 
-test('each row shows the title and one meta line, with at most two coloured elements', async ({ page }) => {
+test('each row shows the title and one meta line, with at most two coloured elements', { tag: '@scenario:6.1.2-compact-song-rows' }, async ({ page }) => {
   await page.goto('/songs');
   const rows = page.getByTestId('song-row');
   await expect(rows.first()).toBeVisible();
@@ -117,7 +117,7 @@ test.describe('as a member', () => {
 test.describe('as an admin', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('song rows have no delete button and their buttons line up', async ({ page }) => {
+  test('song rows have no delete button and their buttons line up', { tag: '@scenario:6.1.2-no-delete-button-song-row' }, async ({ page }) => {
     await page.goto('/songs');
     const rows = page.getByTestId('song-row');
     await expect(rows.first()).toBeVisible();

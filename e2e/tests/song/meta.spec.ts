@@ -32,7 +32,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('Lyrics above the fold on five seeded songs', async ({ page }) => {
+test('Lyrics above the fold on five seeded songs', { tag: '@scenario:6.1.7-lyrics-above-fold' }, { tag: '@scenario:6.1.7-lyrics-above-fold' }, async ({ page }) => {
   // Quarantined: with some seeded authors the row overflows on both projects at 390 px (#812).
   test.fixme(true, '#812: song meta row overflows on a 390 px phone');
   expect(songs.length).toBeGreaterThan(0);
@@ -92,7 +92,7 @@ test('Lyrics above the fold on five seeded songs', async ({ page }) => {
   }
 });
 
-test('author and tags are links in both states; the chevron adds the rest', async ({ page }) => {
+test('author and tags are links in both states; the chevron adds the rest', { tag: '@scenario:validation-1-expanded-meta-line-shows-each' }, async ({ page }) => {
   expect(songs.length, 'seed has no public song with lyrics').toBeGreaterThan(0);
   await page.goto(`/songs/${songs[0].id}`);
   const toggle = page.getByTestId('song-meta-line');
@@ -114,7 +114,7 @@ test('author and tags are links in both states; the chevron adds the rest', asyn
 });
 
 // #601 (#510): on a 390 px phone the open technical line shows every value whole, the beats (last) included.
-test('the technical line keeps the beats on screen on a phone', async ({ page }) => {
+test('the technical line keeps the beats on screen on a phone', { tag: '@scenario:bug-601-long-values-never-cut-off' }, async ({ page }) => {
   const client = new pg.Client({ connectionString: DATABASE_URL });
   await client.connect();
   // The random E2E seed sets no beats: give the public version with the longest Key · Capo · Tuning text long beats

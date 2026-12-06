@@ -61,7 +61,7 @@ test('count-in on: 3-2-1 is announced while the meter already listens, then reco
   await expect(page.getByText('Ready to record')).toBeVisible();
 });
 
-test('count-in off: recording starts at once; the meter moves with the input @ux-v2', async ({ page }) => {
+test('count-in off: recording starts at once; the meter moves with the input @ux-v2', { tag: '@scenario:6.1.20-level-meter-moves-fake-microphone' }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openRecorder(page);
   await page.getByRole('switch', { name: 'Count in 3-2-1 before recording' }).uncheck();
@@ -101,7 +101,7 @@ test('count-in off: recording starts at once; the meter moves with the input @ux
   await page.locator('button[title="Cancel and discard"]').click();
 });
 
-test('time left shows in the last minute; auto-stop leads to a review with Save as the single primary @ux-v2', async ({ page }) => {
+test('time left shows in the last minute; auto-stop leads to a review with Save as the single primary @ux-v2', { tag: '@scenario:6.1.20-level-meter-moves-fake-microphone' }, async ({ page }) => {
   await openRecorder(page);
   await page.getByRole('switch', { name: 'Count in 3-2-1 before recording' }).uncheck();
   // The e2e flag runs the recorder clock 100x faster (see AudioRecorder).

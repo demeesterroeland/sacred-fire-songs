@@ -69,7 +69,7 @@ async function openRecordTab(page: Page) {
   await openPracticeRecordTab(page);
 }
 
-test('take status: a public take shared with two people says so in words', async ({ page }) => {
+test('take status: a public take shared with two people says so in words', { tag: '@scenario:6.1.16-status-readable-phone-without-hovering' }, async ({ page }) => {
   await openRecordTab(page);
 
   const row = page.locator('[data-recording-id]', { hasText: TAKE });
