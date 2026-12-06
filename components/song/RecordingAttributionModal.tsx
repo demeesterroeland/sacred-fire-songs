@@ -53,6 +53,22 @@ export default function RecordingAttributionModal({
   const [emailLoaded, setEmailLoaded] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // A save can take many seconds while Cancel stays enabled. The answer of a save that belongs to a dialog
+  // that is gone (or was reused for another take) must not close whatever dialog is open now: the parent
+  // keeps one "open" state, and onClose would clear it for the other take.
+  const alive = useRef(true);
+  const currentTake = useRef<string | null>(recording?.id ?? null);
+  useEffect(() => {
+    currentTake.current = recording?.id ?? null;
+  }, [recording?.id]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+
   useEffect(() => {
     let cancelled = false;
     setEmailLoaded(true);
@@ -117,18 +133,6 @@ export default function RecordingAttributionModal({
 
   if (!recording) return null;
 
-  // A save can take many seconds while Cancel stays enabled. The answer of a save that belongs to a dialog
-  // that is gone (or was reused for another take) must not close whatever dialog is open now: the parent
-  // keeps one "open" state, and onClose would clear it for the other take.
-  const alive = useRef(true);
-  const currentTake = useRef(recording.id);
-  currentTake.current = recording.id;
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
   const closeUnlessStale = (startedFor: string) => {
     if (alive.current && currentTake.current === startedFor) onClose();
   };
