@@ -38,3 +38,24 @@ export async function listAccessTokens(supabase: SupabaseClient, ownerId: string
     revokedAt: row.revoked_at,
   }));
 }
+
+/**
+ * Revokes the member's own active token; false when there is none with that id.
+ * Filtering on the owner keeps this a self-service action: revoking other members' tokens is 8.1.9.
+ */
+export async function revokeAccessToken(
+  supabase: SupabaseClient,
+  ownerId: string,
+  tokenId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("personal_access_tokens")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", tokenId)
+    .eq("owner_id", ownerId)
+    .is("revoked_at", null)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data !== null;
+}
