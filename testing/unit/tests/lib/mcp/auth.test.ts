@@ -268,6 +268,28 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     await Promise.all(junk);
   });
 
+  it('refuses a used token at once when it is revoked, and takes it out of the known lane (#808)', async () => {
+    const lanes: string[] = [];
+    const real = createLookupLanes();
+    const spied = (lane: keyof typeof real) => ({
+      run: <T,>(lookup: () => Promise<T>) => {
+        lanes.push(lane);
+        return real[lane].run(lookup);
+      },
+    });
+    const { deps, resolvePat } = fixture({
+      lookups: { known: spied('known'), normal: spied('normal'), throttled: spied('throttled') },
+    });
+    await authenticateMcpRequest(withToken(), deps);
+    await authenticateMcpRequest(withToken(), deps);
+
+    resolvePat.mockImplementation(async () => null);
+    for (let i = 0; i < 2; i += 1) {
+      expect(await refusal(authenticateMcpRequest(withToken(), deps))).toMatchObject({ status: 401, code: 'invalid_token' });
+    }
+    expect(lanes).toEqual(['normal', 'known', 'known', 'normal']);
+  });
+
   it('does not count a valid token as refused after its lookup', async () => {
     const { deps } = fixture();
     for (let i = 0; i < 4; i += 1) await authenticateMcpRequest(withToken(), deps);
