@@ -16,6 +16,13 @@ on:
         required: false
         default: ""
 
+# One image build per ref at a time. On develop a newer push cancels the older
+# build, so the moving :develop tag always ends on the newest commit; main and
+# release tags queue instead, so no release image is skipped (#794).
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/develop' }}
+
 permissions:
   contents: read
 
