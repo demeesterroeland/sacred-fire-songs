@@ -56,12 +56,22 @@ function header(major) {
     .join('\n');
 }
 
+/**
+ * In the schemas Supabase manages (auth, storage) only our own additions are part of the reference: every policy
+ * (Supabase ships none on those tables) and every trigger that runs one of our functions in schema public.
+ */
+function isOurManagedObject(block) {
+  if (block.type === 'POLICY') return true;
+  return block.type === 'TRIGGER' && /\bEXECUTE (?:FUNCTION|PROCEDURE) public\./.test(block.body);
+}
+
 /** Blocks that describe the platform or this dump run, not our schema. */
 function isNoise(block) {
   if (block.type === 'SCHEMA' || block.type === 'DEFAULT ACL') return true;
   if (block.type === 'COMMENT' && /^SCHEMA /.test(block.name)) return true;
   if (block.type === 'ACL' && block.schema === '-') return block.name !== 'SCHEMA public';
-  return block.schema !== 'public' && block.schema !== '-';
+  if (block.schema === 'public' || block.schema === '-') return false;
+  return !isOurManagedObject(block);
 }
 
 /** Statement text of a block: trailing whitespace removed, blank lines collapsed. */
@@ -113,10 +123,12 @@ function ownerOf(block) {
       return table ? { key: `table:${table}`, slot: 'indexes' } : null;
     }
     case 'TRIGGER':
+      if (block.schema !== 'public') return { key: `managed:${block.schema}.${firstWord(name)}`, slot: 'triggers' };
       return { key: `table:${firstWord(name)}`, slot: 'triggers' };
     case 'ROW SECURITY':
       return { key: `table:${firstWord(name)}`, slot: 'rls' };
     case 'POLICY':
+      if (block.schema !== 'public') return { key: `managed:${block.schema}.${firstWord(name)}`, slot: 'policies' };
       return { key: `table:${firstWord(name)}`, slot: 'policies' };
     case 'ACL':
     case 'COMMENT': {
@@ -135,7 +147,7 @@ function ownerOf(block) {
   }
 }
 
-const TITLE = { table: 'Table', view: 'View', type: 'Type', function: 'Function', schema: 'Schema' };
+const TITLE = { table: 'Table', view: 'View', type: 'Type', function: 'Function', schema: 'Schema', managed: 'Managed table' };
 
 /**
  * @param {string} dumpText `pg_dump --schema-only --no-owner` output
@@ -160,6 +172,10 @@ export function formatSchema(dumpText) {
     entry(owner.key, kind, `${TITLE[kind]} public.${block.name}`);
   }
   entry('schema:public', 'schema', 'Schema public');
+  for (const block of blocks) {
+    const owner = block.schema !== 'public' && block.schema !== '-' ? ownerOf(block) : null;
+    if (owner) entry(owner.key, 'managed', `${TITLE.managed} ${owner.key.slice('managed:'.length)}`);
+  }
 
   for (const block of blocks) {
     const owner = ownerOf(block);
@@ -192,6 +208,7 @@ export function formatSchema(dumpText) {
     ...ofKind('function'),
     ...ofKind('table'),
     ...ofKind('view'),
+    ...ofKind('managed'),
     ...(other.length > 0
       ? [`${heading('Other objects')}\n\n${other.sort((a, b) => byText(a.name, b.name)).map((item) => item.text).join('\n\n')}`]
       : []),
