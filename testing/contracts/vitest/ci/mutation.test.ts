@@ -25,7 +25,8 @@ interface StrykerConfig {
   jsonReporter?: { fileName?: string };
   tempDirName?: string;
   thresholds?: { high?: number; low?: number; break?: number | null };
-  vitest?: { configFile?: string };
+  vitest?: { configFile?: string; dir?: string };
+  disableTypeChecks?: boolean | string;
 }
 
 const STRYKER_PACKAGES = ['@stryker-mutator/core', '@stryker-mutator/vitest-runner'];
@@ -80,6 +81,14 @@ describe('Story 9.1.12 (#694): stryker.config.json', () => {
     expect(config.testRunner).toBe('vitest');
     expect(config.coverageAnalysis).toBe('perTest');
     expect(config.vitest?.configFile).toBe('vitest.config.ts');
+  });
+
+  it('runs the unit tests only, in a sandbox whose sources are left as they are', () => {
+    // The contract tests read workflows, docs and sources: they must not run in the sandbox,
+    // where Stryker rewrites the mutated files. Vitest does not type-check, so nothing needs
+    // the `// @ts-nocheck` header Stryker would otherwise add to every file.
+    expect(config.vitest?.dir).toBe('testing/unit');
+    expect(config.disableTypeChecks).toBe(false);
   });
 
   it('mutates pure logic only: chord utils, ChordPro parsing, songs and i18n', () => {
