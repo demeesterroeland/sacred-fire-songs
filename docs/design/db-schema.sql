@@ -4341,8 +4341,8 @@ grant all privileges on public.song_versions to service_role;
 -- holds the record of invitations and the narrow functions that decide, atomically, whether one may go out.
 -- The mail itself is sent by trusted server code (lib/singers/singerInvite.ts, secret-key client).
 --
--- The record `singer_invitations` is private: nobody reaches it through the API (no grants, no policy, not
--- even for the server role); only the SECURITY DEFINER functions below read and write it. It stores who
+-- The record `singer_invitations` is private: nobody reaches it through the API (no grants and no permissive
+-- policy, not even for the server role; the only policies are the restrictive suspension guards); only the SECURITY DEFINER functions below read and write it. It stores who
 -- invited, which address (trimmed, lower-case), for which take and when. Addresses are never logged.
 
 CREATE TABLE IF NOT EXISTS public.singer_invitations (
@@ -4364,6 +4364,8 @@ CREATE TABLE IF NOT EXISTS public.singer_invitations (
 CREATE INDEX IF NOT EXISTS idx_singer_invitations_email ON public.singer_invitations (email_norm, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_singer_invitations_email_key ON public.singer_invitations (email_key, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_singer_invitations_inviter ON public.singer_invitations (inviter_id, created_at DESC);
+-- Deleting a take sets recording_id to null: without an index that would scan the whole table.
+CREATE INDEX IF NOT EXISTS idx_singer_invitations_recording ON public.singer_invitations (recording_id) WHERE recording_id IS NOT NULL;
 
 ALTER TABLE public.singer_invitations ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.singer_invitations FROM PUBLIC, anon, authenticated, service_role;
