@@ -233,3 +233,57 @@ describe('resendInvitation', () => {
     });
   });
 });
+
+describe('invitationPanelState (what the detail page offers)', () => {
+  const invitedProfile = { status: 'active' as const, invited_at: '2026-12-06T10:00:00Z', last_seen_at: null };
+
+  async function load() {
+    const path = '@/lib/admin/resendInvitation';
+    const mod = await import(path).catch(() => null);
+    expect(mod?.fetchInvitationPanelState, 'lib/admin/resendInvitation must export fetchInvitationPanelState').toBeTypeOf('function');
+    return mod!.fetchInvitationPanelState as (
+      admin: unknown,
+      userId: string,
+      profile: { status: string; invited_at?: string | null; last_seen_at: string | null },
+    ) => Promise<'resendable' | 'confirmed' | null>;
+  }
+
+  it('offers the resend for an invited account that has not confirmed', async () => {
+    const fetchState = await load();
+    expect(await fetchState(fakeAdmin().client, TARGET_ID, invitedProfile)).toBe('resendable');
+  });
+
+  it('points to the one-time password for an account that is confirmed but has never been used', async () => {
+    const fetchState = await load();
+    const confirmed = fakeAdmin({ authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00Z' } });
+    expect(await fetchState(confirmed.client, TARGET_ID, invitedProfile)).toBe('confirmed');
+    // An account created with a one-time password looks the same: confirmed, never used.
+    const created = fakeAdmin({ authUser: { ...PENDING_AUTH, invited_at: null, email_confirmed_at: '2026-12-06T10:00:00Z' } });
+    expect(await fetchState(created.client, TARGET_ID, invitedProfile)).toBe('confirmed');
+  });
+
+  it('offers nothing for accounts that are used, suspended, banned or were never invited', async () => {
+    const fetchState = await load();
+    const client = fakeAdmin().client;
+    expect(await fetchState(client, TARGET_ID, { ...invitedProfile, last_seen_at: '2026-12-06T12:00:00Z' })).toBeNull();
+    expect(await fetchState(client, TARGET_ID, { ...invitedProfile, status: 'suspended' })).toBeNull();
+    expect(await fetchState(client, TARGET_ID, { ...invitedProfile, invited_at: null })).toBeNull();
+    const banned = fakeAdmin({ authUser: { ...PENDING_AUTH, banned_until: '2999-01-01T00:00:00Z' } });
+    expect(await fetchState(banned.client, TARGET_ID, invitedProfile)).toBeNull();
+    const signedIn = fakeAdmin({ authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00Z', last_sign_in_at: '2026-12-06T11:05:00Z' } });
+    expect(await fetchState(signedIn.client, TARGET_ID, invitedProfile)).toBeNull();
+  });
+
+  it('offers nothing without a secret-key client, or when the auth user cannot be read', async () => {
+    const fetchState = await load();
+    expect(await fetchState(null, TARGET_ID, invitedProfile)).toBeNull();
+    expect(await fetchState(fakeAdmin({ authUser: null }).client, TARGET_ID, invitedProfile)).toBeNull();
+  });
+
+  it('reads the auth user only for an account that looks invited', async () => {
+    const fetchState = await load();
+    const fake = fakeAdmin();
+    await fetchState(fake.client, TARGET_ID, { ...invitedProfile, last_seen_at: '2026-12-06T12:00:00Z' });
+    expect(fake.getUserById).not.toHaveBeenCalled();
+  });
+});
