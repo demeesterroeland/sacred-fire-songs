@@ -3,7 +3,7 @@
 -- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
 BEGIN;
 
-SELECT plan(66);
+SELECT plan(70);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
@@ -297,6 +297,25 @@ SELECT set_config('request.jwt.claims', :'admin_token', true);
 SELECT isnt_empty(
   $$UPDATE public.compositions SET title = 'Again' WHERE id = '82200000-0000-4000-8000-000000000003' RETURNING id$$,
   'admin token session: still changes an own song that has a catalog slug');
+
+-- 6. The library tools of #713 keep working: own playlists and their items -----------------------------
+SELECT set_config('request.jwt.claims', :'member_token', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.playlists (id, owner_id, title)
+    VALUES ('82200000-0000-4000-8000-000000000051', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Saturday circle')$$,
+  'member token session: creates an own playlist');
+SELECT lives_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('82200000-0000-4000-8000-000000000051', '82200000-0000-4000-8000-000000000012', 1)$$,
+  'member token session: adds a song to an own playlist');
+SELECT isnt_empty(
+  $$UPDATE public.playlist_items SET order_index = 2
+     WHERE playlist_id = '82200000-0000-4000-8000-000000000051' RETURNING id$$,
+  'member token session: reorders an own playlist');
+SELECT isnt_empty(
+  $$DELETE FROM public.playlist_items WHERE playlist_id = '82200000-0000-4000-8000-000000000051' RETURNING id$$,
+  'member token session: removes a song from an own playlist');
 
 RESET ROLE;
 
