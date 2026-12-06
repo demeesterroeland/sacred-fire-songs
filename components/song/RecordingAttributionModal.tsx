@@ -1,7 +1,7 @@
 "use client";
 
 import { returnFocusToTake } from "@/lib/a11y/returnFocusToTake";
-import React, { useState, useEffect, useId } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -117,7 +117,24 @@ export default function RecordingAttributionModal({
 
   if (!recording) return null;
 
+  // A save can take many seconds while Cancel stays enabled. The answer of a save that belongs to a dialog
+  // that is gone (or was reused for another take) must not close whatever dialog is open now: the parent
+  // keeps one "open" state, and onClose would clear it for the other take.
+  const alive = useRef(true);
+  const currentTake = useRef(recording.id);
+  currentTake.current = recording.id;
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const closeUnlessStale = (startedFor: string) => {
+    if (alive.current && currentTake.current === startedFor) onClose();
+  };
+
   const handleSave = async () => {
+    const startedFor = recording.id;
     setIsSubmitting(true);
     try {
       let singerProfileId: string | null = null;
@@ -145,13 +162,13 @@ export default function RecordingAttributionModal({
       if (res.success) {
         toast.success(t("recording.attribution.success"));
         onAttributionUpdated?.();
-        onClose();
+        closeUnlessStale(startedFor);
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
         if (res.error === CHANGED_MEANWHILE) {
           // What the dialog shows is out of date: reload the take list and let the owner start again.
           onAttributionUpdated?.();
-          onClose();
+          closeUnlessStale(startedFor);
         }
       }
     } catch {
@@ -162,6 +179,7 @@ export default function RecordingAttributionModal({
   };
 
   const handleRemove = async () => {
+    const startedFor = recording.id;
     setIsSubmitting(true);
     try {
       const res = await updateSingerAttribution(recording.id, {
@@ -174,12 +192,12 @@ export default function RecordingAttributionModal({
       if (res.success) {
         toast.success(t("recording.attribution.removeSuccess"));
         onAttributionUpdated?.();
-        onClose();
+        closeUnlessStale(startedFor);
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
         if (res.error === CHANGED_MEANWHILE) {
           onAttributionUpdated?.();
-          onClose();
+          closeUnlessStale(startedFor);
         }
       }
     } catch {
