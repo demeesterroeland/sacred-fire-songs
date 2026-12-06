@@ -25,6 +25,7 @@ const ERROR_KEYS: Readonly<Record<ChangePasswordError, TranslationKey>> = {
     tooLong: 'auth.updatePassword.tooLong',
     weakPassword: 'errors.auth.weakPassword',
     rateLimited: 'errors.auth.rateLimited',
+    accountSuspended: 'errors.auth.accountSuspended',
     unavailable: 'common.errorOccurred',
     notConfigured: 'auth.updatePassword.notConfigured',
     unauthenticated: 'errors.notSignedIn',

@@ -28,6 +28,7 @@ export type ChangePasswordError =
   | 'samePassword'
   | 'weakPassword'
   | 'rateLimited'
+  | 'accountSuspended'
   | 'notConfigured'
   | 'unavailable'
   | 'failed';
@@ -42,6 +43,17 @@ type AuthError = { code?: string; message?: string } | null;
 export type PasswordProbe = { kind: 'same' } | { kind: 'different' } | { kind: 'error'; code?: string };
 
 const RATE_LIMIT_CODES: ReadonlySet<string> = new Set(['over_request_rate_limit', 'over_email_send_rate_limit']);
+const SESSION_CODES: ReadonlySet<string> = new Set(['session_not_found', 'bad_jwt', 'not_authenticated']);
+
+/** A known auth error code becomes the answer the page has a sentence for; anything else is `fallback`. */
+function fromAuthCode(code: string | undefined, fallback: ChangePasswordError): ChangePasswordError {
+  if (code === 'same_password') return 'samePassword';
+  if (code === 'weak_password') return 'weakPassword';
+  if (code === 'user_banned') return 'accountSuspended';
+  if (code && RATE_LIMIT_CODES.has(code)) return 'rateLimited';
+  if (code && SESSION_CODES.has(code)) return 'unauthenticated';
+  return fallback;
+}
 
 export interface ChangePasswordDeps {
   /** The signed-in user as the auth server sees them now (fresh `app_metadata`); null when signed out. */
@@ -72,7 +84,7 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
 
   if (!mustChangePassword(user)) {
     const { error } = await deps.userAuth.updateUser({ password });
-    if (error) return { ok: false, error: error.code === 'same_password' ? 'samePassword' : error.code === 'weak_password' ? 'weakPassword' : 'failed' };
+    if (error) return { ok: false, error: fromAuthCode(error.code, 'failed') };
     return { ok: true, forced: false, signedIn: true };
   }
 
@@ -93,16 +105,16 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
   if (probe.kind === 'same') return { ok: false, error: 'samePassword' };
   if (probe.kind === 'error') {
     console.error('[changePassword] password probe could not tell', probe.code);
-    return { ok: false, error: probe.code && RATE_LIMIT_CODES.has(probe.code) ? 'rateLimited' : 'unavailable' };
+    return { ok: false, error: fromAuthCode(probe.code, 'unavailable') };
   }
 
   try {
     // `null` removes the key (the auth server merges `app_metadata` and drops keys set to null).
     const { error } = await admin.auth.admin.updateUserById(user.id, { password, app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: null } });
     if (error) {
-      if (error.code === 'weak_password') return { ok: false, error: 'weakPassword' };
-      console.error('[changePassword] admin password change failed', error);
-      return { ok: false, error: 'failed' };
+      const mapped = fromAuthCode(error.code, 'failed');
+      if (mapped === 'failed') console.error('[changePassword] admin password change failed', error);
+      return { ok: false, error: mapped };
     }
   } catch (err) {
     console.error('[changePassword] admin password change threw', err);

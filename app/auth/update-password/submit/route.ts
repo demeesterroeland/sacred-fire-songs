@@ -18,6 +18,7 @@ const STATUS: Record<ChangePasswordError | 'badRequest' | 'unsupported', number>
   samePassword: 422,
   weakPassword: 422,
   rateLimited: 429,
+  accountSuspended: 403,
   unavailable: 503,
   notConfigured: 503,
   failed: 500,
