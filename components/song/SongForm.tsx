@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { parseChordPro, hasChords } from '@/lib/chordProParsing';
+import { parseChordPro } from '@/lib/chordProParsing';
 import { useAuth } from '@/hooks/useAuth';
 import { readSongDraft, writeSongDraft, clearSongDraft } from '@/lib/songs/songDraft';
 import { returnPath, signInHref } from '@/lib/auth/guestGate';
@@ -25,7 +25,6 @@ import { errorMessage } from '@/lib/errors/errorCode';
 import { authorFieldsForSave } from '@/lib/songs/authors';
 import { safeNextPath } from '@/lib/auth/safeNext';
 import { FEATURES } from '@/lib/features';
-import { songFlags } from '@/lib/songs/versionFlags';
 import { songVersionHref } from '@/lib/songs/versionOrder';
 import { primarySource, type VersionSourceRow } from '@/lib/songs/versionSources';
 import { canCorrectSource, sourceFieldsForSave } from '@/lib/songs/versionMeta';
@@ -308,8 +307,7 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                         ...authorFieldsForSave(data.author),
                         owner_id: user?.id,
                         is_public: data.isPublic,
-                        has_chords: hasChords(data.content),
-                        has_melody: !!(data.youtubeLink || data.spotifyLink || data.soundcloudLink || data.melodyNotation)
+                        // has_chords / has_melody are derived by the database from the versions (#551).
                     })
                     .select()
                     .single();
@@ -361,30 +359,14 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                 // the song or its categories change.
                 const artistCatIds = await ensureArtistCategoryIds(supabase, parseArtists(data.author));
 
-                // has_chords / has_melody describe the whole song: the edited version's new values replace its
-                // old ones, the other versions keep theirs (UXA-048). Saving a lyrics-only version must not
-                // clear the chords of another.
-                const { data: otherVersions, error: othersError } = await supabase
-                    .from('song_versions')
-                    .select('content_chordpro, youtube_url, spotify_url, soundcloud_url, melody_notation')
-                    .eq('composition_id', songId)
-                    .neq('id', versionId);
-                if (othersError) throw othersError;
-                const flags = songFlags([
-                    {
-                        content_chordpro: data.content,
-                        youtube_url: data.youtubeLink,
-                        spotify_url: data.spotifyLink,
-                        soundcloud_url: data.soundcloudLink,
-                        melody_notation: data.melodyNotation,
-                    },
-                    ...(otherVersions ?? []),
-                ]);
+                // has_chords / has_melody describe the whole song (ANY version): the database derives them from the
+                // versions after this save (trigger trg_sync_song_flags, #551), so the form neither reads the other
+                // versions nor writes the flags.
 
                 // One builder for the version's columns: beats and note only when changed (Story 6.2.20, #523).
                 // A write that row-level security filters answers without an error: updateVersionRow reports it.
-                // The version goes first: when it is refused, the song's title, author and flags (computed from this
-                // version's content) must not be written either, so "nothing was saved" stays true.
+                // The version goes first: when it is refused, the song's title and author must not be written either,
+                // so "nothing was saved" stays true.
                 await updateVersionRow(supabase, versionId, versionUpdateFields(data, { beats: initialData?.beats, note: initialData?.note }));
 
                 const { error: compError } = await supabase
@@ -395,8 +377,6 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                         // saving it untouched would flatten a curated original_author and split a credit like "A & B".
                         ...(data.author !== (initialData?.author ?? '') ? authorFieldsForSave(data.author) : {}),
                         is_public: data.isPublic,
-                        has_chords: flags.has_chords,
-                        has_melody: flags.has_melody,
                     })
                     .eq('id', songId);
 
