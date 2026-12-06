@@ -303,6 +303,32 @@ Then('a client with a valid token at the same address is not affected', async fu
 
 // #808: rate limits never lock out valid tokens
 
+Given('the proxy is not trusted', function (this: SongBddWorld) {
+  const s = state(this);
+  s.token = newToken();
+  const deps = unitDeps(this, {
+    [hashPatToken(s.token)]: { tokenId: 'token-1', ownerId: 'owner-1', scopes: ['songs:read'] },
+  });
+  s.deps = { ...deps, trustProxy: false };
+});
+
+Given('{int} requests with unknown tokens were refused', async function (this: SongBddWorld, count: number) {
+  for (let i = 0; i < count; i += 1) {
+    await attempt(this, { authorization: `Bearer ${newToken()}` });
+    assert.equal(state(this).error?.code, 'invalid_token');
+  }
+});
+
+When('a request arrives with a valid token', async function (this: SongBddWorld) {
+  await attempt(this, { authorization: `Bearer ${state(this).token}` });
+});
+
+Then('it is served, not rate limited', function (this: SongBddWorld) {
+  const s = state(this);
+  assert.equal(s.error?.code, undefined);
+  assert.equal(s.caller?.kind, 'token');
+});
+
 Given(
   '{int} concurrent requests with valid tokens from one address',
   async function (this: SongBddWorld, count: number) {

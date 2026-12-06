@@ -66,6 +66,13 @@ Feature: A personal access token acts as its owner and never more
     And a client with a valid token at the same address is not affected
 
   @story-8.1.3 @unit
+  Scenario: Junk tokens do not block a valid token
+    Given the proxy is not trusted
+    And 10 requests with unknown tokens were refused
+    When a request arrives with a valid token
+    Then it is served, not rate limited
+
+  @story-8.1.3 @unit
   Scenario: Concurrent valid requests are not refused by the lookup cap
     Given 25 concurrent requests with valid tokens from one address
     Then none is answered "rate_limited" by the refused-token limiter

@@ -164,14 +164,42 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(error.code).toBe('rate_limited');
   });
 
-  it('stops looking up tokens for an IP after too many refused tokens', async () => {
+  it('answers 429 instead of 401 for refused tokens past the limit of their address', async () => {
+    const { deps } = fixture({}, {});
+    await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({ code: 'invalid_token' });
+    await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({ code: 'invalid_token' });
+    await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({
+      status: 429,
+      code: 'rate_limited',
+      retryAfterSeconds: 60,
+    });
+  });
+
+  it.each([false, true])('serves a valid token after junk tokens used up the refused-token limit (trustProxy %s, #808)', async (trustProxy) => {
+    const { deps } = fixture({ trustProxy });
+    for (let i = 0; i < 10; i += 1) {
+      await refusal(authenticateMcpRequest(withToken(`sfs_pat_${String(i).padStart(48, 'j')}`), deps));
+    }
+    const outcome = await authenticateMcpRequest(withToken(), deps).catch((error: McpAuthError) => error);
+    expect(outcome).toMatchObject({ kind: 'token', tokenId: TOKEN_ID });
+  });
+
+  it('looks tokens up two at a time for an address past the refused-token limit (#808)', async () => {
     const { deps, resolvePat } = fixture({}, {});
-    await refusal(authenticateMcpRequest(withToken(), deps));
-    await refusal(authenticateMcpRequest(withToken(), deps));
+    for (let i = 0; i < 2; i += 1) await refusal(authenticateMcpRequest(withToken(), deps));
+    let running = 0;
+    let mostRunning = 0;
     resolvePat.mockClear();
-    const error = await refusal(authenticateMcpRequest(withToken(), deps));
-    expect(error.status).toBe(429);
-    expect(resolvePat).not.toHaveBeenCalled();
+    resolvePat.mockImplementation(async () => {
+      running += 1;
+      mostRunning = Math.max(mostRunning, running);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      running -= 1;
+      return null;
+    });
+    await Promise.all(Array.from({ length: 20 }, () => refusal(authenticateMcpRequest(withToken(), deps))));
+    expect(resolvePat).toHaveBeenCalledTimes(20);
+    expect(mostRunning).toBe(2);
   });
 
   it('serves concurrent valid requests from one address: lookups wait for a slot instead of being refused (#808)', async () => {
@@ -231,13 +259,11 @@ describe('authenticateMcpRequest without a trusted proxy (#709)', () => {
   });
 
   it('does not let a client escape the refused-token limit by sending its own X-Forwarded-For', async () => {
-    const { deps, resolvePat } = fixture({ trustProxy: false }, {});
+    const { deps } = fixture({ trustProxy: false }, {});
     await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.1' }), deps));
     await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.2' }), deps));
-    resolvePat.mockClear();
     const error = await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.3' }), deps));
     expect(error.code).toBe('rate_limited');
-    expect(resolvePat).not.toHaveBeenCalled();
   });
 });
 
