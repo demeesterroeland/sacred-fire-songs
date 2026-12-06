@@ -21,10 +21,15 @@ function fakeAdmin(
     roleError?: boolean;
     auditError?: boolean;
     deleteError?: boolean;
+    restoreError?: boolean;
   } = {},
 ) {
   const inserted: Array<{ table: string; row: Record<string, unknown> }> = [];
   const updates: Array<Record<string, unknown>> = [];
+  // Story 3.6.8 (#675): what the rollback writes back, in call order together with the account removal.
+  const calls: string[] = [];
+  const restores: Array<{ table: string; patch: Record<string, unknown>; column: string; value: unknown }> = [];
+  const removals: Array<{ table: string; filters: Record<string, unknown> }> = [];
   const id = opts.createdId ?? 'new-user-id';
   const result = opts.authError
     ? { data: { user: null }, error: opts.authError }
@@ -34,7 +39,10 @@ function fakeAdmin(
       admin: {
         inviteUserByEmail: vi.fn(async () => result),
         createUser: vi.fn(async () => result),
-        deleteUser: vi.fn(async () => ({ data: null, error: opts.deleteError ? { message: 'cannot delete' } : null })),
+        deleteUser: vi.fn(async () => {
+          calls.push('deleteUser');
+          return { data: null, error: opts.deleteError ? { message: 'cannot delete' } : null };
+        }),
       },
     },
     from: vi.fn((table: string) => ({
@@ -43,14 +51,39 @@ function fakeAdmin(
           opts.lookupError ? { data: null, error: { message: 'boom' } } : { data: opts.existing ? { id: 'someone' } : null, error: null } }),
       }),
       update: (patch: Record<string, unknown>) => ({
-        eq: () => ({
-          select: async () => {
-            updates.push(patch);
-            if (opts.roleError) return { data: null, error: { message: 'update failed' } };
-            return { data: Array.from({ length: opts.roleRows ?? 1 }, () => ({ id })), error: null };
-          },
-        }),
+        eq: (column: string, value: unknown) => {
+          const restore = table === 'user_recordings';
+          if (restore) {
+            calls.push('restoreTakes');
+            restores.push({ table, patch, column, value });
+          }
+          return Object.assign(
+            Promise.resolve({ error: restore && opts.restoreError ? { message: 'restore failed' } : null }),
+            {
+              select: async () => {
+                updates.push(patch);
+                if (opts.roleError) return { data: null, error: { message: 'update failed' } };
+                return { data: Array.from({ length: opts.roleRows ?? 1 }, () => ({ id })), error: null };
+              },
+            },
+          );
+        },
       }),
+      delete: () => {
+        const filters: Record<string, unknown> = {};
+        const chain = {
+          eq: (column: string, value: unknown) => {
+            filters[column] = value;
+            return chain;
+          },
+          then: (resolve: (v: unknown) => unknown) => {
+            calls.push('removeNotifications');
+            removals.push({ table, filters });
+            return resolve({ error: opts.restoreError ? { message: 'delete failed' } : null });
+          },
+        };
+        return chain;
+      },
       insert: async (row: Record<string, unknown>) => {
         if (opts.auditError) return { error: { message: 'audit failed' } };
         inserted.push({ table, row });
@@ -58,7 +91,7 @@ function fakeAdmin(
       },
     })),
   };
-  return { client, inserted, updates };
+  return { client, inserted, updates, calls, restores, removals };
 }
 
 function deps({ admin, ...over }: Partial<Omit<InviteDeps, 'admin'>> & { admin?: ReturnType<typeof fakeAdmin> } = {}): { d: InviteDeps; fake: ReturnType<typeof fakeAdmin> } {
@@ -248,6 +281,50 @@ describe('inviteOrCreateUser: failures after the account exists', () => {
     await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' });
     expect(fake.client.auth.admin.inviteUserByEmail).toHaveBeenCalledTimes(1);
     expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Story 3.6.8 (#675): "Create user" confirms the address at once, so the database has already linked the
+// takes that credit it. A rollback must give them back before the account goes, or the credit is lost.
+describe('inviteOrCreateUser: the rollback gives credited takes back', () => {
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('puts the address back on the takes linked to the new account, and removes the notifications, before the account', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true }) });
+    expect(await inviteOrCreateUser(d, 'create', { email: '  New.Person@Example.com ', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.restores).toEqual([
+      { table: 'user_recordings', patch: { singer_email: 'new.person@example.com', singer_profile_id: null }, column: 'singer_profile_id', value: 'new-user-id' },
+    ]);
+    expect(fake.removals).toEqual([
+      { table: 'notifications', filters: { actor_id: 'new-user-id', type: 'credited_singer_linked' } },
+    ]);
+    expect(fake.calls).toEqual(['restoreTakes', 'removeNotifications', 'deleteUser']);
+  });
+
+  it('does the same when the role cannot be set', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ roleError: true }) });
+    await inviteOrCreateUser(d, 'create', { email: 'a@b.example', role: 'member' });
+    expect(fake.calls).toEqual(['restoreTakes', 'removeNotifications', 'deleteUser']);
+  });
+
+  it('still removes the account, and logs without the address, when the restore fails', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true, restoreError: true }) });
+    expect(await inviteOrCreateUser(d, 'create', { email: 'secret.address@example.org', role: 'member' })).toEqual({ ok: false, error: 'failed' });
+    expect(fake.client.auth.admin.deleteUser).toHaveBeenCalledWith('new-user-id');
+    expect(fake.calls.at(-1)).toBe('deleteUser');
+    const logged = JSON.stringify(errorSpy.mock.calls);
+    expect(logged).toContain('restoring credited takes failed');
+    expect(logged).not.toContain('secret.address');
+  });
+
+  it('leaves the takes alone for an invitation: the address is not confirmed, so nothing was linked', async () => {
+    const { d, fake } = deps({ admin: fakeAdmin({ auditError: true }) });
+    await inviteOrCreateUser(d, 'invite', { email: 'a@b.example', role: 'member' });
+    expect(fake.calls).toEqual(['deleteUser']);
   });
 });
 
