@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(25);
+SELECT plan(36);
 
 -- Schema and RLS
 SELECT ok(
@@ -200,6 +200,93 @@ SELECT lives_ok(
   $$UPDATE public.personal_access_tokens SET revoked_at=now()
     WHERE id='80777777-7777-4777-8777-777777770001'$$,
   'admins can revoke another owners token'
+);
+
+-- #801: revocation is write-once and timed by the server.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE owner_id=auth.uid() AND name='Limit 1'$$,
+  '42501',
+  'Revocation of a personal access token is final',
+  'a member cannot un-revoke a token'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=now() + interval '1 day'
+    WHERE owner_id=auth.uid() AND name='Limit 1'$$,
+  '42501',
+  'Revocation of a personal access token is final',
+  'a member cannot move the revocation time of a revoked token'
+);
+
+SELECT is(
+  (SELECT revoked_at FROM public.personal_access_tokens WHERE owner_id=auth.uid() AND name='Limit 1'),
+  now(),
+  'the revoked token keeps its revocation time'
+);
+
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=now() + interval '30 days'
+    WHERE owner_id=auth.uid() AND name='Limit 2'$$,
+  'a member can send a future revocation time'
+);
+
+SELECT is(
+  (SELECT revoked_at FROM public.personal_access_tokens WHERE owner_id=auth.uid() AND name='Limit 2'),
+  now(),
+  'the server replaces a future revocation time with now()'
+);
+
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  '42501',
+  'Revocation of a personal access token is final',
+  'an admin cannot un-revoke another owners token'
+);
+
+RESET ROLE;
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET last_used_at=now()
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  'server bookkeeping on a revoked token stays possible'
+);
+
+-- #801 review: the trigger also binds service_role, and fires only when revoked_at changes.
+SET LOCAL ROLE service_role;
+SELECT throws_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  '42501',
+  'Revocation of a personal access token is final',
+  'service_role cannot un-revoke a token either'
+);
+RESET ROLE;
+
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=revoked_at
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  'rewriting the same revocation time is a no-op'
+);
+
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE id='80777777-7777-4777-8777-777777770002'$$,
+  'setting revoked_at to null on an active token is a no-op'
+);
+
+SELECT is(
+  (SELECT revoked_at FROM public.personal_access_tokens WHERE id='80777777-7777-4777-8777-777777770002'),
+  NULL::timestamptz,
+  'the active token stays active'
 );
 
 ROLLBACK;
