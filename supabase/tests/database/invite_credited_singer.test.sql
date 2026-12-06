@@ -205,7 +205,13 @@ SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333
 SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333399ff')->>'outcome', 'none', 'a take that does not exist invites nobody');
 SELECT is(pg_temp.process(NULL, '73333333-3333-4333-8333-333333330001')->>'outcome', 'none', 'no caller invites nobody');
 
+-- A day goes by: every record moves back 25 hours (the limits are tested on their own below).
+CREATE FUNCTION pg_temp.new_day() RETURNS void LANGUAGE sql AS $$
+  UPDATE public.singer_invitations SET created_at = created_at - interval '25 hours', finished_at = finished_at - interval '25 hours';
+$$;
+
 -- ── An address that belongs to a confirmed member links that member instead of inviting ──
+SELECT pg_temp.new_day();
 CREATE FUNCTION pg_temp.new_user(p_id uuid, p_email text, p_confirmed boolean) RETURNS void
 LANGUAGE sql AS $$
   INSERT INTO auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at)
@@ -254,6 +260,7 @@ SELECT is(
 );
 
 -- ── One invitation per address per 30 days, across all owners ──
+SELECT pg_temp.new_day();
 CREATE FUNCTION pg_temp.bart() RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
 $$;
@@ -316,6 +323,7 @@ SELECT is(
   'after 30 days the address can be invited again'
 );
 
+SELECT pg_temp.new_day();
 SELECT pg_temp.take('73333333-3333-4333-8333-333333330030', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ny', 'failed@invite.example.org');
 SELECT pg_temp.take('73333333-3333-4333-8333-333333330031', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Ny', 'failed@invite.example.org');
 CREATE TEMP TABLE r5 AS
@@ -344,6 +352,7 @@ SELECT is(
 );
 
 -- ── At most 5 per member per day; over the limit nothing is looked up ──
+SELECT pg_temp.new_day();
 SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440003', 'limit.member@invite.example.org', true);
 SELECT pg_temp.take(('73333333-3333-4333-8333-3333333340' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Pat ' || n,
                     CASE WHEN n = 5 THEN 'limit.member@invite.example.org' ELSE 'limit' || n || '@invite.example.org' END)
@@ -390,6 +399,7 @@ SELECT is(
 );
 
 -- ── Without mail configured nothing is reserved ──
+SELECT pg_temp.new_day();
 SELECT pg_temp.take('73333333-3333-4333-8333-333333330009', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ivo', 'ivo@invite.example.org');
 SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330009', false)->>'outcome', 'skipped', 'without mail the invitation is skipped');
 SELECT is(
