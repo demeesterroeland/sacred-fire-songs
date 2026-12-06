@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(21);
 
 -- Who may call what, and who may write which table. docs/design/db-schema.sql is generated from the migrations
 -- (#821), so the contract tests that compared its text with the migrations are gone; the grants they checked are
@@ -124,19 +124,48 @@ SELECT is(
   (SELECT count(*)::int FROM pg_constraint con
      JOIN pg_class c ON c.oid = con.conrelid
      JOIN pg_class f ON f.oid = con.confrelid
-    WHERE con.contype = 'f' AND c.relname = 'song_version_sources' AND f.relname = 'songbooks' AND con.confdeltype = 'r'),
+    WHERE con.contype = 'f' AND c.relname = 'song_version_sources' AND f.relname = 'songbooks'
+      AND con.confdeltype = 'r' AND con.confupdtype = 'c'),
   1,
-  'song_version_sources: a cited songbook cannot be deleted (ON DELETE RESTRICT)'
+  'song_version_sources: a cited songbook cannot be deleted (ON DELETE RESTRICT) and a new songbook id follows (ON UPDATE CASCADE)'
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pg_constraint
-    WHERE conrelid = 'public.notifications'::regclass AND contype = 'c'
-      AND pg_get_constraintdef(oid) LIKE '%link_suggestion_accepted%'
-      AND pg_get_constraintdef(oid) LIKE '%link_suggestion_declined%'
-      AND pg_get_constraintdef(oid) LIKE '%recording_shared%'),
+  (SELECT count(*)::int FROM pg_constraint con
+     JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = con.conkey[1]
+    WHERE con.contype = 'f' AND con.conrelid = 'public.song_link_audit'::regclass AND a.attname = 'suggestion_id'
+      AND con.confrelid = 'public.song_link_suggestions'::regclass AND con.confdeltype = 'n'),
   1,
-  'notifications: the type is one of the three known kinds'
+  'song_link_audit: suggestion_id references song_link_suggestions and the audit row stays when the suggestion goes (ON DELETE SET NULL)'
+);
+
+SELECT is(
+  (SELECT array_agg(m[1] ORDER BY m[1])
+     FROM pg_constraint con, LATERAL regexp_matches(pg_get_constraintdef(con.oid), '''([a-z_]+)''::text', 'g') AS m
+    WHERE con.conrelid = 'public.notifications'::regclass AND con.contype = 'c'),
+  ARRAY['credited_singer_linked', 'link_suggestion_accepted', 'link_suggestion_declined', 'recording_shared'],
+  'notifications: the type is exactly one of the four known kinds (a new kind needs a new line here)'
+);
+
+SELECT is(
+  (SELECT string_agg(format('%s.%s', c.relname, a.attname), ', ' ORDER BY c.relname)
+     FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+    WHERE c.relnamespace = 'public'::regnamespace AND c.relname IN ('compositions', 'song_versions') AND a.attname = 'edited_in_app'
+      AND a.attnotnull
+      AND pg_get_expr((SELECT d.adbin FROM pg_attrdef d WHERE d.adrelid = a.attrelid AND d.adnum = a.attnum), a.attrelid) = 'false'),
+  'compositions.edited_in_app, song_versions.edited_in_app',
+  'edited_in_app is NOT NULL DEFAULT false on compositions and song_versions'
+);
+
+-- A SECURITY DEFINER function runs with its owner's rights, so a caller must not be able to put their own schema
+-- first on its search_path. Every such function of ours pins the path.
+SELECT is(
+  (SELECT coalesce(string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text), '')
+     FROM pg_proc p
+    WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
+      AND NOT coalesce((SELECT bool_or(c LIKE 'search_path=%') FROM unnest(p.proconfig) AS c), false)),
+  '',
+  'every SECURITY DEFINER function in public pins its search_path'
 );
 
 -- 6. Songs and versions: no policy is open to everyone
@@ -147,6 +176,56 @@ SELECT is(
       AND (qual = 'true' OR with_check = 'true')),
   '',
   'compositions and song_versions: no policy lets everyone in (USING (true) or WITH CHECK (true))'
+);
+
+-- Functions that run as the caller but still must not read a schema the caller put first on the path.
+SELECT is(
+  (SELECT coalesce(string_agg(sig, ', ' ORDER BY sig), '')
+     FROM unnest(ARRAY[
+       'public.fn_guard_profile_fields()',
+       'public.fn_track_catalog_edit()',
+       'public.fn_merge_song_names(text[], text)'
+     ]) AS sig
+    WHERE NOT coalesce((SELECT bool_or(c LIKE 'search_path=%') FROM unnest((SELECT proconfig FROM pg_proc WHERE oid = sig::regprocedure)) AS c), false)),
+  '',
+  'fn_guard_profile_fields, fn_track_catalog_edit and fn_merge_song_names pin search_path'
+);
+
+-- The complete list of who may do what with songs and versions. A policy that disappears (for example the one that lets
+-- admins delete any song) or one that is added shows up here, and the change has to be read and approved.
+SELECT policies_are(
+  'public', 'compositions',
+  ARRAY[
+    'Admins can manage all songs',
+    'Admins can update all songs',
+    'Authenticated users can view appropriate songs',
+    'Owners can manage their songs',
+    'Owners can update their songs',
+    'Owners can view their own songs',
+    'Public songs are viewable by everyone',
+    'Suspended accounts cannot delete',
+    'Suspended accounts cannot insert',
+    'Suspended accounts cannot update'
+  ],
+  'compositions: exactly these policies'
+);
+
+SELECT policies_are(
+  'public', 'song_versions',
+  ARRAY[
+    'Admins can update all versions',
+    'Allow contributors and admins to delete versions',
+    'Allow contributors and admins to update versions',
+    'Authenticated users can view appropriate versions',
+    'Contributors can update their versions',
+    'Owners can view their own song versions',
+    'Respect composition privacy for versions',
+    'Song managers can insert versions',
+    'Suspended accounts cannot delete',
+    'Suspended accounts cannot insert',
+    'Suspended accounts cannot update'
+  ],
+  'song_versions: exactly these policies'
 );
 
 -- 7. Both storage buckets of the app have their access rules
