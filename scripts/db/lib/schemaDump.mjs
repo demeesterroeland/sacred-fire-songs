@@ -59,6 +59,8 @@ function header(major) {
 /** Blocks that describe the platform or this dump run, not our schema. */
 function isNoise(block) {
   if (block.type === 'SCHEMA' || block.type === 'DEFAULT ACL') return true;
+  if (block.type === 'COMMENT' && /^SCHEMA /.test(block.name)) return true;
+  if (block.type === 'ACL' && block.schema === '-') return block.name !== 'SCHEMA public';
   return block.schema !== 'public' && block.schema !== '-';
 }
 
@@ -72,12 +74,127 @@ function clean(text) {
     .trim();
 }
 
+const RULE = `-- ${'-'.repeat(77)}`;
+const heading = (title) => `${RULE}\n-- ${title}\n${RULE}`;
+/** Plain code-unit comparison: the same order on every machine and locale. */
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The order of the statements below a table or view. */
+const SLOTS = ['definition', 'defaults', 'constraints', 'indexes', 'triggers', 'rls', 'policies', 'grants', 'comments'];
+
+const functionBase = (signature) => signature.slice(0, signature.indexOf('('));
+const firstWord = (name) => name.split(' ')[0];
+
+/**
+ * Where a block belongs: the object it describes ("table:songbooks", "function:fn_is_suspended") and the slot
+ * below that object, or null for a statement without an owner we group by.
+ */
+function ownerOf(block) {
+  const { name, type, body } = block;
+  switch (type) {
+    case 'TYPE':
+    case 'DOMAIN':
+      return { key: `type:${name}`, slot: 'definition' };
+    case 'FUNCTION':
+    case 'PROCEDURE':
+      return { key: `function:${functionBase(name)}`, slot: 'definition' };
+    case 'TABLE':
+    case 'VIEW':
+    case 'MATERIALIZED VIEW':
+      return { key: `table:${name}`, slot: 'definition' };
+    case 'DEFAULT':
+      return { key: `table:${firstWord(name)}`, slot: 'defaults' };
+    case 'CONSTRAINT':
+      return { key: `table:${firstWord(name)}`, slot: 'constraints', rank: 0 };
+    case 'FK CONSTRAINT':
+      return { key: `table:${firstWord(name)}`, slot: 'constraints', rank: 1 };
+    case 'INDEX': {
+      const table = /\bON (?:ONLY )?[\w"]+\.("?[\w]+"?)/.exec(body)?.[1];
+      return table ? { key: `table:${table}`, slot: 'indexes' } : null;
+    }
+    case 'TRIGGER':
+      return { key: `table:${firstWord(name)}`, slot: 'triggers' };
+    case 'ROW SECURITY':
+      return { key: `table:${firstWord(name)}`, slot: 'rls' };
+    case 'POLICY':
+      return { key: `table:${firstWord(name)}`, slot: 'policies' };
+    case 'ACL':
+    case 'COMMENT': {
+      const slot = type === 'ACL' ? 'grants' : 'comments';
+      let m;
+      if ((m = /^(?:TABLE|VIEW|MATERIALIZED VIEW) (\S+)$/.exec(name))) return { key: `table:${m[1]}`, slot, rank: 0 };
+      if ((m = /^COLUMN ([^.\s]+)\./.exec(name))) return { key: `table:${m[1]}`, slot, rank: 1 };
+      if ((m = /^(?:CONSTRAINT|TRIGGER|POLICY) .* ON (\S+)$/.exec(name))) return { key: `table:${m[1]}`, slot, rank: 2 };
+      if ((m = /^(?:FUNCTION|PROCEDURE) (.+)$/.exec(name))) return { key: `function:${functionBase(m[1])}`, slot };
+      if ((m = /^(?:TYPE|DOMAIN) (\S+)$/.exec(name))) return { key: `type:${m[1]}`, slot };
+      if (name === 'SCHEMA public') return { key: 'schema:public', slot };
+      return null;
+    }
+    default:
+      return null;
+  }
+}
+
+const TITLE = { table: 'Table', view: 'View', type: 'Type', function: 'Function', schema: 'Schema' };
+
 /**
  * @param {string} dumpText `pg_dump --schema-only --no-owner` output
  * @returns {string} the contents of docs/design/db-schema.sql
  */
 export function formatSchema(dumpText) {
   const blocks = parseDump(dumpText).filter((block) => !isNoise(block));
-  const body = blocks.map((block) => clean(block.body)).join('\n\n');
-  return `${header(dumpMajorVersion(dumpText))}\n\n${body}\n`;
+
+  /** @type {Map<string, { kind: string, title: string, slots: Map<string, { name: string, rank: number, text: string }[]> }>} */
+  const objects = new Map();
+  const other = [];
+  const entry = (key, kind, title) => {
+    if (!objects.has(key)) objects.set(key, { kind, title, slots: new Map() });
+    return objects.get(key);
+  };
+
+  // The defining statements first, so that every later block finds its object.
+  for (const block of blocks) {
+    const owner = ownerOf(block);
+    if (!owner || owner.slot !== 'definition') continue;
+    const kind = block.type === 'TABLE' ? 'table' : /VIEW$/.test(block.type) ? 'view' : /^(TYPE|DOMAIN)$/.test(block.type) ? 'type' : 'function';
+    entry(owner.key, kind, `${TITLE[kind]} public.${block.name}`);
+  }
+  entry('schema:public', 'schema', 'Schema public');
+
+  for (const block of blocks) {
+    const owner = ownerOf(block);
+    const target = owner && objects.get(owner.key);
+    if (!target) {
+      other.push({ name: block.name, text: clean(block.body) });
+      continue;
+    }
+    if (!target.slots.has(owner.slot)) target.slots.set(owner.slot, []);
+    target.slots.get(owner.slot).push({ name: block.name, rank: owner.rank ?? 0, text: clean(block.body) });
+  }
+
+  const render = ({ title, slots }) => {
+    const statements = SLOTS.flatMap((slot) =>
+      (slots.get(slot) ?? []).sort((a, b) => a.rank - b.rank || byText(a.name, b.name)).map((item) => item.text),
+    );
+    return statements.length === 0 ? null : `${heading(title)}\n\n${statements.join('\n\n')}`;
+  };
+
+  const ofKind = (kind) =>
+    [...objects.values()]
+      .filter((object) => object.kind === kind)
+      .sort((a, b) => byText(a.title, b.title))
+      .map(render)
+      .filter((text) => text !== null);
+
+  const sections = [
+    ...ofKind('schema'),
+    ...ofKind('type'),
+    ...ofKind('function'),
+    ...ofKind('table'),
+    ...ofKind('view'),
+    ...(other.length > 0
+      ? [`${heading('Other objects')}\n\n${other.sort((a, b) => byText(a.name, b.name)).map((item) => item.text).join('\n\n')}`]
+      : []),
+  ];
+  return `${header(dumpMajorVersion(dumpText))}\n\n${sections.join('\n\n')}\n`;
 }
