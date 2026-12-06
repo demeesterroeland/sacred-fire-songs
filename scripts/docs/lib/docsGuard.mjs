@@ -5,17 +5,24 @@
  * - ERROR: the `**Version:**` header of an existing docs file changed. Write a `changelog.d/` fragment instead.
  * - ERROR: a changelog fragment carries a `version:` line (the version is assigned at promotion).
  * - WARNING: a versioned docs file changed and no changelog fragment of the pull request targets it.
+ * - WARNING: a new story table row was added by hand instead of a `docs/logbook/stories.d/` fragment (#784).
  *
  * The release step itself (`chore/docs-release-*`, the promotion from `develop`, `main`, Release Please) is exempt.
  * Pure function: used by scripts/docs/check-docs-guard.mjs (run by .github/workflows/pr-lint.yml, warning-only
  * unless DOCS_GUARD_STRICT=1) and tested by testing/unit/tests/docs/docsGuard.test.ts.
  */
 
+import { ROW_ID_RE } from './stories.mjs';
+
 export const GENERATED_MASTERS = ['docs/logbook/master-tasks.md', 'docs/logbook/master-walkthrough.md', 'docs/logbook/master-timetracking.md'];
 
 const EXEMPT_HEADS = [(h) => h.startsWith('chore/docs-release'), (h) => h === 'develop', (h) => h === 'main', (h) => h.startsWith('release-please--')];
 const FRAGMENT_RE = /^docs\/(?:.+\/)?changelog\.d\/(?!README\.md$)[^/]+\.md$/;
 const VERSION_LINE_RE = /^[+-]\s*\*\*Version:\*\*/m;
+
+const EPICS_FILE = 'docs/logbook/epic&user stories.md';
+const storyFragmentWarning = (filename, what, ids) =>
+  `${filename}: new ${what} for story ${ids.join(', ')}. Add \`docs/logbook/stories.d/<issue>-<slug>.md\` instead; \`npm run docs:release\` writes it (see docs/logbook/stories.d/README.md).`;
 
 const isFragment = (filename) => FRAGMENT_RE.test(filename);
 const isDocsFile = (filename) => /^docs\/.+\.(md|sql|html)$/.test(filename);
@@ -24,6 +31,13 @@ const isExcluded = (filename) =>
   filename.startsWith('docs/logbook/sessions/') ||
   filename.startsWith('docs/superpowers/') ||
   /\/changelog\.d\//.test(filename);
+
+/** Story ids of the lines a patch adds that it does not also remove (a changed line is not a new one). */
+function newStories(patch, storyId) {
+  const ids = (sign) => (patch ?? '').split('\n').filter((l) => l.startsWith(sign)).map((l) => storyId(l.slice(1))).filter(Boolean);
+  const removed = new Set(ids('-'));
+  return [...new Set(ids('+'))].filter((id) => !removed.has(id));
+}
 
 /**
  * @param {{ head?: string, files?: Array<{ filename: string, status: string, patch?: string, versioned?: boolean }> }} pr
@@ -55,6 +69,10 @@ export function checkDocsGuard({ head = '', files = [] }) {
       continue;
     }
     if (!isDocsFile(f.filename) || isExcluded(f.filename)) continue;
+    if (f.filename === EPICS_FILE) {
+      const added = newStories(f.patch, (line) => ROW_ID_RE.exec(line)?.[1]);
+      if (added.length > 0) warnings.push(storyFragmentWarning(f.filename, 'table row', added));
+    }
     const isExistingEdit = f.status === 'modified' || f.status === 'renamed';
     if (isExistingEdit && f.patch && VERSION_LINE_RE.test(f.patch)) {
       errors.push(

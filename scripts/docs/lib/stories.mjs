@@ -24,7 +24,7 @@
 import { compareVersions } from './changelog.mjs';
 
 const EMPTY_CELL = '—';
-const ROW_ID_RE = /^\|\s*(\d+(?:\.\d+)+)\s*\|/;
+export const ROW_ID_RE = /^\|\s*(\d+(?:\.\d+)+)\s*\|/;
 const STORY_TABLE_RE = /^\|\s*Story\s*\|\s*Issue\s*\|/i;
 
 const tableCells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
