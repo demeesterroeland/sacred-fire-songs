@@ -104,6 +104,9 @@ function tagEntries(options: ts.Expression | undefined): ts.Expression[] {
   return ts.isArrayLiteralExpression(tag.initializer) ? [...tag.initializer.elements] : [tag.initializer];
 }
 
+/** `test.skip('title', fn)`, `test.fixme('title', fn)` and `test.describe.skip(...)` never run what they declare. */
+const declaredSkip = (callee: string): string | null => (/\.(skip|fixme)$/.test(callee) ? callee : null);
+
 /**
  * The issue of a `test.fixme(true, '#<issue>: …')` inside `body`, not counting the bodies of nested tests and
  * describes (they are asked for themselves).
@@ -160,13 +163,13 @@ function linksOf(file: string, source: string): PlaywrightLinks {
       if (DESCRIBE_CALL.test(callee)) {
         const inner = {
           ids: [...scope.ids, ...idsOf(node)],
-          quarantine: scope.quarantine ?? quarantineIn(body),
+          quarantine: scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body),
         };
         ts.forEachChild(node, (child) => visit(child, inner));
         return;
       }
       if (TEST_CALL.test(callee)) {
-        const quarantine = scope.quarantine ?? quarantineIn(body);
+        const quarantine = scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body);
         for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine });
       }
     }
