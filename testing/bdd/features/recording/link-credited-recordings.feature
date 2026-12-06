@@ -20,3 +20,47 @@ Feature: Link credited recordings at sign-up
     Then both recordings show Ana's profile as the singer
     And the stored singer e-mail is removed from those recordings
     And the credited name "Ana" is kept on those recordings
+
+  @seed
+  Scenario: Unconfirmed sign-up links nothing
+    Given a recording credits "ana@example.org"
+    When someone signs up with "ana@example.org" but does not confirm
+    Then the recording is not linked
+
+  @seed
+  Scenario: Recording already linked to a profile
+    Given a recording already has a singer profile
+    And it also stores "ana@example.org"
+    When Ana confirms her account
+    Then the existing singer profile is kept
+    And the stored singer e-mail stays on that recording
+
+  @seed
+  Scenario: Take status after linking
+    Given a recording credits "Ana" with the e-mail "ana@example.org" and shows "Pending invite" to its owner
+    When the recording is linked to Ana's profile
+    Then the owner no longer sees "Pending invite" or "Singer not linked" on that take
+
+  @seed
+  Scenario: Spaces and capitals in the stored address do not prevent the match
+    Given Bart credited "Ana" with the e-mail "  ANA@example.ORG " on 2 recordings
+    When Ana signs up with "Ana@Example.org" and confirms her e-mail
+    Then both recordings show Ana's profile as the singer
+
+  @seed
+  Scenario: A singer invited by e-mail is linked when the invite is accepted
+    Given Bart credited "Ana" with the e-mail "ana@example.org" on 2 recordings
+    When Ana is invited with "ana@example.org" and accepts the invite
+    Then both recordings show Ana's profile as the singer
+
+  @seed
+  Scenario: An account that is created already confirmed is linked too
+    Given Bart credited "Ana" with the e-mail "ana@example.org" on 2 recordings
+    When an account for "ana@example.org" is created already confirmed
+    Then both recordings show Ana's profile as the singer
+
+  @seed
+  Scenario: Linking does not publish, unpublish or give consent
+    Given Bart credited "Ana" with the e-mail "ana@example.org" on a private take and on a public take with consent
+    When Ana signs up with "ana@example.org" and confirms her e-mail
+    Then both takes keep their visibility and consent as they were
