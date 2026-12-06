@@ -18,6 +18,8 @@ const DATABASE_CONTRACTS = [
 ];
 const PG_TAP_SUITES = [
   'link_suggestions.test.sql',
+  'pat_session_guards.test.sql',
+  'pat_sessions.test.sql',
   'playlists.test.sql',
   'profiles.test.sql',
   'recordings.test.sql',
