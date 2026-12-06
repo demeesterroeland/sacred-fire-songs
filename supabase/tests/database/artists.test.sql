@@ -13,7 +13,7 @@ INSERT INTO public.categories (id, name, slug, emoji, parent_id)
 SELECT v.id::uuid, v.name, v.slug, '👤', (SELECT id FROM public.categories WHERE slug = 'artists')
 FROM (VALUES
   ('75100000-0000-4000-8000-000000000001', 'AxB',     'artist-pgtap-751-axb'),
-  ('75100000-0000-4000-8000-000000000002', 'Cari El', 'artist-pgtap-751-cari-el')
+  ('75100000-0000-4000-8000-000000000002', 'Zora Pgtap El', 'artist-pgtap-751-zora')
 ) AS v(id, name, slug);
 
 SELECT has_function('public', 'fn_ensure_artist_categories', ARRAY['text[]'], 'fn_ensure_artist_categories(text[]) exists');
@@ -40,14 +40,14 @@ SELECT is(
 
 -- A percent sign is a literal character, not "anything".
 SELECT isnt(
-  (public.fn_ensure_artist_categories(ARRAY['Cari%']))[1],
+  (public.fn_ensure_artist_categories(ARRAY['Zora%']))[1],
   '75100000-0000-4000-8000-000000000002'::uuid,
-  'Cari% does not match Cari El'
+  'Zora% does not match Zora Pgtap El'
 );
 
 -- The same name in other capitals or spacing is the existing artist.
 SELECT is(
-  public.fn_ensure_artist_categories(ARRAY['cari   EL', ' Cari El ']),
+  public.fn_ensure_artist_categories(ARRAY['zora   PGTAP el', ' Zora Pgtap El ']),
   ARRAY['75100000-0000-4000-8000-000000000002', '75100000-0000-4000-8000-000000000002']::uuid[],
   'the same name in other capitals or spacing reuses the existing artist'
 );

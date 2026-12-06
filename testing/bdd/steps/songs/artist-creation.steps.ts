@@ -35,9 +35,18 @@ async function artistsParentId(): Promise<string> {
   return inserted.rows[0].id;
 }
 
+/** The artist `name` under Artists: the seeded one when it exists (exact name), otherwise a new fixture. */
 async function createArtist(world: object, name: string, slug: string): Promise<void> {
   const db = await seedDb();
   const parentId = await artistsParentId();
+  const existing = await db.query<{ id: string }>(
+    'SELECT id FROM public.categories WHERE parent_id = $1 AND name = $2',
+    [parentId, name]
+  );
+  if (existing.rows[0]) {
+    state(world).fixtures.set(name, existing.rows[0].id);
+    return;
+  }
   const { rows } = await db.query<{ id: string }>(
     `INSERT INTO public.categories (name, slug, emoji, parent_id) VALUES ($1, $2, '👤', $3) RETURNING id`,
     [name, slug, parentId]
