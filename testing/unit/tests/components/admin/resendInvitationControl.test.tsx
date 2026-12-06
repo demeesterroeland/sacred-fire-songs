@@ -65,6 +65,7 @@ describe('AdminUserInvitationControl', () => {
     ['rateLimited', 'Too many e-mails were requested. Wait a minute and try again.'],
     ['notInvited', 'This account is no longer waiting for an invitation. The page has been refreshed.'],
     ['suspended', 'Reactivate this account before resending the invitation.'],
+    ['unexpectedAccount', 'The invitation went to an account other than the one expected, so something changed meanwhile. Check the user list for a new or duplicate account.'],
   ])('shows the %s refusal as an alert and sends no success', async (error, text) => {
     resend.mockResolvedValue({ ok: false, error });
     const Control = await loadControl();
@@ -171,6 +172,7 @@ describe('Story 3.6.9 i18n', () => {
       'admin.invitation.error.notConfigured',
       'admin.invitation.error.siteNotConfigured',
       'admin.invitation.error.failed',
+      'admin.invitation.error.unexpectedAccount',
       'admin.audit.inviteResent',
       'auth.error.inviteExpired',
     ] as const;

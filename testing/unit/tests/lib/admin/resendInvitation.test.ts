@@ -31,6 +31,7 @@ function fakeAdmin(
     inviteError?: AuthError;
     inviteThrows?: boolean;
     auditError?: boolean;
+    invitedUserId?: string;
   } = {},
 ) {
   const inserted: Array<{ table: string; row: Record<string, unknown> }> = [];
@@ -45,7 +46,7 @@ function fakeAdmin(
   const inviteUserByEmail = vi.fn<(email: string, options: { redirectTo: string }) => Promise<unknown>>(async () => {
     if (opts.inviteThrows) throw new Error('network error');
     if (opts.inviteError) return { data: { user: null }, error: opts.inviteError };
-    return { data: { user: { id: TARGET_ID } }, error: null };
+    return { data: { user: { id: opts.invitedUserId ?? TARGET_ID } }, error: null };
   });
   const deleteUser = vi.fn(async () => ({ data: { user: null }, error: null }));
   const update = vi.fn();
@@ -293,5 +294,42 @@ describe('invitationPanelState (what the detail page offers)', () => {
     const fake = fakeAdmin();
     await fetchState(fake.client, TARGET_ID, { ...invitedProfile, last_seen_at: '2026-12-06T12:00:00Z' });
     expect(fake.getUserById).not.toHaveBeenCalled();
+  });
+});
+
+describe('which address is invited, and which account answers (review of #836)', () => {
+  it('invites the address of the auth user, not the one in the profile', async () => {
+    const { resendInvitation } = await loadCore();
+    // The sign-in address was corrected in the auth service and the profile was not updated.
+    const fake = fakeAdmin({ authUser: { ...PENDING_AUTH, email: 'corrected@sfs.example' } });
+    const result = await resendInvitation(asAdmin(fake.client), TARGET_ID);
+    expect(fake.inviteUserByEmail).toHaveBeenCalledExactlyOnceWith('corrected@sfs.example', { redirectTo: REDIRECT });
+    expect(result).toEqual({ ok: true, userId: TARGET_ID, email: 'corrected@sfs.example', auditLogged: true });
+    expect(fake.inserted[0].row.details).toEqual({ role: 'gatekeeper', email: 'corrected@sfs.example' });
+  });
+
+  it('fails without inviting when the auth user has no address', async () => {
+    const { resendInvitation } = await loadCore();
+    const fake = fakeAdmin({ authUser: { ...PENDING_AUTH, email: undefined } });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({ ok: false, error: 'failed' });
+    expect(fake.inviteUserByEmail).not.toHaveBeenCalled();
+  });
+
+  it('reports another account id as unexpected, logs it without the address, and deletes nothing', async () => {
+    const { resendInvitation } = await loadCore();
+    const otherId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a99';
+    const fake = fakeAdmin({ invitedUserId: otherId });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({ ok: false, error: 'unexpectedAccount' });
+    // Not sent as far as the admin is told, not recorded, and the unexpected account is left for the admin to check.
+    expect(fake.inserted).toEqual([]);
+    expect(fake.deleteUser).not.toHaveBeenCalled();
+    expect(fake.update).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(error.mock.calls);
+    expect(logged).toContain(otherId);
+    expect(logged).toContain(TARGET_ID);
+    expect(logged).not.toContain('invitee@sfs.example');
   });
 });
