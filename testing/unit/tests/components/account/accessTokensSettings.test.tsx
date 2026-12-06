@@ -23,6 +23,8 @@ vi.mock('@/app/actions/accessTokens', () => ({
 }));
 
 const writeText = vi.fn();
+// jsdom has no ResizeObserver; the Radix checkbox measures itself inside a form.
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 const SECRET = 'sfs_pat_abcdefgh0123456789';
 
 type Props = { tokens: AccessToken[] | null };
