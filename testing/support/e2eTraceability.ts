@@ -11,6 +11,7 @@ import { IdGenerator } from '@cucumber/messages';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { QUARANTINE_REASON } from './vacuousAssertions';
 
 export const FEATURES_DIR = 'testing/bdd/features';
 export const SPECS_DIR = 'e2e/tests';
@@ -76,6 +77,8 @@ export interface PlaywrightLink {
   id: string;
   /** `<repo-relative spec path>:<line>` of the test; a tag on a `test.describe` links each test inside it. */
   location: string;
+  /** The issue of a `test.fixme(true, '#<issue>: …')` that skips the test (or its describe); null when it runs. */
+  quarantine: string | null;
 }
 
 export interface PlaywrightLinks {
@@ -101,6 +104,36 @@ function tagEntries(options: ts.Expression | undefined): ts.Expression[] {
   return ts.isArrayLiteralExpression(tag.initializer) ? [...tag.initializer.elements] : [tag.initializer];
 }
 
+/**
+ * The issue of a `test.fixme(true, '#<issue>: …')` inside `body`, not counting the bodies of nested tests and
+ * describes (they are asked for themselves).
+ */
+function quarantineIn(body: ts.Node): string | null {
+  let issue: string | null = null;
+  const find = (node: ts.Node) => {
+    if (issue) return;
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      if (TEST_CALL.test(callee) && callee !== 'test.fixme' && isFunction(node.arguments[node.arguments.length - 1])) return;
+      if (DESCRIBE_CALL.test(callee)) return;
+      const [condition, reason] = node.arguments;
+      if (
+        callee === 'test.fixme' &&
+        condition?.kind === ts.SyntaxKind.TrueKeyword &&
+        reason &&
+        ts.isStringLiteralLike(reason) &&
+        QUARANTINE_REASON.test(reason.text)
+      ) {
+        issue = /^#\d+/.exec(reason.text)![0];
+        return;
+      }
+    }
+    ts.forEachChild(node, find);
+  };
+  find(body);
+  return issue;
+}
+
 /** The scenario ids a spec file links to: tags of a test, and tags of every `test.describe` around it. */
 function linksOf(file: string, source: string): PlaywrightLinks {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -116,21 +149,30 @@ function linksOf(file: string, source: string): PlaywrightLinks {
       return entry.text.startsWith(SCENARIO_TAG_PREFIX) ? [entry.text.slice(SCENARIO_TAG_PREFIX.length)] : [];
     });
 
-  const visit = (node: ts.Node, inherited: string[]) => {
-    if (ts.isCallExpression(node) && isFunction(node.arguments[node.arguments.length - 1])) {
+  interface Scope {
+    ids: string[];
+    quarantine: string | null;
+  }
+  const visit = (node: ts.Node, scope: Scope) => {
+    const body = ts.isCallExpression(node) ? node.arguments[node.arguments.length - 1] : undefined;
+    if (ts.isCallExpression(node) && isFunction(body)) {
       const callee = node.expression.getText();
       if (DESCRIBE_CALL.test(callee)) {
-        const own = idsOf(node);
-        ts.forEachChild(node, (child) => visit(child, [...inherited, ...own]));
+        const inner = {
+          ids: [...scope.ids, ...idsOf(node)],
+          quarantine: scope.quarantine ?? quarantineIn(body),
+        };
+        ts.forEachChild(node, (child) => visit(child, inner));
         return;
       }
       if (TEST_CALL.test(callee)) {
-        for (const id of [...inherited, ...idsOf(node)]) result.links.push({ id, location: locationOf(node) });
+        const quarantine = scope.quarantine ?? quarantineIn(body);
+        for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine });
       }
     }
-    ts.forEachChild(node, (child) => visit(child, inherited));
+    ts.forEachChild(node, (child) => visit(child, scope));
   };
-  visit(sf, []);
+  visit(sf, { ids: [], quarantine: null });
   return result;
 }
 
@@ -150,14 +192,20 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const scenarios = readE2eScenarios(root);
   const { links, unreadable } = readPlaywrightLinks(root);
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
-  const linked = new Set(links.map((link) => link.id));
+  const proven = new Set(links.filter((link) => !link.quarantine).map((link) => link.id));
+  const quarantined = (id: string) => links.filter((link) => link.id === id && link.quarantine);
 
   const untagged = scenarios
     .filter((scenario) => !scenario.id)
     .map((scenario) => `${describeScenario(scenario)} has no ${SCENARIO_TAG_PREFIX}<id> tag`);
-  const unlinked = scenarios
-    .filter((scenario) => scenario.id && !(linked.has(scenario.id) || listed.has(scenario.id)))
-    .map((scenario) => `${describeScenario(scenario)} has no Playwright test that links to it`);
+  const unproven = scenarios
+    .filter((scenario) => scenario.id && !proven.has(scenario.id) && !listed.has(scenario.id))
+    .map((scenario) => {
+      const skipped = quarantined(scenario.id!);
+      if (skipped.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
+      const where = skipped.map((link) => `${link.location} (${link.quarantine})`).join(', ');
+      return `${describeScenario(scenario)} is only linked by quarantined tests, which prove nothing: ${where}; fix the bug or put the scenario on the allowlist`;
+    });
   const dangling = links
     .filter((link) => !declared.has(link.id))
     .map((link) => `${link.location} links to ${SCENARIO_TAG_PREFIX}${link.id}, which no @e2e scenario carries`);
@@ -172,7 +220,7 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
     .filter((id) => !declared.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but no @e2e scenario carries it: remove it from the allowlist`);
   const stale = entries
-    .filter((id) => declared.has(id) && linked.has(id))
+    .filter((id) => declared.has(id) && proven.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale, ...gone, ...unreadable];
+  return [...untagged, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable];
 }
