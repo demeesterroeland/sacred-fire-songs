@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { hasAuthCookie } from '@/lib/auth/suspendedAccount';
@@ -18,11 +18,18 @@ export function useServerSessionGuard(userId: string | undefined) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
+  // Focus and visibility change arrive together: sign out once per signed-in user.
+  const signedOutRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      signedOutRef.current = null;
+      return;
+    }
     const check = () => {
+      if (signedOutRef.current === userId) return;
       if (document.visibilityState === 'hidden' || hasAuthCookie(document.cookie)) return;
+      signedOutRef.current = userId;
       queryClient.clear();
       clearSongDraft();
       void clearPdfCache();
