@@ -67,6 +67,17 @@ describe('Story 9.1.14 (#696): unit-test coverage ratchet', () => {
 describe('Story 9.1.14 (#696): coverage in the CI unit job', () => {
   const steps = loadWorkflow('ci.yml').jobs.unit?.steps ?? [];
 
+  it('lets Dependabot bump vitest and its plugins in one pull request, majors too', () => {
+    const raw = readFileSync(path.join(process.cwd(), '.github/dependabot.yml'), 'utf8');
+    const groups = raw.slice(raw.indexOf('package-ecosystem: npm'));
+    const vitestGroup = groups.match(/\n {6}(\S+):\n {8}patterns: \[([^\]]*)\]/g) ?? [];
+    const match = vitestGroup.find((g) => g.includes('"vitest"') && g.includes('"@vitest/*"'));
+    expect(match, 'a group with patterns ["vitest", "@vitest/*"]').toBeDefined();
+    expect(match).not.toMatch(/update-types/);
+    // Dependabot puts a dependency in the first matching group, so this one goes first.
+    expect(groups.indexOf(match!)).toBeLessThan(groups.indexOf('npm-minor-and-patch:'));
+  });
+
   it('runs the unit tests once, with coverage', () => {
     const testRuns = steps
       .map((step) => step.run ?? '')
