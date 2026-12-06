@@ -195,3 +195,12 @@ describe('revoking a token', () => {
     expect(screen.queryByRole('button', { name: /^Revoke/ })).toBeNull();
   });
 });
+
+describe('how to connect', () => {
+  it('shows the MCP address of this site and where the token goes', async () => {
+    await renderSettings();
+    expect(screen.getByRole('heading', { name: 'How to connect' })).toBeTruthy();
+    expect(screen.getByText(`${window.location.origin}/api/mcp`)).toBeTruthy();
+    expect(screen.getByText('Authorization: Bearer <your-token>')).toBeTruthy();
+  });
+});
