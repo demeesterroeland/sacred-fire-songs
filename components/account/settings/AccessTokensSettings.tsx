@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, KeyRound, Loader2 } from "lucide-react";
 import { createAccessTokenAction } from "@/app/actions/accessTokens";
+import AccessTokenList from "@/components/account/settings/AccessTokenList";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -38,7 +39,7 @@ interface Props {
 }
 
 /** Settings → Access tokens (Story 8.1.2, #708): connect an AI assistant and cut it off again. */
-export default function AccessTokensSettings(_props: Props) {
+export default function AccessTokensSettings({ tokens }: Props) {
   const { t } = useLocale();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -156,6 +157,10 @@ export default function AccessTokensSettings(_props: Props) {
           {t("settings.tokens.create")}
         </Button>
       </form>
+
+      <hr className="border-line" />
+
+      <AccessTokenList tokens={tokens} />
 
       <Dialog open={secret !== null} onOpenChange={(open) => !open && closeReveal()}>
         <DialogContent
