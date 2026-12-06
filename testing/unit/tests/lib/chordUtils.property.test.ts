@@ -46,4 +46,14 @@ describe('parsing a song for the screen', () => {
       PROPERTY_RUN,
     );
   });
+
+  it('reads the same song again after it is written back (parse → serialise → parse)', () => {
+    fc.assert(
+      fc.property(chordProSong, (song) => {
+        const parsed = parseChordProForDisplay(song);
+        expect(normalised(parseChordProForDisplay(serialise(parsed)))).toEqual(normalised(parsed));
+      }),
+      PROPERTY_RUN,
+    );
+  });
 });
