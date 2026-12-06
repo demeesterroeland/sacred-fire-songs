@@ -18,13 +18,11 @@ test.beforeAll(async () => {
   const client = new pg.Client({ connectionString: DATABASE_URL });
   await client.connect();
   try {
-    // A public song whose ChordPro really contains chords.
-    const { rows } = await client.query<{ id: string }>(`
-      SELECT c.id FROM public.compositions c
-       WHERE c.is_public AND c.has_chords
-         AND EXISTS (SELECT 1 FROM public.song_versions v
-                      WHERE v.composition_id = c.id AND v.content_chordpro ~ '\\[[A-G]')
-       ORDER BY c.title LIMIT 1`);
+    // A fixed seed song (ANCHOR_SONGS in scripts/db/random-seeder.mjs) with four chord lines.
+    // The other songs are random: the first one by title can have a single lyric line.
+    const { rows } = await client.query<{ id: string }>(
+      `SELECT id FROM public.compositions WHERE is_public AND title = 'Danza del Cielo Curandero'`,
+    );
     songId = rows[0]?.id ?? '';
   } finally {
     await client.end();
@@ -37,7 +35,7 @@ const lyricPx = (page: Page) =>
 test.beforeEach(async ({ page }) => {
   await openSongControls(page);
   // #697: fail, never skip, on a seed gap: a skipped spec reads as green.
-  expect(songId, 'seed has no public song with chords (run: npx supabase db reset)').not.toBe('');
+  expect(songId, 'the seed song is missing (run: npx supabase db reset)').not.toBe('');
   // Start every test from the defaults on this device, in English.
   await page.goto(`/songs/${songId}`);
   await page.evaluate(() => {
