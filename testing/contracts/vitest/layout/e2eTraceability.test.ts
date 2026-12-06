@@ -133,3 +133,25 @@ describe('an @e2e scenario without an id tag', () => {
     expect(violations[0]).toContain('@scenario:<id>');
   });
 });
+
+describe('the allowlist of unlinked scenarios', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+  const link = `${SPEC_HEAD}test('opens', { tag: '@scenario:demo-opens' }, async () => {});\n`;
+
+  it('lets a listed scenario stay unlinked', () => {
+    const root = repo({ features: { 'demo.feature': scenario } });
+
+    expect(checkTraceability(root, ['demo-opens'])).toEqual([]);
+  });
+
+  it('fails when a listed scenario is now linked, until it is removed from the list', () => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': link } });
+
+    const violations = checkTraceability(root, ['demo-opens']);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('demo-opens');
+    expect(violations[0]).toMatch(/linked.*remove/i);
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+});
