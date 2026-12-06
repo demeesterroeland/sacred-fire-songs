@@ -1,0 +1,63 @@
+/**
+ * Story fragments → story table rows at release (#784).
+ *
+ * A work branch with a NEW story adds `docs/logbook/stories.d/<issue>-<slug>.md` instead of appending a row to
+ * the story table of its epic:
+ *
+ *     ---
+ *     story: 6.1.43
+ *     issue: 770
+ *     epic: 6.1
+ *     status: Implemented
+ *     pri: B                       (one line per table column; the key is the column header, "Blocked by" → blocked-by)
+ *     title: As a user, I want …
+ *     ---
+ *
+ * `npm run docs:release` (scripts/docs/release-stories.mjs) writes the row.
+ *
+ * Tested by testing/contracts/vitest/docs/. Spec: testing/bdd/features/docs-fragments.feature.
+ */
+
+const EMPTY_CELL = '—';
+const STORY_TABLE_RE = /^\|\s*Story\s*\|\s*Issue\s*\|/i;
+
+const tableCells = (line) => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+const columnKey = (header) => header.toLowerCase().replace(/\s+/g, '-');
+
+export function parseStoryFragment(text, fileName) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text ?? '');
+  if (!m) throw new Error(`${fileName}: a story fragment is a "---" front matter block`);
+  const fields = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    if (line.trim() === '') continue;
+    const kv = /^([a-z][a-z-]*):\s*(.*?)\s*$/.exec(line);
+    if (!kv) throw new Error(`${fileName}: cannot read front matter line "${line}"`);
+    fields[kv[1]] = kv[2];
+  }
+  const { story, issue, epic, status, ...cells } = fields;
+  return { fileName, story, issue: issue.replace(/^#/, ''), epic, status, cells };
+}
+
+function buildRow(header, fragment) {
+  const values = tableCells(header).map((column) => {
+    const key = columnKey(column);
+    if (key === 'story') return fragment.story;
+    if (key === 'issue') return `#${fragment.issue}`;
+    if (key === 'title') return `**[${fragment.status}]** ${fragment.cells.title}`;
+    return fragment.cells[key] || EMPTY_CELL;
+  });
+  return `| ${values.join(' | ')} |`;
+}
+
+/** Adds one row per fragment to the story table (`| Story | Issue | …`) under its `### Epic <id>:` heading. */
+export function addStoryRows(text, fragments) {
+  const lines = text.split('\n');
+  for (const fragment of fragments) {
+    const heading = lines.findIndex((l) => l.startsWith(`### Epic ${fragment.epic}:`));
+    const header = lines.findIndex((l, i) => i > heading && STORY_TABLE_RE.test(l));
+    let end = header;
+    while (end + 1 < lines.length && lines[end + 1].startsWith('|')) end++;
+    lines.splice(end + 1, 0, buildRow(lines[header], fragment));
+  }
+  return lines.join('\n');
+}
