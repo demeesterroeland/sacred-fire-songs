@@ -53,6 +53,14 @@ describe('data-dependent Playwright skips', () => {
     expect(findDataSkips('a.spec.ts', spec).map((v) => v.line)).toEqual([2, 3]);
   });
 
+  it('reports testInfo.skip and skipped or fixme describe blocks', () => {
+    const spec = `
+      testInfo.skip(!songId, 'no song in the seed');
+      test.describe.skip('reader', () => {});
+      test.describe.fixme('player', () => {});`;
+    expect(findDataSkips('a.spec.ts', spec).map((v) => v.line)).toEqual([2, 3, 4]);
+  });
+
   it('no E2E spec skips because of missing data', () => {
     const violations = sources('e2e').flatMap(({ file, source }) =>
       findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
