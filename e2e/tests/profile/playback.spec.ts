@@ -118,7 +118,7 @@ test('a paused recording plays again from the same button', { tag: '@scenario:6.
   await expect(pause).toBeVisible({ timeout: 10_000 });
 });
 
-test('the play button is a 44 px target and the row opens the song with that take', { tag: ['@scenario:6.1.37-play-button-44-px-target', '@scenario:6.1.37-open-take-song'] }, async ({ page }) => {
+test('the play button is a 44 px target and the row opens the song with that take', { tag: '@scenario:6.1.37-play-button-44-px-target' }, async ({ page }) => {
   await page.goto(`/users/${musicianId}`);
   const play = page.getByRole('button', { name: `Play ${FIRST}` });
   await expect(play).toBeVisible({ timeout: 15_000 });

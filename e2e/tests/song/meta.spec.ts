@@ -104,6 +104,10 @@ test('author and tags are links in both states; the chevron adds the rest', { ta
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(await links.count()).toBeGreaterThanOrEqual(collapsed);
+  // Every author and tag link is underlined without hover, not only the first one.
+  for (const link of await links.all()) {
+    expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine), await link.innerText()).toContain('underline');
+  }
   // Nothing is said twice.
   const names = await links.allTextContents();
   const text = (await page.getByTestId('song-meta-lines').first().innerText()).replace(/\s+/g, ' ');
