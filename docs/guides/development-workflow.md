@@ -85,6 +85,12 @@ The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**
 
 Thresholds only go up. If the check fails, add tests; do not lower a threshold or a floor.
 
+### Nightly mutation testing (#694)
+
+Mutation testing (Stryker) tells whether the unit tests of the pure logic in `lib/` could have failed: it mutates the code and expects a test to catch each change. It is slow (about 95 minutes), so it is **not** a PR check: `.github/workflows/mutation.yml` runs it every night on `develop` and on `workflow_dispatch`, and uploads the `mutation-report` artifact (open `mutation.html`). The run fails when the score drops below `thresholds.break` in `stryker.config.json`. To check a change locally, run one file: `npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2` (seconds to a few minutes; the HTML report is `reports/mutation/mutation.html`).
+
+**Raise the break value** after a full run (`npm run test:mutation`, nightly artifact or local) that measured at least a point more: round the new total score down into `thresholds.break` in `stryker.config.json` and `BREAK_FLOOR` in `testing/contracts/vitest/ci/mutation.test.ts`, together. If the nightly run fails, add or sharpen tests for the surviving mutants of the report; do not lower the value.
+
 ## 4. Promotion `develop` → `main` and Release
 
 **Goal**: Cut a versioned release.

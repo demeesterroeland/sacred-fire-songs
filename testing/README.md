@@ -34,6 +34,13 @@ FC_NUM_RUNS=20000 npx vitest run property --testTimeout=0  # more cases (no per-
 Both must be integers (`FC_NUM_RUNS` at least 1). A failure prints the seed and the shrunk counterexample; rerun with
 that `FC_SEED` (and the same `FC_NUM_RUNS`) to get it again.
 
+#### Mutation tests (Stryker)
+```bash
+npm run test:mutation                                              # full scope, about 95 minutes
+npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2   # one file
+```
+`stryker.config.json` mutates the pure logic of `lib/` (chord utils, ChordPro parsing, `lib/songs/**`, `lib/i18n/**`, minus the files that only wrap I/O) and runs the `unit` tests only. The report is `reports/mutation/mutation.html` (and `mutation.json`); Stryker's sandbox is `.stryker-tmp/`, both ignored by git and lint. Nightly CI (`mutation.yml`, not a PR check) uploads the report as the `mutation-report` artifact and fails below `thresholds.break` (80; baseline 81.21% on Dec 6, 2026). Lowest files at the baseline: `filterConfig.ts` 45%, `artistIndex.ts` 62%, `browseCounts.ts` 60%, `artistUtils.ts` 66%, `songDraft.ts` 68%, `chordUtils.ts` 77%. Open a surviving mutant in the HTML report: it shows the changed line and which tests ran; add the assertion that would have failed. To raise the break value see `docs/guides/development-workflow.md` §3.
+
 ### BDD (Cucumber, non-browser)
 Feature files live in `testing/bdd/features/*.feature`, steps in `testing/bdd/steps/`,
 shared fakes in `testing/support/`.
@@ -101,5 +108,6 @@ npm run test:perf:load     # Load test against URL
 - Unit tests: `reports/vitest/`
 - Cucumber results: `reports/cucumber/`
 - Coverage: `reports/coverage/`
+- Mutation: `reports/mutation/`
 - E2E reports: `reports/playwright/{html,artifacts}`
 - Performance results: `reports/performance/`
