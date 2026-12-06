@@ -84,6 +84,35 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** Codes of an error before anything was handed to the server: the mail cannot have gone out. */
+const NEVER_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EDNS', 'EHOSTUNREACH', 'ENETUNREACH', 'EAUTH', 'ETLS', 'EENVELOPE']);
+
+/**
+ * True only when the mail definitely did not go out: the server answered with a refusal (an SMTP reply of
+ * 4xx or 5xx) or was never reached (a failure while connecting, or before the message was handed over).
+ * Anything else (our own time cap, a connection that broke once the conversation had started) is unclear.
+ */
+function isDefiniteSendFailure(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const e = error as { code?: unknown; command?: unknown; responseCode?: unknown };
+  if (typeof e.responseCode === 'number' && e.responseCode >= 400 && e.responseCode < 600) return true;
+  if (typeof e.code === 'string' && NEVER_REACHED.has(e.code)) return true;
+  return e.command === 'CONN';
+}
+
+/** Records how the send ended; one retry when the answer is lost, so the record does not stay "reserved". */
+async function finishOnce(admin: AdminRpc, invitationId: string, sent: boolean, log: (message: string, detail?: string) => void): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const finished = await admin.rpc('fn_finish_singer_invite', { p_invitation_id: invitationId, p_sent: sent });
+      if (!finished.error) return;
+      log('recording the invitation failed', codeOf(finished.error));
+    } catch (error) {
+      log('recording the invitation failed', codeOf(error));
+    }
+  }
+}
+
 export async function saveSingerAttribution(deps: SingerAttributionDeps, input: SingerAttributionInput): Promise<SingerAttributionResult> {
   const user = deps.user;
   if (!user) return { success: false, error: 'Not authenticated' };
@@ -142,7 +171,11 @@ async function inviteStep(deps: SingerAttributionDeps, userId: string, recording
     const to = result.email;
     if (typeof invitationId !== 'string' || typeof to !== 'string' || !link) return 'none';
 
-    let sent = false;
+    // What became of the send: sent, failed (the server refused the mail or was never reached) or unknown.
+    // Only the first two are recorded. An unknown outcome (our own time cap, a broken connection after the
+    // conversation started) leaves the record "reserved": it blocks the address for 30 days, because the
+    // mail may well have gone out and one mail too few is better than a second one to a stranger.
+    let sendResult: 'sent' | 'failed' | 'unknown';
     try {
       const mail = buildSingerInviteEmail(
         {
@@ -152,13 +185,15 @@ async function inviteStep(deps: SingerAttributionDeps, userId: string, recording
         },
         deps.locale,
       );
-      sent = await withTimeout(deps.sendMail({ to: { name: '', address: to }, ...mail }), deps.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS);
+      const delivered = await withTimeout(deps.sendMail({ to: { name: '', address: to }, ...mail }), deps.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS);
+      sendResult = delivered ? 'sent' : 'failed';
     } catch (error) {
-      log('sending the invitation failed', codeOf(error));
+      sendResult = isDefiniteSendFailure(error) ? 'failed' : 'unknown';
+      log(sendResult === 'failed' ? 'sending the invitation failed' : 'sending the invitation ended unclear', codeOf(error));
     }
-    const finished = await admin.rpc('fn_finish_singer_invite', { p_invitation_id: invitationId, p_sent: sent });
-    if (finished.error) log('recording the invitation failed', codeOf(finished.error));
-    return sent ? 'sent' : 'send_failed';
+    if (sendResult === 'unknown') return 'send_unclear';
+    await finishOnce(admin, invitationId, sendResult === 'sent', log);
+    return sendResult === 'sent' ? 'sent' : 'send_failed';
   } catch (error) {
     log('the invitation step failed', codeOf(error));
     return 'error';
