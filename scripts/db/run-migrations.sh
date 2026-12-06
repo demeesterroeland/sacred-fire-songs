@@ -54,14 +54,16 @@ run_psql -c "
 " > /dev/null
 
 # Pre-flight: an applied version must belong to the file on disk, otherwise that
-# file would be skipped although it never ran.
+# file would be skipped although it never ran. This runner records the file name
+# without ".sql"; the Supabase CLI records it without the version prefix too.
 mismatches=0
 for f in "$MIGRATIONS_DIR"/*.sql; do
   [ -f "$f" ] || continue
   fname=$(basename "$f")
   ver="${fname%%_*}"
   recorded=$(run_psql -tA -c "SELECT name FROM supabase_migrations.schema_migrations WHERE version='$ver';")
-  if [ -n "$recorded" ] && [ "$recorded" != "${fname%.sql}" ]; then
+  name="${fname%.sql}"
+  if [ -n "$recorded" ] && [ "$recorded" != "$name" ] && [ "$recorded" != "${name#*_}" ]; then
     echo "[MIGRATOR] Error: version $ver is recorded as '$recorded' but the file on disk is $fname." >&2
     mismatches=$((mismatches + 1))
   fi
