@@ -48,11 +48,14 @@ export type McpAnonymousCaller = { kind: 'anonymous'; clientIp: string; supabase
 export type McpCaller = McpTokenCaller | McpAnonymousCaller;
 
 /**
- * Client address for the anonymous and failed-token limits: the last X-Forwarded-For entry, which
- * the nearest reverse proxy appends and a client cannot forge. Run the app behind a proxy that
- * appends it; without one, every caller shares the bucket "unknown" or the address it sent.
+ * Client address for the anonymous and refused-token limits.
+ * - `trustProxy` (server env `MCP_TRUST_PROXY=true`): the last X-Forwarded-For entry, which the
+ *   nearest reverse proxy appends and a client cannot forge.
+ * - Otherwise the header is ignored, because a client that reaches the app directly could send any
+ *   value and pick its own bucket. All callers then share the bucket "unknown".
  */
-export function clientIpFromHeaders(headers: Headers): string {
+export function clientIpFromHeaders(headers: Headers, trustProxy = false): string {
+  if (!trustProxy) return 'unknown';
   const forwarded = headers.get('x-forwarded-for');
   const last = forwarded
     ?.split(',')
@@ -82,7 +85,7 @@ export async function authenticateMcpRequest(
   request: Pick<Request, 'headers'>,
   deps: McpAuthDeps = defaultMcpAuthDeps()
 ): Promise<McpCaller> {
-  const ip = clientIpFromHeaders(request.headers);
+  const ip = clientIpFromHeaders(request.headers, deps.trustProxy === true);
   const credential = parseBearerToken(request.headers.get('authorization'));
 
   if (credential.kind === 'none') {
@@ -186,6 +189,7 @@ export function defaultMcpAuthDeps(): McpAuthDeps {
       return createSupabaseClient(url, key, { auth: sessionlessAuth });
     },
     jwtSecret: process.env.SUPABASE_JWT_SECRET?.trim() || undefined,
+    trustProxy: process.env.MCP_TRUST_PROXY?.trim().toLowerCase() === 'true',
     limiters,
   };
 }
