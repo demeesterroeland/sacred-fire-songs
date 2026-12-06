@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(93);
+SELECT plan(96);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -458,12 +458,36 @@ SELECT is(
   'suppressed',
   'an invitation that is being sent right now blocks a second one'
 );
+-- Review S1: an unclear outcome (nobody recorded how the send ended) must not lead to a second mail to a
+-- stranger, so a reserved record blocks the address for the whole 30 days, not for 10 minutes.
 UPDATE public.singer_invitations SET created_at = now() - interval '11 minutes' WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r6);
 SELECT is(
   pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330033')->>'outcome',
-  'reserved',
-  'one that has been "being sent" for more than 10 minutes was lost and blocks nobody'
+  'suppressed',
+  'a record that is still "being sent" after 11 minutes (the outcome is unknown) still blocks the address'
 );
+UPDATE public.singer_invitations SET created_at = now() - interval '29 days' WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r6);
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330034', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Oz', 'stale@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330034')->>'outcome',
+  'suppressed',
+  'and still after 29 days'
+);
+UPDATE public.singer_invitations SET created_at = now() - interval '31 days' WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r6);
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330035', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Oz', 'stale@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330035')->>'outcome',
+  'reserved',
+  'after 30 days the address can be invited again'
+);
+SELECT pg_temp.bart();
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330032'::uuid])),
+  0,
+  'an unknown outcome is not shown as "pending invite" to the owner who tried'
+);
+RESET ROLE;
 
 -- ── At most 5 per member per day; over the limit nothing is looked up ──
 SELECT pg_temp.new_day();
