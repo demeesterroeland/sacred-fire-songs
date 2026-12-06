@@ -73,10 +73,10 @@ export function isChordOrAlternative(token: string): boolean {
 /** Simplified chord of a chords-above line, e.g. C, C#m7, G/B, Dsus4. The flags migration mirrors this one. */
 const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)?$/;
 /**
- * `LINE_CHORD` plus the ♭/♯ signs. Still much narrower than `READABLE_CHORD` on purpose: on a line without brackets a
+ * `LINE_CHORD` plus the ♭/♯ signs and `ma` before a digit (`Cma7`; not `Ama` or `Amma`, which are words). Still much narrower than `READABLE_CHORD` on purpose: on a line without brackets a
  * sung word must not pass for a chord.
  */
-const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
+const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|ma(?=\d)|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
 
 /** More than half of the tokens of the line are chords of `chordPattern` (or `|`). */
 function isLineOfChords(line: string, chordPattern: RegExp): boolean {
