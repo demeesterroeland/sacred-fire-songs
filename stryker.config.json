@@ -10,7 +10,6 @@
     "lib/songs/**/*.ts",
     "lib/i18n/**/*.ts",
     "!lib/songs/serverQueries.ts",
-    "!lib/songs/queries.ts",
     "!lib/songs/fetchSong.ts",
     "!lib/i18n/server.ts"
   ],
