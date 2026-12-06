@@ -420,6 +420,17 @@ describe('a test that only the @headed projects run', () => {
     expect(violations[0]).toMatch(/@headed.*no CI job/);
   });
 
+  it.each([
+    ["test('opens @smoke @headed', { tag: '@scenario:demo-opens' }, async () => {});"],
+    ["test('opens', { tag: ['@headed', '@smoke', '@scenario:demo-opens'] }, async () => {});"],
+    ["test.describe('Recording @headed', () => {\n  test('opens @smoke', { tag: '@scenario:demo-opens' }, async () => {});\n});"],
+    ["test.describe('Recording @smoke', () => {\n  test('opens @headed', { tag: '@scenario:demo-opens' }, async () => {});\n});"],
+  ])('counts when it is also @smoke: the pull request job runs it in the headed projects (%#)', (declaration) => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': `${SPEC_HEAD}${declaration}\n` } });
+
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+
   it('lets the scenario stay on the allowlist, and is outweighed by a headless test with the same id', () => {
     const headed = `${SPEC_HEAD}test('opens @headed', { tag: '@scenario:demo-opens' }, async () => {});\n`;
     const both = `${headed}test('opens headless', { tag: '@scenario:demo-opens' }, async () => {});\n`;
