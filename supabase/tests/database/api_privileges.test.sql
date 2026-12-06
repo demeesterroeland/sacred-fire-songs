@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(15);
 
 -- Who may call what, and who may write which table. docs/design/db-schema.sql is generated from the migrations
 -- (#821), so the contract tests that compared its text with the migrations are gone; the grants they checked are
@@ -30,7 +30,10 @@ SELECT is(
   'signed-in-only functions: authenticated can execute, anon and service_role cannot'
 );
 
--- 2. Internal functions and trigger functions: no API role can execute them
+-- 2. Internal functions and trigger functions: neither an anonymous nor a signed-in caller can execute them.
+-- Only the API roles a migration revokes are asserted. A new function is granted to service_role by default on
+-- some Supabase images (CLI 3.x) and not on others (CLI 2.113), so a service_role revoke is asserted only for the
+-- functions whose migration makes it.
 SELECT is(
   (SELECT coalesce(string_agg(sig, ', ' ORDER BY sig), '')
      FROM unnest(ARRAY[
@@ -42,10 +45,23 @@ SELECT is(
        'public.fn_close_link_suggestions_on_visibility_change()'
      ]) AS sig
     WHERE has_function_privilege('anon', sig, 'EXECUTE')
-       OR has_function_privilege('authenticated', sig, 'EXECUTE')
-       OR has_function_privilege('service_role', sig, 'EXECUTE')),
+       OR has_function_privilege('authenticated', sig, 'EXECUTE')),
   '',
-  'internal functions: no API role can execute them'
+  'internal functions: anon and authenticated cannot execute them'
+);
+
+SELECT is(
+  (SELECT coalesce(string_agg(sig, ', ' ORDER BY sig), '')
+     FROM unnest(ARRAY[
+       'public.fn_track_catalog_edit()',
+       'public.fn_assert_can_review_link(uuid, uuid)',
+       'public.fn_link_song_as_version_core(uuid, uuid, uuid)',
+       'public.fn_close_link_suggestions_on_song_delete()',
+       'public.fn_close_link_suggestions_on_visibility_change()'
+     ]) AS sig
+    WHERE has_function_privilege('service_role', sig, 'EXECUTE')),
+  '',
+  'internal functions whose migration revokes service_role as well: service_role cannot execute them'
 );
 
 -- 3. The filter counts are read-only and open to every API role
