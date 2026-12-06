@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { McpAuthError } from './errors';
-import { mintPatSessionJwt } from './jwt';
+import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
 import { createRateLimiter, MCP_RATE_LIMITS, type RateLimiter, type RateLimitResult } from './rateLimit';
 import { PAT_SCOPES, type PatScope } from './scopes';
 import { hashPatToken, parseBearerToken } from './token';
@@ -96,7 +96,7 @@ export async function authenticateMcpRequest(
 
   if (credential.kind === 'malformed') throw refuseCredential(deps, ip);
 
-  if (!deps.jwtSecret) {
+  if (!deps.jwtSecret || deps.jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 

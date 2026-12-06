@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 export const PAT_JWT_MAX_TTL_SECONDS = 300;
 
 /** Supabase requires a JWT secret of at least 32 characters. */
-const MIN_SECRET_LENGTH = 32;
+export const MIN_JWT_SECRET_LENGTH = 32;
 
 export type MintPatSessionJwtInput = {
   ownerId: string;
@@ -31,8 +31,8 @@ export function mintPatSessionJwt(input: MintPatSessionJwtInput): string {
   if (!Number.isInteger(ttl) || ttl < 1 || ttl > PAT_JWT_MAX_TTL_SECONDS) {
     throw new Error(`A token session JWT lives 1 to at most ${PAT_JWT_MAX_TTL_SECONDS} seconds.`);
   }
-  if (!secret || secret.length < MIN_SECRET_LENGTH) {
-    throw new Error(`The JWT secret must have at least ${MIN_SECRET_LENGTH} characters.`);
+  if (!secret || secret.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(`The JWT secret must have at least ${MIN_JWT_SECRET_LENGTH} characters.`);
   }
 
   const iat = input.nowSeconds ?? Math.floor(Date.now() / 1000);
