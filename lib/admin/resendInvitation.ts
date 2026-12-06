@@ -54,6 +54,32 @@ const isRateLimited = (error: AuthErrorLike) =>
 
 const isBanned = (user: AuthUserState, now: number) => !!user.banned_until && new Date(user.banned_until).getTime() > now;
 
+/**
+ * What the user detail page shows about the invitation: `resendable` (button), `confirmed` (the link was
+ * used or the account was created with a one-time password: the admin hands over a one-time password
+ * instead), or null (nothing: the account is in use, suspended, never invited, or unreadable).
+ */
+export type InvitationPanelState = 'resendable' | 'confirmed' | null;
+
+export async function fetchInvitationPanelState(
+  admin: Pick<SupabaseClient, 'auth'> | null,
+  userId: string,
+  profile: { status?: string | null; invited_at?: string | null; last_seen_at: string | null },
+): Promise<InvitationPanelState> {
+  // Only an account that the users list calls "Invited" needs a look at the auth user.
+  if (!admin || profile.status === 'suspended' || !profile.invited_at || profile.last_seen_at) return null;
+  try {
+    const { data, error } = await admin.auth.admin.getUserById(userId);
+    if (error || !data.user) return null;
+    const user = data.user;
+    if (isBanned(user, Date.now()) || user.last_sign_in_at) return null;
+    return isInvitationPending(user) ? 'resendable' : 'confirmed';
+  } catch (err) {
+    console.error('[resendInvitation] auth lookup threw', err);
+    return null;
+  }
+}
+
 export async function resendInvitation(deps: ResendInvitationDeps, targetUserId: unknown): Promise<ResendInvitationResult> {
   // 1. Active admin only, decided here on the server.
   const access = await deps.access();
