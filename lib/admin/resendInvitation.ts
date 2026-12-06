@@ -1,0 +1,70 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { safeParse, uuid } from '@/lib/validation/schemas';
+import type { AdminAccessResult } from './userQueries';
+import type { ResendInvitationResult } from './inviteTypes';
+
+/**
+ * Admin resends the invitation of an account that was invited by e-mail and has not accepted yet
+ * (Story 3.6.9, #714).
+ *
+ * Pure of Next.js: the admin check, the secret-key client and the link target are passed in
+ * (`lib/actions/adminUsers.ts` builds them), so the rules run in unit tests. Never import this from a
+ * client component: it works with the secret key.
+ *
+ * The mail comes from `inviteUserByEmail` again, not from `generateLink`: for an address that was invited
+ * and not confirmed, the auth server keeps the account (same user id), sends a new mail from the invite
+ * template with a fresh link, and the earlier link stops working. The role and the profile are never
+ * touched and an account is never deleted here, whatever fails: the account existed before this call.
+ */
+
+export interface ResendInvitationDeps {
+  access: () => Promise<Pick<AdminAccessResult, 'authorized' | 'user'>>;
+  /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
+  admin: Pick<SupabaseClient, 'auth' | 'from'> | null;
+  /** Where the link lands (`<site>/auth/finish-registration`); null = no site URL configured. Resolved lazily. */
+  redirectTo: () => Promise<string | null>;
+}
+
+export async function resendInvitation(deps: ResendInvitationDeps, targetUserId: unknown): Promise<ResendInvitationResult> {
+  // 1. Active admin only, decided here on the server.
+  const access = await deps.access();
+  if (!access.authorized || !access.user) return { ok: false, error: 'unauthorized' };
+
+  // 2. Valid target UUID and a secret-key client.
+  const parsed = safeParse(uuid, targetUserId);
+  if ('error' in parsed) return { ok: false, error: 'notFound' };
+  const targetId = parsed.data;
+  const admin = deps.admin;
+  if (!admin) return { ok: false, error: 'notConfigured' };
+
+  // 3. The profile and the auth user.
+  const { data: profile, error: lookupError } = await admin
+    .from('profiles')
+    .select('id, email, role, status')
+    .eq('id', targetId)
+    .maybeSingle();
+  if (lookupError) {
+    console.error('[resendInvitation] profile lookup failed', lookupError);
+    return { ok: false, error: 'failed' };
+  }
+  if (!profile) return { ok: false, error: 'notFound' };
+
+  const redirectTo = await deps.redirectTo();
+  if (!redirectTo) return { ok: false, error: 'siteNotConfigured' };
+
+  // 4. The mail: a fresh link for the same account.
+  const invited = await admin.auth.admin.inviteUserByEmail(profile.email, { redirectTo });
+  if (invited.error || !invited.data.user) {
+    console.error('[resendInvitation] invite failed', invited.error);
+    return { ok: false, error: 'failed' };
+  }
+
+  // 5. The audit entry.
+  const { error: auditError } = await admin.from('admin_audit_log').insert({
+    actor_id: access.user.id,
+    action: 'user_invite_resent',
+    target_user_id: targetId,
+    details: { role: profile.role, email: profile.email },
+  });
+  return { ok: true, userId: targetId, email: profile.email, auditLogged: !auditError };
+}
