@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(43);
+SELECT plan(49);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for recordings domain
 SELECT ok(
@@ -57,6 +57,12 @@ VALUES ('51111111-1111-4111-8111-111111110001', 'Recording Test Song', 'a0eebc99
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
 VALUES ('52222222-2222-4222-8222-222222220001', '51111111-1111-4111-8111-111111110001', 'Main', '[Am]Take test', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13');
 
+INSERT INTO public.compositions (id, title, owner_id, is_public)
+VALUES ('51111111-1111-4111-8111-111111110002', 'Private Recording Test Song', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false);
+
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+VALUES ('52222222-2222-4222-8222-222222220002', '51111111-1111-4111-8111-111111110002', 'Private Main', '[Am]Private take test', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13');
+
 INSERT INTO public.user_recordings (
   id, user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed, singer_email
 )
@@ -64,7 +70,8 @@ VALUES
   ('53333333-3333-4333-8333-333333330001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Public Consented',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec1.webm', true,  true,  'consent@example.com'),
   ('53333333-3333-4333-8333-333333330002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Public No Consent',  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec2.webm', true,  false, 'noconsent@example.com'),
   ('53333333-3333-4333-8333-333333330003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Private Shared',     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec3.webm', false, false, 'shared@example.com'),
-  ('53333333-3333-4333-8333-333333330004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Private Unshared',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec4.webm', false, false, 'private@example.com');
+  ('53333333-3333-4333-8333-333333330004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Private Unshared',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec4.webm', false, false, 'private@example.com'),
+  ('53333333-3333-4333-8333-333333330005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220002', 'Private Song Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec5.webm', true, true, 'private-song@example.com');
 
 INSERT INTO storage.objects (id, bucket_id, name, owner)
 VALUES
@@ -86,10 +93,11 @@ SELECT is(
     '53333333-3333-4333-8333-333333330001',
     '53333333-3333-4333-8333-333333330002',
     '53333333-3333-4333-8333-333333330003',
-    '53333333-3333-4333-8333-333333330004'
+    '53333333-3333-4333-8333-333333330004',
+    '53333333-3333-4333-8333-333333330005'
   )),
   1,
-  'user_recordings: anon sees only public recordings with singer consent confirmed'
+  'user_recordings: anon sees only consented takes on public songs'
 );
 
 SELECT throws_ok(
@@ -147,9 +155,10 @@ SELECT is(
     '53333333-3333-4333-8333-333333330001',
     '53333333-3333-4333-8333-333333330002',
     '53333333-3333-4333-8333-333333330003',
-    '53333333-3333-4333-8333-333333330004'
+    '53333333-3333-4333-8333-333333330004',
+    '53333333-3333-4333-8333-333333330005'
   )),
-  4,
+  5,
   'user_recordings: owner reads all own recordings'
 );
 
@@ -174,6 +183,22 @@ SELECT throws_ok(
   '42501',
   NULL,
   'user_recordings: cannot insert recording claiming another user_id'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = false
+    WHERE id = '53333333-3333-4333-8333-333333330001'$$,
+  '23514',
+  NULL,
+  'user_recordings: publishing without consent is refused by the database'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.user_recordings SET is_public = true
+    WHERE id = '53333333-3333-4333-8333-333333330005'$$,
+  'P0001',
+  NULL,
+  'user_recordings: publishing a take on a private composition is refused by the database'
 );
 
 SELECT is(
@@ -213,10 +238,11 @@ SELECT is(
     '53333333-3333-4333-8333-333333330001',
     '53333333-3333-4333-8333-333333330002',
     '53333333-3333-4333-8333-333333330003',
-    '53333333-3333-4333-8333-333333330004'
+    '53333333-3333-4333-8333-333333330004',
+    '53333333-3333-4333-8333-333333330005'
   )),
-  3,
-  'user_recordings: signed-in recipient reads public takes plus shared private take, never unshared'
+  2,
+  'user_recordings: signed-in recipient reads consented public takes plus shared private take, never unshared'
 );
 
 SELECT is(
@@ -235,8 +261,8 @@ SELECT is(
     '54444444-4444-4444-8444-444444440003',
     '54444444-4444-4444-8444-444444440004'
   )),
-  3,
-  'storage.objects: signed-in recipient reads public and shared rehearsal audio, never unshared'
+  2,
+  'storage.objects: signed-in recipient reads consented public and shared rehearsal audio, never unshared'
 );
 
 SELECT is(
@@ -286,10 +312,11 @@ SELECT is(
     '53333333-3333-4333-8333-333333330001',
     '53333333-3333-4333-8333-333333330002',
     '53333333-3333-4333-8333-333333330003',
-    '53333333-3333-4333-8333-333333330004'
+    '53333333-3333-4333-8333-333333330004',
+    '53333333-3333-4333-8333-333333330005'
   )),
-  2,
-  'user_recordings: unrelated member sees public recordings only, never private shared takes'
+  1,
+  'user_recordings: unrelated member sees only consented public takes, never private or shared takes'
 );
 
 SELECT is(
@@ -328,6 +355,33 @@ SELECT is(
   )),
   0,
   'claim_recording_share_email: second call is idempotent and returns zero rows'
+);
+
+SELECT is(
+  (SELECT is_public FROM public.user_recordings
+   WHERE id = '53333333-3333-4333-8333-333333330002'),
+  false,
+  'migration repair: take without consent is no longer public'
+);
+
+SELECT is(
+  (SELECT is_public FROM public.user_recordings
+   WHERE id = '53333333-3333-4333-8333-333333330005'),
+  false,
+  'migration repair: take on private composition is no longer public'
+);
+
+SELECT lives_ok(
+  $$UPDATE public.compositions SET is_public = false
+    WHERE id = '51111111-1111-4111-8111-111111110001'$$,
+  'compositions: public composition can become private'
+);
+
+SELECT is(
+  (SELECT is_public FROM public.user_recordings
+   WHERE id = '53333333-3333-4333-8333-333333330001'),
+  false,
+  'composition privacy trigger: public composition hides its public takes'
 );
 
 -- Recipient removes share -> trigger removes share notification too
