@@ -43,3 +43,41 @@ describe('an @e2e scenario without a Playwright test', () => {
     expect(violations[0]).toContain('@scenario:demo-opens');
   });
 });
+
+const SPEC_HEAD = "import { test } from '@playwright/test';\n";
+
+describe('an @e2e scenario with a Playwright test that links to it', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+
+  it('passes when the test names the id in its tag option', () => {
+    const root = repo({
+      features: { 'demo.feature': scenario },
+      specs: {
+        'demo/demo.spec.ts': `${SPEC_HEAD}test('the demo opens', { tag: '@scenario:demo-opens' }, async ({ page }) => {});\n`,
+      },
+    });
+
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+
+  it('passes when the id is one of several tags, or on the enclosing describe', () => {
+    const root = repo({
+      features: {
+        'demo.feature': feature(
+          '  @e2e @scenario:in-array\n  Scenario: In an array\n    Then x',
+          '  @e2e @scenario:in-describe\n  Scenario: In a describe\n    Then x',
+        ),
+      },
+      specs: {
+        'demo/demo.spec.ts': `${SPEC_HEAD}
+test('array', { tag: ['@smoke', '@scenario:in-array'] }, async () => {});
+test.describe('group', { tag: '@scenario:in-describe' }, () => {
+  test('inner', async () => {});
+});
+`,
+      },
+    });
+
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+});
