@@ -22,7 +22,7 @@ const migration = normalise(read('supabase/migrations/20261206210000_link_credit
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
 describe('db-schema.sql: link credited recordings (Story 3.6.8)', () => {
-  it.each(['fn_link_credited_recordings', 'fn_on_auth_user_email_confirmed'])(
+  it.each(['fn_link_credited_recordings', 'fn_restore_credited_recordings', 'fn_on_auth_user_email_confirmed'])(
     '%s matches the migration and pins search_path',
     (name) => {
       const inSchema = fn(schema, name);
@@ -30,12 +30,15 @@ describe('db-schema.sql: link credited recordings (Story 3.6.8)', () => {
       expect(inSchema).toBe(fn(migration, name));
       expect(inSchema).toContain('security definer');
       expect(inSchema).toContain("set search_path = ''");
+      expect(inSchema).toContain("set lock_timeout = '2s'");
     }
   );
 
   it('keeps both functions away from the API roles; only trusted server code may link', () => {
     expect(schema).toContain('revoke all on function public.fn_link_credited_recordings(uuid) from public, anon, authenticated;');
     expect(schema).toContain('grant execute on function public.fn_link_credited_recordings(uuid) to service_role;');
+    expect(schema).toContain('revoke all on function public.fn_restore_credited_recordings(uuid, text) from public, anon, authenticated;');
+    expect(schema).toContain('grant execute on function public.fn_restore_credited_recordings(uuid, text) to service_role;');
     expect(schema).toContain('revoke all on function public.fn_on_auth_user_email_confirmed() from public, anon, authenticated;');
     expect(schema).not.toMatch(/grant execute on function public\.fn_on_auth_user_email_confirmed/);
   });

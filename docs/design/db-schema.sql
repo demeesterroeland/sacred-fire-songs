@@ -424,6 +424,42 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_link_credited_recordings(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_link_credited_recordings(uuid) TO service_role;
 
+-- Gives the credit back when an account that was just linked is removed again (the rollback of an
+-- admin-created account whose later steps failed): the address goes back on the takes that were linked
+-- to it, the profile is cleared and the owners' notifications about that account go. Internal, for trusted
+-- server code only. Deliberately not a trigger on profile deletion: that would write back the address of
+-- someone who deleted their own account.
+CREATE OR REPLACE FUNCTION public.fn_restore_credited_recordings(p_user_id uuid, p_email text)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+SET lock_timeout = '2s'
+AS $$
+DECLARE
+  v_restored integer;
+BEGIN
+  IF p_user_id IS NULL OR nullif(btrim(p_email), '') IS NULL THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.user_recordings ur
+     SET singer_profile_id = NULL,
+         singer_email = lower(btrim(p_email))
+   WHERE ur.singer_profile_id = p_user_id;
+  GET DIAGNOSTICS v_restored = ROW_COUNT;
+
+  DELETE FROM public.notifications n
+   WHERE n.actor_id = p_user_id
+     AND n.type = 'credited_singer_linked';
+
+  RETURN v_restored;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_restore_credited_recordings(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_restore_credited_recordings(uuid, text) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.fn_on_auth_user_email_confirmed()
 RETURNS trigger
 LANGUAGE plpgsql
