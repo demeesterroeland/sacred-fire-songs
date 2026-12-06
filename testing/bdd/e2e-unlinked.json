@@ -1,5 +1,5 @@
 {
-  "count": 27,
+  "count": 29,
   "scenarios": [
     "6.1.10-row-44-px-controls-does",
     "6.1.11-version-link-opens-version-coexists",
@@ -19,9 +19,11 @@
     "song-member-can-view-but-not",
     "song-member-creates-playlist",
     "song-mini-player-keeps-playing-while",
+    "song-recording-limits",
     "song-recording-playing-downloading-deleting-take",
     "song-search-feedback",
     "song-search-test-returns-within-budget",
+    "song-uploading-audio-file-recording",
     "song-youtube-spotify-but-no",
     "song-youtube-spotify-soundcloud-references",
     "validation-1-search-options-use-accent",

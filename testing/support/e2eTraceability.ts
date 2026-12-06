@@ -84,6 +84,11 @@ export interface PlaywrightLink {
   location: string;
   /** The issue of a `test.fixme(true, '#<issue>: …')` that skips the test (or its describe); null when it runs. */
   quarantine: string | null;
+  /**
+   * The test, or a describe around it, has `@headed` in its title or tags. The full-suite job runs only the headless
+   * projects (`grepInvert: /@headed/` in playwright.config.ts), so no CI job runs it.
+   */
+  headed: boolean;
 }
 
 export interface PlaywrightLinks {
@@ -95,6 +100,7 @@ export interface PlaywrightLinks {
 }
 
 const TEST_CALL = /^test(\.(only|skip|fixme|fail))?$/;
+const HEADED = /@headed/;
 const DESCRIBE_CALL = /^test\.describe(\.(serial|parallel|only|skip|fixme))*$/;
 
 const isFunction = (node: ts.Node | undefined): node is ts.ArrowFunction | ts.FunctionExpression =>
@@ -159,9 +165,14 @@ function linksOf(file: string, source: string): PlaywrightLinks {
       return entry.text.startsWith(SCENARIO_TAG_PREFIX) ? [entry.text.slice(SCENARIO_TAG_PREFIX.length)] : [];
     });
 
+  /** Playwright greps the title and the tags: `@headed` in either selects the test for the headed projects only. */
+  const headedIn = (call: ts.CallExpression) =>
+    HEADED.test(call.arguments[0]?.getText() ?? '') || tagEntries(call.arguments[1]).some((entry) => HEADED.test(entry.getText()));
+
   interface Scope {
     ids: string[];
     quarantine: string | null;
+    headed: boolean;
   }
   const visit = (node: ts.Node, scope: Scope) => {
     const body = ts.isCallExpression(node) ? node.arguments[node.arguments.length - 1] : undefined;
@@ -176,18 +187,20 @@ function linksOf(file: string, source: string): PlaywrightLinks {
         const inner = {
           ids: [...scope.ids, ...idsOf(node)],
           quarantine: scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body),
+          headed: scope.headed || headedIn(node),
         };
         ts.forEachChild(node, (child) => visit(child, inner));
         return;
       }
       if (TEST_CALL.test(callee)) {
         const quarantine = scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body);
-        for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine });
+        const headed = scope.headed || headedIn(node);
+        for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine, headed });
       }
     }
     ts.forEachChild(node, (child) => visit(child, scope));
   };
-  visit(sf, { ids: [], quarantine: quarantineIn(sf) });
+  visit(sf, { ids: [], quarantine: quarantineIn(sf), headed: false });
   return result;
 }
 
@@ -211,8 +224,9 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const scenarios = readE2eScenarios(root);
   const { links, unreadable, misplaced } = readPlaywrightLinks(root);
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
-  const proven = new Set(links.filter((link) => !link.quarantine).map((link) => link.id));
+  const proven = new Set(links.filter((link) => !link.quarantine && !link.headed).map((link) => link.id));
   const quarantined = (id: string) => links.filter((link) => link.id === id && link.quarantine);
+  const headedOnly = (id: string) => links.filter((link) => link.id === id && link.headed);
 
   const untagged = scenarios
     .filter((scenario) => !scenario.id)
@@ -230,7 +244,11 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
     .filter((scenario) => scenario.id && SCENARIO_ID.test(scenario.id) && !proven.has(scenario.id) && !listed.has(scenario.id))
     .map((scenario) => {
       const skipped = quarantined(scenario.id!);
-      if (skipped.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
+      if (skipped.length === 0) {
+        const headed = headedOnly(scenario.id!);
+        if (headed.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
+        return `${describeScenario(scenario)} is only linked by @headed tests, which no CI job runs: ${headed.map((link) => link.location).join(', ')}; link a headless test or put the scenario on the allowlist`;
+      }
       const where = skipped.map((link) => `${link.location} (${link.quarantine})`).join(', ');
       return `${describeScenario(scenario)} is only linked by quarantined tests, which prove nothing: ${where}; fix the bug or put the scenario on the allowlist`;
     });
