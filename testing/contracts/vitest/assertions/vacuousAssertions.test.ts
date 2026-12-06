@@ -88,6 +88,12 @@ describe('weak presence assertions', () => {
     expect(findWeakPresence('a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
   });
 
+  it('does not exempt Playwright locators in e2e, which never throw', () => {
+    const spec = `
+      expect(page.getByRole('button')).toBeTruthy();`;
+    expect(findWeakPresence('e2e/tests/a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
+  });
+
   it('no test uses toBeTruthy or toBeDefined where it could assert a value', () => {
     const violations = [...sources('testing'), ...sources('e2e')]
       .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
