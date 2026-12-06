@@ -165,3 +165,65 @@ describe('two parallel work branches', () => {
     expect(tryMerge(cwd, 'row-b').status).not.toBe(0);
   });
 });
+
+// Story fragments (#784): two story PRs of the same epic used to append a row to the same table and a bullet to
+// the same list. Now each adds one file in docs/logbook/stories.d/ and `npm run docs:release` folds them in.
+describe('two parallel story branches', () => {
+  const EPICS = 'docs/logbook/epic&user stories.md';
+  const DESIGN = 'docs/design/application-analysis&design.md';
+  const epics = '### Epic 6.1: UX\n\n| Story | Issue | Title |\n|---|---|---|\n| 6.1.1 | #1 | **[Implemented]** First |\n\nAfter the table.\n';
+  const design = '### 6.12 Gate\n* **First (Story 6.1.1, #1):** one.\n\n### 6.13 Next\n';
+  const storyFile = (id: string, issue: string) =>
+    `---\nstory: ${id}\nissue: ${issue}\nepic: 6.1\nstatus: Implemented\ntitle: Story ${id}\nsection: 6.12\nprogress: **Part (Story ${id}, #${issue}):** text.\n---\n`;
+
+  it('merge without a conflict, and npm run docs:release folds both in story-id order', () => {
+    const cwd = join(tmp, 'stories');
+    mkdirSync(cwd);
+    git(cwd, 'init', '-q', '-b', 'develop');
+    cpSync(join(REPO, 'scripts/docs'), join(cwd, 'scripts/docs'), { recursive: true });
+    cpSync(join(REPO, 'package.json'), join(cwd, 'package.json'));
+    write(cwd, EPICS, epics);
+    write(cwd, DESIGN, design);
+    write(cwd, 'docs/logbook/stories.d/README.md', '# Story fragments\n');
+    for (const f of ['master-tasks.md', 'master-walkthrough.md', 'master-timetracking.md']) write(cwd, `docs/logbook/${f}`, '# M\n');
+    git(cwd, 'add', '-A');
+    git(cwd, 'commit', '-q', '-m', 'base');
+    for (const [branch, id, issue] of [['story-b', '6.1.3', '103'], ['story-a', '6.1.2', '102']]) {
+      git(cwd, 'switch', '-q', '-c', branch, 'develop');
+      write(cwd, `docs/logbook/stories.d/${issue}-x.md`, storyFile(id, issue));
+      git(cwd, 'add', '-A');
+      git(cwd, 'commit', '-q', '-m', branch);
+    }
+    git(cwd, 'switch', '-q', 'develop');
+    expect(tryMerge(cwd, 'story-b').status).toBe(0);
+    const second = tryMerge(cwd, 'story-a');
+    expect(second.status, second.stdout + second.stderr).toBe(0);
+
+    execFileSync('npm', ['run', '--silent', 'docs:release'], { cwd, env: GIT_ENV, encoding: 'utf8' });
+
+    expect(read(cwd, EPICS)).toBe(epics.replace('First |\n', 'First |\n| 6.1.2 | #102 | **[Implemented]** Story 6.1.2 |\n| 6.1.3 | #103 | **[Implemented]** Story 6.1.3 |\n'));
+    expect(read(cwd, DESIGN)).toBe(
+      design.replace('one.\n', 'one.\n\n* **Part (Story 6.1.2, #102):** text.\n\n* **Part (Story 6.1.3, #103):** text.\n'),
+    );
+    expect(git(cwd, 'status', '--porcelain', 'docs/logbook/stories.d')).toMatch(/D docs\/logbook\/stories\.d\/102-x\.md\n.*D docs\/logbook\/stories\.d\/103-x\.md/);
+  });
+
+  // #791: a bad changelog fragment must stop the release before any step writes.
+  it('npm run docs:release writes nothing when a changelog fragment is invalid', () => {
+    const cwd = join(tmp, 'bad-changelog');
+    mkdirSync(cwd);
+    cpSync(join(REPO, 'scripts/docs'), join(cwd, 'scripts/docs'), { recursive: true });
+    cpSync(join(REPO, 'package.json'), join(cwd, 'package.json'));
+    write(cwd, EPICS, epics);
+    write(cwd, DESIGN, design);
+    write(cwd, 'docs/logbook/stories.d/102-x.md', storyFile('6.1.2', '102'));
+    write(cwd, 'docs/logbook/changelog.d/102-bad.md', 'file: docs/logbook/epic&user stories.md\ndate: 2026-12-06\nno front matter\n');
+
+    const run = spawnSync('npm', ['run', '--silent', 'docs:release'], { cwd, env: GIT_ENV, encoding: 'utf8' });
+
+    expect(run.status).not.toBe(0);
+    expect(read(cwd, EPICS)).toBe(epics);
+    expect(read(cwd, DESIGN)).toBe(design);
+    expect(read(cwd, 'docs/logbook/stories.d/102-x.md')).toBe(storyFile('6.1.2', '102'));
+  });
+});

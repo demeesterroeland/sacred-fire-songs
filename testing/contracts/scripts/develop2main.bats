@@ -118,6 +118,18 @@ add_docs_tooling_commit() {
   [ ! -s "$GH_LOG" ]
 }
 
+@test "stops before any gh call when story fragments are pending on develop (#784)" {
+  add_docs_tooling_commit
+  mkdir -p docs/logbook/stories.d
+  printf -- '---\nstory: 6.1.43\nissue: 770\nepic: 6.1\nstatus: Implemented\ntitle: T\n---\n' > docs/logbook/stories.d/770-x.md
+  git add -A && git commit -q -m "docs: story fragment" && git push -q origin develop
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"docs/logbook/stories.d/770-x.md"* ]]
+  [[ "$output" == *"npm run docs:release"* ]]
+  [ ! -s "$GH_LOG" ]
+}
+
 @test "stops when the logbook masters on develop lag behind the session fragments" {
   add_docs_tooling_commit
   printf '# S\n\n## Tasks\n\n- [x] a\n\n## Walkthrough\n\nw\n\n## Time\n\n| Date | Activity | Hours |\n| --- | --- | --- |\n| 2026-12-02 | **W**: x | 1.0 |\n' > docs/logbook/sessions/2026-12-02-1-x.md

@@ -13,7 +13,7 @@
  * promoted to `main`, scripts/docs/release-changelogs.mjs gives every fragment the next version of its target
  * file, writes the changelog row and the header and deletes the fragment.
  *
- * Tested by testing/unit/tests/docs/. Spec: testing/bdd/features/docs-fragments.feature.
+ * Tested by testing/unit/tests/docs/. Spec: testing/bdd/features/docs/docs-fragments.feature.
  */
 
 export const FRAGMENT_DIR = 'changelog.d';

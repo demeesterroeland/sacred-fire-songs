@@ -6,7 +6,8 @@
 #
 # Steps:
 # 1. Check that origin/develop has commits that origin/main does not have, and that its docs
-#    fragments are released (#670): no pending `changelog.d/` fragment, logbook masters up to date.
+#    fragments are released (#670): no pending `changelog.d/` or `stories.d/` (#784) fragment, logbook
+#    masters up to date.
 #    Versions and generated masters are written by `npm run docs:release` on a chore branch that
 #    is merged into develop first (this script never commits to develop). `--skip-docs-check` bypasses.
 # 2. Open (or reuse) the promotion PR develop → main and wait for all checks.
@@ -99,21 +100,25 @@ echo "🌿 origin/develop is $AHEAD commit(s) ahead of origin/main."
 docs_release_pending() {
   git cat-file -e origin/develop:scripts/docs/release-changelogs.mjs 2>/dev/null || return 0
   command -v node >/dev/null 2>&1 || { echo "⚠️  node not found; docs fragments not checked."; return 0; }
-  local tmp rc=0 fragments="" masters=""
+  local tmp rc=0 stories="" fragments="" masters=""
   tmp="$(mktemp -d)"
   git archive origin/develop docs scripts/docs | tar -x -C "$tmp"
+  if [[ -f "$tmp/scripts/docs/release-stories.mjs" ]]; then
+    stories="$(node "$tmp/scripts/docs/release-stories.mjs" --root "$tmp" --check 2>&1)" || rc=1
+  fi
   fragments="$(node "$tmp/scripts/docs/release-changelogs.mjs" --root "$tmp" --check 2>&1)" || rc=1
   masters="$(node "$tmp/scripts/docs/build-logbook.mjs" --root "$tmp" --check 2>&1)" || rc=1
   rm -rf "$tmp"
   if [[ "$rc" -ne 0 ]]; then
     echo "❌ origin/develop has docs fragments that are not released yet:"
+    [[ -z "$stories" ]] || echo "$stories" | sed 's/^/   /'
     [[ -z "$fragments" ]] || echo "$fragments" | sed 's/^/   /'
     [[ -z "$masters" ]] || echo "$masters" | sed 's/^/   /'
     echo ""
     echo "   Release them first, through a PR into develop (this script never commits to develop):"
     echo "     git switch -c chore/docs-release-<date> origin/develop"
     echo "     npm run docs:release"
-    echo "     git add -A docs && git commit -m 'chore(docs): release changelog versions and logbook masters'"
+    echo "     git add -A docs && git commit -m 'chore(docs): release stories, changelog versions and logbook masters'"
     echo "   Merge that PR, then run this script again (or pass --skip-docs-check)."
   fi
   return "$rc"

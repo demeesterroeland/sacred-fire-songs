@@ -42,6 +42,10 @@ What was built and why, the decisions, the assumptions the owner has to confirm.
 - One row per piece of work in `## Time`: ISO date, activity (Markdown allowed, no `|`), hours as a plain number (`0.75`).
 - Never edit `master-tasks.md`, `master-walkthrough.md` or `master-timetracking.md` on a work branch. They are **frozen history + a marker line + a generated block**.
 
+## New stories
+
+A new story does not append to the story table or the design progress list either: add `docs/logbook/stories.d/<issue>-<slug>.md` (see its README). `npm run docs:release` writes the table row and the progress bullet.
+
 ## The masters are generated
 
 `npm run docs:logbook` (`scripts/docs/build-logbook.mjs`) rebuilds everything below the marker line `<!-- logbook:generated-below … -->` of the three masters from the fragments in this folder, in date order (then file name), and writes the time total (history 310.8 hours plus all fragment rows). It is deterministic: running it twice gives the same files. `npm run docs:logbook -- --check` exits 1 when a master is out of date.

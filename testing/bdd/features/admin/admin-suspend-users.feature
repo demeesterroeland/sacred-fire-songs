@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Admin suspends and reactivates user accounts (Story 3.6.3, issue #276)
-# Version: 1.2 | Date: Dec 5, 2026
+# Version: 1.3 | Date: Dec 6, 2026
 #
 # Living Gherkin description of suspending and reactivating a user account (Epic 3.6 #257).
 # Same layering as testing/bdd/features/admin/admin-users.feature:
@@ -19,6 +19,7 @@
 # through the API). The user's songs, versions, recordings and playlists are never touched.
 #
 # Changelog
+#   1.3 – Dec 6, 2026 – Issue #785: the browser notices that the proxy cleared a suspended session.
 #   1.2 – Dec 5, 2026 – Auth exceptions roll back the database change; failed reactivation restores the original suspension metadata.
 #   1.1 – Dec 5, 2026 – Review fixes: retrying repairs a half-done ban; every table with RLS carries the write guard.
 #   1.0 – Dec 5, 2026 – Initial catalogue for Story 3.6.3 acceptance criteria.
@@ -172,6 +173,17 @@ Feature: Admin suspends and reactivates user accounts
     @seed
     Scenario: Every table with row-level security carries the suspension write guard
       Then every public table with row-level security has the three "Suspended accounts" policies
+
+  Rule: The browser notices that the server cleared a suspended session
+
+    # The header behaviour (navigation, focus, guest header) is covered by
+    # testing/unit/tests/components/common/headerSessionGone.test.tsx.
+    @unit
+    Scenario: The cleared session cookie tells the browser the session is gone
+      Given the browser holds the session cookie in two chunks and another cookie
+      Then the browser sees a server session
+      When the server clears the session cookies of the suspended user
+      Then the browser sees no server session
 
   Rule: The audit log is for admins
 

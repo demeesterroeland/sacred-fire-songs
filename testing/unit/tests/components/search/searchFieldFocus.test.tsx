@@ -60,6 +60,8 @@ beforeEach(() => {
   push.mockClear();
   pathname = '/songs';
   authUser = null;
+  // A signed-in header always has the session cookie; without it the header signs out (#785).
+  document.cookie = 'sb-auth-token=test; path=/';
   window.localStorage.clear();
   window.localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(['fuego']));
 });

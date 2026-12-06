@@ -127,3 +127,50 @@ describe('checkDocsGuard', () => {
     expect(r).toEqual({ ok: true, errors: [], warnings: [] });
   });
 });
+
+// Story fragments (#784): a NEW story row or progress bullet goes through docs/logbook/stories.d/; changing the
+// line of an existing story stays in place.
+describe('checkDocsGuard: story rows and progress bullets', () => {
+  const EPICS = 'docs/logbook/epic&user stories.md';
+  const check = (filename: string, patch: string, head = 'feat/300-x') => checkDocsGuard({ head, files: [{ filename, status: 'modified', patch }] });
+  const storyWarnings = (r: { warnings: string[] }) => r.warnings.filter((w) => w.includes('stories.d'));
+
+  it('warns about a new row in a story table and names the story', () => {
+    const r = check(EPICS, '@@ -1,2 +1,3 @@\n | 6.1.42 | #768 | old |\n+| 6.1.43 | #770 | — | B | **[Implemented]** new | — |\n');
+    expect(r.ok).toBe(true);
+    expect(storyWarnings(r)).toHaveLength(1);
+    expect(storyWarnings(r)[0]).toContain('6.1.43');
+    expect(storyWarnings(r)[0]).toContain(EPICS);
+  });
+
+  it('accepts a status change of an existing row', () => {
+    const r = check(EPICS, '@@ -1 +1 @@\n-| 6.1.41 | #621 | **[Planned]** logo |\n+| 6.1.41 | #621 | **[Implemented]** logo |\n');
+    expect(storyWarnings(r)).toEqual([]);
+  });
+
+  it('exempts the docs release branch', () => {
+    const r = check(EPICS, '@@ -1 +1,2 @@\n+| 6.1.43 | #770 | new |\n', 'chore/docs-release-2026-12-06');
+    expect(r.warnings).toEqual([]);
+  });
+
+  const DESIGN = 'docs/design/application-analysis&design.md';
+
+  it.each([
+    '+* **Remembered sign-in mode (Story 6.1.43, #770):** a cookie.',
+    '+  * **[x]** Story 3.6.12 a new admin story',
+  ])('warns about a new progress bullet: %s', (line) => {
+    const r = check(DESIGN, `@@ -1 +1,2 @@\n a\n${line}\n`);
+    expect(r.ok).toBe(true);
+    expect(storyWarnings(r)).toHaveLength(1);
+    expect(storyWarnings(r)[0]).toContain(DESIGN);
+  });
+
+  it('accepts an edit of an existing bullet and prose that only mentions a story', () => {
+    const r = check(
+      DESIGN,
+      '@@ -1,2 +1,3 @@\n-  * **[ ]** Story 3.6.7 export\n+  * **[x]** Story 3.6.7 export\n+* **Review page:** also reachable since Story 6.2.35 (#779).\n',
+    );
+    expect(storyWarnings(r)).toEqual([]);
+  });
+});
+
