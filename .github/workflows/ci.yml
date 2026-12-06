@@ -138,7 +138,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # Ratchet: fails when coverage drops below the thresholds in vitest.config.ts
+      - run: npm run test:coverage
       - name: Upload Vitest reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -149,6 +150,30 @@ jobs:
       - name: Summarize Vitest reports
         if: always()
         run: echo "### Vitest reports" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: reports/coverage/
+          retention-days: 14
+      - name: Summarize coverage
+        if: always()
+        run: |
+          report=reports/coverage/coverage-summary.json
+          {
+            echo "### Unit-test coverage"
+            echo
+            if [ -f "$report" ]; then
+              echo "| Metric | Coverage | Covered |"
+              echo "| --- | --- | --- |"
+              jq -r '.total as $t
+                | ("lines", "statements", "functions", "branches") as $m
+                | "| \($m[0:1] | ascii_upcase)\($m[1:]) | \($t[$m].pct)% | \($t[$m].covered)/\($t[$m].total) |"' "$report"
+            else
+              echo "No coverage report was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   bdd:
     runs-on: ubuntu-latest
