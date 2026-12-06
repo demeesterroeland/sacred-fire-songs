@@ -543,3 +543,186 @@ Then('the browser sees a server session', function (this: BrowserCookies) {
 Then('the browser sees no server session', function (this: BrowserCookies) {
   assert.equal(seesServerSession(this), false);
 });
+
+// ---------------------------------------------------------------------------
+// @seed: SECURITY DEFINER functions that write (issue #717)
+// ---------------------------------------------------------------------------
+
+/** Fixed ids; every fixture lives in the scenario's rolled-back transaction. */
+const SONG_A = '71700000-0000-4000-8000-000000000001';
+const SONG_B = '71700000-0000-4000-8000-000000000002';
+const SUGGESTION = '71700000-0000-4000-8000-000000000003';
+const EDITED_AT = '2026-12-06T10:00:00.000Z';
+
+async function twoPublicSongs(owner: Account) {
+  await asOwner(
+    `INSERT INTO public.compositions (id, title, owner_id, is_public)
+     VALUES ($1, 'Suspension source 717', $3, true), ($2, 'Suspension target 717', $3, true)`,
+    [SONG_A, SONG_B, await idOf(owner)],
+  );
+}
+
+async function suggestionByMember(status: 'open' | 'declined') {
+  await twoPublicSongs('member');
+  await asOwner(
+    `INSERT INTO public.song_link_suggestions
+       (id, source_id, target_id, source_title, target_title, suggested_by, status, reviewed_at)
+     VALUES ($1, $2, $3, 'Suspension source 717', 'Suspension target 717', $4, $5::text,
+       CASE WHEN $5::text = 'declined' THEN now() END)`,
+    [SUGGESTION, SONG_A, SONG_B, await idOf('member'), status],
+  );
+}
+
+interface WritingCall {
+  arrange: () => Promise<void>;
+  sql: string;
+  params: () => Promise<unknown[]>;
+}
+
+const WRITING_CALLS: Record<string, WritingCall> = {
+  fn_suggest_song_link: {
+    arrange: () => twoPublicSongs('member'),
+    sql: 'SELECT public.fn_suggest_song_link($1, $2, NULL)',
+    params: async () => [SONG_A, SONG_B],
+  },
+  fn_withdraw_song_link_suggestion: {
+    arrange: () => suggestionByMember('open'),
+    sql: 'SELECT public.fn_withdraw_song_link_suggestion($1)',
+    params: async () => [SUGGESTION],
+  },
+  fn_decline_song_link_suggestion: {
+    arrange: () => suggestionByMember('open'),
+    sql: 'SELECT public.fn_decline_song_link_suggestion($1, NULL)',
+    params: async () => [SUGGESTION],
+  },
+  fn_accept_song_link_suggestion: {
+    arrange: () => suggestionByMember('open'),
+    sql: 'SELECT public.fn_accept_song_link_suggestion($1, false)',
+    params: async () => [SUGGESTION],
+  },
+  fn_link_song_as_version: {
+    arrange: () => twoPublicSongs('gatekeeper'),
+    sql: 'SELECT public.fn_link_song_as_version($1, $2)',
+    params: async () => [SONG_A, SONG_B],
+  },
+  fn_reopen_song_link_suggestion: {
+    arrange: () => suggestionByMember('declined'),
+    sql: 'SELECT public.fn_reopen_song_link_suggestion($1)',
+    params: async () => [SUGGESTION],
+  },
+  fn_clear_catalog_edit: {
+    arrange: async () => {
+      await twoPublicSongs('member');
+      await asOwner(`UPDATE public.compositions SET edited_in_app = true, edited_at = $2 WHERE id = $1`, [
+        SONG_A,
+        EDITED_AT,
+      ]);
+    },
+    sql: `SELECT public.fn_clear_catalog_edit('song', $1, $2)`,
+    params: async () => [SONG_A, EDITED_AT],
+  },
+  admin_set_user_role: {
+    arrange: async () => {},
+    sql: `SELECT public.admin_set_user_role($1, 'gatekeeper')`,
+    params: async () => [await idOf('member')],
+  },
+  fn_admin_set_user_suspension: {
+    arrange: async () => {},
+    sql: SUSPEND_SQL,
+    params: async () => [await idOf('member'), 'Scenario reason'],
+  },
+};
+
+function writingCall(name: string): WritingCall {
+  const call = WRITING_CALLS[name];
+  assert.ok(call, `No scenario call for ${name}`);
+  return call;
+}
+
+Given(/^the (member|gatekeeper|admin) can use "(\w+)"$/, async function (who: Account, name: string) {
+  // Suspending an admin needs a second active admin (fn_guard_last_active_admin).
+  if (who === 'admin') {
+    await asOwner(`UPDATE public.profiles SET role = 'admin' WHERE id = $1`, [await idOf('gatekeeper')]);
+  }
+  await writingCall(name).arrange();
+});
+
+Given('the gatekeeper is suspended', async function () {
+  await asOwner(`UPDATE public.profiles SET status = 'suspended', suspended_at = now() WHERE id = $1`, [
+    await idOf('gatekeeper'),
+  ]);
+});
+
+When(
+  /^the (member|gatekeeper|admin) calls "(\w+)" with a token that is still valid$/,
+  async function (this: SongBddWorld, who: Account, name: string) {
+    const call = writingCall(name);
+    await writeAs(this, who, call.sql, await call.params());
+  },
+);
+
+Then('the call succeeds', function (this: SongBddWorld) {
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+});
+
+interface FunctionRow extends QueryResultRow {
+  name: string;
+  signature: string;
+  definer: boolean;
+  callable: boolean;
+  definition: string;
+}
+
+const WRITE_STATEMENT =
+  /\b(?:insert\s+into|delete\s+from|truncate|merge\s+into)\b|\bupdate\s+(?:only\s+)?[a-z_][\w."]*(?:\s+(?:as\s+)?[a-z_]\w*)?\s+set\b/i;
+
+/**
+ * Names of the public functions that write: a write statement in their own body, or a call of a
+ * function that does (fn_accept_song_link_suggestion only writes through its core).
+ */
+function writingFunctions(rows: FunctionRow[]): Set<string> {
+  const writing = new Set(rows.filter((r) => WRITE_STATEMENT.test(r.definition)).map((r) => r.name));
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const row of rows) {
+      if (writing.has(row.name)) continue;
+      if ([...writing].some((callee) => new RegExp(`\\b${callee}\\s*\\(`).test(row.definition))) {
+        writing.add(row.name);
+        grew = true;
+      }
+    }
+  }
+  return writing;
+}
+
+Then(
+  'every writing SECURITY DEFINER function that {string} can execute calls fn_is_suspended\\(\\)',
+  async function (role: string) {
+    const { rows } = await asOwner(
+      `SELECT p.proname AS name,
+              p.oid::regprocedure::text AS signature,
+              p.prosecdef AS definer,
+              p.prorettype <> 'trigger'::regtype AND has_function_privilege($1, p.oid, 'EXECUTE') AS callable,
+              regexp_replace(pg_get_functiondef(p.oid), '--[^\n]*|/\\*.*?\\*/', '', 'g') AS definition
+         FROM pg_proc p
+        WHERE p.pronamespace = 'public'::regnamespace AND p.prokind IN ('f', 'p')`,
+      [role],
+    );
+    const all = rows as FunctionRow[];
+    // The header repeats the function's own name, so only the body counts.
+    const bodies = all.map((r) => ({ ...r, definition: r.definition.slice(r.definition.indexOf('AS $')) }));
+    const writing = writingFunctions(bodies);
+    const checked = bodies.filter((r) => r.definer && r.callable && writing.has(r.name));
+
+    // Guards the detector itself: a direct writer and one that writes only through a helper.
+    for (const known of ['fn_suggest_song_link', 'fn_accept_song_link_suggestion']) {
+      assert.ok(checked.some((r) => r.name === known), `${known} was not detected as a writing function`);
+    }
+    const missing = checked
+      .filter((r) => !/\bfn_is_suspended\s*\(/.test(r.definition))
+      .map((r) => r.signature)
+      .sort();
+    assert.deepEqual(missing, [], `Writing SECURITY DEFINER functions without fn_is_suspended(): ${missing.join(', ')}`);
+  },
+);
