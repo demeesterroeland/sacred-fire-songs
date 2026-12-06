@@ -73,7 +73,7 @@ BEGIN
     SELECT 1 FROM public.singer_invitations i
      WHERE i.inviter_id = p_user_id AND i.recording_id = p_recording_id AND i.email_norm = v_email
        AND i.created_at > now() - c_retry_window
-       AND (i.status IN ('sent', 'linked', 'suppressed') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
+       AND (i.status IN ('sent', 'linked') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
   ) THEN
     RETURN jsonb_build_object('outcome', 'unchanged');
   END IF;
@@ -100,6 +100,20 @@ BEGIN
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
     VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
     RETURN jsonb_build_object('outcome', 'linked');
+  END IF;
+
+  -- One invitation per address per 30 days, whoever the owner is. A send that is still under way counts
+  -- (10 minutes), one that was lost does not; a failed send never counts. The attribution is saved either
+  -- way, and the caller cannot tell this from any other outcome.
+  IF EXISTS (
+    SELECT 1 FROM public.singer_invitations i
+     WHERE i.email_norm = v_email
+       AND i.created_at > now() - c_retry_window
+       AND (i.status = 'sent' OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
+  ) THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'suppressed', now());
+    RETURN jsonb_build_object('outcome', 'suppressed');
   END IF;
 
   IF NOT p_can_send THEN
