@@ -231,3 +231,13 @@ describe('release-stories.mjs: a "|" in the text', () => {
     expect(read(DESIGN)).toContain('* **Mode (Story 6.1.43, #770):** `a | b`.\n');
   });
 });
+
+describe('release-stories.mjs: a compact list', () => {
+  it('gets a blank line on both sides of a bullet placed before a later story', () => {
+    write(DESIGN, '### 6.12 Gate\n* **One (Story 6.1.1, #1):** a.\n* **Nine (Story 6.1.90, #9):** b.\n');
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'section: 6.12', 'progress: **New (Story 6.1.43, #770):** n.']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(DESIGN)).toBe('### 6.12 Gate\n* **One (Story 6.1.1, #1):** a.\n\n* **New (Story 6.1.43, #770):** n.\n\n* **Nine (Story 6.1.90, #9):** b.\n');
+  });
+});
