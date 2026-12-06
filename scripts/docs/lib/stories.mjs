@@ -42,7 +42,7 @@ export function parseStoryFragment(text, fileName) {
     const kv = /^([a-z][a-z-]*):\s*(.*?)\s*$/.exec(line);
     if (!kv) fail(`cannot read front matter line "${line}"`);
     if (kv[1] in fields) fail(`"${kv[1]}:" is given twice`);
-    fields[kv[1]] = kv[2].replace(/(?<!\\)\|/g, '\\|');
+    fields[kv[1]] = kv[2];
   }
   const { story, issue, epic, status, section, progress, ...cells } = fields;
   if (!/^\d+(\.\d+)+$/.test(story ?? '')) fail('missing or unreadable "story:" (the story id, like 6.1.43)');
@@ -72,7 +72,7 @@ function buildRow(header, fragment) {
     if (key === 'status') return `[${fragment.status}]`;
     if (key === 'title' && !hasStatusColumn) return `**[${fragment.status}]** ${fragment.cells.title}`;
     return fragment.cells[key] || EMPTY_CELL;
-  });
+  }).map((value) => value.replace(/(?<!\\)\|/g, '\\|'));
   return `| ${values.join(' | ')} |`;
 }
 
