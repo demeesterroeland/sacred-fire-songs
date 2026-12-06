@@ -152,6 +152,21 @@ describe('checkRatchet: the baseline tightens', () => {
     expect(result.message).not.toContain('Replace "unit"');
   });
 
+  it('prints the replacement entry when the change looks like a rename', () => {
+    const result = checkRatchet('unit', entry('a', 'old name'), [pending('a', 7), pending('new name', 12)]);
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(
+      `If this is a rename, replace "unit" in testing/bdd/pending-baseline.json with:\n"unit": ${JSON.stringify(entry('a', 'new name'), null, 2)}`,
+    );
+  });
+
+  it('never offers a replacement entry that raises the baseline', () => {
+    const result = checkRatchet('unit', entry('done'), [pending('new one', 12), pending('another', 15)]);
+
+    expect(result.message).not.toContain('replace "unit"');
+  });
+
   it('fails when the baseline count does not match its scenario list', () => {
     const result = checkRatchet('unit', { count: 5, scenarios: entry('a').scenarios }, [pending('a', 7)]);
 
