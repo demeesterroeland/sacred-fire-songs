@@ -224,6 +224,34 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(mostRunning).toBeLessThanOrEqual(10);
   });
 
+  it('serves a token that worked before while junk tokens fill every other lookup slot (#808)', async () => {
+    const { deps, resolvePat } = fixture({ trustProxy: false });
+    await authenticateMcpRequest(withToken(), deps);
+
+    // Junk lookups hang: first the normal slots fill up, then (past the refused-token limit) the throttled ones.
+    const hanging: ((value: null) => void)[] = [];
+    resolvePat.mockImplementation((hash: string) =>
+      hash === hashPatToken(TOKEN)
+        ? Promise.resolve({ tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read'] })
+        : new Promise((resolve) => hanging.push(resolve))
+    );
+    const flood = (count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        refusal(authenticateMcpRequest(withToken(`sfs_pat_${String(i).padStart(48, 'f')}`), deps))
+      );
+    const junk = flood(300);
+    for (let i = 0; i < 2; i += 1) await refusal(authenticateMcpRequest(request({ authorization: 'Bearer nope' }), deps));
+    junk.push(...flood(300));
+
+    const outcome = await authenticateMcpRequest(withToken(), deps).catch((error: McpAuthError) => error);
+    expect(outcome).toMatchObject({ kind: 'token', tokenId: TOKEN_ID });
+
+    // Let the flood drain.
+    resolvePat.mockImplementation(async () => null);
+    for (const finish of hanging) finish(null);
+    await Promise.all(junk);
+  });
+
   it('does not count a valid token as refused after its lookup', async () => {
     const { deps } = fixture();
     for (let i = 0; i < 4; i += 1) await authenticateMcpRequest(withToken(), deps);
