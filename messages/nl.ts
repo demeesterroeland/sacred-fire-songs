@@ -1399,6 +1399,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Je hebt je aangemeld met een eenmalig wachtwoord. Kies je eigen wachtwoord om verder te gaan.",
   "auth.updatePassword.chooseTitle": "Kies een nieuw wachtwoord",
   "auth.updatePassword.notConfigured": "Een nieuw wachtwoord kan hier niet worden opgeslagen: de server mist zijn beheersleutel. Vraag een beheerder om hulp.",
+  "auth.updatePassword.tooLong": "Dat wachtwoord is te lang. Gebruik hoogstens 72 bytes: ongeveer 72 letters, minder met letters met accent, symbolen of emoji.",
   "admin.suspend.badge": "Geschorst",
   "admin.suspend.heading": "Toegang tot het account",
   "admin.suspend.activeNote": "Dit account kan inloggen.",

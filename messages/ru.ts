@@ -1402,6 +1402,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Вы вошли с одноразовым паролем. Выберите собственный пароль, чтобы продолжить.",
   "auth.updatePassword.chooseTitle": "Выберите новый пароль",
   "auth.updatePassword.notConfigured": "Здесь нельзя сохранить новый пароль: на сервере не задан административный ключ. Обратитесь к администратору.",
+  "auth.updatePassword.tooLong": "Этот пароль слишком длинный. Используйте не более 72 байт: около 72 букв, меньше — с буквами с диакритикой, символами или эмодзи.",
   "admin.suspend.badge": "Заблокирован",
   "admin.suspend.heading": "Доступ к учётной записи",
   "admin.suspend.activeNote": "Эта учётная запись может входить.",

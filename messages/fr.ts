@@ -1400,6 +1400,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Vous vous êtes connecté avec un mot de passe à usage unique. Choisissez votre propre mot de passe pour continuer.",
   "auth.updatePassword.chooseTitle": "Choisissez un nouveau mot de passe",
   "auth.updatePassword.notConfigured": "Impossible d'enregistrer un nouveau mot de passe ici : il manque la clé d'administration du serveur. Demandez de l'aide à un administrateur.",
+  "auth.updatePassword.tooLong": "Ce mot de passe est trop long. Utilisez au plus 72 octets : environ 72 lettres, moins avec des lettres accentuées, des symboles ou des emoji.",
   "admin.suspend.badge": "Suspendu",
   "admin.suspend.heading": "Accès au compte",
   "admin.suspend.activeNote": "Ce compte peut se connecter.",

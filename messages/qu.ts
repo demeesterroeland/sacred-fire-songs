@@ -1407,6 +1407,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Huk kutilla llamk'achiy contraseñawan yaykurqanki. Puriyta munaspaqa, qanpa contraseñaykita akllay.",
   "auth.updatePassword.chooseTitle": "Musuq contraseña akllay",
   "auth.updatePassword.notConfigured": "Kaypi musuq contraseñata waqaychayta manam atinkichu: kay servidorpa kamachiy llavenqa pisin. Huk kamachiqmanta yanapayta mañakuy.",
+  "auth.updatePassword.tooLong": "Chay contraseñaqa nisqa hatunmi. Aswan 72 bytes llamk'achiy: 72 qillqa hina, aswan pisi tilde qillqakunawan, ruraykunawan icha emojiwan.",
   "admin.suspend.badge": "Harkasqa",
   "admin.suspend.heading": "Huñuman yaykuy",
   "admin.suspend.activeNote": "Kay huñuqa yaykuyta atin.",

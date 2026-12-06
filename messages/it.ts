@@ -1400,6 +1400,7 @@ const it: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Hai effettuato l'accesso con una password monouso. Scegli la tua password per continuare.",
   "auth.updatePassword.chooseTitle": "Scegli una nuova password",
   "auth.updatePassword.notConfigured": "Qui non è possibile salvare una nuova password: al server manca la chiave di amministrazione. Chiedi aiuto a un amministratore.",
+  "auth.updatePassword.tooLong": "Quella password è troppo lunga. Usa al massimo 72 byte: circa 72 lettere, meno con lettere accentate, simboli o emoji.",
   "admin.suspend.badge": "Sospeso",
   "admin.suspend.heading": "Accesso all'account",
   "admin.suspend.activeNote": "Questo account può accedere.",

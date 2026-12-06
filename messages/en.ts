@@ -1398,6 +1398,7 @@ const en = {
   "auth.notice.passwordChangeRequired": "You signed in with a one-time password. Choose your own password to continue.",
   "auth.updatePassword.chooseTitle": "Choose a new password",
   "auth.updatePassword.notConfigured": "A new password cannot be saved here: this server is missing its admin key. Ask an admin for help.",
+  "auth.updatePassword.tooLong": "That password is too long. Use at most 72 bytes: about 72 letters, fewer with accented letters, symbols or emoji.",
   "admin.suspend.badge": "Suspended",
   "admin.suspend.heading": "Account access",
   "admin.suspend.activeNote": "This account can sign in.",

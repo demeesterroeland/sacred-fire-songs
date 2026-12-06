@@ -1400,6 +1400,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   "auth.notice.passwordChangeRequired": "Has iniciado sesión con una contraseña de un solo uso. Elige tu propia contraseña para continuar.",
   "auth.updatePassword.chooseTitle": "Elige una contraseña nueva",
   "auth.updatePassword.notConfigured": "No se puede guardar una contraseña nueva aquí: al servidor le falta su clave de administración. Pide ayuda a un administrador.",
+  "auth.updatePassword.tooLong": "Esa contraseña es demasiado larga. Usa como máximo 72 bytes: unas 72 letras, menos con letras acentuadas, símbolos o emoji.",
   "admin.suspend.badge": "Suspendida",
   "admin.suspend.heading": "Acceso a la cuenta",
   "admin.suspend.activeNote": "Esta cuenta puede iniciar sesión.",
