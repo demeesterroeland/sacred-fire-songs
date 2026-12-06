@@ -22,6 +22,10 @@ services:
       - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-http://localhost:55321}
       - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
       - SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY:-${SERVICE_ROLE_KEY:-}}
+      # No literal fallback: an unset secret makes access token requests answer 503 (#709).
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET:-${JWT_SECRET:-}}
+      # true only behind a reverse proxy that appends X-Forwarded-For (MCP rate limits per address, #709).
+      - MCP_TRUST_PROXY=${MCP_TRUST_PROXY:-false}
       - SITE_URL=${SITE_URL:-http://localhost:3000}
       - SMTP_HOST=${SMTP_HOST:-}
       - SMTP_PORT=${SMTP_PORT:-587}

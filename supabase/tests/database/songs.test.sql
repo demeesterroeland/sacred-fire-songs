@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(54);
+SELECT plan(64);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -371,6 +371,97 @@ SELECT is(
   (SELECT edited_in_app FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110007'),
   false,
   'catalog edit trigger: service_role updates are not marked as app edits'
+);
+
+-- ── SONG FLAGS (Story 7.1.1 / D1.1, #551) ──────────────────────────────────────────
+-- compositions.has_chords / has_melody are derived in the database: a trigger on song_versions recomputes
+-- them, and a direct write of the flags (a client, an import) is derived again from the versions.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '', true);
+SELECT set_config('request.jwt.claim.role', '', true);
+
+SELECT has_trigger('public', 'song_versions', 'trg_sync_song_flags', 'song_versions: trg_sync_song_flags exists');
+SELECT has_trigger('public', 'compositions', 'trg_derive_song_flags', 'compositions: trg_derive_song_flags exists');
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'fn_sync_song_flags' AND p.prosecdef
+      AND EXISTS (SELECT 1 FROM unnest(p.proconfig) cfg WHERE cfg LIKE 'search_path=%')
+  ),
+  'SECURITY DEFINER function public.fn_sync_song_flags pins search_path'
+);
+
+SELECT ok(
+  NOT has_function_privilege('authenticated', 'public.fn_recompute_song_flags(uuid)', 'execute')
+  AND NOT has_function_privilege('anon', 'public.fn_recompute_song_flags(uuid)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_sync_song_flags()', 'execute'),
+  'song flags: API roles cannot call the recompute or trigger functions'
+);
+
+-- Review N1 of PR #792: the pure rule helpers run only inside the owner's functions; fn_has_chords costs CPU on
+-- bracket-heavy input, so the API roles cannot call them as RPCs.
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_has_chords(text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_has_chords(text)', 'execute')
+  AND NOT has_function_privilege('anon', 'public.fn_split_alternative_chords(text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_split_alternative_chords(text)', 'execute')
+  AND NOT has_function_privilege('anon', 'public.fn_version_has_melody(text, text, text, text)', 'execute')
+  AND NOT has_function_privilege('authenticated', 'public.fn_version_has_melody(text, text, text, text)', 'execute'),
+  'song flags: API roles cannot call the pure rule helpers'
+);
+
+INSERT INTO public.compositions (id, title, owner_id, is_public)
+VALUES ('11111111-1111-4111-8111-111111110551', 'pgTAP Flags Song', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true);
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+VALUES ('22222222-2222-4222-8222-222222220551', '11111111-1111-4111-8111-111111110551', 'Main', 'Only words',
+        'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13');
+
+SELECT is(
+  (SELECT ROW(has_chords, has_melody)::text FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110551'),
+  '(f,f)',
+  'song flags: a lyrics-only song has neither flag'
+);
+
+-- An import that writes the song with flags but without (matching) versions.
+INSERT INTO public.compositions (id, title, owner_id, is_public, has_chords, has_melody)
+VALUES ('11111111-1111-4111-8111-111111110552', 'pgTAP Flags Import', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, true);
+SELECT is(
+  (SELECT ROW(has_chords, has_melody)::text FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110552'),
+  '(f,f)',
+  'song flags: an insert with flags but no versions is derived to (false, false)'
+);
+
+-- The owner's app writes stale flags: they are derived again from the versions.
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+UPDATE public.compositions SET has_chords = true, has_melody = true WHERE id = '11111111-1111-4111-8111-111111110551';
+RESET ROLE;
+SELECT is(
+  (SELECT ROW(has_chords, has_melody)::text FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110551'),
+  '(f,f)',
+  'song flags: a client write of the flags is derived again from the versions'
+);
+
+-- The owner's app saves chords and a melody notation on the version: the trigger sets both flags.
+SET LOCAL ROLE authenticated;
+UPDATE public.song_versions SET content_chordpro = '[Am]Words', melody_notation = 'C D E'
+ WHERE id = '22222222-2222-4222-8222-222222220551';
+RESET ROLE;
+SELECT is(
+  (SELECT ROW(has_chords, has_melody)::text FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110551'),
+  '(t,t)',
+  'song flags: saving a version with chords and a melody sets both flags'
+);
+
+-- A client cannot clear derived flags either.
+SET LOCAL ROLE authenticated;
+UPDATE public.compositions SET has_chords = false, has_melody = false WHERE id = '11111111-1111-4111-8111-111111110551';
+RESET ROLE;
+SELECT is(
+  (SELECT ROW(has_chords, has_melody)::text FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110551'),
+  '(t,t)',
+  'song flags: a client cannot clear flags that the versions support'
 );
 
 SELECT * FROM finish();
