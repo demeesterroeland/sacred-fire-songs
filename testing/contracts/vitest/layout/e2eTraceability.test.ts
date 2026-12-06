@@ -98,7 +98,7 @@ test('renamed scenario', { tag: '@scenario:demo-was-renamed' }, async () => {});
     const violations = checkTraceability(root, []);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain('e2e/tests/demo/demo.spec.ts:4');
+    expect(violations[0]).toContain('e2e/tests/demo/demo.spec.ts:5');
     expect(violations[0]).toContain('@scenario:demo-was-renamed');
   });
 });
