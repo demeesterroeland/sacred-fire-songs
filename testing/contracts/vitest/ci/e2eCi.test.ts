@@ -16,7 +16,7 @@ describe('PR E2E local Supabase contract', () => {
   it('runs PR smoke tests against a local Supabase stack', () => {
     expect(prJob, 'e2e-pr job').toBeDefined();
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
-    expect(scripts).toContain('supabase/setup-cli@');
+    expect(actionRefs(wf)).toContain('supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb');
     expect(scripts).toContain('supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor');
     expect(scripts).toContain('supabase db reset');
     expect(scripts).toContain('supabase status -o env');
