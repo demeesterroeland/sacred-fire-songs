@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Story 3.6.9 (#714): the user detail page shows the invitation panel only for the state the server computed.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DICTIONARIES, interpolate } from '@/lib/i18n';
 import type { AdminUserDetails } from '@/lib/admin/types';
 
@@ -12,8 +12,9 @@ vi.mock('@/context/LocaleContext', () => ({
     t: (k: string, p?: Record<string, string | number>) => interpolate((DICTIONARIES.en as Record<string, string>)[k] ?? k, p),
   }),
 }));
+const resend = vi.fn();
 vi.mock('@/lib/actions/adminUsers', () => ({
-  resendInvitation: vi.fn(),
+  resendInvitation: (...a: unknown[]) => resend(...a),
   regenerateUserOtp: vi.fn(),
   inviteUser: vi.fn(),
   createUser: vi.fn(),
@@ -56,6 +57,18 @@ describe('AdminUserDetailView: invitation panel', () => {
   it.each([[null], [undefined]])('shows no invitation panel for an active account (%s)', (invitation) => {
     render(<AdminUserDetailView user={USER} viewerId={VIEWER} auditLog={[]} invitation={invitation} />);
     expect(screen.queryByTestId('admin-user-invitation')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resend invitation' })).toBeNull();
+  });
+});
+
+describe('AdminUserDetailView: refresh after a refused resend', () => {
+  it.each([['confirmed' as const], [null]])('keeps the refusal when the server now says %s', async (next) => {
+    resend.mockResolvedValue({ ok: false, error: 'notInvited' });
+    const { rerender } = render(<AdminUserDetailView user={USER} viewerId={VIEWER} auditLog={[]} invitation="resendable" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resend invitation' }));
+    await screen.findByRole('alert');
+    rerender(<AdminUserDetailView user={USER} viewerId={VIEWER} auditLog={[]} invitation={next} />);
+    expect(screen.getByRole('alert').textContent).toContain('no longer waiting for an invitation');
     expect(screen.queryByRole('button', { name: 'Resend invitation' })).toBeNull();
   });
 });

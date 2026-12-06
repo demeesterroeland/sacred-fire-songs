@@ -29,7 +29,7 @@ async function loadControl() {
   const path = '@/components/admin/AdminUserInvitationControl';
   const mod = await import(path).catch(() => null);
   expect(mod?.default, 'components/admin/AdminUserInvitationControl must export default component').toBeTypeOf('function');
-  return mod!.default as React.ComponentType<{ userId: string; email: string; state: 'resendable' | 'confirmed' }>;
+  return mod!.default as React.ComponentType<{ userId: string; email: string; state: 'resendable' | 'confirmed' | null }>;
 }
 
 beforeEach(() => {
@@ -86,6 +86,42 @@ describe('AdminUserInvitationControl', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Resend invitation' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Could not send the invitation. Try again.');
     expect((screen.getByRole('button', { name: 'Resend invitation' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it.each(['confirmed', null] as const)(
+    'keeps the "no longer waiting" refusal on screen when the refresh turns the state into %s',
+    async (next) => {
+      resend.mockResolvedValue({ ok: false, error: 'notInvited' });
+      const Control = await loadControl();
+      const { rerender } = render(<Control userId={USER_ID} email="mia@example.com" state="resendable" />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Resend invitation' }));
+      await screen.findByRole('alert');
+      // The page refresh (router.refresh) brings the new state from the server.
+      rerender(<Control userId={USER_ID} email="mia@example.com" state={next} />);
+
+      const alert = screen.getByRole('alert');
+      expect(alert.textContent).toBe('This account is no longer waiting for an invitation. The page has been refreshed.');
+      expect(screen.queryByRole('button', { name: 'Resend invitation' })).toBeNull();
+      // One live region, kept in place: it is not torn down and rebuilt by the state change.
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
+      expect(screen.queryByTestId('admin-invitation-confirmed') !== null).toBe(next === 'confirmed');
+    },
+  );
+
+  it('renders nothing without a state and without a message to show', async () => {
+    const Control = await loadControl();
+    const { container } = render(<Control userId={USER_ID} email="mia@example.com" state={null} />);
+    expect(container.textContent).toBe('');
+  });
+
+  it('keeps the success message on screen when the refresh ends the pending invitation', async () => {
+    const Control = await loadControl();
+    const { rerender } = render(<Control userId={USER_ID} email="mia@example.com" state="resendable" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resend invitation' }));
+    await screen.findByRole('status');
+    rerender(<Control userId={USER_ID} email="mia@example.com" state={null} />);
+    expect(screen.getByRole('status').textContent).toBe('A new invitation was sent to mia@example.com.');
   });
 
   it('for a confirmed account offers no resend and points to the one-time password', async () => {
