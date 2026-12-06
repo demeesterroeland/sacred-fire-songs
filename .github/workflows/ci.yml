@@ -53,6 +53,13 @@ jobs:
       # Pending/undefined scenarios may only go down (#799)
       - name: Pending-scenario ratchet (seed)
         run: node scripts/cicd/lib/bddPendingRatchet.mjs seed
+      - name: Upload seed Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cucumber-seed-reports
+          path: reports/cucumber/
+          retention-days: 14
       - name: Verify fresh-install db-schema.sql
         env:
           PGPASSWORD: postgres
