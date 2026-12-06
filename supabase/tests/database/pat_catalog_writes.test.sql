@@ -3,7 +3,7 @@
 -- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
 BEGIN;
 
-SELECT plan(53);
+SELECT plan(61);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
@@ -234,6 +234,40 @@ SELECT lives_ok(
 SELECT isnt_empty(
   $$DELETE FROM public.song_category_map WHERE song_id = '82200000-0000-4000-8000-000000000001' RETURNING song_id$$,
   'admin browser session: removes a category from another member''s song');
+
+-- 4. Categories: curated in the browser; an artist is still added with a song -------------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.categories (name, slug) VALUES ('PAT 822 new', 'pat-822-new')$$,
+  '42501', NULL, 'admin token session: cannot add a category');
+SELECT is_empty(
+  $$UPDATE public.categories SET name = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000042' RETURNING id$$,
+  'admin token session: cannot change a category');
+SELECT is_empty(
+  $$DELETE FROM public.categories WHERE id = '82200000-0000-4000-8000-000000000042' RETURNING id$$,
+  'admin token session: cannot delete a category');
+SELECT is(
+  cardinality(public.fn_ensure_artist_categories(ARRAY['PAT 822 Admin Artist'])), 1,
+  'admin token session: adds an artist, as every member may');
+
+SELECT set_config('request.jwt.claims', :'member_token', true);
+
+SELECT is(
+  cardinality(public.fn_ensure_artist_categories(ARRAY['PAT 822 Member Artist'])), 1,
+  'member token session: adds an artist');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.categories (name, slug) VALUES ('PAT 822 new', 'pat-822-new')$$,
+  'admin browser session: adds a category');
+SELECT isnt_empty(
+  $$UPDATE public.categories SET name = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000042' RETURNING id$$,
+  'admin browser session: changes a category');
+SELECT isnt_empty(
+  $$DELETE FROM public.categories WHERE id = '82200000-0000-4000-8000-000000000042' RETURNING id$$,
+  'admin browser session: deletes a category');
 
 RESET ROLE;
 

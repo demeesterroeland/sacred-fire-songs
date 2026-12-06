@@ -24,6 +24,7 @@ describe('db-schema.sql: token sessions and catalog writes (#822)', () => {
     'song_version_sources',
     'compositions',
     'song_versions',
+    'categories',
   ])('%s guards every write of a token session', (table) => {
     expect(schema.filter((guard) => guard.startsWith(`${table} `))).toEqual([
       `${table} DELETE`,
