@@ -5,16 +5,28 @@ import { useSidebar } from '@/context/SidebarContext';
 import { useAuth } from '@/hooks/useAuth';
 import { NAV_SECTIONS } from '@/lib/navigation';
 import { useLocale } from '@/context/LocaleContext';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, GitMerge } from 'lucide-react';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/common/navigation/LanguageSwitcher';
+import { useOpenSuggestionCount } from '@/hooks/useOpenSuggestionCount';
+import { isSuggestionReviewer } from '@/lib/songs/linkSuggestion';
 import packageJson from '@/package.json';
+
+function sidebarLinkClass(active: boolean) {
+    return `flex items-center gap-4 ps-7 pe-4 py-2.5 me-2 rounded-control text-meta font-medium transition-colors ${
+        active ? 'bg-surface-2 text-fg font-semibold' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+    }`;
+}
 
 export default function Sidebar() {
     const { t } = useLocale();
     const { isActive } = useActivePath();
     const { isOpen, setIsOpen } = useSidebar();
     const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
+    const isReviewer = !!user && isSuggestionReviewer(user.role);
+    const { data: openSuggestionCount } = useOpenSuggestionCount(user?.id ?? '', isReviewer);
+    const suggestionCount = isReviewer ? (openSuggestionCount ?? 0) : 0;
 
     return (
         <nav
@@ -59,14 +71,7 @@ export default function Sidebar() {
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            className={`
-                                                flex items-center gap-4 ps-7 pe-4 py-2.5 me-2 rounded-control
-                                                text-meta font-medium transition-colors
-                                                ${active
-                                                    ? 'bg-surface-2 text-fg font-semibold'
-                                                    : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
-                                                }
-                                            `}
+                                            className={sidebarLinkClass(active)}
                                         >
                                             <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-accent' : ''}`} />
                                             <span>{itemLabel}</span>
@@ -77,25 +82,37 @@ export default function Sidebar() {
                         );
                     })}
 
-                    {/* Admin Section */}
-                    {user?.role === 'admin' && (
+                    {/* Administration / Reviewer Section */}
+                    {isReviewer && (
                         <div>
                             <p className="text-meta font-semibold text-fg-muted ps-7 pt-5 pb-2">
                                 {t('nav.administration')}
                             </p>
+                            {isAdmin && (
+                                <Link
+                                    href="/admin/users"
+                                    className={sidebarLinkClass(isActive('/admin/users'))}
+                                >
+                                    <ShieldCheck className={`w-5 h-5 shrink-0 ${isActive('/admin/users') ? 'text-accent' : ''}`} />
+                                    <span>{t('nav.adminUsers')}</span>
+                                </Link>
+                            )}
                             <Link
-                                href="/admin/users"
-                                className={`
-                                    flex items-center gap-4 ps-7 pe-4 py-2.5 me-2 rounded-control
-                                    text-meta font-medium transition-colors
-                                    ${isActive('/admin/users')
-                                        ? 'bg-surface-2 text-fg font-semibold'
-                                        : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
-                                    }
-                                `}
+                                href="/suggestions"
+                                data-testid="sidebar-suggestions"
+                                className={sidebarLinkClass(isActive('/suggestions'))}
                             >
-                                <ShieldCheck className={`w-5 h-5 shrink-0 ${isActive('/admin/users') ? 'text-accent' : ''}`} />
-                                <span>{t('nav.adminUsers')}</span>
+                                <GitMerge className={`w-5 h-5 shrink-0 ${isActive('/suggestions') ? 'text-accent' : ''}`} />
+                                <span className="flex-1">{t('userMenu.linkSuggestions')}</span>
+                                {suggestionCount > 0 && (
+                                    <span
+                                        data-testid="sidebar-suggestions-count"
+                                        aria-label={t('userMenu.linkSuggestionsCount', { count: suggestionCount })}
+                                        className="rounded-pill bg-chip px-2 py-0.5 text-caption font-semibold text-on-chip"
+                                    >
+                                        {suggestionCount}
+                                    </span>
+                                )}
                             </Link>
                         </div>
                     )}

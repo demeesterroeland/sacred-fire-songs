@@ -6,7 +6,7 @@ import { useState, Suspense } from 'react';
 import { Lock, ShieldCheck, ArrowRight } from "lucide-react";
 import Link from 'next/link';
 
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { AuthCard, AuthHeader, AuthNotice, AuthPage, authFooterClass, authIconClass, authInputClass, authLabelClass, authLinkClass } from '@/components/auth/AuthShell';
@@ -73,9 +73,8 @@ function UpdatePasswordContent() {
                             <div className={authIconClass}>
                                 <Lock className="size-5" />
                             </div>
-                            <Input
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 placeholder="••••••••"
                                 required
                                 value={password}
@@ -91,9 +90,8 @@ function UpdatePasswordContent() {
                             <div className={authIconClass}>
                                 <ShieldCheck className="size-5" />
                             </div>
-                            <Input
+                            <PasswordInput
                                 id="confirmPassword"
-                                type="password"
                                 placeholder="••••••••"
                                 required
                                 value={confirmPassword}
