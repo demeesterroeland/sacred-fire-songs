@@ -26,6 +26,8 @@ export interface E2eScenario {
   name: string;
   /** The id of its `@scenario:<id>` tag; null when the scenario has none. */
   id: string | null;
+  /** Every `@scenario:<id>` tag of the scenario; more than one is a violation. */
+  ids: string[];
 }
 
 function filesUnder(root: string, dir: string, suffix: string): string[] {
@@ -59,6 +61,7 @@ function e2eScenarios(file: string, feature: Feature): E2eScenario[] {
           location: `${file}:${scenario.location.line}`,
           name: scenario.name,
           id: ids.length > 0 ? ids[0].slice(SCENARIO_TAG_PREFIX.length) : null,
+          ids: ids.map((tag) => tag.slice(SCENARIO_TAG_PREFIX.length)),
         });
       }
     }
@@ -214,6 +217,12 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const untagged = scenarios
     .filter((scenario) => !scenario.id)
     .map((scenario) => `${describeScenario(scenario)} has no ${SCENARIO_TAG_PREFIX}<id> tag`);
+  const repeated = scenarios
+    .filter((scenario) => scenario.ids.length > 1)
+    .map(
+      (scenario) =>
+        `${describeScenario(scenario)} has ${scenario.ids.length} ${SCENARIO_TAG_PREFIX.slice(0, -1)} tags (${scenario.ids.join(', ')}): keep one id`,
+    );
   const malformed = scenarios
     .filter((scenario) => scenario.id && !SCENARIO_ID.test(scenario.id))
     .map((scenario) => `${describeScenario(scenario)} has an id that is not a valid ${SCENARIO_ID}`);
@@ -241,5 +250,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const stale = entries
     .filter((id) => declared.has(id) && proven.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable, ...misplaced];
+  return [...untagged, ...repeated, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable, ...misplaced];
 }
