@@ -165,6 +165,14 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(error.code).toBe('rate_limited');
   });
 
+  it('answers a known token over its own limit without a lookup, so it cannot hold the lookup slots (#808)', async () => {
+    const { deps, resolvePat } = fixture();
+    await authenticateMcpRequest(withToken(), deps);
+    const results = await Promise.allSettled(Array.from({ length: 50 }, () => authenticateMcpRequest(withToken(), deps)));
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(4);
+    expect(resolvePat).toHaveBeenCalledTimes(5);
+  });
+
   it('answers 429 instead of 401 for refused tokens past the limit of their address', async () => {
     const { deps } = fixture({}, {});
     await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({ code: 'invalid_token' });
