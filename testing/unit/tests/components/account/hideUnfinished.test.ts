@@ -24,6 +24,7 @@ describe('feature flags', () => {
       privacySettings: false,
       plannedPreferences: false,
       melodyNotation: false,
+      mcp: false,
     });
   });
 });
