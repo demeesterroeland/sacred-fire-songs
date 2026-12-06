@@ -22,8 +22,8 @@
 --    and playlists of a suspended user remain visible to everyone who could see them.
 --    A table created later needs the same three policies (see fn_suspension_write_guard_policies;
 --    a @seed scenario fails when one is missing).
---    Known gap until the token expires: older SECURITY DEFINER functions that write bypass RLS and
---    do not check the status yet (song-link suggestions, fn_clear_catalog_edit); follow-up issue.
+--    SECURITY DEFINER functions bypass RLS: the ones that write check fn_is_suspended() themselves
+--    since migration 20261206170000_suspended_definer_write_guard.sql (issue #717).
 -- The Supabase Auth ban (auth.admin.updateUserById ban_duration) is applied by the Server Action.
 
 -- 1. Status columns -----------------------------------------------------------------------------
