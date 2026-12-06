@@ -43,11 +43,14 @@ export function findDataSkips(file: string, source: string, allowedReasons: stri
 }
 
 /** `getBy*` / `findBy*` queries throw when nothing matches, so `toBeTruthy()` on them can already fail. */
-const THROWING_QUERY = /^(await\s+)?([\w$.]+(\([^()]*(\([^()]*\))?[^()]*\))?\.)?(get|find)(All)?By[A-Z]\w*$/;
+const THROWING_QUERY = /^(get|find)(All)?By[A-Z]/;
 
 function isThrowingQuery(node: ts.Expression): boolean {
   const inner = ts.isAwaitExpression(node) ? node.expression : node;
-  return ts.isCallExpression(inner) && THROWING_QUERY.test(inner.expression.getText().replace(/\s+/g, ''));
+  if (!ts.isCallExpression(inner)) return false;
+  const callee = inner.expression;
+  if (ts.isIdentifier(callee)) return THROWING_QUERY.test(callee.text);
+  return ts.isPropertyAccessExpression(callee) && THROWING_QUERY.test(callee.name.text);
 }
 
 /** The `expect(actual, message)` call behind a matcher chain such as `expect(x).not.toBe`. */
