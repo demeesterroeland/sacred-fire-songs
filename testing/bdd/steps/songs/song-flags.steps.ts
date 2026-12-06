@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { Given, Then, When } from '@cucumber/cucumber';
+import { After, Given, Then, When } from '@cucumber/cucumber';
+import pg from 'pg';
 import type { SongBddWorld } from '../../support/world';
 import { profileIdByEmail, seedDb } from '../../support/db';
 import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
@@ -154,4 +155,131 @@ Then(/^the (song|second song)'s (chords|melody) flag is (on|off)$/, async functi
   const flags = await flagsOf(songId);
   const actual = flag === 'chords' ? flags.has_chords : flags.has_melody;
   assert.equal(actual, value === 'on', `has_${flag} of the ${which}`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Concurrent writes (review B1 of PR #792). Two separate connections, committed fixtures: the scenario's
+// rolled-back client cannot show what one transaction misses of another. The song is deleted afterwards.
+
+const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+
+interface ConcurrentState {
+  songId: string;
+  firstVersionId: string;
+  secondVersionId: string;
+}
+
+const concurrentStates = new WeakMap<SongBddWorld, ConcurrentState>();
+
+async function withConnection<T>(work: (db: pg.Client) => Promise<T>): Promise<T> {
+  const db = new pg.Client({ connectionString: DATABASE_URL });
+  await db.connect();
+  try {
+    return await work(db);
+  } finally {
+    await db.end();
+  }
+}
+
+function concurrent(world: SongBddWorld): ConcurrentState {
+  const s = concurrentStates.get(world);
+  assert.ok(s, 'No committed song fixture was created');
+  return s;
+}
+
+async function insertCommittedSong(world: SongBddWorld, first: string, second: string): Promise<void> {
+  const member = await memberId();
+  const ids = await withConnection(async (db) => {
+    const song = await db.query<{ id: string }>(
+      `INSERT INTO public.compositions (title, original_author, owner_id, is_public)
+       VALUES ('BDD Flags Concurrent Song', 'BDD Flags', $1, false) RETURNING id`,
+      [member]
+    );
+    const songId = song.rows[0].id;
+    const version = async (name: string, content: string) =>
+      (
+        await db.query<{ id: string }>(
+          `INSERT INTO public.song_versions (composition_id, version_name, content_chordpro, contributor_id)
+           VALUES ($1, $2, $3, $4) RETURNING id`,
+          [songId, name, content, member]
+        )
+      ).rows[0].id;
+    return { songId, firstVersionId: await version('First', first), secondVersionId: await version('Second', second) };
+  });
+  concurrentStates.set(world, ids);
+}
+
+/**
+ * Transaction A runs its write; transaction B starts its write before A commits (it may wait for A's lock), and
+ * commits after A. This is the READ COMMITTED interleaving in which B's statement snapshot misses A's write.
+ */
+async function interleave(a: { sql: string; params: unknown[] }, b: { sql: string; params: unknown[] }): Promise<void> {
+  const ca = new pg.Client({ connectionString: DATABASE_URL });
+  const cb = new pg.Client({ connectionString: DATABASE_URL });
+  await ca.connect();
+  await cb.connect();
+  try {
+    await ca.query('BEGIN');
+    await cb.query('BEGIN');
+    await ca.query(a.sql, a.params);
+    const pendingB = cb.query(b.sql, b.params);
+    // Give B time to take its snapshot (and to block on A's lock, if any) before A commits.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await ca.query('COMMIT');
+    await pendingB;
+    await cb.query('COMMIT');
+  } finally {
+    await ca.end();
+    await cb.end();
+  }
+}
+
+After({ tags: '@concurrent' }, async function (this: SongBddWorld) {
+  const s = concurrentStates.get(this);
+  if (!s) return;
+  await withConnection((db) => db.query('DELETE FROM public.compositions WHERE id = $1', [s.songId]));
+});
+
+Given('a committed song with a chords version and a lyrics-only version', async function (this: SongBddWorld) {
+  await insertCommittedSong(this, '[Am]Fire in the [G]night', 'Fire in the night');
+});
+
+Given('a committed song with two chords versions', async function (this: SongBddWorld) {
+  await insertCommittedSong(this, '[Am]Fire in the [G]night', '[C]Water of [F]life');
+});
+
+When(
+  'at the same time one person removes the chords from the chords version and another adds chords to the lyrics-only version',
+  async function (this: SongBddWorld) {
+    const s = concurrent(this);
+    await interleave(
+      { sql: `UPDATE public.song_versions SET content_chordpro = 'Fire in the night' WHERE id = $1`, params: [s.firstVersionId] },
+      { sql: `UPDATE public.song_versions SET content_chordpro = '[D]Fire in the [E]night' WHERE id = $1`, params: [s.secondVersionId] }
+    );
+  }
+);
+
+When('at the same time two people each delete one of the versions', async function (this: SongBddWorld) {
+  const s = concurrent(this);
+  await interleave(
+    { sql: 'DELETE FROM public.song_versions WHERE id = $1', params: [s.firstVersionId] },
+    { sql: 'DELETE FROM public.song_versions WHERE id = $1', params: [s.secondVersionId] }
+  );
+});
+
+When('at the same time two people each remove the chords from one of the versions', async function (this: SongBddWorld) {
+  const s = concurrent(this);
+  await interleave(
+    { sql: `UPDATE public.song_versions SET content_chordpro = 'Fire in the night' WHERE id = $1`, params: [s.firstVersionId] },
+    { sql: `UPDATE public.song_versions SET content_chordpro = 'Water of life' WHERE id = $1`, params: [s.secondVersionId] }
+  );
+});
+
+Then(/^the committed song's (chords|melody) flag is (on|off)$/, async function (this: SongBddWorld, flag: string, value: string) {
+  const s = concurrent(this);
+  const { rows } = await withConnection((db) =>
+    db.query<{ has_chords: boolean; has_melody: boolean }>('SELECT has_chords, has_melody FROM public.compositions WHERE id = $1', [s.songId])
+  );
+  assert.ok(rows[0], 'The song does not exist');
+  assert.equal(flag === 'chords' ? rows[0].has_chords : rows[0].has_melody, value === 'on', `has_${flag} of the song`);
 });

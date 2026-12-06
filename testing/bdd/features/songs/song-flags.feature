@@ -8,7 +8,8 @@
 #   @seed – Cucumber steps in testing/bdd/steps/songs/song-flags.steps.ts running as the
 #           real database roles (authenticated with auth.uid()) or as the database owner
 #           (an import) against the local Supabase database (DATABASE_URL). Writes run in a
-#           rolled-back transaction.
+#           rolled-back transaction, except the @concurrent scenarios: they need two connections
+#           and committed fixtures, and delete their song afterwards.
 #
 # Run: npm run test:bdd:seed
 #
@@ -55,3 +56,23 @@ Feature: Song flags follow the versions
     When the chords version is moved to the second song directly in the database
     Then the song's chords flag is off
     And the second song's chords flag is on
+
+  # Two transactions on two versions of one song (review B1 of PR #792): the second write
+  # starts before the first commits, and commits after it.
+  @seed @concurrent
+  Scenario: Removing the last chords while another version gets chords at the same time
+    Given a committed song with a chords version and a lyrics-only version
+    When at the same time one person removes the chords from the chords version and another adds chords to the lyrics-only version
+    Then the committed song's chords flag is on
+
+  @seed @concurrent
+  Scenario: Deleting both chords versions at the same time clears the flag
+    Given a committed song with two chords versions
+    When at the same time two people each delete one of the versions
+    Then the committed song's chords flag is off
+
+  @seed @concurrent
+  Scenario: Removing the chords from both versions at the same time clears the flag
+    Given a committed song with two chords versions
+    When at the same time two people each remove the chords from one of the versions
+    Then the committed song's chords flag is off
