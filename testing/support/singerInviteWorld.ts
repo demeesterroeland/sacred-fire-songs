@@ -92,7 +92,7 @@ export function makeWorld(options: WorldOptions = {}) {
     sendMail: async (mail) => {
       if (o.mailFails === 'throws') throw Object.assign(new Error(`550 mailbox ${mail.to} unavailable`), { code: 'EENVELOPE' });
       if (o.mailFails === 'refused') throw Object.assign(new Error('Message rejected'), { code: 'EENVELOPE', responseCode: 550, command: 'RCPT TO' });
-      if (o.mailFails === 'unreachable') throw Object.assign(new Error('connect refused'), { code: 'ECONNREFUSED', command: 'CONN' });
+      if (o.mailFails === 'unreachable') throw Object.assign(new Error('connect refused'), { code: 'ESOCKET', command: 'CONN', syscall: 'connect', errno: -111 });
       if (o.mailFails === 'afterConnect') throw Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT', command: 'DATA' });
       if (o.mailFails === 'unknown') throw new Error('something broke');
       if (o.mailFails === 'hangs') return new Promise<boolean>(() => undefined);

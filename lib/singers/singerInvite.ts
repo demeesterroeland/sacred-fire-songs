@@ -84,20 +84,23 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
-/** Codes of an error before anything was handed to the server: the mail cannot have gone out. */
-const NEVER_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EDNS', 'EHOSTUNREACH', 'ENETUNREACH', 'EAUTH', 'ETLS', 'EENVELOPE']);
+/** Codes that prove no connection was made, or that the server refused before the message was handed over. */
+const NEVER_HANDED_OVER = new Set(['EAUTH', 'ETLS', 'EENVELOPE', 'EDNS', 'ENOTFOUND', 'EAI_AGAIN']);
 
 /**
  * True only when the mail definitely did not go out: the server answered with a refusal (an SMTP reply of
- * 4xx or 5xx) or was never reached (a failure while connecting, or before the message was handed over).
- * Anything else (our own time cap, a connection that broke once the conversation had started) is unclear.
+ * 4xx or 5xx), or no connection was made (the connect call itself failed: refused, unreachable; or the name
+ * did not resolve), or the conversation failed before the message was handed over (authentication, TLS, no
+ * recipient). Anything else is unclear and leaves the record reserved. In particular nodemailer reports
+ * `command: 'CONN'` also when the connection breaks AFTER the server accepted the whole message, and a
+ * connect or greeting timeout cannot be told from a later one, so neither counts as "never reached".
  */
-function isDefiniteSendFailure(error: unknown): boolean {
+export function isDefiniteSendFailure(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
-  const e = error as { code?: unknown; command?: unknown; responseCode?: unknown };
+  const e = error as { code?: unknown; syscall?: unknown; responseCode?: unknown };
   if (typeof e.responseCode === 'number' && e.responseCode >= 400 && e.responseCode < 600) return true;
-  if (typeof e.code === 'string' && NEVER_REACHED.has(e.code)) return true;
-  return e.command === 'CONN';
+  if (e.syscall === 'connect' || e.syscall === 'getaddrinfo') return true;
+  return typeof e.code === 'string' && NEVER_HANDED_OVER.has(e.code);
 }
 
 /** Records how the send ended; one retry when the answer is lost, so the record does not stay "reserved". */
