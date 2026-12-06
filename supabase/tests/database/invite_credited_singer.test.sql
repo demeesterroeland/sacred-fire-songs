@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(58);
+SELECT plan(64);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -341,6 +341,52 @@ SELECT is(
   pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330033')->>'outcome',
   'reserved',
   'one that has been "being sent" for more than 10 minutes was lost and blocks nobody'
+);
+
+-- ── At most 5 per member per day; over the limit nothing is looked up ──
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440003', 'limit.member@invite.example.org', true);
+SELECT pg_temp.take(('73333333-3333-4333-8333-3333333340' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Pat ' || n,
+                    CASE WHEN n = 5 THEN 'limit.member@invite.example.org' ELSE 'limit' || n || '@invite.example.org' END)
+  FROM generate_series(1, 7) AS n;
+
+CREATE TEMP TABLE r7 AS
+SELECT n, pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', ('73333333-3333-4333-8333-3333333340' || lpad(n::text, 2, '0'))::uuid) AS res
+  FROM generate_series(1, 5) AS n ORDER BY n;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r7 WHERE n = 4), false);
+
+SELECT is(
+  (SELECT array_agg(res->>'outcome' ORDER BY n) FROM r7),
+  ARRAY['reserved', 'reserved', 'reserved', 'reserved', 'linked'],
+  'the first five lookups of the day are handled: three invitations, one failed send and one member link'
+);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73333333-3333-4333-8333-333333334006')->>'outcome',
+  'limit',
+  'the sixth is over the limit (a failed send and a member link count too)'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE inviter_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'),
+  5,
+  'a refused request leaves no record that would extend the limit'
+);
+UPDATE public.user_recordings SET singer_email = 'limit.member@invite.example.org', singer_profile_id = NULL WHERE id = '73333333-3333-4333-8333-333333334007';
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73333333-3333-4333-8333-333333334007')->>'outcome'
+    || ':' || coalesce((SELECT singer_profile_id::text FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-333333334007'), 'unlinked'),
+  'limit:unlinked',
+  'over the limit nobody is looked up: a member''s address is not linked either'
+);
+SELECT pg_temp.take('73333333-3333-4333-8333-333333334090', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Quin', 'other.owner@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333334090')->>'outcome',
+  'reserved',
+  'the limit is per member: another owner is not affected'
+);
+UPDATE public.singer_invitations SET created_at = now() - interval '25 hours' WHERE inviter_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73333333-3333-4333-8333-333333334006')->>'outcome',
+  'reserved',
+  'after a day the member can invite again'
 );
 
 -- ── Without mail configured nothing is reserved ──
