@@ -161,6 +161,26 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(error.status).toBe(429);
     expect(resolvePat).not.toHaveBeenCalled();
   });
+
+  it('bounds database lookups by the refused-token limit, even for concurrent requests', async () => {
+    const { deps, resolvePat } = fixture();
+    // Every lookup is slow and finds nothing: all requests are in flight at the same time.
+    resolvePat.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(null), 20)));
+    const unknownTokens = Array.from({ length: 50 }, (_, i) => `sfs_pat_${String(i).padStart(48, 'x')}`);
+
+    const errors = await Promise.all(unknownTokens.map((token) => refusal(authenticateMcpRequest(withToken(token), deps))));
+
+    expect(resolvePat.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(errors.filter((error) => error.code === 'invalid_token')).toHaveLength(resolvePat.mock.calls.length);
+    expect(errors.filter((error) => error.code === 'rate_limited')).toHaveLength(50 - resolvePat.mock.calls.length);
+  });
+
+  it('does not count a valid token as refused after its lookup', async () => {
+    const { deps } = fixture();
+    for (let i = 0; i < 4; i += 1) await authenticateMcpRequest(withToken(), deps);
+    const unknown = `sfs_pat_${'z'.repeat(48)}`;
+    await expect(authenticateMcpRequest(withToken(unknown), deps)).rejects.toMatchObject({ code: 'invalid_token' });
+  });
 });
 
 describe('clientIpFromHeaders', () => {
