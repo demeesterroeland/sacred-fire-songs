@@ -7,7 +7,7 @@
  * Usage: node scripts/docs/release-stories.mjs [--root <dir>]
  *   --root      repository root (default: the repository this script lives in)
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addProgressBullets, addStoryRows, parseStoryFragment } from './lib/stories.mjs';
@@ -30,6 +30,11 @@ function main() {
   const dir = join(root, FRAGMENT_DIR);
   const names = readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort();
   const fragments = names.map((n) => parseStoryFragment(readFileSync(join(dir, n), 'utf8'), n));
+  if (names.length === 0) {
+    console.log('No pending story fragments.');
+    return;
+  }
+
   // Compute everything first so a bad fragment changes nothing.
   const results = [];
   for (const [file, fold, wanted] of [[EPICS_FILE, addStoryRows, (f) => f.epic], [DESIGN_FILE, addProgressBullets, (f) => f.progress]]) {
@@ -38,6 +43,7 @@ function main() {
     results.push([path, fold(readFileSync(path, 'utf8'), fragments)]);
   }
   for (const [path, text] of results) writeFileSync(path, text);
+  for (const name of names) unlinkSync(join(dir, name));
   console.log(`Folded ${fragments.length} story fragment(s).`);
 }
 
