@@ -267,6 +267,8 @@ const changeDeps = (s: World, session: UserSession | null): ChangePasswordDeps =
   admin: s.server.adminOrNull(s.hasSecretKey),
   passwordMatchesCurrent: s.server.passwordMatchesCurrent,
 });
+/** The page the redirect leads to (`/auth/update-password`), as the scenarios call it. */
+const PAGE_NAME = 'Choose a new password';
 const FORCED_HREF = /^\/auth\/update-password\?message=password_change_required/;
 
 async function freshUser(s: World): Promise<AuthUser> {
@@ -323,7 +325,8 @@ Given('the server has no secret key', function (this: object) {
   w(this).hasSecretKey = false;
 });
 
-Then('they are sent to {string} before anything else', async function (this: object) {
+Then('they are sent to {string} before anything else', async function (this: object, page: string) {
+  assert.equal(page, PAGE_NAME);
   const user = await freshUser(w(this));
   assert.equal(mustChangePassword(user), true);
   const decision = forcedPasswordDecision({ method: 'GET', pathname: '/', search: '' });
@@ -426,7 +429,8 @@ When('an admin regenerates the one-time password for the user', async function (
   s.oneTimePassword = result.oneTimePassword;
 });
 
-Then("the user's next request redirects to {string}", async function (this: object) {
+Then("the user's next request redirects to {string}", async function (this: object, page: string) {
+  assert.equal(page, PAGE_NAME);
   const s = w(this);
   const { session, error } = await s.server.signIn(s.email!, s.oneTimePassword!);
   assert.equal(error, null);
@@ -435,7 +439,8 @@ Then("the user's next request redirects to {string}", async function (this: obje
   assert.match((forcedPasswordDecision({ method: 'GET', pathname: '/songs', search: '' }) as { href: string }).href, FORCED_HREF);
 });
 
-Then('they are never sent to {string}', async function (this: object) {
+Then('they are never sent to {string}', async function (this: object, page: string) {
+  assert.equal(page, PAGE_NAME);
   const s = w(this);
   const user = await freshUser(s);
   assert.equal(mustChangePassword(user), false);
