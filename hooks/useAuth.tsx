@@ -1,7 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { clearPdfCache } from '@/lib/export/pdfCache';
@@ -26,6 +26,27 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
+    const currentInitialId = initialUser === undefined ? undefined : (initialUser?.id ?? null);
+    const [prevInitialId, setPrevInitialId] = useState<string | null | undefined>(currentInitialId);
+
+    // Sync immediately when the server's view changes across soft navigations (e.g. proxy clears a suspended session, #777).
+    if (initialUser !== undefined && currentInitialId !== prevInitialId) {
+        setPrevInitialId(currentInitialId);
+        setUser(initialUser);
+    }
+
+    const prevServerIdRef = useRef<string | null | undefined>(currentInitialId);
+    useEffect(() => {
+        const prevId = prevServerIdRef.current;
+        prevServerIdRef.current = currentInitialId;
+        if (prevId && currentInitialId === null) {
+            queryClient.clear();
+            clearSongDraft();
+            void clearPdfCache();
+            const supabase = createClient();
+            void supabase.auth?.signOut?.({ scope: 'local' })?.catch(() => {});
+        }
+    }, [currentInitialId, queryClient]);
 
     const loadUser = async (signal?: { cancelled: boolean }) => {
         const supabase = createClient();
