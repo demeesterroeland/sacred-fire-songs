@@ -479,6 +479,9 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.success': 'Zangervermelding opgeslagen.',
   'recording.attribution.removeSuccess': 'Zangervermelding verwijderd.',
   'recording.attribution.error': 'Opslaan van zangervermelding mislukt.',
+  "recording.attribution.changedMeanwhile": "Deze opname is intussen aan een zanger gekoppeld, daarom zijn je wijzigingen niet opgeslagen. Open de zangervermelding opnieuw om het te bekijken.",
+  "recording.attribution.tooLong": "De naam of het e-mailadres van de zanger is te lang.",
+  "recording.attribution.emailHint": "Heeft dit adres nog geen account, dan sturen we één uitnodiging per e-mail met jouw naam en de titel van het lied. Niemand anders ziet het adres.",
   'recording.attribution.viewProfile': 'Bekijk profiel',
   'recording.attribution.clearSinger': 'Andere zanger kiezen',
 

@@ -479,6 +479,9 @@ const it: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.success': 'Attribuzione del cantante salvata.',
   'recording.attribution.removeSuccess': 'Attribuzione del cantante rimossa.',
   'recording.attribution.error': 'Salvataggio dell’attribuzione del cantante non riuscito.',
+  "recording.attribution.changedMeanwhile": "Nel frattempo questa registrazione è stata collegata a un cantante, quindi le tue modifiche non sono state salvate. Riapri l’attribuzione per rivederla.",
+  "recording.attribution.tooLong": "Il nome o l’email del cantante è troppo lungo.",
+  "recording.attribution.emailHint": "Se questo indirizzo non ha ancora un account, inviamo un invito via email con il tuo nome e il titolo della canzone. Nessun altro vede l’indirizzo.",
   'recording.attribution.viewProfile': 'Visualizza profilo',
   'recording.attribution.clearSinger': 'Scegli un altro cantante',
 

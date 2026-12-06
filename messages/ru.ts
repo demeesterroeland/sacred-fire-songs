@@ -482,6 +482,9 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.success': 'Исполнитель успешно указан.',
   'recording.attribution.removeSuccess': 'Указание исполнителя удалено.',
   'recording.attribution.error': 'Не удалось сохранить указание исполнителя.',
+  "recording.attribution.changedMeanwhile": "Пока вы редактировали, эта запись была привязана к исполнителю, поэтому ваши изменения не сохранены. Откройте указание исполнителя снова, чтобы проверить.",
+  "recording.attribution.tooLong": "Имя или адрес электронной почты исполнителя слишком длинные.",
+  "recording.attribution.emailHint": "Если у этого адреса ещё нет аккаунта, мы отправим одно приглашение по почте с вашим именем и названием песни. Никто другой не видит адрес.",
   'recording.attribution.viewProfile': 'Открыть профиль',
   'recording.attribution.clearSinger': 'Выбрать другого исполнителя',
 

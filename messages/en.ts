@@ -477,7 +477,7 @@ const en = {
   'recording.attribution.success': 'Singer attribution saved.',
   'recording.attribution.removeSuccess': 'Singer attribution removed.',
   'recording.attribution.error': 'Failed to save singer attribution.',
-  'recording.attribution.changedMeanwhile': 'This take was linked to a singer in the meantime, so your changes were not saved. Open the attribution again to review it.',
+  'recording.attribution.changedMeanwhile': 'This recording was linked to a singer in the meantime, so your changes were not saved. Open the attribution again to review it.',
   'recording.attribution.tooLong': 'The singer name or e-mail address is too long.',
   'recording.attribution.emailHint': 'If this address has no account yet, we send one invitation e-mail with your name and the song title. Nobody else sees the address.',
   'recording.attribution.viewProfile': 'View profile',

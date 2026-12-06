@@ -484,6 +484,9 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.success': 'Takiqpa sutin allin hallchasqa.',
   'recording.attribution.removeSuccess': 'Takiqpa sutin qichusqa.',
   'recording.attribution.error': 'Takiqpa sutin hallchay pantasqa.',
+  "recording.attribution.changedMeanwhile": "Kay grabaciónqa chaykamam huk takiqwan tinkichisqa karqan, chayraykum tikrasqaykikuna mana waqaychasqachu. Takiqta riqsichiyta musuqmanta kichay qhawanaykipaq.",
+  "recording.attribution.tooLong": "Takiq sutin utaq correonqa nisqa hatunmi.",
+  "recording.attribution.emailHint": "Kay direccionpa manaraq cuentan kaptinqa, huk invitación correota kachasaqku sutiykiwan takip sutinwan. Mana pipas direccionta rikunchu.",
   'recording.attribution.viewProfile': 'Qawariy',
   'recording.attribution.clearSinger': 'Huk takiqta akllay',
 
