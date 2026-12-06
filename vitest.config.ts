@@ -26,7 +26,7 @@ export default defineConfig({
         lines: 80,
         statements: 78,
         functions: 82,
-        branches: 75,
+        branches: 76,
         'lib/**': { lines: 83 },
       },
     },
