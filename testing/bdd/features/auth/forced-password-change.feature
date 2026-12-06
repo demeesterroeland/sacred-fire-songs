@@ -89,6 +89,29 @@ Feature: Forced password change after a one-time password
     And the one-time password still works and they still must choose a new password
 
   @unit
+  Scenario: A password check that cannot be answered changes nothing
+    Given an admin created the user "mia@sfs.example" with a one-time password
+    And the user signs in with the one-time password
+    And the auth server cannot compare passwords right now
+    When the user sets a new password
+    Then the change is refused with "unavailable"
+    And the one-time password still works and they still must choose a new password
+
+  @unit
+  Scenario: A password longer than 72 bytes is refused with a clear answer
+    Given an admin created the user "mia@sfs.example" with a one-time password
+    And the user signs in with the one-time password
+    When the user sets a password of 37 accented letters
+    Then the change is refused with "tooLong"
+    And the one-time password still works and they still must choose a new password
+
+  @unit
+  Scenario: A flagged person who opens the password page without the notice gets it
+    Given an admin created the user "mia@sfs.example" with a one-time password
+    When the user signs in with the one-time password
+    Then opening "/auth/update-password" redirects to the same page with the notice
+
+  @unit
   Scenario: Only the signed-in person can change a password, and never someone else's
     Given an admin created the user "mia@sfs.example" with a one-time password
     When a caller who is not signed in sets a new password

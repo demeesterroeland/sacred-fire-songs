@@ -18,6 +18,8 @@ The page posts to `POST /auth/update-password/submit`. For a flagged person the 
 
 Decisions and known limit: the gate is an app gate, not a data barrier (the person owns the account and the auth API stays reachable with their token); the owner may want to confirm that ending the person's other sessions on the first change is acceptable.
 
+Review round (PR !837): a person who changed the password stayed on the form in a production build because prefetched redirects are cached by the client router, so the page now leaves with a full document load (proved with `next build` + `next start` and the real client bundle in jsdom; the old behaviour reproduces, the fix lands on the wanted page for `/`, `/songs` and `/library/smart`). The one-time password probe fails closed, passwords over 72 bytes and known auth errors get their own messages, `GET /supabase-api/auth/v1/verify` is allowed, the proxy matcher no longer skips paths that only end in an image extension, and the password page always carries the notice and the sign-out button for a flagged person.
+
 ## Time
 
 | Date | Activity | Hours |

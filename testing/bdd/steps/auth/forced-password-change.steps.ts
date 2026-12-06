@@ -239,6 +239,7 @@ interface World {
   newPassword?: string;
   session?: UserSession | null;
   hasSecretKey: boolean;
+  probeDown?: boolean;
   lastChange?: ChangePasswordResult;
 }
 const worlds = new WeakMap<object, World>();
@@ -265,7 +266,7 @@ const changeDeps = (s: World, session: UserSession | null): ChangePasswordDeps =
   getUser: async () => (session ? session.getUser() : null),
   userAuth: session?.userAuth ?? ({} as ChangePasswordDeps['userAuth']),
   admin: s.server.adminOrNull(s.hasSecretKey),
-  passwordMatchesCurrent: s.server.passwordMatchesCurrent,
+  passwordMatchesCurrent: s.probeDown ? async () => ({ kind: 'error' as const }) : s.server.passwordMatchesCurrent,
 });
 /** The page the redirect leads to (`/auth/update-password`), as the scenarios call it. */
 const PAGE_NAME = 'Choose a new password';
@@ -319,6 +320,22 @@ Given('the user opens a password-reset link instead of signing in', async functi
   const { session, error } = await s.server.signIn(s.email!, s.oneTimePassword!);
   assert.equal(error, null);
   s.session = session;
+});
+
+Given('the auth server cannot compare passwords right now', function (this: object) {
+  w(this).probeDown = true;
+});
+
+When('the user sets a password of {int} accented letters', async function (this: object, count: number) {
+  const s = w(this);
+  s.lastChange = await changePassword(changeDeps(s, s.session ?? null), 'é'.repeat(count));
+});
+
+Then('opening {string} redirects to the same page with the notice', function (path: string) {
+  const decision = forcedPasswordDecision({ method: 'GET', pathname: path, search: '' });
+  assert.equal(decision.kind, 'redirect');
+  assert.match((decision as { href: string }).href, FORCED_HREF);
+  assert.equal(forcedPasswordDecision({ method: 'GET', pathname: path, search: '?message=password_change_required' }).kind, 'allow');
 });
 
 Given('the server has no secret key', function (this: object) {
