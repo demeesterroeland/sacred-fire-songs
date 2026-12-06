@@ -37,6 +37,11 @@ BEGIN
 END;
 $$;
 
+-- Internal: no API role can call it. The trigger below runs it as the function owner; trusted
+-- server code (service_role) may call it, e.g. when a credited singer is invited (#674).
+REVOKE ALL ON FUNCTION public.fn_link_credited_recordings(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_link_credited_recordings(uuid) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.fn_on_auth_user_email_confirmed()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -48,6 +53,8 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.fn_on_auth_user_email_confirmed() FROM PUBLIC, anon, authenticated;
 
 -- AFTER INSERT triggers fire in name order: this one must sort after on_auth_user_created
 -- (handle_new_user), which creates the profile the recordings are linked to.
