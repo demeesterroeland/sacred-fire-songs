@@ -6,6 +6,7 @@
 - [x] Red → green: nightly `mutation.yml` (schedule + manual, read-only, no secret, pinned actions, report artifact), not a required check
 - [x] Red → green: unit tests only in the sandbox, no `@ts-nocheck` (the first dry run failed on a contract test)
 - [x] Red → green: score ratchet `thresholds.break` 80, baseline 81.21%
+- [x] Red → green: `package-lock.json` (now over 500 KiB) is not a "large binary" for the layout contract
 - [x] Design §6.6, development workflow §3, `testing/README.md`, changelog fragments
 - [ ] First nightly run on `develop`, owner review and merge
 - [ ] Strengthen the weakest files (below), later PRs
