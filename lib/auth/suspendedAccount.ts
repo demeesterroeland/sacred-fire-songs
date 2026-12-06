@@ -22,6 +22,19 @@ export function isAuthCookieName(name: string): boolean {
   return name === AUTH_COOKIE_NAME || name.startsWith(`${AUTH_COOKIE_NAME}.`);
 }
 
+/**
+ * True while a `document.cookie` string still holds the session (#785). The proxy clears these
+ * cookies for a suspended user; the browser notices that without a request to the Auth server.
+ * Readable from script because `@supabase/ssr` writes them with `httpOnly: false` (its browser client
+ * keeps the session in `document.cookie`, and neither our server client nor the proxy overrides that).
+ */
+export function hasAuthCookie(cookies: string): boolean {
+  return cookies.split(';').some((pair) => {
+    const [name, ...value] = pair.trim().split('=');
+    return isAuthCookieName(name) && value.join('=') !== '';
+  });
+}
+
 export function isAccountSuspendedError(error: unknown): boolean {
   return !!error && typeof error === 'object' && (error as { code?: unknown }).code === USER_BANNED_CODE;
 }
