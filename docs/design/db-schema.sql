@@ -4083,6 +4083,50 @@ CREATE POLICY "Token sessions cannot use personal access tokens"
   USING (NOT (SELECT public.fn_is_pat_session()))
   WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
 
+-- Story 8.1.3 / #822 (migration 20261207000000_pat_catalog_write_guard.sql): in the catalog a token session has no
+-- more rights than a plain member, and it never deletes a song or a version. Restrictive, writes only; true
+-- for a session without the sfs_pat claim.
+-- Translations, songbooks and songbook sources: only admins write them, so a token session never does.
+DROP POLICY IF EXISTS "Token sessions cannot insert translations" ON public.song_translations;
+CREATE POLICY "Token sessions cannot insert translations" ON public.song_translations
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot update translations" ON public.song_translations;
+CREATE POLICY "Token sessions cannot update translations" ON public.song_translations
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot delete translations" ON public.song_translations;
+CREATE POLICY "Token sessions cannot delete translations" ON public.song_translations
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+
+DROP POLICY IF EXISTS "Token sessions cannot insert songbooks" ON public.songbooks;
+CREATE POLICY "Token sessions cannot insert songbooks" ON public.songbooks
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot update songbooks" ON public.songbooks;
+CREATE POLICY "Token sessions cannot update songbooks" ON public.songbooks
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot delete songbooks" ON public.songbooks;
+CREATE POLICY "Token sessions cannot delete songbooks" ON public.songbooks
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+
+DROP POLICY IF EXISTS "Token sessions cannot insert version sources" ON public.song_version_sources;
+CREATE POLICY "Token sessions cannot insert version sources" ON public.song_version_sources
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot update version sources" ON public.song_version_sources;
+CREATE POLICY "Token sessions cannot update version sources" ON public.song_version_sources
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+DROP POLICY IF EXISTS "Token sessions cannot delete version sources" ON public.song_version_sources;
+CREATE POLICY "Token sessions cannot delete version sources" ON public.song_version_sources
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+-- End of #822 policies.
+
 DO $$
 DECLARE
   t record;
