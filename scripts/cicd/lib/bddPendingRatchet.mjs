@@ -85,11 +85,12 @@ export function checkRatchet(profile, baseline, pending) {
   for (const id of removed) lines.push(`  no longer pending: ${id}`);
   if (!consistent) lines.push(`  broken baseline: "count" is ${baseline.count} but "scenarios" lists ${baseline.scenarios.length}`);
 
+  const replacement = `"${profile}" in ${BASELINE_FILE} with:\n"${profile}": ${JSON.stringify({ count: ids.length, scenarios: ids }, null, 2)}`;
   if (added.length > 0) {
     lines.push('Implement the new scenarios. For a renamed or moved scenario, rename its entry in the baseline.');
+    if (removed.length > 0 && ids.length <= baseline.count) lines.push(`If this is a rename, replace ${replacement}`);
   } else if (removed.length > 0 || !consistent) {
-    const entry = JSON.stringify({ count: ids.length, scenarios: ids }, null, 2);
-    lines.push(`Replace "${profile}" in ${BASELINE_FILE} with:\n"${profile}": ${entry}`);
+    lines.push(`Replace ${replacement}`);
   }
 
   return { ok: added.length === 0 && removed.length === 0 && consistent, message: lines.join('\n') };
