@@ -29,6 +29,18 @@ const REPLACED_LATER = new Set([
   'fn_accept_song_link_suggestion',
 ]);
 
+// Migration 20261206170000 (#717) added the suspension check to the functions that write: it holds their newest text.
+const suspensionGuard = normalise(read('supabase/migrations/20261206170000_suspended_definer_write_guard.sql'));
+const GUARDED_LATER = new Set([
+  'fn_suggest_song_link',
+  'fn_withdraw_song_link_suggestion',
+  'fn_decline_song_link_suggestion',
+  'fn_accept_song_link_suggestion',
+  'fn_reopen_song_link_suggestion',
+  'fn_link_song_as_version',
+]);
+const latest = (name: string) => (GUARDED_LATER.has(name) ? suspensionGuard : REPLACED_LATER.has(name) ? followUp : migration);
+
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
 const PUBLIC_FUNCTIONS = [
@@ -69,7 +81,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
     (name) => {
       const inSchema = fn(schema, name);
       expect(inSchema, name).toBeTruthy();
-      expect(inSchema).toBe(fn(REPLACED_LATER.has(name) ? followUp : migration, name));
+      expect(inSchema).toBe(fn(latest(name), name));
       expect(inSchema).toContain("set search_path = ''");
     }
   );
