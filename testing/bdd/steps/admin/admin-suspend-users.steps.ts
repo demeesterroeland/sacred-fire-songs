@@ -1,0 +1,508 @@
+import assert from 'node:assert/strict';
+import { Given, Then, When } from '@cucumber/cucumber';
+import type { QueryResultRow } from 'pg';
+import {
+  SUSPENDED_BAN_DURATION,
+  reactivateUser,
+  suspendUser,
+  type SuspensionDeps,
+  type SuspensionResult,
+} from '@/lib/admin/userSuspension';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
+
+/**
+ * Steps for testing/bdd/features/admin/admin-suspend-users.feature (Story 3.6.3, #276).
+ *
+ * @unit scenarios drive lib/admin/userSuspension.ts with in-memory doubles for the database function
+ * and the Auth ban. @seed scenarios run SQL against the local Supabase database as the real database
+ * roles inside the scenario's rolled-back transaction. `writeAs` keeps the write for later steps
+ * (unlike queryAsUser) and captures the database error instead of aborting the scenario.
+ */
+
+const MEMBER_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';
+
+const EMAILS: Record<string, string> = {
+  admin: 'admin@sfs.example',
+  musician: 'expert@sfs.example',
+  member: 'member@sfs.example',
+  gatekeeper: 'gatekeeper@sfs.example',
+};
+
+interface DbFailure {
+  code?: string;
+  message: string;
+  hint?: string;
+}
+
+interface SuspendBddState {
+  // @unit doubles
+  rpcCalls: Array<{ name: string; args: Record<string, unknown> }>;
+  banCalls: Array<{ id: string; attrs: Record<string, unknown> }>;
+  banFails: boolean;
+  noSecretKey: boolean;
+  result?: SuspensionResult;
+  // @seed
+  failure?: DbFailure | null;
+  rowCount?: number | null;
+  playlistId?: string;
+  previousSuspension?: SuspensionSnapshot;
+}
+
+interface SuspensionSnapshot extends QueryResultRow {
+  suspended_at: string | null;
+  suspended_by: string | null;
+  suspension_reason: string | null;
+}
+
+const states = new WeakMap<object, SuspendBddState>();
+
+function state(world: SongBddWorld): SuspendBddState {
+  let s = states.get(world);
+  if (!s) {
+    s = { rpcCalls: [], banCalls: [], banFails: false, noSecretKey: false };
+    states.set(world, s);
+  }
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// @unit: the suspension core against doubles
+// ---------------------------------------------------------------------------
+
+function deps(world: SongBddWorld): SuspensionDeps {
+  const s = state(world);
+  return {
+    targetId: MEMBER_ID,
+    userClient: {
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        s.rpcCalls.push({ name, args });
+        return { data: null, error: null };
+      },
+    } as unknown as SuspensionDeps['userClient'],
+    adminClient: s.noSecretKey
+      ? null
+      : ({
+          auth: {
+            admin: {
+              updateUserById: async (id: string, attrs: Record<string, unknown>) => {
+                s.banCalls.push({ id, attrs });
+                return { error: s.banFails ? { message: 'ban refused' } : null };
+              },
+            },
+          },
+        } as unknown as SuspensionDeps['adminClient']),
+  };
+}
+
+Given('the server has no secret key configured', function (this: SongBddWorld) {
+  state(this).noSecretKey = true;
+});
+
+Given('the authentication service refuses to ban', function (this: SongBddWorld) {
+  state(this).banFails = true;
+});
+
+When('the admin suspends the member with the reason {string}', async function (this: SongBddWorld, reason: string) {
+  const errorSpy = console.error;
+  console.error = () => {};
+  try {
+    state(this).result = await suspendUser({ ...deps(this), reason });
+  } finally {
+    console.error = errorSpy;
+  }
+});
+
+When('the admin reactivates the member', async function (this: SongBddWorld) {
+  state(this).result = await reactivateUser(deps(this));
+});
+
+Then('the suspension succeeds', function (this: SongBddWorld) {
+  assert.deepEqual(state(this).result, { ok: true });
+});
+
+Then('the suspension is refused with {string}', function (this: SongBddWorld, code: string) {
+  assert.deepEqual(state(this).result, { ok: false, code });
+});
+
+Then(
+  'the database function was asked to suspend the member with the reason {string}',
+  function (this: SongBddWorld, reason: string) {
+    assert.deepEqual(state(this).rpcCalls[0], {
+      name: 'fn_admin_set_user_suspension',
+      args: { p_target: MEMBER_ID, p_suspend: true, p_reason: reason },
+    });
+  },
+);
+
+Then('the member is banned in the authentication service', function (this: SongBddWorld) {
+  assert.deepEqual(state(this).banCalls, [{ id: MEMBER_ID, attrs: { ban_duration: SUSPENDED_BAN_DURATION } }]);
+});
+
+Then("the member's ban is lifted in the authentication service", function (this: SongBddWorld) {
+  assert.deepEqual(state(this).banCalls, [{ id: MEMBER_ID, attrs: { ban_duration: 'none' } }]);
+});
+
+Then('nothing was changed in the database or the authentication service', function (this: SongBddWorld) {
+  assert.deepEqual(state(this).rpcCalls, []);
+  assert.deepEqual(state(this).banCalls, []);
+});
+
+Then('the database was asked to reactivate the member again', function (this: SongBddWorld) {
+  const calls = state(this).rpcCalls;
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].args.p_target, MEMBER_ID);
+  assert.equal(calls[1].args.p_suspend, false);
+});
+
+// ---------------------------------------------------------------------------
+// @seed: the database
+// ---------------------------------------------------------------------------
+
+type Account = 'admin' | 'member' | 'gatekeeper' | 'musician';
+
+async function idOf(account: string): Promise<string> {
+  const email = EMAILS[account];
+  assert.ok(email, `Unknown account ${account}`);
+  return profileIdByEmail(email);
+}
+
+/** Runs `sql` as `who` and keeps its effect; a database error is stored, not thrown. */
+async function writeAs<T extends QueryResultRow>(
+  world: SongBddWorld,
+  who: Account | 'service',
+  sql: string,
+  params: unknown[] = [],
+): Promise<T[]> {
+  const s = state(world);
+  const db = await seedDb();
+  s.failure = null;
+  s.rowCount = null;
+  await db.query('SAVEPOINT suspend_write');
+  try {
+    if (who === 'service') {
+      await db.query('SET LOCAL ROLE service_role');
+    } else {
+      await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [
+        JSON.stringify({ sub: await idOf(who), role: 'authenticated' }),
+      ]);
+      await db.query('SET LOCAL ROLE authenticated');
+    }
+    const result = await db.query<T>(sql, params);
+    s.rowCount = result.rowCount;
+    await db.query('RESET ROLE');
+    await db.query(`SELECT set_config('request.jwt.claims', '', true)`);
+    await db.query('RELEASE SAVEPOINT suspend_write');
+    return result.rows;
+  } catch (error) {
+    const e = error as { code?: string; message: string; hint?: string };
+    s.failure = { code: e.code, message: e.message, hint: e.hint };
+    await db.query('ROLLBACK TO SAVEPOINT suspend_write');
+    await db.query('RELEASE SAVEPOINT suspend_write');
+    await db.query('RESET ROLE');
+    return [];
+  }
+}
+
+async function profileOf(account: string) {
+  const db = await seedDb();
+  const { rows } = await db.query<{
+    status: string;
+    suspended_at: Date | null;
+    suspended_by: string | null;
+    suspension_reason: string | null;
+  }>('SELECT status, suspended_at, suspended_by, suspension_reason FROM public.profiles WHERE id = $1', [
+    await idOf(account),
+  ]);
+  assert.equal(rows.length, 1, `No profile for ${account}`);
+  return rows[0];
+}
+
+/** Sets up state as the database owner (a trusted context), not as an API caller. */
+async function asOwner(sql: string, params: unknown[] = []) {
+  const db = await seedDb();
+  return db.query(sql, params);
+}
+
+const SUSPEND_SQL = 'SELECT public.fn_admin_set_user_suspension($1, true, $2)';
+const REACTIVATE_SQL = 'SELECT public.fn_admin_set_user_suspension($1, false, NULL)';
+
+When(
+  'the admin suspends the member in the database with the reason {string}',
+  async function (this: SongBddWorld, reason: string) {
+    await writeAs(this, 'admin', SUSPEND_SQL, [await idOf('member'), reason]);
+    assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+  },
+);
+
+When('the admin reactivates the member in the database', async function (this: SongBddWorld) {
+  await writeAs(this, 'admin', REACTIVATE_SQL, [await idOf('member')]);
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+});
+
+When("the admin's reactivation is rolled back after the Auth change fails", async function (this: SongBddWorld) {
+  const memberId = await idOf('member');
+  const [row] = await writeAs<{ snapshot: SuspensionSnapshot }>(
+    this,
+    'admin',
+    `SELECT public.fn_admin_set_user_suspension($1, false, NULL) AS snapshot`,
+    [memberId],
+  );
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+  assert.ok(row?.snapshot);
+  state(this).previousSuspension = row.snapshot;
+
+  await writeAs(
+    this,
+    'admin',
+    `SELECT public.fn_admin_set_user_suspension($1, true, $2, true, $3::jsonb)`,
+    [memberId, 'Reactivation rolled back: sign-in could not be restored', JSON.stringify(row.snapshot)],
+  );
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+});
+
+Given('the member is suspended', async function (this: SongBddWorld) {
+  await asOwner(
+    `UPDATE public.profiles
+        SET status = 'suspended', suspended_at = now(), suspended_by = $2, suspension_reason = 'Set up by the scenario'
+      WHERE id = $1`,
+    [await idOf('member'), await idOf('admin')],
+  );
+});
+
+Given('the admin is suspended', async function (this: SongBddWorld) {
+  await asOwner(`UPDATE public.profiles SET status = 'suspended', suspended_at = now() WHERE id = $1`, [
+    await idOf('admin'),
+  ]);
+});
+
+Given('the gatekeeper is also an admin', async function (this: SongBddWorld) {
+  await asOwner(`UPDATE public.profiles SET role = 'admin' WHERE id = $1`, [await idOf('gatekeeper')]);
+});
+
+Given('the member owns a public playlist {string}', async function (this: SongBddWorld, title: string) {
+  await asOwner(`INSERT INTO public.playlists (owner_id, title, is_public) VALUES ($1, $2, true)`, [
+    await idOf('member'),
+    title,
+  ]);
+});
+
+Given('the admin has suspended the member', async function (this: SongBddWorld) {
+  await writeAs(this, 'admin', SUSPEND_SQL, [await idOf('member'), 'Scenario reason']);
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+});
+
+Then(
+  "the member's status is {string} with the reason {string}",
+  async function (this: SongBddWorld, status: string, reason: string) {
+    const p = await profileOf('member');
+    assert.equal(p.status, status);
+    assert.equal(p.suspension_reason, reason);
+  },
+);
+
+Then('the suspension records the admin and the time', async function (this: SongBddWorld) {
+  const p = await profileOf('member');
+  assert.equal(p.suspended_by, await idOf('admin'));
+  assert.ok(p.suspended_at instanceof Date);
+});
+
+Then('the member is still active', async function (this: SongBddWorld) {
+  assert.equal((await profileOf('member')).status, 'active');
+});
+
+Then('the member is still suspended', async function (this: SongBddWorld) {
+  assert.equal((await profileOf('member')).status, 'suspended');
+});
+
+Then('the admin is still active', async function (this: SongBddWorld) {
+  assert.equal((await profileOf('admin')).status, 'active');
+});
+
+Then("the admin's status is {string}", async function (this: SongBddWorld, status: string) {
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+  assert.equal((await profileOf('admin')).status, status);
+});
+
+Then("the member's status is {string} and no suspension details remain", async function (this: SongBddWorld, status: string) {
+  const p = await profileOf('member');
+  assert.equal(p.status, status);
+  assert.equal(p.suspended_at, null);
+  assert.equal(p.suspended_by, null);
+  assert.equal(p.suspension_reason, null);
+});
+
+Then("the member's original suspension metadata is restored", async function (this: SongBddWorld) {
+  const previous = state(this).previousSuspension;
+  assert.ok(previous);
+  const current = await profileOf('member');
+  assert.equal(current.status, 'suspended');
+  assert.equal(current.suspended_at?.getTime(), Date.parse(previous.suspended_at ?? ''));
+  assert.equal(current.suspended_by, previous.suspended_by);
+  assert.equal(current.suspension_reason, previous.suspension_reason);
+});
+
+interface AuditRow extends QueryResultRow {
+  action: string;
+  actor_id: string | null;
+  target_user_id: string | null;
+  details: Record<string, unknown>;
+}
+
+async function auditFor(account: string): Promise<AuditRow[]> {
+  const db = await seedDb();
+  const { rows } = await db.query<AuditRow>(
+    'SELECT action, actor_id, target_user_id, details FROM public.admin_audit_log WHERE target_user_id = $1',
+    [await idOf(account)],
+  );
+  return rows;
+}
+
+Then(
+  'the audit log has an entry {string} by the admin for the member with the reason {string}',
+  async function (this: SongBddWorld, action: string, reason: string) {
+    const rows = await auditFor('member');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].action, action);
+    assert.equal(rows[0].actor_id, await idOf('admin'));
+    assert.deepEqual(rows[0].details, { reason });
+  },
+);
+
+Then(
+  'the audit log has an entry {string} by the admin for the member',
+  async function (this: SongBddWorld, action: string) {
+    const rows = await auditFor('member');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].action, action);
+    assert.equal(rows[0].actor_id, await idOf('admin'));
+  },
+);
+
+Then('the rollback reason is recorded in the audit log', async function (this: SongBddWorld) {
+  const rows = await auditFor('member');
+  assert.equal(rows.length, 2);
+  const rollbackEntry = rows.find((row) => row.action === 'user_suspended');
+  assert.ok(rollbackEntry);
+  assert.deepEqual(rollbackEntry.details, {
+    reason: state(this).previousSuspension?.suspension_reason,
+    rollback_reason: 'Reactivation rolled back: sign-in could not be restored',
+  });
+});
+
+Then('a guest can still read the playlist {string}', async function (this: SongBddWorld, title: string) {
+  const rows = await queryAsAnon('SELECT title FROM public.playlists WHERE title = $1', [title]);
+  assert.equal(rows.length, 1);
+});
+
+Then("the member's profile row still exists", async function (this: SongBddWorld) {
+  assert.equal((await profileOf('member')).status, 'suspended');
+});
+
+When('the admin tries to suspend the admin in the database', async function (this: SongBddWorld) {
+  await writeAs(this, 'admin', SUSPEND_SQL, [await idOf('admin'), 'Self']);
+});
+
+When('the service role suspends the admin directly', async function (this: SongBddWorld) {
+  await writeAs(
+    this,
+    'service',
+    `UPDATE public.profiles SET status = 'suspended', suspended_at = now() WHERE id = $1`,
+    [await idOf('admin')],
+  );
+});
+
+When(/^the (gatekeeper|musician|member) tries to suspend the member in the database$/, async function (this: SongBddWorld, who: Account) {
+  await writeAs(this, who, SUSPEND_SQL, [await idOf('member'), 'Not allowed']);
+});
+
+When("the admin updates the member's status directly", async function (this: SongBddWorld) {
+  await writeAs(this, 'admin', `UPDATE public.profiles SET status = 'suspended' WHERE id = $1`, [await idOf('member')]);
+});
+
+When('the member updates their own status directly', async function (this: SongBddWorld) {
+  await writeAs(this, 'member', `UPDATE public.profiles SET status = 'active' WHERE id = $1`, [await idOf('member')]);
+});
+
+When('the member tries to create a playlist', async function (this: SongBddWorld) {
+  const rows = await writeAs<{ id: string }>(
+    this,
+    'member',
+    `INSERT INTO public.playlists (owner_id, title) VALUES ($1, 'Written by the scenario') RETURNING id`,
+    [await idOf('member')],
+  );
+  state(this).playlistId = rows[0]?.id;
+});
+
+Then('the database refuses with the code {string}', function (this: SongBddWorld, code: string) {
+  const failure = state(this).failure;
+  assert.ok(failure, 'Expected the database to refuse');
+  assert.equal(failure.hint, code, failure.message);
+});
+
+Then('the database refuses with {string}', function (this: SongBddWorld, message: string) {
+  const failure = state(this).failure;
+  assert.ok(failure, 'Expected the database to refuse');
+  assert.ok(failure.message.includes(message), `Got: ${failure.message}`);
+});
+
+Then('the database refuses the direct update', function (this: SongBddWorld) {
+  const s = state(this);
+  // Either the guard trigger raises, or row-level security leaves no row to update.
+  assert.ok(s.failure || s.rowCount === 0, 'Expected the update to be refused');
+});
+
+Then('the database refuses the write', function (this: SongBddWorld) {
+  const failure = state(this).failure;
+  assert.ok(failure, 'Expected the database to refuse');
+  assert.equal(failure.code, '42501', failure.message);
+});
+
+Then('the playlist is created', function (this: SongBddWorld) {
+  assert.equal(state(this).failure, null, JSON.stringify(state(this).failure));
+  assert.ok(state(this).playlistId);
+});
+
+Then(/^fn_is_admin\(\) is false for the admin$/, async function () {
+  const [row] = await queryAsUser<{ v: boolean }>(await idOf('admin'), 'SELECT public.fn_is_admin() AS v');
+  assert.equal(row.v, false);
+});
+
+Then('the admin can read the audit entry', async function () {
+  const rows = await queryAsUser(await idOf('admin'), 'SELECT id FROM public.admin_audit_log WHERE target_user_id = $1', [
+    await idOf('member'),
+  ]);
+  assert.equal(rows.length, 1);
+});
+
+Then('the member cannot read any audit entry', async function () {
+  const rows = await queryAsUser(await idOf('member'), 'SELECT id FROM public.admin_audit_log');
+  assert.equal(rows.length, 0);
+});
+
+Then('the suspension function and the last-admin guard take the advisory lock of the role change', async function () {
+  const db = await seedDb();
+  const { rows } = await db.query<{ name: string; def: string }>(
+    `SELECT p.proname AS name, pg_get_functiondef(p.oid) AS def FROM pg_proc p
+      WHERE p.pronamespace = 'public'::regnamespace
+        AND p.proname IN ('fn_admin_set_user_suspension', 'fn_guard_last_active_admin')`,
+  );
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    assert.match(row.def, /pg_advisory_xact_lock\(hashtext\('public\.admin_set_user_role'\)\)/, row.name);
+  }
+});
+
+Then('every public table with row-level security has the three {string} policies', async function (prefix: string) {
+  const { rows } = await asOwner(
+    `SELECT c.relname AS table, count(p.polname) FILTER (WHERE p.polname LIKE $1 || '%' AND NOT p.polpermissive) AS guards
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       LEFT JOIN pg_policy p ON p.polrelid = c.oid
+      WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity
+      GROUP BY c.relname`,
+    [prefix],
+  );
+  const missing = (rows as Array<{ table: string; guards: string }>).filter((r) => Number(r.guards) < 3).map((r) => r.table);
+  assert.deepEqual(missing, [], `Tables without the suspension write guard (call fn_suspension_write_guard_policies): ${missing.join(', ')}`);
+});
