@@ -31,6 +31,7 @@ function fixture(overrides: Partial<McpAuthDeps> = {}, lookup: Record<string, { 
     },
     createAnonymousClient: () => ({ kind: 'anon-client' }) as unknown as SupabaseClient,
     jwtSecret: SECRET,
+    trustProxy: true,
     limiters: {
       token: createRateLimiter({ limit: 5, windowMs: 60_000, now }),
       anonymous: createRateLimiter({ limit: 2, windowMs: 60_000, now }),
@@ -184,12 +185,38 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
 });
 
 describe('clientIpFromHeaders', () => {
-  it('takes the address the nearest proxy appended to X-Forwarded-For', () => {
-    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': 'spoofed, 203.0.113.7' }))).toBe('203.0.113.7');
-    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }))).toBe('203.0.113.7');
+  it('takes the address the nearest proxy appended to X-Forwarded-For when the proxy is trusted', () => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': 'spoofed, 203.0.113.7' }), true)).toBe('203.0.113.7');
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }), true)).toBe('203.0.113.7');
   });
 
   it('uses one shared bucket when no address is known', () => {
-    expect(clientIpFromHeaders(new Headers())).toBe('unknown');
+    expect(clientIpFromHeaders(new Headers(), true)).toBe('unknown');
+  });
+
+  it('ignores X-Forwarded-For unless a trusted proxy is configured', () => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }))).toBe('unknown');
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }), false)).toBe('unknown');
+  });
+});
+
+describe('authenticateMcpRequest without a trusted proxy (#709)', () => {
+  it('does not let a client escape the anonymous limit by sending its own X-Forwarded-For', async () => {
+    const { deps } = fixture({ trustProxy: undefined });
+    await authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.1' }), deps);
+    await authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.2' }), deps);
+    await expect(authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.3' }), deps)).rejects.toMatchObject({
+      code: 'rate_limited',
+    });
+  });
+
+  it('does not let a client escape the refused-token limit by sending its own X-Forwarded-For', async () => {
+    const { deps, resolvePat } = fixture({ trustProxy: false }, {});
+    await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.1' }), deps));
+    await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.2' }), deps));
+    resolvePat.mockClear();
+    const error = await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.3' }), deps));
+    expect(error.code).toBe('rate_limited');
+    expect(resolvePat).not.toHaveBeenCalled();
   });
 });

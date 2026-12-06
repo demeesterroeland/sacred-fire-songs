@@ -58,6 +58,7 @@ describe('MCP_RATE_LIMITS', () => {
     expect(perMinute(MCP_RATE_LIMITS.anonymous)).toBeLessThan(perMinute(MCP_RATE_LIMITS.token));
     expect(perMinute(MCP_RATE_LIMITS.failedAuth)).toBeLessThan(perMinute(MCP_RATE_LIMITS.anonymous));
   });
+
   it('counts reserved calls against the limit until they are released or committed', () => {
     const time = clock();
     const limiter = createRateLimiter({ limit: 2, windowMs: 60_000, now: time.now });

@@ -28,6 +28,12 @@ export type McpAuthDeps = {
   createAnonymousClient(): SupabaseClient;
   /** The project JWT secret (server env `SUPABASE_JWT_SECRET`); without it tokens cannot be used. */
   jwtSecret: string | undefined;
+  /**
+   * Read the client address from X-Forwarded-For (server env `MCP_TRUST_PROXY=true`). Only set it
+   * when a reverse proxy in front of the app appends that header; off (default), all callers share
+   * one address bucket, because a client could otherwise choose its own address.
+   */
+  trustProxy?: boolean;
   limiters: { token: RateLimiter; anonymous: RateLimiter; failedAuth: RateLimiter };
 };
 
