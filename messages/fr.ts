@@ -674,6 +674,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.body': "Tout ce qui utilise « {name} » perd l’accès immédiatement. Action irréversible.",
   'settings.tokens.revoke.confirm': "Révoquer le jeton",
   'settings.tokens.revoke.error': "Impossible de révoquer le jeton. Réessayez.",
+  'settings.tokens.connect.heading': "Comment se connecter",
+  'settings.tokens.connect.body': "Ajoutez dans votre client IA un serveur MCP distant avec cette adresse et envoyez votre jeton dans cet en-tête.",
 
   'settings.profile.heading': "Profil",
   'settings.profile.displayName': "Nom affiché",

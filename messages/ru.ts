@@ -677,6 +677,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.body': "Всё, что использует «{name}», сразу потеряет доступ. Это нельзя отменить.",
   'settings.tokens.revoke.confirm': "Отозвать токен",
   'settings.tokens.revoke.error': "Не удалось отозвать токен. Попробуйте ещё раз.",
+  'settings.tokens.connect.heading': "Как подключиться",
+  'settings.tokens.connect.body': "Добавьте в ИИ-клиенте удалённый MCP-сервер с этим адресом и передавайте токен в этом заголовке.",
 
   'settings.profile.heading': 'Профиль',
   'settings.profile.displayName': 'Отображаемое имя',

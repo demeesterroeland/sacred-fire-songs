@@ -674,6 +674,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.body': "Alles wat \"{name}\" gebruikt, verliest meteen de toegang. Dit kan niet ongedaan worden gemaakt.",
   'settings.tokens.revoke.confirm': "Token intrekken",
   'settings.tokens.revoke.error': "Het token kon niet worden ingetrokken. Probeer het opnieuw.",
+  'settings.tokens.connect.heading': "Zo maak je verbinding",
+  'settings.tokens.connect.body': "Voeg in je AI-client een externe MCP-server toe met dit adres en stuur je token mee in deze header.",
 
   'settings.profile.heading': 'Profiel',
   'settings.profile.displayName': 'Weergavenaam',

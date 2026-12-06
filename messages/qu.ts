@@ -679,6 +679,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.body': "\"{name}\" nisqawan llamkaqkuna kunallan mana yaykunqachu. Manan kutichiyta atikunchu.",
   'settings.tokens.revoke.confirm': "Tokenta qichuy",
   'settings.tokens.revoke.error': "Manan tokenta qichuyta atirqanchu. Yapamanta ruway.",
+  'settings.tokens.connect.heading': "Imaynatan t'inkina",
+  'settings.tokens.connect.body': "IA clientiykipi karu MCP servidorta kay direccionwan yapay, tokenniykitataq kay headerpi apachiy.",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Rikuchina suti',

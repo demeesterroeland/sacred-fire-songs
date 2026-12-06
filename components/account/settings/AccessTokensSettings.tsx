@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, KeyRound, Loader2 } from "lucide-react";
 import { createAccessTokenAction } from "@/app/actions/accessTokens";
+import AccessTokenConnectHint from "@/components/account/settings/AccessTokenConnectHint";
 import AccessTokenList from "@/components/account/settings/AccessTokenList";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -161,6 +162,10 @@ export default function AccessTokensSettings({ tokens }: Props) {
       <hr className="border-line" />
 
       <AccessTokenList tokens={tokens} />
+
+      <hr className="border-line" />
+
+      <AccessTokenConnectHint />
 
       <Dialog open={secret !== null} onOpenChange={(open) => !open && closeReveal()}>
         <DialogContent

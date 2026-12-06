@@ -672,6 +672,8 @@ const en = {
   'settings.tokens.revoke.body': "Whatever uses \"{name}\" loses access at once. This cannot be undone.",
   'settings.tokens.revoke.confirm': "Revoke token",
   'settings.tokens.revoke.error': "Could not revoke the token. Try again.",
+  'settings.tokens.connect.heading': "How to connect",
+  'settings.tokens.connect.body': "Add a remote MCP server in your AI client with this address, and send your token in this header.",
 
   'settings.profile.heading': 'Profile',
   'settings.profile.displayName': 'Display Name',
