@@ -55,7 +55,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
 
   'auth.error.title': 'Er ging iets fout',
   'auth.error.default': 'Er is een fout opgetreden tijdens het aanmelden. Probeer het opnieuw.',
-  'auth.error.inviteExpired': "Deze uitnodigingslink is verlopen of al gebruikt. Vraag een beheerder om je een nieuwe uitnodiging te sturen.",
+  'auth.error.inviteExpired': "Deze uitnodigingslink is verlopen of al gebruikt. Vraag een beheerder om je een nieuwe uitnodiging te sturen. Heb je al een wachtwoord gekozen? Log dan gewoon in.",
   'auth.error.backToLogin': 'Terug naar aanmelden',
 
   'auth.signUpSuccess.title': 'Controleer je e-mail',

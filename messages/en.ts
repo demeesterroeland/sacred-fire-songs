@@ -53,7 +53,7 @@ const en = {
 
   'auth.error.title': 'Something went wrong',
   'auth.error.default': 'We encountered an error during authentication. Please try again.',
-  'auth.error.inviteExpired': "This invitation link has expired or was already used. Ask an administrator to send you a new invitation.",
+  'auth.error.inviteExpired': "This invitation link has expired or was already used. Ask an administrator to send you a new invitation. If you already chose a password, sign in instead.",
   'auth.error.backToLogin': 'Back to Login',
 
   'auth.signUpSuccess.title': 'Check your email',

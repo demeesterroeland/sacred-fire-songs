@@ -55,7 +55,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
 
   'auth.error.title': "Une erreur est survenue",
   'auth.error.default': "Une erreur s'est produite lors de l'authentification. Réessaie, s'il te plaît.",
-  'auth.error.inviteExpired': "Ce lien d’invitation a expiré ou a déjà été utilisé. Demandez à un administrateur de vous envoyer une nouvelle invitation.",
+  'auth.error.inviteExpired': "Ce lien d’invitation a expiré ou a déjà été utilisé. Demandez à un administrateur de vous envoyer une nouvelle invitation. Si vous avez déjà choisi un mot de passe, connectez-vous.",
   'auth.error.backToLogin': "Retour à la connexion",
 
   'auth.signUpSuccess.title': "Vérifie tes e-mails",
