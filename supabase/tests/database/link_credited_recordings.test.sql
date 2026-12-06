@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(30);
+SELECT plan(36);
 
 -- Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked once the address is confirmed.
 -- The BDD scenarios (testing/bdd/features/recording/link-credited-recordings.feature) cover the behaviour;
@@ -180,6 +180,58 @@ SELECT is(
     AND type = 'credited_singer_linked'),
   0,
   'and is not notified about themselves'
+);
+
+-- ── Linking changes the singer and the stored address of a take, nothing else ──
+-- Linking neither publishes a take nor counts as the singer's consent: is_public, singer_consent_confirmed and
+-- the credited name stay as the owner set them.
+SELECT pg_temp.credit('63333333-3333-4333-8333-3333333300a1', 'keep@sfs.example', 'Kim');
+SELECT pg_temp.credit('63333333-3333-4333-8333-3333333300a2', 'keep@sfs.example', 'Kim');
+UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true
+ WHERE id = '63333333-3333-4333-8333-3333333300a2';
+SELECT pg_temp.new_user('64444444-4444-4444-8444-444444440006', 'keep@sfs.example', true);
+SELECT is(
+  (SELECT count(*)::int FROM public.user_recordings
+    WHERE id IN ('63333333-3333-4333-8333-3333333300a1', '63333333-3333-4333-8333-3333333300a2')
+      AND singer_profile_id = '64444444-4444-4444-8444-444444440006' AND singer_email IS NULL),
+  2,
+  'an account created confirmed links its credited takes'
+);
+SELECT is(
+  (SELECT is_public::text || '/' || singer_consent_confirmed::text || '/' || singer_name
+     FROM public.user_recordings WHERE id = '63333333-3333-4333-8333-3333333300a1'),
+  'false/false/Kim',
+  'a private take without consent stays private and without consent after linking'
+);
+SELECT is(
+  (SELECT is_public::text || '/' || singer_consent_confirmed::text || '/' || singer_name
+     FROM public.user_recordings WHERE id = '63333333-3333-4333-8333-3333333300a2'),
+  'true/true/Kim',
+  'a public take with consent keeps both after linking'
+);
+
+-- ── The two triggers on auth.users fire on confirmation only ──
+-- An account created confirmed, or an address that goes from unconfirmed to confirmed. Any other update of
+-- auth.users must not run the linking function. The condition is part of the trigger, so it is read from the catalog.
+SELECT is(
+  (SELECT regexp_replace(split_part(pg_get_triggerdef(t.oid), ' EXECUTE ', 1), '[()]', '', 'g')
+     FROM pg_trigger t WHERE t.tgrelid = 'auth.users'::regclass AND t.tgname = 'on_auth_user_created_link_recordings' AND t.tgfoid = 'public.fn_on_auth_user_email_confirmed()'::regprocedure),
+  'CREATE TRIGGER on_auth_user_created_link_recordings AFTER INSERT ON auth.users FOR EACH ROW WHEN new.email_confirmed_at IS NOT NULL',
+  'on_auth_user_created_link_recordings: after insert, only when the account is created confirmed'
+);
+SELECT is(
+  (SELECT regexp_replace(split_part(pg_get_triggerdef(t.oid), ' EXECUTE ', 1), '[()]', '', 'g')
+     FROM pg_trigger t WHERE t.tgrelid = 'auth.users'::regclass AND t.tgname = 'on_auth_user_email_confirmed_link_recordings' AND t.tgfoid = 'public.fn_on_auth_user_email_confirmed()'::regprocedure),
+  'CREATE TRIGGER on_auth_user_email_confirmed_link_recordings AFTER UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW WHEN old.email_confirmed_at IS NULL AND new.email_confirmed_at IS NOT NULL',
+  'on_auth_user_email_confirmed_link_recordings: after update of email_confirmed_at, only from unconfirmed to confirmed'
+);
+
+-- ── The lookup of takes by credited address is indexed ──
+SELECT is(
+  (SELECT regexp_replace(indexdef, '^.* USING ', 'USING ') FROM pg_indexes
+    WHERE schemaname = 'public' AND indexname = 'idx_user_recordings_credited_email'),
+  'USING btree (lower(btrim(singer_email))) WHERE ((singer_profile_id IS NULL) AND (singer_email IS NOT NULL))',
+  'user_recordings: a partial index on the normalised credited address serves the lookup'
 );
 
 -- ── Roles ──
