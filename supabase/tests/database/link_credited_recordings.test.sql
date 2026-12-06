@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(22);
+SELECT plan(30);
 
 -- Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked once the address is confirmed.
 -- The BDD scenarios (testing/bdd/features/recording/link-credited-recordings.feature) cover the behaviour;
@@ -200,6 +200,56 @@ SELECT throws_ok(
   'a guest cannot run the linking function'
 );
 RESET ROLE;
+
+-- ── Giving the credit back (the rollback of an admin-created account, #675) ──
+-- The account of 64444444-...0004 was linked above (two takes, one notification). Another account's
+-- take must stay as it is.
+SELECT pg_temp.credit('63333333-3333-4333-8333-333333330007', 'other@sfs.example');
+SELECT pg_temp.new_user('64444444-4444-4444-8444-444444440005', 'other@sfs.example', true);
+
+SELECT has_function('public', 'fn_restore_credited_recordings', ARRAY['uuid', 'text'],
+  'fn_restore_credited_recordings(uuid, text) exists');
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_restore_credited_recordings(uuid, text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_restore_credited_recordings(uuid, text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_restore_credited_recordings(uuid, text)', 'EXECUTE'),
+  'fn_restore_credited_recordings: only the trusted server role can execute it'
+);
+SELECT ok(
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""'] AND p.proconfig @> ARRAY['lock_timeout=2s']
+   FROM pg_proc p WHERE p.oid = 'public.fn_restore_credited_recordings(uuid, text)'::regprocedure),
+  'fn_restore_credited_recordings: SECURITY DEFINER, empty search_path, lock_timeout'
+);
+
+SELECT is(
+  public.fn_restore_credited_recordings('64444444-4444-4444-8444-444444440004', 'direct@sfs.example'),
+  2,
+  'it gives back the two takes that were linked to the account'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.user_recordings
+    WHERE id IN ('63333333-3333-4333-8333-333333330004', '63333333-3333-4333-8333-333333330005')
+      AND singer_profile_id IS NULL AND singer_email = 'direct@sfs.example' AND singer_name = 'Ana'),
+  2,
+  'the address is back, the profile is cleared and the credited name is kept'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications WHERE actor_id = '64444444-4444-4444-8444-444444440004'),
+  0,
+  'the owner no longer has a notification about that account'
+);
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '63333333-3333-4333-8333-333333330007'),
+  '64444444-4444-4444-8444-444444440005'::uuid,
+  'a take linked to another account is not touched'
+);
+
+-- Linking again after the restore works as if nothing had happened (the credit survived).
+SELECT is(
+  public.fn_link_credited_recordings('64444444-4444-4444-8444-444444440004'),
+  2,
+  'the restored credit can be linked again'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
