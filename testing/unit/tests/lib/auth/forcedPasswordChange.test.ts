@@ -102,6 +102,12 @@ describe('forcedPasswordDecision: same-origin Supabase API proxy', () => {
     expect(decide('GET', '/supabase-api/auth/v1/user')).toEqual({ kind: 'allow' });
   });
 
+  it('allows the verify link (reset and magic links open it through the proxy), GET only', () => {
+    expect(decide('GET', '/supabase-api/auth/v1/verify', '?token=x&type=recovery&redirect_to=http%3A%2F%2Fapp.test%2Fauth%2Fconfirm')).toEqual({ kind: 'allow' });
+    expect(decide('POST', '/supabase-api/auth/v1/verify')).toEqual({ kind: 'deny' });
+    expect(decide('GET', '/supabase-api/auth/v1/verify/x')).toEqual({ kind: 'deny' });
+  });
+
   it('denies (no redirect) everything else, so data stays out of reach and the password cannot be changed around the endpoint', () => {
     expect(decide('PUT', '/supabase-api/auth/v1/user')).toEqual({ kind: 'deny' });
     expect(decide('GET', '/supabase-api/rest/v1/songs')).toEqual({ kind: 'deny' });
