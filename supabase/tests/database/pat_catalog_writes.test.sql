@@ -3,7 +3,7 @@
 -- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
 BEGIN;
 
-SELECT plan(61);
+SELECT plan(66);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
@@ -268,6 +268,35 @@ SELECT isnt_empty(
 SELECT isnt_empty(
   $$DELETE FROM public.categories WHERE id = '82200000-0000-4000-8000-000000000042' RETURNING id$$,
   'admin browser session: deletes a category');
+
+-- 5. Catalog keys: an admin-only column, so not for a token session, not even on an own song -----------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+
+SELECT throws_ok(
+  $$UPDATE public.compositions SET catalog_slug = 'pat-822' WHERE id = '82200000-0000-4000-8000-000000000003'$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: cannot set the catalog slug of an own song');
+SELECT throws_ok(
+  $$INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id, catalog_source_id)
+    VALUES ('82200000-0000-4000-8000-000000000003', 'new', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'pat-822')$$,
+  '42501', 'Not allowed with a personal access token',
+  'admin token session: cannot set the catalog source id of an own version');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET catalog_slug = 'pat-822' WHERE id = '82200000-0000-4000-8000-000000000003' RETURNING id$$,
+  'admin browser session: sets the catalog slug');
+SELECT lives_ok(
+  $$INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id, catalog_source_id)
+    VALUES ('82200000-0000-4000-8000-000000000003', 'new', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'pat-822')$$,
+  'admin browser session: sets the catalog source id');
+
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET title = 'Again' WHERE id = '82200000-0000-4000-8000-000000000003' RETURNING id$$,
+  'admin token session: still changes an own song that has a catalog slug');
 
 RESET ROLE;
 
