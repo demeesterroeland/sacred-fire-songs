@@ -10,7 +10,7 @@ Follow these steps to ensure that the Design Document, User Stories, DB Schema, 
 1.  **Read all local documents** in the `doc/` directory:
     - `application-analysis&design.md`
     - `epic&user stories.md`
-    - `db-schema.sql`
+    - `db-schema.sql` (generated from the migrations with `npm run db:schema`; never edit by hand)
     - `test-cases.md`
     - `user-guide.md`
     - Any `screen*.html` files.
