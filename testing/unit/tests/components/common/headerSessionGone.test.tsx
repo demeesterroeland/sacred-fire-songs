@@ -191,4 +191,19 @@ describe('header when the server cleared the session (#785)', () => {
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
+
+  it('signs out once when focus and visibility change arrive together', async () => {
+    mountHeader();
+    await act(async () => {});
+
+    clearSessionCookie();
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
+    expect(nav.refresh).toHaveBeenCalledTimes(1);
+  });
 });
