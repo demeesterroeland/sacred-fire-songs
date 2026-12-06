@@ -80,3 +80,17 @@ migration() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"Skipping 20990101000000_a.sql (already applied)"* ]]
 }
+
+@test "a second run skips every migration as already applied" {
+  migration 20990101000000_a
+  migration 20990101000100_b
+  sh "$SCRIPT"
+
+  run sh "$SCRIPT"
+
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping 20990101000000_a.sql (already applied)"* ]]
+  [[ "$output" == *"Skipping 20990101000100_b.sql (already applied)"* ]]
+  [[ "$output" != *"Applying migration"* ]]
+}
