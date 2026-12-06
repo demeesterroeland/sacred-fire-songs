@@ -1,3 +1,23 @@
+#!/usr/bin/env node
+/**
+ * Shrink-only ratchet for pending BDD scenarios (Chore 10.1.16, #799).
+ *
+ * The cucumber.json profiles run with `strict: false`, so pending and undefined
+ * steps pass the job. This check compares the profile's Cucumber JSON report with
+ * testing/bdd/pending-baseline.json and fails when a pending scenario is added,
+ * or when one was implemented and the baseline was not lowered.
+ *
+ * Run by the `bdd` (unit) and `db` (seed) jobs of .github/workflows/ci.yml;
+ * tested by testing/contracts/vitest/scripts/bddPendingRatchet.test.ts.
+ *
+ * CLI: node scripts/cicd/lib/bddPendingRatchet.mjs <profile> [--report <file>] [--baseline <file>]
+ *      defaults: reports/cucumber/<profile>.json and testing/bdd/pending-baseline.json
+ */
+import { appendFileSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const BASELINE_FILE = 'testing/bdd/pending-baseline.json';
 const NOT_IMPLEMENTED = new Set(['pending', 'undefined']);
 
 /**
@@ -21,8 +41,6 @@ function groupById(pending) {
 }
 
 const countOf = (list, id) => list.filter((item) => item === id).length;
-
-const BASELINE_FILE = 'testing/bdd/pending-baseline.json';
 
 /**
  * Fails on a pending scenario that is not in the baseline, and on a baseline
@@ -52,4 +70,43 @@ export function checkRatchet(profile, baseline, pending) {
   }
 
   return { ok: added.length === 0 && removed.length === 0 && consistent, message: lines.join('\n') };
+}
+
+const USAGE = 'Usage: node scripts/cicd/lib/bddPendingRatchet.mjs <profile> [--report <file>] [--baseline <file>]';
+
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+function run(argv) {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: { report: { type: 'string' }, baseline: { type: 'string', default: BASELINE_FILE } },
+  });
+  const [profile] = positionals;
+  if (!profile) throw new Error(USAGE);
+
+  const reportFile = values.report ?? `reports/cucumber/${profile}.json`;
+  const report = readJson(reportFile);
+  if (!report.some((feature) => feature.elements?.length > 0)) throw new Error(`${reportFile} has no scenarios`);
+  const entry = readJson(values.baseline)[profile];
+  if (!entry) throw new Error(`${values.baseline} has no "${profile}" entry`);
+
+  return checkRatchet(profile, entry, pendingScenarios(report));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  let result;
+  try {
+    result = run(process.argv.slice(2));
+  } catch (error) {
+    result = { ok: false, message: error.message };
+  }
+  console.log(result.message);
+  if (!result.ok) {
+    console.log('::error::BDD pending ratchet failed (see the log of this step)');
+    process.exitCode = 1;
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n\`\`\`\n${result.message}\n\`\`\`\n`);
+  }
 }
