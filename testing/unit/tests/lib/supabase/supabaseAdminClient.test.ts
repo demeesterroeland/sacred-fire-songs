@@ -28,7 +28,7 @@ describe('createAdminClient', () => {
     expect(createAdminClient({ NODE_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL_DEV: 'http://127.0.0.1:54321', SUPABASE_SECRET_KEY: 'k' })).not.toBeNull();
   });
 
-  it('is imported only by the share e-mail, the user suspension and the admin user server actions', () => {
+  it('is imported only by the share e-mail, the user suspension, the admin user server actions and the admin user page', () => {
     // The secret key bypasses row-level security: every new caller needs a review.
     const importers = ['app', 'components', 'hooks', 'context', 'lib']
       .flatMap((d) => sourceFiles(join(root, d)))
@@ -36,13 +36,23 @@ describe('createAdminClient', () => {
       .map((f) => relative(root, f));
     expect(importers).toEqual([
       'app/actions/userSuspension.ts',
+      'app/admin/users/[id]/page.tsx',
       'lib/actions/adminUsers.ts',
       'lib/actions/notifications.ts',
       'lib/mcp/auth.ts',
     ]);
-    for (const f of importers.filter((f) => f !== 'lib/mcp/auth.ts')) {
+    for (const f of importers.filter((f) => f !== 'lib/mcp/auth.ts' && f !== 'app/admin/users/[id]/page.tsx')) {
       expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
     }
+  });
+
+  it('the admin user page uses the secret key only to read the auth state of the invitation (Story 3.6.9, #714)', () => {
+    const src = readFileSync(join(root, 'app/admin/users/[id]/page.tsx'), 'utf8');
+    // A Server Component, after the admin check: never a client module, never a Server Action module.
+    expect(src).not.toMatch(/^'use (server|client)';/m);
+    expect(src.indexOf('checkAdminAccess()')).toBeLessThan(src.indexOf('createAdminClient()'));
+    expect(src.match(/createAdminClient\(\)/g)).toHaveLength(1);
+    expect(src).toContain('fetchInvitationPanelState(createAdminClient()');
   });
 
   it('lib/mcp/auth.ts uses the secret key only for the token lookup (Story 8.1.3, #709)', () => {
