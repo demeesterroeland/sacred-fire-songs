@@ -2,7 +2,7 @@ import { createClient as createSupabaseClient, type SupabaseClient } from '@supa
 import { createAdminClient } from '@/lib/supabase/admin';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
-import { createLookupLanes, type LookupLanes } from './lookupGate';
+import { createKnownTokens, createLookupLanes, type KnownTokens, type LookupLanes } from './lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS, type RateLimiter, type RateLimitResult } from './rateLimit';
 import { PAT_SCOPES, type PatScope } from './scopes';
 import { hashPatToken, parseBearerToken } from './token';
@@ -38,6 +38,8 @@ export type McpAuthDeps = {
   limiters: { token: RateLimiter; anonymous: RateLimiter; failedAuth: RateLimiter };
   /** Caps on concurrent token lookups. */
   lookups: LookupLanes;
+  /** Tokens that worked before; their lookups never queue behind junk. */
+  knownTokens: KnownTokens;
 };
 
 export type McpTokenCaller = {
@@ -104,10 +106,16 @@ export async function authenticateMcpRequest(
   }
 
   // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
-  const lane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
-  const token = await deps.lookups[lane].run(() => deps.resolvePat(hashPatToken(credential.token)));
+  const tokenHash = hashPatToken(credential.token);
+  const unknownLane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
+  const lane = deps.knownTokens.has(tokenHash) ? 'known' : unknownLane;
+  const token = await deps.lookups[lane].run(() => deps.resolvePat(tokenHash));
   // Only a refused lookup counts towards the refused-token limit.
-  if (!token) throw refuseCredential(deps, ip);
+  if (!token) {
+    deps.knownTokens.forget(tokenHash);
+    throw refuseCredential(deps, ip);
+  }
+  deps.knownTokens.remember(tokenHash);
 
   const allowed = deps.limiters.token.hit(token.tokenId);
   if (!allowed.ok) throw rateLimited(allowed);
@@ -139,6 +147,7 @@ const limiters = {
 };
 
 const lookups = createLookupLanes();
+const knownTokens = createKnownTokens();
 
 const sessionlessAuth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 
@@ -186,5 +195,6 @@ export function defaultMcpAuthDeps(): McpAuthDeps {
     trustProxy: process.env.MCP_TRUST_PROXY?.trim().toLowerCase() === 'true',
     limiters,
     lookups,
+    knownTokens,
   };
 }

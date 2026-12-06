@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
-import { createLookupLanes } from '@/lib/mcp/lookupGate';
+import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
 import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
@@ -127,6 +127,7 @@ Given(
         failedAuth: createRateLimiter(MCP_RATE_LIMITS.failedAuth),
       },
       lookups: createLookupLanes(),
+      knownTokens: createKnownTokens(),
     };
   }
 );
@@ -230,6 +231,7 @@ function unitDeps(world: SongBddWorld, tokens: Record<string, PatLookup>): McpAu
       failedAuth: createRateLimiter({ ...MCP_RATE_LIMITS.failedAuth, now }),
     },
     lookups: createLookupLanes(),
+    knownTokens: createKnownTokens(),
   };
 }
 

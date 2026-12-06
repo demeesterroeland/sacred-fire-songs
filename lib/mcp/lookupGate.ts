@@ -67,19 +67,49 @@ export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: Looku
   };
 }
 
-export type LookupLanes = Record<'normal' | 'throttled', LookupGate>;
+export type LookupLanes = Record<'known' | 'normal' | 'throttled', LookupGate>;
 
 /**
- * Database lookups of access tokens (#808), per server process.
- * - normal: any token from an address within the refused-token limit.
- * - throttled: tokens from an address past that limit. They are still looked up, because only the
- *   lookup tells a valid token from junk, but few at a time.
+ * Database lookups of access tokens (#808), per server process: at most 22 run at the same time.
+ * - known: tokens whose last lookup succeeded (`createKnownTokens`). Junk never gets in here, so a
+ *   flood of junk tokens cannot take these slots.
+ * - normal: other tokens, from an address within the refused-token limit.
+ * - throttled: other tokens, from an address past that limit. They are still looked up, because
+ *   only the lookup tells a valid token from junk, but few at a time.
  */
 export const PAT_LOOKUP_LANES: Record<keyof LookupLanes, LookupGateRule> = {
+  known: { maxConcurrent: 10, maxWaiting: 200, maxWaitMs: 2_000 },
   normal: { maxConcurrent: 10, maxWaiting: 200, maxWaitMs: 2_000 },
   throttled: { maxConcurrent: 2, maxWaiting: 50, maxWaitMs: 2_000 },
 };
 
 export function createLookupLanes(rules = PAT_LOOKUP_LANES): LookupLanes {
-  return { normal: createLookupGate(rules.normal), throttled: createLookupGate(rules.throttled) };
+  return {
+    known: createLookupGate(rules.known),
+    normal: createLookupGate(rules.normal),
+    throttled: createLookupGate(rules.throttled),
+  };
+}
+
+export type KnownTokens = {
+  has(tokenHash: string): boolean;
+  remember(tokenHash: string): void;
+  forget(tokenHash: string): void;
+};
+
+/**
+ * Hashes of tokens whose last lookup succeeded. It only picks the lane: every request is still
+ * looked up, so a revoked token stops working at once. Past `maxTokens` the longest unused goes.
+ */
+export function createKnownTokens(maxTokens = 10_000): KnownTokens {
+  const hashes = new Set<string>();
+  return {
+    has: (tokenHash) => hashes.has(tokenHash),
+    remember(tokenHash) {
+      hashes.delete(tokenHash);
+      hashes.add(tokenHash);
+      if (hashes.size > maxTokens) hashes.delete(hashes.values().next().value as string);
+    },
+    forget: (tokenHash) => void hashes.delete(tokenHash),
+  };
 }
