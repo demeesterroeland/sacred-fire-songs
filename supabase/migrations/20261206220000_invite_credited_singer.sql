@@ -62,6 +62,9 @@ BEGIN
   -- each other. The locks are released at the end of the transaction.
   PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.member:' || p_user_id::text, 0));
 
+  -- An address is not kept for ever: the 30-day rule needs a month, so a record older than a year goes.
+  DELETE FROM public.singer_invitations WHERE created_at < now() - interval '1 year';
+
   SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
     INTO v_email, v_profile, v_composition_title
     FROM public.user_recordings ur
