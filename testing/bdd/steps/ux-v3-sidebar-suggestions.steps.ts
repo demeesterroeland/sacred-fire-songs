@@ -1,4 +1,4 @@
-// Story 6.2.34 (#779) — testing/bdd/features/ux-v3-sidebar-suggestions.feature (@unit scenarios).
+// Story 6.2.35 (#779) — testing/bdd/features/ux-v3-sidebar-suggestions.feature (@unit scenarios).
 // Rendered RTL tests live in testing/unit/tests/components/common/SidebarSuggestionsLink.test.tsx.
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';

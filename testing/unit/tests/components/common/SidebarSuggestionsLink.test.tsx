@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.2.34 (#779): Sidebar shows Link suggestions (/suggestions) with open count for gatekeeper & admin.
+// Story 6.2.35 (#779): Sidebar shows Link suggestions (/suggestions) with open count for gatekeeper & admin.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { DICTIONARIES } from '@/lib/i18n';

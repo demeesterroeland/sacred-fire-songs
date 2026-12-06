@@ -1,7 +1,7 @@
 # Version: 1.0 | Date: Dec 6, 2026
 # Changelog
-# 1.0 | Dec 6, 2026 | Story 6.2.34 (#779): reviewer roles (gatekeeper and admin) get a Link suggestions entry in the Sidebar.
-@story-6.2.34
+# 1.0 | Dec 6, 2026 | Story 6.2.35 (#779): reviewer roles (gatekeeper and admin) get a Link suggestions entry in the Sidebar.
+@story-6.2.35
 Feature: Reviewers see Link suggestions in the Sidebar
   As a Gatekeeper or Admin
   I want a direct link to Link suggestions in the main navigation sidebar
