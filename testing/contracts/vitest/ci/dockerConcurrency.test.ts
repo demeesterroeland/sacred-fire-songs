@@ -8,12 +8,13 @@ describe('Docker image build concurrency', () => {
   const wf = loadWorkflow('docker.yml');
   const doc = parse(wf.raw) as { concurrency?: { group?: string; 'cancel-in-progress'?: unknown } };
 
-  it('groups image builds per ref', () => {
-    expect(doc.concurrency?.group).toContain('github.ref');
+  it('serialises image builds per ref (one group per branch or tag, not per run)', () => {
+    expect(doc.concurrency?.group).toBe('docker-${{ github.ref }}');
   });
 
-  it('cancels an older develop build but never a release build', () => {
-    const cancel = String(doc.concurrency?.['cancel-in-progress'] ?? '');
-    expect(cancel).toContain("github.ref == 'refs/heads/develop'");
+  it('cancels only an older develop push build; releases and manual builds are never cancelled', () => {
+    expect(doc.concurrency?.['cancel-in-progress']).toBe(
+      "${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}",
+    );
   });
 });
