@@ -140,7 +140,7 @@ SELECT throws_ok(
 );
 
 SELECT lives_ok(
-  $$UPDATE public.personal_access_tokens SET revoked_at=now() WHERE owner_id=auth.uid() AND token_hash='limit-1'$$,
+  $$UPDATE public.personal_access_tokens SET revoked_at=now() WHERE owner_id=auth.uid() AND name='Limit 1'$$,
   'members can revoke their own token'
 );
 
