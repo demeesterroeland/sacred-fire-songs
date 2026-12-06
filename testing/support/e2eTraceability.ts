@@ -143,8 +143,11 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
   const linked = new Set(links.map((link) => link.id));
 
+  const untagged = scenarios
+    .filter((scenario) => !scenario.id)
+    .map((scenario) => `${describeScenario(scenario)} has no ${SCENARIO_TAG_PREFIX}<id> tag`);
   const unlinked = scenarios
-    .filter((scenario) => !scenario.id || !(linked.has(scenario.id) || listed.has(scenario.id)))
+    .filter((scenario) => scenario.id && !(linked.has(scenario.id) || listed.has(scenario.id)))
     .map((scenario) => `${describeScenario(scenario)} has no Playwright test that links to it`);
   const dangling = links
     .filter((link) => !declared.has(link.id))
@@ -155,5 +158,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
       ([id, sharing]) =>
         `${SCENARIO_TAG_PREFIX}${id} is carried by ${sharing.length} scenarios: ${sharing.map(describeScenario).join(', ')}`,
     );
-  return [...duplicates, ...unlinked, ...dangling];
+  return [...untagged, ...duplicates, ...unlinked, ...dangling];
 }
