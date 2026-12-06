@@ -63,7 +63,7 @@ It is a **living document**: keep it aligned with `docs/logbook/epic&user storie
 
 - **Unit tests (vitest, v4):** `testing/unit/tests/chordProParsing.test.ts`, `chordUtils.test.ts`, `queries.test.ts`, `songUtils.test.ts`, `playlistActions.test.ts`, `schemas.test.ts`, `useGuestFavorites.test.ts`. Run via `npm test` → `vitest run`.
 - **E2E tests:** **Phase 0 scaffolded** (this branch). Playwright is wired up (`playwright.config.ts`, `e2e/`), with per-role auth setup and a handful of P0 `@smoke` specs. Specs are authored but **not yet verified against a running app + seeded Supabase** — that verification happens once CI (or a dev) runs them. See `e2e/README.md`.
-- **CI:** **`.github/workflows/e2e.yml`** runs the `@smoke` subset against a **staging** Supabase project on pushes and PRs to `main` / `develop`, only when its secrets are set; otherwise it skips its steps and passes. This repo does not deploy anywhere.
+- **CI:** **`.github/workflows/e2e.yml`** runs PR `@smoke` tests against an isolated local Supabase stack started and seeded in CI, with no hosted staging secrets or skip condition. Scheduled and manual full runs continue to use the hosted staging project and fail closed when its secrets are missing.
 
 ---
 
@@ -94,8 +94,8 @@ Mobile emulation and per-role `storageState` matter here because the app is mobi
 
 ### CI approach
 
-- `.github/workflows/e2e.yml` runs on **push** to `main` / `feat|fix|chore/**` and tests against the **staging** Supabase project. It derives the staging URL from `SUPABASE_PROJECT_ID_STAGING` and reads the (public) anon key from the `SUPABASE_PUBLISHABLE_KEY_STAGING` secret; `E2E_TEST_PASSWORD` provides the seeded-account password. It installs deps + Chromium, runs the `@smoke` subset, and uploads the HTML report.
-- **Database Isolation:** Playwright E2E tests are configured to run against the online staging Supabase project (which acts as a dedicated E2E DB and is separate from the database driving `<staging-app>`). A global setup hook (`e2e/global-setup.ts`) executes a Node.js setup script (`scripts/db/setup-test-db.mjs`) to dynamically wipe and seed the database using `supabase/seeds/*.sql` before tests run, ensuring a clean and consistent baseline.
+- `.github/workflows/e2e.yml` runs PR `@smoke` tests on the CI-local minimal Supabase stack (`supabase start -x ...`, `supabase db reset`, status-derived public and service keys). Scheduled and manual full runs retain the hosted staging target and require `SUPABASE_PROJECT_ID_STAGING` or `SUPABASE_URL_STAGING`, `SUPABASE_PUBLISHABLE_KEY_STAGING`, `E2E_TEST_PASSWORD` and `SUPABASE_DB_PASSWORD_STAGING`.
+- **Database Isolation:** PR smoke runs are isolated against the CI-local Supabase stack, which is reset and seeded for each runner. Hosted staging full runs use their dedicated remote database. A global setup hook (`e2e/global-setup.ts`) executes the Node.js setup script (`scripts/db/setup-test-db.mjs`) for database preparation and teardown.
 - **Local Optimization:** For fast local test iteration, setting the environment variable `E2E_REUSE_DB=1` skips the database wipe and re-seed, reusing the existing database state.
 
 ---

@@ -197,10 +197,6 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await page.goto(songUrl);
       await page.waitForLoadState('networkidle');
 
-      // Takes from earlier runs may exist: compare against the count before saving
-      const recordingsBtn = page.locator('button[title="Practice"]');
-      const countBefore = Number((await recordingsBtn.innerText()).match(/\d+/)?.[0] ?? 0);
-
       // Open recordings drawer
       await openRecordingsDrawer(page);
 
@@ -262,15 +258,16 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       const savedTake = page.locator(`h4:has-text("${customName}")`);
       await expect(savedTake).toBeVisible({ timeout: 10000 });
 
-      // Close the drawer to verify the header pill count updates without a reload
+      // Close the drawer to verify the Practice availability indicator updates without a reload
       await page.locator('button[aria-label="Close"]').click(); // Better to rely on close buttons
-      // Other projects may save takes for the same song in parallel: check it went up
-      await expect
-        .poll(async () => Number((await recordingsBtn.innerText()).match(/\d+/)?.[0] ?? 0), { timeout: 10000 })
-        .toBeGreaterThan(countBefore);
+      const practiceDot = page.getByTestId(isMobile ? 'song-action-practice-dot' : 'song-header-practice-dot');
+      await expect(practiceDot).toBeVisible({ timeout: 10000 });
 
-      // Re-open drawer
+      // Re-open drawer and return to Record tab if Listen tab is active by default
       await openRecordingsDrawer(page);
+      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await voiceRecorderTab.click({ force: true });
+      }
       await expect(savedTake).toBeVisible({ timeout: 5000 });
 
       // Play back the saved take for 2 seconds
@@ -279,17 +276,15 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await expect(playBtn).toBeVisible();
       await playBtn.click();
 
-      // Close the drawer while playing: desktop shows an equalizer in the header
-      // Practice button, mobile (button hidden) shows the mini-player
+      // Close the drawer while playing: the bottom mini-player stays visible on desktop and mobile
       await page.locator('button[aria-label="Close"]').click();
-      if (isMobile) {
-        await expect(page.locator('[data-testid="bottom-mini-player"]')).toBeVisible({ timeout: 5000 });
-      } else {
-        await expect(page.locator('div[title="Playing"]')).toBeVisible({ timeout: 5000 });
-      }
+      await expect(page.locator('[data-testid="bottom-mini-player"]')).toBeVisible({ timeout: 5000 });
 
-      // Re-open drawer
+      // Re-open drawer and return to Record tab if Listen tab is active by default
       await openRecordingsDrawer(page);
+      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await voiceRecorderTab.click({ force: true });
+      }
       await expect(savedTake).toBeVisible({ timeout: 5000 });
 
       // Verify playback started (Pause icon visible) and let it play for 2 seconds

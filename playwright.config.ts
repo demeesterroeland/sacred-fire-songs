@@ -53,6 +53,7 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: 'reports/playwright/artifacts',
   globalSetup: './e2e/global-setup.ts',
   globalTeardown: './e2e/global-teardown.ts',
   // Per-file parallelism; auth setup runs first via project dependency.
@@ -61,8 +62,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI
-    ? [['html', { open: 'never' }], ['github']]
-    : [['html', { open: 'never' }], ['list']],
+    ? [['html', { open: 'never', outputFolder: 'reports/playwright/html' }], ['github']]
+    : [['html', { open: 'never', outputFolder: 'reports/playwright/html' }], ['list']],
 
   use: {
     baseURL,
