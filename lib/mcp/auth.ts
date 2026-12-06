@@ -1,5 +1,6 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { addressBucket } from './clientAddress';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
 import {
@@ -62,7 +63,7 @@ export type McpCaller = McpTokenCaller | McpAnonymousCaller;
 /**
  * Client address for the anonymous and refused-token limits.
  * - `trustProxy` (server env `MCP_TRUST_PROXY=true`): the last X-Forwarded-For entry, which the
- *   nearest reverse proxy appends and a client cannot forge.
+ *   nearest reverse proxy appends and a client cannot forge; IPv6 clients are grouped by /64.
  * - Otherwise the header is ignored, because a client that reaches the app directly could send any
  *   value and pick its own bucket. All callers then share the bucket "unknown".
  */
@@ -74,7 +75,7 @@ export function clientIpFromHeaders(headers: Headers, trustProxy = false): strin
     .map((part) => part.trim())
     .filter(Boolean)
     .pop();
-  return last || 'unknown';
+  return last ? addressBucket(last) : 'unknown';
 }
 
 function rateLimited(result: Extract<RateLimitResult, { ok: false }>): McpAuthError {
