@@ -122,7 +122,7 @@ describe('current repository workflows', () => {
     expect(triggersOnBranch(wf, 'pull_request', 'main')).toBe(true);
   });
 
-  it('defines a db job running pgTAP, @seed BDD scenarios, and fresh-install schema verification', () => {
+  it('defines a db job running pgTAP, @seed BDD scenarios, and the check that db-schema.sql matches the migrations', () => {
     const wf = loadWorkflow('ci.yml');
     const db = wf.jobs.db;
     expect(db, 'ci.yml must define a db job').toHaveProperty('steps');
@@ -136,7 +136,11 @@ describe('current repository workflows', () => {
     expect(runs).toContain('supabase db reset');
     expect(runs).toContain('npm run test:db');
     expect(runs).toContain('npm run test:bdd:seed');
-    expect(runs).toContain('docs/design/db-schema.sql');
+    // #821: the reference is generated; the job builds it again from the migrations and fails on any difference.
+    expect(runs).toContain('npm run db:schema -- --check');
+    // Only the migrations install a database: nothing loads the reference file into one.
+    expect(runs).not.toMatch(/-f\s+docs\/design\/db-schema\.sql/);
+    expect(steps.map((s) => s.name ?? '')).not.toContain('Verify fresh-install db-schema.sql');
   });
 
   it('reports missing workflows instead of crashing', () => {
