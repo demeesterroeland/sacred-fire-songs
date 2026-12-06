@@ -40,6 +40,16 @@ function walk(node: ts.Node, visit: (n: ts.Node) => void): void {
 }
 
 /**
+ * A known app bug quarantined until its issue is fixed: `test.fixme(true, '#811: …')`. Unconditional and
+ * tied to an issue, so it cannot hide a missing seed row, and it reads as fixme (not passed) in the report.
+ */
+const QUARANTINE_REASON = /^#\d+: \S/;
+
+function isQuarantine(callee: string, condition: ts.Node | undefined, reason: string): boolean {
+  return callee === 'test.fixme' && condition?.kind === ts.SyntaxKind.TrueKeyword && QUARANTINE_REASON.test(reason);
+}
+
+/**
  * Playwright `test.skip(condition, reason)` / `test.fixme(...)` / `testInfo.skip(...)` and skipped or fixme
  * `test.describe` blocks that do not depend on the browser project. `allowedReasons` lists the reasons of skips that depend on the environment (never on seed data).
  */
@@ -52,6 +62,7 @@ export function findDataSkips(file: string, source: string, allowedReasons: stri
     if (condition && isProjectCondition(condition)) return;
     const text = reason && ts.isStringLiteralLike(reason) ? reason.text : '';
     if (text && allowedReasons.includes(text)) return;
+    if (isQuarantine(node.expression.getText(), condition, text)) return;
     found.push({
       rule: 'data-skip',
       line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
