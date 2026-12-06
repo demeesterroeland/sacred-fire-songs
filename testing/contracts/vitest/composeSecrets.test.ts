@@ -21,6 +21,11 @@ describe('docker-compose.yml app secrets (#709)', () => {
     expect(compose).toContain(REAL_ENTRY);
   });
 
+  it('gives storage the required JWT secret: storage-api does not start without it (#822)', () => {
+    const storage = Object.fromEntries(serviceEnvironment(compose, 'storage'));
+    expect(storage.AUTH_JWT_SECRET).toMatch(/^\$\{JWT_SECRET:\?[^}]+\}$/);
+  });
+
   it('never hard-codes a JWT secret value for the app', () => {
     expect(literalJwtSecrets(compose)).toEqual([]);
   });
