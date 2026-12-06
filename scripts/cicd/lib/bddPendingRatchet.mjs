@@ -23,10 +23,16 @@ const NOT_IMPLEMENTED = new Set(['pending', 'undefined']);
 
 /**
  * Example rows of an outline share its name, so their id also carries a short
- * hash of the expanded step texts (hooks excluded, no line numbers).
+ * hash of the expanded step texts, data tables and doc strings (hooks excluded,
+ * no line numbers).
  */
 function rowKey(scenario) {
-  const text = (scenario.steps ?? []).filter((step) => !step.hidden).map((step) => `${step.keyword}${step.name}`);
+  const text = (scenario.steps ?? [])
+    .filter((step) => !step.hidden)
+    .map((step) => {
+      const args = (step.arguments ?? []).map((arg) => arg.content ?? arg.rows?.map((row) => row.cells));
+      return `${step.keyword}${step.name}${args.length ? JSON.stringify(args) : ''}`;
+    });
   return createHash('sha1').update(text.join('\n')).digest('hex').slice(0, 8);
 }
 
