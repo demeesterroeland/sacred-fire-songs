@@ -83,12 +83,12 @@ Given('a consented public take and a public take without singer consent', async 
   if (!rows[0]) throw new Error('No seeded recordings. Run: npx supabase db reset');
   const { user_id, song_version_id } = rows[0];
   const tag = Date.now();
-  const insert = async (name: string, consent: boolean) => {
+  const insert = async (name: string, isPublic: boolean, consent: boolean) => {
     const storagePath = `${user_id}/guest-gate-${tag}-${name}.webm`;
     const res = await db.query<{ id: string }>(
       `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed)
-       VALUES ($1, $2, $3, $4, true, $5) RETURNING id`,
-      [user_id, song_version_id, `guest-gate ${name}`, storagePath, consent],
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [user_id, song_version_id, `guest-gate ${name}`, storagePath, isPublic, consent],
     );
     await db.query(
       `INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('rehearsals', $1, $2)`,
@@ -96,8 +96,8 @@ Given('a consented public take and a public take without singer consent', async 
     );
     return { id: res.rows[0].id, path: storagePath };
   };
-  get(this).consented = await insert('consented', true);
-  get(this).unconsented = await insert('unconsented', false);
+  get(this).consented = await insert('consented', true, true);
+  get(this).unconsented = await insert('unconsented', false, false);
 });
 
 When('a guest lists the public takes', async function (this: object) {
