@@ -13,12 +13,27 @@
  * CLI: node scripts/cicd/lib/bddPendingRatchet.mjs <profile> [--report <file>] [--baseline <file>]
  *      defaults: reports/cucumber/<profile>.json and testing/bdd/pending-baseline.json
  */
+import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const BASELINE_FILE = 'testing/bdd/pending-baseline.json';
 const NOT_IMPLEMENTED = new Set(['pending', 'undefined']);
+
+/**
+ * Example rows of an outline share its name, so their id also carries a short
+ * hash of the expanded step texts (hooks excluded, no line numbers).
+ */
+function rowKey(scenario) {
+  const text = (scenario.steps ?? []).filter((step) => !step.hidden).map((step) => `${step.keyword}${step.name}`);
+  return createHash('sha1').update(text.join('\n')).digest('hex').slice(0, 8);
+}
+
+const scenarioId = (uri, scenario) =>
+  scenario.keyword === 'Scenario Outline'
+    ? `${uri} :: ${scenario.name} [${rowKey(scenario)}]`
+    : `${uri} :: ${scenario.name}`;
 
 /**
  * Pending and undefined scenarios of a Cucumber JSON report. The id has no line
@@ -30,7 +45,7 @@ export function pendingScenarios(report) {
   return report.flatMap((feature) =>
     (feature.elements ?? [])
       .filter((s) => (s.steps ?? []).some((step) => NOT_IMPLEMENTED.has(step.result?.status)))
-      .map((s) => ({ id: `${feature.uri} :: ${s.name}`, location: `${feature.uri}:${s.line}` })),
+      .map((s) => ({ id: scenarioId(feature.uri, s), location: `${feature.uri}:${s.line}` })),
   );
 }
 
