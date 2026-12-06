@@ -129,6 +129,29 @@ describe('changePassword: person without the flag (reset by e-mail, normal use)'
   });
 });
 
+describe('changePassword: known auth error codes reach the person', () => {
+  const cases: Array<[string, string]> = [
+    ['over_request_rate_limit', 'rateLimited'],
+    ['over_email_send_rate_limit', 'rateLimited'],
+    ['user_banned', 'accountSuspended'],
+    ['session_not_found', 'unauthenticated'],
+    ['bad_jwt', 'unauthenticated'],
+    ['not_authenticated', 'unauthenticated'],
+    ['unexpected_failure', 'failed'],
+  ];
+
+  it.each(cases)('own password change (no flag): %s → %s', async (code, error) => {
+    const s = setup({ user: FREE, updateUserError: { code, message: 'x' } });
+    expect(await changePassword(s.deps, GOOD)).toEqual({ ok: false, error });
+  });
+
+  it.each(cases)('admin password change (flag): %s → %s, nothing signed in again', async (code, error) => {
+    const s = setup({ adminError: { code, message: 'x' } });
+    expect(await changePassword(s.deps, GOOD)).toEqual({ ok: false, error });
+    expect(s.signInWithPassword).not.toHaveBeenCalled();
+  });
+});
+
 describe('changePassword: callers who must not get through', () => {
   it('refuses a signed-out caller before doing anything', async () => {
     const s = setup({ user: null });

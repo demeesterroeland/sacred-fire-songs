@@ -118,6 +118,15 @@ describe('POST /auth/update-password/submit', () => {
     expect(await response.json()).toEqual({ ok: false, error: 'tooLong' });
   });
 
+  it('passes known auth errors on with a fitting status', async () => {
+    updateUserById.mockResolvedValue({ data: { user: null }, error: { code: 'user_banned', message: 'banned' } });
+    const banned = await POST(post({ password: 'My-own#Pass-2026' }));
+    expect(banned.status).toBe(403);
+    expect(await banned.json()).toEqual({ ok: false, error: 'accountSuspended' });
+    updateUserById.mockResolvedValue({ data: { user: null }, error: { code: 'session_not_found', message: 'gone' } });
+    expect((await POST(post({ password: 'My-own#Pass-2026' }))).status).toBe(401);
+  });
+
   it('never takes a user id from the request body', async () => {
     await POST(post({ password: 'My-own#Pass-2026', userId: 'someone-else', id: 'someone-else' }));
     expect(updateUserById).toHaveBeenCalledWith('u1', expect.anything());

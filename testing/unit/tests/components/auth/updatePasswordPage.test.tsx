@@ -118,6 +118,10 @@ describe('Choose a new password page', () => {
   it.each([
     [422, 'samePassword', 'errors.auth.samePassword'],
     [422, 'weakPassword', 'errors.auth.weakPassword'],
+    [422, 'tooLong', 'auth.updatePassword.tooLong'],
+    [429, 'rateLimited', 'errors.auth.rateLimited'],
+    [403, 'accountSuspended', 'errors.auth.accountSuspended'],
+    [503, 'unavailable', 'common.errorOccurred'],
     [503, 'notConfigured', 'auth.updatePassword.notConfigured'],
     [401, 'unauthenticated', 'errors.notSignedIn'],
     [500, 'failed', 'common.errorOccurred'],
