@@ -327,6 +327,27 @@ describe('default token lookup (#808)', () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it('answers 503 unavailable when the database refuses the lookup, without quoting its error', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:9');
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'secret-key');
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ code: '57P03', message: 'internal database detail' }, { status: 500 })
+    );
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const error = await defaultMcpAuthDeps()
+        .resolvePat('a'.repeat(64), new AbortController().signal)
+        .catch((reason: unknown) => reason);
+      expect(error).toMatchObject({ status: 503, code: 'unavailable', retryAfterSeconds: 1 });
+      expect(inspect(error, { depth: Infinity, showHidden: true })).not.toContain('internal database detail');
+      expect(log.mock.calls).toEqual([['[mcp] token lookup failed', '57P03']]);
+    } finally {
+      log.mockRestore();
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe('clientIpFromHeaders', () => {
