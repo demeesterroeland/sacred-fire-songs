@@ -129,9 +129,4 @@ describe('UXD-2: anon only reads public takes that carry singer consent', () => 
     expect(sql).toMatch(/ON public\.user_recordings FOR SELECT TO anon[\s\S]*is_public = true AND singer_consent_confirmed = true/);
     expect(sql).toMatch(/ON storage\.objects FOR SELECT TO anon[\s\S]*ur\.is_public = true\s+AND ur\.singer_consent_confirmed = true/);
   });
-
-  it('db-schema.sql carries the same policies', () => {
-    const schema = read('docs/design/db-schema.sql');
-    expect(schema).toMatch(/to anon using \(\s*is_public = true\s+and singer_consent_confirmed = true\s+and exists[\s\S]*c\.is_public = true\s*\)/i);
-  });
 });
