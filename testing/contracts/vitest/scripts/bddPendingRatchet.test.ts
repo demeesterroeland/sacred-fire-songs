@@ -68,3 +68,35 @@ describe('checkRatchet: pending scenarios cannot be added', () => {
     expect(result.message).toContain(`new pending: ${FEATURE} :: outline (${FEATURE}:20, ${FEATURE}:21)`);
   });
 });
+
+describe('checkRatchet: the baseline tightens', () => {
+  it('fails when an implemented scenario is still in the baseline and prints the exact new entry', () => {
+    const result = checkRatchet('seed', entry('z', 'done', 'a'), [pending('a', 7), pending('z', 9)]);
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`no longer pending: ${FEATURE} :: done`);
+    expect(result.message).toContain(
+      `Replace "seed" in testing/bdd/pending-baseline.json with:\n"seed": ${JSON.stringify(entry('a', 'z'), null, 2)}`,
+    );
+  });
+
+  it('notices one implemented example of a scenario outline', () => {
+    const result = checkRatchet('unit', entry('outline', 'outline'), [pending('outline', 21)]);
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain(`no longer pending: ${FEATURE} :: outline`);
+  });
+
+  it('does not offer a baseline update while new pending scenarios exist', () => {
+    const result = checkRatchet('unit', entry('a'), [pending('new one', 12)]);
+
+    expect(result.message).not.toContain('Replace "unit"');
+  });
+
+  it('fails when the baseline count does not match its scenario list', () => {
+    const result = checkRatchet('unit', { count: 5, scenarios: entry('a').scenarios }, [pending('a', 7)]);
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('"count" is 5 but "scenarios" lists 1');
+  });
+});
