@@ -69,6 +69,12 @@ Given('the mail server fails', function (this: object) {
   getState(this).options.mailFails = 'throws';
 });
 
+Given('the mail server stops answering', function (this: object) {
+  const s = getState(this);
+  s.options.mailFails = 'hangs';
+  s.options.sendTimeoutMs = 20;
+});
+
 Given('no mail server is configured', function (this: object) {
   const s = getState(this);
   s.options.smtp = false;
@@ -188,6 +194,11 @@ Then('the invitation is recorded as failed', function (this: object) {
   const calls = getState(this).world!.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].args.p_sent, false);
+});
+
+Then('the invitation is not recorded as failed', function (this: object) {
+  const w = getState(this).world!;
+  assert.deepEqual(w.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite'), [], 'the record stays reserved: it blocks the address');
 });
 
 Then('no log line contains an e-mail address', function (this: object) {

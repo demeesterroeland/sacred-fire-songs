@@ -78,6 +78,15 @@ Feature: Invite a credited singer by e-mail
     And no log line contains an e-mail address
 
   @unit
+  Scenario: The mail server stops answering, so nobody knows whether the mail went out
+    Given I own a recording of the song "Wachuma Song" and "singer@example.org" has no account
+    And the mail server stops answering
+    When I credit the singer "Ana" with the e-mail "singer@example.org"
+    Then my attribution is saved
+    And the invitation is not recorded as failed
+    And no log line contains an e-mail address
+
+  @unit
   Scenario: No mail server is configured
     Given I own a recording of the song "Wachuma Song" and "singer@example.org" has no account
     And no mail server is configured

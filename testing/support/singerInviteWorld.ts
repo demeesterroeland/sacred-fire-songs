@@ -29,7 +29,14 @@ export interface WorldOptions {
   noAdminClient?: boolean;
   smtp?: boolean;
   siteUrl?: string | null;
-  mailFails?: 'throws' | 'hangs' | false;
+  /**
+   * throws: the server refused the recipient (EENVELOPE); refused: an SMTP reply 550; unreachable: nobody
+   * answered the connection; hangs: nothing ever returns; afterConnect / unknown: the connection broke
+   * after the conversation had started, so nobody knows whether the mail went out.
+   */
+  mailFails?: 'throws' | 'refused' | 'unreachable' | 'hangs' | 'afterConnect' | 'unknown' | false;
+  /** The first N calls of fn_finish_singer_invite fail (the status update is lost). */
+  finishFailures?: number;
   sendTimeoutMs?: number;
 }
 
@@ -53,6 +60,7 @@ export function makeWorld(options: WorldOptions = {}) {
     logs: [] as string[],
   };
 
+  let finishCalls = 0;
   const deps: SingerAttributionDeps = {
     user: o.signedIn ? { id: OWNER_ID } : null,
     isSuspended: async () => o.suspended,
@@ -75,6 +83,7 @@ export function makeWorld(options: WorldOptions = {}) {
               if (o.processError) return { data: null, error: { code: '57014' } };
               return { data: o.processResult ?? { outcome: 'none' }, error: null };
             }
+            if (fn === 'fn_finish_singer_invite' && finishCalls++ < (o.finishFailures ?? 0)) return { data: null, error: { code: '57014' } };
             return { data: null, error: null };
           },
         },
@@ -82,6 +91,10 @@ export function makeWorld(options: WorldOptions = {}) {
     signUpLink: async () => (o.siteUrl === null ? null : `${o.siteUrl}/auth/sign-up`),
     sendMail: async (mail) => {
       if (o.mailFails === 'throws') throw Object.assign(new Error(`550 mailbox ${mail.to} unavailable`), { code: 'EENVELOPE' });
+      if (o.mailFails === 'refused') throw Object.assign(new Error('Message rejected'), { code: 'EENVELOPE', responseCode: 550, command: 'RCPT TO' });
+      if (o.mailFails === 'unreachable') throw Object.assign(new Error('connect refused'), { code: 'ECONNREFUSED', command: 'CONN' });
+      if (o.mailFails === 'afterConnect') throw Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT', command: 'DATA' });
+      if (o.mailFails === 'unknown') throw new Error('something broke');
       if (o.mailFails === 'hangs') return new Promise<boolean>(() => undefined);
       world.sent.push(mail);
       return true;

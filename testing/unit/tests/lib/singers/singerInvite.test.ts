@@ -147,10 +147,35 @@ describe('saveSingerAttribution: when the mail cannot go out', () => {
     expect(world.logs.join('\n')).not.toMatch(/@|example\.org|mailbox/);
   });
 
-  it('gives up on a mail server that never answers and marks the invitation failed', async () => {
-    const { world, deps } = makeWorld({ processResult: RESERVED, mailFails: 'hangs', sendTimeoutMs: 20 });
-    expect(await saveSingerAttribution(deps, credit)).toMatchObject({ success: true });
-    expect(world.rpcCalls[1].args).toMatchObject({ p_sent: false });
+  it.each(['refused', 'unreachable'] as const)('records the invitation as failed when the server definitely did not take the mail (%s)', async (mailFails) => {
+    const { world, deps } = makeWorld({ processResult: RESERVED, mailFails });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_failed' });
+    expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toEqual([
+      { fn: 'fn_finish_singer_invite', args: { p_invitation_id: RESERVED.invitation_id, p_sent: false } },
+    ]);
+  });
+
+  // Review S1: whether the mail went out is not known, so the record stays "reserved" (it blocks the address
+  // for 30 days) and is never shown as failed: a missing mail is better than repeated mail to a stranger.
+  it.each(['hangs', 'afterConnect', 'unknown'] as const)('leaves the record reserved when the outcome is unclear (%s)', async (mailFails) => {
+    const { world, deps } = makeWorld({ processResult: RESERVED, mailFails, sendTimeoutMs: 20 });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_unclear' });
+    expect(world.take.singer_name).toBe('Ana');
+    expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toEqual([]);
+    expect(world.logs.join('\n')).not.toMatch(/@|example\.org/);
+  });
+
+  it('retries the finish call once when the status update is lost, and keeps the result', async () => {
+    const { world, deps } = makeWorld({ processResult: RESERVED, finishFailures: 1 });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent' });
+    expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toHaveLength(2);
+  });
+
+  it('tries the finish call only twice, then gives up quietly (the record stays reserved and blocks the address)', async () => {
+    const { world, deps } = makeWorld({ processResult: RESERVED, finishFailures: 5 });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent' });
+    expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toHaveLength(2);
+    expect(world.logs.length).toBeGreaterThan(0);
   });
 
   it('saves the attribution when the database function fails, and logs no address', async () => {
