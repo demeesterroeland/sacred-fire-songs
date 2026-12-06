@@ -3,7 +3,11 @@
  * The stack copies supabase/config.toml but gets its own project id (own containers and volumes) and its own ports,
  * so it never touches the developer's local stack.
  */
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { GENERATE_COMMAND } from './schemaDump.mjs';
 
 export const SCHEMA_FILE = 'docs/design/db-schema.sql';
@@ -62,4 +66,27 @@ export function schemaDiffMessage(diff) {
     `After a merge conflict in it, merge the migrations first and run \`${GENERATE_COMMAND}\` again.`,
     '',
   ].join('\n');
+}
+
+/**
+ * Compares the committed reference with the text the migrations build. Exact: a changed schema, a hand edit and a
+ * missing file all differ. The message is the unified diff plus the command that fixes it.
+ * @returns {{ same: boolean, message: string }}
+ */
+export function compareSchemaText(committed, generated) {
+  if (committed === generated) return { same: true, message: '' };
+  const scratch = mkdtempSync(join(tmpdir(), 'sfs-schema-diff-'));
+  try {
+    const left = join(scratch, 'committed.sql');
+    const right = join(scratch, 'generated.sql');
+    writeFileSync(left, committed);
+    writeFileSync(right, generated);
+    const diff = spawnSync('diff', ['-u', '--label', SCHEMA_FILE, '--label', 'generated from supabase/migrations/', left, right], {
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    return { same: false, message: schemaDiffMessage(diff.stdout || '(the files differ; the `diff` tool is not available to show how)') };
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
