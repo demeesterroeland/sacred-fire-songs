@@ -404,8 +404,8 @@ SELECT pg_temp.eva();
 SET LOCAL ROLE authenticated;
 SELECT is(
   (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330021'::uuid])),
-  0,
-  'the second owner does not see "pending invite": the status never reveals another owner''s invitation'
+  1,
+  'the second owner sees "pending invite" too (review M3): an invitation did go to that address, and a different label would tell the owner that somebody else invited it'
 );
 RESET ROLE;
 SELECT is(
