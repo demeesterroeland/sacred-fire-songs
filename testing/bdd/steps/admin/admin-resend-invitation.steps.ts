@@ -132,7 +132,7 @@ Given('the audit log cannot be written', function (this: object) {
   get(this).auditFails = true;
 });
 
-When('the admin chooses {string} on the user\'s detail page', async function (this: object, _label: string) {
+When('the admin chooses "Resend invitation" on the user\'s detail page', async function (this: object) {
   const c = get(this);
   c.lastResult = await resendInvitation(buildDeps(c), TARGET_ID);
 });
@@ -157,13 +157,13 @@ Then('the account keeps its role {string} and is not recreated', function (this:
   assert.deepEqual(c.deleted, []);
 });
 
-Then('the detail page offers no {string}', async function (this: object, _label: string) {
+Then('the detail page offers no "Resend invitation"', async function (this: object) {
   const c = get(this);
   const a = c.account!;
   const state = await fetchInvitationPanelState(buildDeps(c).admin, TARGET_ID, { status: a.status, invited_at: a.invited_at, last_seen_at: a.last_seen_at });
   assert.notEqual(state, 'resendable');
 });
-Then('the detail page offers no {string} but points to the one-time password', async function (this: object, _label: string) {
+Then('the detail page offers no "Resend invitation" but points to the one-time password', async function (this: object) {
   const c = get(this);
   const a = c.account!;
   const state = await fetchInvitationPanelState(buildDeps(c).admin, TARGET_ID, { status: a.status, invited_at: a.invited_at, last_seen_at: a.last_seen_at });

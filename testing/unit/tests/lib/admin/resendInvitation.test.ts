@@ -42,7 +42,7 @@ function fakeAdmin(
   const getUserById = vi.fn(async () =>
     authUser ? { data: { user: authUser }, error: null } : { data: { user: null }, error: { code: 'user_not_found', status: 404, message: 'User not found' } },
   );
-  const inviteUserByEmail = vi.fn(async (_email: string, _options: { redirectTo: string }) => {
+  const inviteUserByEmail = vi.fn<(email: string, options: { redirectTo: string }) => Promise<unknown>>(async () => {
     if (opts.inviteThrows) throw new Error('network error');
     if (opts.inviteError) return { data: { user: null }, error: opts.inviteError };
     return { data: { user: { id: TARGET_ID } }, error: null };
