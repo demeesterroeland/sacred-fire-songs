@@ -77,6 +77,14 @@ export function addStoryRows(text, fragments) {
 
 const HEADING_RE = /^#{1,6} +(.*)$/;
 const BULLET_RE = /^(\s*)[*-] /;
+// The story a bullet is about: named in its status line (`**[x]** Story 3.6.1 …`) or in its bold label
+// (`**Name (Story 6.1.43, #770):** …`). A story mentioned further on in the text does not count.
+const BULLET_STORY_RE = /^\s*[*-] +(?:\*\*\[[ x~]\]\*\* +Story +(\d+(?:\.\d+)+)|\*\*[^*]*?\bStory +(\d+(?:\.\d+)+)[^*]*\*\*)/;
+
+export function bulletStoryId(line) {
+  const m = BULLET_STORY_RE.exec(line);
+  return m ? (m[1] ?? m[2]) : undefined;
+}
 
 /** Adds the `progress` bullet of every fragment at the end of the list under its `section` heading. */
 export function addProgressBullets(text, fragments) {
@@ -85,10 +93,14 @@ export function addProgressBullets(text, fragments) {
     const heading = lines.findIndex((l) => HEADING_RE.exec(l)?.[1].startsWith(`${fragment.section} `));
     let end = heading + 1;
     while (end < lines.length && !HEADING_RE.test(lines[end])) end++;
-    let last = end - 1;
-    while (!BULLET_RE.test(lines[last])) last--;
-    const indent = BULLET_RE.exec(lines[last])[1];
-    lines.splice(last + 1, 0, '', `${indent}* ${fragment.progress}`);
+    const bullets = [];
+    for (let i = heading + 1; i < end; i++) if (BULLET_RE.test(lines[i])) bullets.push(i);
+    const later = bullets.find((i) => isLater(bulletStoryId(lines[i]), fragment.story));
+    const last = bullets[bullets.length - 1];
+    const indent = BULLET_RE.exec(lines[later ?? last])[1];
+    const bullet = `${indent}* ${fragment.progress}`;
+    if (later === undefined) lines.splice(last + 1, 0, '', bullet);
+    else lines.splice(later, 0, bullet, '');
   }
   return lines.join('\n');
 }
