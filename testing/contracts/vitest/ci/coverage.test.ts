@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vitestConfig from '../../../../vitest.config';
 import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
@@ -72,5 +76,58 @@ describe('Story 9.1.14 (#696): coverage in the CI unit job', () => {
     expect(upload?.if).toBe('always()');
     expect(upload?.with?.name).toBe('coverage-report');
     expect(upload?.with?.['retention-days']).toBe(14);
+  });
+});
+
+describe('Story 9.1.14 (#696): coverage in the job summary', () => {
+  const step = (loadWorkflow('ci.yml').jobs.unit?.steps ?? []).find(
+    (candidate) => candidate.name === 'Summarize coverage',
+  );
+
+  /** Runs the step's own script, as the runner would, in a throw-away directory. */
+  function summarize(report: unknown): string {
+    const dir = mkdtempSync(path.join(tmpdir(), 'sfs-coverage-'));
+    try {
+      if (report) {
+        mkdirSync(path.join(dir, 'reports/coverage'), { recursive: true });
+        writeFileSync(path.join(dir, 'reports/coverage/coverage-summary.json'), JSON.stringify(report));
+      }
+      const summary = path.join(dir, 'summary.md');
+      writeFileSync(summary, '');
+      execFileSync('bash', ['-eo', 'pipefail', '-c', step?.run ?? 'exit 1'], {
+        cwd: dir,
+        env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      });
+      return readFileSync(summary, 'utf8');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  const metric = (covered: number, total: number, pct: number) => ({ covered, total, pct });
+
+  it('also runs when the tests or the thresholds failed', () => {
+    expect(step?.if).toBe('always()');
+  });
+
+  it('writes one row per metric with percentage and counts', () => {
+    const summary = summarize({
+      total: {
+        lines: metric(8, 10, 80),
+        statements: metric(3, 4, 75),
+        functions: metric(1, 2, 50),
+        branches: metric(2, 3, 66.66),
+      },
+    });
+
+    expect(summary).toContain('### Unit-test coverage');
+    expect(summary).toContain('| Lines | 80% | 8/10 |');
+    expect(summary).toContain('| Statements | 75% | 3/4 |');
+    expect(summary).toContain('| Functions | 50% | 1/2 |');
+    expect(summary).toContain('| Branches | 66.66% | 2/3 |');
+  });
+
+  it('says so, without failing, when there is no coverage report', () => {
+    expect(summarize(null)).toContain('No coverage report was written');
   });
 });
