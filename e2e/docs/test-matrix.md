@@ -35,7 +35,7 @@ It is a **living document**: keep it aligned with `docs/logbook/epic&user storie
 
 - **Unit tests (vitest, v4):** `testing/unit/tests/chordProParsing.test.ts`, `chordUtils.test.ts`, `queries.test.ts`, `songUtils.test.ts`, `playlistActions.test.ts`, `schemas.test.ts`, `useGuestFavorites.test.ts`. Run via `npm test` → `vitest run`.
 - **E2E tests:** **Phase 0 scaffolded** (this branch). Playwright is wired up (`playwright.config.ts`, `e2e/`), with per-role auth setup and a handful of P0 `@smoke` specs. Specs are authored but **not yet verified against a running app + seeded Supabase** — that verification happens once CI (or a dev) runs them. See `e2e/README.md`.
-- **CI:** `.github/workflows/deploy-db.yml` runs Supabase migrations; **`.github/workflows/e2e.yml`** (new) runs the `@smoke` subset against the **staging** Supabase project on every push to `main` / `feat|fix|chore/**`.
+- **CI:** **`.github/workflows/e2e.yml`** runs against a local Supabase stack in the runner, with no secrets: the `@smoke` subset on every pull request, and the full suite (minus `@headed`, four shards, one merged HTML report) nightly, on `workflow_dispatch` and on push to `develop` (#797).
 
 ---
 
