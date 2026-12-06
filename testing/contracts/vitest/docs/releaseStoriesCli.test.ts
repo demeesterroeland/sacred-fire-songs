@@ -146,3 +146,43 @@ describe('release-stories.mjs: design progress list', () => {
     expect(read(DESIGN)).toBe('### 6.5 Languages\n* **Locales:** eight.\n  * `en`\n  continued text\n\n* **New (Story 6.1.43, #770):** text.\n\nA closing paragraph.\n');
   });
 });
+
+describe('release-stories.mjs: a bad fragment', () => {
+  const ROW = ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'title: T'];
+  const BULLET = ['section: 6.12', 'progress: **New (Story 6.1.43, #770):** text.'];
+  const without = (key: string, lines: string[]) => lines.filter((l) => !l.startsWith(`${key}:`));
+  const using = (key: string, value: string, lines: string[]) => [...without(key, lines), `${key}: ${value}`];
+
+  it.each([
+    ['no story id', without('story', ROW), /story/],
+    ['a story id that is no number', using('story', 'six', ROW), /story/],
+    ['no issue', without('issue', ROW), /issue/],
+    ['neither a row nor a bullet', ['story: 6.1.43', 'issue: 770'], /epic.*progress/],
+    ['a row without a status', without('status', ROW), /status/],
+    ['a row without a title', without('title', ROW), /title/],
+    ['a story of another epic', using('epic', '6.2', ROW), /6\.1\.43.*6\.2/],
+    ['an epic that does not exist', using('story', '9.9.1', using('epic', '9.9', ROW)), /Epic 9\.9/],
+    ['a column the table does not have', [...ROW, 'priority: B'], /priority/],
+    ['a story that already has a row', using('story', '6.1.42', ROW), /6\.1\.42.*already/],
+    ['a bullet without a section', [...ROW, BULLET[1]], /section/],
+    ['a section without a bullet', [...ROW, BULLET[0]], /progress/],
+    ['a section that does not exist', [...ROW, 'section: 6.99', BULLET[1]], /6\.99/],
+    ['a section name that matches two headings', [...ROW, 'section: 6', BULLET[1]], /two|more than one/],
+    ['a story that already has a bullet', [...without('story', ROW), 'story: 3.6.6', 'epic: 3.6', 'section: Phase 3 & 4', 'progress: **[x]** Story 3.6.6 again'].filter((l) => !/^(epic|status|title):/.test(l)), /3\.6\.6.*already/],
+    ['a bullet that does not name its story', [...ROW, BULLET[0], 'progress: **New:** text.'], /Story 6\.1\.43/],
+    ['an unreadable front matter line', [...ROW, 'just text'], /just text/],
+    ['the same key twice', [...ROW, 'title: again'], /title.*twice/],
+  ])('is refused by name and changes nothing: %s', (_, frontMatter, message) => {
+    write(DESIGN, `${DESIGN_DOC}\n### 6 first\n* a\n\n### 6 second\n* b\n`);
+    const design = read(DESIGN);
+    story('771-good.md', ['story: 6.1.50', 'issue: 771', 'epic: 6.1', 'status: Implemented', 'title: Good', 'section: 6.13', 'progress: **Good (Story 6.1.50, #771):** ok.']);
+    story('770-bad.md', frontMatter);
+    const r = run();
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('770-bad.md');
+    expect(r.stderr).toMatch(message);
+    expect(read(EPICS)).toBe(EPIC_DOC);
+    expect(read(DESIGN)).toBe(design);
+  });
+});
+
