@@ -67,6 +67,16 @@ describe('chords written above the lyrics', () => {
     );
   });
 
+  it('keeps the stanza breaks, also right after a chord line', () => {
+    fc.assert(
+      fc.property(fc.array(fc.oneof(bareChordLine, plainLyricLine, fc.constant('')), { minLength: 1, maxLength: 8 }), (lines) => {
+        const blank = (text: string) => text.split('\n').filter((l) => l.trim() === '').length;
+        expect(blank(convertChordsOverLyricsToChordPro(lines.join('\n')))).toBe(blank(lines.join('\n')));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
   it('reads the same when converted a second time, as an imported song is when it is shown', () => {
     fc.assert(
       fc.property(fc.array(fc.oneof(bareChordLine, plainLyricLine, fc.constant('')), { minLength: 1, maxLength: 8 }), (lines) => {
