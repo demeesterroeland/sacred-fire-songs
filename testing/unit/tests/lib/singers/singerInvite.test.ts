@@ -81,7 +81,7 @@ describe('saveSingerAttribution: inviting the credited singer', () => {
     expect(world.take.singer_email).toBe('Singer@Example.org');
     expect(world.rpcCalls[0]).toEqual({ fn: 'fn_process_singer_invite', args: { p_user_id: OWNER_ID, p_recording_id: TAKE_ID, p_can_send: true } });
     expect(world.sent).toHaveLength(1);
-    expect(world.sent[0].to).toBe('singer@example.org');
+    expect(world.sent[0].to).toEqual({ name: '', address: 'singer@example.org' });
     expect(world.sent[0].text).toContain('Bart credited you as the singer of "Wachuma Song"');
     expect(world.sent[0].text).toContain('https://songs.example.org/auth/sign-up');
     expect(world.sent[0].subject).toBe('You were credited as a singer on Sacred Fire Songs');

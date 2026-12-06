@@ -113,7 +113,7 @@ const mail = (world: object) => {
 
 Then('{string} receives an invitation in the UX v3 layout', function (this: object, address: string) {
   const m = mail(this);
-  assert.equal(m.to, address);
+  assert.deepEqual(m.to, { name: '', address });
   for (const block of ['<!-- header -->', '<!-- body -->', '<!-- footer -->', '<!-- primary-button -->']) {
     assert.ok(m.html.includes(block), `the layout has ${block}`);
   }

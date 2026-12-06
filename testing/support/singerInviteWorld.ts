@@ -11,7 +11,8 @@ export const OWNER_ID = 'owner-0000-0000-0000-000000000001';
 export const TAKE_ID = 'take-0000-0000-0000-000000000001';
 
 export interface SentMail {
-  to: string;
+  /** An address object, never a string a mail library would parse as a list of recipients. */
+  to: string | { name: string; address: string };
   subject: string;
   text: string;
   html: string;

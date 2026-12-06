@@ -113,8 +113,8 @@ describe('updateSingerAttribution (server action)', () => {
     process.env.SITE_URL = 'https://songs.example.org/';
     await save();
     expect(sendMail).toHaveBeenCalledTimes(1);
-    const mail = sendMail.mock.calls[0][0] as { to: string; text: string };
-    expect(mail.to).toBe('ana@example.org');
+    const mail = sendMail.mock.calls[0][0] as { to: { name: string; address: string }; text: string };
+    expect(mail.to).toEqual({ name: '', address: 'ana@example.org' });
     expect(mail.text).toContain('https://songs.example.org/auth/sign-up');
     expect(adminRpc).toHaveBeenCalledWith('fn_finish_singer_invite', { p_invitation_id: RESERVED.invitation_id, p_sent: true });
   });

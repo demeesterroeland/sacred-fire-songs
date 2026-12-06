@@ -28,4 +28,13 @@ describe('sendMail', () => {
     expect(options.socketTimeout).toBeLessThanOrEqual(20_000);
     expect(options.connectionTimeout).toBeGreaterThan(0);
   });
+
+  it('hands an address object to the mail library untouched, so nothing in it is parsed as a recipient list', async () => {
+    process.env.SMTP_HOST = 'smtp.example.org';
+    const send = vi.fn().mockResolvedValue({});
+    createTransport.mockReturnValue({ sendMail: send });
+    const { sendMail } = await import('@/lib/notifications/mailer');
+    await sendMail({ to: { name: '', address: 'a@example.org' }, subject: 's', text: 't', html: 'h' });
+    expect(send.mock.calls[0][0].to).toEqual({ name: '', address: 'a@example.org' });
+  });
 });
