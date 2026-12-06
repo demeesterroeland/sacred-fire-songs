@@ -207,7 +207,11 @@ export async function resolvePatWithServiceRole(tokenHash: string, signal: Abort
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
   const { data, error } = await admin.rpc('fn_resolve_pat', { p_token_hash: tokenHash }).abortSignal(signal);
-  if (error) throw new Error(`Token lookup failed: ${error.message}`);
+  if (error) {
+    // Only the code: the caller gets no database detail, and the log no token data.
+    console.error('[mcp] token lookup failed', error.code);
+    throw lookupUnavailable();
+  }
   const row = (data as { token_id: string; owner_id: string; scopes: string[] }[] | null)?.[0];
   return row ? { tokenId: row.token_id, ownerId: row.owner_id, scopes: row.scopes } : null;
 }
