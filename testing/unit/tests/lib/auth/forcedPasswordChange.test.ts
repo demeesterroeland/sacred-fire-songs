@@ -88,7 +88,7 @@ describe('forcedPasswordDecision: requests that are not page navigations', () =>
     expect(decide('OPTIONS', '/anything')).toEqual({ kind: 'deny' });
   });
 
-  it('denies a GET on the password endpoint (it is POST only)', () => {
+  it('treats a GET on the password endpoint as a page navigation (it is POST only)', () => {
     expect(decide('GET', CHANGE_PASSWORD_ENDPOINT).kind).toBe('redirect');
   });
 });
