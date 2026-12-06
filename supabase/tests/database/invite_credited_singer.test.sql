@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(86);
+SELECT plan(93);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -308,6 +308,70 @@ SELECT is(
   NULL,
   'and the take stays unlinked'
 );
+
+-- ── Crediting the same address again after removing the singer (review M2 of #842) ──
+SELECT pg_temp.new_day();
+-- (a) a member who was linked: remove the singer, credit the address again -> linked again, not "unchanged"
+UPDATE public.user_recordings SET singer_profile_id = NULL, singer_email = 'member.two@invite.example.org' WHERE id = '73333333-3333-4333-8333-333333330011';
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330011')->>'outcome',
+  'linked',
+  'crediting a confirmed member again after removing the singer links the member again'
+);
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-333333330011'),
+  '74444444-4444-4444-8444-444444440001'::uuid,
+  'and the take is linked'
+);
+
+-- (b) a stranger who was invited, signed up and was linked: remove the singer, credit again
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300a0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Pia', 'later.member@invite.example.org');
+CREATE TEMP TABLE m2_stranger AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300a0') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM m2_stranger), true);
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440004', 'later.member@invite.example.org', true);
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-3333333300a0'),
+  '74444444-4444-4444-8444-444444440004'::uuid,
+  'the invited person signs up and confirms: the take is linked (3.6.8)'
+);
+UPDATE public.user_recordings SET singer_profile_id = NULL, singer_email = 'later.member@invite.example.org' WHERE id = '73333333-3333-4333-8333-3333333300a0';
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300a0')->>'outcome',
+  'linked',
+  'crediting that address again after removing the singer links the new member, not "unchanged"'
+);
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-3333333300a0'::uuid])),
+  0,
+  'and the take shows no "pending invite" for someone who is already a member'
+);
+RESET ROLE;
+
+-- (c) the member lookup stays behind the daily limit: it is not a free address test
+SELECT pg_temp.new_day();
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440005', 'behind.limit@invite.example.org', true);
+SELECT pg_temp.take('73333333-3333-4333-8333-3333333300a1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Quin', 'sent.before@invite.example.org');
+CREATE TEMP TABLE m2_limit AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300a1') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM m2_limit), true);
+INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'filler' || n || '@invite.example.org', 'sent', now() FROM generate_series(1, 4) n;
+UPDATE public.user_recordings SET singer_email = 'behind.limit@invite.example.org' WHERE id = '73333333-3333-4333-8333-3333333300a1';
+UPDATE public.singer_invitations SET email_norm = 'behind.limit@invite.example.org' WHERE id = (SELECT (res->>'invitation_id')::uuid FROM m2_limit);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333300a1')->>'outcome',
+  'limit',
+  'over the daily limit nothing is looked up, even for an address that was invited on this take before'
+);
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-3333333300a1'),
+  NULL,
+  'and the take is not linked'
+);
+SELECT pg_temp.new_day();
 
 -- ── One invitation per address per 30 days, across all owners ──
 SELECT pg_temp.new_day();
