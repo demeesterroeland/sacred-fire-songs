@@ -10,7 +10,7 @@
 
 The migrator tracks applied migrations by version only, so a second file with the same version was skipped silently. It now stops before applying anything when two files share a version, or when an applied version is recorded under another name. Names written by the Supabase CLI (without the version prefix) are accepted, so databases migrated with the CLI keep working.
 
-An existing database that recorded the take-consent migration under `20261206010000` (before it was renamed) now gets the mismatch error instead of silently missing the personal access tokens migration. The owner of that database has to check what ran and correct the recorded row.
+Upgrade effect: the runner applies files in version order, so a database that met the duplicate `20261206010000` recorded it as `20261206010000_personal_access_tokens` and skipped the take-consent file. That record still matches the file on disk, and the renamed `20261206010100_take_public_consent_invariants.sql` applies normally: no mismatch error. No migration in the history was ever renamed while keeping its version, so existing installs do not hit the new check.
 
 ## Time
 
