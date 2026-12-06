@@ -12,8 +12,23 @@ export default defineConfig({
       ? ['default', ['junit', { outputFile: 'reports/vitest/junit.xml' }]]
       : ['default'],
     // coverage.reportsDirectory keeps generated coverage evidence under reports/.
+    // Measured with `npm run test:coverage` (Story 9.1.14, #696).
     coverage: {
+      provider: 'v8',
+      include: ['lib/**/*.{ts,tsx}', 'app/actions/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'json-summary', 'html'],
       reportsDirectory: 'reports/coverage',
+      reportOnFailure: true,
+      // Ratchet: the measured percentages rounded down. They may only go up;
+      // raise them together with the floors in
+      // testing/contracts/vitest/ci/coverage.test.ts.
+      thresholds: {
+        lines: 80,
+        statements: 78,
+        functions: 82,
+        branches: 76,
+        'lib/**': { lines: 83 },
+      },
     },
     // Unit and contract projects (Epic 10.1, Chore 10.1.2). Playwright specs live
     // in e2e/ and run with `npm run test:e2e`, never with Vitest.

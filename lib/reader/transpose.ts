@@ -1,5 +1,5 @@
 import ChordSheetJS from 'chordsheetjs';
-import { READABLE_CHORD, convertChordsOverLyricsToChordPro, isChordLine, isChordOrAlternative, isChordToken, isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
+import { READABLE_CHORD, convertChordsOverLyricsToChordPro, isBareChordLine, isChordOrAlternative, isChordToken, isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
 
 /**
  * Transpose for the reader toolbar (Epic 6.1, Story 6.1.10 / G2.5, #394).
@@ -41,8 +41,8 @@ const MINOR_KEYS = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'A
 const FLAT_KEYS = new Set(['F', 'Dm', 'Gm', 'Cm', 'Fm']);
 const SHARP_KEYS = new Set(['G', 'D', 'A', 'E', 'B', 'Em', 'Bm']);
 
-/** Root (A–G, #/b), then an `m` that is minor (not the m of `maj`), then the rest. */
-const KEY_PARTS = /^([A-G])([#b♯♭]?)(m(?!aj))?(.*)$/;
+/** Root (A–G, #/b), then an `m` that is minor (not the m of `maj` or `ma`; `madd9` is minor), then the rest. */
+const KEY_PARTS = /^([A-G])([#b♯♭]?)(m(?!a(?!dd)))?(.*)$/;
 
 const GLYPH = /[♭♯]/;
 /** `Bb` → `B♭`, `F#` → `F♯`: only the note name, which is all `FLAT_NAMES` / `SHARP_NAMES` hold. */
@@ -107,8 +107,9 @@ export interface TransposeOptions {
 
 function firstChord(chordPro: string): string | null {
   for (const line of chordPro.split('\n')) {
-    const tokens = isChordLine(line) ? line.split(/\s+/) : [...line.matchAll(/\[([^\]\n]+)\]/g)].map((m) => m[1]);
-    const chord = tokens.find((t) => isChordOrAlternative(t));
+    const tokens = isBareChordLine(line) ? line.split(/\s+/) : [...line.matchAll(/\[([^\]\n]+)\]/g)].map((m) => m[1]);
+    // The wider spellings (`Ami`, `B♭ma7`) set the spelling too, as the chords the transposer shifts.
+    const chord = tokens.find((t) => isChordOrAlternative(t) || isReadableChord(t));
     if (chord) return chord.split('/')[0];
   }
   return null;
@@ -171,7 +172,7 @@ export function transposeChordPro(content: string, semitones: number, options: T
     .map((line) => {
       const directive = line.match(KEY_DIRECTIVE);
       if (directive?.[1].trim()) accidental = accidentalFor(directive[1].trim());
-      return isChordLine(line)
+      return isBareChordLine(line)
         ? line.replace(/\S+/g, (tok) => transposeToken(tok, semitones, accidental))
         : line.replace(/\[([^\]\n]+)\]/g, (_m, chord: string) => `[${transposeToken(chord, semitones, accidental)}]`);
     })

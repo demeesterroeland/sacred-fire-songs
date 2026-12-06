@@ -63,23 +63,26 @@ export function splitAlternativeChords(token: string): string[] | null {
 }
 
 /**
- * `isChordToken` plus alternative chords. The transposer, the chord-line heuristic and `hasChords` use this one, and so
- * does the database rule (`public.fn_split_alternative_chords`, migration `20261206150000_song_flags_rule.sql`).
+ * `isChordToken` plus alternative chords. The transposer and `hasChords` (which also takes `BARE_LINE_CHORD` below) use
+ * this one, and so does the database rule (`public.fn_split_alternative_chords`, migration
+ * `20261206150000_song_flags_rule.sql`).
  */
 export function isChordOrAlternative(token: string): boolean {
     return isChordToken(token) || splitAlternativeChords(token) !== null;
 }
 
-// Heuristic to check if a line is a "Chords" line
-// It should mostly contain chord characters and spaces.
-export function isChordLine(line: string): boolean {
+/** Simplified chord of a chords-above line, e.g. C, C#m7, G/B, Dsus4. */
+const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)?$/;
+/**
+ * `LINE_CHORD` plus the ♭/♯ signs and `ma` before a digit (`Cma7`; not `Ama` or `Amma`, which are words). Still much narrower than `READABLE_CHORD` on purpose: on a line without brackets a
+ * sung word must not pass for a chord.
+ */
+const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|ma(?=\d)|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
+
+/** More than half of the tokens of the line are chords of `chordPattern` (or `|`). */
+function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     const trimmed = line.trim();
     if (trimmed.length === 0) return false;
-
-    // Pattern for a valid chord (simplified)
-    // Matches: A-G, optional #/b, optional m/min/maj/sus/dim/aug, optional numbers, optional slash bass
-    // e.g. C, C#m7, G/B, Dsus4
-    const chordPattern = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)?$/;
 
     // Split by whitespace
     const tokens = trimmed.split(/\s+/);
@@ -99,6 +102,12 @@ export function isChordLine(line: string): boolean {
     return validChords > relevantTokens.length * 0.5;
 }
 
+// Heuristic to check if a line is a "Chords" line
+// It should mostly contain chord characters and spaces.
+export function isChordLine(line: string): boolean {
+    return isLineOfChords(line, LINE_CHORD);
+}
+
 /**
  * Checks if the text contains any chords (either via [] brackets or heuristic)
  */
@@ -107,12 +116,28 @@ export function hasChords(text: string): boolean {
 
     // 1. Check for ChordPro style brackets [Am]: the bracket must hold a chord, not a word that starts with A-G
     for (const m of text.matchAll(/\[([^\][]*)\]/g)) {
-        if (isChordOrAlternative(m[1])) return true;
+        if (isChordOrAlternative(m[1]) || BARE_LINE_CHORD.test(m[1])) return true;
     }
 
     // 2. Check for Chords-over-Lyrics heuristic
     const lines = text.split('\n');
-    return lines.some(line => isChordLine(line));
+    // The wider rule, so that whatever the conversion turns into brackets counts before and after it. The database
+    // rule (`public.fn_has_chords`, migration 20261206180000_song_flags_rule_spellings.sql) says the same.
+    return lines.some(line => isLineOfChords(line, BARE_LINE_CHORD));
+}
+
+/** A directive, or a line with a `[chord]` in it: it is ChordPro already. */
+function isChordProLine(line: string): boolean {
+    if (line.trim().startsWith('{')) return true;
+    return [...line.matchAll(/\[([^\][]*)\]/g)].some((m) => isChordOrAlternative(m[1]) || isReadableChord(m[1]));
+}
+
+/**
+ * A line of chords written above the lyrics. A ChordPro line never is one, whatever its words are ("A E" in a mantra).
+ * It reads the same spellings as `hasChords`, more than the plain `isChordLine`.
+ */
+export function isBareChordLine(line: string): boolean {
+    return !isChordProLine(line) && isLineOfChords(line, BARE_LINE_CHORD);
 }
 
 export function convertChordsOverLyricsToChordPro(text: string): string {
@@ -125,7 +150,8 @@ export function convertChordsOverLyricsToChordPro(text: string): string {
 
         // Check if current line is chords and next line exists and is NOT chords (lyrics)
         // Also ensure next line isn't metadata (starts with {)
-        if (isChordLine(currentLine) && nextLine !== undefined && !isChordLine(nextLine) && !nextLine.trim().startsWith('{')) {
+        // Chords are only merged into a lyric line: a line that is ChordPro already keeps its own brackets.
+        if (isBareChordLine(currentLine) && nextLine !== undefined && !isBareChordLine(nextLine) && !isChordProLine(nextLine)) {
             // Merge strategy
             const mergedLine = "";
             const lyricIndex = 0;
@@ -198,7 +224,8 @@ export function convertChordsOverLyricsToChordPro(text: string): string {
             }
 
             outputLines.push(buffer);
-            i++; // Skip next line as we consumed it
+            // The lyric line is consumed; a blank line is a stanza break and stays.
+            if (nextLine.trim() !== '') i++;
         } else {
             outputLines.push(currentLine);
         }

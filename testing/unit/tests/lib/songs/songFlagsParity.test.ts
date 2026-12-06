@@ -66,6 +66,20 @@ const CHORD_SAMPLES = [
   'AM/FM\nwords',
   'C/G7 Am\nwords',
   'Csus/Dsus words here now\nmore',
+  // ♭/♯ and `ma7` (review of PR #802, #695): chords as a musician writes them, in brackets and above the lyrics. `Ama`
+  // and `Amma` are words, not chords.
+  '[B♭]la',
+  '[F♯m7]la',
+  '[Cma7]la',
+  '[Ama]la',
+  '[Amma]la',
+  'F♯m  B♭\nwords',
+  'Cma7  Fma7\nwords',
+  'Cma7/Fma7 D\nwords',
+  'B♭/D♭  C\nwords',
+  'B♭ words words\nmore',
+  'Ama Amma\nwords',
+  '[C7alt] F♯  B♭\nwords',
   // A leading BOM and U+0085: JS and SQL must split a line the same way.
   '\uFEFFAm G\nwords',
   'Am\uFEFFG\nwords',
