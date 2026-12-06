@@ -44,9 +44,17 @@ describe('proxy: forced password change (Story 3.6.10)', () => {
   });
 
   it('does not redirect the password page itself (no loop)', async () => {
-    const response = await updateSession(request('/auth/update-password?next=%2Fsongs'));
+    const response = await updateSession(request('/auth/update-password?message=password_change_required&next=%2Fsongs'));
     expect(response.headers.get('location')).toBeNull();
     expect(response.status).toBe(200);
+  });
+
+  it('adds the notice to the password page when it is opened without it', async () => {
+    const response = await updateSession(request('/auth/update-password?next=%2Fsongs'));
+    const location = new URL(response.headers.get('location')!);
+    expect(location.pathname).toBe('/auth/update-password');
+    expect(location.searchParams.get('message')).toBe('password_change_required');
+    expect(location.searchParams.get('next')).toBe('/songs');
   });
 
   it('lets the password endpoint through', async () => {

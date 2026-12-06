@@ -57,10 +57,19 @@ describe('forcedPasswordDecision: page navigations', () => {
     expect(decide('HEAD', '/admin/users').kind).toBe('redirect');
   });
 
-  it('allows the password page itself, with or without next= and a trailing slash (no loop)', () => {
-    expect(decide('GET', FORCED_PASSWORD_PATH)).toEqual({ kind: 'allow' });
-    expect(decide('GET', FORCED_PASSWORD_PATH, '?next=%2Fsongs')).toEqual({ kind: 'allow' });
-    expect(decide('GET', `${FORCED_PASSWORD_PATH}/`)).toEqual({ kind: 'allow' });
+  it('allows the password page itself when it carries the notice, with next= and a trailing slash (no loop)', () => {
+    expect(decide('GET', FORCED_PASSWORD_PATH, '?message=password_change_required')).toEqual({ kind: 'allow' });
+    expect(decide('GET', FORCED_PASSWORD_PATH, '?message=password_change_required&next=%2Fsongs')).toEqual({ kind: 'allow' });
+    expect(decide('GET', `${FORCED_PASSWORD_PATH}/`, '?message=password_change_required')).toEqual({ kind: 'allow' });
+  });
+
+  it('adds the notice when a flagged person opens the password page without it (reset link, typed address), keeping next=', () => {
+    expect(decide('GET', FORCED_PASSWORD_PATH)).toEqual({ kind: 'redirect', href: PAGE });
+    expect(decide('GET', FORCED_PASSWORD_PATH, '?next=%2Fsongs%3Fx%3D1')).toEqual({ kind: 'redirect', href: `${PAGE}&next=${encodeURIComponent('/songs?x=1')}` });
+    expect(decide('GET', FORCED_PASSWORD_PATH, '?message=login_required')).toEqual({ kind: 'redirect', href: PAGE });
+    expect(decide('GET', `${FORCED_PASSWORD_PATH}/`)).toEqual({ kind: 'redirect', href: PAGE });
+    // The redirect target is allowed itself: one hop, no loop.
+    expect(decide('GET', FORCED_PASSWORD_PATH, '?message=password_change_required')).toEqual({ kind: 'allow' });
   });
 
   it('allows the e-mail link handlers, so a reset link still lands on the password page', () => {
