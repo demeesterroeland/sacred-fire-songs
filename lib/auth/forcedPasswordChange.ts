@@ -65,6 +65,12 @@ function wantedPage(pathname: string, search: string): string {
   return query ? `${pathname}?${query}` : pathname;
 }
 
+/** `message` only lets the page explain why the person is there; access never depends on it. */
+function passwordPageHref(next: string | null): string {
+  const page = `${FORCED_PASSWORD_PATH}?message=${PASSWORD_CHANGE_REQUIRED_NOTICE}`;
+  return next && next !== '/' ? `${page}&next=${encodeURIComponent(next)}` : page;
+}
+
 /**
  * What the proxy does with a request of a person who must still choose a new password.
  * Page navigations (GET/HEAD) go to the password page; everything else that is not allowed is refused
@@ -73,13 +79,23 @@ function wantedPage(pathname: string, search: string): string {
 export function forcedPasswordDecision(request: { method: string; pathname: string; search?: string }): ForcedPasswordDecision {
   const method = request.method.toUpperCase();
   const pathname = withoutTrailingSlash(request.pathname);
+  const isRead = method === 'GET' || method === 'HEAD';
+
+  // The password page explains why the person is there and offers sign-out, driven by `message=`. A reset
+  // link or a typed address has none: add it (one hop, the target below is allowed).
+  if (isRead && pathname === FORCED_PASSWORD_PATH) {
+    const params = new URLSearchParams((request.search ?? '').replace(/^\?/, ''));
+    if (params.get('message') !== PASSWORD_CHANGE_REQUIRED_NOTICE) {
+      const next = params.get('next');
+      return { kind: 'redirect', href: passwordPageHref(next) };
+    }
+  }
+
   if (ALLOWED_REQUESTS.has(`${method} ${pathname}`)) return { kind: 'allow' };
 
-  const isNavigation = (method === 'GET' || method === 'HEAD') && !pathname.startsWith(SUPABASE_API_PREFIX);
+  const isNavigation = isRead && !pathname.startsWith(SUPABASE_API_PREFIX);
   if (!isNavigation) return { kind: 'deny' };
 
   const wanted = wantedPage(pathname, request.search ?? '');
-  // `message` only lets the page explain why the person is here; access never depends on it.
-  const page = `${FORCED_PASSWORD_PATH}?message=${PASSWORD_CHANGE_REQUIRED_NOTICE}`;
-  return { kind: 'redirect', href: wanted === '/' ? page : `${page}&next=${encodeURIComponent(wanted)}` };
+  return { kind: 'redirect', href: passwordPageHref(wanted) };
 }

@@ -351,8 +351,8 @@ Then('server actions, other API calls and the data API are refused for them', as
 });
 
 Then('the password page, its endpoint and signing out still work', function () {
-  for (const [method, path] of [['GET', '/auth/update-password'], ['POST', '/auth/update-password/submit'], ['POST', '/supabase-api/auth/v1/logout']] as const) {
-    assert.equal(forcedPasswordDecision({ method, pathname: path, search: '' }).kind, 'allow', `${method} ${path}`);
+  for (const [method, path, search] of [['GET', '/auth/update-password', '?message=password_change_required'], ['POST', '/auth/update-password/submit', ''], ['POST', '/supabase-api/auth/v1/logout', '']] as const) {
+    assert.equal(forcedPasswordDecision({ method, pathname: path, search }).kind, 'allow', `${method} ${path}`);
   }
 });
 
