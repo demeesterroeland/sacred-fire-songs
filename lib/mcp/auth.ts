@@ -159,13 +159,14 @@ export async function authenticateMcpRequest(
     secret: deps.jwtSecret,
   });
 
-  return {
-    kind: 'token',
-    tokenId: token.tokenId,
-    ownerId: token.ownerId,
-    scopes,
-    supabase: deps.createTokenClient(jwt),
-  };
+  let supabase: SupabaseClient;
+  try {
+    supabase = deps.createTokenClient(jwt);
+  } catch {
+    // The original error is dropped on purpose: it could quote the JWT.
+    throw new McpAuthError(503, 'not_configured', 'the database connection is not configured on this server');
+  }
+  return { kind: 'token', tokenId: token.tokenId, ownerId: token.ownerId, scopes, supabase };
 }
 
 // --- Default wiring (server env) -------------------------------------------------------------------
