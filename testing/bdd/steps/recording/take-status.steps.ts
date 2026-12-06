@@ -25,8 +25,12 @@ Given('a take sung by {string} who has no account yet', function (this: World, n
   this.take = { is_owner: true, singer_name: name };
 });
 
-Given("someone else's public take sung by {string} who has no account yet", function (this: World, name: string) {
-  this.take = { is_owner: false, is_public: true, singer_name: name };
+Given('a take sung by {string} who has no account yet and was sent an invitation', function (this: World, name: string) {
+  this.take = { is_owner: true, singer_name: name, singer_invited: true };
+});
+
+Given("someone else's public take sung by {string} who has no account yet and was sent an invitation", function (this: World, name: string) {
+  this.take = { is_owner: false, is_public: true, singer_name: name, singer_invited: true };
 });
 
 Given('a take sung by the verified musician {string}', function (this: World, name: string) {
@@ -60,7 +64,7 @@ Then('its row shows no status', function (this: World) {
 Then('every language has the status texts, including the spoken share count', function () {
   for (const locale of SUPPORTED_LOCALES) {
     const d = DICTIONARIES[locale] as Record<string, string>;
-    for (const kind of ['public', 'shared', 'sharedLabel', 'pending', 'verified']) {
+    for (const kind of ['public', 'shared', 'sharedLabel', 'pending', 'unlinked', 'verified']) {
       assert.ok(d[`recording.status.${kind}`], `${locale} recording.status.${kind}`);
     }
   }
