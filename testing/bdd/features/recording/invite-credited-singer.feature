@@ -155,7 +155,7 @@ Feature: Invite a credited singer by e-mail
     When the app decides about an invitation for that take
     Then no invitation is recorded as reserved or sent
     And the recording still credits "Ana"
-    And my take shows "Singer not linked"
+    And my take shows "Pending invite"
 
   @seed
   Scenario: A failed send does not block the address, but counts for the day
@@ -173,12 +173,81 @@ Feature: Invite a credited singer by e-mail
     And the member of the sixth address is not linked
 
   @seed
-  Scenario: Another owner's invitation is never revealed
+  Scenario: Another owner's invitation is never revealed, the take looks like that of any other address
     Given another owner was sent an invitation to "ana@example.org" 3 days ago
     And I own a recording credited to "Ana" with the e-mail "ana@example.org"
     When the app decides about an invitation for that take
-    Then my take shows "Singer not linked"
+    Then my take shows "Pending invite"
     And I cannot read the record of invitations
+
+  @seed
+  Scenario Outline: A value that is not one plain address invites nobody, but the attribution stays
+    Given I own a recording credited to "Ana" with the e-mail "<value>"
+    When the app decides about an invitation for that take
+    Then no invitation is recorded
+    And the recording still credits "Ana"
+
+    Examples:
+      | value                                                     |
+      | <victim@example.org>                                      |
+      | victim@example.org,x.y                                    |
+      | g:victim@example.org;                                     |
+      | (hi)victim@example.org                                    |
+      | Your_account_is_locked:visit_evil.com<victim@example.org> |
+
+  @seed
+  Scenario Outline: An ordinary address is still invited
+    Given I own a recording credited to "Ana" with the e-mail "<value>"
+    When the app decides about an invitation for that take
+    Then an invitation is reserved for that take
+
+    Examples:
+      | value                              |
+      | first.last@example.org             |
+      | first.last+choir@example.org       |
+      | a-b@my-host.sub.example.co.uk      |
+
+  @seed
+  Scenario: Crediting a member again after removing the singer links the member again
+    Given "member2@sfs.example" belongs to a confirmed member
+    And I own a recording credited to "Ana" with the e-mail "member2@sfs.example"
+    And the app decided about an invitation for that take
+    And I removed the singer and credited "Ana" with the e-mail "member2@sfs.example" again
+    When the app decides about an invitation for that take
+    Then the recording is linked to that member's profile
+
+  @seed
+  Scenario: An invited person who signed up is linked, not shown as pending, when credited again
+    Given I own a recording credited to "Ana" with the e-mail "ana@example.org"
+    And the invitation for that address is reserved and then sent
+    And "ana@example.org" signs up and confirms the address
+    And I removed the singer and credited "Ana" with the e-mail "ana@example.org" again
+    When the app decides about an invitation for that take
+    Then the recording is linked to that member's profile
+
+  @seed
+  Scenario: A plus tag does not get round the one invitation per address
+    Given another owner was sent an invitation to "ana@example.org" 3 days ago
+    And I own a recording credited to "Ana" with the e-mail "ana+choir@example.org"
+    When the app decides about an invitation for that take
+    Then no invitation is recorded as reserved or sent
+    And my take shows "Pending invite"
+
+  @seed
+  Scenario: A send whose outcome is not known blocks the address for 30 days
+    Given I own a recording credited to "Ana" with the e-mail "ana@example.org"
+    And the invitation for that address is reserved and the outcome is never recorded
+    When another owner credits "ana@example.org" and the app decides about an invitation
+    Then no invitation is reserved for that other owner
+    And my take shows "Singer not linked"
+
+  @seed
+  Scenario: Deleting the account of an invited person removes the record about their address
+    Given I own a recording credited to "Ana" with the e-mail "ana@example.org"
+    And the invitation for that address is reserved and then sent
+    And "ana@example.org" signs up and confirms the address
+    When that member deletes their account
+    Then the record of invitations holds nothing about "ana@example.org"
 
   @seed
   Scenario: Signing up with the invited address links the recording

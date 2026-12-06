@@ -156,6 +156,28 @@ When('the invitation for that address is reserved', async function (this: object
   s.invitationId = result.invitation_id;
 });
 
+Given('the invitation for that address is reserved and the outcome is never recorded', async function (this: object) {
+  const s = getState(this);
+  const result = await decide(ME, s.takes[0]);
+  assert.equal(result.outcome, 'reserved');
+});
+
+Given('the app decided about an invitation for that take', async function (this: object) {
+  const s = getState(this);
+  await decide(ME, s.takes[0]);
+});
+
+Given('I removed the singer and credited {string} with the e-mail {string} again', async function (this: object, name: string, email: string) {
+  const s = getState(this);
+  const db = await seedDb();
+  await db.query('UPDATE public.user_recordings SET singer_profile_id = NULL, singer_name = $2, singer_email = $3 WHERE id = $1', [s.takes[0], name, email]);
+});
+
+When('that member deletes their account', async function (this: object) {
+  const db = await seedDb();
+  await db.query('DELETE FROM auth.users WHERE id = $1', [getState(this).member!.id]);
+});
+
 When('the app decides about an invitation for that take', async function (this: object) {
   const s = getState(this);
   s.outcomes.push((await decide(ME, s.takes[0])).outcome);
@@ -230,6 +252,20 @@ Then('the recording still credits {string}', async function (this: object, name:
   const db = await seedDb();
   const { rows } = await db.query<{ singer_name: string | null }>('SELECT singer_name FROM public.user_recordings WHERE id = $1', [getState(this).takes[0]]);
   assert.equal(rows[0].singer_name, name);
+});
+
+Then('an invitation is reserved for that take', function (this: object) {
+  assert.deepEqual(getState(this).outcomes, ['reserved']);
+});
+
+Then('no invitation is reserved for that other owner', function (this: object) {
+  assert.equal(getState(this).other?.outcome, 'suppressed');
+});
+
+Then('the record of invitations holds nothing about {string}', async function (this: object, address: string) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.singer_invitations WHERE email_key = $1', [address]);
+  assert.equal(rows[0].n, 0);
 });
 
 Then('an invitation is reserved for that other owner', function (this: object) {
