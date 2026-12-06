@@ -1397,6 +1397,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionAccepted": "«{source}» связана как версия «{target}».",
   "notifications.linkSuggestionDeclined": "Ваше предложение для «{source}» отклонено.",
   "notifications.linkSuggestionDeclinedReason": "Ваше предложение для «{source}» отклонено: {reason}.",
+  "notifications.creditedSingerLinked": "У {singer} теперь есть аккаунт, профиль привязан к вашей записи.",
+  "notifications.creditedSingerLinkedMany": "У {singer} теперь есть аккаунт, профиль привязан к {count} вашим записям.",
   "errors.auth.accountSuspended": "Эта учётная запись заблокирована. Если это ошибка, обратитесь к администратору.",
   "auth.notice.accountSuspended": "Ваша учётная запись заблокирована. Если это ошибка, обратитесь к администратору.",
   "admin.suspend.badge": "Заблокирован",

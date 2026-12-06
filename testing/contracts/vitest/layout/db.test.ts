@@ -11,6 +11,7 @@ const DATABASE_CONTRACTS = [
   'recordingColumnGrant.test.ts',
   'schemaAdminSetUserRole.test.ts',
   'schemaCatalogEdits.test.ts',
+  'schemaLinkCreditedRecordings.test.ts',
   'schemaSearchFilterCounts.test.ts',
   'schemaSongLink.test.ts',
   'schemaSongLinkSuggestions.test.ts',
@@ -19,6 +20,7 @@ const DATABASE_CONTRACTS = [
 ];
 const PG_TAP_SUITES = [
   'artists.test.sql',
+  'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',
