@@ -95,6 +95,22 @@ describe('pendingScenarios: example rows of an outline are told apart', () => {
   });
 });
 
+describe('pendingScenarios: hooks', () => {
+  it('counts a scenario whose Before hook is pending', () => {
+    const hooked = {
+      type: 'scenario',
+      name: 'hooked',
+      line: 5,
+      steps: [
+        { keyword: 'Before', hidden: true, result: { status: 'pending' } },
+        { keyword: 'Given ', result: { status: 'skipped' } },
+      ],
+    };
+
+    expect(pendingScenarios(report(hooked))).toEqual([{ id: `${FEATURE} :: hooked`, location: `${FEATURE}:5` }]);
+  });
+});
+
 const pending = (name: string, line: number) => ({ id: `${FEATURE} :: ${name}`, location: `${FEATURE}:${line}` });
 const entry = (...names: string[]) => ({ count: names.length, scenarios: names.map((n) => `${FEATURE} :: ${n}`) });
 
