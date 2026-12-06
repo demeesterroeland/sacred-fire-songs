@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { inspect } from 'node:util';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -10,6 +11,7 @@ import {
 import { McpAuthError } from '@/lib/mcp/errors';
 import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter } from '@/lib/mcp/rateLimit';
+import { requireScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
 
 const SECRET = 'test-jwt-secret-with-at-least-32-characters';
@@ -376,28 +378,33 @@ describe('the minted JWT never leaves the server (#709)', () => {
   });
 
   it('never puts a JWT in a refusal (message, details or headers the route builds from it)', async () => {
-    const errors: McpAuthError[] = [];
-    const unknown = fixture({}, {});
-    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
-    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
-    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
-    errors.push(await refusal(authenticateMcpRequest(withToken(), fixture({ jwtSecret: undefined }).deps)));
-    const limited = fixture();
-    for (let i = 0; i < 5; i += 1) await authenticateMcpRequest(withToken(), limited.deps);
-    errors.push(await refusal(authenticateMcpRequest(withToken(), limited.deps)));
+    // Both refusals happen after a JWT was minted for the request, so a leak is possible at all.
+    const minted: string[] = [];
+    const failing = fixture({
+      createTokenClient: (jwt) => {
+        minted.push(jwt);
+        throw new Error(`invalid session ${jwt}`);
+      },
+    });
+    const clientError = await authenticateMcpRequest(withToken(), failing.deps).catch((error: unknown) => error);
 
-    expect(errors.map((error) => error.code)).toEqual([
-      'invalid_token',
-      'invalid_token',
-      'rate_limited',
-      'not_configured',
-      'rate_limited',
-    ]);
-    for (const error of errors) {
-      const exposed = JSON.stringify({ message: error.message, ...error });
+    const narrow = fixture({
+      createTokenClient: (jwt) => {
+        minted.push(jwt);
+        return { jwt } as unknown as SupabaseClient;
+      },
+    });
+    const caller = await authenticateMcpRequest(withToken(), narrow.deps);
+    const scopeError = await refusal((async () => requireScope(caller, 'library:write'))());
+
+    expect(minted).toHaveLength(2);
+    for (const error of [clientError, scopeError]) {
+      const exposed = inspect(error, { depth: Infinity, showHidden: true });
       expect(exposed).not.toMatch(/eyJ[\w-]+\.eyJ/);
-      for (const jwt of limited.tokenJwts) expect(exposed).not.toContain(jwt);
+      for (const jwt of minted) expect(exposed).not.toContain(jwt.split('.')[2]);
     }
+    expect(clientError).toMatchObject({ status: 503, code: 'not_configured' });
+    expect(scopeError.code).toBe('insufficient_scope');
   });
 
   it('gives the default token client no auth API, so the JWT cannot reach /auth/v1', () => {
