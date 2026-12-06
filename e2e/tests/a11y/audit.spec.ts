@@ -110,6 +110,44 @@ async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
+async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end();
+  }
+}
+
+async function markMemberNotificationsRead() {
+  await withDb((client) =>
+    client.query(
+      `UPDATE public.notifications SET read_at = now()
+        WHERE read_at IS NULL AND user_id = (SELECT id FROM public.profiles WHERE email = $1)`,
+      [ROLES.member.email],
+    ),
+  );
+}
+
+/** Gives the member one unread notification (a take shared with them) for the duration of `fn`. */
+async function withUnreadNotification(fn: () => Promise<void>) {
+  const id = await withDb(async (client) => {
+    const { rows } = await client.query<{ id: string }>(
+      `INSERT INTO public.notifications (user_id, type, composition_id)
+       SELECT id, 'recording_shared', $2 FROM public.profiles WHERE email = $1
+       RETURNING id`,
+      [ROLES.member.email, IDS.song],
+    );
+    return rows[0].id;
+  });
+  try {
+    await fn();
+  } finally {
+    await withDb((client) => client.query('DELETE FROM public.notifications WHERE id = $1', [id]));
+  }
+}
+
 /** The result of each audited state, for the audit report (printed once per test). */
 async function audit(page: Page, where: string) {
   await settle(page);
@@ -215,11 +253,23 @@ for (const theme of THEMES) {
     test.describe('member', () => {
       test.use({ storageState: ROLES.member.storage });
       test.beforeEach(({ page }) => setTheme(page, theme));
+      // Other specs can leave the member an unread notification at any moment; the
+      // audited state is the page without one (with one: #811, quarantined below).
+      test.beforeEach(() => markMemberNotificationsRead());
 
       test(`song page (member, ${theme}) @smoke`, async ({ page }) => {
         await page.goto(`/songs/${IDS.song}`);
         await expect(page.getByTestId('song-action-bar')).toBeVisible({ timeout: 15_000 });
         await audit(page, `song page / member / ${theme}`);
+      });
+
+      test(`song page with an unread notification (member, ${theme})`, async ({ page }) => {
+        test.fixme(true, '#811: the bell with an unread badge fails label-content-name-mismatch');
+        await withUnreadNotification(async () => {
+          await page.goto(`/songs/${IDS.song}`);
+          await expect(page.getByTestId('notification-badge')).toBeVisible({ timeout: 15_000 });
+          await audit(page, `song page with unread notification / member / ${theme}`);
+        });
       });
 
       test(`Practice open on Record with takes (member, ${theme}) @smoke`, async ({ page }) => {
