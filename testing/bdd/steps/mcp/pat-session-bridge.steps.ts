@@ -216,6 +216,7 @@ const CATALOG_WRITES: Record<string, (fixture: { song: string; other: string }) 
   'move a translation to another song': ({ song, other }) =>
     `UPDATE public.song_translations SET composition_id = '${other}'
       WHERE composition_id = '${song}' AND language = 'xx' RETURNING id`,
+  'delete a song': ({ song }) => `DELETE FROM public.compositions WHERE id = '${song}' RETURNING id`,
 };
 
 When(/^a request with that token tries to (.+)$/, async function (this: SongBddWorld, write: string) {

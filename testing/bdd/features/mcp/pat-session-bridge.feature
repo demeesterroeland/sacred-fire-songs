@@ -110,3 +110,4 @@ Feature: A personal access token acts as its owner and never more
     Examples:
       | write                              |
       | move a translation to another song |
+      | delete a song                      |

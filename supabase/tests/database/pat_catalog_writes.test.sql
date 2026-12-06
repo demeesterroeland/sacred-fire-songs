@@ -3,18 +3,23 @@
 -- an admin, and it never deletes a song or a version. The same admin in the browser keeps every right.
 BEGIN;
 
-SELECT plan(22);
+SELECT plan(37);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set expert 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+\set member 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
 \set admin_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated","sfs_pat":{"id":"82200000-0000-4000-8000-0000000000f1","scopes":["songs:read","library:read","library:write","songs:write"]}}'
 \set admin_browser '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}'
+\set member_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated","sfs_pat":{"id":"82200000-0000-4000-8000-0000000000f2","scopes":["songs:read","library:read","library:write","songs:write"]}}'
 
--- Songs 1 and 2 belong to another member, song 3 to the admin. Version n belongs to song n.
+-- Songs 1, 2 and 4 belong to an expert, 3 and 5 to the admin, 6 to a member. Version 1n belongs to song n.
 INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES
   ('82200000-0000-4000-8000-000000000001', 'PAT 822 one', :'expert', true),
   ('82200000-0000-4000-8000-000000000002', 'PAT 822 two', :'expert', true),
-  ('82200000-0000-4000-8000-000000000003', 'PAT 822 admin', :'admin', false);
+  ('82200000-0000-4000-8000-000000000003', 'PAT 822 admin', :'admin', false),
+  ('82200000-0000-4000-8000-000000000004', 'PAT 822 to delete', :'expert', true),
+  ('82200000-0000-4000-8000-000000000005', 'PAT 822 admin to delete', :'admin', true),
+  ('82200000-0000-4000-8000-000000000006', 'PAT 822 member', :'member', false);
 INSERT INTO public.song_versions (id, composition_id, content_chordpro, contributor_id) VALUES
   ('82200000-0000-4000-8000-000000000011', '82200000-0000-4000-8000-000000000001', 'one', :'expert'),
   ('82200000-0000-4000-8000-000000000012', '82200000-0000-4000-8000-000000000002', 'two', :'expert'),
@@ -103,6 +108,62 @@ SELECT isnt_empty(
 SELECT isnt_empty(
   $$DELETE FROM public.song_version_sources WHERE id = '82200000-0000-4000-8000-000000000031' RETURNING id$$,
   'admin browser session: deletes a songbook source');
+
+-- 2. Songs: the owner's rights only, and no delete ----------------------------------------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.compositions (title, owner_id) VALUES ('For somebody else', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12')$$,
+  '42501', NULL, 'admin token session: cannot add a song for another member');
+SELECT throws_ok(
+  $$INSERT INTO public.compositions (title) VALUES ('Without owner')$$,
+  '42501', NULL, 'admin token session: cannot add a song without an owner');
+SELECT is_empty(
+  $$UPDATE public.compositions SET title = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000001' RETURNING id$$,
+  'admin token session: cannot change another member''s song');
+SELECT throws_ok(
+  $$UPDATE public.compositions SET owner_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+     WHERE id = '82200000-0000-4000-8000-000000000003'$$,
+  '42501', NULL, 'admin token session: cannot give a song to another member');
+SELECT is_empty(
+  $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000004' RETURNING id$$,
+  'admin token session: cannot delete another member''s song');
+SELECT is_empty(
+  $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000005' RETURNING id$$,
+  'admin token session: cannot delete the admin''s own song');
+SELECT lives_ok(
+  $$INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('Draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false)$$,
+  'admin token session: adds an own private song');
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET title = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000003' RETURNING id$$,
+  'admin token session: changes an own song');
+
+SELECT set_config('request.jwt.claims', :'member_token', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('Draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false)$$,
+  'member token session: adds an own private song');
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET title = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000006' RETURNING id$$,
+  'member token session: changes an own song');
+SELECT is_empty(
+  $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000006' RETURNING id$$,
+  'member token session: cannot delete an own song');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+
+SELECT lives_ok(
+  $$INSERT INTO public.compositions (title, owner_id) VALUES ('For somebody else', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12')$$,
+  'admin browser session: adds a song for another member');
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET title = 'Changed' WHERE id = '82200000-0000-4000-8000-000000000001' RETURNING id$$,
+  'admin browser session: changes another member''s song');
+SELECT isnt_empty(
+  $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000004' RETURNING id$$,
+  'admin browser session: deletes another member''s song');
+SELECT isnt_empty(
+  $$DELETE FROM public.compositions WHERE id = '82200000-0000-4000-8000-000000000005' RETURNING id$$,
+  'admin browser session: deletes an own song');
 
 RESET ROLE;
 

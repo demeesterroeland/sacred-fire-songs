@@ -18,7 +18,12 @@ function tokenWriteGuards(sql: string): string[] {
 const schema = tokenWriteGuards(read('docs/design/db-schema.sql'));
 
 describe('db-schema.sql: token sessions and catalog writes (#822)', () => {
-  it.each(['song_translations', 'songbooks', 'song_version_sources'])('%s refuses every write of a token session', (table) => {
+  it.each([
+    'song_translations',
+    'songbooks',
+    'song_version_sources',
+    'compositions',
+  ])('%s guards every write of a token session', (table) => {
     expect(schema.filter((guard) => guard.startsWith(`${table} `))).toEqual([
       `${table} DELETE`,
       `${table} INSERT`,
