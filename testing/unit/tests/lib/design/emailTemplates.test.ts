@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_COLORS } from '@/lib/design/emailTokens';
 import { contrastRatio, parseCssBlock } from '@/lib/design/tokens';
-import { AUTH_EMAIL_TEMPLATES, configContentPath, RECORDING_SHARED_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
+import { AUTH_EMAIL_TEMPLATES, configContentPath, RECORDING_SHARED_REFERENCE, SINGER_INVITE_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
+import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
 import { SUPPORTED_LOCALES } from '@/lib/i18n';
 
 /**
@@ -25,6 +26,8 @@ const fallback = (html: string) => html.match(/<!-- fallback-link -->[\s\S]*?<!-
 const allMails: Array<{ name: string; html: string }> = [
   ...AUTH_EMAIL_TEMPLATES.map((t) => ({ name: t.file, html: read(`docs/design/emails/${t.file}`) })),
   { name: 'recording-shared.html', html: read('docs/design/emails/recording-shared.html') },
+  { name: 'singer-invite.html', html: read('docs/design/emails/singer-invite.html') },
+  { name: 'buildSingerInviteEmail', html: buildSingerInviteEmail({ ownerName: 'Bart', songTitle: 'Song', signUpLink: 'https://x.example/auth/sign-up' }, 'en').html },
   {
     name: 'buildRecordingSharedEmail',
     html: buildRecordingSharedEmail(
@@ -90,6 +93,7 @@ describe('every e-mail follows the shared UX v3 layout', () => {
       expect(read(`docs/design/emails/${t.file}`), t.file).toBe(renderTemplate(t));
     }
     expect(read('docs/design/emails/recording-shared.html')).toBe(RECORDING_SHARED_REFERENCE);
+    expect(read('docs/design/emails/singer-invite.html')).toBe(SINGER_INVITE_REFERENCE);
   });
 });
 

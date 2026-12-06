@@ -41,15 +41,33 @@ describe('takeStatusPills', () => {
     ).toEqual([]);
   });
 
-  it('marks a singer without an account as a pending invite', () => {
-    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana' })).toEqual([{ kind: 'pending' }]);
+  it('marks a singer without an account as not linked while no invitation was sent', () => {
+    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana' })).toEqual([{ kind: 'unlinked' }]);
+    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_invited: false })).toEqual([{ kind: 'unlinked' }]);
   });
 
-  it('shows "Pending invite" only to the owner (it is the owner\'s to-do)', () => {
+  it('shows "pending invite" only once an invitation was really sent for the take\'s address (Story 3.6.7, #674)', () => {
+    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_invited: true })).toEqual([{ kind: 'pending' }]);
+  });
+
+  it('shows neither status to anyone but the owner (it is the owner\'s to-do)', () => {
+    expect(takeStatusPills({ is_owner: false, is_public: true, singer_name: 'Ana', singer_invited: true })).toEqual([{ kind: 'public' }]);
     expect(takeStatusPills({ is_owner: false, is_public: true, singer_name: 'Ana' })).toEqual([{ kind: 'public' }]);
   });
 
+  it('shows neither status once the singer is linked, whatever was invited before', () => {
+    expect(
+      takeStatusPills({
+        is_owner: true,
+        singer_name: 'Ana',
+        singer_invited: true,
+        singer_profile_id: 'p1',
+        singer_profile: { id: 'p1', email: '', full_name: 'Ana', avatar_url: null, is_musician: false },
+      })
+    ).toEqual([]);
+  });
+
   it('lists visibility before the singer status', () => {
-    expect(takeStatusPills({ is_owner: true, is_public: true, singer_name: 'Ana' }).map((p) => p.kind)).toEqual(['public', 'pending']);
+    expect(takeStatusPills({ is_owner: true, is_public: true, singer_name: 'Ana', singer_invited: true }).map((p) => p.kind)).toEqual(['public', 'pending']);
   });
 });

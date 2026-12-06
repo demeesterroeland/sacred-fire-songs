@@ -963,7 +963,7 @@ Scenario: Click a row to open the user's details
   And Enter on the focused row, middle-click and Ctrl/Cmd-click work as for a link
 ```
 
-**Story 3.6.7: [Planned, not started]** (#674; blocked by #275 and #632, translations via #633) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording.
+**Story 3.6.7: [Implemented]** (#674; #275 and #632 are merged) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording. Decided: any member who owns the take may invite, at most 5 lookups per member per day and one invitation per address per 30 days across all owners; the app sends its own e-mail (no account is created); an address of a confirmed member links that member instead and sends nothing, also when the same address is credited again later; the 30-day rule ignores a `+tag`; "Pending invite" only when an invitation went to that address (also when another member invited it first, so the status never reveals who invited whom), otherwise "Singer not linked"; a send whose outcome is unknown blocks the address for 30 days; the records go with the accounts and after a year. Scenarios: `testing/bdd/features/recording/invite-credited-singer.feature`.
 
 **Story 3.6.8: [Implemented]** (#675; works without #674: a singer who signs up on their own is linked too) As a singer who was credited on recordings by e-mail, I want those recordings linked to my new account when I sign up with that address, so that I appear as the singer without the owner doing it by hand.
 

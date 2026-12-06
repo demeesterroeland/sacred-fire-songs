@@ -182,11 +182,14 @@ async function ownerPills(recordingId: string) {
         [rows[0].singer_profile_id],
       )
     : [];
+  // "Pending invite" needs an invitation that was really sent (Story 3.6.7, #674).
+  const invited = await queryAsUser<{ recording_id: string }>(owner, 'SELECT recording_id FROM public.own_recording_singer_invited($1)', [[recordingId]]);
   return takeStatusPills({
     is_owner: true,
     is_public: false,
     singer_profile_id: rows[0].singer_profile_id,
     singer_name: rows[0].singer_name,
+    singer_invited: invited.length > 0,
     singer_profile: profiles[0] ? { id: profiles[0].id, full_name: profiles[0].full_name, is_musician: profiles[0].is_musician } : null,
   } as Parameters<typeof takeStatusPills>[0]);
 }
@@ -197,6 +200,13 @@ Given('a recording credits {string} with the e-mail {string} and shows {string} 
   const s = getState(this);
   s.storedEmail = email;
   s.recordingIds.push(await addRecording(await profileIdByEmail(OWNER_EMAIL), name, email));
+  // The invitation went out (Story 3.6.7, #674): only then does the take show "Pending invite".
+  const db = await seedDb();
+  const { rows: sent } = await db.query<{ res: { invitation_id: string } }>(
+    'SELECT public.fn_process_singer_invite($1, $2, true) AS res',
+    [await profileIdByEmail(OWNER_EMAIL), s.recordingIds[0]],
+  );
+  await db.query('SELECT public.fn_finish_singer_invite($1, true)', [sent[0].res.invitation_id]);
   const pills = await ownerPills(s.recordingIds[0]);
   assert.equal(status, 'Pending invite');
   assert.deepEqual(pills.map((p) => p.kind), ['pending']);

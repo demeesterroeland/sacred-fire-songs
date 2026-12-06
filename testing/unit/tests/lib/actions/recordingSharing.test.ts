@@ -5,7 +5,6 @@ import {
   shareRecording,
   unshareRecording,
   makeSongPublic,
-  updateSingerAttribution,
   getRecordingDownloadUrl,
   getSongIsPublic,
 } from '@/lib/actions/rehearsal';
@@ -391,68 +390,6 @@ describe('Recording Sharing & DRM-lite Permissions', () => {
       const result = await getRecordingDownloadUrl(recordingId);
       expect(result.downloadUrl).toBe('https://storage.supabase.co/signed-download-url');
       expect(result.error).toBeUndefined();
-    });
-  });
-
-  describe('Singer Attribution & Linking', () => {
-    it('allows owner to attribute a registered singer with profile link', async () => {
-      mockGetUser.mockResolvedValue({ data: { user: ownerUser } });
-      const mockUpdate = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ error: null }),
-        }),
-      });
-      mockFrom.mockReturnValue({ update: mockUpdate });
-
-      const result = await updateSingerAttribution(recordingId, {
-        singerProfileId: 'musician-user-uuid',
-        singerName: 'Cari El',
-        singerEmail: null,
-      });
-
-      expect(result.success).toBe(true);
-      expect(mockUpdate).toHaveBeenCalledWith({
-        singer_profile_id: 'musician-user-uuid',
-        singer_name: 'Cari El',
-        singer_email: null,
-      });
-    });
-
-    it('gracefully handles singer without an account (pending invite / unregistered)', async () => {
-      mockGetUser.mockResolvedValue({ data: { user: ownerUser } });
-      const mockUpdate = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ error: null }),
-        }),
-      });
-      mockFrom.mockReturnValue({ update: mockUpdate });
-
-      const result = await updateSingerAttribution(recordingId, {
-        singerProfileId: null,
-        singerName: 'Guest Musician Jane',
-        singerEmail: 'jane@example.com',
-      });
-
-      expect(result.success).toBe(true);
-      expect(mockUpdate).toHaveBeenCalledWith({
-        singer_profile_id: null,
-        singer_name: 'Guest Musician Jane',
-        singer_email: 'jane@example.com',
-      });
-    });
-
-    it('keeps the stored singer address when the address is left out', async () => {
-      mockGetUser.mockResolvedValue({ data: { user: ownerUser } });
-      const mockUpdate = vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ error: null }),
-        }),
-      });
-      mockFrom.mockReturnValue({ update: mockUpdate });
-
-      await updateSingerAttribution(recordingId, { singerProfileId: null, singerName: 'Jane' });
-
-      expect(mockUpdate).toHaveBeenCalledWith({ singer_profile_id: null, singer_name: 'Jane' });
     });
   });
 });

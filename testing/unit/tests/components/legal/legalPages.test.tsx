@@ -161,3 +161,31 @@ describe('the privacy text names what the operator can reach', () => {
   });
 });
 
+
+// Review S3 of #842: the privacy page says what the singer invitation mails, what is stored, why and for
+// how long, in every language, and promises nothing the code does not keep.
+describe('the privacy text names the singer invitation (Story 3.6.7)', () => {
+  const section = PRIVACY_SECTIONS.find((x) => x.id === 'stored')!;
+
+  it('has a sixth paragraph in the section on what the server stores', () => {
+    expect(section.paragraphKeys).toContain('legal.privacy.stored.p6');
+  });
+
+  it.each([...SUPPORTED_LOCALES])('%s has it, filled in', (locale) => {
+    const d = DICTIONARIES[locale as keyof typeof DICTIONARIES] as Record<string, string>;
+    expect(d['legal.privacy.stored.p6'], locale).toMatch(/\S{3,}/);
+    if (locale !== 'en' && locale !== 'qu') expect(d['legal.privacy.stored.p6'], locale).not.toBe(dict['legal.privacy.stored.p6']);
+  });
+
+  it('says in English what is mailed, what is stored, why and for how long, and no more', () => {
+    const text = dict['legal.privacy.stored.p6'];
+    expect(text).toMatch(/one e-?mail/i);
+    expect(text).toMatch(/your name/i);
+    expect(text).toMatch(/song/i);
+    expect(text).toMatch(/who invited which address|which address/i);
+    expect(text).toMatch(/a year/i);
+    expect(text).toMatch(/account is deleted/i);
+    // No promise the code does not keep: the clean-up runs when the next invitation is handled.
+    expect(text).not.toMatch(/exactly|immediately|never kept|guarantee/i);
+  });
+});
