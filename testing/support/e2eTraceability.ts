@@ -17,6 +17,8 @@ export const FEATURES_DIR = 'testing/bdd/features';
 export const SPECS_DIR = 'e2e/tests';
 export const E2E_TAG = '@e2e';
 export const SCENARIO_TAG_PREFIX = '@scenario:';
+/** Lowercase, digits, dots and dashes: no `@`, so an id never matches `--grep @smoke` or `/@headed/`. */
+export const SCENARIO_ID = /^[a-z0-9][a-z0-9.-]*$/;
 
 export interface E2eScenario {
   /** `<repo-relative feature path>:<line>` */
@@ -201,8 +203,11 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const untagged = scenarios
     .filter((scenario) => !scenario.id)
     .map((scenario) => `${describeScenario(scenario)} has no ${SCENARIO_TAG_PREFIX}<id> tag`);
+  const malformed = scenarios
+    .filter((scenario) => scenario.id && !SCENARIO_ID.test(scenario.id))
+    .map((scenario) => `${describeScenario(scenario)} has an id that is not a valid ${SCENARIO_ID}`);
   const unproven = scenarios
-    .filter((scenario) => scenario.id && !proven.has(scenario.id) && !listed.has(scenario.id))
+    .filter((scenario) => scenario.id && SCENARIO_ID.test(scenario.id) && !proven.has(scenario.id) && !listed.has(scenario.id))
     .map((scenario) => {
       const skipped = quarantined(scenario.id!);
       if (skipped.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
@@ -225,5 +230,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const stale = entries
     .filter((id) => declared.has(id) && proven.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable];
+  return [...untagged, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable];
 }
