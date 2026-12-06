@@ -37,6 +37,8 @@ export function findLargeBinaryViolations(
 ): TrackedFileEntry[] {
   return entries.filter((entry) => {
     if (entry.path.startsWith('public/')) return false;
+    // The npm lockfile is plain text that grows with every dependency, not a binary.
+    if (entry.path === 'package-lock.json') return false;
     if (entry.isLfs) return false;
     if (GRANDFATHERED_LARGE_FILES.has(entry.path)) return false;
     return entry.sizeBytes > maxBytes;
