@@ -46,6 +46,13 @@ describe('data-dependent Playwright skips', () => {
     expect(findDataSkips('a.spec.ts', spec, ['PREVIEW_URL is not set'])).toEqual([]);
   });
 
+  it('reports a project condition that also hides a missing seed row', () => {
+    const spec = `
+      test.skip(isMobile || !songId, 'desktop only');
+      test.skip(!/mobile/.test(testInfo.project.name) || rows.length === 0, 'phone only');`;
+    expect(findDataSkips('a.spec.ts', spec).map((v) => v.line)).toEqual([2, 3]);
+  });
+
   it('no E2E spec skips because of missing data', () => {
     const violations = sources('e2e').flatMap(({ file, source }) =>
       findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
