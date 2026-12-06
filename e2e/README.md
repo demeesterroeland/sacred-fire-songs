@@ -76,20 +76,17 @@ Guest specs use no `storageState`.
 
 ## CI
 
-`.github/workflows/e2e.yml` (the `e2e` check) is **optional**: it runs the
-`@smoke` subset against a remote Supabase project of your own (for example a
-staging copy of a self-hosted instance). The full suite runs locally, as
-described above. The workflow reads these repository secrets:
+`.github/workflows/e2e.yml` needs no secrets. Every job starts its own local
+Supabase stack (`supabase start` + `supabase db reset`):
 
-- `SUPABASE_PROJECT_ID_STAGING` — project ref (URL = `https://<ref>.supabase.co`), or
-- `SUPABASE_URL_STAGING` — full URL of the Supabase API (overrides the derived one)
-- `SUPABASE_PUBLISHABLE_KEY_STAGING` — anon/publishable key (public; safe as a secret)
-- `SUPABASE_DB_PASSWORD_STAGING` — database password (used to apply migrations)
-- `E2E_TEST_PASSWORD` — password of the seeded E2E accounts in that database
+- `e2e` (pull requests): the `@smoke` subset.
+- `e2e-full` (nightly, `workflow_dispatch`, push to `develop`): the whole suite
+  minus `@headed`, sharded over four runners; `merge-reports` uploads one HTML
+  report (artifact `playwright-report-full`).
 
-When any of them is missing (forks, and this repository itself) the job skips
-its steps and still passes. This project does not run E2E against any shared
-environment of its own.
+Every spec file needs at least one `@smoke` test or an entry in
+`e2e/nightly-only.txt` (checked by
+`testing/contracts/vitest/ci/e2eSmokeCoverage.test.ts`).
 
 If you run the suite against your own environment where each role has its own
 password, set `E2E_PASSWORD_ADMIN`, `E2E_PASSWORD_GATEKEEPER`,

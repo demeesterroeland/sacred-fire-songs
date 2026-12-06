@@ -3357,6 +3357,7 @@ as $$
     select 1
     from regexp_matches(coalesce(content, ''), '\[([^\]\[]*)\]', 'g') as b(m)
     where b.m[1] ~ '^[A-G][#b]?(maj|min|dim|aug|sus|add|m|M|\+|-|°|ø|[0-9]|#|b|\(|\))*(/[A-G][#b]?)?$'
+       or b.m[1] ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$'
        or public.fn_split_alternative_chords(b.m[1]) is not null
   )
   or exists (
@@ -3377,10 +3378,10 @@ as $$
       and cardinality(r.toks) > 0
       and (
         select count(*) from unnest(r.toks) as x(tok)
-        where x.tok ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$'
+        where x.tok ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$'
            or x.tok = '|'
            or coalesce((
-                select bool_and(part ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$')
+                select bool_and(part ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$')
                 from unnest(public.fn_split_alternative_chords(x.tok)) as a(part)
               ), false)
       ) > cardinality(r.toks) * 0.5
@@ -3850,6 +3851,31 @@ GRANT SELECT (id, owner_id, name, token_prefix, scopes, created_at, expires_at, 
   ON public.personal_access_tokens TO authenticated;
 GRANT UPDATE (revoked_at) ON public.personal_access_tokens TO authenticated;
 GRANT ALL ON TABLE public.personal_access_tokens TO service_role;
+
+-- Issue #801, migration 20261206160000_pat_revocation_write_once.sql: revoking a personal access token is write-once and timed by the server.
+-- The column grant on revoked_at (#707) only limits which column the API may write, not the value.
+-- The trigger fires only when revoked_at changes, so server bookkeeping (last_used_at) is untouched.
+CREATE OR REPLACE FUNCTION public.fn_pat_revocation_write_once()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF OLD.revoked_at IS NOT NULL THEN
+    RAISE EXCEPTION 'Revocation of a personal access token is final'
+      USING ERRCODE = '42501', HINT = 'revocation_is_final';
+  END IF;
+  NEW.revoked_at := now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_pat_revocation_write_once ON public.personal_access_tokens;
+CREATE TRIGGER trg_pat_revocation_write_once
+  BEFORE UPDATE ON public.personal_access_tokens
+  FOR EACH ROW
+  WHEN (NEW.revoked_at IS DISTINCT FROM OLD.revoked_at)
+  EXECUTE FUNCTION public.fn_pat_revocation_write_once();
 
 CREATE OR REPLACE FUNCTION public.fn_create_pat(
   p_name text,

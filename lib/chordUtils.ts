@@ -1,6 +1,6 @@
 import ChordSheetJS from 'chordsheetjs';
 
-import { convertChordsOverLyricsToChordPro, isChordToken } from './chordProParsing';
+import { convertChordsOverLyricsToChordPro, isChordOrAlternative, isReadableChord } from './chordProParsing';
 
 export interface ChordProItem {
     chords?: string;
@@ -42,7 +42,8 @@ const CHORD_LIKE = /^[A-G][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M|\d|[#b♯♭
 const MAX_CHORD_LENGTH = 32;
 
 function looksLikeChord(token: string): boolean {
-    return token.length <= MAX_CHORD_LENGTH && (isChordToken(token) || CHORD_LIKE.test(token));
+    // Whatever the transposer shifts (`C7alt`, `Cma7`, `CΔ7`, `A7/C7`) is a chord here too.
+    return token.length <= MAX_CHORD_LENGTH && (isChordOrAlternative(token) || isReadableChord(token) || CHORD_LIKE.test(token));
 }
 
 /**

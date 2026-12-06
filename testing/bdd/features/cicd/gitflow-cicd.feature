@@ -35,11 +35,11 @@ Feature: Gitflow branching and CI/CD pipeline
     And it defines the jobs "lint", "typecheck", "unit", "bdd" and "build"
 
   @story-5.1.1 @ci-contract
-  Scenario: PR smoke E2E runs against the staging Supabase
+  Scenario: PR smoke E2E runs against a local Supabase stack
     Given the workflow "e2e.yml"
     Then it triggers on "pull_request" for branches "develop" and "main"
     And it runs Playwright with "--grep @smoke"
-    And it reads the Supabase URL from the staging secrets
+    And it starts a local Supabase stack and reads no secrets
 
   @story-5.1.1 @manual
   Scenario: A failing unit test blocks the merge
@@ -50,10 +50,10 @@ Feature: Gitflow branching and CI/CD pipeline
 
   # ── Story 5.1.2: no false greens ──────────────────────────────────────────
   @story-5.1.2 @ci-contract
-  Scenario: Missing staging secrets fail the staging E2E job
+  # Since #797 no E2E job needs a secret, so none can be skipped for a missing one.
+  Scenario: No E2E job depends on staging secrets
     Given the workflow "e2e.yml"
-    When the required staging secrets are absent
-    Then the job fails with a clear "missing secrets" error instead of being skipped
+    Then it starts a local Supabase stack and reads no secrets
 
   @story-5.1.2 @ci-contract
   Scenario: Docker build waits for CI by dependency, not by polling
@@ -250,10 +250,10 @@ Feature: Gitflow branching and CI/CD pipeline
 
   # ── Story 5.1.11: test pyramid schedule ───────────────────────────────────
   @story-5.1.11 @ci-contract
-  Scenario: Nightly full suite runs against staging
+  # The nightly E2E run uses a local Supabase stack (#797); the k6 target stays in #296.
+  Scenario: Nightly full suite and performance run on a schedule
     Given the workflows "e2e.yml" and "performance.yml"
     Then both have a "schedule" trigger
-    And both target the staging URL
 
   @story-5.1.11 @manual
   Scenario: A nightly failure is visible

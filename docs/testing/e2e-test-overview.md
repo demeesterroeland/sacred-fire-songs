@@ -63,7 +63,7 @@ It is a **living document**: keep it aligned with `docs/logbook/epic&user storie
 
 - **Unit tests (vitest, v4):** `testing/unit/tests/chordProParsing.test.ts`, `chordUtils.test.ts`, `queries.test.ts`, `songUtils.test.ts`, `playlistActions.test.ts`, `schemas.test.ts`, `useGuestFavorites.test.ts`. Run via `npm test` → `vitest run`.
 - **E2E tests:** **Phase 0 scaffolded** (this branch). Playwright is wired up (`playwright.config.ts`, `e2e/`), with per-role auth setup and a handful of P0 `@smoke` specs. Specs are authored but **not yet verified against a running app + seeded Supabase** — that verification happens once CI (or a dev) runs them. See `e2e/README.md`.
-- **CI:** **`.github/workflows/e2e.yml`** runs PR `@smoke` tests against an isolated local Supabase stack started and seeded in CI, with no hosted staging secrets or skip condition. Scheduled and manual full runs continue to use the hosted staging project and fail closed when its secrets are missing.
+- **CI:** **`.github/workflows/e2e.yml`** runs PR `@smoke` tests against an isolated local Supabase stack started and seeded in CI, with no secrets or skip condition. The full suite (minus `@headed`) runs nightly, on manual dispatch and on every push to `develop` against the same kind of local stack, sharded over four runners, with one merged HTML report (#797).
 
 ---
 
@@ -94,8 +94,12 @@ Mobile emulation and per-role `storageState` matter here because the app is mobi
 
 ### CI approach
 
-- `.github/workflows/e2e.yml` runs PR `@smoke` tests on the CI-local minimal Supabase stack (`supabase start -x ...`, `supabase db reset`, status-derived public and service keys). Scheduled and manual full runs retain the hosted staging target and require `SUPABASE_PROJECT_ID_STAGING` or `SUPABASE_URL_STAGING`, `SUPABASE_PUBLISHABLE_KEY_STAGING`, `E2E_TEST_PASSWORD` and `SUPABASE_DB_PASSWORD_STAGING`.
-- **Database Isolation:** PR smoke runs are isolated against the CI-local Supabase stack, which is reset and seeded for each runner. Hosted staging full runs use their dedicated remote database. A global setup hook (`e2e/global-setup.ts`) executes the Node.js setup script (`scripts/db/setup-test-db.mjs`) for database preparation and teardown.
+- `.github/workflows/e2e.yml` runs on the CI-local minimal Supabase stack (`supabase start -x ...`, `supabase db reset`, status-derived public and service keys) and reads no secret:
+  - **PR smoke** (job `e2e`, pull requests into `develop` and `main`): `npx playwright test --grep @smoke`.
+  - **Full run** (job `e2e-full`, nightly at 03:17 UTC, `workflow_dispatch`, push to `develop`): `npx playwright test --project=chromium-desktop-headless --project=mobile-chrome-headless --shard=N/4 --reporter=blob,list`, four shards, `fail-fast: false`; job `merge-reports` uploads one HTML report (`playwright-report-full`). Start one by hand with `gh workflow run e2e.yml --ref <branch>`.
+  - **Smoke coverage:** every spec file has at least one `@smoke` test or is listed in `e2e/nightly-only.txt` (contract `testing/contracts/vitest/ci/e2eSmokeCoverage.test.ts`). A new spec without `@smoke` must be added to that list on purpose.
+  - **Failures in the full run:** fix the test, or quarantine it with `test.fixme(…)` and an issue number; never leave the job red.
+- **Database Isolation:** every CI runner (each PR job and each shard) has its own local Supabase stack, reset and seeded before the run. A global setup hook (`e2e/global-setup.ts`) executes the Node.js setup script (`scripts/db/setup-test-db.mjs`) for database preparation and teardown.
 - **Local Optimization:** For fast local test iteration, setting the environment variable `E2E_REUSE_DB=1` skips the database wipe and re-seed, reusing the existing database state.
 
 ---
@@ -277,7 +281,7 @@ No E2E specs exist yet, so **every row above is a gap.** Recommended phased roll
 ### Phase 0 — Foundation (enable E2E at all) — ✅ scaffolded (GH #142)
 1. ✅ Added Playwright + `@playwright/test`, `playwright.config.ts` (chromium-desktop + mobile-chrome), `webServer` against a production build.
 2. ✅ Per-role `storageState` setup (`e2e/auth.setup.ts`) against the existing seeded accounts (admin/musician/member). _Gatekeeper account not seeded yet — add when GK specs land._ Local Supabase already seeds via `supabase/seeds/*.sql`.
-3. ✅ CI job (`.github/workflows/e2e.yml`) runs `@smoke` specs on PRs. _Follow-up: make it a required check and add a nightly full-suite run._
+3. ✅ CI job (`.github/workflows/e2e.yml`) runs `@smoke` specs on PRs. The full suite runs nightly, on dispatch and on push to `develop` (#797).
 
 > **Remaining to fully "close" Phase 0:** verify the suite actually runs green in CI against a booted Supabase (the specs are authored but unverified in this environment), then mark the 🟡 rows ✅.
 

@@ -59,17 +59,9 @@ implemented.
 
 ## CI
 
-`.github/workflows/e2e.yml` runs the `@smoke` subset against the **staging**
-Supabase project on every push to `main` / `feat|fix|chore/**`. It derives the
-staging URL from the project ref and reads the (public) anon key from a secret:
-
-- `SUPABASE_PROJECT_ID_STAGING` — staging project ref (URL = `https://<ref>.supabase.co`)
-- `SUPABASE_PUBLISHABLE_KEY_STAGING` — staging anon/publishable key (public; safe as a secret)
-- `E2E_TEST_PASSWORD` — password for the seeded E2E accounts on staging
-- `E2E_PASSWORD_ADMIN` / `_GATEKEEPER` / `_MUSICIAN` / `_MEMBER` — _optional_ per-role passwords (see `fixtures/roles.ts` `passwordFor`)
-- `SUPABASE_URL_STAGING` — _optional_ full URL override
-
-> ⚠️ Staging must contain the seeded test accounts. `deploy-db.yml` pushes
-> migrations to staging but **not** seed data (`supabase/seeds/*.sql`), so seed
-> those accounts on staging once, or `auth.setup.ts` will fail. Keep CI specs
-> read-only — branches share one staging DB.
+`.github/workflows/e2e.yml` reads no secrets: each job starts and resets its own
+local Supabase stack. Pull requests run the `@smoke` subset (job `e2e`); the
+nightly schedule, `workflow_dispatch` and every push to `develop` run the whole
+suite minus `@headed`, sharded over four runners, with one merged HTML report
+(jobs `e2e-full` and `merge-reports`, #797). Spec files without a `@smoke` test
+are listed in `e2e/nightly-only.txt`.
