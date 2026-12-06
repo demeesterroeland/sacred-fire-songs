@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createLookupGate } from '@/lib/mcp/lookupGate';
+import { createKnownTokens, createLookupGate } from '@/lib/mcp/lookupGate';
 
 /** A lookup that stays in flight until `finish` is called. */
 function heldLookup() {
@@ -63,5 +63,18 @@ describe('createLookupGate: a bounded wait (#808)', () => {
     const gate = createLookupGate({ maxConcurrent: 1, maxWaiting: 1, maxWaitMs: 2_000 });
     await expect(gate.run(() => Promise.reject(new Error('database down')))).rejects.toThrow('database down');
     await expect(gate.run(async () => 'next')).resolves.toBe('next');
+  });
+});
+
+describe('createKnownTokens (#808)', () => {
+  it('forgets the longest unused token when full', () => {
+    const known = createKnownTokens(2);
+    known.remember('a', 'token-a');
+    known.remember('b', 'token-b');
+    known.remember('a', 'token-a');
+    known.remember('c', 'token-c');
+    expect(['a', 'b', 'c'].map((hash) => known.tokenId(hash))).toEqual(['token-a', undefined, 'token-c']);
+    known.forget('a');
+    expect(known.tokenId('a')).toBe(undefined);
   });
 });

@@ -105,20 +105,27 @@ export async function authenticateMcpRequest(
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 
-  // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
+  const countCall = (tokenId: string) => {
+    const allowed = deps.limiters.token.hit(tokenId);
+    if (!allowed.ok) throw rateLimited(allowed);
+  };
+
+  // A token that worked before is counted before its lookup, so it cannot hold the lookup slots.
   const tokenHash = hashPatToken(credential.token);
+  const knownId = deps.knownTokens.tokenId(tokenHash);
+  if (knownId !== undefined) countCall(knownId);
+
+  // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
   const unknownLane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
-  const lane = deps.knownTokens.has(tokenHash) ? 'known' : unknownLane;
+  const lane = knownId !== undefined ? 'known' : unknownLane;
   const token = await deps.lookups[lane].run(() => deps.resolvePat(tokenHash));
   // Only a refused lookup counts towards the refused-token limit.
   if (!token) {
     deps.knownTokens.forget(tokenHash);
     throw refuseCredential(deps, ip);
   }
-  deps.knownTokens.remember(tokenHash);
-
-  const allowed = deps.limiters.token.hit(token.tokenId);
-  if (!allowed.ok) throw rateLimited(allowed);
+  deps.knownTokens.remember(tokenHash, token.tokenId);
+  if (knownId === undefined) countCall(token.tokenId);
 
   const scopes = token.scopes.filter(isKnownScope);
   const jwt = mintPatSessionJwt({

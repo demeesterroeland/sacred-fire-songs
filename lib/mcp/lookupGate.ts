@@ -92,24 +92,26 @@ export function createLookupLanes(rules = PAT_LOOKUP_LANES): LookupLanes {
 }
 
 export type KnownTokens = {
-  has(tokenHash: string): boolean;
-  remember(tokenHash: string): void;
+  /** The token id when the last lookup of this hash succeeded. */
+  tokenId(tokenHash: string): string | undefined;
+  remember(tokenHash: string, tokenId: string): void;
   forget(tokenHash: string): void;
 };
 
 /**
- * Hashes of tokens whose last lookup succeeded. It only picks the lane: every request is still
- * looked up, so a revoked token stops working at once. Past `maxTokens` the longest unused goes.
+ * Tokens whose last lookup succeeded (hash → token id). It only picks the lane and the rate limit
+ * to count: every request is still looked up, so a revoked token stops working at once. Past
+ * `maxTokens` the longest unused goes.
  */
 export function createKnownTokens(maxTokens = 10_000): KnownTokens {
-  const hashes = new Set<string>();
+  const ids = new Map<string, string>();
   return {
-    has: (tokenHash) => hashes.has(tokenHash),
-    remember(tokenHash) {
-      hashes.delete(tokenHash);
-      hashes.add(tokenHash);
-      if (hashes.size > maxTokens) hashes.delete(hashes.values().next().value as string);
+    tokenId: (tokenHash) => ids.get(tokenHash),
+    remember(tokenHash, tokenId) {
+      ids.delete(tokenHash);
+      ids.set(tokenHash, tokenId);
+      if (ids.size > maxTokens) ids.delete(ids.keys().next().value as string);
     },
-    forget: (tokenHash) => void hashes.delete(tokenHash),
+    forget: (tokenHash) => void ids.delete(tokenHash),
   };
 }
