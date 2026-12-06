@@ -35,7 +35,7 @@ test.describe('Broken song links (#578)', () => {
     await expect(page.getByText(en['feedback.notFound.page.description'])).toBeVisible();
 
     await page.goto('/library/playlists/xyz');
-    await expect(page.getByRole('heading', { name: en['feedback.notFound.page.title'] })).toBeVisible();
+    await expect(page.getByRole('heading', { name: en['playlists.notFound.title'] })).toBeVisible();
 
     await page.goto('/recordings/xyz');
     await expect(page.getByRole('heading', { name: en['feedback.notFound.recording.title'] })).toBeVisible();
