@@ -149,3 +149,49 @@ describe('token list', () => {
     expect(screen.queryByText('You have no tokens yet.')).toBeNull();
   });
 });
+
+describe('revoking a token', () => {
+  const openConfirm = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke Claude Code' }));
+    return screen.findByRole('dialog');
+  };
+
+  it('revokes only after confirmation', async () => {
+    await renderSettings({ tokens: [token()] });
+    const dialog = await openConfirm();
+    expect(dialog.textContent).toContain('Claude Code');
+    expect(revoke).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Revoke token' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(revoke).toHaveBeenCalledWith('t1');
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('keeps the token when the member cancels', async () => {
+    await renderSettings({ tokens: [token()] });
+    const dialog = await openConfirm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it('says when revoking failed and keeps the dialog open', async () => {
+    revoke.mockResolvedValue({ ok: false });
+    await renderSettings({ tokens: [token()] });
+    const dialog = await openConfirm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Revoke token' }));
+    expect((await within(dialog).findByRole('alert')).textContent).toMatch(/could not revoke/i);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('offers no revoke button for a revoked or expired token', async () => {
+    await renderSettings({
+      tokens: [
+        token({ id: 't3', name: 'Old', expiresAt: '2026-02-01T10:00:00Z' }),
+        token({ id: 't4', name: 'Cut off', revokedAt: '2026-02-02T10:00:00Z' }),
+      ],
+    });
+    expect(screen.queryByRole('button', { name: /^Revoke/ })).toBeNull();
+  });
+});
