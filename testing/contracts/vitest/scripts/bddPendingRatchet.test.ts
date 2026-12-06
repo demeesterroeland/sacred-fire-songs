@@ -65,6 +65,15 @@ describe('pendingScenarios: example rows of an outline are told apart', () => {
     expect(result.message).toContain(`(${FEATURE}:21)`);
   });
 
+  it.each([
+    ['data table', (cell: string) => ({ arguments: [{ rows: [{ cells: [cell] }] }] })],
+    ['doc string', (content: string) => ({ arguments: [{ content }] })],
+  ])('tells rows apart that differ only in a %s', (_kind, argument) => {
+    const row = (value: string) => pendingScenarios(report(exampleRow(20, { name: 'a list', ...argument(value) }, 'pending')));
+
+    expect(row('drum')[0].id).not.toBe(row('flute')[0].id);
+  });
+
   it('keeps the id of a row when lines shift', () => {
     const moved = report(exampleRow(90, { name: 'a drum' }, 'pending'));
 
