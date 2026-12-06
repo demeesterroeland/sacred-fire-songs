@@ -103,6 +103,31 @@ The two stacks use separate host ports, so both can run on one machine (#654):
 
 When you change `SFS_API_PORT`, set the same port in `NEXT_PUBLIC_SUPABASE_URL` (and `API_EXTERNAL_URL`, if set).
 
+### Self-host stack: JWT secret and API keys
+
+`docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.
+
+1. Make a secret and sign both keys with it (bash and `openssl`; the keys are valid for 5 years):
+
+   ```bash
+   JWT_SECRET=$(openssl rand -hex 32)
+   b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+   sign_key() {
+     local now body
+     now=$(date +%s)
+     body=$(printf '{"alg":"HS256","typ":"JWT"}' | b64url).$(printf '{"role":"%s","iss":"supabase","iat":%d,"exp":%d}' "$1" "$now" "$((now + 157680000))" | b64url)
+     printf '%s.%s\n' "$body" "$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$JWT_SECRET" -binary | b64url)"
+   }
+   echo "JWT_SECRET=$JWT_SECRET"
+   echo "ANON_KEY=$(sign_key anon)"
+   echo "SERVICE_ROLE_KEY=$(sign_key service_role)"
+   ```
+
+2. Put the three lines in `.env`. Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the new `ANON_KEY` and `SUPABASE_SECRET_KEY` to the new `SERVICE_ROLE_KEY`. Leave `SUPABASE_JWT_SECRET` unset: the app gets `JWT_SECRET`.
+3. Check the file with `docker compose config --quiet`, then run `docker compose up -d`.
+
+**Upgrading an install that never set `JWT_SECRET`:** it ran on the public Supabase demo secret. Follow the same steps before you update. Containers that already run keep running, but no `docker compose` command works on them (not even `ps`, `logs` or `down`) until the variable is set. The database and the recordings are not touched; sessions signed with the old secret stop working, so members may have to sign in again. Replace the old keys everywhere you use them (scripts, importers). An install that already sets its own `JWT_SECRET` has nothing to do.
+
 ---
 
 ## Project structure

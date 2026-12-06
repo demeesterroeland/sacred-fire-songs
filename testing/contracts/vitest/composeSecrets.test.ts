@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { literalAppJwtSecrets, serviceEnvironment } from '../../support/composeSecrets';
+import { literalJwtSecrets, serviceEnvironment } from '../../support/composeSecrets';
 
 /**
  * Story 8.1.3 (#709) review: the app signs personal access token sessions with SUPABASE_JWT_SECRET.
@@ -22,7 +22,7 @@ describe('docker-compose.yml app secrets (#709)', () => {
   });
 
   it('never hard-codes a JWT secret value for the app', () => {
-    expect(literalAppJwtSecrets(compose)).toEqual([]);
+    expect(literalJwtSecrets(compose)).toEqual([]);
   });
 
   it.each([
@@ -35,20 +35,52 @@ describe('docker-compose.yml app secrets (#709)', () => {
     'super-secret${JWT_SECRET}',
     '${SUPABASE_JWT_SECRET:-${JWT_SECRET}super-secret}',
   ])('the contract rejects the literal in %s (#808)', (value) => {
-    expect(literalAppJwtSecrets(composeWith(value))).toEqual([`SUPABASE_JWT_SECRET=${value}`]);
+    expect(literalJwtSecrets(composeWith(value))).toEqual([`app: SUPABASE_JWT_SECRET=${value}`]);
   });
 
   it('the contract rejects a literal in map notation (#808)', () => {
     const map = 'services:\n  app:\n    environment:\n      SUPABASE_JWT_SECRET: super-secret\n';
-    expect(literalAppJwtSecrets(map)).toEqual(['SUPABASE_JWT_SECRET=super-secret']);
+    expect(literalJwtSecrets(map)).toEqual(['app: SUPABASE_JWT_SECRET=super-secret']);
   });
 
   it.each(['${JWT_SECRET}', '$JWT_SECRET', '${JWT_SECRET:-}', '${JWT_SECRET:?set JWT_SECRET}', '${A:-${B-${C}}}'])(
     'the contract accepts the reference %s (#808)',
     (value) => {
-      expect(literalAppJwtSecrets(composeWith(value))).toEqual([]);
+      expect(literalJwtSecrets(composeWith(value))).toEqual([]);
     }
   );
+
+  it.each([
+    ['environment (map)', '    environment:\n      PGRST_JWT_SECRET: super-secret\n', 'rest: PGRST_JWT_SECRET=super-secret'],
+    ['environment (list)', '    environment:\n      - API_JWT_SECRET=super-secret\n', 'rest: API_JWT_SECRET=super-secret'],
+    ['a name that only contains JWT_SECRET', '    environment:\n      JWT_SECRET_OLD: super-secret\n', 'rest: JWT_SECRET_OLD=super-secret'],
+    ['build.args (map)', '    build:\n      context: .\n      args:\n        JWT_SECRET: super-secret\n', 'rest build.args: JWT_SECRET=super-secret'],
+    ['build.args (list)', '    build:\n      args:\n        - JWT_SECRET=${JWT_SECRET:-super-secret}\n', 'rest build.args: JWT_SECRET=${JWT_SECRET:-super-secret}'],
+  ])('the contract finds a literal of any service in %s (#822)', (_place, definition, finding) => {
+    expect(literalJwtSecrets(`services:\n  app:\n    build: .\n  rest:\n${definition}`)).toEqual([finding]);
+  });
+
+  it.each([
+    ['environment (list)', '    environment:\n      - SUPABASE_JWT_SECRET\n'],
+    ['environment (map)', '    environment:\n      SUPABASE_JWT_SECRET:\n'],
+    ['build.args (list)', '    build:\n      args:\n        - SUPABASE_JWT_SECRET\n'],
+    ['build.args (map)', '    build:\n      args:\n        SUPABASE_JWT_SECRET:\n'],
+  ])('the contract accepts a pass-through entry in %s (#822)', (_place, definition) => {
+    expect(literalJwtSecrets(`services:\n  app:\n${definition}`)).toEqual([]);
+  });
+
+  it.each([
+    ['db', 'JWT_SECRET'],
+    ['auth', 'GOTRUE_JWT_SECRET'],
+    ['rest', 'PGRST_JWT_SECRET'],
+    ['realtime', 'API_JWT_SECRET'],
+    ['realtime', 'METRICS_JWT_SECRET'],
+    ['studio', 'AUTH_JWT_SECRET'],
+  ])('the stack stops without JWT_SECRET: %s %s (#822)', (service, name) => {
+    expect(Object.fromEntries(serviceEnvironment(compose, service))[name]).toBe(
+      '${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}'
+    );
+  });
 
   it('.env.example does not set SUPABASE_JWT_SECRET, so it can never override a rotated JWT_SECRET', () => {
     expect(envExample).not.toMatch(/^\s*SUPABASE_JWT_SECRET\s*=/m);

@@ -1,15 +1,17 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { parse, stringify } from 'yaml';
 import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
 import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
 import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
-import { literalAppJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
+import { literalJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
 import { readRepoFile } from '../../../support/workflowContract';
-import { profileIdByEmail, queryAsServiceRole, seedDb } from '../../support/db';
+import { profileIdByEmail, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
@@ -31,9 +33,16 @@ interface BridgeState {
   songs?: SongRow[];
   error?: McpAuthError;
   dbError?: string;
+  /** A direct catalog write and the rows it changed in the token session (#822). */
+  write?: { sql: string; changed: Record<string, unknown>[] };
   /** Outcome of each concurrent request: `token` or the refusal code. */
   outcomes?: string[];
   compose?: string;
+  /** Literal JWT secrets the contract found (#822). */
+  literals?: string[];
+  /** Environment for `docker compose config`, and its result (#822). */
+  composeEnv?: Record<string, string>;
+  rendered?: { status: number | null; stdout: string; stderr: string };
 }
 
 const states = new WeakMap<SongBddWorld, BridgeState>();
@@ -209,6 +218,42 @@ Then('the call is refused with {string}', function (this: SongBddWorld, message:
   assert.equal(state(this).dbError, message);
 });
 
+// #822: direct catalog writes. Each write returns the rows it changed.
+const CATALOG_WRITES: Record<string, (fixture: { song: string; other: string }) => string> = {
+  'move a translation to another song': ({ song, other }) =>
+    `UPDATE public.song_translations SET composition_id = '${other}'
+      WHERE composition_id = '${song}' AND language = 'xx' RETURNING id`,
+  'delete a song': ({ song }) => `DELETE FROM public.compositions WHERE id = '${song}' RETURNING id`,
+};
+
+When(/^a request with that token tries to (.+)$/, async function (this: SongBddWorld, write: string) {
+  const s = state(this);
+  const expert = await profileIdByEmail('expert@sfs.example');
+  const db = await seedDb();
+  const { rows } = await db.query<{ id: string }>(
+    `INSERT INTO public.compositions (title, owner_id, is_public)
+     VALUES ('BDD 822 song', $1, true), ('BDD 822 other', $1, true) RETURNING id`,
+    [expert]
+  );
+  const [song, other] = rows.map((row) => row.id);
+  await db.query(`INSERT INTO public.song_translations (composition_id, language, title) VALUES ($1, 'xx', 'BDD')`, [song]);
+
+  await attempt(this, { authorization: `Bearer ${s.token}` });
+  assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+  const sql = CATALOG_WRITES[write]({ song, other });
+  s.write = { sql, changed: await queryWithJwt(s.minted.at(-1)!, sql) };
+});
+
+Then('nothing changes', function (this: SongBddWorld) {
+  assert.deepEqual(state(this).write!.changed, []);
+});
+
+Then('the same write still works for that admin in the browser', async function (this: SongBddWorld) {
+  const s = state(this);
+  const changed = await queryAsUser(s.ownerId!, s.write!.sql);
+  assert.equal(changed.length, 1);
+});
+
 When('a request uses that token', async function (this: SongBddWorld) {
   await attempt(this, { authorization: `Bearer ${state(this).token}` });
 });
@@ -382,11 +427,67 @@ Then(
     const compose = state(this).compose!;
     const names = serviceEnvironment(compose, 'app').map(([name]) => name);
     assert.ok(names.includes('SUPABASE_JWT_SECRET'), 'the app gets SUPABASE_JWT_SECRET');
-    assert.deepEqual(literalAppJwtSecrets(compose), []);
+    assert.deepEqual(literalJwtSecrets(compose), []);
   }
 );
 
 Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
   const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
-  assert.deepEqual(literalAppJwtSecrets(literal), ['SUPABASE_JWT_SECRET=super-secret']);
+  assert.deepEqual(literalJwtSecrets(literal), ['app: SUPABASE_JWT_SECRET=super-secret']);
+});
+
+Given(
+  /^its service "([^"]+)" has a literal JWT secret in its (environment|build arguments)$/,
+  function (this: SongBddWorld, service: string, place: string) {
+    const file = parse(state(this).compose!) as { services: Record<string, Record<string, unknown>> };
+    const secret = { JWT_SECRET: 'super-secret' };
+    Object.assign(file.services[service], place === 'environment' ? { environment: secret } : { build: { context: '.', args: secret } });
+    state(this).compose = stringify(file);
+  }
+);
+
+When('the contract checks the compose file', function (this: SongBddWorld) {
+  state(this).literals = literalJwtSecrets(state(this).compose!);
+});
+
+Then('it fails and names the service {string}', function (this: SongBddWorld, service: string) {
+  const { literals = [] } = state(this);
+  assert.equal(literals.length, 1);
+  assert.ok(literals[0].startsWith(`${service} `) || literals[0].startsWith(`${service}:`), literals[0]);
+});
+
+// #822: the real `docker compose config` (renders only, starts nothing). Only PATH and HOME come from the
+// machine and no .env file is read, so a JWT_SECRET of the developer never decides the outcome.
+
+const TEST_JWT_SECRET = 'test-only-jwt-secret-with-at-least-32-characters';
+
+Given('JWT_SECRET is not set', function (this: SongBddWorld) {
+  state(this).composeEnv = {};
+});
+
+Given('JWT_SECRET is set to a test value', function (this: SongBddWorld) {
+  state(this).composeEnv = { JWT_SECRET: TEST_JWT_SECRET };
+});
+
+When('the compose file is rendered', function (this: SongBddWorld) {
+  const s = state(this);
+  const env = { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...s.composeEnv } as unknown as NodeJS.ProcessEnv;
+  // A contributor without Docker skips this scenario; CI never does.
+  if (!process.env.CI && spawnSync('docker', ['compose', 'version'], { env }).status !== 0) return 'skipped';
+  const args = ['compose', '--env-file', '/dev/null', '-f', '-', 'config'];
+  const { status, stdout, stderr } = spawnSync('docker', args, { env, input: s.compose, encoding: 'utf8' });
+  s.rendered = { status, stdout, stderr };
+});
+
+Then('it fails with a message that names JWT_SECRET', function (this: SongBddWorld) {
+  const { status, stderr } = state(this).rendered!;
+  assert.notEqual(status, 0, 'docker compose config should fail');
+  assert.match(stderr, /required variable JWT_SECRET is missing a value: set JWT_SECRET/);
+});
+
+Then('every JWT secret in it is that test value', function (this: SongBddWorld) {
+  const { status, stdout, stderr } = state(this).rendered!;
+  assert.equal(status, 0, stderr);
+  const secrets = [...stdout.matchAll(/^\s+\w*JWT_SECRET: (.*)$/gm)].map(([, value]) => value);
+  assert.deepEqual(secrets, Array(7).fill(TEST_JWT_SECRET));
 });

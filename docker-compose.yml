@@ -5,6 +5,10 @@
 # so it never clashes with the Supabase CLI dev stack (54321-54329, see supabase/config.toml).
 # Override with SFS_API_PORT, SFS_DB_PORT and SFS_STUDIO_PORT; when you change SFS_API_PORT,
 # also set NEXT_PUBLIC_SUPABASE_URL and API_EXTERNAL_URL to the same port.
+#
+# JWT_SECRET is required (#822): without it every `docker compose` command that reads this file stops. There is
+# no default, because a public default lets anyone sign a valid session. How to set it and sign ANON_KEY and
+# SERVICE_ROLE_KEY with it: README.md, "Self-host stack: JWT secret and API keys".
 
 services:
   app:
@@ -65,7 +69,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: postgres
       POSTGRES_PORT: 5432
-      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
       JWT_EXP: 3600
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -83,7 +87,7 @@ services:
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
       GOTRUE_SITE_URL: ${SITE_URL:-http://localhost:3000}
       GOTRUE_DISABLE_SIGNUP: "false"
-      GOTRUE_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
 
   rest:
     image: postgrest/postgrest:v13.0.8
@@ -95,7 +99,7 @@ services:
       PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
       PGRST_DB_SCHEMAS: ${PGRST_DB_SCHEMAS:-public,storage,graphql_public}
       PGRST_DB_ANON_ROLE: anon
-      PGRST_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      PGRST_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
 
   realtime:
     image: supabase/realtime:v2.124.3
@@ -112,8 +116,8 @@ services:
       DB_NAME: postgres
       DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
       DB_ENC_KEY: supabaserealtime
-      API_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
-      METRICS_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      API_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
+      METRICS_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
       FLY_ALLOC_ID: fly123
       FLY_APP_NAME: realtime
       SECRET_KEY_BASE: ${REALTIME_SECRET_KEY_BASE:-at-least-64-character-secret-key-base-for-realtime-service-encryption}
@@ -194,7 +198,7 @@ services:
       SUPABASE_PUBLIC_URL: ${API_EXTERNAL_URL:-http://localhost:55321}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
-      AUTH_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-with-at-least-32-characters-long}
+      AUTH_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to your own random secret, see .env.example}
 
 volumes:
   db-data:
