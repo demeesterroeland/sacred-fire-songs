@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkTraceability } from '../../../support/e2eTraceability';
+import { REPO_ROOT, readRepoFile } from '../../../support/workflowContract';
 
 // Chore 10.1.15 (#798): every `@e2e` scenario names a stable id (`@scenario:<id>`) and a Playwright test
 // proves it by repeating that id in its `tag` option. Specification:
@@ -343,5 +344,21 @@ describe('the shape of a scenario id', () => {
     const root = repo({ features: { 'demo.feature': feature(`  @e2e @scenario:${id}\n  Scenario: Fine id\n    Then x`) } });
 
     expect(checkTraceability(root, [id])).toEqual([]);
+  });
+});
+
+// The repository itself. testing/bdd/e2e-unlinked.json lists the @e2e scenarios that no Playwright test proves
+// yet. It can only shrink: link a spec (and delete the entry) or write the missing spec; never add an entry.
+describe('the repository: every @e2e scenario is proven by a Playwright test', () => {
+  const ALLOWLIST = 'testing/bdd/e2e-unlinked.json';
+  const allowlist: { count: number; scenarios: string[] } = JSON.parse(readRepoFile(ALLOWLIST));
+
+  it('lists each unlinked scenario once, sorted, with a count that matches', () => {
+    expect(allowlist.scenarios).toEqual([...new Set(allowlist.scenarios)].sort());
+    expect(allowlist.count).toBe(allowlist.scenarios.length);
+  });
+
+  it('has no unlinked scenario outside the allowlist, no dangling link and no stale entry', () => {
+    expect(checkTraceability(REPO_ROOT, allowlist.scenarios)).toEqual([]);
   });
 });
