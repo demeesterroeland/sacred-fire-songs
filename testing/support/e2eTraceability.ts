@@ -112,8 +112,8 @@ function tagEntries(options: ts.Expression | undefined): ts.Expression[] {
 const declaredSkip = (callee: string): string | null => (/\.(skip|fixme)$/.test(callee) ? callee : null);
 
 /**
- * The issue of a `test.fixme(true, '#<issue>: …')` inside `body`, not counting the bodies of nested tests and
- * describes (they are asked for themselves).
+ * The issue of a `test.fixme(true, '#<issue>: …')` inside `body` (a test, a describe, or the whole file), not counting
+ * the bodies of nested tests and describes (they are asked for themselves).
  */
 function quarantineIn(body: ts.Node): string | null {
   let issue: string | null = null;
@@ -184,7 +184,7 @@ function linksOf(file: string, source: string): PlaywrightLinks {
     }
     ts.forEachChild(node, (child) => visit(child, scope));
   };
-  visit(sf, { ids: [], quarantine: null });
+  visit(sf, { ids: [], quarantine: quarantineIn(sf) });
   return result;
 }
 
