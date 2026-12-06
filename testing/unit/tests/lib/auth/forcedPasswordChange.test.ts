@@ -10,6 +10,8 @@ beforeAll(async () => {
   mod = loaded as Mod;
 });
 const FORCED_PASSWORD_PATH = '/auth/update-password';
+// The redirect names the reason with a known notice code, so the page can explain it (never trusted for access).
+const PAGE = `${FORCED_PASSWORD_PATH}?message=password_change_required`;
 const CHANGE_PASSWORD_ENDPOINT = '/auth/update-password/submit';
 const mustChangePassword: Mod['mustChangePassword'] = (u) => mod.mustChangePassword(u);
 
@@ -37,16 +39,16 @@ describe('mustChangePassword', () => {
 describe('forcedPasswordDecision: page navigations', () => {
   it('redirects every other page to the password page and keeps the page in next=', () => {
     const d = decide('GET', '/songs', '?category=x');
-    expect(d).toEqual({ kind: 'redirect', href: `${FORCED_PASSWORD_PATH}?next=${encodeURIComponent('/songs?category=x')}` });
+    expect(d).toEqual({ kind: 'redirect', href: `${PAGE}&next=${encodeURIComponent('/songs?category=x')}` });
   });
 
   it('leaves out next= for the home page', () => {
-    expect(decide('GET', '/')).toEqual({ kind: 'redirect', href: FORCED_PASSWORD_PATH });
+    expect(decide('GET', '/')).toEqual({ kind: 'redirect', href: PAGE });
   });
 
   it('drops the Next.js _rsc cache-busting parameter from next=', () => {
-    expect(decide('GET', '/songs', '?_rsc=abc12')).toEqual({ kind: 'redirect', href: `${FORCED_PASSWORD_PATH}?next=${encodeURIComponent('/songs')}` });
-    expect(decide('GET', '/songs', '?a=1&_rsc=abc12')).toEqual({ kind: 'redirect', href: `${FORCED_PASSWORD_PATH}?next=${encodeURIComponent('/songs?a=1')}` });
+    expect(decide('GET', '/songs', '?_rsc=abc12')).toEqual({ kind: 'redirect', href: `${PAGE}&next=${encodeURIComponent('/songs')}` });
+    expect(decide('GET', '/songs', '?a=1&_rsc=abc12')).toEqual({ kind: 'redirect', href: `${PAGE}&next=${encodeURIComponent('/songs?a=1')}` });
   });
 
   it('redirects the sign-in and account pages too (no way around the password page)', () => {

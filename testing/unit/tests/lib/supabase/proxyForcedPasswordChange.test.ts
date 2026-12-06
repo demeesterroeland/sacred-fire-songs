@@ -33,6 +33,7 @@ describe('proxy: forced password change (Story 3.6.10)', () => {
     const location = new URL(response.headers.get('location')!);
     expect(location.pathname).toBe('/auth/update-password');
     expect(location.searchParams.get('next')).toBe('/songs?category=x');
+    expect(location.searchParams.get('message')).toBe('password_change_required');
   });
 
   it('also redirects an RSC navigation request', async () => {
