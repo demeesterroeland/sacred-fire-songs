@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PASSWORD_SET_FLAG } from '@/lib/auth/invitePassword';
 import { safeParse, uuid } from '@/lib/validation/schemas';
 import type { AdminAccessResult } from './userQueries';
 import type { ResendInvitationResult } from './inviteTypes';
@@ -32,6 +33,7 @@ export interface AuthUserState {
   confirmed_at?: string | null;
   last_sign_in_at?: string | null;
   banned_until?: string | null;
+  user_metadata?: Record<string, unknown> | null;
 }
 
 /**
@@ -72,8 +74,12 @@ export async function fetchInvitationPanelState(
     const { data, error } = await admin.auth.admin.getUserById(userId);
     if (error || !data.user) return null;
     const user = data.user;
-    if (isBanned(user, Date.now()) || user.last_sign_in_at) return null;
-    return isInvitationPending(user) ? 'resendable' : 'confirmed';
+    if (isBanned(user, Date.now())) return null;
+    if (isInvitationPending(user)) return 'resendable';
+    // Opening the link signs the person in (the auth server sets `last_sign_in_at` together with
+    // `email_confirmed_at`), so a sign-in does not mean the account is in use. Someone who finished the form has
+    // `password_set`; everyone else who is confirmed but not yet seen needs a one-time password from the admin.
+    return user.user_metadata?.[PASSWORD_SET_FLAG] === true ? null : 'confirmed';
   } catch (err) {
     console.error('[resendInvitation] auth lookup threw', err);
     return null;
