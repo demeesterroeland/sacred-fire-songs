@@ -46,6 +46,7 @@ export type ResendInvitationError =
   | 'rateLimited'
   | 'notConfigured'
   | 'siteNotConfigured'
+  | 'unexpectedAccount'
   | 'failed';
 
 /** `auditLogged: false`: the e-mail went out but the audit entry could not be written (see `resendInvitation`). */

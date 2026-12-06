@@ -33,6 +33,7 @@ export interface AuthUserState {
   confirmed_at?: string | null;
   last_sign_in_at?: string | null;
   banned_until?: string | null;
+  email?: string | null;
   user_metadata?: Record<string, unknown> | null;
 }
 
@@ -122,18 +123,32 @@ export async function resendInvitation(deps: ResendInvitationDeps, targetUserId:
   if (isBanned(authData.user, Date.now())) return { ok: false, error: 'suspended' };
   if (!isInvitationPending(authData.user)) return { ok: false, error: 'notInvited' };
 
+  // The address is the auth user's own: `inviteUserByEmail` creates a new account for an address it does not know,
+  // so a profile address that drifted from the sign-in address must never be the one invited.
+  const email = authData.user.email;
+  if (!email) {
+    console.error('[resendInvitation] the auth user has no e-mail address', { userId: targetId });
+    return { ok: false, error: 'failed' };
+  }
+
   const redirectTo = await deps.redirectTo();
   if (!redirectTo) return { ok: false, error: 'siteNotConfigured' };
 
   // 4. The mail: a fresh link for the same account.
   try {
-    const invited = await admin.auth.admin.inviteUserByEmail(profile.email, { redirectTo });
+    const invited = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
     if (invited.error || !invited.data.user) {
       // Confirmed in the meantime (another admin, or the invitee): the auth server refuses to invite a known address.
       if (isDuplicate(invited.error)) return { ok: false, error: 'notInvited' };
       if (isRateLimited(invited.error)) return { ok: false, error: 'rateLimited' };
       console.error('[resendInvitation] invite failed', invited.error);
       return { ok: false, error: 'failed' };
+    }
+    // Another id means the account was removed and the address invited as a new one in the meantime. The new account
+    // is not deleted here (it may have been created on purpose); the admin is told to look at the user list.
+    if (invited.data.user.id !== targetId) {
+      console.error('[resendInvitation] the invitation reached another account', { expected: targetId, returned: invited.data.user.id });
+      return { ok: false, error: 'unexpectedAccount' };
     }
   } catch (err) {
     console.error('[resendInvitation] invite threw', err);
@@ -145,10 +160,10 @@ export async function resendInvitation(deps: ResendInvitationDeps, targetUserId:
     actor_id: access.user.id,
     action: 'user_invite_resent',
     target_user_id: targetId,
-    details: { role: profile.role, email: profile.email },
+    details: { role: profile.role, email },
   });
   // The mail is out and cannot be recalled, so a failing audit insert never turns into an error (a retry would
   // send a second mail and kill the link the invitee just received) and never deletes the account.
   if (auditError) console.error('[resendInvitation] audit insert failed after the mail was sent', auditError);
-  return { ok: true, userId: targetId, email: profile.email, auditLogged: !auditError };
+  return { ok: true, userId: targetId, email, auditLogged: !auditError };
 }

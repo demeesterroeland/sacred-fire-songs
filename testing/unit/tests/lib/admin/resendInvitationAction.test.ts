@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.stubEnv('SITE_URL', 'https://sfs.example');
   vi.stubEnv('NODE_ENV', 'production');
   checkAdminAccess.mockResolvedValue({ authorized: true, user: { id: ADMIN_ID } });
-  getUserById.mockResolvedValue({ data: { user: { invited_at: '2026-12-06T10:00:00Z' } }, error: null });
+  getUserById.mockResolvedValue({ data: { user: { email: 'invitee@sfs.example', invited_at: '2026-12-06T10:00:00Z' } }, error: null });
   inviteUserByEmail.mockResolvedValue({ data: { user: { id: TARGET_ID } }, error: null });
   insert.mockResolvedValue({ error: null });
 });
@@ -53,7 +53,7 @@ describe('resendInvitation server action', () => {
   });
 
   it('refreshes the detail page when the state changed meanwhile, so the stale control goes away', async () => {
-    getUserById.mockResolvedValue({ data: { user: { invited_at: '2026-12-06T10:00:00Z', email_confirmed_at: '2026-12-06T11:00:00Z' } }, error: null });
+    getUserById.mockResolvedValue({ data: { user: { email: 'invitee@sfs.example', invited_at: '2026-12-06T10:00:00Z', email_confirmed_at: '2026-12-06T11:00:00Z' } }, error: null });
     const { resendInvitation } = await import('@/lib/actions/adminUsers');
     expect(await resendInvitation(TARGET_ID)).toEqual({ ok: false, error: 'notInvited' });
     expect(inviteUserByEmail).not.toHaveBeenCalled();

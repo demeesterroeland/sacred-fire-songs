@@ -47,6 +47,7 @@ const get = (w: object): Ctx => {
 
 const authUserOf = (a: Account) => ({
   id: TARGET_ID,
+  email: a.email,
   invited_at: a.invited_at && !a.email.startsWith('created') ? a.invited_at : null,
   email_confirmed_at: a.confirmed ? '2026-12-06T11:00:00Z' : null,
   last_sign_in_at: a.lastSignIn,
