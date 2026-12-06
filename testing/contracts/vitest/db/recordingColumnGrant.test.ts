@@ -39,8 +39,13 @@ describe('user_recordings column privileges', () => {
     expect(app).toEqual(latestMigrationGrant());
   });
 
-  it('the fresh-install schema grants the same columns', () => {
+  it('the generated schema reference grants the same columns to anon and to authenticated', () => {
     const schema = readFileSync(join(root, 'docs/design/db-schema.sql'), 'utf8');
-    expect(grantedColumns(schema)).toEqual(appColumns());
+    const columnsGrantedTo = (role: string) =>
+      [...schema.matchAll(new RegExp(`^GRANT SELECT\\(([^)]*)\\) ON TABLE public\\.user_recordings TO ${role};$`, 'gm'))]
+        .flatMap((m) => m[1].split(',').map((c) => c.trim().replace(/^"|"$/g, '')))
+        .sort();
+    expect(columnsGrantedTo('anon')).toEqual(appColumns());
+    expect(columnsGrantedTo('authenticated')).toEqual(appColumns());
   });
 });
