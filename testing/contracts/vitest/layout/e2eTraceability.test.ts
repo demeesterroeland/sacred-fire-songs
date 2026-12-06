@@ -385,6 +385,21 @@ test('wide', { tag: '@scenario:demo-opens' }, async () => {});
   });
 });
 
+describe('a scenario with two @scenario tags', () => {
+  it('fails the contract instead of ignoring the second id', () => {
+    const root = repo({
+      features: { 'demo.feature': feature('  @e2e @scenario:first-id @scenario:second-id\n  Scenario: Two ids\n    Then x') },
+      specs: { 'demo.spec.ts': `${SPEC_HEAD}test('t', { tag: '@scenario:first-id' }, async () => {});\n` },
+    });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('Two ids');
+    expect(violations[0]).toMatch(/2 @scenario tags.*first-id.*second-id/);
+  });
+});
+
 // Playwright filters tests by regular expression over title and tags (`--grep @smoke`, `grepInvert: /@headed/`).
 // An id without a second `@` can never match them, so a link never changes which tests run where.
 describe('the shape of a scenario id', () => {
