@@ -400,6 +400,35 @@ describe('a scenario with two @scenario tags', () => {
   });
 });
 
+// The full-suite job runs only the two headless projects (`grepInvert: /@headed/`); a test with `@headed` in its title
+// or tags runs in no CI job, so it proves nothing (#798 review).
+describe('a test that only the @headed projects run', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+
+  it.each([
+    ["test('opens @headed', { tag: '@scenario:demo-opens' }, async () => {});", 'in its title'],
+    ["test('opens', { tag: ['@headed', '@scenario:demo-opens'] }, async () => {});", 'in its tag list'],
+    ["test.describe('Recording @headed', () => {\n  test('opens', { tag: '@scenario:demo-opens' }, async () => {});\n});", 'in the title of its describe'],
+    ["test.describe('Recording', { tag: '@headed' }, () => {\n  test('opens', { tag: '@scenario:demo-opens' }, async () => {});\n});", 'in the tag of its describe'],
+  ])('proves nothing, and the contract names the project filter (%#: %s)', (declaration) => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': `${SPEC_HEAD}${declaration}\n` } });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('The demo opens');
+    expect(violations[0]).toMatch(/@headed.*no CI job/);
+  });
+
+  it('lets the scenario stay on the allowlist, and is outweighed by a headless test with the same id', () => {
+    const headed = `${SPEC_HEAD}test('opens @headed', { tag: '@scenario:demo-opens' }, async () => {});\n`;
+    const both = `${headed}test('opens headless', { tag: '@scenario:demo-opens' }, async () => {});\n`;
+
+    expect(checkTraceability(repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': headed } }), ['demo-opens'])).toEqual([]);
+    expect(checkTraceability(repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': both } }), [])).toEqual([]);
+  });
+});
+
 // Playwright filters tests by regular expression over title and tags (`--grep @smoke`, `grepInvert: /@headed/`).
 // An id without a second `@` can never match them, so a link never changes which tests run where.
 describe('the shape of a scenario id', () => {
