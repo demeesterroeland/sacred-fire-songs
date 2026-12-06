@@ -22,6 +22,10 @@ export async function sendMail(mail: OutgoingMail): Promise<boolean> {
     port: config.port,
     secure: config.secure,
     auth: config.auth,
+    // A mail server that does not answer must not hold a request up for minutes (nodemailer's defaults).
+    connectionTimeout: 8_000,
+    greetingTimeout: 8_000,
+    socketTimeout: 15_000,
   });
   await transporter.sendMail({ from: config.from, ...mail });
   return true;

@@ -67,7 +67,7 @@ export type SingerAttributionResult =
 
 export const NAME_MAX = 200;
 export const EMAIL_MAX = 254;
-const DEFAULT_SEND_TIMEOUT_MS = 12_000;
+const DEFAULT_SEND_TIMEOUT_MS = 20_000;
 
 const defaultLog = (message: string, detail?: string) => console.error('[singerInvite]', message, detail ?? '');
 
