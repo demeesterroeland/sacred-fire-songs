@@ -3604,6 +3604,36 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_create_pat(text,text[],integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.fn_create_pat(text,text[],integer) TO authenticated;
 
+-- Story 8.1.3 / #709 (migration 20261206120000_pat_token_resolution.sql): the app server resolves a
+-- token hash to its owner and scopes with the service role; revoked, expired, suspended or banned -> nothing.
+CREATE OR REPLACE FUNCTION public.fn_resolve_pat(p_token_hash text)
+RETURNS TABLE (token_id uuid, owner_id uuid, scopes text[])
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF p_token_hash IS NULL OR p_token_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+  SELECT t.id, t.owner_id, t.scopes
+    FROM public.personal_access_tokens t
+    JOIN public.profiles p ON p.id = t.owner_id
+    JOIN auth.users u ON u.id = t.owner_id
+   WHERE t.token_hash = p_token_hash
+     AND t.revoked_at IS NULL
+     AND t.expires_at > now()
+     AND p.status = 'active'
+     AND u.deleted_at IS NULL
+     AND (u.banned_until IS NULL OR u.banned_until <= now());
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_resolve_pat(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_resolve_pat(text) TO service_role;
+
 DO $$
 DECLARE
   t record;
