@@ -545,6 +545,8 @@ const pt: Partial<Record<TranslationKey, string>> = {
   'playlists.newButton': 'Nova playlist',
   'playlists.empty': 'Nenhuma playlist ainda',
   'playlists.emptyHint': 'Crie sua primeira playlist para organizar as músicas.',
+  'playlists.notFound.title': "Playlist não encontrada",
+  'playlists.notFound.description': "Esta playlist não existe ou não foi compartilhada com você.",
   'playlists.new.placeholder': 'Nova playlist…',
   'playlists.create': 'Criar',
   'playlists.detail.addSongs': 'Adicionar músicas',

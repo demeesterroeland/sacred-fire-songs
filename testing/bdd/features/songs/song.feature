@@ -398,7 +398,7 @@ Feature: Songs
       Then they can edit its description and add songs through the "Add Songs" sheet
       Given the member's private playlist "My Healing Practice" with id aaaaaaaa-0003-4000-a000-000000000003
       When the gatekeeper opens it
-      Then "Song Not Found" is shown
+      Then "Playlist not found" is shown
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
