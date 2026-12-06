@@ -116,4 +116,25 @@ describe('release-stories.mjs: design progress list', () => {
     );
     expect(read(EPICS)).toBe(EPIC_DOC);
   });
+
+  it('places bullets in story-id order, indented like their list, a blank line between them', () => {
+    const bullet = (id: string, issue: string) => story(`${issue}-x.md`, [`story: ${id}`, `issue: ${issue}`, 'section: Phase 3 & 4', `progress: **[x]** Story ${id} new`]);
+    bullet('3.6.12', '900');
+    bullet('3.6.7', '901');
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(DESIGN)).toContain(
+      [
+        '  * **[x]** Story 3.6.6 open a user from the whole row',
+        '',
+        '  * **[x]** Story 3.6.7 new',
+        '',
+        '  * **[x]** Story 3.6.11 regenerate a one-time password',
+        '',
+        '  * **[x]** Story 3.6.12 new',
+        '',
+        '## 5. Domain',
+      ].join('\n'),
+    );
+  });
 });
