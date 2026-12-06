@@ -4142,6 +4142,49 @@ DROP POLICY IF EXISTS "Token sessions cannot delete songs" ON public.composition
 CREATE POLICY "Token sessions cannot delete songs" ON public.compositions
   AS RESTRICTIVE FOR DELETE TO authenticated
   USING (NOT (SELECT public.fn_is_pat_session()));
+
+-- Versions: the same. A version goes on a song of the token's owner; a contributor still changes their own version.
+DROP POLICY IF EXISTS "Token sessions insert versions only on own songs" ON public.song_versions;
+CREATE POLICY "Token sessions insert versions only on own songs" ON public.song_versions
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (
+    NOT (SELECT public.fn_is_pat_session())
+    OR EXISTS (
+      SELECT 1 FROM public.compositions c
+      WHERE c.id = song_versions.composition_id AND c.owner_id = (SELECT auth.uid())
+    )
+  );
+DROP POLICY IF EXISTS "Token sessions update only own versions" ON public.song_versions;
+CREATE POLICY "Token sessions update only own versions" ON public.song_versions
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()) OR contributor_id = (SELECT auth.uid()))
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()) OR contributor_id = (SELECT auth.uid()));
+DROP POLICY IF EXISTS "Token sessions cannot delete versions" ON public.song_versions;
+CREATE POLICY "Token sessions cannot delete versions" ON public.song_versions
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+
+-- Category links of a song: on the owner's songs only. There is no update policy on this table.
+DROP POLICY IF EXISTS "Token sessions add categories only to own songs" ON public.song_category_map;
+CREATE POLICY "Token sessions add categories only to own songs" ON public.song_category_map
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (
+    NOT (SELECT public.fn_is_pat_session())
+    OR EXISTS (
+      SELECT 1 FROM public.compositions c
+      WHERE c.id = song_category_map.song_id AND c.owner_id = (SELECT auth.uid())
+    )
+  );
+DROP POLICY IF EXISTS "Token sessions remove categories only from own songs" ON public.song_category_map;
+CREATE POLICY "Token sessions remove categories only from own songs" ON public.song_category_map
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (
+    NOT (SELECT public.fn_is_pat_session())
+    OR EXISTS (
+      SELECT 1 FROM public.compositions c
+      WHERE c.id = song_category_map.song_id AND c.owner_id = (SELECT auth.uid())
+    )
+  );
 -- End of #822 policies.
 
 DO $$
