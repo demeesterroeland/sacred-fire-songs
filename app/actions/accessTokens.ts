@@ -3,8 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { effectiveFeatures } from '@/lib/mcp/enabled';
+import { revokeAccessToken } from '@/lib/tokens/serverQueries';
 import { EXPIRY_DAYS, OFFERED_SCOPES, TOKEN_NAME_MAX } from '@/lib/tokens/options';
 import type { CreateTokenError, CreateTokenInput, CreateTokenResult } from '@/lib/tokens/types';
+import { isUuid } from '@/lib/validation/uuid';
 
 const ERROR_BY_HINT: Record<string, CreateTokenError> = {
   active_token_limit: 'limit',
@@ -48,4 +50,20 @@ export async function createAccessTokenAction(input: CreateTokenInput): Promise<
 
   revalidatePath('/account/settings');
   return { ok: true, token: data };
+}
+
+/** Revoking works with MCP switched off too: it only ever takes access away. */
+export async function revokeAccessTokenAction(tokenId: string): Promise<{ ok: boolean }> {
+  try {
+    if (!isUuid(tokenId)) return { ok: false };
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || !(await revokeAccessToken(supabase, user.id, tokenId))) return { ok: false };
+
+    revalidatePath('/account/settings');
+    return { ok: true };
+  } catch (error) {
+    console.error('[accessTokens] revoke', error);
+    return { ok: false };
+  }
 }
