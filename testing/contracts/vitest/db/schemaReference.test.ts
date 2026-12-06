@@ -113,3 +113,26 @@ describe('formatSchema: grouped per object', () => {
     expect(formatSchema([preamble, ...blocks.reverse()].join(''))).toBe(out);
   });
 });
+
+describe('formatSchema: Supabase-managed schemas', () => {
+  it('keeps our policies on storage.objects', () => {
+    const objects = section(out, 'Managed table storage.objects');
+    expect(objects).toContain('CREATE POLICY "Allow public read access to avatars" ON storage.objects');
+  });
+
+  it('keeps our trigger on auth.users, which runs one of our functions', () => {
+    const users = section(out, 'Managed table auth.users');
+    expect(users).toContain('CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users');
+  });
+
+  it('leaves out the tables, triggers and row security that Supabase itself manages', () => {
+    expect(out).not.toContain('CREATE TABLE auth.users');
+    expect(out).not.toContain('update_objects_updated_at');
+    expect(out).not.toContain('ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY');
+  });
+
+  it('lists the managed tables after the tables of the application, alphabetically', () => {
+    const titles = sectionTitles(out);
+    expect(titles.slice(-2)).toEqual(['Managed table auth.users', 'Managed table storage.objects']);
+  });
+});
