@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Personal access token → session bridge (Story 8.1.3, issue #709)
-# Version: 1.0 | Date: Dec 6, 2026
+# Version: 1.1 | Date: Dec 6, 2026
 #
 # Living Gherkin description of how a request with a personal access token acts as its owner and never more
 # (Epic 8.1 #681 / Story 8.1.3 #709). Layering:
@@ -13,6 +13,7 @@
 # Run: npm run test:bdd:unit, npm run test:bdd:seed
 #
 # Changelog
+#   1.1 – Dec 6, 2026 – #808: rate limits never lock out valid tokens; song-link functions refuse token sessions.
 #   1.0 – Dec 6, 2026 – Initial catalogue for Story 8.1.3 acceptance criteria.
 
 @mcp
@@ -63,3 +64,8 @@ Feature: A personal access token acts as its owner and never more
     When it makes more calls than the anonymous rate limit allows
     Then further calls get "rate limited" until the window resets
     And a client with a valid token at the same address is not affected
+
+  @story-8.1.3 @unit
+  Scenario: Concurrent valid requests are not refused by the lookup cap
+    Given 25 concurrent requests with valid tokens from one address
+    Then none is answered "rate_limited" by the refused-token limiter

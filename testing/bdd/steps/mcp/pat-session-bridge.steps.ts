@@ -28,6 +28,8 @@ interface BridgeState {
   songs?: SongRow[];
   error?: McpAuthError;
   dbError?: string;
+  /** Outcome of each concurrent request: `token` or the refusal code. */
+  outcomes?: string[];
 }
 
 const states = new WeakMap<SongBddWorld, BridgeState>();
@@ -294,4 +296,38 @@ Then('a client with a valid token at the same address is not affected', async fu
   const s = state(this);
   await attempt(this, { 'x-forwarded-for': s.ip!, authorization: `Bearer ${s.token}` });
   assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+});
+
+// #808: rate limits never lock out valid tokens
+
+Given(
+  '{int} concurrent requests with valid tokens from one address',
+  async function (this: SongBddWorld, count: number) {
+    const s = state(this);
+    const tokens = Array.from({ length: count }, newToken);
+    const deps = unitDeps(
+      this,
+      Object.fromEntries(
+        tokens.map((token, i) => [hashPatToken(token), { tokenId: `token-${i}`, ownerId: 'owner-1', scopes: ['songs:read'] }])
+      )
+    );
+    s.deps = { ...deps, trustProxy: true };
+    s.outcomes = await Promise.all(
+      tokens.map(async (token) => {
+        try {
+          const headers = { authorization: `Bearer ${token}`, 'x-forwarded-for': '203.0.113.7' };
+          return (await authenticateMcpRequest(request(headers), s.deps!)).kind;
+        } catch (error) {
+          if (!(error instanceof McpAuthError)) throw error;
+          return error.code;
+        }
+      })
+    );
+  }
+);
+
+Then('none is answered {string} by the refused-token limiter', function (this: SongBddWorld, code: string) {
+  const { outcomes = [] } = state(this);
+  assert.equal(outcomes.filter((outcome) => outcome === code).length, 0);
+  assert.deepEqual([...new Set(outcomes)], ['token']);
 });

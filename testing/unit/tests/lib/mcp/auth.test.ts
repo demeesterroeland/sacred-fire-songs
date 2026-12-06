@@ -172,17 +172,26 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     expect(resolvePat).not.toHaveBeenCalled();
   });
 
-  it('bounds database lookups by the refused-token limit, even for concurrent requests', async () => {
+  it('serves concurrent valid requests from one address: lookups wait for a slot instead of being refused (#808)', async () => {
+    const tokens = Array.from({ length: 25 }, (_, i) => `sfs_pat_${String(i).padStart(48, 'v')}`);
     const { deps, resolvePat } = fixture();
-    // Every lookup is slow and finds nothing: all requests are in flight at the same time.
-    resolvePat.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(null), 20)));
-    const unknownTokens = Array.from({ length: 50 }, (_, i) => `sfs_pat_${String(i).padStart(48, 'x')}`);
+    let running = 0;
+    let mostRunning = 0;
+    resolvePat.mockImplementation(async (hash: string) => {
+      running += 1;
+      mostRunning = Math.max(mostRunning, running);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      running -= 1;
+      return { tokenId: hash, ownerId: OWNER, scopes: ['songs:read'] };
+    });
 
-    const errors = await Promise.all(unknownTokens.map((token) => refusal(authenticateMcpRequest(withToken(token), deps))));
+    const results = await Promise.allSettled(tokens.map((token) => authenticateMcpRequest(withToken(token), deps)));
 
-    expect(resolvePat.mock.calls.length).toBeLessThanOrEqual(2);
-    expect(errors.filter((error) => error.code === 'invalid_token')).toHaveLength(resolvePat.mock.calls.length);
-    expect(errors.filter((error) => error.code === 'rate_limited')).toHaveLength(50 - resolvePat.mock.calls.length);
+    expect(results.map((result) => (result.status === 'fulfilled' ? result.value.kind : result.reason.code))).toEqual(
+      tokens.map(() => 'token')
+    );
+    expect(resolvePat).toHaveBeenCalledTimes(25);
+    expect(mostRunning).toBeLessThanOrEqual(10);
   });
 
   it('does not count a valid token as refused after its lookup', async () => {
