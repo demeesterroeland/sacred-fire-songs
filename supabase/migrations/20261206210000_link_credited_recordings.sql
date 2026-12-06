@@ -104,7 +104,14 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
-  PERFORM public.fn_link_credited_recordings(NEW.id);
+  -- Linking is a convenience: whatever goes wrong here must never block a sign-up or a confirmation.
+  -- The block is a subtransaction, so a failure leaves no half-done link. The WARNING carries the
+  -- SQLSTATE and the account id only: the error text could contain an address.
+  BEGIN
+    PERFORM public.fn_link_credited_recordings(NEW.id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'link credited recordings failed for account % (SQLSTATE %)', NEW.id, SQLSTATE;
+  END;
   RETURN NEW;
 END;
 $$;
