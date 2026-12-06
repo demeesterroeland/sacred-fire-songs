@@ -152,5 +152,25 @@ describe('checkDocsGuard: story rows and progress bullets', () => {
     const r = check(EPICS, '@@ -1 +1,2 @@\n+| 6.1.43 | #770 | new |\n', 'chore/docs-release-2026-12-06');
     expect(r.warnings).toEqual([]);
   });
+
+  const DESIGN = 'docs/design/application-analysis&design.md';
+
+  it.each([
+    '+* **Remembered sign-in mode (Story 6.1.43, #770):** a cookie.',
+    '+  * **[x]** Story 3.6.12 a new admin story',
+  ])('warns about a new progress bullet: %s', (line) => {
+    const r = check(DESIGN, `@@ -1 +1,2 @@\n a\n${line}\n`);
+    expect(r.ok).toBe(true);
+    expect(storyWarnings(r)).toHaveLength(1);
+    expect(storyWarnings(r)[0]).toContain(DESIGN);
+  });
+
+  it('accepts an edit of an existing bullet and prose that only mentions a story', () => {
+    const r = check(
+      DESIGN,
+      '@@ -1,2 +1,3 @@\n-  * **[ ]** Story 3.6.7 export\n+  * **[x]** Story 3.6.7 export\n+* **Review page:** also reachable since Story 6.2.35 (#779).\n',
+    );
+    expect(storyWarnings(r)).toEqual([]);
+  });
 });
 
