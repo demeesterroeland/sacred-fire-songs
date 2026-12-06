@@ -381,4 +381,8 @@ describe('the acceptance scenarios run in the ci-gate profile', () => {
   it('specifies "An @e2e scenario without a Playwright test fails the build"', () => {
     expect(feature()).toMatch(tagged('An @e2e scenario without a Playwright test fails the build'));
   });
+
+  it('specifies "The allowlist only shrinks"', () => {
+    expect(feature()).toMatch(tagged('The allowlist only shrinks'));
+  });
 });
