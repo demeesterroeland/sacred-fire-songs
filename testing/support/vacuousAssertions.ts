@@ -88,6 +88,40 @@ export function findWeakPresence(file: string, source: string): Violation[] {
   return found;
 }
 
-export function findTautologies(_file: string, _source: string): Violation[] {
-  return [];
+const isLiteral = (n: ts.Node): boolean =>
+  ts.isStringLiteralLike(n) ||
+  ts.isNumericLiteral(n) ||
+  [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(n.kind);
+
+function hasCall(node: ts.Node): boolean {
+  let found = false;
+  walk(node, (n) => {
+    found ||= ts.isCallExpression(n) || ts.isNewExpression(n);
+  });
+  return found;
+}
+
+/**
+ * `expect(x).toBe(x)` and `expect(true).toBe(true)` cannot fail because of the code under test. A repeated
+ * call (`expect(f(a)).toBe(f(a))`) is kept: it checks that the function is stable.
+ */
+export function findTautologies(file: string, source: string): Violation[] {
+  const sf = parse(file, source);
+  const found: Violation[] = [];
+  walk(sf, (node) => {
+    if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
+    if (!/^(toBe|toEqual|toStrictEqual)$/.test(node.expression.name.text)) return;
+    const chain = expectCall(node.expression);
+    const actual = chain?.call.arguments[0];
+    const expected = node.arguments[0];
+    if (!chain || chain.negated || !actual || !expected) return;
+    const sameValue = actual.getText() === expected.getText() && !hasCall(actual);
+    if (!sameValue && !(isLiteral(actual) && isLiteral(expected))) return;
+    found.push({
+      rule: 'tautology',
+      line: sf.getLineAndCharacterOfPosition(node.expression.name.getStart()).line + 1,
+      detail: node.getText().replace(/\s+/g, ' ').slice(0, 80),
+    });
+  });
+  return found;
 }
