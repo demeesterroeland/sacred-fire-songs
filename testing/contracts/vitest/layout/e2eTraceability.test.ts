@@ -456,6 +456,16 @@ describe('the repository: every @e2e scenario is proven by a Playwright test', (
     expect(allowlist.count).toBe(allowlist.scenarios.length);
   });
 
+  // #798: "the test fails when the list grows". The list can only be edited by hand, so the number it may not exceed
+  // is written here as well: growing the list takes a visible change to this constant, which review can refuse, and
+  // the `pr-policy` job warns about it (scripts/cicd/lib/e2eAllowlistWarning.mjs). Shrinking lowers it again.
+  const CEILING = 25;
+
+  it('does not grow: the list is exactly as long as the ceiling above', () => {
+    expect(allowlist.scenarios.length, 'the allowlist grew: write the test instead of listing the scenario').toBeLessThanOrEqual(CEILING);
+    expect(CEILING, 'the allowlist shrank: lower CEILING to its new length').toBeLessThanOrEqual(allowlist.scenarios.length);
+  });
+
   // The reason says what is missing, so the next PR writes the missing assertion and not a spec that exists.
   it('gives each listed scenario a reason, and no reason to an unlisted scenario', () => {
     const reasons = allowlist.reasons ?? {};
