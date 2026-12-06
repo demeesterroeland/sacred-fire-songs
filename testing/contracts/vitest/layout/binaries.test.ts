@@ -202,6 +202,14 @@ describe('large binaries & screenshot contract (#724)', () => {
     expect(findLargeBinaryViolations([twoMbPublicAsset])).toEqual([]);
   });
 
+  it('does not count the text lockfile as a binary, however many dependencies it locks (#694)', () => {
+    const lockfile: TrackedFileEntry = { path: 'package-lock.json', sizeBytes: 600 * 1024, isLfs: false };
+    expect(findLargeBinaryViolations([lockfile])).toEqual([]);
+
+    const nestedLookalike: TrackedFileEntry = { path: 'docs/package-lock.json', sizeBytes: 600 * 1024, isLfs: false };
+    expect(findLargeBinaryViolations([nestedLookalike])).toEqual([nestedLookalike]);
+  });
+
   it('parses git check-attr filter output for LFS status', () => {
     const raw = [
       'docs/a.png', 'filter', 'lfs',
