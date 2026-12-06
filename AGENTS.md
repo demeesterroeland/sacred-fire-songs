@@ -38,17 +38,18 @@ Agents do NOT retain memory across conversations. To avoid data loss:
 
 | Artifact | Strategy |
 | :--- | :--- |
-| `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` | **ONE NEW FILE per session** (`## Tasks`, `## Walkthrough`, `## Time`); this is all a work branch writes to the logbook |
+| `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` | **ONE NEW FILE per session** (`## Tasks`, `## Walkthrough`, `## Time`); this and a story fragment is all a work branch writes to the logbook |
 | `master-tasks.md`, `master-walkthrough.md`, `master-timetracking.md` | **GENERATED** (`npm run docs:logbook`): frozen history + marker line + the session files in date order + the computed time total. **Never edit them on a work branch.** |
+| `docs/logbook/stories.d/<issue>-<slug>.md` | **ONE NEW FILE per new story** (story id, issue, epic, status, table cells, design progress bullet). **Never** append a new row to a story table or a new progress bullet by hand; format: `docs/logbook/stories.d/README.md` |
 | `docs/**/changelog.d/<issue>-<slug>.md` | **ONE NEW FILE per changed versioned docs file and change** (target file, date, description; **no version number**) |
 
 Implementation plans live in `docs/plans/YYYY-MM-DD-<feature>.md`.
 
 - At the start of a session, **READ** files in `docs/logbook/` (and the newest files in `docs/logbook/sessions/`) to initialize context.
 - Run `/sync-artifacts` at the end of the session: it writes the session file. Commit it on the feature branch **before** opening the PR; never push logbook files directly to `develop` or `main`.
-- Why: parallel branches that append to the same masters or take the same next version number conflict on every merge. Two branches that add two different files never do. The masters and the version numbers are produced once per release by `npm run docs:release` (on a `chore/docs-release-<date>` branch merged into `develop` before `scripts/cicd/develop2main.sh` promotes it; the script stops while fragments are pending). Format and rules: `docs/logbook/sessions/README.md`, `docs/guides/development-workflow.md` §7.
-- Status of a story is **one line of its own**: the bracket in its story header (`**Story 3.6.3: [Implemented]**`) and one bullet per story in the design document progress list, never a shared sentence like "Stories 3.6.1, 3.6.3 are implemented". Keep a line between the status lines of different stories: git also reports a conflict for changes on adjacent lines.
-- Never overwrite any logbook file with an empty or partial list. The `pr-policy` job warns (never fails, `DOCS_GUARD_STRICT=1` makes it fail) when a work branch edits a generated master or a version header.
+- Why: parallel branches that append to the same masters or take the same next version number conflict on every merge. Two branches that add two different files never do. The masters, the version numbers and the new story rows and bullets are produced once per release by `npm run docs:release` (on a `chore/docs-release-<date>` branch merged into `develop` before `scripts/cicd/develop2main.sh` promotes it; the script stops while fragments are pending). Format and rules: `docs/logbook/sessions/README.md`, `docs/guides/development-workflow.md` §7.
+- Status of a story is **one line of its own**: the bracket in its story header (`**Story 3.6.3: [Implemented]**`) and one bullet per story in the design document progress list, never a shared sentence like "Stories 3.6.1, 3.6.3 are implemented". A status change of an existing story stays in place; a **new** story table row or progress bullet comes from `docs/logbook/stories.d/`. Keep a line between the status lines of different stories: git also reports a conflict for changes on adjacent lines.
+- Never overwrite any logbook file with an empty or partial list. The `pr-policy` job warns (never fails, `DOCS_GUARD_STRICT=1` makes it fail) when a work branch edits a generated master or a version header, or adds a story table row or progress bullet by hand.
 
 ## Glob-Triggered Rules
 

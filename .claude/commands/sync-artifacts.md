@@ -33,6 +33,9 @@ Create `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` (date of the session
 
 Rules: the three `##` sections are required, in this order. `## Time` rows have an ISO date, an activity (no `|`) and hours as a plain number. A second session on the same issue gets its own file (different date or slug); never append to an earlier session file of another branch.
 
+### New story: write its fragment
+If the session added a story, check there is a `docs/logbook/stories.d/<issue>-<slug>.md` for it (format in `docs/logbook/stories.d/README.md`) and that no story table row or progress bullet was added by hand; `npm run docs:release` writes both.
+
 ### 3. Do NOT touch the masters
 Never edit `master-tasks.md`, `master-walkthrough.md` or `master-timetracking.md` and never run `npm run docs:logbook` on a work branch: the build runs once per release (`npm run docs:release` on a `chore/docs-release-<date>` branch, see `docs/guides/development-workflow.md` §7). A guard (`pr-policy`, warning) flags an edited master.
 
