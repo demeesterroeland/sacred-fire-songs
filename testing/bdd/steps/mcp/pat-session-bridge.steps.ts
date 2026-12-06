@@ -1,0 +1,297 @@
+import { Given, Then, When } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
+import { McpAuthError } from '@/lib/mcp/errors';
+import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
+import { requireScope, type PatScope } from '@/lib/mcp/scopes';
+import { hashPatToken } from '@/lib/mcp/token';
+import { profileIdByEmail, queryAsServiceRole, seedDb } from '../../support/db';
+import type { SongBddWorld } from '../../support/world';
+
+// ---------------------------------------------------------------------------
+// Scenario state (testing/bdd/features/mcp/pat-session-bridge.feature)
+// ---------------------------------------------------------------------------
+
+type SongRow = { id: string; is_public: boolean; owner_id: string | null };
+
+interface BridgeState {
+  token?: string;
+  tokenId?: string;
+  ownerId?: string;
+  deps?: McpAuthDeps;
+  clock?: { now: number };
+  ip?: string;
+  /** JWTs minted for token sessions (never sent anywhere in these steps). */
+  minted: string[];
+  caller?: McpCaller;
+  songs?: SongRow[];
+  error?: McpAuthError;
+  dbError?: string;
+}
+
+const states = new WeakMap<SongBddWorld, BridgeState>();
+function state(world: SongBddWorld): BridgeState {
+  let s = states.get(world);
+  if (!s) {
+    s = { minted: [] };
+    states.set(world, s);
+  }
+  return s;
+}
+
+const SECRET = 'bdd-jwt-secret-with-at-least-32-characters';
+let tokenCounter = 0;
+/** A fresh well-formed token: `sfs_pat_` + 48 alphanumerics. */
+function newToken(): string {
+  tokenCounter += 1;
+  return `sfs_pat_${String(tokenCounter).padStart(8, '0')}${'Bdd709x'.repeat(6).slice(0, 40)}`;
+}
+
+const request = (headers: Record<string, string>) => new Request('http://localhost/api/mcp', { headers });
+
+async function attempt(world: SongBddWorld, headers: Record<string, string>): Promise<void> {
+  const s = state(world);
+  s.caller = undefined;
+  s.error = undefined;
+  try {
+    s.caller = await authenticateMcpRequest(request(headers), s.deps!);
+  } catch (error) {
+    if (!(error instanceof McpAuthError)) throw error;
+    s.error = error;
+  }
+}
+
+/** Test doubles for the Supabase clients: record the minted JWT, never call the network. */
+function clientDoubles(s: BridgeState): Pick<McpAuthDeps, 'createTokenClient' | 'createAnonymousClient'> {
+  return {
+    createTokenClient: (jwt) => {
+      s.minted.push(jwt);
+      return { session: 'token' } as unknown as SupabaseClient;
+    },
+    createAnonymousClient: () => ({ session: 'anon' }) as unknown as SupabaseClient,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// @seed: real fn_resolve_pat + the minted claims through row-level security
+// ---------------------------------------------------------------------------
+
+async function resolveWithServiceRole(tokenHash: string): Promise<PatLookup | null> {
+  const rows = await queryAsServiceRole<{ token_id: string; owner_id: string; scopes: string[] }>(
+    'SELECT token_id, owner_id, scopes FROM public.fn_resolve_pat($1)',
+    [tokenHash]
+  );
+  return rows[0] ? { tokenId: rows[0].token_id, ownerId: rows[0].owner_id, scopes: rows[0].scopes } : null;
+}
+
+/** Runs `sql` with the claims of a minted JWT, as the Supabase API would (role + request.jwt.claims). */
+async function queryWithJwt<T extends Record<string, unknown>>(jwt: string, sql: string): Promise<T[]> {
+  const claims = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString('utf8')) as { role: string };
+  assert.equal(claims.role, 'authenticated');
+  const db = await seedDb();
+  await db.query('SAVEPOINT pat_session');
+  try {
+    await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
+    await db.query('SET LOCAL ROLE authenticated');
+    const { rows } = await db.query<T>(sql);
+    return rows;
+  } finally {
+    await db.query('ROLLBACK TO SAVEPOINT pat_session');
+  }
+}
+
+Given(
+  'the member {string} has an access token with scopes {string}',
+  async function (this: SongBddWorld, email: string, scopes: string) {
+    const s = state(this);
+    s.ownerId = await profileIdByEmail(email);
+    s.token = newToken();
+    const db = await seedDb();
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO public.personal_access_tokens (owner_id, name, token_hash, token_prefix, scopes, expires_at)
+       VALUES ($1, 'BDD 8.1.3', $2, left($3, 16), $4, now() + interval '30 days') RETURNING id`,
+      [s.ownerId, hashPatToken(s.token), s.token, scopes.split(',')]
+    );
+    s.tokenId = rows[0].id;
+    s.deps = {
+      resolvePat: resolveWithServiceRole,
+      ...clientDoubles(s),
+      jwtSecret: SECRET,
+      limiters: {
+        token: createRateLimiter(MCP_RATE_LIMITS.token),
+        anonymous: createRateLimiter(MCP_RATE_LIMITS.anonymous),
+        failedAuth: createRateLimiter(MCP_RATE_LIMITS.failedAuth),
+      },
+    };
+  }
+);
+
+Given('that token is revoked', async function (this: SongBddWorld) {
+  const db = await seedDb();
+  await db.query('UPDATE public.personal_access_tokens SET revoked_at = now() WHERE id = $1', [state(this).tokenId]);
+});
+
+Given('that token is expired', async function (this: SongBddWorld) {
+  const db = await seedDb();
+  await db.query(
+    `UPDATE public.personal_access_tokens
+        SET created_at = now() - interval '40 days', expires_at = now() - interval '1 day'
+      WHERE id = $1`,
+    [state(this).tokenId]
+  );
+});
+
+When('a request with that token reads the songs', async function (this: SongBddWorld) {
+  const s = state(this);
+  await attempt(this, { authorization: `Bearer ${s.token}` });
+  assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+  s.songs = await queryWithJwt<SongRow>(s.minted.at(-1)!, 'SELECT id, is_public, owner_id FROM public.compositions');
+});
+
+Then("it gets public songs and the member's own private songs", async function (this: SongBddWorld) {
+  const s = state(this);
+  const db = await seedDb();
+  const { rows } = await db.query<{ public_count: number; own_private: number }>(
+    `SELECT count(*) FILTER (WHERE is_public)::int AS public_count,
+            count(*) FILTER (WHERE NOT is_public AND owner_id = $1)::int AS own_private
+       FROM public.compositions`,
+    [s.ownerId]
+  );
+  assert.ok(rows[0].own_private > 0, 'the seed should give the member private songs');
+  assert.equal(s.songs!.filter((song) => song.is_public).length, rows[0].public_count);
+  assert.equal(
+    s.songs!.filter((song) => !song.is_public && song.owner_id === s.ownerId).length,
+    rows[0].own_private
+  );
+});
+
+Then("it never gets another member's private song", function (this: SongBddWorld) {
+  const s = state(this);
+  const foreign = s.songs!.filter((song) => !song.is_public && song.owner_id !== s.ownerId);
+  assert.deepEqual(foreign, []);
+});
+
+const SENSITIVE_CALLS: Record<string, string> = {
+  admin_set_user_role: `SELECT public.admin_set_user_role(
+    (SELECT id FROM public.profiles WHERE email = 'member@sfs.example'), 'gatekeeper')`,
+  fn_catalog_edits_export: 'SELECT public.fn_catalog_edits_export()',
+  fn_create_pat: `SELECT public.fn_create_pat('From a token', ARRAY['songs:read'], 30)`,
+};
+
+When(
+  'a request with that token calls the sensitive function {string}',
+  async function (this: SongBddWorld, fn: string) {
+    const s = state(this);
+    await attempt(this, { authorization: `Bearer ${s.token}` });
+    assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+    try {
+      await queryWithJwt(s.minted.at(-1)!, SENSITIVE_CALLS[fn]);
+    } catch (error) {
+      s.dbError = (error as Error).message;
+    }
+  }
+);
+
+Then('the call is refused with {string}', function (this: SongBddWorld, message: string) {
+  assert.equal(state(this).dbError, message);
+});
+
+When('a request uses that token', async function (this: SongBddWorld) {
+  await attempt(this, { authorization: `Bearer ${state(this).token}` });
+});
+
+Then('it is refused with status 401 and no session is created', function (this: SongBddWorld) {
+  const s = state(this);
+  assert.equal(s.error?.status, 401);
+  assert.equal(s.caller, undefined);
+  assert.deepEqual(s.minted, []);
+});
+
+// ---------------------------------------------------------------------------
+// @unit: in-memory token store and clock
+// ---------------------------------------------------------------------------
+
+function unitDeps(world: SongBddWorld, tokens: Record<string, PatLookup>): McpAuthDeps {
+  const s = state(world);
+  s.clock = { now: 1_000_000 };
+  const now = () => s.clock!.now;
+  return {
+    resolvePat: async (hash) => tokens[hash] ?? null,
+    ...clientDoubles(s),
+    jwtSecret: SECRET,
+    limiters: {
+      token: createRateLimiter({ ...MCP_RATE_LIMITS.token, now }),
+      anonymous: createRateLimiter({ ...MCP_RATE_LIMITS.anonymous, now }),
+      failedAuth: createRateLimiter({ ...MCP_RATE_LIMITS.failedAuth, now }),
+    },
+  };
+}
+
+Given('a valid access token with only the scope {string}', function (this: SongBddWorld, scope: string) {
+  const s = state(this);
+  s.token = newToken();
+  s.deps = unitDeps(this, {
+    [hashPatToken(s.token)]: { tokenId: 'token-1', ownerId: 'owner-1', scopes: [scope] },
+  });
+});
+
+When('a request with that token needs the scope {string}', async function (this: SongBddWorld, scope: string) {
+  const s = state(this);
+  await attempt(this, { authorization: `Bearer ${s.token}` });
+  assert.equal(s.caller?.kind, 'token');
+  try {
+    requireScope(s.caller!, scope as PatScope);
+  } catch (error) {
+    if (!(error instanceof McpAuthError)) throw error;
+    s.error = error;
+  }
+});
+
+Then('it is refused with the error {string}', function (this: SongBddWorld, message: string) {
+  const s = state(this);
+  assert.equal(s.error?.status, 403);
+  assert.ok(s.error?.message.startsWith(message), `expected "${message}", got "${s.error?.message}"`);
+});
+
+Given('a client without a token at address {string}', function (this: SongBddWorld, ip: string) {
+  const s = state(this);
+  s.ip = ip;
+  s.token = newToken();
+  s.deps = unitDeps(this, {
+    [hashPatToken(s.token)]: { tokenId: 'token-1', ownerId: 'owner-1', scopes: ['songs:read'] },
+  });
+});
+
+When('it makes more calls than the anonymous rate limit allows', async function (this: SongBddWorld) {
+  const s = state(this);
+  for (let i = 0; i < MCP_RATE_LIMITS.anonymous.limit; i += 1) {
+    await attempt(this, { 'x-forwarded-for': s.ip! });
+    assert.equal(s.caller?.kind, 'anonymous', `call ${i + 1} should be allowed`);
+  }
+  await attempt(this, { 'x-forwarded-for': s.ip! });
+});
+
+Then('further calls get {string} until the window resets', async function (this: SongBddWorld, message: string) {
+  const s = state(this);
+  assert.equal(s.error?.status, 429);
+  assert.ok(s.error?.message.startsWith(message), `expected "${message}", got "${s.error?.message}"`);
+  assert.ok((s.error?.retryAfterSeconds ?? 0) > 0, 'a retry hint is given');
+
+  await attempt(this, { 'x-forwarded-for': s.ip! });
+  assert.equal(s.error?.code, 'rate_limited', 'still limited inside the window');
+
+  s.clock!.now += MCP_RATE_LIMITS.anonymous.windowMs;
+  await attempt(this, { 'x-forwarded-for': s.ip! });
+  assert.equal(s.caller?.kind, 'anonymous', 'allowed again after the window resets');
+
+  // Use the window up again for the next step.
+  for (let i = 0; i < MCP_RATE_LIMITS.anonymous.limit; i += 1) await attempt(this, { 'x-forwarded-for': s.ip! });
+  assert.equal(s.error?.code, 'rate_limited');
+});
+
+Then('a client with a valid token at the same address is not affected', async function (this: SongBddWorld) {
+  const s = state(this);
+  await attempt(this, { 'x-forwarded-for': s.ip!, authorization: `Bearer ${s.token}` });
+  assert.equal(s.caller?.kind, 'token', `expected a token session, got ${s.error?.message}`);
+});

@@ -1,0 +1,284 @@
+import { createHmac } from 'node:crypto';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { authenticateMcpRequest, clientIpFromHeaders, defaultMcpAuthDeps, type McpAuthDeps } from '@/lib/mcp/auth';
+import { McpAuthError } from '@/lib/mcp/errors';
+import { createRateLimiter } from '@/lib/mcp/rateLimit';
+import { hashPatToken } from '@/lib/mcp/token';
+
+const SECRET = 'test-jwt-secret-with-at-least-32-characters';
+const TOKEN = `sfs_pat_${'Ab1'.repeat(16)}`;
+const OWNER = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';
+const TOKEN_ID = '80999999-9999-4999-8999-999999990001';
+
+type Fixture = {
+  deps: McpAuthDeps;
+  resolvePat: ReturnType<typeof vi.fn>;
+  tokenJwts: string[];
+};
+
+function fixture(overrides: Partial<McpAuthDeps> = {}, lookup: Record<string, { tokenId: string; ownerId: string; scopes: string[] }> = {
+  [hashPatToken(TOKEN)]: { tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read'] },
+}): Fixture {
+  const tokenJwts: string[] = [];
+  const resolvePat = vi.fn(async (hash: string) => lookup[hash] ?? null);
+  const now = () => 1_000_000;
+  const deps: McpAuthDeps = {
+    resolvePat,
+    createTokenClient: (jwt) => {
+      tokenJwts.push(jwt);
+      return { kind: 'token-client' } as unknown as SupabaseClient;
+    },
+    createAnonymousClient: () => ({ kind: 'anon-client' }) as unknown as SupabaseClient,
+    jwtSecret: SECRET,
+    trustProxy: true,
+    limiters: {
+      token: createRateLimiter({ limit: 5, windowMs: 60_000, now }),
+      anonymous: createRateLimiter({ limit: 2, windowMs: 60_000, now }),
+      failedAuth: createRateLimiter({ limit: 2, windowMs: 60_000, now }),
+    },
+    ...overrides,
+  };
+  return { deps, resolvePat, tokenJwts };
+}
+
+const request = (headers: Record<string, string> = {}) =>
+  new Request('http://localhost/api/mcp', { headers: { 'x-forwarded-for': '203.0.113.7', ...headers } });
+const withToken = (token = TOKEN, headers: Record<string, string> = {}) =>
+  request({ authorization: `Bearer ${token}`, ...headers });
+
+async function refusal(promise: Promise<unknown>): Promise<McpAuthError> {
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof McpAuthError) return error;
+    throw error;
+  }
+  throw new Error('expected a refusal');
+}
+
+const payload = (jwt: string) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString('utf8'));
+
+describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
+  it('turns a valid token into a session of its owner with the token scopes', async () => {
+    const { deps, resolvePat, tokenJwts } = fixture();
+    const caller = await authenticateMcpRequest(withToken(), deps);
+
+    expect(resolvePat).toHaveBeenCalledWith(hashPatToken(TOKEN));
+    expect(caller).toMatchObject({ kind: 'token', tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read'] });
+    expect(caller.supabase).toEqual({ kind: 'token-client' });
+    expect(tokenJwts).toHaveLength(1);
+    const [header, body, signature] = tokenJwts[0].split('.');
+    expect(signature).toBe(createHmac('sha256', SECRET).update(`${header}.${body}`).digest('base64url'));
+    expect(payload(tokenJwts[0])).toMatchObject({
+      sub: OWNER,
+      role: 'authenticated',
+      sfs_pat: { id: TOKEN_ID, scopes: ['songs:read'] },
+    });
+  });
+
+  it('never sends the plain token to the lookup, only its hash', async () => {
+    const { deps, resolvePat } = fixture();
+    await authenticateMcpRequest(withToken(), deps);
+    expect(JSON.stringify(resolvePat.mock.calls)).not.toContain(TOKEN);
+  });
+
+  it('refuses an unknown, revoked or expired token with 401 and creates no session', async () => {
+    const { deps, tokenJwts } = fixture({}, {});
+    const error = await refusal(authenticateMcpRequest(withToken(), deps));
+    expect(error.status).toBe(401);
+    expect(error.code).toBe('invalid_token');
+    expect(tokenJwts).toEqual([]);
+  });
+
+  it('refuses a malformed credential with 401 without a database lookup', async () => {
+    const { deps, resolvePat } = fixture();
+    const error = await refusal(authenticateMcpRequest(request({ authorization: 'Bearer nope' }), deps));
+    expect(error.status).toBe(401);
+    expect(error.code).toBe('invalid_token');
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+
+  it('drops scopes the server does not know', async () => {
+    const { deps } = fixture({}, {
+      [hashPatToken(TOKEN)]: { tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read', 'admin:everything'] },
+    });
+    const caller = await authenticateMcpRequest(withToken(), deps);
+    expect(caller.kind === 'token' && caller.scopes).toEqual(['songs:read']);
+  });
+
+  it('answers 503 when the server has no JWT secret, and never falls back to anonymous', async () => {
+    const { deps } = fixture({ jwtSecret: undefined });
+    const error = await refusal(authenticateMcpRequest(withToken(), deps));
+    expect(error.status).toBe(503);
+    expect(error.code).toBe('not_configured');
+  });
+
+  it('answers 503 for a JWT secret under 32 characters, before any lookup', async () => {
+    const { deps, resolvePat } = fixture({ jwtSecret: 'too-short-secret' });
+    await expect(authenticateMcpRequest(withToken(), deps)).rejects.toMatchObject({
+      status: 503,
+      code: 'not_configured',
+    });
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+
+  it('lets a request without a token read as anonymous', async () => {
+    const { deps, resolvePat } = fixture();
+    const caller = await authenticateMcpRequest(request(), deps);
+    expect(caller).toMatchObject({ kind: 'anonymous', clientIp: '203.0.113.7' });
+    expect(caller.supabase).toEqual({ kind: 'anon-client' });
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+
+  it('rate limits anonymous calls per client IP, with a retry hint', async () => {
+    const { deps } = fixture();
+    await authenticateMcpRequest(request(), deps);
+    await authenticateMcpRequest(request(), deps);
+    const error = await refusal(authenticateMcpRequest(request(), deps));
+    expect(error.status).toBe(429);
+    expect(error.code).toBe('rate_limited');
+    expect(error.retryAfterSeconds).toBe(60);
+
+    // Another IP has its own window.
+    await expect(authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.1' }), deps)).resolves.toMatchObject({
+      kind: 'anonymous',
+    });
+  });
+
+  it('does not count a valid token against the anonymous limit of its IP', async () => {
+    const { deps } = fixture();
+    await authenticateMcpRequest(request(), deps);
+    await authenticateMcpRequest(request(), deps);
+    await expect(authenticateMcpRequest(request(), deps)).rejects.toMatchObject({ code: 'rate_limited' });
+    await expect(authenticateMcpRequest(withToken(), deps)).resolves.toMatchObject({ kind: 'token' });
+  });
+
+  it('rate limits per token', async () => {
+    const { deps } = fixture();
+    for (let i = 0; i < 5; i += 1) await authenticateMcpRequest(withToken(), deps);
+    const error = await refusal(authenticateMcpRequest(withToken(), deps));
+    expect(error.status).toBe(429);
+    expect(error.code).toBe('rate_limited');
+  });
+
+  it('stops looking up tokens for an IP after too many refused tokens', async () => {
+    const { deps, resolvePat } = fixture({}, {});
+    await refusal(authenticateMcpRequest(withToken(), deps));
+    await refusal(authenticateMcpRequest(withToken(), deps));
+    resolvePat.mockClear();
+    const error = await refusal(authenticateMcpRequest(withToken(), deps));
+    expect(error.status).toBe(429);
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+
+  it('bounds database lookups by the refused-token limit, even for concurrent requests', async () => {
+    const { deps, resolvePat } = fixture();
+    // Every lookup is slow and finds nothing: all requests are in flight at the same time.
+    resolvePat.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(null), 20)));
+    const unknownTokens = Array.from({ length: 50 }, (_, i) => `sfs_pat_${String(i).padStart(48, 'x')}`);
+
+    const errors = await Promise.all(unknownTokens.map((token) => refusal(authenticateMcpRequest(withToken(token), deps))));
+
+    expect(resolvePat.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(errors.filter((error) => error.code === 'invalid_token')).toHaveLength(resolvePat.mock.calls.length);
+    expect(errors.filter((error) => error.code === 'rate_limited')).toHaveLength(50 - resolvePat.mock.calls.length);
+  });
+
+  it('does not count a valid token as refused after its lookup', async () => {
+    const { deps } = fixture();
+    for (let i = 0; i < 4; i += 1) await authenticateMcpRequest(withToken(), deps);
+    const unknown = `sfs_pat_${'z'.repeat(48)}`;
+    await expect(authenticateMcpRequest(withToken(unknown), deps)).rejects.toMatchObject({ code: 'invalid_token' });
+  });
+});
+
+describe('clientIpFromHeaders', () => {
+  it('takes the address the nearest proxy appended to X-Forwarded-For when the proxy is trusted', () => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': 'spoofed, 203.0.113.7' }), true)).toBe('203.0.113.7');
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }), true)).toBe('203.0.113.7');
+  });
+
+  it('uses one shared bucket when no address is known', () => {
+    expect(clientIpFromHeaders(new Headers(), true)).toBe('unknown');
+  });
+
+  it('ignores X-Forwarded-For unless a trusted proxy is configured', () => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }))).toBe('unknown');
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }), false)).toBe('unknown');
+  });
+});
+
+describe('authenticateMcpRequest without a trusted proxy (#709)', () => {
+  it('does not let a client escape the anonymous limit by sending its own X-Forwarded-For', async () => {
+    const { deps } = fixture({ trustProxy: undefined });
+    await authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.1' }), deps);
+    await authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.2' }), deps);
+    await expect(authenticateMcpRequest(request({ 'x-forwarded-for': '198.51.100.3' }), deps)).rejects.toMatchObject({
+      code: 'rate_limited',
+    });
+  });
+
+  it('does not let a client escape the refused-token limit by sending its own X-Forwarded-For', async () => {
+    const { deps, resolvePat } = fixture({ trustProxy: false }, {});
+    await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.1' }), deps));
+    await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.2' }), deps));
+    resolvePat.mockClear();
+    const error = await refusal(authenticateMcpRequest(withToken(TOKEN, { 'x-forwarded-for': '198.51.100.3' }), deps));
+    expect(error.code).toBe('rate_limited');
+    expect(resolvePat).not.toHaveBeenCalled();
+  });
+});
+
+describe('the minted JWT never leaves the server (#709)', () => {
+  it('is only handed to the Supabase client, never returned on the caller', async () => {
+    const { deps, tokenJwts } = fixture();
+    const caller = await authenticateMcpRequest(withToken(), deps);
+    const returned = { ...caller, supabase: undefined };
+    const jwt = tokenJwts[0];
+    expect(jwt).toBeTruthy();
+    const serialized = JSON.stringify(returned);
+    expect(serialized).not.toContain(jwt);
+    expect(serialized).not.toContain(jwt.split('.')[2]);
+    expect(serialized).not.toMatch(/eyJ[\w-]+\.eyJ/);
+  });
+
+  it('never puts a JWT in a refusal (message, details or headers the route builds from it)', async () => {
+    const errors: McpAuthError[] = [];
+    const unknown = fixture({}, {});
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), unknown.deps)));
+    errors.push(await refusal(authenticateMcpRequest(withToken(), fixture({ jwtSecret: undefined }).deps)));
+    const limited = fixture();
+    for (let i = 0; i < 5; i += 1) await authenticateMcpRequest(withToken(), limited.deps);
+    errors.push(await refusal(authenticateMcpRequest(withToken(), limited.deps)));
+
+    expect(errors.map((error) => error.code)).toEqual([
+      'invalid_token',
+      'invalid_token',
+      'rate_limited',
+      'not_configured',
+      'rate_limited',
+    ]);
+    for (const error of errors) {
+      const exposed = JSON.stringify({ message: error.message, ...error });
+      expect(exposed).not.toMatch(/eyJ[\w-]+\.eyJ/);
+      for (const jwt of limited.tokenJwts) expect(exposed).not.toContain(jwt);
+    }
+  });
+
+  it('gives the default token client no auth API, so the JWT cannot reach /auth/v1', () => {
+    const env = { ...process.env };
+    try {
+      process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321';
+      process.env.NEXT_PUBLIC_SUPABASE_URL_DEV = 'http://127.0.0.1:54321';
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'publishable-key';
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV = 'publishable-key';
+      const client = defaultMcpAuthDeps().createTokenClient('header.payload.signature');
+      expect(() => client.auth.getUser()).toThrow(/accessToken/);
+    } finally {
+      process.env = env;
+    }
+  });
+});

@@ -1351,6 +1351,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can export catalog edits' USING ERRCODE = '42501';
   END IF;
@@ -1407,6 +1409,8 @@ DECLARE
   cleared integer;
   marked boolean;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can clear catalog edits' USING ERRCODE = '42501';
   END IF;
@@ -2553,6 +2557,8 @@ DECLARE
   old_role public.user_role;
   other_active_admins integer;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   -- Serialise role changes so two admins cannot demote each other at the same moment.
   -- Take the lock before the admin check: each later statement gets a fresh snapshot, so a
   -- caller demoted by a concurrent change is refused once that change commits.
@@ -3600,6 +3606,8 @@ DECLARE
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
   v_previous_suspension jsonb;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF v_caller IS NULL OR NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can suspend or reactivate users'
       USING ERRCODE = '42501', HINT = 'not_admin';
@@ -3808,7 +3816,11 @@ GRANT SELECT (id, owner_id, name, token_prefix, scopes, created_at, expires_at, 
 GRANT UPDATE (revoked_at) ON public.personal_access_tokens TO authenticated;
 GRANT ALL ON TABLE public.personal_access_tokens TO service_role;
 
-CREATE OR REPLACE FUNCTION public.fn_create_pat(p_name text, p_scopes text[], p_expires_in_days integer)
+CREATE OR REPLACE FUNCTION public.fn_create_pat(
+  p_name text,
+  p_scopes text[],
+  p_expires_in_days integer
+)
 RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -3826,42 +3838,188 @@ DECLARE
   v_i integer;
   v_active_count integer;
 BEGIN
-  IF v_caller IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501'; END IF;
-  SELECT p.status::text INTO v_status FROM public.profiles p WHERE p.id = v_caller;
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
+  IF v_caller IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT p.status::text
+    INTO v_status
+    FROM public.profiles p
+   WHERE p.id = v_caller;
+
   IF NOT FOUND OR v_status IS DISTINCT FROM 'active' OR public.fn_is_suspended() THEN
     RAISE EXCEPTION 'Suspended or inactive accounts cannot create personal access tokens'
-      USING ERRCODE = '42501';
+      USING ERRCODE = '42501', HINT = 'account_not_active';
   END IF;
+
   IF v_name IS NULL OR char_length(v_name) > 100 THEN
-    RAISE EXCEPTION 'Token name must contain 1 to 100 characters' USING ERRCODE = '22023';
+    RAISE EXCEPTION 'Token name must contain 1 to 100 characters'
+      USING ERRCODE = '22023';
   END IF;
-  IF p_scopes IS NULL OR cardinality(p_scopes) = 0
-     OR NOT (p_scopes <@ ARRAY['songs:read','library:read','library:write','songs:write']::text[]) THEN
-    RAISE EXCEPTION 'Token scopes contain an unknown or empty scope' USING ERRCODE = '22023';
+
+  IF p_scopes IS NULL
+     OR cardinality(p_scopes) = 0
+     OR NOT (p_scopes <@ ARRAY[
+       'songs:read',
+       'library:read',
+       'library:write',
+       'songs:write'
+     ]::text[])
+  THEN
+    RAISE EXCEPTION 'Token scopes contain an unknown or empty scope'
+      USING ERRCODE = '22023';
   END IF;
-  IF p_expires_in_days IS NULL OR p_expires_in_days < 1 OR p_expires_in_days > 365 THEN
-    RAISE EXCEPTION 'Token expiry must be between 1 and 365 days' USING ERRCODE = '22023';
+
+  IF p_expires_in_days IS NULL
+     OR p_expires_in_days < 1
+     OR p_expires_in_days > 365
+  THEN
+    RAISE EXCEPTION 'Token expiry must be between 1 and 365 days'
+      USING ERRCODE = '22023';
   END IF;
+
   PERFORM pg_advisory_xact_lock(hashtext('public.personal_access_tokens:' || v_caller::text));
-  SELECT count(*)::integer INTO v_active_count FROM public.personal_access_tokens
-   WHERE owner_id = v_caller AND revoked_at IS NULL AND expires_at > now();
+
+  SELECT count(*)::integer
+    INTO v_active_count
+    FROM public.personal_access_tokens
+   WHERE owner_id = v_caller
+     AND revoked_at IS NULL
+     AND expires_at > now();
+
   IF v_active_count >= 10 THEN
     RAISE EXCEPTION 'Maximum of 10 active personal access tokens'
-      USING ERRCODE = 'P0001';
+      USING ERRCODE = 'P0001', HINT = 'active_token_limit';
   END IF;
+
   v_random := extensions.gen_random_bytes(48);
   FOR v_i IN 0..47 LOOP
-    v_plain_token := v_plain_token || substring(v_alphabet, (get_byte(v_random, v_i) % 62) + 1, 1);
+    v_plain_token := v_plain_token || substring(
+      v_alphabet,
+      (get_byte(v_random, v_i) % 62) + 1,
+      1
+    );
   END LOOP;
+
   v_hash := encode(extensions.digest(v_plain_token, 'sha256'), 'hex');
   v_prefix := substring(v_plain_token FROM 1 FOR 16);
-  INSERT INTO public.personal_access_tokens (owner_id,name,token_hash,token_prefix,scopes,expires_at)
-  VALUES (v_caller,v_name,v_hash,v_prefix,p_scopes,now() + make_interval(days => p_expires_in_days));
+
+  INSERT INTO public.personal_access_tokens (
+    owner_id,
+    name,
+    token_hash,
+    token_prefix,
+    scopes,
+    expires_at
+  ) VALUES (
+    v_caller,
+    v_name,
+    v_hash,
+    v_prefix,
+    p_scopes,
+    now() + make_interval(days => p_expires_in_days)
+  );
+
   RETURN v_plain_token;
 END;
 $$;
 REVOKE ALL ON FUNCTION public.fn_create_pat(text,text[],integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.fn_create_pat(text,text[],integer) TO authenticated;
+
+-- Story 8.1.3 / #709 (migration 20261206120000_pat_token_resolution.sql): the app server resolves a
+-- token hash to its owner and scopes with the service role; revoked, expired, suspended or banned -> nothing.
+-- A successful lookup records last_used_at, at most once per minute per token.
+CREATE OR REPLACE FUNCTION public.fn_resolve_pat(p_token_hash text)
+RETURNS TABLE (token_id uuid, owner_id uuid, scopes text[])
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_token_id uuid;
+  v_owner_id uuid;
+  v_scopes text[];
+  v_last_used_at timestamptz;
+BEGIN
+  IF p_token_hash IS NULL OR p_token_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN;
+  END IF;
+
+  SELECT t.id, t.owner_id, t.scopes, t.last_used_at
+    INTO v_token_id, v_owner_id, v_scopes, v_last_used_at
+    FROM public.personal_access_tokens t
+    JOIN public.profiles p ON p.id = t.owner_id
+    JOIN auth.users u ON u.id = t.owner_id
+   WHERE t.token_hash = p_token_hash
+     AND t.revoked_at IS NULL
+     AND t.expires_at > now()
+     AND p.status = 'active'
+     AND u.deleted_at IS NULL
+     AND (u.banned_until IS NULL OR u.banned_until <= now());
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  -- Record the use at most once per minute per token, so a busy client does not write a row
+  -- on every request.
+  IF v_last_used_at IS NULL OR v_last_used_at < now() - interval '1 minute' THEN
+    UPDATE public.personal_access_tokens t
+       SET last_used_at = now()
+     WHERE t.id = v_token_id;
+  END IF;
+
+  token_id := v_token_id;
+  owner_id := v_owner_id;
+  scopes := v_scopes;
+  RETURN NEXT;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_resolve_pat(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_resolve_pat(text) TO service_role;
+
+-- Story 8.1.3 / #709 (migration 20261206120100_pat_session_guards.sql): a JWT with the claim sfs_pat is a
+-- personal access token session. Sensitive functions call fn_refuse_pat_session() first (role changes,
+-- suspensions, catalog-edit export/clear, fn_create_pat); token sessions cannot read or change token rows.
+CREATE OR REPLACE FUNCTION public.fn_is_pat_session()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT coalesce((SELECT auth.jwt()) ? 'sfs_pat', false);
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_is_pat_session() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_is_pat_session() TO anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.fn_refuse_pat_session()
+RETURNS void
+LANGUAGE plpgsql
+STABLE
+SET search_path = ''
+AS $$
+BEGIN
+  IF public.fn_is_pat_session() THEN
+    RAISE EXCEPTION 'Not allowed with a personal access token'
+      USING ERRCODE = '42501', HINT = 'pat_session_refused';
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_refuse_pat_session() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_refuse_pat_session() TO anon, authenticated, service_role;
+
+DROP POLICY IF EXISTS "Token sessions cannot use personal access tokens" ON public.personal_access_tokens;
+CREATE POLICY "Token sessions cannot use personal access tokens"
+  ON public.personal_access_tokens
+  AS RESTRICTIVE
+  FOR ALL TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()))
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
 
 DO $$
 DECLARE
