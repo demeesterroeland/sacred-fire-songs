@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(42);
+SELECT plan(41);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;

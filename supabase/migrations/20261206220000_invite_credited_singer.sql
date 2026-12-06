@@ -1,0 +1,147 @@
+-- Story 3.6.7 (#674): invite a credited singer by e-mail.
+--
+-- An owner who credits a singer with an e-mail address that has no account makes the app send ONE
+-- invitation e-mail (the app sends it itself; no account is created for the stranger). This migration
+-- holds the record of invitations and the narrow functions that decide, atomically, whether one may go out.
+-- The mail itself is sent by trusted server code (lib/singers/singerInvite.ts, secret-key client).
+--
+-- The record `singer_invitations` is private: nobody reaches it through the API (no grants, no policy, not
+-- even for the server role); only the SECURITY DEFINER functions below read and write it. It stores who
+-- invited, which address (trimmed, lower-case), for which take and when. Addresses are never logged.
+
+CREATE TABLE IF NOT EXISTS public.singer_invitations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  inviter_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  recording_id uuid REFERENCES public.user_recordings(id) ON DELETE SET NULL,
+  email_norm text NOT NULL,
+  -- reserved: the mail is being sent; sent / failed: the outcome; skipped: no mail is configured.
+  status text NOT NULL CHECK (status IN ('reserved', 'sent', 'failed', 'linked', 'suppressed', 'skipped')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz
+);
+
+CREATE INDEX IF NOT EXISTS idx_singer_invitations_email ON public.singer_invitations (email_norm, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_singer_invitations_inviter ON public.singer_invitations (inviter_id, created_at DESC);
+
+ALTER TABLE public.singer_invitations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.singer_invitations FROM PUBLIC, anon, authenticated, service_role;
+SELECT public.fn_suspension_write_guard_policies('public.singer_invitations');
+
+-- Decides what saving a singer's address on a take leads to, and records it. Internal: trusted server
+-- code (service_role) only, with the caller's id taken from the verified session, never from the browser.
+-- Returns jsonb: {outcome, ...}. `p_can_send` is false when the app has no mail or no site address
+-- configured; then nothing is recorded as an invitation.
+CREATE OR REPLACE FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  c_retry_window constant interval := interval '30 days';
+  v_email text;
+  v_profile uuid;
+  v_composition_title text;
+  v_owner_name text;
+  v_id uuid;
+BEGIN
+  IF p_user_id IS NULL OR p_recording_id IS NULL THEN
+    RETURN jsonb_build_object('outcome', 'none');
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_user_id AND p.status = 'suspended') THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
+
+  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
+    INTO v_email, v_profile, v_composition_title
+    FROM public.user_recordings ur
+    LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+    LEFT JOIN public.compositions c ON c.id = sv.composition_id
+   WHERE ur.id = p_recording_id
+     AND ur.user_id = p_user_id;
+
+  IF NOT FOUND OR v_profile IS NOT NULL OR v_email IS NULL
+     OR char_length(v_email) > 254 OR v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
+    RETURN jsonb_build_object('outcome', 'none');
+  END IF;
+
+  -- The same owner, take and address are not processed again while the first attempt stands.
+  IF EXISTS (
+    SELECT 1 FROM public.singer_invitations i
+     WHERE i.inviter_id = p_user_id AND i.recording_id = p_recording_id AND i.email_norm = v_email
+       AND i.created_at > now() - c_retry_window
+       AND (i.status IN ('sent', 'linked', 'suppressed') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
+  ) THEN
+    RETURN jsonb_build_object('outcome', 'unchanged');
+  END IF;
+
+  IF NOT p_can_send THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
+    VALUES (p_user_id, p_recording_id, v_email, 'skipped');
+    RETURN jsonb_build_object('outcome', 'skipped');
+  END IF;
+
+  INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
+  VALUES (p_user_id, p_recording_id, v_email, 'reserved')
+  RETURNING id INTO v_id;
+
+  SELECT nullif(btrim(p.full_name), '') INTO v_owner_name FROM public.profiles p WHERE p.id = p_user_id;
+
+  RETURN jsonb_build_object(
+    'outcome', 'reserved',
+    'invitation_id', v_id,
+    'email', v_email,
+    'owner_name', v_owner_name,
+    'song_title', v_composition_title
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_process_singer_invite(uuid, uuid, boolean) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_process_singer_invite(uuid, uuid, boolean) TO service_role;
+
+-- Records how the send ended. Only a reserved invitation can be finished, and only once.
+CREATE OR REPLACE FUNCTION public.fn_finish_singer_invite(p_invitation_id uuid, p_sent boolean)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  UPDATE public.singer_invitations
+     SET status = CASE WHEN p_sent THEN 'sent' ELSE 'failed' END,
+         finished_at = now()
+   WHERE id = p_invitation_id
+     AND status = 'reserved';
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_finish_singer_invite(uuid, boolean) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_finish_singer_invite(uuid, boolean) TO service_role;
+
+-- For the owner's take list: which of these takes (the caller's own, still without a singer profile)
+-- have an invitation that was really SENT, by this owner, to the address the take stores now. An
+-- invitation of another owner never counts, so the take list cannot reveal that somebody else invited
+-- the address. Read-only; the address itself is not returned.
+CREATE OR REPLACE FUNCTION public.own_recording_singer_invited(p_recording_ids uuid[])
+RETURNS TABLE (recording_id uuid)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT ur.id
+    FROM public.user_recordings ur
+   WHERE ur.id = ANY (p_recording_ids)
+     AND ur.user_id = auth.uid()
+     AND ur.singer_profile_id IS NULL
+     AND ur.singer_email IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM public.singer_invitations i
+        WHERE i.inviter_id = auth.uid()
+          AND i.status = 'sent'
+          AND i.email_norm = lower(btrim(ur.singer_email))
+     );
+$$;
+
+REVOKE ALL ON FUNCTION public.own_recording_singer_invited(uuid[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.own_recording_singer_invited(uuid[]) TO authenticated;
