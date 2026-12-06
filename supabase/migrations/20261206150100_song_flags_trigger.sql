@@ -6,6 +6,13 @@
 -- once, seeds and imports can no longer leave the flags wrong, and the client no longer writes them. The rule is
 -- public.fn_has_chords / fn_version_has_melody (migration 20261206150000_song_flags_rule.sql).
 
+-- The pure rule helpers run only inside the owner's functions below (no client calls them). fn_has_chords costs
+-- CPU on bracket-heavy input, so they are no public RPCs. (Revoked here, not in the rule migration, which PGlite
+-- loads without these roles.)
+revoke all on function public.fn_has_chords(text) from public, anon, authenticated;
+revoke all on function public.fn_split_alternative_chords(text) from public, anon, authenticated;
+revoke all on function public.fn_version_has_melody(text, text, text, text) from public, anon, authenticated;
+
 -- One song's flags: true when ANY version has chords / a melody (false for a song without versions).
 create or replace function public.fn_song_flags(p_composition_id uuid, out has_chords boolean, out has_melody boolean)
 language sql
