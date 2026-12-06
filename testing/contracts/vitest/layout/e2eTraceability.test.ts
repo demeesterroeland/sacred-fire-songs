@@ -126,10 +126,9 @@ describe('an @e2e scenario without an id tag', () => {
   it('fails the contract and asks for @scenario:<id>, whatever the allowlist says', () => {
     const root = repo({ features: { 'demo.feature': feature('  @e2e\n  Scenario: No id yet\n    Then x') } });
 
-    const violations = checkTraceability(root, ['no-id-yet']);
+    const violations = checkTraceability(root, ['no-id-yet']).filter((violation) => violation.includes('No id yet'));
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain('No id yet');
     expect(violations[0]).toContain('@scenario:<id>');
   });
 });

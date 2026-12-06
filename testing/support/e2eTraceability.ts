@@ -158,8 +158,12 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
       ([id, sharing]) =>
         `${SCENARIO_TAG_PREFIX}${id} is carried by ${sharing.length} scenarios: ${sharing.map(describeScenario).join(', ')}`,
     );
-  const stale = [...new Set(allowlist)]
-    .filter((id) => linked.has(id) && declared.has(id))
+  const entries = [...new Set(allowlist)];
+  const gone = entries
+    .filter((id) => !declared.has(id))
+    .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but no @e2e scenario carries it: remove it from the allowlist`);
+  const stale = entries
+    .filter((id) => declared.has(id) && linked.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale];
+  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale, ...gone];
 }
