@@ -3350,6 +3350,7 @@ as $$
     select 1
     from regexp_matches(coalesce(content, ''), '\[([^\]\[]*)\]', 'g') as b(m)
     where b.m[1] ~ '^[A-G][#b]?(maj|min|dim|aug|sus|add|m|M|\+|-|°|ø|[0-9]|#|b|\(|\))*(/[A-G][#b]?)?$'
+       or b.m[1] ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$'
        or public.fn_split_alternative_chords(b.m[1]) is not null
   )
   or exists (
@@ -3370,10 +3371,10 @@ as $$
       and cardinality(r.toks) > 0
       and (
         select count(*) from unnest(r.toks) as x(tok)
-        where x.tok ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$'
+        where x.tok ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$'
            or x.tok = '|'
            or coalesce((
-                select bool_and(part ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$')
+                select bool_and(part ~ '^[A-G][#b♯♭]?(m|min|maj|ma(?=[0-9])|dim|aug|sus|add)?[0-9]*(/[A-G][#b♯♭]?)?$')
                 from unnest(public.fn_split_alternative_chords(x.tok)) as a(part)
               ), false)
       ) > cardinality(r.toks) * 0.5
