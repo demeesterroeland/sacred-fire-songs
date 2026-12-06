@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatSchema } from '../../../../scripts/db/lib/schemaDump.mjs';
-import { rewriteStackConfig, schemaDiffMessage } from '../../../../scripts/db/lib/throwawayStack.mjs';
+import { compareSchemaText, rewriteStackConfig, schemaDiffMessage } from '../../../../scripts/db/lib/throwawayStack.mjs';
 
 // Issue #821: docs/design/db-schema.sql is generated from the migrations (npm run db:schema).
 // These tests cover the pure formatting step on a pg_dump excerpt; the real generation and the CI comparison are
@@ -180,5 +180,33 @@ describe('schemaDiffMessage: what CI shows when the reference is stale', () => {
 
   it('says that a hand edit is not the way to fix it', () => {
     expect(message).toMatch(/never edit it by hand/i);
+  });
+});
+
+describe('compareSchemaText: the CI check', () => {
+  const generated = formatSchema(dump);
+
+  it('accepts the file the migrations build', () => {
+    expect(compareSchemaText(generated, generated)).toEqual({ same: true, message: '' });
+  });
+
+  it('fails on a hand edit, shows it and names the command', () => {
+    const edited = generated.replace('year integer,', 'year bigint,');
+    const result = compareSchemaText(edited, generated);
+    expect(result.same).toBe(false);
+    expect(result.message).toContain('-    year bigint,');
+    expect(result.message).toContain('+    year integer,');
+    expect(result.message).toContain('npm run db:schema');
+  });
+
+  it('fails on a migration that changed the schema when the file was not regenerated', () => {
+    const stale = generated.replace(/^CREATE INDEX idx_songbooks_title.*\n\n/m, '');
+    const result = compareSchemaText(stale, generated);
+    expect(result.same).toBe(false);
+    expect(result.message).toContain('+CREATE INDEX idx_songbooks_title');
+  });
+
+  it('fails when the committed file is missing', () => {
+    expect(compareSchemaText('', generated).same).toBe(false);
   });
 });
