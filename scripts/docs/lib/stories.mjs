@@ -95,12 +95,18 @@ export function addProgressBullets(text, fragments) {
     while (end < lines.length && !HEADING_RE.test(lines[end])) end++;
     const bullets = [];
     for (let i = heading + 1; i < end; i++) if (BULLET_RE.test(lines[i])) bullets.push(i);
-    const later = bullets.find((i) => isLater(bulletStoryId(lines[i]), fragment.story));
-    const last = bullets[bullets.length - 1];
-    const indent = BULLET_RE.exec(lines[later ?? last])[1];
+    // The level of the new bullet is that of the last story bullet, else that of the first bullet of the section.
+    const model = [...bullets].reverse().find((i) => bulletStoryId(lines[i]) !== undefined) ?? bullets[0];
+    const indent = BULLET_RE.exec(lines[model])[1];
     const bullet = `${indent}* ${fragment.progress}`;
-    if (later === undefined) lines.splice(last + 1, 0, '', bullet);
-    else lines.splice(later, 0, bullet, '');
+    const later = bullets.find((i) => isLater(bulletStoryId(lines[i]), fragment.story));
+    if (later !== undefined) {
+      lines.splice(later, 0, bullet, '');
+      continue;
+    }
+    let after = bullets[bullets.length - 1];
+    while (after + 1 < end && /^\s+\S/.test(lines[after + 1])) after++;
+    lines.splice(after + 1, 0, '', bullet);
   }
   return lines.join('\n');
 }
