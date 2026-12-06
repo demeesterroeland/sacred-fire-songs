@@ -24,7 +24,7 @@ Feature: Gitflow branching and CI/CD pipeline
     Then it defines a job "db"
     And the "db" job runs "npm run test:db"
     And the "db" job runs "npm run test:bdd:seed"
-    And the "db" job verifies "docs/design/db-schema.sql"
+    And the "db" job runs "npm run db:schema -- --check"
 
   # ── Story 5.1.1: PR quality gate ──────────────────────────────────────────
   @story-5.1.1 @ci-contract
