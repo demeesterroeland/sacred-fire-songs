@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(66);
+SELECT plan(86);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -209,6 +209,56 @@ SELECT is(pg_temp.process(NULL, '73333333-3333-4333-8333-333333330001')->>'outco
 CREATE FUNCTION pg_temp.new_day() RETURNS void LANGUAGE sql AS $$
   UPDATE public.singer_invitations SET created_at = created_at - interval '25 hours', finished_at = finished_at - interval '25 hours';
 $$;
+
+-- ── Only ONE plain address is accepted (review M1 of #842) ──
+-- A value such as "<a@b.org>", "a@b.org,x.y" or "(hi)a@b.org" is read by a mail library as an address LIST or
+-- as a name plus an address: it would be mailed to the same mailbox, escape the 30-day rule and carry
+-- member-typed text into the recipient name. Such a value invites nobody; the attribution stays saved.
+SELECT pg_temp.new_day();
+CREATE TEMP TABLE m1_variants (n int PRIMARY KEY, addr text NOT NULL, label text NOT NULL);
+INSERT INTO m1_variants VALUES
+  (1,  '<victim@invite.example.org>', 'angle brackets'),
+  (2,  'victim@invite.example.org,x.y', 'a second recipient after a comma'),
+  (3,  'g:victim@invite.example.org;', 'a group'),
+  (4,  '(hi)victim@invite.example.org', 'a comment'),
+  (5,  'Your_account_is_locked:visit_evil.com<victim@invite.example.org>', 'a display name with a link'),
+  (6,  'a@b.org;c@d.org', 'a semicolon'),
+  (7,  '"quoted"@invite.example.org', 'a quoted local part'),
+  (8,  'victim@[127.0.0.1]', 'an address literal'),
+  (9,  'victim@@invite.example.org', 'two at signs'),
+  (10, 'victim@invite', 'no dot in the domain'),
+  (11, 'victim@.invite.example.org', 'a dot at the start of the domain'),
+  (12, 'victim@invite..example.org', 'an empty label in the domain'),
+  (13, 'victim@-invite.example.org', 'a label that starts with a dash'),
+  (14, 'victim@invite-.example.org', 'a label that ends with a dash'),
+  (15, E'vic\ttim@invite.example.org', 'a tab inside');
+SELECT pg_temp.take(('73333333-3333-4333-8333-3333333350' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Vic', addr)
+  FROM m1_variants;
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', ('73333333-3333-4333-8333-3333333350' || lpad(n::text, 2, '0'))::uuid)->>'outcome',
+  'none',
+  'not a single plain address, so it invites nobody: ' || label
+) FROM m1_variants ORDER BY n;
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations
+    WHERE recording_id::text LIKE '73333333-3333-4333-8333-3333333350%'),
+  0,
+  'and nothing is recorded or counted for those values'
+);
+
+CREATE TEMP TABLE m1_plain (n int PRIMARY KEY, addr text NOT NULL, label text NOT NULL);
+INSERT INTO m1_plain VALUES
+  (1, 'first.last@invite.example.org', 'dots in the local part'),
+  (2, 'first.last+choir@invite.example.org', 'a plus tag'),
+  (3, 'a-b_c@my-host.sub.example.co.uk', 'hyphens, an underscore, a subdomain and a country domain'),
+  (4, 'o''brien@invite.example.org', 'an apostrophe');
+SELECT pg_temp.take(('73333333-3333-4333-8333-3333333351' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ann', addr)
+  FROM m1_plain;
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', ('73333333-3333-4333-8333-3333333351' || lpad(n::text, 2, '0'))::uuid)->>'email',
+  addr,
+  'an ordinary address still gets its invitation: ' || label
+) FROM m1_plain ORDER BY n;
 
 -- ── An address that belongs to a confirmed member links that member instead of inviting ──
 SELECT pg_temp.new_day();
