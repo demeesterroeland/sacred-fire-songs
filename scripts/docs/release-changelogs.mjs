@@ -6,6 +6,9 @@
  * gets the next version of its target file, the changelog row and the `**Version:**` / `**Date:**` header are
  * written once per file, and the fragments are deleted. Work branches never run this.
  *
+ * A fragment may still name a generated file (docs/design/db-schema.sql, #821): that target is skipped, the file has no
+ * version, and the fragment is consumed with the rest.
+ *
  * Usage: node scripts/docs/release-changelogs.mjs [--check] [--dry-run] [--root <dir>]
  *   --check     write nothing; exit 1 and list the pending fragments
  *   --dry-run   print "<file>: <old> → <new>" per file; write and delete nothing
@@ -14,7 +17,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyFragments, FRAGMENT_DIR, isChangelogFragmentName, parseChangelogFragment } from './lib/changelog.mjs';
+import { applyFragments, FRAGMENT_DIR, GENERATED_DOC_FILES, isChangelogFragmentName, isGeneratedDocFile, parseChangelogFragment } from './lib/changelog.mjs';
 
 function parseArgs(argv) {
   const opts = { check: false, dryRun: false, root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
@@ -70,7 +73,12 @@ function main() {
 
   // Compute everything first so a bad fragment changes nothing.
   const results = [];
+  const generated = [];
   for (const [target, fragments] of [...byTarget].sort(([a], [b]) => a.localeCompare(b))) {
+    if (isGeneratedDocFile(target)) {
+      generated.push(target);
+      continue;
+    }
     const abs = join(root, target);
     if (!existsSync(abs)) throw new Error(`${target}: target file of ${fragments.map((f) => f.fileName).join(', ')} does not exist`);
     const before = readFileSync(abs, 'utf8');
@@ -79,6 +87,7 @@ function main() {
     results.push({ target, abs, text, from: old, to: versions[versions.length - 1] });
   }
 
+  for (const target of generated) console.log(`${target}: generated, not versioned (regenerate it with \`${GENERATED_DOC_FILES[target]}\`); its fragments are dropped`);
   for (const r of results) console.log(`${r.target}: ${r.from} → ${r.to}`);
   if (dryRun) return;
   for (const r of results) writeFileSync(r.abs, r.text);

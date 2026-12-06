@@ -5,6 +5,7 @@
  * - ERROR: the `**Version:**` header of an existing docs file changed. Write a `changelog.d/` fragment instead.
  * - ERROR: a changelog fragment carries a `version:` line (the version is assigned at promotion).
  * - WARNING: a versioned docs file changed and no changelog fragment of the pull request targets it.
+ * - WARNING: a changelog fragment names a generated docs file (docs/design/db-schema.sql, #821): it has no version and needs none.
  * - WARNING: a new story table row or progress bullet was added by hand instead of a `docs/logbook/stories.d/` fragment (#784).
  *
  * The release step itself (`chore/docs-release-*`, the promotion from `develop`, `main`, Release Please) is exempt.
@@ -12,6 +13,7 @@
  * unless DOCS_GUARD_STRICT=1) and tested by testing/unit/tests/docs/docsGuard.test.ts.
  */
 
+import { GENERATED_DOC_FILES, isGeneratedDocFile } from './changelog.mjs';
 import { bulletStoryId, ROW_ID_RE } from './stories.mjs';
 
 export const GENERATED_MASTERS = ['docs/logbook/master-tasks.md', 'docs/logbook/master-walkthrough.md', 'docs/logbook/master-timetracking.md'];
@@ -55,7 +57,14 @@ export function checkDocsGuard({ head = '', files = [] }) {
   const targeted = new Set();
   for (const f of files) {
     if (!isFragment(f.filename) || f.status === 'removed') continue;
-    for (const m of (f.patch ?? '').matchAll(/^\+file:\s*(.+?)\s*$/gm)) targeted.add(m[1]);
+    for (const m of (f.patch ?? '').matchAll(/^\+file:\s*(.+?)\s*$/gm)) {
+      targeted.add(m[1]);
+      if (isGeneratedDocFile(m[1])) {
+        warnings.push(
+          `${f.filename}: ${m[1]} is generated (\`${GENERATED_DOC_FILES[m[1]]}\`), so it has no version and needs no fragment. Delete that \`file:\` line; regenerate the file instead.`,
+        );
+      }
+    }
     if (/^\+version:/m.test(f.patch ?? '')) {
       errors.push(`${f.filename} carries a "version:" line. A changelog fragment has no version; it is assigned when develop is promoted (npm run docs:release).`);
     }
@@ -78,6 +87,7 @@ export function checkDocsGuard({ head = '', files = [] }) {
       const added = newStories(f.patch, bulletStoryId);
       if (added.length > 0) warnings.push(storyFragmentWarning(f.filename, 'progress bullet', added));
     }
+    if (isGeneratedDocFile(f.filename)) continue;
     const isExistingEdit = f.status === 'modified' || f.status === 'renamed';
     if (isExistingEdit && f.patch && VERSION_LINE_RE.test(f.patch)) {
       errors.push(
