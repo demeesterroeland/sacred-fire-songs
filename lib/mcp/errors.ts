@@ -1,4 +1,11 @@
-export type McpAuthErrorCode = 'unauthorized' | 'invalid_token' | 'insufficient_scope' | 'rate_limited' | 'not_configured';
+export type McpAuthErrorCode =
+  | 'unauthorized'
+  | 'invalid_token'
+  | 'insufficient_scope'
+  | 'rate_limited'
+  | 'not_configured'
+  /** The token could not be checked in time (503); it says nothing about the token itself. */
+  | 'unavailable';
 
 export class McpAuthError extends Error {
   readonly status: number;

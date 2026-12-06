@@ -585,8 +585,9 @@ insert to authenticated with check (
     )
   );
 -- Story 7.1.12 / D1.5 (#751, migration 20261206140000): artist find-or-create on song save.
--- The artist identity: lower case, one space between words, no surrounding spaces. Accents are kept:
---    "José" and "Jose" are two artists. Same rule as the artist filter (lib/songs/authors.ts).
+-- The artist identity: one Unicode form (NFC, migration 20261206190000), lower case, one space between words, no
+--    surrounding spaces. Accents are kept: "José" and "Jose" are two artists. Not the rule of the artist filter and
+--    the Artists page (lib/songs/authors.ts, artistIndex.ts, filterConfig.ts), which ignore accents.
 CREATE OR REPLACE FUNCTION public.fn_artist_name_key(p_name text)
 RETURNS text
 LANGUAGE sql
@@ -594,11 +595,11 @@ IMMUTABLE
 PARALLEL SAFE
 SET search_path = ''
 AS $$
-  SELECT lower(btrim(regexp_replace(p_name, '\s+', ' ', 'g')));
+  SELECT lower(btrim(regexp_replace(normalize(p_name, NFC), '\s+', ' ', 'g')));
 $$;
 
 COMMENT ON FUNCTION public.fn_artist_name_key(text) IS
-  'Story 7.1.12 (#751): normalised artist name (lower case, single spaces, trimmed; accents kept).';
+  'Story 7.1.12 (#751): normalised artist name (NFC, lower case, single spaces, trimmed; accents kept).';
 
 -- The base slug of a new artist: "artist-" and the name in lower case without accents, words joined by "-"
 -- (same as slugifyArtist in lib/songs/artistUtils.ts). A name without Latin letters or digits ("Иван") gets
@@ -661,7 +662,7 @@ BEGIN
   END IF;
 
   FOREACH v_raw IN ARRAY p_names LOOP
-    v_name := btrim(regexp_replace(coalesce(v_raw, ''), '\s+', ' ', 'g'));
+    v_name := btrim(regexp_replace(normalize(coalesce(v_raw, ''), NFC), '\s+', ' ', 'g'));
     CONTINUE WHEN v_name = '';
 
     SELECT id INTO v_id
@@ -2041,6 +2042,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2205,6 +2208,8 @@ DECLARE
   v_reviewer text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2307,6 +2312,8 @@ DECLARE
   v_role text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;
@@ -2352,6 +2359,8 @@ DECLARE
   v_source public.compositions%ROWTYPE;
   v_target public.compositions%ROWTYPE;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #808).
+  PERFORM public.fn_refuse_pat_session();
   IF public.fn_is_suspended() THEN
     RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
   END IF;

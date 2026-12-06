@@ -6,11 +6,9 @@ export type RateLimitResult = { ok: true; remaining: number } | { ok: false; ret
  * limited more strictly than token holders).
  * - token: per personal access token.
  * - anonymous: per client IP, for calls without a token.
- * - failedAuth: per client IP, for refused tokens. A lookup reserves a slot before it touches the
- *   database (`reserve`), so even concurrent requests cause at most `limit` lookups of unknown
- *   tokens per window. A valid token only holds its slot while its lookup runs and is never counted;
- *   once the limit is reached, though, every token from that address waits for the window (also a
- *   valid one: before the lookup the server cannot tell them apart).
+ * - failedAuth: per client IP, for refused tokens; a valid token never counts. Past the limit a
+ *   refused token gets 429 instead of 401 and the address moves to the `throttled` lookup lane
+ *   (lookupGate.ts). It never refuses a valid token (#808).
  */
 export const MCP_RATE_LIMITS: Record<'token' | 'anonymous' | 'failedAuth', RateLimitRule> = {
   token: { limit: 120, windowMs: 60_000 },
@@ -18,26 +16,11 @@ export const MCP_RATE_LIMITS: Record<'token' | 'anonymous' | 'failedAuth', RateL
   failedAuth: { limit: 10, windowMs: 60_000 },
 };
 
-export type RateLimitReservation =
-  | {
-      ok: true;
-      /** The reserved call counts (for example: the token was refused). */
-      commit(): void;
-      /** The reserved call does not count (for example: the token was valid, or the lookup failed). */
-      release(): void;
-    }
-  | { ok: false; retryAfterSeconds: number };
-
 export type RateLimiter = {
   /** Counts one call for `key` and says whether it is allowed. */
   hit(key: string): RateLimitResult;
   /** Says whether a call for `key` would be allowed, without counting it. */
   check(key: string): RateLimitResult;
-  /**
-   * Holds one slot for `key` until `commit` or `release`, so concurrent calls cannot all pass a
-   * check before any of them is counted. Refused when counted plus reserved calls reach the limit.
-   */
-  reserve(key: string): RateLimitReservation;
   /** Number of keys held in memory. */
   size(): number;
 };
@@ -53,8 +36,6 @@ export function createRateLimiter(
 ): RateLimiter {
   const { limit, windowMs, now = Date.now, maxKeys = 10_000 } = options;
   const windows = new Map<string, Window>();
-  /** Reserved, not yet settled calls per key (only keys with at least one). */
-  const pending = new Map<string, number>();
 
   const current = (key: string, at: number): Window | undefined => {
     const window = windows.get(key);
@@ -92,38 +73,11 @@ export function createRateLimiter(
     return { ok: true, remaining: limit - window.count };
   };
 
-  const unreserve = (key: string) => {
-    const left = (pending.get(key) ?? 1) - 1;
-    if (left > 0) pending.set(key, left);
-    else pending.delete(key);
-  };
-
   return {
     hit,
     check(key) {
       const at = now();
       return result(current(key, at), at);
-    },
-    reserve(key) {
-      const at = now();
-      const window = current(key, at);
-      const reserved = pending.get(key) ?? 0;
-      if ((window?.count ?? 0) + reserved >= limit) {
-        // Full because of reserved calls only: they settle within one lookup, so retry shortly.
-        const retryAfterSeconds = window
-          ? Math.max(1, Math.ceil((window.startedAt + windowMs - at) / 1000))
-          : 1;
-        return { ok: false, retryAfterSeconds };
-      }
-      pending.set(key, reserved + 1);
-      let settled = false;
-      const settle = (counts: boolean) => {
-        if (settled) return;
-        settled = true;
-        unreserve(key);
-        if (counts) hit(key);
-      };
-      return { ok: true, commit: () => settle(true), release: () => settle(false) };
     },
     size: () => windows.size,
   };
