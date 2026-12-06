@@ -554,6 +554,7 @@ Feature: Members suggest linking a song as a version of another song
   Rule: The journey in the browser
 
     @e2e
+    @scenario:6.2.26-member-suggests-admin-links-member
     Scenario: A member suggests, an admin links, the member is told
       Given I am signed in as a member on the public song "Siento la medica"
       When I choose "Suggest as a version of…" and pick "Siento la medicina"
@@ -565,6 +566,7 @@ Feature: Members suggest linking a song as a version of another song
       Then the member has a notification that the songs were linked
 
     @e2e
+    @scenario:6.2.26-review-badge-counts-what-waiting
     Scenario: The review badge counts what is waiting
       Given three open suggestions
       Then the admin's user menu shows the number of open suggestions next to "Link suggestions"

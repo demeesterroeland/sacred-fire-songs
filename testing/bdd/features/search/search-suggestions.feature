@@ -38,12 +38,14 @@ Feature: UX v2 search suggestions
     And every control in it is at least 44 px tall
 
   @e2e
+  @scenario:6.1.29-recent-searches
   Scenario: Recent searches
     Given a guest searched "agua" earlier
     When they focus the search field
     Then "agua" is offered under "Recent searches"
 
   @e2e
+  @scenario:6.1.29-category-chips-narrow-song-list
   Scenario: Category chips narrow the song list
     Given a guest on a phone with the search field focused and empty
     When they tap the "Nature" chip
@@ -51,12 +53,14 @@ Feature: UX v2 search suggestions
     And the "Nature" chip is shown as selected
 
   @e2e
+  @scenario:6.1.29-panel-closes
   Scenario: The panel closes
     Given the suggestion panel is open
     When the guest presses Escape or taps outside it
     Then the panel is gone
 
   @e2e
+  @scenario:6.1.29-search-tab-opens-suggestions
   Scenario: The Search tab opens the suggestions
     Given a guest on Home
     When they tap "Search" in the bottom bar

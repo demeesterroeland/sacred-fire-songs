@@ -27,6 +27,7 @@ Feature: Auth pages have an honest way back
     Then its Back link and its sign-in link return to login with the same next target
 
   @e2e
+  @scenario:6.1.25-leaving-login-page
   Scenario: Leaving the login page
     Given a guest on the login page coming from a song
     When they tap "Back"

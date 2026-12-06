@@ -21,7 +21,7 @@ test.describe('neutral category tags', () => {
   test.describe.configure({ timeout: 60_000 });
 
   for (const theme of THEMES) {
-    test(`every tag in the Add song tag picker has the same colours (${theme})`, async ({ page }) => {
+    test(`every tag in the Add song tag picker has the same colours (${theme})`, { tag: '@scenario:6.1.35-category-tags-look-same-browser' }, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/songs/add');
       // Fail loudly if the theme did not apply (the dark run would otherwise test light).

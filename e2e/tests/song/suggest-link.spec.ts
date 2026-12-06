@@ -50,7 +50,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('a member suggests, an admin links from the suggestion, the member is told', async ({ browser }, testInfo) => {
+test('a member suggests, an admin links from the suggestion, the member is told', { tag: '@scenario:6.2.26-member-suggests-admin-links-member' }, async ({ browser }, testInfo) => {
   test.skip(!/desktop/.test(testInfo.project.name), 'one project is enough: the journey deletes the source song');
 
   // The member suggests from the song menu.
@@ -95,7 +95,7 @@ test('a member suggests, an admin links from the suggestion, the member is told'
  * open suggestions for an admin and a gatekeeper, and that a member sees the entry "My suggestions" without a number.
  * Same serial describe as the journey above: both change the number of open suggestions.
  */
-test('the review badge counts what is waiting', async ({ browser }, testInfo) => {
+test('the review badge counts what is waiting', { tag: '@scenario:6.2.26-review-badge-counts-what-waiting' }, async ({ browser }, testInfo) => {
   test.skip(!/desktop/.test(testInfo.project.name), 'one project is enough: the badge reads shared rows');
   const connectionString = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
   const client = new pg.Client({ connectionString });

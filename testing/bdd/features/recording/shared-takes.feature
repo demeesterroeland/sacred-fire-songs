@@ -43,6 +43,7 @@ Feature: Takes shared with me are listed separately
     Then there is no "Shared with me" section
 
   @e2e
+  @scenario:6.1.15-member-sees-take-shared-them
   Scenario: A member sees a take shared with them in its own section
     Given a member who received a shared take on a song
     When they open the Record tab

@@ -30,6 +30,7 @@ Feature: Beats in the song page meta line
 
   # Playwright: e2e/tests/ux-v2-song-meta.spec.ts ("the technical line keeps the beats on screen on a phone").
   @e2e @bug-601
+  @scenario:bug-601-long-values-never-cut-off
   Scenario: Long values never cut off the beats on a phone
     Given a 390 px wide phone screen
     And a version with key, capo, tuning and long beats "8y4 then 6y3 to the end"

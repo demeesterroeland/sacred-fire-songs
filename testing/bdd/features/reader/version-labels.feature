@@ -45,6 +45,7 @@ Feature: Versions named after their book or language
     Then the switch shows "Songbook A", "English · Songbook B" and "English · Songbook C"
 
   @e2e
+  @scenario:version-labels-many-versions-fit-phone
   Scenario: Many versions fit a phone
     Given a song with 4 versions on a 375 px screen
     Then every option is reachable without the page scrolling sideways

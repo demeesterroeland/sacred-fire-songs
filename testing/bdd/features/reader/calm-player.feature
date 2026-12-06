@@ -31,6 +31,7 @@ Feature: Calm and exact player and reference tab
     Then the button that opens the Listen tab from the Record tab reads "Open player"
 
   @e2e
+  @scenario:6.1.13-player-calm-status-line-wraps
   Scenario: The player is calm and the status line wraps
     Given a member pressed play on the reference track at 390 px width
     Then the mini player has a plain surface and only the play button uses the accent

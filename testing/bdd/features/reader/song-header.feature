@@ -8,6 +8,7 @@ Feature: UX v2 song page sticky header
   So that the first letters are never cut off
 
   @e2e
+  @scenario:6.1.8-long-title-sticky-header
   Scenario: Long title in the sticky header
     Given a song whose title is wider than the header
     When the reader scrolls down
