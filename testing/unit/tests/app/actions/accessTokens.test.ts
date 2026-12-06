@@ -41,4 +41,32 @@ describe('createAccessTokenAction', () => {
     });
     expect(revalidatePath).toHaveBeenCalledWith('/account/settings');
   });
+
+  it.each([
+    ['MCP is off', () => (mcp = false), input, 'unavailable'],
+    ['nobody is signed in', () => getUser.mockResolvedValue({ data: { user: null } }), input, 'unavailable'],
+    ['the name is blank', () => {}, { ...input, name: '   ' }, 'invalid'],
+    ['the name is too long', () => {}, { ...input, name: 'x'.repeat(101) }, 'invalid'],
+    ['no scope is chosen', () => {}, { ...input, scopes: [] }, 'invalid'],
+    ['a scope is not offered yet', () => {}, { ...input, scopes: ['songs:write'] }, 'invalid'],
+    ['the expiry is not 30, 90 or 365 days', () => {}, { ...input, expiresInDays: 7 }, 'invalid'],
+    ['the input is not an object', () => {}, null, 'invalid'],
+  ])('creates nothing when %s', async (_name, arrange, bad, error) => {
+    const { createAccessTokenAction } = await loadActions();
+    arrange();
+    await expect(createAccessTokenAction(bad as never)).resolves.toEqual({ ok: false, error });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ message: 'x', hint: 'active_token_limit' }, 'limit'],
+    [{ message: 'x', hint: 'account_not_active' }, 'inactive'],
+    [{ message: 'x' }, 'failed'],
+  ])('names the database refusal %o', async (dbError, error) => {
+    const { createAccessTokenAction } = await loadActions();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpc.mockResolvedValue({ data: null, error: dbError });
+    await expect(createAccessTokenAction(input)).resolves.toEqual({ ok: false, error });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
 });
