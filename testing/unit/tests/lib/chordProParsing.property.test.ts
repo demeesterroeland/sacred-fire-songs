@@ -87,3 +87,14 @@ describe('chords written above the lyrics', () => {
     );
   });
 });
+
+describe('counterexamples the properties found (#695)', () => {
+  it.each([
+    ['a ChordPro line of mostly one-letter words', 'E E la[C]la\n', 'E E la[C]la\n'],
+    ['a comment that names notes', '{c: A A A}\nla', '{c: A A A}\nla'],
+    ['a chord line above a ChordPro line', 'E A\n[E]Hola', 'E A\n[E]Hola'],
+    ['a blank line after a chord line', 'C\n\nla', '[C]\n\nla'],
+  ])('%s', (_name, input, expected) => {
+    expect(convertChordsOverLyricsToChordPro(input)).toBe(expected);
+  });
+});

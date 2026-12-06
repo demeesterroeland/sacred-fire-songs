@@ -148,3 +148,18 @@ describe('transposing a song', () => {
     );
   });
 });
+
+describe('counterexamples the properties found (#695)', () => {
+  it.each([
+    ['[Bbma7]x', 3, '[Dbma7]x'],
+    ['[Ami]x', 11, '[G#mi]x'],
+    ['E E la[C]la', -1, 'E E la[B]la'],
+  ])('%s by %i is %s', (song, n, expected) => {
+    expect(transposeChordPro(song, n)).toBe(expected);
+  });
+
+  it('keeps a major seventh key major', () => {
+    expect(transposeKey('Cma7', 8)).toBe('Abma7');
+    expect(transposeKey('Amadd9', 2)).toBe('Bmadd9');
+  });
+});

@@ -57,3 +57,9 @@ describe('parsing a song for the screen', () => {
     );
   });
 });
+
+describe('counterexamples the properties found (#695)', () => {
+  it.each(['C7alt', 'Cma7', 'Cmi7', 'CΔ7', 'C^7'])('[%s] alone on its line is a chord', (chord) => {
+    expect(itemsOf(parseChordProForDisplay(`[${chord}]`))).toEqual([{ chords: chord }]);
+  });
+});
