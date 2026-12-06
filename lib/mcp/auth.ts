@@ -103,9 +103,9 @@ export async function authenticateMcpRequest(
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 
-  const refusedTooOften = deps.limiters.failedAuth.check(ip);
-  if (!refusedTooOften.ok) throw rateLimited(refusedTooOften);
-  const token = await deps.lookups.normal.run(() => deps.resolvePat(hashPatToken(credential.token)));
+  // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
+  const lane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
+  const token = await deps.lookups[lane].run(() => deps.resolvePat(hashPatToken(credential.token)));
   // Only a refused lookup counts towards the refused-token limit.
   if (!token) throw refuseCredential(deps, ip);
 

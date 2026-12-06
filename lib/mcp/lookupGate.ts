@@ -40,13 +40,19 @@ export function createLookupGate({ maxConcurrent }: LookupGateRule): LookupGate 
   };
 }
 
-export type LookupLanes = Record<'normal', LookupGate>;
+export type LookupLanes = Record<'normal' | 'throttled', LookupGate>;
 
-/** Database lookups of access tokens (#808), per server process. */
+/**
+ * Database lookups of access tokens (#808), per server process.
+ * - normal: any token from an address within the refused-token limit.
+ * - throttled: tokens from an address past that limit. They are still looked up, because only the
+ *   lookup tells a valid token from junk, but few at a time.
+ */
 export const PAT_LOOKUP_LANES: Record<keyof LookupLanes, LookupGateRule> = {
   normal: { maxConcurrent: 10 },
+  throttled: { maxConcurrent: 2 },
 };
 
 export function createLookupLanes(rules = PAT_LOOKUP_LANES): LookupLanes {
-  return { normal: createLookupGate(rules.normal) };
+  return { normal: createLookupGate(rules.normal), throttled: createLookupGate(rules.throttled) };
 }
