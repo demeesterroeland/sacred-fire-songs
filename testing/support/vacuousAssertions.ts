@@ -40,14 +40,14 @@ function walk(node: ts.Node, visit: (n: ts.Node) => void): void {
 }
 
 /**
- * Playwright `test.skip(condition, reason)` / `test.fixme(...)` calls that do not depend on the browser
- * project. `allowedReasons` lists the reasons of skips that depend on the environment (never on seed data).
+ * Playwright `test.skip(condition, reason)` / `test.fixme(...)` / `testInfo.skip(...)` and skipped or fixme
+ * `test.describe` blocks that do not depend on the browser project. `allowedReasons` lists the reasons of skips that depend on the environment (never on seed data).
  */
 export function findDataSkips(file: string, source: string, allowedReasons: string[] = []): Violation[] {
   const sf = parse(file, source);
   const found: Violation[] = [];
   walk(sf, (node) => {
-    if (!ts.isCallExpression(node) || !/^test\.(skip|fixme)$/.test(node.expression.getText())) return;
+    if (!ts.isCallExpression(node) || !/^(test(\.describe)?|testInfo)\.(skip|fixme)$/.test(node.expression.getText())) return;
     const [condition, reason] = node.arguments;
     if (condition && isProjectCondition(condition)) return;
     const text = reason && ts.isStringLiteralLike(reason) ? reason.text : '';
