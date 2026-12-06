@@ -3,7 +3,7 @@
 import ts from 'typescript';
 
 export interface Violation {
-  rule: 'data-skip';
+  rule: 'data-skip' | 'weak-presence';
   line: number;
   detail: string;
 }
@@ -37,6 +37,49 @@ export function findDataSkips(file: string, source: string, allowedReasons: stri
       rule: 'data-skip',
       line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
       detail: text || node.getText().slice(0, 80),
+    });
+  });
+  return found;
+}
+
+/** `getBy*` / `findBy*` queries throw when nothing matches, so `toBeTruthy()` on them can already fail. */
+const THROWING_QUERY = /^(await\s+)?([\w$.]+(\([^()]*(\([^()]*\))?[^()]*\))?\.)?(get|find)(All)?By[A-Z]\w*$/;
+
+function isThrowingQuery(node: ts.Expression): boolean {
+  const inner = ts.isAwaitExpression(node) ? node.expression : node;
+  return ts.isCallExpression(inner) && THROWING_QUERY.test(inner.expression.getText().replace(/\s+/g, ''));
+}
+
+/** The `expect(actual, message)` call behind a matcher chain such as `expect(x).not.toBe`. */
+function expectCall(matcher: ts.PropertyAccessExpression): { call: ts.CallExpression; negated: boolean } | null {
+  let node: ts.Expression = matcher.expression;
+  let negated = false;
+  while (ts.isPropertyAccessExpression(node)) {
+    if (node.name.text === 'not') negated = true;
+    node = node.expression;
+  }
+  if (!ts.isCallExpression(node) || !/^expect(\.soft)?$/.test(node.expression.getText())) return null;
+  return { call: node, negated };
+}
+
+/**
+ * `expect(x).toBeTruthy()` / `.toBeDefined()` accept almost any value (`toBeDefined` even accepts `null`).
+ * Assert the value, type or shape instead. Only the throwing Testing Library queries are exempt.
+ */
+export function findWeakPresence(file: string, source: string): Violation[] {
+  const sf = parse(file, source);
+  const found: Violation[] = [];
+  walk(sf, (node) => {
+    if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
+    if (!/^to(BeTruthy|BeDefined)$/.test(node.expression.name.text)) return;
+    const chain = expectCall(node.expression);
+    if (!chain || chain.negated) return;
+    const actual = chain.call.arguments[0];
+    if (actual && isThrowingQuery(actual)) return;
+    found.push({
+      rule: 'weak-presence',
+      line: sf.getLineAndCharacterOfPosition(node.expression.name.getStart()).line + 1,
+      detail: `${actual?.getText().replace(/\s+/g, ' ').slice(0, 60)} → ${node.expression.name.text}`,
     });
   });
   return found;

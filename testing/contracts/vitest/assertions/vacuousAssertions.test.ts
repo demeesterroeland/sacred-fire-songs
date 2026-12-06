@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findDataSkips } from '../../../support/vacuousAssertions';
+import { findDataSkips, findWeakPresence } from '../../../support/vacuousAssertions';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
@@ -56,5 +56,31 @@ describe('data-dependent Playwright skips', () => {
       return reasons.filter((r) => !source.includes(`'${r}'`)).map((r) => `${file}: ${r}`);
     });
     expect(stale).toEqual([]);
+  });
+});
+
+describe('weak presence assertions', () => {
+  it('reports toBeTruthy and toBeDefined on a value that is not a throwing query', () => {
+    const spec = `
+      expect(dict['a.key']).toBeTruthy();
+      expect(sql.match(/x/), 'x').toBeDefined();
+      expect(screen.queryByText('x')).toBeTruthy();`;
+    expect(findWeakPresence('a.test.ts', spec).map((v) => v.line)).toEqual([2, 3, 4]);
+  });
+
+  it('accepts the throwing Testing Library queries and negations', () => {
+    const spec = `
+      expect(screen.getByRole('button', { name: label('x') })).toBeTruthy();
+      expect(await screen.findByTestId('panel')).toBeTruthy();
+      expect(within(screen.getAllByTestId('row')[1]).getByText(/Book 2/)).toBeTruthy();
+      expect(getAllByText('x')).toBeDefined();
+      expect(value).not.toBeDefined();`;
+    expect(findWeakPresence('a.test.tsx', spec)).toEqual([]);
+  });
+
+  it('no test uses toBeTruthy or toBeDefined where it could assert a value', () => {
+    const violations = [...sources('testing'), ...sources('e2e')]
+      .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
+    expect(violations, 'assert the value, type or shape (toBe, toMatch, toBeInstanceOf, not.toBeNull)').toEqual([]);
   });
 });
