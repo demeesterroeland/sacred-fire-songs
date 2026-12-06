@@ -186,3 +186,19 @@ describe('release-stories.mjs: a bad fragment', () => {
   });
 });
 
+
+describe('release-stories.mjs: the fragments', () => {
+  const good = () => story('770-x.md', ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'title: T']);
+
+  it('are deleted once folded, the README stays, and a second run changes nothing', () => {
+    good();
+    expect(run().status).toBe(0);
+    expect(existsSync(join(root, 'docs/logbook/stories.d/770-x.md'))).toBe(false);
+    expect(existsSync(join(root, 'docs/logbook/stories.d/README.md'))).toBe(true);
+    const after = read(EPICS);
+    const again = run();
+    expect(again.status, again.stderr).toBe(0);
+    expect(again.stdout).toMatch(/no pending/i);
+    expect(read(EPICS)).toBe(after);
+  });
+});
