@@ -10,3 +10,12 @@ export interface AccessToken {
   lastUsedAt: string | null;
   revokedAt: string | null;
 }
+
+export interface CreateTokenInput {
+  name: string;
+  scopes: string[];
+  expiresInDays: number;
+}
+
+export type CreateTokenResult = { ok: true; token: string } | { ok: false; error: CreateTokenError };
+export type CreateTokenError = "unavailable" | "invalid" | "limit" | "inactive" | "failed";
