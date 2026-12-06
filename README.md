@@ -130,7 +130,7 @@ For a comprehensive guide on how we develop, test, and deploy features (includin
 
 1. Check [`docs/logbook/epic&user stories.md`](docs/logbook/epic%26user%20stories.md) for open stories
 2. Branch from `develop` (Gitflow): `feat/<issue>-<desc>`, `fix/…`, `chore/…` or `docs/…` (`scripts/cicd/start-issue.sh <issue> <type> <desc>`); urgent production fixes use `hotfix/<issue>-<desc>` from `main`
-3. Run tests: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run test:bdd:unit`
+3. Run tests: `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage` (unit tests with the coverage ratchet), `npm run test:bdd:unit`
 4. Open a PR into `develop` with a Conventional Commit title, e.g. `feat(songs): add capo hint`
 
 Direct commits to `main` or `develop` are not allowed. See [git-workflow.md](docs/guides/git-workflow.md).

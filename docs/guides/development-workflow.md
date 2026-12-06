@@ -73,6 +73,18 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
 
+### Unit-test coverage ratchet (#696)
+
+The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**` and `app/actions/**` drops below the thresholds in `vitest.config.ts`. Run the same command locally; open `reports/coverage/index.html` to find the uncovered lines (in CI: the `coverage-report` artifact, and the table in the job summary). A subset run (`npm run test:coverage -- <file>`) always fails the thresholds: only the full run counts.
+
+**Raise a threshold** when your tests lift coverage by a whole point or more:
+
+1. Run `npm run test:coverage` on an up-to-date branch and read the summary (the `lib/**` lines figure is in `reports/coverage/index.html`).
+2. Round each percentage **down** and put the new numbers in `coverage.thresholds` in `vitest.config.ts`.
+3. Put the same numbers in `FLOORS` / `LIB_LINES_FLOOR` in `testing/contracts/vitest/ci/coverage.test.ts`.
+
+Thresholds only go up. If the check fails, add tests; do not lower a threshold or a floor.
+
 ## 4. Promotion `develop` → `main` and Release
 
 **Goal**: Cut a versioned release.
