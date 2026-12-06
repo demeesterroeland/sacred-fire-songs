@@ -346,7 +346,7 @@ Feature: Members suggest linking a song as a version of another song (additions)
 | L2 | `canSuggestLink`, error mapping, row view model, i18n key presence in 8 locales | `testing/unit/tests/songs/linkSuggestion*.test.ts` |
 | L2 | Migration contract (function names, grants, `SECURITY DEFINER`, `search_path`, RLS enabled, no write grants, table in `db-schema.sql`) | `testing/unit/tests/schemaSongLinkSuggestions.test.ts` |
 | L3 | Suggest sheet (pick → confirm → sent, refusal text), queue row and review sheet with RTL | `testing/unit/tests/songs/SuggestSongSheet.test.tsx`, `SuggestionQueue.test.tsx` |
-| L4 | `@seed`: the scenarios above as the real database roles in rolled-back transactions (no `supabase db reset`) | `testing/bdd/steps/ux-v3-suggest-song-link.steps.ts` |
+| L4 | `@seed`: the scenarios above as the real database roles in rolled-back transactions (no `supabase db reset`) | `testing/bdd/steps/reader/suggest-song-link.steps.ts` |
 | L5 | One Playwright spec: member suggests, admin accepts, member sees the notification. **CI only; not run locally.** | `e2e/tests/suggest-song-link.spec.ts` |
 
 TDD order: feature file and failing helpers test → helpers → failing schema contract + `@seed` scenarios → migration → failing component tests → UI → i18n (8 locales) → docs.
