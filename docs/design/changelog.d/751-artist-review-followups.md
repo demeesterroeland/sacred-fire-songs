@@ -1,5 +1,4 @@
 ---
-file: docs/design/db-schema.sql
 file: docs/design/application-analysis&design.md
 date: 2026-12-06
 ---
