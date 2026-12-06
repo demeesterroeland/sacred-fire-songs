@@ -106,6 +106,16 @@ const SONGS: VersionFlagSource[][] = [
 ];
 
 describe('song flags: the SQL rule and the TypeScript rule agree (#551)', () => {
+  it('loads the newest migration that redefines the rule, not the first one (review S2 of PR #792)', () => {
+    const define = (tag: string) => `-- ${tag}\ncreate or replace function public.fn_has_chords(content text)`;
+    const picked = pickRuleMigration([
+      { name: '20270101000000_rule_v2.sql', sql: define('v2') },
+      { name: '20261206150000_song_flags_rule.sql', sql: define('v1') },
+      { name: '20270201000000_other.sql', sql: 'select 1;' },
+    ]);
+    expect(picked).toBe(define('v2'));
+  });
+
   it('a migration defines the permanent rule public.fn_has_chords', () => {
     expect(ruleMigration(), 'no migration creates public.fn_has_chords(text)').toBeDefined();
   });
