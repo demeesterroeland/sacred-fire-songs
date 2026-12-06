@@ -2,14 +2,19 @@ import { createClient } from "@/lib/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
-import { authErrorPath, knownAuthCode } from "@/lib/auth/notice";
+import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 
-export async function GET(request: NextRequest) {
-    const { searchParams, origin } = new URL(request.url);
+/** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
+const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
+const loggableType = (type: string | null) => (type === null ? 'none' : (LOGGABLE_TYPES as readonly string[]).includes(type) ? type : 'unknown');
 
-    // Log full URL and params for debugging in production/dev logs
-    console.debug(`[Auth Confirm] Request received: ${request.url}`);
+export async function GET(request: NextRequest) {
+    const { searchParams, origin, pathname } = new URL(request.url);
+
+    // Never log the URL: it carries a working `token_hash` or `code`, which would stay in the log if verification is
+    // refused without using it (a rate limit, for example). Path and a known `type` are enough to debug.
+    console.debug(`[Auth Confirm] Request received: ${pathname} type=${loggableType(searchParams.get("type"))}`);
 
     const token_hash = searchParams.get("token_hash") || searchParams.get("token");
     const type = searchParams.get("type") as EmailOtpType | null;
@@ -64,7 +69,7 @@ export async function GET(request: NextRequest) {
 
     // 2. Handle OTP/Token Hash Verification
     if (token_hash && type) {
-        console.debug(`[Auth Confirm] Verifying OTP... type=${type}`);
+        console.debug(`[Auth Confirm] Verifying OTP... type=${loggableType(type)}`);
         const { error } = await supabase.auth.verifyOtp({
             type,
             token_hash,
@@ -74,7 +79,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(getRedirectUrl(baseUrl));
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
-        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error)), request.url));
+        // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
+        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null), request.url));
     }
 
     // 3. Fallback: No valid params found
