@@ -39,6 +39,7 @@ SET search_path = ''
 AS $$
 DECLARE
   c_retry_window constant interval := interval '30 days';
+  c_daily_limit constant integer := 5;
   v_email text;
   v_profile uuid;
   v_composition_title text;
@@ -76,6 +77,14 @@ BEGIN
        AND (i.status IN ('sent', 'linked') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
   ) THEN
     RETURN jsonb_build_object('outcome', 'unchanged');
+  END IF;
+
+  -- At most 5 lookups per member per rolling day, whatever came of them (a failed send and a member link
+  -- count too), so nobody can test addresses in bulk. Over the limit nothing is looked up and nothing is
+  -- recorded; the attribution is saved all the same.
+  IF (SELECT count(*) FROM public.singer_invitations i
+       WHERE i.inviter_id = p_user_id AND i.created_at > now() - interval '24 hours') >= c_daily_limit THEN
+    RETURN jsonb_build_object('outcome', 'limit');
   END IF;
 
   -- An address that belongs to a confirmed member links that member's profile (the same function the
