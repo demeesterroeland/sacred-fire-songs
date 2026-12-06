@@ -139,5 +139,5 @@ jobs:
           retention-days: 14
 
       - name: Summarize Playwright report
-        if: ${{ !cancelled() && steps.check-secrets.outputs.secrets_available == 'true' }}
+        if: ${{ !cancelled() }}
         run: echo "### Playwright report and artifacts" >> "$GITHUB_STEP_SUMMARY"
