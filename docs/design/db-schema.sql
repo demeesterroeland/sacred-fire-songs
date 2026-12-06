@@ -3606,19 +3606,25 @@ GRANT EXECUTE ON FUNCTION public.fn_create_pat(text,text[],integer) TO authentic
 
 -- Story 8.1.3 / #709 (migration 20261206120000_pat_token_resolution.sql): the app server resolves a
 -- token hash to its owner and scopes with the service role; revoked, expired, suspended or banned -> nothing.
+-- A successful lookup records last_used_at, at most once per minute per token.
 CREATE OR REPLACE FUNCTION public.fn_resolve_pat(p_token_hash text)
 RETURNS TABLE (token_id uuid, owner_id uuid, scopes text[])
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_token_id uuid;
+  v_owner_id uuid;
+  v_scopes text[];
+  v_last_used_at timestamptz;
 BEGIN
   IF p_token_hash IS NULL OR p_token_hash !~ '^[0-9a-f]{64}$' THEN
     RETURN;
   END IF;
 
-  RETURN QUERY
-  SELECT t.id, t.owner_id, t.scopes
+  SELECT t.id, t.owner_id, t.scopes, t.last_used_at
+    INTO v_token_id, v_owner_id, v_scopes, v_last_used_at
     FROM public.personal_access_tokens t
     JOIN public.profiles p ON p.id = t.owner_id
     JOIN auth.users u ON u.id = t.owner_id
@@ -3628,6 +3634,23 @@ BEGIN
      AND p.status = 'active'
      AND u.deleted_at IS NULL
      AND (u.banned_until IS NULL OR u.banned_until <= now());
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  -- Record the use at most once per minute per token, so a busy client does not write a row
+  -- on every request.
+  IF v_last_used_at IS NULL OR v_last_used_at < now() - interval '1 minute' THEN
+    UPDATE public.personal_access_tokens t
+       SET last_used_at = now()
+     WHERE t.id = v_token_id;
+  END IF;
+
+  token_id := v_token_id;
+  owner_id := v_owner_id;
+  scopes := v_scopes;
+  RETURN NEXT;
 END;
 $$;
 
