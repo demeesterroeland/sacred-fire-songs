@@ -2,7 +2,7 @@
 -- token owner and scopes for the app server; only the service role may call it.
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(14);
 
 -- Fixtures: one token per state. The plain tokens are known here so the hashes match the
 -- app side (sha256 hex of the full `sfs_pat_…` string).
@@ -106,6 +106,45 @@ SELECT is_empty(
 );
 
 RESET ROLE;
+
+-- last_used_at: written on use, at most once per minute per token.
+SELECT ok(
+  (SELECT last_used_at = now() FROM public.personal_access_tokens
+    WHERE id = '80999999-9999-4999-8999-999999990001'),
+  'fn_resolve_pat: a first use records last_used_at'
+);
+
+SELECT ok(
+  (SELECT last_used_at IS NULL FROM public.personal_access_tokens
+    WHERE id = '80999999-9999-4999-8999-999999990002'),
+  'fn_resolve_pat: a refused (revoked) token does not record a use'
+);
+
+UPDATE public.personal_access_tokens SET last_used_at = now() - interval '30 seconds'
+ WHERE id = '80999999-9999-4999-8999-999999990001';
+SET LOCAL ROLE service_role;
+SELECT * FROM public.fn_resolve_pat(
+  encode(extensions.digest('sfs_pat_validvalidvalidvalidvalidvalidvalidvalidvali', 'sha256'), 'hex'));
+RESET ROLE;
+
+SELECT ok(
+  (SELECT last_used_at = now() - interval '30 seconds' FROM public.personal_access_tokens
+    WHERE id = '80999999-9999-4999-8999-999999990001'),
+  'fn_resolve_pat: a use within a minute of the last one does not write again'
+);
+
+UPDATE public.personal_access_tokens SET last_used_at = now() - interval '2 minutes'
+ WHERE id = '80999999-9999-4999-8999-999999990001';
+SET LOCAL ROLE service_role;
+SELECT * FROM public.fn_resolve_pat(
+  encode(extensions.digest('sfs_pat_validvalidvalidvalidvalidvalidvalidvalidvali', 'sha256'), 'hex'));
+RESET ROLE;
+
+SELECT ok(
+  (SELECT last_used_at = now() FROM public.personal_access_tokens
+    WHERE id = '80999999-9999-4999-8999-999999990001'),
+  'fn_resolve_pat: a use more than a minute later records last_used_at again'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
