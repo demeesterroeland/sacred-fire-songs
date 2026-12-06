@@ -81,3 +81,24 @@ test.describe('group', { tag: '@scenario:in-describe' }, () => {
     expect(checkTraceability(root, [])).toEqual([]);
   });
 });
+
+describe('a Playwright link that points at nothing', () => {
+  it('fails the contract and names the test and the unknown id', () => {
+    const root = repo({
+      features: { 'demo.feature': feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens') },
+      specs: {
+        'demo/demo.spec.ts': `${SPEC_HEAD}
+test('opens', { tag: '@scenario:demo-opens' }, async () => {});
+
+test('renamed scenario', { tag: '@scenario:demo-was-renamed' }, async () => {});
+`,
+      },
+    });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('e2e/tests/demo/demo.spec.ts:4');
+    expect(violations[0]).toContain('@scenario:demo-was-renamed');
+  });
+});
