@@ -4,10 +4,11 @@
  * progress list (#784).
  * Part of `npm run docs:release` (see docs/guides/development-workflow.md §7). Work branches never run this.
  *
- * Usage: node scripts/docs/release-stories.mjs [--root <dir>]
+ * Usage: node scripts/docs/release-stories.mjs [--check] [--root <dir>]
+ *   --check     write nothing; exit 1 and list the pending fragments
  *   --root      repository root (default: the repository this script lives in)
  */
-import { readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addProgressBullets, addStoryRows, parseStoryFragment } from './lib/stories.mjs';
@@ -17,23 +18,28 @@ const EPICS_FILE = 'docs/logbook/epic&user stories.md';
 const DESIGN_FILE = 'docs/design/application-analysis&design.md';
 
 function parseArgs(argv) {
-  const opts = { root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
+  const opts = { check: false, root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--root') opts.root = resolve(argv[++i] ?? '');
+    if (argv[i] === '--check') opts.check = true;
+    else if (argv[i] === '--root') opts.root = resolve(argv[++i] ?? '');
     else throw new Error(`Unknown option: ${argv[i]}`);
   }
   return opts;
 }
 
 function main() {
-  const { root } = parseArgs(process.argv.slice(2));
+  const { check, root } = parseArgs(process.argv.slice(2));
   const dir = join(root, FRAGMENT_DIR);
-  const names = readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort();
-  const fragments = names.map((n) => parseStoryFragment(readFileSync(join(dir, n), 'utf8'), n));
+  const names = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort() : [];
   if (names.length === 0) {
     console.log('No pending story fragments.');
     return;
   }
+  if (check) {
+    console.error(`Pending story fragments (run \`npm run docs:release\`):\n${names.map((n) => `  ${FRAGMENT_DIR}/${n}`).join('\n')}`);
+    process.exit(1);
+  }
+  const fragments = names.map((n) => parseStoryFragment(readFileSync(join(dir, n), 'utf8'), n));
 
   // Compute everything first so a bad fragment changes nothing.
   const results = [];
