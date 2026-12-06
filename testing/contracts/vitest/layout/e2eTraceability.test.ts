@@ -162,3 +162,79 @@ describe('the allowlist of unlinked scenarios', () => {
     expect(violations.join('\n')).toMatch(/deleted-scenario.*no @e2e scenario/);
   });
 });
+
+// Characterisation of the parser: these cases already held when the contract was written.
+describe('which scenarios the contract covers', () => {
+  const ids = (root: string) => checkTraceability(root, []).map((violation) => /@scenario:([\w.-]+)/.exec(violation)?.[1]);
+
+  it('covers every scenario under a Feature or a Rule tagged @e2e, and only those', () => {
+    const root = repo({
+      features: {
+        'feature.feature': `@e2e\nFeature: All e2e\n\n  @scenario:from-feature\n  Scenario: Inherits from the feature\n    Then x\n`,
+        'rule.feature': `Feature: Some e2e
+
+  Rule: Browser rule
+    @e2e
+    Scenario: Own tag
+      Then x
+
+  Rule: Unit rule
+    @unit @scenario:not-e2e
+    Scenario: Not covered
+      Then x
+
+  @e2e
+  Rule: Tagged rule
+    @scenario:from-rule
+    Scenario: Inherits from the rule
+      Then x
+`,
+      },
+    });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations.some((violation) => violation.includes('Own tag') && violation.includes('<id>'))).toBe(true);
+    expect(ids(root)).toEqual(expect.arrayContaining(['from-feature', 'from-rule']));
+    expect(violations.join('\n')).not.toContain('not-e2e');
+  });
+
+  it('asks one link for a scenario outline, however many example rows it has', () => {
+    const outline = `Feature: Outline
+
+  @e2e @scenario:roles-see-notice
+  Scenario Outline: A <role> sees the notice
+    Then the <role> sees it
+
+    Examples:
+      | role      |
+      | member    |
+      | musician  |
+      | guest     |
+`;
+    const unlinked = repo({ features: { 'outline.feature': outline } });
+    const linked = repo({
+      features: { 'outline.feature': outline },
+      specs: {
+        'roles.spec.ts': `${SPEC_HEAD}
+for (const role of ['member', 'musician', 'guest']) {
+  test(\`\${role} sees the notice\`, { tag: '@scenario:roles-see-notice' }, async () => {});
+}
+`,
+      },
+    });
+
+    expect(ids(unlinked)).toEqual(['roles-see-notice']);
+    expect(checkTraceability(linked, [])).toEqual([]);
+  });
+
+  it('covers an outline whose Examples block carries the @e2e tag', () => {
+    const root = repo({
+      features: {
+        'examples.feature': `Feature: Examples\n\n  @scenario:examples-tagged\n  Scenario Outline: Tagged on its examples\n    Then <x>\n\n    @e2e\n    Examples:\n      | x |\n      | 1 |\n`,
+      },
+    });
+
+    expect(ids(root)).toEqual(['examples-tagged']);
+  });
+});
