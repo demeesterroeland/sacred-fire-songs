@@ -1,6 +1,6 @@
 // Story 8.1.2 (#708): token queries. RLS lets an admin read every token, so the settings list filters on the owner.
 import { describe, expect, it } from 'vitest';
-import { fakeClient } from './fakeClient';
+import { fakeClient } from '../../../../fixtures/supabase/fakeClient';
 
 async function load() {
   const path = '@/lib/tokens/serverQueries';

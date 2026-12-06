@@ -1,6 +1,6 @@
 // Story 8.1.2 (#708): revoking marks only the member's own, still active token.
 import { describe, expect, it } from 'vitest';
-import { fakeClient } from './fakeClient';
+import { fakeClient } from '../../../../fixtures/supabase/fakeClient';
 
 async function load() {
   const mod = await import('@/lib/tokens/serverQueries');
