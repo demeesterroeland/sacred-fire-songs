@@ -1,7 +1,7 @@
 "use client";
 
 import { returnFocusToTake } from "@/lib/a11y/returnFocusToTake";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,17 +11,20 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  updateSingerAttribution,
   searchUsersForSharing,
   getOwnSingerEmail,
   type UserProfileSummary,
   type UserRecording,
 } from "@/lib/actions/rehearsal";
+import { updateSingerAttribution } from "@/lib/actions/singerAttribution";
 import { useLocale } from "@/context/LocaleContext";
 import { toast } from "sonner";
 import { Mic, Search, Music, Loader2, UserX } from "lucide-react";
 import { actionErrorMessage } from '@/lib/errors/actionError';
 import { Button } from "@/components/ui/button";
+
+/** The server's answer when the take got another singer profile after this dialog loaded (Story 3.6.8, #675). */
+const CHANGED_MEANWHILE = "The singer of this take changed in the meantime.";
 
 interface RecordingAttributionModalProps {
   recording: UserRecording | null;
@@ -37,6 +40,7 @@ export default function RecordingAttributionModal({
   onAttributionUpdated,
 }: RecordingAttributionModalProps) {
   const { t } = useLocale();
+  const emailHintId = useId();
   const [isUnregistered, setIsUnregistered] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<UserProfileSummary[]>([]);
@@ -130,7 +134,9 @@ export default function RecordingAttributionModal({
         singerName = selectedUser.full_name || null;
       }
 
+      // The profile the dialog loaded: the server refuses the save when the take was linked meanwhile.
       const res = await updateSingerAttribution(recording.id, {
+        expectedSingerProfileId: recording.singer_profile_id ?? null,
         singerProfileId,
         singerName,
         singerEmail,
@@ -142,6 +148,11 @@ export default function RecordingAttributionModal({
         onClose();
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
+        if (res.error === CHANGED_MEANWHILE) {
+          // What the dialog shows is out of date: reload the take list and let the owner start again.
+          onAttributionUpdated?.();
+          onClose();
+        }
       }
     } catch {
       toast.error(t("recording.attribution.error"));
@@ -154,6 +165,7 @@ export default function RecordingAttributionModal({
     setIsSubmitting(true);
     try {
       const res = await updateSingerAttribution(recording.id, {
+        expectedSingerProfileId: recording.singer_profile_id ?? null,
         singerProfileId: null,
         singerName: null,
         singerEmail: null,
@@ -165,6 +177,10 @@ export default function RecordingAttributionModal({
         onClose();
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
+        if (res.error === CHANGED_MEANWHILE) {
+          onAttributionUpdated?.();
+          onClose();
+        }
       }
     } catch {
       toast.error(t("recording.attribution.error"));
@@ -302,8 +318,12 @@ export default function RecordingAttributionModal({
                 onChange={(e) => setCustomEmail(e.target.value)}
                 placeholder={t("recording.attribution.emailPlaceholder")}
                 aria-label={t("recording.attribution.emailPlaceholder")}
+                aria-describedby={emailHintId}
                 className="w-full px-3 py-2 bg-bg border border-line-strong rounded-control text-sm text-fg placeholder:text-fg-subtle"
               />
+              <p id={emailHintId} className="mt-1 text-caption text-fg-muted">
+                {t("recording.attribution.emailHint")}
+              </p>
             </div>
           </div>
         )}
