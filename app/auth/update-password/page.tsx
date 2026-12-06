@@ -1,7 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState, Suspense } from 'react';
 import { Lock, ShieldCheck, ArrowRight } from "lucide-react";
 import Link from 'next/link';
@@ -15,6 +15,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { authNoticeKey, PASSWORD_CHANGE_REQUIRED_NOTICE } from '@/lib/auth/notice';
 import { errorMessage } from '@/lib/errors/errorCode';
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { hardNavigate } from '@/lib/auth/hardNavigate';
 import { CHANGE_PASSWORD_ENDPOINT, FORCED_PASSWORD_PATH } from '@/lib/auth/forcedPasswordChange';
 import type { ChangePasswordError } from '@/lib/auth/changePassword';
 import type { TranslationKey } from '@/messages/en';
@@ -41,7 +42,6 @@ function UpdatePasswordContent() {
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const searchParams = useSearchParams();
-    const router = useRouter();
     const message = searchParams.get('message');
     const messageKey = authNoticeKey(message);
     const forced = message === PASSWORD_CHANGE_REQUIRED_NOTICE;
@@ -78,8 +78,8 @@ function UpdatePasswordContent() {
             window.dispatchEvent(new Event("auth-role-change"));
 
             // `signedIn: false`: the password is set, but the server could not start a new session; sign in with it.
-            router.push(result.signedIn === false ? `/auth/login?next=${encodeURIComponent(target)}` : target);
-            router.refresh();
+            // Full page load, not `router.push`: the client router may hold a prefetched redirect back to this page.
+            hardNavigate(result.signedIn === false ? `/auth/login?next=${encodeURIComponent(target)}` : target);
         } catch (error: unknown) {
             setError(errorMessage(error, t, 'common.errorOccurred'));
         } finally {
@@ -90,8 +90,7 @@ function UpdatePasswordContent() {
     const handleSignOut = async () => {
         await createClient().auth.signOut();
         window.dispatchEvent(new Event("auth-role-change"));
-        router.push('/auth/login');
-        router.refresh();
+        hardNavigate('/auth/login');
     };
 
     return (
