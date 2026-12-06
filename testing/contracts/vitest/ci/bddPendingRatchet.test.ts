@@ -55,3 +55,14 @@ describe('CI runs the ratchet acceptance scenario', () => {
     expect((profiles['ci-gate'] as { tags?: string }).tags).toContain('@story-10.1.16');
   });
 });
+
+describe('CI keeps the reports the ratchet read', () => {
+  it('uploads the seed reports from the db job, also when the ratchet fails', () => {
+    const upload = steps.find(
+      (s) => s.job === 'db' && s.step.uses?.startsWith('actions/upload-artifact@') && String(s.step.with?.path).includes('reports/cucumber/'),
+    );
+
+    expect(upload, 'upload step in job db').toBeDefined();
+    expect(upload!.step.if).toBe('always()');
+  });
+});
