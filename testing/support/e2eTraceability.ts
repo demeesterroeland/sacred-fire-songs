@@ -160,6 +160,6 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
     );
   const stale = [...new Set(allowlist)]
     .filter((id) => linked.has(id) && declared.has(id))
-    .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but a Playwright test links to it now: remove it from the allowlist`);
+    .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
   return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale];
 }
