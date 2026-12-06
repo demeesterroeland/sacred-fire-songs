@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(109);
+SELECT plan(110);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -22,6 +22,15 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'singer_invitations' AND policyname NOT LIKE 'Suspended accounts cannot %'),
   'no policy opens singer_invitations to members'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_index x
+    JOIN pg_attribute a ON a.attrelid = x.indrelid AND a.attnum = x.indkey[0]
+    WHERE x.indrelid = 'public.singer_invitations'::regclass AND a.attname = 'recording_id'
+  ),
+  'recording_id has an index: deleting a take does not scan the whole record'
 );
 
 SELECT ok(
