@@ -1173,6 +1173,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "errors.accessDenied": "У вас нет прав на это действие.",
   "errors.versionNotSaved": "Ничего не сохранено: ты не можешь изменять эту версию. Обратись к администратору.",
   "errors.sourceNotCorrected": "Версия сохранена, но её источник не исправлен. Источник может исправить только администратор.",
+  "errors.artistNotSaved": "Ничего не сохранено: не удалось добавить исполнителя. Попробуйте ещё раз.",
   "errors.playlistNotFound": "Этого плейлиста больше нет.",
   "errors.songNotFound": "Эта песня не найдена.",
   "errors.smartPlaylistLocked": "Этот плейлист обновляется автоматически, его нельзя изменить.",

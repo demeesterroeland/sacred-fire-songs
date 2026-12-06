@@ -1169,6 +1169,7 @@ const en = {
   "errors.accessDenied": "You don't have permission to do that.",
   "errors.versionNotSaved": "Nothing was saved: you may not change this version. Ask an admin.",
   "errors.sourceNotCorrected": "The version is saved, but its source was not corrected. Only an admin can correct a source.",
+  "errors.artistNotSaved": "Nothing was saved: an artist could not be added. Please try again.",
   "errors.playlistNotFound": "This playlist no longer exists.",
   "errors.songNotFound": "This song could not be found.",
   "errors.smartPlaylistLocked": "This playlist is kept up to date automatically and cannot be changed.",
