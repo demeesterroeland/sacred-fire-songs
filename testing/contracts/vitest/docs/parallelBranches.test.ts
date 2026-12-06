@@ -207,4 +207,23 @@ describe('two parallel story branches', () => {
     );
     expect(git(cwd, 'status', '--porcelain', 'docs/logbook/stories.d')).toMatch(/D docs\/logbook\/stories\.d\/102-x\.md\n.*D docs\/logbook\/stories\.d\/103-x\.md/);
   });
+
+  // #791: a bad changelog fragment must stop the release before any step writes.
+  it('npm run docs:release writes nothing when a changelog fragment is invalid', () => {
+    const cwd = join(tmp, 'bad-changelog');
+    mkdirSync(cwd);
+    cpSync(join(REPO, 'scripts/docs'), join(cwd, 'scripts/docs'), { recursive: true });
+    cpSync(join(REPO, 'package.json'), join(cwd, 'package.json'));
+    write(cwd, EPICS, epics);
+    write(cwd, DESIGN, design);
+    write(cwd, 'docs/logbook/stories.d/102-x.md', storyFile('6.1.2', '102'));
+    write(cwd, 'docs/logbook/changelog.d/102-bad.md', 'file: docs/logbook/epic&user stories.md\ndate: 2026-12-06\nno front matter\n');
+
+    const run = spawnSync('npm', ['run', '--silent', 'docs:release'], { cwd, env: GIT_ENV, encoding: 'utf8' });
+
+    expect(run.status).not.toBe(0);
+    expect(read(cwd, EPICS)).toBe(epics);
+    expect(read(cwd, DESIGN)).toBe(design);
+    expect(read(cwd, 'docs/logbook/stories.d/102-x.md')).toBe(storyFile('6.1.2', '102'));
+  });
 });
