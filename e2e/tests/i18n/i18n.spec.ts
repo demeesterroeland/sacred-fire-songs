@@ -152,7 +152,10 @@ test.describe('Interface language @i18n', () => {
 
       const signIn = async (dict: Dict) => {
         await page.goto('/auth/login');
-        await page.getByRole('button', { name: dict['auth.login.switchToPassword'] }).click();
+        const switchToPassword = page.getByRole('button', { name: dict['auth.login.switchToPassword'] });
+        if (await switchToPassword.isVisible()) {
+          await switchToPassword.click();
+        }
         await page.locator('#email').fill(email);
         await page.locator('#password').fill(passwordFor('musician'));
         await page.getByRole('button', { name: dict['auth.login.submit'], exact: true }).click();
