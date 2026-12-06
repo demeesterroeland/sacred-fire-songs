@@ -14,9 +14,10 @@ interface Props {
   /**
    * `resendable`: the person was invited and has not confirmed the link. `confirmed`: the link was used (or the
    * account was created with a one-time password) but the person never signed in: no resend, a one-time password instead.
-   * Decided on the server from the auth user (`fetchInvitationPanelState`).
+   * Decided on the server from the auth user (`fetchInvitationPanelState`). `null`: nothing to offer; the panel
+   * stays only while a message of the last attempt is on screen (the refresh after a refusal can end the invitation).
    */
-  state: 'resendable' | 'confirmed';
+  state: 'resendable' | 'confirmed' | null;
 }
 
 type Outcome = { kind: 'sent'; text: string } | { kind: 'error'; text: string } | null;
@@ -53,6 +54,9 @@ export default function AdminUserInvitationControl({ userId, email, state }: Pro
     }
   };
 
+  // Nothing to offer and nothing to say: no panel.
+  if (!state && !outcome) return null;
+
   return (
     <section
       aria-labelledby="admin-invitation-heading"
@@ -63,28 +67,32 @@ export default function AdminUserInvitationControl({ userId, email, state }: Pro
         {t('admin.invitation.heading')}
       </h2>
 
-      {state === 'confirmed' ? (
+      {state === 'confirmed' && (
         <p className="text-meta text-fg-muted" data-testid="admin-invitation-confirmed">
           {t('admin.invitation.confirmedNote')}
         </p>
-      ) : (
+      )}
+      {state === 'resendable' && (
         <>
           <p className="text-body text-fg-muted">{t('admin.invitation.note')}</p>
           <Button type="button" variant="outline" onClick={send} disabled={pending} data-testid="admin-invitation-resend">
             <Mail aria-hidden="true" />
             {pending ? t('admin.invitation.working') : t('admin.invitation.action')}
           </Button>
-          {outcome?.kind === 'sent' && (
-            <p role="status" className="text-meta text-fg" data-testid="admin-invitation-sent">
-              {outcome.text}
-            </p>
-          )}
-          {outcome?.kind === 'error' && (
-            <p role="alert" className="text-meta text-danger" data-testid="admin-invitation-error">
-              {outcome.text}
-            </p>
-          )}
         </>
+      )}
+
+      {/* One place for the message, whatever the state: the refresh after a refusal can change the state, and the
+          message (announced by its role) must not vanish or be rebuilt with it. */}
+      {outcome?.kind === 'sent' && (
+        <p role="status" className="text-meta text-fg" data-testid="admin-invitation-sent">
+          {outcome.text}
+        </p>
+      )}
+      {outcome?.kind === 'error' && (
+        <p role="alert" className="text-meta text-danger" data-testid="admin-invitation-error">
+          {outcome.text}
+        </p>
       )}
     </section>
   );

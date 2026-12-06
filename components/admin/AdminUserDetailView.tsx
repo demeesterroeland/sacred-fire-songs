@@ -142,7 +142,7 @@ export default function AdminUserDetailView({ user, viewerId, auditLog, invitati
         suspensionReason={user.suspension_reason}
         isSelf={viewerId === user.id}
       />
-      {invitation && <AdminUserInvitationControl userId={user.id} email={user.email} state={invitation} />}
+      <AdminUserInvitationControl userId={user.id} email={user.email} state={invitation} />
       <AdminUserOtpControl
         userId={user.id}
         displayName={displayName}
