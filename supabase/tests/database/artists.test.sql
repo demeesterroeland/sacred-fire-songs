@@ -2,7 +2,7 @@ BEGIN;
 
 -- Story 7.1.12 / D1.5 (#751): saving a song finds or creates its artist categories through
 -- public.fn_ensure_artist_categories. Names match literally (no wildcards), ignoring case and spacing.
-SELECT plan(11);
+SELECT plan(12);
 
 -- Seeded member: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13
 INSERT INTO public.categories (name, slug, emoji)
@@ -80,6 +80,8 @@ SELECT is(
 );
 
 -- A name without Latin letters gets a URL-friendly slug derived from the name, not from the clock.
+-- (Created in its own statement: a statement does not see rows inserted by a function it calls.)
+SELECT isnt(public.fn_ensure_artist_categories(ARRAY['Пгтап Иван']), ARRAY[]::uuid[], 'a name without Latin letters is saved');
 SELECT matches(
   (SELECT slug FROM public.categories WHERE id = (public.fn_ensure_artist_categories(ARRAY['Пгтап Иван']))[1]),
   '^artist-[a-z0-9]+(-[a-z0-9]+)*$',

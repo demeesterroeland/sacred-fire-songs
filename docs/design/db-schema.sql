@@ -600,6 +600,31 @@ $$;
 COMMENT ON FUNCTION public.fn_artist_name_key(text) IS
   'Story 7.1.12 (#751): normalised artist name (lower case, single spaces, trimmed; accents kept).';
 
+-- The base slug of a new artist: "artist-" and the name in lower case without accents, words joined by "-"
+-- (same as slugifyArtist in lib/songs/artistUtils.ts). A name without Latin letters or digits ("Иван") gets
+-- a stable hash of its normalised name instead of an empty slug.
+CREATE OR REPLACE FUNCTION public.fn_artist_slug(p_name text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = ''
+AS $$
+  SELECT 'artist-' || coalesce(
+    nullif(
+      btrim(
+        regexp_replace(
+          regexp_replace(normalize(lower(p_name), NFD), '[\u0300-\u036f]', '', 'g'),
+          '[^a-z0-9]+', '-', 'g'),
+        '-'),
+      ''),
+    left(md5(public.fn_artist_name_key(p_name)), 12)
+  );
+$$;
+
+COMMENT ON FUNCTION public.fn_artist_slug(text) IS
+  'Story 7.1.12 (#751): base slug of a new artist (accent-folded; a hash of the normalised name when no Latin letter or digit is left).';
+
 -- One artist per normalised name under a parent.
 CREATE UNIQUE INDEX IF NOT EXISTS categories_artist_name_key
   ON public.categories (parent_id, public.fn_artist_name_key(name))
@@ -620,6 +645,7 @@ DECLARE
   v_name text;
   v_slug text;
   v_id uuid;
+  v_attempt integer;
   v_ids uuid[] := ARRAY[]::uuid[];
 BEGIN
   IF p_names IS NULL OR cardinality(p_names) = 0 THEN
@@ -646,26 +672,29 @@ BEGIN
     LIMIT 1;
 
     IF v_id IS NULL THEN
-      v_slug := 'artist-' || btrim(
-        regexp_replace(
-          regexp_replace(normalize(lower(v_name), NFD), '[̀-ͯ]', '', 'g'),
-          '[^a-z0-9]+', '-', 'g'),
-        '-');
+      -- The slug: the base slug, or the first free "<base>-2", "<base>-3", ... when another artist
+      -- ("Jose" for "José") already has it.
+      v_attempt := 1;
+      LOOP
+        v_slug := public.fn_artist_slug(v_name) || CASE WHEN v_attempt > 1 THEN '-' || v_attempt ELSE '' END;
 
-      INSERT INTO public.categories (name, slug, emoji, parent_id)
-      VALUES (v_name, v_slug, '👤', v_parent)
-      ON CONFLICT DO NOTHING
-      RETURNING id INTO v_id;
+        INSERT INTO public.categories (name, slug, emoji, parent_id)
+        VALUES (v_name, v_slug, '👤', v_parent)
+        ON CONFLICT DO NOTHING
+        RETURNING id INTO v_id;
+        EXIT WHEN v_id IS NOT NULL;
 
-      -- A concurrent save may have created the same artist in the meantime.
-      IF v_id IS NULL THEN
+        -- Nothing inserted: a concurrent save created this artist in the meantime, or the slug is taken.
         SELECT id INTO v_id
         FROM public.categories
         WHERE parent_id = v_parent
           AND public.fn_artist_name_key(name) = public.fn_artist_name_key(v_name)
         ORDER BY created_at NULLS LAST, id
         LIMIT 1;
-      END IF;
+        EXIT WHEN v_id IS NOT NULL OR v_attempt >= 100;
+
+        v_attempt := v_attempt + 1;
+      END LOOP;
     END IF;
 
     IF v_id IS NULL THEN

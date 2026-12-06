@@ -166,10 +166,13 @@ Then("the new artist's slug is the same when the name is saved again", async fun
       JSON.stringify({ sub: member, role: 'authenticated' }),
     ]);
     await db.query('SET LOCAL ROLE authenticated');
-    const { rows } = await db.query<{ slug: string }>(
-      `SELECT c.slug FROM public.categories c WHERE c.id = (public.fn_ensure_artist_categories($1::text[]))[1]`,
-      [[first.name]]
-    );
+    // Two statements: a statement does not see rows inserted by a function it calls.
+    const ids = await db.query<{ ids: string[] }>('SELECT public.fn_ensure_artist_categories($1::text[]) AS ids', [
+      [first.name],
+    ]);
+    const { rows } = await db.query<{ slug: string }>('SELECT slug FROM public.categories WHERE id = $1', [
+      ids.rows[0].ids[0],
+    ]);
     assert.equal(rows[0]?.slug, first.slug);
   } finally {
     await db.query('ROLLBACK TO SAVEPOINT artist_again');
