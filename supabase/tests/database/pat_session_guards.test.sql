@@ -3,7 +3,7 @@
 -- for an admin with every scope, and a token session cannot read or change tokens.
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(18);
 
 INSERT INTO public.personal_access_tokens
   (id, owner_id, name, token_hash, token_prefix, scopes, expires_at)
@@ -76,6 +76,19 @@ SELECT is_empty(
 SELECT is_empty(
   $$UPDATE public.personal_access_tokens SET revoked_at = now() RETURNING id$$,
   'admin token session: cannot revoke tokens'
+);
+
+-- Direct profile updates bypass the functions above; the profile triggers refuse them.
+SELECT throws_ok(
+  $$UPDATE public.profiles SET role = 'admin' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
+  '42501', 'This profile field cannot be changed',
+  'admin token session: a direct role update is refused'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
+  '42501', 'This profile field cannot be changed',
+  'admin token session: a direct status update is refused'
 );
 
 RESET ROLE;

@@ -2,7 +2,7 @@
 -- token owner and scopes for the app server; only the service role may call it.
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(15);
 
 -- Fixtures: one token per state. The plain tokens are known here so the hashes match the
 -- app side (sha256 hex of the full `sfs_pat_…` string).
@@ -103,6 +103,19 @@ SELECT is_empty(
   $$SELECT * FROM public.fn_resolve_pat(
       encode(extensions.digest('sfs_pat_suspendedsuspendedsuspendedsuspendedsuspende', 'sha256'), 'hex'))$$,
   'fn_resolve_pat: a token of an owner banned in Auth resolves to nothing'
+);
+
+RESET ROLE;
+
+-- Deleted in Auth (soft delete): refused too.
+UPDATE auth.users SET banned_until = NULL, deleted_at = now() WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12';
+
+SET LOCAL ROLE service_role;
+
+SELECT is_empty(
+  $$SELECT * FROM public.fn_resolve_pat(
+      encode(extensions.digest('sfs_pat_suspendedsuspendedsuspendedsuspendedsuspende', 'sha256'), 'hex'))$$,
+  'fn_resolve_pat: a token of an owner deleted in Auth resolves to nothing'
 );
 
 RESET ROLE;
