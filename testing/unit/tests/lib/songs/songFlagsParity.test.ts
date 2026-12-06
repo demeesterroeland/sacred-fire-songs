@@ -11,14 +11,22 @@ import { songFlags, versionHasMelody, type VersionFlagSource } from '@/lib/songs
 
 const MIGRATIONS = path.resolve(process.cwd(), 'supabase/migrations');
 
+/** Of migrations in any order, the newest one that (re)defines public.fn_has_chords. */
+function pickRuleMigration(migrations: { name: string; sql: string }[]): string | undefined {
+  return [...migrations]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((m) => m.sql)
+    .find((sql) => /create or replace function public\.fn_has_chords\(/i.test(sql));
+}
+
 /** The migration that defines the permanent rule (pure functions only, so PGlite can load it as a whole). */
 function ruleMigration(): string | undefined {
-  return fs
-    .readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
-    .sort()
-    .map((f) => fs.readFileSync(path.join(MIGRATIONS, f), 'utf8'))
-    .find((sql) => /create or replace function public\.fn_has_chords\(/i.test(sql));
+  return pickRuleMigration(
+    fs
+      .readdirSync(MIGRATIONS)
+      .filter((f) => f.endsWith('.sql'))
+      .map((name) => ({ name, sql: fs.readFileSync(path.join(MIGRATIONS, name), 'utf8') }))
+  );
 }
 
 const CHORD_SAMPLES = [
@@ -59,12 +67,12 @@ const CHORD_SAMPLES = [
   'C/G7 Am\nwords',
   'Csus/Dsus words here now\nmore',
   // A leading BOM and U+0085: JS and SQL must split a line the same way.
-  '﻿Am G\nwords',
-  'Am﻿G\nwords',
+  '\uFEFFAm G\nwords',
+  'Am\uFEFFG\nwords',
   'Am\u0085G\nwords',
-  'Am G\nwords',
-  'Am G\nwords',
-  '﻿[Am]la',
+  'Am\u00a0G\nwords',
+  'Am\u2003G\nwords',
+  '\uFEFF[Am]la',
   '{title: x}\nAm   G   F\nSome words here',
   'C  G/B  Am7\nlyrics follow',
   'G (intro)\nwords',
