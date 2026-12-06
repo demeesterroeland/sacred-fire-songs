@@ -133,3 +133,49 @@ describe('RecordingAttributionModal: the address field', () => {
     expect(en['recording.attribution.emailHint']).toMatch(/song/i);
   });
 });
+
+// Review S4 of #842: a save can take many seconds while Cancel stays enabled. The answer of a save that
+// belongs to a dialog that is gone must not close the dialog of another take.
+describe('RecordingAttributionModal: a slow save', () => {
+  const slow = () => {
+    let release!: (v: { success: boolean }) => void;
+    singer.updateSingerAttribution.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
+    return () => release({ success: true });
+  };
+
+  it('does not close the dialog of another take when its own dialog was cancelled before the answer came', async () => {
+    const release = slow();
+    const closeFirst = vi.fn();
+    const refresh = vi.fn();
+    const { rerender } = render(<RecordingAttributionModal recording={unlinked} isOpen onClose={closeFirst} onAttributionUpdated={refresh} />);
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
+    // The owner cancels (the parent unmounts the dialog) and opens another take's dialog.
+    rerender(<></>);
+    const closeSecond = vi.fn();
+    render(<RecordingAttributionModal recording={{ ...unlinked, id: 'r2' } as UserRecording} isOpen onClose={closeSecond} onAttributionUpdated={vi.fn()} />);
+    release();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(closeFirst).not.toHaveBeenCalled();
+    expect(closeSecond).not.toHaveBeenCalled();
+  });
+
+  it('does not close the dialog either when the same dialog was reused for another take', async () => {
+    const release = slow();
+    const onClose = vi.fn();
+    const refresh = vi.fn();
+    const { rerender } = render(<RecordingAttributionModal recording={unlinked} isOpen onClose={onClose} onAttributionUpdated={refresh} />);
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
+    rerender(<RecordingAttributionModal recording={{ ...unlinked, id: 'r2' } as UserRecording} isOpen onClose={onClose} onAttributionUpdated={refresh} />);
+    release();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('still closes its own dialog when the answer comes while it is open', async () => {
+    const release = slow();
+    const { onClose } = open(unlinked);
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
+    release();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+});
