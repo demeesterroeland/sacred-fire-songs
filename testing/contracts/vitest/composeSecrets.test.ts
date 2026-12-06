@@ -54,4 +54,10 @@ describe('docker-compose.yml app secrets (#709)', () => {
     expect(envExample).not.toMatch(/^\s*SUPABASE_JWT_SECRET\s*=/m);
     expect(envExample).toMatch(/^#\s*SUPABASE_JWT_SECRET=/m);
   });
+
+  it('.env.example sets no JWT_SECRET, so copying it never enables tokens with the public demo secret (#808)', () => {
+    expect(envExample).not.toMatch(/^\s*JWT_SECRET\s*=/m);
+    expect(envExample).toMatch(/^#\s*JWT_SECRET=\s*$/m);
+    expect(envExample).not.toContain('super-secret-jwt-token');
+  });
 });
