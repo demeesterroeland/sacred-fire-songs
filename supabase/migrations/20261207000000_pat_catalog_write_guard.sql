@@ -53,4 +53,21 @@ CREATE POLICY "Token sessions cannot delete version sources" ON public.song_vers
   AS RESTRICTIVE FOR DELETE TO authenticated
   USING (NOT (SELECT public.fn_is_pat_session()));
 
+-- Songs: a token session writes its owner's songs only (an admin's right to every song does not count), and it
+-- never deletes a song: no token tool deletes (Epic 8.1), and a delete takes other members' playlist items and
+-- recordings with it.
+DROP POLICY IF EXISTS "Token sessions insert only own songs" ON public.compositions;
+CREATE POLICY "Token sessions insert only own songs" ON public.compositions
+  AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()) OR owner_id = (SELECT auth.uid()));
+DROP POLICY IF EXISTS "Token sessions update only own songs" ON public.compositions;
+CREATE POLICY "Token sessions update only own songs" ON public.compositions
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()) OR owner_id = (SELECT auth.uid()))
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()) OR owner_id = (SELECT auth.uid()));
+DROP POLICY IF EXISTS "Token sessions cannot delete songs" ON public.compositions;
+CREATE POLICY "Token sessions cannot delete songs" ON public.compositions
+  AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()));
+
 COMMIT;
