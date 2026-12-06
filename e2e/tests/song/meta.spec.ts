@@ -32,7 +32,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('Lyrics above the fold on five seeded songs', { tag: '@scenario:6.1.7-lyrics-above-fold' }, { tag: '@scenario:6.1.7-lyrics-above-fold' }, async ({ page }) => {
+test('Lyrics above the fold on five seeded songs', { tag: '@scenario:6.1.7-lyrics-above-fold' }, async ({ page }) => {
   // Quarantined: with some seeded authors the row overflows on both projects at 390 px (#812).
   test.fixme(true, '#812: song meta row overflows on a 390 px phone');
   expect(songs.length).toBeGreaterThan(0);

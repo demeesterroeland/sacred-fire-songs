@@ -87,6 +87,8 @@ export interface PlaywrightLinks {
   links: PlaywrightLink[];
   /** `tag` options with an entry that is not a string literal: the contract cannot read them. */
   unreadable: string[];
+  /** `test(...)` and `test.describe(...)` calls whose body Playwright ignores, because it comes after argument 3. */
+  misplaced: string[];
 }
 
 const TEST_CALL = /^test(\.(only|skip|fixme|fail))?$/;
@@ -142,7 +144,7 @@ function quarantineIn(body: ts.Node): string | null {
 /** The scenario ids a spec file links to: tags of a test, and tags of every `test.describe` around it. */
 function linksOf(file: string, source: string): PlaywrightLinks {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  const result: PlaywrightLinks = { links: [], unreadable: [] };
+  const result: PlaywrightLinks = { links: [], unreadable: [], misplaced: [] };
   const locationOf = (node: ts.Node) => `${file}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
 
   const idsOf = (call: ts.CallExpression): string[] =>
@@ -162,6 +164,11 @@ function linksOf(file: string, source: string): PlaywrightLinks {
     const body = ts.isCallExpression(node) ? node.arguments[node.arguments.length - 1] : undefined;
     if (ts.isCallExpression(node) && isFunction(body)) {
       const callee = node.expression.getText();
+      if (node.arguments.length > 3 && (DESCRIBE_CALL.test(callee) || TEST_CALL.test(callee))) {
+        result.misplaced.push(
+          `${locationOf(node)} passes the body of ${callee}(...) as argument ${node.arguments.length}: Playwright only runs a body that is argument 2 or 3`,
+        );
+      }
       if (DESCRIBE_CALL.test(callee)) {
         const inner = {
           ids: [...scope.ids, ...idsOf(node)],
@@ -185,7 +192,11 @@ export function readPlaywrightLinks(root: string): PlaywrightLinks {
   const files = filesUnder(root, SPECS_DIR, '.spec.ts').map((file) =>
     linksOf(file, readFileSync(path.join(root, file), 'utf8')),
   );
-  return { links: files.flatMap((file) => file.links), unreadable: files.flatMap((file) => file.unreadable) };
+  return {
+    links: files.flatMap((file) => file.links),
+    unreadable: files.flatMap((file) => file.unreadable),
+    misplaced: files.flatMap((file) => file.misplaced),
+  };
 }
 
 const describeScenario = (scenario: E2eScenario) =>
@@ -195,7 +206,7 @@ const describeScenario = (scenario: E2eScenario) =>
 export function checkTraceability(root: string, allowlist: readonly string[]): string[] {
   const listed = new Set(allowlist);
   const scenarios = readE2eScenarios(root);
-  const { links, unreadable } = readPlaywrightLinks(root);
+  const { links, unreadable, misplaced } = readPlaywrightLinks(root);
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
   const proven = new Set(links.filter((link) => !link.quarantine).map((link) => link.id));
   const quarantined = (id: string) => links.filter((link) => link.id === id && link.quarantine);
@@ -230,5 +241,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const stale = entries
     .filter((id) => declared.has(id) && proven.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable];
+  return [...untagged, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable, ...misplaced];
 }

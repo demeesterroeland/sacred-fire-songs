@@ -91,6 +91,7 @@ An id has no `@` after its first character, so a link never changes which tests 
 - an `@e2e` scenario has no id, an id is not valid, or two scenarios share an id;
 - an `@e2e` scenario has no linked test and is not on the allowlist;
 - a test links to an id that no `@e2e` scenario carries, or its `tag` is not a string literal;
+- a `test(...)` or `test.describe(...)` call passes its body after the third argument (Playwright never runs that body);
 - an allowlisted scenario is linked now, or no longer exists (**stale entry**: delete it).
 
 `testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids] }`; it holds 25 scenarios today
