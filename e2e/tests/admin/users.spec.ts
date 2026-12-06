@@ -186,7 +186,8 @@ test.describe('Admin users – details and contributions (AC 2)', () => {
     await page.waitForURL(/\/admin\/users\/[0-9a-f-]{36}$/);
 
     await expect(page.getByText(ROLES.gatekeeper.email)).toBeVisible();
-    await expect(page.getByText('Gatekeeper', { exact: true })).toBeVisible();
+    // The role badge, not the <option> of the admin's role selector.
+    await expect(page.getByText('Gatekeeper', { exact: true }).and(page.locator(':not(option)'))).toBeVisible();
     await expect(page.getByText('Musician:')).toContainText('No');
     await expect(page.getByText('Joined:')).toBeVisible();
     await expect(page.getByText('Last Active:')).toBeVisible();

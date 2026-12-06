@@ -113,12 +113,6 @@ Then('both have a {string} trigger', function (this: SongBddWorld, event: string
   }
 });
 
-Then('both target the staging URL', function (this: SongBddWorld) {
-  for (const wf of ci(this).workflows) {
-    assert.match(wf.raw, /STAGING/, `${wf.file} does not reference staging configuration`);
-  }
-});
-
 // ── Jobs & steps ────────────────────────────────────────────────────────────
 Then(
   'it defines the jobs {string}, {string}, {string}, {string} and {string}',
@@ -139,9 +133,10 @@ Then('it runs Playwright with {string}', function (this: SongBddWorld, args: str
   );
 });
 
-Then('it reads the Supabase URL from the staging secrets', function (this: SongBddWorld) {
+Then('it starts a local Supabase stack and reads no secrets', function (this: SongBddWorld) {
   const wf = current(this);
-  assert.match(wf.raw, /secrets\.SUPABASE_(PROJECT_ID|URL)_STAGING/, `${wf.file} does not read the staging Supabase URL from secrets`);
+  assert.match(runScripts(wf).join('\n'), /supabase start\b[\s\S]*supabase db reset/, `${wf.file} does not start a local Supabase stack`);
+  assert.doesNotMatch(wf.raw, /secrets\./, `${wf.file} reads a secret`);
 });
 
 Then('it does not contain {string} followed by {string}', function (this: SongBddWorld, first: string, second: string) {
@@ -304,20 +299,6 @@ Then(
     assert.match(script, /if \[ -z "\$DENYLIST" \]; then[\s\S]*?exit 1/, `job "${job}" does not fail closed`);
   },
 );
-
-// ── Fail-closed E2E (story 5.1.2) ───────────────────────────────────────────
-When('the required staging secrets are absent', function () {
-  // Static contract: inspected in the Then step below.
-});
-
-Then('the job fails with a clear {string} error instead of being skipped', function (this: SongBddWorld, message: string) {
-  const wf = current(this);
-  const check = allSteps(wf).find((s) => /MISSING/.test(s.run ?? ''));
-  assert.ok(check, `${wf.file} has no secret availability check`);
-  assert.match(check.run ?? '', new RegExp(message, 'i'), `${wf.file} secret check does not report "${message}"`);
-  assert.match(check.run ?? '', /exit 1/, `${wf.file} secret check does not fail the job`);
-  assert.doesNotMatch(check.run ?? '', /secrets_available=false/, `${wf.file} still skips instead of failing`);
-});
 
 // ── Supply chain (story 5.1.12) ─────────────────────────────────────────────
 Then('every {string} reference to a third-party action is pinned to a 40-character commit SHA', function (this: SongBddWorld, _uses: string) {

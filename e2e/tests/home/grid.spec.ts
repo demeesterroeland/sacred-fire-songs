@@ -159,6 +159,9 @@ test.describe('Shared by me', () => {
   test('the Home count matches the rows on the Shared by me page, each naming the song and the member', async ({ page }) => {
     const db = new pg.Client({ connectionString: DATABASE_URL });
     await db.connect();
+    // The desktop and phone projects run this test at the same time against the same member:
+    // one share at a time, so the Home count and the page see exactly this test's share.
+    await db.query('SELECT pg_advisory_lock(3797001)');
     const { rows } = await db.query<{ id: string; title: string; name: string }>(
       `SELECT r.id, c.title, p.full_name AS name
          FROM public.user_recordings r
@@ -166,6 +169,8 @@ test.describe('Shared by me', () => {
          JOIN public.compositions c ON c.id = v.composition_id
          JOIN public.public_profiles p ON p.id = $2
         WHERE r.user_id = $1
+          -- A song the member can read: otherwise the row shows the take name instead of the title (random seed).
+          AND (c.is_public OR c.owner_id = $1)
           AND NOT EXISTS (SELECT 1 FROM public.recording_shares s WHERE s.recording_id = r.id AND s.shared_with_user_id = $2)
         ORDER BY r.created_at LIMIT 1`,
       [MEMBER_ID, GATEKEEPER_ID],
@@ -193,6 +198,7 @@ test.describe('Shared by me', () => {
       await expect(row).toHaveAttribute('href', `/recordings/${take.id}`);
     } finally {
       await db.query('DELETE FROM public.recording_shares WHERE id = $1', [share[0].id]);
+      await db.query('SELECT pg_advisory_unlock(3797001)');
       await db.end();
     }
   });
