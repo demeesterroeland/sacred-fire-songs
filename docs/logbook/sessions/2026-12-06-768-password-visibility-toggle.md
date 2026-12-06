@@ -3,7 +3,7 @@
 ## Tasks
 
 - [x] Create issue [#768](https://github.com/demeesterroeland/sacred-fire-songs/issues/768) under Epic 6.1 and branch `feat/768-password-visibility-toggle`
-- [x] Add BDD spec (`docs/testing/ux-v2-password-visibility.feature`) and red → green unit/RTL tests (`testing/unit/tests/auth/passwordVisibility.test.tsx`, `testing/unit/tests/design/soberAccount.test.tsx`)
+- [x] Add BDD spec (`testing/bdd/features/ux-v2-password-visibility.feature`) and red → green unit/RTL tests (`testing/unit/tests/components/auth/passwordVisibility.test.tsx`, `testing/unit/tests/lib/design/soberAccount.test.tsx`)
 - [x] Extract shared `PasswordInput` (`components/ui/password-input.tsx`) and replace all raw `type="password"` inputs across auth and security settings forms
 - [x] Sync design doc, epic & user stories, and changelog fragments
 - [ ] Run full CI verification suites and open PR into `develop`

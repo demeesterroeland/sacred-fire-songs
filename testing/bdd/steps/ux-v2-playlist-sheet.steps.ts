@@ -1,4 +1,4 @@
-// Story 6.1.30 / G8.1 (#414) — docs/testing/ux-v2-playlist-sheet.feature
+// Story 6.1.30 / G8.1 (#414) — testing/bdd/features/ux-v2-playlist-sheet.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { buildPickerRows, toggleMembership, type PickerRow } from '../../../lib/playlists/pickerModel';

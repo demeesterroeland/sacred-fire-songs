@@ -1,4 +1,4 @@
-// Story 6.2.6 (#509) — docs/testing/ux-v3-version-labels.feature (@unit scenarios)
+// Story 6.2.6 (#509) — testing/bdd/features/ux-v3-version-labels.feature (@unit scenarios)
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { DICTIONARIES, type Locale } from '../../../lib/i18n';

@@ -1,4 +1,4 @@
-// Story 6.1.33 / G9.1 (#417) — docs/testing/ux-v2-data-hygiene.feature
+// Story 6.1.33 / G9.1 (#417) — testing/bdd/features/ux-v2-data-hygiene.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { isTestFixtureTitle } from '../../../lib/seed/dataHygiene';

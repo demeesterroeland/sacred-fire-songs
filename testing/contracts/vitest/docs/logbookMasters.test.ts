@@ -9,7 +9,7 @@ import {
 } from '../../../../scripts/docs/lib/logbook.mjs';
 
 // Generated logbook masters = frozen history + marker line + fragments in date order (#670).
-// Spec: docs/testing/docs-fragments.feature.
+// Spec: testing/bdd/features/docs-fragments.feature.
 
 const TASKS = '# Tasks\n\n- [x] **Old work**\n    - [x] done\n\n';
 const WALK = '# Project Walkthrough & History\n\n## Old section\n\nOld text.\n';

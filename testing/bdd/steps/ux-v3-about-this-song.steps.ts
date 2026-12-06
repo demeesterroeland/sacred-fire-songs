@@ -1,4 +1,4 @@
-// Story 6.2.8 / G1.3 (#511) — docs/testing/ux-v3-about-this-song.feature
+// Story 6.2.8 / G1.3 (#511) — testing/bdd/features/ux-v3-about-this-song.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { songNoteParagraphs } from '../../../lib/songs/songNote';

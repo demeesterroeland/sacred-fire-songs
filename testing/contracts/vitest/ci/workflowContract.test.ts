@@ -17,7 +17,7 @@ import {
 } from '../../../support/workflowContract';
 
 // Contract-test helpers for Epic 5.1 (Gitflow CI/CD). Story-specific contracts
-// live in docs/testing/gitflow-cicd.feature (Cucumber profile "ci").
+// live in testing/bdd/features/gitflow-cicd.feature (Cucumber profile "ci").
 
 const FIXTURE = `
 name: Fixture
@@ -120,6 +120,23 @@ describe('current repository workflows', () => {
     const wf = loadWorkflow('e2e.yml');
     expect(triggersOnBranch(wf, 'pull_request', 'develop')).toBe(true);
     expect(triggersOnBranch(wf, 'pull_request', 'main')).toBe(true);
+  });
+
+  it('defines a db job running pgTAP, @seed BDD scenarios, and fresh-install schema verification', () => {
+    const wf = loadWorkflow('ci.yml');
+    const db = wf.jobs.db;
+    expect(db, 'ci.yml must define a db job').toBeDefined();
+
+    const steps = db?.steps ?? [];
+    const uses = steps.map((s) => s.uses).filter((u): u is string => Boolean(u));
+    const runs = steps.map((s) => s.run ?? '').join('\n');
+
+    expect(uses.some((u) => u.startsWith('supabase/setup-cli@'))).toBe(true);
+    expect(runs).toContain('supabase start');
+    expect(runs).toContain('supabase db reset');
+    expect(runs).toContain('npm run test:db');
+    expect(runs).toContain('npm run test:bdd:seed');
+    expect(runs).toContain('docs/design/db-schema.sql');
   });
 
   it('reports missing workflows instead of crashing', () => {

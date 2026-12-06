@@ -12,7 +12,7 @@ export interface ParsedChordPro {
  * Section labels such as `Chorus`, `Coro` or `Coda` do not match, so they are never shifted, and a bracketed
  * label like `[Chorus]` does not make a version "have chords". The transposer, the Chords switch and the
  * data migration `20261106180000_recompute_song_flags.sql` all use this one grammar; keep them in step
- * (testing/unit/tests/songs/flagsMigration.test.ts compares the SQL with this file).
+ * (testing/unit/tests/lib/songs/flagsMigration.test.ts compares the SQL with this file).
  */
 const CHORD_TOKEN = /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|-|°|ø|\d|#|b|\(|\))*(?:\/[A-G][#b]?)?$/;
 

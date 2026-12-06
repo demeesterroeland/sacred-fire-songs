@@ -1,4 +1,4 @@
-// Story 6.1.2 / G1.2 (#386) — docs/testing/ux-v2-song-rows.feature
+// Story 6.1.2 / G1.2 (#386) — testing/bdd/features/ux-v2-song-rows.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { joinMeta } from '../../../components/ui/meta-line';

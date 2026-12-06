@@ -1,4 +1,4 @@
-// Story 6.2.13 (#516) — docs/testing/ux-v3-language-switch.feature
+// Story 6.2.13 (#516) — testing/bdd/features/ux-v3-language-switch.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

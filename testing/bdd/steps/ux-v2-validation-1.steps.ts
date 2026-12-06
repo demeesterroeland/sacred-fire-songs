@@ -1,4 +1,4 @@
-// UX v2 validation round 1 — docs/testing/ux-v2-validation-1.feature (@unit scenarios)
+// UX v2 validation round 1 — testing/bdd/features/ux-v2-validation-1.feature (@unit scenarios)
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { endBelowFold } from '../../../lib/reader/autoScroll';

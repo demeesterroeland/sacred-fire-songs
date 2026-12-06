@@ -1,5 +1,5 @@
-// Story 6.1.42 (#768) — docs/testing/ux-v2-password-visibility.feature (@unit scenarios).
-// Rendered RTL interaction tests live in testing/unit/tests/auth/passwordVisibility.test.tsx.
+// Story 6.1.42 (#768) — testing/bdd/features/ux-v2-password-visibility.feature (@unit scenarios).
+// Rendered RTL interaction tests live in testing/unit/tests/components/auth/passwordVisibility.test.tsx.
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

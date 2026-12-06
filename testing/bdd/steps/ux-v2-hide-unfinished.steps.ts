@@ -1,4 +1,4 @@
-// Story 6.1.5 / G1.5 (#389) — docs/testing/ux-v2-hide-unfinished.feature
+// Story 6.1.5 / G1.5 (#389) — testing/bdd/features/ux-v2-hide-unfinished.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { FEATURES } from '../../../lib/features';

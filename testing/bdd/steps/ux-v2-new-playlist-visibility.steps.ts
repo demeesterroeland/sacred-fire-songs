@@ -1,4 +1,4 @@
-// Story 6.1.32 / G8.3 (#416) — docs/testing/ux-v2-new-playlist-visibility.feature
+// Story 6.1.32 / G8.3 (#416) — testing/bdd/features/ux-v2-new-playlist-visibility.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

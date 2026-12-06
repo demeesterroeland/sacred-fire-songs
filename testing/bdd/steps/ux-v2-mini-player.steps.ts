@@ -1,4 +1,4 @@
-// Story 6.1.12 / G3.1 (#396) — docs/testing/ux-v2-mini-player.feature
+// Story 6.1.12 / G3.1 (#396) — testing/bdd/features/ux-v2-mini-player.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

@@ -1,4 +1,4 @@
-// Story 6.1.9 / G2.4 (#393) — docs/testing/ux-v2-song-action-bar.feature
+// Story 6.1.9 / G2.4 (#393) — testing/bdd/features/ux-v2-song-action-bar.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

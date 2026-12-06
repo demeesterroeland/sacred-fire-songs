@@ -1,23 +1,7 @@
 {
   "default": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/admin-invite-users.feature",
-      "docs/testing/admin-regenerate-otp.feature",
-      "docs/testing/admin-suspend-users.feature",
-      "docs/testing/admin-user-roles.feature",
-      "docs/testing/playlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/recording-sharing.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature",
-      "docs/testing/playlist-rename.feature",
-      "docs/testing/supabase-api-proxy.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -34,23 +18,7 @@
   },
   "unit": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/admin-invite-users.feature",
-      "docs/testing/admin-regenerate-otp.feature",
-      "docs/testing/admin-suspend-users.feature",
-      "docs/testing/admin-user-roles.feature",
-      "docs/testing/playlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/recording-sharing.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature",
-      "docs/testing/playlist-rename.feature",
-      "docs/testing/supabase-api-proxy.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -67,21 +35,7 @@
   },
   "seed": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/admin-invite-users.feature",
-      "docs/testing/admin-regenerate-otp.feature",
-      "docs/testing/admin-suspend-users.feature",
-      "docs/testing/admin-user-roles.feature",
-      "docs/testing/playlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature",
-      "docs/testing/playlist-rename.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -98,8 +52,7 @@
   },
   "i18n": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -116,8 +69,7 @@
   },
   "ci": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature",
-      "docs/testing/docs-fragments.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -134,8 +86,7 @@
   },
   "ci-gate": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature",
-      "docs/testing/docs-fragments.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -152,7 +103,7 @@
   },
   "offline": {
     "paths": [
-      "docs/testing/offline.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",

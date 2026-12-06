@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 // `npm run docs:logbook` (#670): rebuild master-tasks / master-walkthrough / master-timetracking from the
-// frozen history and docs/logbook/sessions/*.md. Spec: docs/testing/docs-fragments.feature.
+// frozen history and docs/logbook/sessions/*.md. Spec: testing/bdd/features/docs-fragments.feature.
 
 const SCRIPT = resolve(__dirname, '../../../../scripts/docs/build-logbook.mjs');
 

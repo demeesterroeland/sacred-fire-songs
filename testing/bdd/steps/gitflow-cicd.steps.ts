@@ -1,5 +1,5 @@
 /**
- * Step definitions for docs/testing/gitflow-cicd.feature (@ci-contract).
+ * Step definitions for testing/bdd/features/gitflow-cicd.feature (@ci-contract).
  * Run with: npm run test:bdd:ci
  *
  * Written test-first (Epic 5.1, Phase 0): scenarios for stories that are not
@@ -353,14 +353,28 @@ Then('{string} runs {string}', function (this: SongBddWorld, script: string, tar
   assert.ok(npmScriptRuns(name, target), `"${script}" does not run ${target}`);
 });
 
+function featureMatchesGlob(pattern: string, feature: string): boolean {
+  const escaped = pattern
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '(?:.+/)?')
+    .replace(/\*\*/g, '.*')
+    .replace(/\*/g, '[^/]*');
+  return new RegExp(`^${escaped}$`).test(feature);
+}
+
+function profileIncludesFeature(profile: CucumberProfile | undefined, feature: string): boolean {
+  if (!profile?.paths?.length || !repoFileExists(feature)) return false;
+  return profile.paths.some((pattern) => featureMatchesGlob(pattern, feature));
+}
+
 Then('the default profile includes {string}', function (this: SongBddWorld, feature: string) {
   const cfg = readRepoJson<Record<string, CucumberProfile>>('cucumber.json');
-  assert.ok(cfg.default?.paths?.includes(feature), `cucumber.json default profile does not include ${feature}`);
+  assert.ok(profileIncludesFeature(cfg.default, feature), `cucumber.json default profile does not include ${feature}`);
 });
 
 Then('it includes {string}', function (this: SongBddWorld, feature: string) {
   const cfg = readRepoJson<Record<string, CucumberProfile>>('cucumber.json');
-  const included = Object.values(cfg).some((p) => p.paths?.includes(feature));
+  const included = Object.values(cfg).some((p) => profileIncludesFeature(p, feature));
   assert.ok(included, `no cucumber.json profile includes ${feature}`);
 });
 

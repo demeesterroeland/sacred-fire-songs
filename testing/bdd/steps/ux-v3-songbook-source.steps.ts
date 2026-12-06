@@ -1,4 +1,4 @@
-// Story 6.2.10 (#513) — docs/testing/ux-v3-songbook-source.feature
+// Story 6.2.10 (#513) — testing/bdd/features/ux-v3-songbook-source.feature
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';

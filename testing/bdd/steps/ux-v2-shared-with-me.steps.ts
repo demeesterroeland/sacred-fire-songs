@@ -1,4 +1,4 @@
-// Story 6.1.19 / G4.6 (#403) — docs/testing/ux-v2-shared-with-me.feature
+// Story 6.1.19 / G4.6 (#403) — testing/bdd/features/ux-v2-shared-with-me.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import en from '../../../messages/en';

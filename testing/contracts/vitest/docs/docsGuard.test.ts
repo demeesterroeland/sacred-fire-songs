@@ -3,7 +3,7 @@ import { checkDocsGuard, GENERATED_MASTERS } from '../../../../scripts/docs/lib/
 
 // Guard (#670): a work branch writes fragments; it never edits the generated logbook masters or a version header.
 // The CLI scripts/docs/check-docs-guard.mjs runs this over the files of a pull request.
-// Spec: docs/testing/docs-fragments.feature.
+// Spec: testing/bdd/features/docs-fragments.feature.
 
 const versionPatch = '@@ -1,4 +1,4 @@\n # Doc\n-**Version:** 2.73\n+**Version:** 2.74\n **Status:** Living Document\n';
 const rowPatch = '@@ -170,3 +170,4 @@\n | **2.73** | Dec 5, 2026 | Old. |\n+| **2.74** | Dec 6, 2026 | New. |\n';
@@ -100,7 +100,8 @@ describe('checkDocsGuard', () => {
       head: 'feat/300-x',
       files: [
         { filename: 'docs/rehearsal-media-player-spec.md', status: 'modified', patch: '@@ -1 +1,2 @@\n a\n+b\n', versioned: false },
-        { filename: 'docs/testing/song.feature', status: 'modified' },
+        { filename: 'docs/design/diagram.png', status: 'modified' },
+        { filename: 'testing/bdd/features/song.feature', status: 'modified' },
       ],
     });
     expect(r).toEqual({ ok: true, errors: [], warnings: [] });
