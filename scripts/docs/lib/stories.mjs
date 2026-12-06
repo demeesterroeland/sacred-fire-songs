@@ -1,5 +1,5 @@
 /**
- * Story fragments → story table rows at release (#784).
+ * Story fragments → story table rows and design progress bullets at release (#784).
  *
  * A work branch with a NEW story adds `docs/logbook/stories.d/<issue>-<slug>.md` instead of appending a row to
  * the story table of its epic:
@@ -11,9 +11,12 @@
  *     status: Implemented
  *     pri: B                       (one line per table column; the key is the column header, "Blocked by" → blocked-by)
  *     title: As a user, I want …
+ *     section: 6.12                (heading of the design document that gets the bullet)
+ *     progress: **Name (Story 6.1.43, #770):** one line
  *     ---
  *
- * `npm run docs:release` (scripts/docs/release-stories.mjs) writes the row.
+ * It adds no row or bullet to the shared documents itself; `npm run docs:release`
+ * (scripts/docs/release-stories.mjs) writes them.
  *
  * Tested by testing/contracts/vitest/docs/. Spec: testing/bdd/features/docs-fragments.feature.
  */
@@ -37,8 +40,8 @@ export function parseStoryFragment(text, fileName) {
     if (!kv) throw new Error(`${fileName}: cannot read front matter line "${line}"`);
     fields[kv[1]] = kv[2];
   }
-  const { story, issue, epic, status, ...cells } = fields;
-  return { fileName, story, issue: issue.replace(/^#/, ''), epic, status, cells };
+  const { story, issue, epic, status, section, progress, ...cells } = fields;
+  return { fileName, story, issue: issue.replace(/^#/, ''), epic, status, section, progress, cells };
 }
 
 const byStoryId = (a, b) => compareVersions(a.story, b.story);
@@ -60,7 +63,7 @@ function buildRow(header, fragment) {
 /** Adds one row per fragment to the story table (`| Story | Issue | …`) under its `### Epic <id>:` heading. */
 export function addStoryRows(text, fragments) {
   const lines = text.split('\n');
-  for (const fragment of [...fragments].sort(byStoryId)) {
+  for (const fragment of fragments.filter((f) => f.epic).sort(byStoryId)) {
     const heading = lines.findIndex((l) => l.startsWith(`### Epic ${fragment.epic}:`));
     const header = lines.findIndex((l, i) => i > heading && STORY_TABLE_RE.test(l));
     let end = header;
@@ -68,6 +71,24 @@ export function addStoryRows(text, fragments) {
     let at = header + 2;
     while (at <= end && !isLater(ROW_ID_RE.exec(lines[at])?.[1], fragment.story)) at++;
     lines.splice(at, 0, buildRow(lines[header], fragment));
+  }
+  return lines.join('\n');
+}
+
+const HEADING_RE = /^#{1,6} +(.*)$/;
+const BULLET_RE = /^(\s*)[*-] /;
+
+/** Adds the `progress` bullet of every fragment at the end of the list under its `section` heading. */
+export function addProgressBullets(text, fragments) {
+  const lines = text.split('\n');
+  for (const fragment of fragments.filter((f) => f.progress).sort(byStoryId)) {
+    const heading = lines.findIndex((l) => HEADING_RE.exec(l)?.[1].startsWith(`${fragment.section} `));
+    let end = heading + 1;
+    while (end < lines.length && !HEADING_RE.test(lines[end])) end++;
+    let last = end - 1;
+    while (!BULLET_RE.test(lines[last])) last--;
+    const indent = BULLET_RE.exec(lines[last])[1];
+    lines.splice(last + 1, 0, '', `${indent}* ${fragment.progress}`);
   }
   return lines.join('\n');
 }

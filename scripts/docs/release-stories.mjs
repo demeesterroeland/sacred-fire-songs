@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Folds the story fragments of docs/logbook/stories.d/ into the epic story table (#784).
+ * Folds the story fragments of docs/logbook/stories.d/ into the epic story table and the design
+ * progress list (#784).
  * Part of `npm run docs:release` (see docs/guides/development-workflow.md §7). Work branches never run this.
  *
  * Usage: node scripts/docs/release-stories.mjs [--root <dir>]
@@ -9,10 +10,11 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addStoryRows, parseStoryFragment } from './lib/stories.mjs';
+import { addProgressBullets, addStoryRows, parseStoryFragment } from './lib/stories.mjs';
 
 const FRAGMENT_DIR = 'docs/logbook/stories.d';
 const EPICS_FILE = 'docs/logbook/epic&user stories.md';
+const DESIGN_FILE = 'docs/design/application-analysis&design.md';
 
 function parseArgs(argv) {
   const opts = { root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
@@ -28,8 +30,11 @@ function main() {
   const dir = join(root, FRAGMENT_DIR);
   const names = readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort();
   const fragments = names.map((n) => parseStoryFragment(readFileSync(join(dir, n), 'utf8'), n));
-  const epics = join(root, EPICS_FILE);
-  writeFileSync(epics, addStoryRows(readFileSync(epics, 'utf8'), fragments));
+  for (const [file, fold, wanted] of [[EPICS_FILE, addStoryRows, (f) => f.epic], [DESIGN_FILE, addProgressBullets, (f) => f.progress]]) {
+    if (!fragments.some(wanted)) continue;
+    const path = join(root, file);
+    writeFileSync(path, fold(readFileSync(path, 'utf8'), fragments));
+  }
   console.log(`Folded ${fragments.length} story fragment(s).`);
 }
 
