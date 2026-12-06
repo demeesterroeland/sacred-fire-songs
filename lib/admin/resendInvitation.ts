@@ -44,6 +44,14 @@ export function isInvitationPending(user: AuthUserState): boolean {
   return !!user.invited_at && !user.email_confirmed_at && !user.confirmed_at && !user.last_sign_in_at;
 }
 
+type AuthErrorLike = { code?: string; message?: string; status?: number } | null;
+
+const isDuplicate = (error: AuthErrorLike) =>
+  !!error && (error.code === 'email_exists' || error.code === 'user_already_exists' || /already (been )?registered/i.test(error.message ?? ''));
+
+const isRateLimited = (error: AuthErrorLike) =>
+  !!error && (error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit');
+
 const isBanned = (user: AuthUserState, now: number) => !!user.banned_until && new Date(user.banned_until).getTime() > now;
 
 export async function resendInvitation(deps: ResendInvitationDeps, targetUserId: unknown): Promise<ResendInvitationResult> {
@@ -86,9 +94,17 @@ export async function resendInvitation(deps: ResendInvitationDeps, targetUserId:
   if (!redirectTo) return { ok: false, error: 'siteNotConfigured' };
 
   // 4. The mail: a fresh link for the same account.
-  const invited = await admin.auth.admin.inviteUserByEmail(profile.email, { redirectTo });
-  if (invited.error || !invited.data.user) {
-    console.error('[resendInvitation] invite failed', invited.error);
+  try {
+    const invited = await admin.auth.admin.inviteUserByEmail(profile.email, { redirectTo });
+    if (invited.error || !invited.data.user) {
+      // Confirmed in the meantime (another admin, or the invitee): the auth server refuses to invite a known address.
+      if (isDuplicate(invited.error)) return { ok: false, error: 'notInvited' };
+      if (isRateLimited(invited.error)) return { ok: false, error: 'rateLimited' };
+      console.error('[resendInvitation] invite failed', invited.error);
+      return { ok: false, error: 'failed' };
+    }
+  } catch (err) {
+    console.error('[resendInvitation] invite threw', err);
     return { ok: false, error: 'failed' };
   }
 
@@ -99,5 +115,8 @@ export async function resendInvitation(deps: ResendInvitationDeps, targetUserId:
     target_user_id: targetId,
     details: { role: profile.role, email: profile.email },
   });
+  // The mail is out and cannot be recalled, so a failing audit insert never turns into an error (a retry would
+  // send a second mail and kill the link the invitee just received) and never deletes the account.
+  if (auditError) console.error('[resendInvitation] audit insert failed after the mail was sent', auditError);
   return { ok: true, userId: targetId, email: profile.email, auditLogged: !auditError };
 }
