@@ -172,4 +172,23 @@ describe('header when the server cleared the session (#785)', () => {
 
     expectGuest();
   });
+
+  it.each([
+    ['window focus', () => window.dispatchEvent(new Event('focus'))],
+    ['the tab becoming visible', () => document.dispatchEvent(new Event('visibilitychange'))],
+  ])('turns into the guest header on %s after the session cookie is cleared', async (_name, trigger) => {
+    mountHeader();
+    await act(async () => {});
+    expectSignedIn();
+
+    // e.g. a request from another tab got the account_suspended answer; cookies are shared.
+    clearSessionCookie();
+    await act(async () => {
+      trigger();
+    });
+
+    expectGuest();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(nav.refresh).toHaveBeenCalledTimes(1);
+  });
 });
