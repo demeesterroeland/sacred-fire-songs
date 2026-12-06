@@ -74,6 +74,20 @@ describe('pendingScenarios: example rows of an outline are told apart', () => {
     expect(row('drum')[0].id).not.toBe(row('flute')[0].id);
   });
 
+  // Gherkin also allows Examples under "Scenario:" and the synonym "Scenario Template:".
+  it.each(['Scenario', 'Scenario Template'])('tells the example rows of a "%s" apart', (keyword) => {
+    const rows = (drum: string, flute: string) =>
+      pendingScenarios(
+        report(
+          exampleRow(20, { name: 'a drum' }, drum, keyword),
+          exampleRow(21, { name: 'a flute' }, flute, keyword),
+        ),
+      );
+    const result = checkRatchet('unit', entryOf(rows('pending', 'passed')), rows('passed', 'pending'));
+
+    expect(result.ok).toBe(false);
+  });
+
   it('keeps the id of a row when lines shift', () => {
     const moved = report(exampleRow(90, { name: 'a drum' }, 'pending'));
 
