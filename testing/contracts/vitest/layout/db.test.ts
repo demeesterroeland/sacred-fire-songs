@@ -49,3 +49,13 @@ describe('database test layout', () => {
     expect(packageJson.scripts['test:db']).toBe('supabase test db');
   });
 });
+
+describe('Supabase migration versions', () => {
+  it('gives every migration a unique version prefix', () => {
+    const versions = readdirSync(path.join(ROOT, 'supabase/migrations'))
+      .filter((file) => file.endsWith('.sql'))
+      .map((file) => file.split('_')[0]);
+    const duplicates = versions.filter((version, i) => versions.indexOf(version) !== i);
+    expect(duplicates, 'duplicate migration versions break supabase db reset').toEqual([]);
+  });
+});
