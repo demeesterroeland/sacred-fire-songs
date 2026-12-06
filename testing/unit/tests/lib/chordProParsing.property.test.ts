@@ -66,4 +66,14 @@ describe('chords written above the lyrics', () => {
       PROPERTY_RUN,
     );
   });
+
+  it('reads the same when converted a second time, as an imported song is when it is shown', () => {
+    fc.assert(
+      fc.property(fc.array(fc.oneof(bareChordLine, plainLyricLine, fc.constant('')), { minLength: 1, maxLength: 8 }), (lines) => {
+        const once = convertChordsOverLyricsToChordPro(lines.join('\n'));
+        expect(convertChordsOverLyricsToChordPro(once)).toBe(once);
+      }),
+      PROPERTY_RUN,
+    );
+  });
 });
