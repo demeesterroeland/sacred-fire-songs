@@ -62,7 +62,7 @@ describe('Story 9.1.12 (#694): Stryker tooling', () => {
     const found = groups.match(/\n {6}(\S+):\n {8}patterns: \[([^\]]*)\]/g) ?? [];
     const match = found.find((g) => g.includes('"@stryker-mutator/*"'));
 
-    expect(match, 'a group with patterns ["@stryker-mutator/*"]').toBeDefined();
+    expect(match === undefined, 'a group with patterns ["@stryker-mutator/*"]').toBe(false);
     expect(match).not.toMatch(/update-types/);
     // Dependabot puts a dependency in the first matching group, so this one goes first.
     expect(groups.indexOf(match!)).toBeLessThan(groups.indexOf('npm-minor-and-patch:'));
@@ -179,7 +179,7 @@ describe('Story 9.1.12 (#694): nightly mutation workflow', () => {
   it('uploads reports/mutation/ always, pinned to a SHA, kept 14 days', () => {
     const upload = steps.find((step) => step.with?.path === 'reports/mutation/');
 
-    expect(upload, 'job must upload reports/mutation/').toBeDefined();
+    expect(upload === undefined, 'job must upload reports/mutation/').toBe(false);
     expect(upload?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
     expect(upload?.if).toBe('always()');
     expect(upload?.with?.name).toBe('mutation-report');
