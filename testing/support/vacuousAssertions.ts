@@ -42,7 +42,10 @@ export function findDataSkips(file: string, source: string, allowedReasons: stri
   return found;
 }
 
-/** `getBy*` / `findBy*` queries throw when nothing matches, so `toBeTruthy()` on them can already fail. */
+/**
+ * Testing Library `getBy*` / `findBy*` queries throw when nothing matches, so `toBeTruthy()` on them can
+ * already fail. Playwright locators (`page.getByRole`) never throw, so the exemption does not apply in `e2e/`.
+ */
 const THROWING_QUERY = /^(get|find)(All)?By[A-Z]/;
 
 function isThrowingQuery(node: ts.Expression): boolean {
@@ -81,7 +84,7 @@ export function findWeakPresence(file: string, source: string): Violation[] {
     // `toBeUndefined` is only weak when negated; the other two only when not negated.
     if (!chain || chain.negated !== (matcher === 'toBeUndefined')) return;
     const actual = chain.call.arguments[0];
-    if (actual && isThrowingQuery(actual)) return;
+    if (actual && !file.startsWith('e2e/') && isThrowingQuery(actual)) return;
     found.push({
       rule: 'weak-presence',
       line: sf.getLineAndCharacterOfPosition(node.expression.name.getStart()).line + 1,
