@@ -263,8 +263,11 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       const practiceDot = page.getByTestId(isMobile ? 'song-action-practice-dot' : 'song-header-practice-dot');
       await expect(practiceDot).toBeVisible({ timeout: 10000 });
 
-      // Re-open drawer
+      // Re-open drawer and return to Record tab if Listen tab is active by default
       await openRecordingsDrawer(page);
+      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await voiceRecorderTab.click({ force: true });
+      }
       await expect(savedTake).toBeVisible({ timeout: 5000 });
 
       // Play back the saved take for 2 seconds
@@ -282,8 +285,11 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
         await expect(page.locator('div[title="Playing"]')).toBeVisible({ timeout: 5000 });
       }
 
-      // Re-open drawer
+      // Re-open drawer and return to Record tab if Listen tab is active by default
       await openRecordingsDrawer(page);
+      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await voiceRecorderTab.click({ force: true });
+      }
       await expect(savedTake).toBeVisible({ timeout: 5000 });
 
       // Verify playback started (Pause icon visible) and let it play for 2 seconds
