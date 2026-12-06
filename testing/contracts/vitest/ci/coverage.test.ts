@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import vitestConfig from '../../../../vitest.config';
-import { readRepoJson } from '../../../support/workflowContract';
+import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
 
 /**
  * Coverage ratchet (Story 9.1.14, #696). The floors are the numbers measured
@@ -50,5 +50,27 @@ describe('Story 9.1.14 (#696): unit-test coverage ratchet', () => {
       lock.packages['node_modules/vitest'].version,
     );
     expect(pkg.scripts['test:coverage']).toBe('vitest run --coverage');
+  });
+});
+
+describe('Story 9.1.14 (#696): coverage in the CI unit job', () => {
+  const steps = loadWorkflow('ci.yml').jobs.unit?.steps ?? [];
+
+  it('runs the unit tests once, with coverage', () => {
+    const testRuns = steps
+      .map((step) => step.run ?? '')
+      .filter((run) => /\bnpm (run )?test\b|\bnpm run test:|\bvitest\b/.test(run));
+
+    expect(testRuns).toEqual(['npm run test:coverage']);
+  });
+
+  it('uploads reports/coverage/ always, pinned to a SHA, kept 14 days', () => {
+    const upload = steps.find((step) => step.with?.path === 'reports/coverage/');
+
+    expect(upload, 'unit job must upload reports/coverage/').toBeDefined();
+    expect(upload?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+    expect(upload?.if).toBe('always()');
+    expect(upload?.with?.name).toBe('coverage-report');
+    expect(upload?.with?.['retention-days']).toBe(14);
   });
 });
