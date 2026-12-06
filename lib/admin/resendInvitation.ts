@@ -25,6 +25,27 @@ export interface ResendInvitationDeps {
   redirectTo: () => Promise<string | null>;
 }
 
+/** The parts of an auth user that decide whether an invitation is still open. */
+export interface AuthUserState {
+  invited_at?: string | null;
+  email_confirmed_at?: string | null;
+  confirmed_at?: string | null;
+  last_sign_in_at?: string | null;
+  banned_until?: string | null;
+}
+
+/**
+ * True for an account that was invited by e-mail and has neither confirmed the link nor signed in.
+ * `profiles.invited_at` is not enough: an account created with a one-time password has it too, and an
+ * invitee who opened the link without choosing a password is confirmed already (the admin hands over
+ * a one-time password then). The auth user is the source of truth.
+ */
+export function isInvitationPending(user: AuthUserState): boolean {
+  return !!user.invited_at && !user.email_confirmed_at && !user.confirmed_at && !user.last_sign_in_at;
+}
+
+const isBanned = (user: AuthUserState, now: number) => !!user.banned_until && new Date(user.banned_until).getTime() > now;
+
 export async function resendInvitation(deps: ResendInvitationDeps, targetUserId: unknown): Promise<ResendInvitationResult> {
   // 1. Active admin only, decided here on the server.
   const access = await deps.access();
@@ -48,6 +69,18 @@ export async function resendInvitation(deps: ResendInvitationDeps, targetUserId:
     return { ok: false, error: 'failed' };
   }
   if (!profile) return { ok: false, error: 'notFound' };
+  if (profile.status === 'suspended') return { ok: false, error: 'suspended' };
+
+  const { data: authData, error: authLookupError } = await admin.auth.admin.getUserById(targetId);
+  if (authLookupError || !authData.user) {
+    if (authLookupError?.code === 'user_not_found' || authLookupError?.status === 404 || !authLookupError) {
+      return { ok: false, error: 'notFound' };
+    }
+    console.error('[resendInvitation] auth lookup failed', authLookupError);
+    return { ok: false, error: 'failed' };
+  }
+  if (isBanned(authData.user, Date.now())) return { ok: false, error: 'suspended' };
+  if (!isInvitationPending(authData.user)) return { ok: false, error: 'notInvited' };
 
   const redirectTo = await deps.redirectTo();
   if (!redirectTo) return { ok: false, error: 'siteNotConfigured' };
