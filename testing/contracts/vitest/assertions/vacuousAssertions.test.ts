@@ -74,6 +74,7 @@ describe('weak presence assertions', () => {
       expect(await screen.findByTestId('panel')).toBeTruthy();
       expect(within(screen.getAllByTestId('row')[1]).getByText(/Book 2/)).toBeTruthy();
       expect(getAllByText('x')).toBeDefined();
+      expect(within(within(dialog).getByRole('button', { name: /^Share/ })).getByText('2')).toBeTruthy();
       expect(value).not.toBeDefined();`;
     expect(findWeakPresence('a.test.tsx', spec)).toEqual([]);
   });
