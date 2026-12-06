@@ -144,6 +144,13 @@ describe('inviteOrCreateUser: invite', () => {
     ]);
   });
 
+  it('never forces a password change for an invited user (they choose a password while registering)', async () => {
+    const { d, fake } = deps();
+    await inviteOrCreateUser(d, 'invite', { email: 'invited@example.com', role: 'member' });
+    expect(JSON.stringify(fake.client.auth.admin.inviteUserByEmail.mock.calls)).not.toContain('must_change_password');
+    expect(fake.client.auth.admin.createUser).not.toHaveBeenCalled();
+  });
+
   it('assigns the role server-side (gatekeeper)', async () => {
     const { d, fake } = deps();
     await inviteOrCreateUser(d, 'invite', { email: 'g@example.com', role: 'gatekeeper' });
@@ -156,7 +163,13 @@ describe('inviteOrCreateUser: create', () => {
     const { d, fake } = deps();
     const res = await inviteOrCreateUser(d, 'create', { email: 'g@example.com', role: 'gatekeeper' });
     expect(res).toEqual({ ok: true, mode: 'create', userId: 'new-user-id', email: 'g@example.com', role: 'gatekeeper', oneTimePassword: 'one-time-pass' });
-    expect(fake.client.auth.admin.createUser).toHaveBeenCalledWith({ email: 'g@example.com', password: 'one-time-pass', email_confirm: true });
+    // #719: password and the must_change_password flag go in ONE call (app_metadata: server-only, not user-editable).
+    expect(fake.client.auth.admin.createUser).toHaveBeenCalledWith({
+      email: 'g@example.com',
+      password: 'one-time-pass',
+      email_confirm: true,
+      app_metadata: { must_change_password: true },
+    });
     expect(fake.inserted[0].row.action).toBe('user_created');
     expect(JSON.stringify(fake.inserted)).not.toContain('one-time-pass');
   });

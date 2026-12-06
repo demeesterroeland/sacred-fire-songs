@@ -37,6 +37,23 @@ export type RegenerateOtpResult =
   | { ok: true; userId: string; email: string; oneTimePassword: string }
   | { ok: false; error: RegenerateOtpError };
 
+/** Error codes returned by `resendInvitation` (Story 3.6.9, #714). */
+export type ResendInvitationError =
+  | 'unauthorized'
+  | 'notFound'
+  | 'suspended'
+  | 'notInvited'
+  | 'rateLimited'
+  | 'notConfigured'
+  | 'siteNotConfigured'
+  | 'unexpectedAccount'
+  | 'failed';
+
+/** `auditLogged: false`: the e-mail went out but the audit entry could not be written (see `resendInvitation`). */
+export type ResendInvitationResult =
+  | { ok: true; userId: string; email: string; auditLogged: boolean }
+  | { ok: false; error: ResendInvitationError };
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateInviteInput(

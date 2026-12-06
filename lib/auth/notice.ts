@@ -9,6 +9,7 @@ import { errorKeyForCode, isKnownErrorCode } from '@/lib/errors/errorCode';
 const NOTICE_KEYS: Readonly<Record<string, TranslationKey>> = {
   login_required: 'auth.notice.loginRequired',
   account_suspended: 'auth.notice.accountSuspended',
+  password_change_required: 'auth.notice.passwordChangeRequired',
 };
 
 /** The `message` parameter sent by the redirect to sign-in. */
@@ -16,6 +17,9 @@ export const LOGIN_REQUIRED_NOTICE = 'login_required';
 
 /** The `message` parameter sent when the proxy signs out a suspended account (Story 3.6.3, #276). */
 export const ACCOUNT_SUSPENDED_NOTICE = 'account_suspended';
+
+/** The `message` parameter sent by the redirect to "Choose a new password" after a one-time password (Story 3.6.10, #719). */
+export const PASSWORD_CHANGE_REQUIRED_NOTICE = 'password_change_required';
 
 /** Null without a parameter; the sentence of a known code; the default text for anything else. */
 export function authNoticeKey(value: string | null | undefined): TranslationKey | null {
@@ -25,6 +29,19 @@ export function authNoticeKey(value: string | null | undefined): TranslationKey 
 
 export { errorKeyForCode };
 
+/**
+ * What kind of link the error redirect comes from. Only `invite` exists: an expired invitation link says
+ * to ask an administrator for a new invitation (Story 3.6.9, #714), where an expired password-reset link
+ * says to request a new one. Any other value from the address is ignored.
+ */
+export const INVITE_FLOW = 'invite';
+
+/** The sentence for an error page address: a known code, worded for the invitation when that link expired. */
+export function errorKeyForRedirect(code: unknown, flow: unknown): TranslationKey {
+  if (code === 'otp_expired' && flow === INVITE_FLOW) return 'auth.error.inviteExpired';
+  return errorKeyForCode(code);
+}
+
 /** The code of a provider error when it is one this app knows, else null (for the redirect to the error page). */
 export function knownAuthCode(error: unknown): string | null {
   if (!error || typeof error !== 'object') return null;
@@ -32,9 +49,10 @@ export function knownAuthCode(error: unknown): string | null {
   return isKnownErrorCode(code) ? code : null;
 }
 
-/** The address of the error page, with a known code when there is one. */
-export function authErrorPath(code: string | null): string {
-  return code ? `/auth/error?code=${encodeURIComponent(code)}` : '/auth/error';
+/** The address of the error page, with a known code when there is one, and the kind of link when it is an invitation. */
+export function authErrorPath(code: string | null, flow?: typeof INVITE_FLOW | null): string {
+  if (!code) return '/auth/error';
+  return `/auth/error?code=${encodeURIComponent(code)}${flow === INVITE_FLOW ? `&flow=${INVITE_FLOW}` : ''}`;
 }
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
