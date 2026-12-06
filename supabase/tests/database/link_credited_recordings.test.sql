@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(12);
+SELECT plan(21);
 
 -- Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked once the address is confirmed.
 -- The BDD scenarios (testing/bdd/features/recording/link-credited-recordings.feature) cover the behaviour;
@@ -115,6 +115,80 @@ SELECT is(
   'the recording is still linked'
 );
 DROP TRIGGER pgtap_block_notifying ON public.notifications;
+
+-- ── The function itself ──
+SELECT pg_temp.credit('63333333-3333-4333-8333-333333330004', 'direct@sfs.example');
+SELECT pg_temp.credit('63333333-3333-4333-8333-333333330005', ' Direct@SFS.example ');
+SELECT pg_temp.new_user('64444444-4444-4444-8444-444444440004', 'direct@sfs.example', false);
+
+SELECT is(
+  public.fn_link_credited_recordings('64444444-4444-4444-8444-444444440004'),
+  0,
+  'an address that is not confirmed links nothing'
+);
+SELECT is(
+  public.fn_link_credited_recordings('64444444-4444-4444-8444-4444444499ff'),
+  0,
+  'an unknown account links nothing'
+);
+
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = '64444444-4444-4444-8444-444444440004';
+SELECT is(
+  (SELECT count(*)::int FROM public.user_recordings
+    WHERE id IN ('63333333-3333-4333-8333-333333330004', '63333333-3333-4333-8333-333333330005')
+      AND singer_profile_id = '64444444-4444-4444-8444-444444440004' AND singer_email IS NULL),
+  2,
+  'confirming links both spellings of the address and clears the stored address'
+);
+SELECT is(
+  public.fn_link_credited_recordings('64444444-4444-4444-8444-444444440004'),
+  0,
+  'a second run links nothing'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications WHERE type = 'credited_singer_linked'
+    AND actor_id = '64444444-4444-4444-8444-444444440004'),
+  1,
+  'one notification for two recordings of one owner, and none from the second run'
+);
+
+-- The owner is the singer: linked, but nobody is told about their own account.
+SELECT pg_temp.new_user('a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee', 'self@sfs.example', false);
+UPDATE public.profiles SET role = 'member' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee';
+INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
+VALUES ('63333333-3333-4333-8333-333333330006', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee',
+        '62222222-2222-4222-8222-222222220001', 'Own take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee/pgtap-self.webm', 'Me', 'self@sfs.example');
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee';
+SELECT is(
+  (SELECT singer_profile_id FROM public.user_recordings WHERE id = '63333333-3333-4333-8333-333333330006'),
+  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee'::uuid,
+  'an owner who credited their own address is linked'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3800ee'
+    AND type = 'credited_singer_linked'),
+  0,
+  'and is not notified about themselves'
+);
+
+-- ── Roles ──
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $$SELECT public.fn_link_credited_recordings('64444444-4444-4444-8444-444444440004')$$,
+  '42501',
+  NULL,
+  'a signed-in member cannot run the linking function'
+);
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT throws_ok(
+  $$SELECT public.fn_link_credited_recordings('64444444-4444-4444-8444-444444440004')$$,
+  '42501',
+  NULL,
+  'a guest cannot run the linking function'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
