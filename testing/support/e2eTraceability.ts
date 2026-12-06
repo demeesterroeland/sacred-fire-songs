@@ -8,10 +8,12 @@
 import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
 import type { Feature, FeatureChild, RuleChild, Tag } from '@cucumber/messages';
 import { IdGenerator } from '@cucumber/messages';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 
 export const FEATURES_DIR = 'testing/bdd/features';
+export const SPECS_DIR = 'e2e/tests';
 export const E2E_TAG = '@e2e';
 export const SCENARIO_TAG_PREFIX = '@scenario:';
 
@@ -25,6 +27,7 @@ export interface E2eScenario {
 
 function filesUnder(root: string, dir: string, suffix: string): string[] {
   const absolute = path.join(root, dir);
+  if (!existsSync(absolute)) return [];
   return readdirSync(absolute, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((entry) => {
@@ -69,13 +72,74 @@ export function readE2eScenarios(root: string): E2eScenario[] {
   });
 }
 
+export interface PlaywrightLink {
+  id: string;
+  /** `<repo-relative spec path>:<line>` of the test (or of the describe that carries the tag). */
+  location: string;
+}
+
+const TEST_CALL = /^test(\.(only|skip|fixme|fail))?$/;
+const DESCRIBE_CALL = /^test\.describe(\.(serial|parallel|only|skip|fixme))*$/;
+
+const isFunction = (node: ts.Node | undefined): node is ts.ArrowFunction | ts.FunctionExpression =>
+  !!node && (ts.isArrowFunction(node) || ts.isFunctionExpression(node));
+
+/** The ids named by the `tag` option of a `test(...)` or `test.describe(...)` call. */
+function tagIds(options: ts.Expression | undefined): string[] {
+  if (!options || !ts.isObjectLiteralExpression(options)) return [];
+  const tag = options.properties.find(
+    (property): property is ts.PropertyAssignment =>
+      ts.isPropertyAssignment(property) && property.name.getText() === 'tag',
+  );
+  if (!tag) return [];
+  const values = ts.isArrayLiteralExpression(tag.initializer) ? [...tag.initializer.elements] : [tag.initializer];
+  return values
+    .filter((value): value is ts.StringLiteralLike => ts.isStringLiteralLike(value))
+    .map((value) => value.text)
+    .filter((text) => text.startsWith(SCENARIO_TAG_PREFIX))
+    .map((text) => text.slice(SCENARIO_TAG_PREFIX.length));
+}
+
+/** The scenario ids a spec file links to: tags of a test, and tags of every `test.describe` around it. */
+function linksOf(file: string, source: string): PlaywrightLink[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const links: PlaywrightLink[] = [];
+  const locationOf = (node: ts.Node) => `${file}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+
+  const visit = (node: ts.Node, inherited: string[]) => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      const options = node.arguments[1];
+      if (DESCRIBE_CALL.test(callee) && isFunction(node.arguments[node.arguments.length - 1])) {
+        const own = tagIds(options);
+        for (const id of own) links.push({ id, location: locationOf(node) });
+        ts.forEachChild(node, (child) => visit(child, [...inherited, ...own]));
+        return;
+      }
+      if (TEST_CALL.test(callee) && isFunction(node.arguments[node.arguments.length - 1])) {
+        for (const id of [...inherited, ...tagIds(options)]) links.push({ id, location: locationOf(node) });
+      }
+    }
+    ts.forEachChild(node, (child) => visit(child, inherited));
+  };
+  visit(sf, []);
+  return links;
+}
+
+export function readPlaywrightLinks(root: string): PlaywrightLink[] {
+  return filesUnder(root, SPECS_DIR, '.spec.ts').flatMap((file) =>
+    linksOf(file, readFileSync(path.join(root, file), 'utf8')),
+  );
+}
+
 const describeScenario = (scenario: E2eScenario) =>
   `${scenario.location} "${scenario.name}"${scenario.id ? ` (${SCENARIO_TAG_PREFIX}${scenario.id})` : ''}`;
 
 /** Violations of the traceability contract for the repository at `root`; empty when it holds. */
 export function checkTraceability(root: string, allowlist: readonly string[]): string[] {
   const listed = new Set(allowlist);
+  const linked = new Set(readPlaywrightLinks(root).map((link) => link.id));
   return readE2eScenarios(root)
-    .filter((scenario) => !scenario.id || !listed.has(scenario.id))
+    .filter((scenario) => !scenario.id || !(linked.has(scenario.id) || listed.has(scenario.id)))
     .map((scenario) => `${describeScenario(scenario)} has no Playwright test that links to it`);
 }
