@@ -105,6 +105,12 @@ describe('Story 9.1.12 (#694): stryker.config.json', () => {
     );
   });
 
+  it('leaves out only the files that wrap I/O: queries.ts also maps, de-duplicates and pages', () => {
+    const excluded = config.mutate?.filter((glob) => glob.startsWith('!'));
+
+    expect(excluded).toEqual(['!lib/songs/serverQueries.ts', '!lib/songs/fetchSong.ts', '!lib/i18n/server.ts']);
+  });
+
   it('writes an HTML and a JSON report under reports/mutation/', () => {
     expect(config.reporters).toEqual(expect.arrayContaining(['clear-text', 'html', 'json']));
     expect(config.htmlReporter?.fileName).toBe('reports/mutation/mutation.html');
