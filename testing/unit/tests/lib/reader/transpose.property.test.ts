@@ -1,0 +1,113 @@
+// Chore 9.1.13 (#695): properties of transposing that must hold for every chord and song (L2, pure logic).
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
+import { transposeChordPro, transposeKey } from '@/lib/reader/transpose';
+import {
+  PROPERTY_RUN,
+  anyText,
+  chordOrAlternative,
+  pitches,
+} from '../../../../support/chordArbitraries';
+
+const semitones = fc.integer({ min: -11, max: 11 });
+/** Keys as musicians write them; `transposeKey` names its results from this same set. */
+const usualKey = fc.constantFrom(
+  'C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B',
+  'Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm',
+);
+const anyKey = fc.option(usualKey, { nil: undefined });
+/**
+ * Chords written with b/#. A ♭/♯ chord is left out of the exact round trip on purpose: a natural note carries no sign, so
+ * `B♭` up to `B` and back is `Bb`. The reader always transposes from the stored text, so this never accumulates.
+ */
+const asciiChord = chordOrAlternative.filter((c) => !/[♭♯]/.test(c));
+
+/** Transposes one chord the way a stored `[chord]` is transposed. */
+const shift = (chord: string, n: number, key?: string) => transposeChordPro(`[${chord}]x`, n, { key }).slice(1, -2);
+
+describe('transposing a chord', () => {
+  it('by n and then by −n gives the same pitches, quality and bass', () => {
+    fc.assert(
+      fc.property(chordOrAlternative, semitones, anyKey, (chord, n, key) => {
+        const back = shift(shift(chord, n, key), -n, transposeKey(key, n));
+        expect(pitches(back)).toBe(pitches(chord));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('by n and then by −n gives the very same chord when it is spelled the way its key asks', () => {
+    fc.assert(
+      fc.property(asciiChord, semitones, usualKey, (chord, n, key) => {
+        // An octave up respells the chord for the key without moving it.
+        const spelled = shift(chord, 12, key);
+        expect(shift(shift(spelled, n, key), -n, transposeKey(key, n))).toBe(spelled);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('by 12 keeps the pitches, and is the identity once spelled for the key', () => {
+    fc.assert(
+      fc.property(chordOrAlternative, usualKey, fc.constantFrom(12, -12), (chord, key, octave) => {
+        const spelled = shift(chord, octave, key);
+        expect(pitches(spelled)).toBe(pitches(chord));
+        expect(shift(spelled, octave, key)).toBe(spelled);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('moves every note by exactly n semitones and always gives a valid chord', () => {
+    fc.assert(
+      fc.property(chordOrAlternative, semitones, anyKey, (chord, n, key) => {
+        const moved = shift(chord, n, key);
+        expect(pitches(moved)).toBe(pitches(chord, n));
+        for (const part of splitAlternativeChords(moved) ?? [moved]) expect(isReadableChord(part), part).toBe(true);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('twice is the same as once by the sum', () => {
+    fc.assert(
+      fc.property(chordOrAlternative, semitones, semitones, (chord, a, b) => {
+        expect(pitches(shift(shift(chord, a), b))).toBe(pitches(chord, a + b));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+});
+
+describe('transposing a key', () => {
+  it('by n and then by −n is the identity', () => {
+    fc.assert(
+      fc.property(usualKey, semitones, (key, n) => {
+        expect(transposeKey(transposeKey(key, n), -n)).toBe(key);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('by 12 is the identity', () => {
+    fc.assert(
+      fc.property(usualKey, fc.constantFrom(12, -12), (key, octave) => {
+        expect(transposeKey(key, octave)).toBe(key);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+});
+
+describe('transposing a song', () => {
+  it('never throws, whatever the text, the shift and the key', () => {
+    fc.assert(
+      fc.property(anyText, fc.integer({ min: -48, max: 48 }), fc.option(anyText, { nil: undefined }), (text, n, key) => {
+        expect(typeof transposeChordPro(text, n, { key })).toBe('string');
+        expect(() => transposeKey(key, n)).not.toThrow();
+      }),
+      PROPERTY_RUN,
+    );
+  });
+});
