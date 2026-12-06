@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { useLocale } from '@/context/LocaleContext';
-import { errorKeyForCode } from '@/lib/auth/notice';
+import { errorKeyForRedirect } from '@/lib/auth/notice';
 
 function ErrorContent() {
     const { t } = useLocale();
     const searchParams = useSearchParams();
-    // A code from the redirect, never text: unknown values give the default sentence.
-    const text = t(errorKeyForCode(searchParams.get('code')));
+    // A code from the redirect, never text: unknown values give the default sentence. `flow=invite` words an
+    // expired invitation link ("ask an administrator"); every other value is ignored.
+    const text = t(errorKeyForRedirect(searchParams.get('code'), searchParams.get('flow')));
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center min-h-[80vh] px-4 text-center">

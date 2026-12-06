@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
-import { authErrorPath, knownAuthCode } from "@/lib/auth/notice";
+import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 
 export async function GET(request: NextRequest) {
@@ -74,7 +74,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(getRedirectUrl(baseUrl));
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
-        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error)), request.url));
+        // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
+        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null), request.url));
     }
 
     // 3. Fallback: No valid params found
