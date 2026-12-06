@@ -8,7 +8,7 @@ import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
 import { requireScope, type PatScope } from '@/lib/mcp/scopes';
 import { hashPatToken } from '@/lib/mcp/token';
-import { literalAppJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
+import { literalJwtSecrets, serviceEnvironment } from '../../../support/composeSecrets';
 import { readRepoFile } from '../../../support/workflowContract';
 import { profileIdByEmail, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
@@ -424,13 +424,13 @@ Then(
     const compose = state(this).compose!;
     const names = serviceEnvironment(compose, 'app').map(([name]) => name);
     assert.ok(names.includes('SUPABASE_JWT_SECRET'), 'the app gets SUPABASE_JWT_SECRET');
-    assert.deepEqual(literalAppJwtSecrets(compose), []);
+    assert.deepEqual(literalJwtSecrets(compose), []);
   }
 );
 
 Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
   const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
-  assert.deepEqual(literalAppJwtSecrets(literal), ['SUPABASE_JWT_SECRET=super-secret']);
+  assert.deepEqual(literalJwtSecrets(literal), ['app: SUPABASE_JWT_SECRET=super-secret']);
 });
 
 // #822: the real `docker compose config` (renders only, starts nothing). Only PATH and HOME come from the

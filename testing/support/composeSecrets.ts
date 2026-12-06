@@ -27,9 +27,9 @@ export function isPureReference(value: string): boolean {
   return fallback !== undefined && (fallback === '' || isPureReference(fallback));
 }
 
-/** JWT secrets of the app service that carry (or fall back to) a literal value, as `NAME=value`. */
-export function literalAppJwtSecrets(composeText: string): string[] {
+/** JWT secrets of the app service that carry (or fall back to) a literal value, as `app: NAME=value`. */
+export function literalJwtSecrets(composeText: string): string[] {
   return serviceEnvironment(composeText, 'app')
     .filter(([name, value]) => name.endsWith('JWT_SECRET') && !isPureReference(value))
-    .map(([name, value]) => `${name}=${value}`);
+    .map(([name, value]) => `app: ${name}=${value}`);
 }
