@@ -13,6 +13,23 @@ MIGRATIONS_DIR="${MIGRATIONS_DIR:-/migrations}"
 
 export PGPASSWORD="${POSTGRES_PASSWORD}"
 
+# Pre-flight: schema_migrations is keyed by version, so a second file with the
+# same version would be skipped as "already applied". Refuse before applying.
+duplicates=$(
+  for f in "$MIGRATIONS_DIR"/*.sql; do
+    [ -f "$f" ] || continue
+    basename "$f"
+  done | awk '
+    { version = $0; sub(/_.*/, "", version); count[version]++; files[version] = files[version] " " $0 }
+    END { for (version in count) if (count[version] > 1) print version ":" files[version] }
+  '
+)
+if [ -n "$duplicates" ]; then
+  echo "[MIGRATOR] Error: migration files share a version. Nothing was applied." >&2
+  echo "$duplicates" >&2
+  exit 1
+fi
+
 # Helper wrapper for psql execution with strict error handling
 run_psql() {
   psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 "$@"
