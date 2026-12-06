@@ -1,0 +1,63 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+// scripts/docs/release-stories.mjs (#784), part of `npm run docs:release`: a work branch adds
+// docs/logbook/stories.d/<issue>-<slug>.md instead of appending to the two shared lists; the release folds the
+// fragments into the story table and the design progress list. Spec: testing/bdd/features/docs-fragments.feature.
+
+const SCRIPT = resolve(__dirname, '../../../../scripts/docs/release-stories.mjs');
+const EPICS = 'docs/logbook/epic&user stories.md';
+
+const EPIC_DOC = [
+  '# Epics',
+  '',
+  '### Epic 6.1: UX & Design Rework',
+  '',
+  '| Group | Issue | Theme |',
+  '|---|---|---|',
+  '| G1 | #375 | Groups. |',
+  '',
+  '| Story | Issue | Code | Pri | Title | Blocked by |',
+  '|---|---|---|---|---|---|',
+  '| 6.1.42 | #768 | — | A | **[Implemented]** As a user, I want a toggle | — |',
+  '',
+  'Priority **A** = quick wins.',
+  '',
+  '### Epic 6.2: Songbook',
+  '',
+  '| Story | Issue | Code | Pri | Title | Blocked by |',
+  '|---|---|---|---|---|---|',
+  '| 6.2.35 | #779 | — | B | **[Implemented]** Sidebar | — |',
+  '',
+].join('\n');
+
+const ROW_42 = '| 6.1.42 | #768 | — | A | **[Implemented]** As a user, I want a toggle | — |\n';
+
+let root: string;
+const write = (rel: string, content: string) => {
+  mkdirSync(dirname(join(root, rel)), { recursive: true });
+  writeFileSync(join(root, rel), content);
+};
+const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
+const run = (...args: string[]) => spawnSync('node', [SCRIPT, '--root', root, ...args], { encoding: 'utf8' });
+const story = (name: string, frontMatter: string[]) => write(`docs/logbook/stories.d/${name}`, `---\n${frontMatter.join('\n')}\n---\n`);
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'sfs-stories-'));
+  write(EPICS, EPIC_DOC);
+  write('docs/logbook/stories.d/README.md', '# Not a fragment\n');
+});
+
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe('release-stories.mjs: story table', () => {
+  it('appends the row to the story table of its epic, with the status in the title cell', () => {
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'pri: B', 'title: As a user, I want my sign-in mode remembered']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(EPICS)).toBe(EPIC_DOC.replace(ROW_42, `${ROW_42}| 6.1.43 | #770 | — | B | **[Implemented]** As a user, I want my sign-in mode remembered | — |\n`));
+  });
+});
