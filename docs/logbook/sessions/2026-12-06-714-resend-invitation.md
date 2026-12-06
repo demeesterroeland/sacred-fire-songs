@@ -19,7 +19,7 @@ The invitee who opens an expired invitation link lands on `/auth/error?code=otp_
 
 Decisions for the owner to confirm: a failing audit insert after the mail went out is a success with a warning (a retry would send a second mail and kill the first link); the resend does not update `profiles.invited_at`; someone who opened the link without choosing a password is confirmed already and gets a note that points to the one-time password panel instead of a resend button.
 
-Not tested here: the auth server's own mail rate limit against a real server (the local stack allows a mail per second), a Playwright run (CI runs the specs), and the `@seed` layer cannot reach the auth server (CI has no secret key), so the real auth behaviour is recorded in the PR.
+Not tested here: the auth server's mail rate limit (the local server did not limit a second admin invite even with `max_frequency = "60s"`, so the 429 / `over_email_send_rate_limit` answer is covered by unit tests with a double only), a Playwright run (CI runs the specs), and the `@seed` layer cannot reach the auth server (CI has no secret key), so the real auth behaviour is recorded in the PR.
 
 ## Time
 
