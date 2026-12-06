@@ -7,6 +7,7 @@
 - [x] About 90 weak assertions replaced by value, type or shape assertions
 - [x] Reader toolbar loops assert their length first
 - [x] Review fixes (Opus review): the guard also flags `not.toBeUndefined()`, Playwright locators in `e2e/`, project conditions mixed with data (`isMobile || !songId`), `testInfo.skip` and `test.describe.skip` / `.fixme` (four red → green pairs)
+- [x] App-bug quarantine `test.fixme(true, '#<issue>: …')` accepted, so the #797 quarantines pass the guard (red → green)
 - [ ] Triage the source-text (`readFileSync`) tests (listed in the PR, coordinate with #356)
 - [ ] CI green, owner review and merge
 
