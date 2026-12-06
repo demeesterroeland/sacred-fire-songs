@@ -4,8 +4,9 @@
 
 - [x] Contract test + AST detector for data-dependent skips, `toBeTruthy` / `toBeDefined` and tautologies (red → green)
 - [x] Reader toolbar, reader tools, mini-player, meta, sticky-title and library-count specs fail on a seed gap instead of skipping
-- [x] 85 weak assertions replaced by value, type or shape assertions
+- [x] About 90 weak assertions replaced by value, type or shape assertions
 - [x] Reader toolbar loops assert their length first
+- [x] Review fixes (Opus review): the guard also flags `not.toBeUndefined()`, Playwright locators in `e2e/`, project conditions mixed with data (`isMobile || !songId`), `testInfo.skip` and `test.describe.skip` / `.fixme` (four red → green pairs)
 - [ ] Triage the source-text (`readFileSync`) tests (listed in the PR, coordinate with #356)
 - [ ] CI green, owner review and merge
 
@@ -20,3 +21,4 @@ Skips left on purpose: browser-project scoping and environment preconditions (ma
 | Date | Activity | Hours |
 | --- | --- | --- |
 | 2026-12-06 | **Chore / Testing (#697)**: detector, contract test, assertion clean-up, E2E verification. (estimate) | 1.5 |
+| 2026-12-06 | **Chore / Testing (#697)**: review fixes to the guard (four red → green pairs), docs. (estimate) | 0.5 |

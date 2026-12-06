@@ -61,8 +61,8 @@ npm run test:perf:load     # Load test against URL
 
 `testing/contracts/vitest/assertions/vacuousAssertions.test.ts` runs with `npm test` and rejects:
 
-- **Data-dependent skips** in `e2e/`: assert the seed row with a message (`expect(id, 'seed has no …').not.toBe('')`). Skips by browser project are fine; an environment precondition (mail catcher, preview URL) must be listed in `ENVIRONMENT_SKIPS`.
-- **`toBeTruthy()` / `toBeDefined()`**: assert the value, type or shape (`toBe`, `toMatch(/\S/)` for translated text, `toBeInstanceOf`, `toHaveProperty`). Only `expect(getBy…/findBy…)` is exempt, because the query itself throws.
+- **Data-dependent skips** in `e2e/` (`test.skip`, `test.fixme`, `testInfo.skip`, `test.describe.skip` / `.fixme`): assert the seed row with a message (`expect(id, 'seed has no …').not.toBe('')`). A skip whose condition uses only the browser project (`testInfo.project`, `isMobile`, `browserName`) is fine; `isMobile || !songId` is not. An environment precondition (mail catcher, preview URL) must be listed in `ENVIRONMENT_SKIPS`.
+- **`toBeTruthy()` / `toBeDefined()` / `not.toBeUndefined()`**: assert the value, type or shape (`toBe`, `toMatch(/\S/)` for translated text, `toBeInstanceOf`, `toHaveProperty`; `not.toBeNull()` only for a `queryBy*` result). Only a Testing Library `expect(getBy…/findBy…)` outside `e2e/` is exempt, because the query itself throws; a Playwright locator never throws.
 - **Tautologies**: `expect(x).toBe(x)`, `expect(true).toBe(true)`.
 
 Not detected automatically, so check in review: a loop of assertions over a list whose length was never asserted.
