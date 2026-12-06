@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, Globe, Users, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Clock, Globe, Link2Off, Users, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import type { TakeStatusKind, TakeStatusPill } from "@/lib/songs/takeStatus";
 
@@ -9,6 +9,7 @@ const ICONS: Record<TakeStatusKind, LucideIcon> = {
   shared: Users,
   verified: CheckCircle2,
   pending: Clock,
+  unlinked: Link2Off,
 };
 
 /**

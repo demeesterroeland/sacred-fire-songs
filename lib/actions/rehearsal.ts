@@ -38,6 +38,11 @@ export interface UserRecording {
   singer_consent_confirmed?: boolean;
   singer_profile_id?: string | null;
   singer_name?: string | null;
+  /**
+   * Owner only: an invitation was really sent to this take's singer address (Story 3.6.7, #674).
+   * Set by getUserRecordings; never says anything about invitations of other owners.
+   */
+  singer_invited?: boolean;
   created_at: string;
   audioUrl?: string; // Resolved temporary signed URL or public URL
   is_owner?: boolean;

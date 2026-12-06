@@ -456,6 +456,7 @@ const en = {
   'recording.status.shared': 'Shared · {count}',
   'recording.status.sharedLabel': 'Shared, number of people: {count}',
   'recording.status.pending': 'Pending invite',
+  'recording.status.unlinked': 'Singer not linked',
   'recording.status.verified': 'Verified musician',
   'recording.publish.privateBadge': 'Private',
   "recording.publish.success": "Recording is now public.",
