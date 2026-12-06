@@ -1199,6 +1199,10 @@ BEGIN
     sets_key := NEW.catalog_slug IS DISTINCT FROM OLD.catalog_slug;
   END IF;
 
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
   IF sets_key AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can set the catalog slug' USING ERRCODE = '42501';
   END IF;
@@ -1234,6 +1238,10 @@ BEGIN
     sets_key := NEW.catalog_source_id IS DISTINCT FROM OLD.catalog_source_id;
   END IF;
 
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
   IF sets_key AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can set the catalog source id' USING ERRCODE = '42501';
   END IF;

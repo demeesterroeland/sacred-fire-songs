@@ -70,9 +70,11 @@ describe('db-schema.sql: songbook data model (Story 6.2.1)', () => {
   });
 
   it.each(CATALOG_GUARDS)('%s guards the catalog key like the migration', (fn) => {
-    const definition = guard(schema, fn);
-    expect(definition).toMatch(/\S/);
-    expect(definition).toEqual(guard(migration, fn));
+    // The function is the one of #822 (it also refuses a token session); grants and trigger are unchanged.
+    const body = patGuards.match(new RegExp(`create or replace function public\\.${fn}\\(\\)[\\s\\S]*?end; \\$\\$;`))?.[0];
+    expect(body).toContain('perform public.fn_refuse_pat_session();');
+    const grantsAndTrigger = guard(migration, fn)!.split(/(?=revoke all on function)/)[1];
+    expect(guard(schema, fn)).toBe(`${body} ${grantsAndTrigger}`);
   });
 
   it.each([

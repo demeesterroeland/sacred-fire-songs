@@ -132,4 +132,72 @@ CREATE POLICY "Token sessions cannot delete categories" ON public.categories
   AS RESTRICTIVE FOR DELETE TO authenticated
   USING (NOT (SELECT public.fn_is_pat_session()));
 
+-- Catalog keys: the guards let an admin set catalog_slug and catalog_source_id. They now refuse a token session
+-- first; a policy cannot compare the old and the new value. The bodies are those of 20261111150000 plus the
+-- guard; the triggers, owners and grants stay as they are.
+
+CREATE OR REPLACE FUNCTION public.fn_guard_catalog_slug() RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  sets_key boolean;
+BEGIN
+  -- API callers run as anon or authenticated. Every other role (service_role, the
+  -- database owner) is a trusted importer context.
+  IF current_user NOT IN ('anon', 'authenticated') THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    sets_key := NEW.catalog_slug IS NOT NULL;
+  ELSE
+    sets_key := NEW.catalog_slug IS DISTINCT FROM OLD.catalog_slug;
+  END IF;
+
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  IF sets_key AND NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can set the catalog slug' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_guard_catalog_source_id() RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  sets_key boolean;
+BEGIN
+  -- API callers run as anon or authenticated. Every other role (service_role, the
+  -- database owner) is a trusted importer context.
+  IF current_user NOT IN ('anon', 'authenticated') THEN
+    RETURN NEW;
+  END IF;
+
+  -- Updates are already refused by the column privileges (catalog_source_id has no
+  -- UPDATE grant); the check also covers them should such a grant ever be added.
+  IF TG_OP = 'INSERT' THEN
+    sets_key := NEW.catalog_source_id IS NOT NULL;
+  ELSE
+    sets_key := NEW.catalog_source_id IS DISTINCT FROM OLD.catalog_source_id;
+  END IF;
+
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  IF sets_key AND NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can set the catalog source id' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
 COMMIT;
