@@ -138,8 +138,16 @@ const describeScenario = (scenario: E2eScenario) =>
 /** Violations of the traceability contract for the repository at `root`; empty when it holds. */
 export function checkTraceability(root: string, allowlist: readonly string[]): string[] {
   const listed = new Set(allowlist);
-  const linked = new Set(readPlaywrightLinks(root).map((link) => link.id));
-  return readE2eScenarios(root)
+  const scenarios = readE2eScenarios(root);
+  const links = readPlaywrightLinks(root);
+  const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
+  const linked = new Set(links.map((link) => link.id));
+
+  const unlinked = scenarios
     .filter((scenario) => !scenario.id || !(linked.has(scenario.id) || listed.has(scenario.id)))
     .map((scenario) => `${describeScenario(scenario)} has no Playwright test that links to it`);
+  const dangling = links
+    .filter((link) => !declared.has(link.id))
+    .map((link) => `${link.location} links to ${SCENARIO_TAG_PREFIX}${link.id}, which no @e2e scenario carries`);
+  return [...unlinked, ...dangling];
 }
