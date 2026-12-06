@@ -20,6 +20,7 @@ import type { AdminAuditEntry, AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
 import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
 import AdminUserSuspension from './AdminUserSuspension';
+import AdminUserInvitationControl from './AdminUserInvitationControl';
 import AdminUserOtpControl from './AdminUserOtpControl';
 import AdminUserRoleControl from './AdminUserRoleControl';
 import AdminUserAuditLog from './AdminUserAuditLog';
@@ -31,11 +32,13 @@ interface AdminUserDetailViewProps {
   /** Id of the signed-in admin; their own role cannot be changed (Story 3.6.4) and their own account cannot be suspended (Story 3.6.3). */
   viewerId: string;
   auditLog: AdminAuditEntry[];
+  /** Story 3.6.9 (#714): decided on the server from the auth user (`fetchInvitationPanelState`); null/absent = no panel. */
+  invitation?: 'resendable' | 'confirmed' | null;
 }
 
 type ContributionTab = 'songs' | 'versions' | 'playlists';
 
-export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminUserDetailViewProps) {
+export default function AdminUserDetailView({ user, viewerId, auditLog, invitation = null }: AdminUserDetailViewProps) {
   const { t, locale } = useLocale();
   const [activeTab, setActiveTab] = useState<ContributionTab>('songs');
 
@@ -139,6 +142,7 @@ export default function AdminUserDetailView({ user, viewerId, auditLog }: AdminU
         suspensionReason={user.suspension_reason}
         isSelf={viewerId === user.id}
       />
+      {invitation && <AdminUserInvitationControl userId={user.id} email={user.email} state={invitation} />}
       <AdminUserOtpControl
         userId={user.id}
         displayName={displayName}
