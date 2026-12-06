@@ -7,6 +7,7 @@
 - [x] Vitest red → green: server action, detail-page state (`fetchInvitationPanelState`), invitation panel, audit history line
 - [x] Vitest red → green: an expired invitation link says to ask an admin (`flow=invite` on `/auth/error`)
 - [x] BDD scenarios (`@unit`, `@seed`), 8-locale i18n, design doc, story status, changelog fragments
+- [x] Review of !836 (independent review): note for someone who opened the link, message kept after the refresh, the auth user's own address, sign-in sentence in the expired text, no token in the `/auth/confirm` log
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
@@ -17,7 +18,7 @@ Measured on a local auth server: calling `inviteUserByEmail` again for an invite
 
 The invitee who opens an expired invitation link lands on `/auth/error?code=otp_expired&flow=invite` and reads that the link expired and that an administrator can send a new invitation. Password-reset links keep their own sentence. The auth server reports an expired and an already used token with the same code, so the sentence says "expired or already used".
 
-Decisions for the owner to confirm: a failing audit insert after the mail went out is a success with a warning (a retry would send a second mail and kill the first link); the resend does not update `profiles.invited_at`; someone who opened the link without choosing a password is confirmed already and gets a note that points to the one-time password panel instead of a resend button.
+Decisions for the owner to confirm: a failing audit insert after the mail went out is a success with a warning (a retry would send a second mail and kill the first link); the resend does not update `profiles.invited_at`; someone who opened the link without choosing a password is confirmed already (opening the link also signs them in, so `last_sign_in_at` is set) and gets a note that points to the one-time password panel instead of a resend button; the form's `password_set` marker ends that note. After the review: the mail goes to the auth user's own address and another returned user id is a logged failure that deletes nothing; the expired-link text also tells people who already joined to sign in; `/auth/confirm` no longer logs the request URL.
 
 Not tested here: the auth server's mail rate limit (the local server did not limit a second admin invite even with `max_frequency = "60s"`, so the 429 / `over_email_send_rate_limit` answer is covered by unit tests with a double only), a Playwright run (CI runs the specs), and the `@seed` layer cannot reach the auth server (CI has no secret key), so the real auth behaviour is recorded in the PR.
 
