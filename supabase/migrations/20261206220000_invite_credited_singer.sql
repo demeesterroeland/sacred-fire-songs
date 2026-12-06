@@ -73,8 +73,13 @@ BEGIN
    WHERE ur.id = p_recording_id
      AND ur.user_id = p_user_id;
 
+  -- Exactly ONE plain address (letters, digits, the usual signs, dot-separated labels, no quotes, no brackets,
+  -- no comma, colon or semicolon). Anything else would be read by a mail library as an address list or as a
+  -- name plus an address: it would reach the same mailbox, get round the 30-day rule and carry member-typed
+  -- text into the recipient name. The attribution stays saved; it just invites nobody.
   IF NOT FOUND OR v_profile IS NOT NULL OR v_email IS NULL
-     OR char_length(v_email) > 254 OR v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
+     OR char_length(v_email) > 254
+     OR v_email !~ '^[a-z0-9.!#$%&''*+/=?^_{|}~-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' THEN
     RETURN jsonb_build_object('outcome', 'none');
   END IF;
 
