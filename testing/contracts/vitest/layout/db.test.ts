@@ -10,6 +10,7 @@ const DATABASE_CONTRACTS = [
   'artistNameNfcMigration.test.ts',
   'recordingColumnGrant.test.ts',
   'schemaFunctionRules.test.ts',
+  'schemaInterrupt.test.ts',
   'schemaReference.test.ts',
 ];
 const PG_TAP_SUITES = [
