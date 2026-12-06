@@ -5,7 +5,7 @@
 -- step (the parity test testing/unit/tests/lib/songs/songFlagsParity.test.ts feeds one list to both). `Ama` and `Amma`
 -- stay words. fn_split_alternative_chords and fn_version_has_melody are repeated unchanged: the parity test loads the
 -- newest migration that defines fn_has_chords on its own, so it must hold every function the test calls.
--- CREATE OR REPLACE keeps the owner and the grants. Migration 20261206170100_song_flags_backfill_spellings.sql
+-- CREATE OR REPLACE keeps the owner and the grants. Migration 20261206180100_song_flags_backfill_spellings.sql
 -- recomputes the stored flags.
 
 -- splitAlternativeChords(): "A7/C7" is two chords (play either); "C/E" is one chord with a bass note. Returns the
