@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(36);
 
 -- Schema and RLS
 SELECT ok(
@@ -258,6 +258,35 @@ SELECT lives_ok(
   $$UPDATE public.personal_access_tokens SET last_used_at=now()
     WHERE id='80777777-7777-4777-8777-777777770001'$$,
   'server bookkeeping on a revoked token stays possible'
+);
+
+-- #801 review: the trigger also binds service_role, and fires only when revoked_at changes.
+SET LOCAL ROLE service_role;
+SELECT throws_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  '42501',
+  'Revocation of a personal access token is final',
+  'service_role cannot un-revoke a token either'
+);
+RESET ROLE;
+
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=revoked_at
+    WHERE id='80777777-7777-4777-8777-777777770001'$$,
+  'rewriting the same revocation time is a no-op'
+);
+
+SELECT lives_ok(
+  $$UPDATE public.personal_access_tokens SET revoked_at=NULL
+    WHERE id='80777777-7777-4777-8777-777777770002'$$,
+  'setting revoked_at to null on an active token is a no-op'
+);
+
+SELECT is(
+  (SELECT revoked_at FROM public.personal_access_tokens WHERE id='80777777-7777-4777-8777-777777770002'),
+  NULL::timestamptz,
+  'the active token stays active'
 );
 
 ROLLBACK;

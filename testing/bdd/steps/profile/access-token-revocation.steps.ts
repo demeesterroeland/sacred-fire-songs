@@ -108,6 +108,7 @@ When('the admin sets "revoked_at" back to null', async function (this: SongBddWo
 Then('the update is refused', function (this: SongBddWorld) {
   const { refusal } = state(this);
   assert.ok(refusal, 'expected the database to refuse the update, but it was accepted');
+  assert.equal(refusal.code, '42501');
   assert.equal(refusal.message, 'Revocation of a personal access token is final');
 });
 
@@ -116,7 +117,8 @@ Then('the token is still revoked', async function (this: SongBddWorld) {
 });
 
 Then('the token is revoked as of now, or the update is refused', async function (this: SongBddWorld) {
-  if (state(this).refusal) return;
+  // The design (#801) stamps now() on the server; a first revoke must never be refused.
+  assert.equal(state(this).refusal, null, 'a first revoke was refused');
   const db = await seedDb();
   const { rows } = await db.query<{ now: Date }>('SELECT now() AS now');
   // now() is the transaction time, so a server-set value is exactly equal.
