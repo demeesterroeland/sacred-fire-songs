@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import eslintConfig from '../../../../eslint.config.mjs';
-import { readRepoFile, readRepoJson, repoFileExists } from '../../../support/workflowContract';
+import {
+  actionRefs,
+  isPinnedToSha,
+  loadWorkflow,
+  readRepoFile,
+  readRepoJson,
+  repoFileExists,
+  runsCommand,
+  workflowExists,
+} from '../../../support/workflowContract';
 
 /**
  * Mutation testing with Stryker (Story 9.1.12, #694). Green tests only say that
@@ -105,5 +114,66 @@ describe('Story 9.1.12 (#694): stryker.config.json', () => {
   it('keeps the generated report out of the lint warning ratchet and out of git', () => {
     expect(eslintConfig.flatMap((entry) => entry.ignores ?? [])).toContain('reports/**');
     expect(readRepoFile('.gitignore').split('\n')).toContain('/reports/');
+  });
+});
+
+describe('Story 9.1.12 (#694): nightly mutation workflow', () => {
+  const exists = workflowExists('mutation.yml');
+  const wf = exists ? loadWorkflow('mutation.yml') : undefined;
+  const job = wf?.jobs.mutation;
+  const steps = job?.steps ?? [];
+
+  it('exists', () => {
+    expect(exists).toBe(true);
+  });
+
+  it('runs on a nightly schedule and by hand, never per push or pull request', () => {
+    const events = Object.keys(wf?.on ?? {}).sort();
+
+    expect(events).toEqual(['schedule', 'workflow_dispatch']);
+    const schedule = (wf?.on.schedule ?? []) as Array<{ cron?: string }>;
+    expect(schedule).toHaveLength(1);
+    expect(schedule[0].cron).toMatch(/^\d+ \d+ \* \* \*$/);
+  });
+
+  it('is not a required status check and not a job of ci.yml', () => {
+    for (const ruleset of ['develop', 'main']) {
+      expect(readRepoFile(`.github/rulesets/${ruleset}.json`)).not.toMatch(/mutation/i);
+    }
+    expect(Object.keys(loadWorkflow('ci.yml').jobs)).not.toContain('mutation');
+    expect(runsCommand(loadWorkflow('ci.yml'), 'test:mutation')).toBe(false);
+  });
+
+  it('has read-only permissions, a timeout, no secrets, no environment and no deploy', () => {
+    expect(wf?.permissions).toEqual({ contents: 'read' });
+    expect(job?.permissions).toBeUndefined();
+    expect(typeof (job as { 'timeout-minutes'?: unknown })?.['timeout-minutes']).toBe('number');
+    expect(job?.environment).toBeUndefined();
+    expect(wf?.raw).not.toMatch(/secrets\./);
+    expect(wf?.raw).not.toMatch(/\b(ssh|scp|rsync|docker (push|login))\b/);
+  });
+
+  it('pins every action to a full commit SHA', () => {
+    const refs = wf ? actionRefs(wf) : [];
+
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of refs) expect(isPinnedToSha(ref), ref).toBe(true);
+  });
+
+  it('installs with npm ci and runs npm run test:mutation once', () => {
+    const runs = steps.map((step) => step.run ?? '').filter(Boolean);
+
+    expect(runs[0]).toBe('npm ci');
+    expect(runs.filter((run) => run.includes('test:mutation'))).toEqual(['npm run test:mutation']);
+  });
+
+  it('uploads reports/mutation/ always, pinned to a SHA, kept 14 days', () => {
+    const upload = steps.find((step) => step.with?.path === 'reports/mutation/');
+
+    expect(upload, 'job must upload reports/mutation/').toBeDefined();
+    expect(upload?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
+    expect(upload?.if).toBe('always()');
+    expect(upload?.with?.name).toBe('mutation-report');
+    expect(upload?.with?.['retention-days']).toBe(14);
   });
 });
