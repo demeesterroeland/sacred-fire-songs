@@ -21,16 +21,24 @@ $$;
 revoke all on function public.fn_song_flags(uuid) from public, anon, authenticated, service_role;
 
 -- Recompute one song's stored flags. Writes only when a flag differs.
+-- Lock the song row first, then compute in a new statement: two transactions writing two versions of one song
+-- recompute one after the other, and under READ COMMITTED the second one's next statement sees the first one's
+-- committed versions. Computing first and locking only on a change would let a "nothing changes" recompute miss
+-- the other transaction's write (stale flags). FOR NO KEY UPDATE, not FOR UPDATE: the version's foreign key takes
+-- FOR KEY SHARE on the song, which FOR UPDATE would conflict with (deadlock).
 create or replace function public.fn_recompute_song_flags(p_composition_id uuid) returns void
-language sql
+language plpgsql
 set search_path = ''
 as $$
+begin
+  perform 1 from public.compositions where id = p_composition_id for no key update;
   update public.compositions c
      set has_chords = f.has_chords,
          has_melody = f.has_melody
     from public.fn_song_flags(p_composition_id) as f
    where c.id = p_composition_id
      and (c.has_chords is distinct from f.has_chords or c.has_melody is distinct from f.has_melody);
+end;
 $$;
 revoke all on function public.fn_recompute_song_flags(uuid) from public, anon, authenticated, service_role;
 
@@ -62,11 +70,14 @@ security definer
 set search_path = ''
 as $$
 begin
-  if tg_op <> 'INSERT' then
-    perform public.fn_recompute_song_flags(old.composition_id);
-  end if;
-  if tg_op = 'INSERT' or (tg_op = 'UPDATE' and new.composition_id is distinct from old.composition_id) then
+  if tg_op = 'INSERT' then
     perform public.fn_recompute_song_flags(new.composition_id);
+  elsif tg_op = 'UPDATE' and new.composition_id is distinct from old.composition_id then
+    -- A move: both songs, in id order, so two opposite moves lock the songs in the same order (no deadlock).
+    perform public.fn_recompute_song_flags(least(old.composition_id, new.composition_id));
+    perform public.fn_recompute_song_flags(greatest(old.composition_id, new.composition_id));
+  else
+    perform public.fn_recompute_song_flags(old.composition_id);
   end if;
   return null;
 end;
