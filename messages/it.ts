@@ -1395,6 +1395,8 @@ const it: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionAccepted": "{source} è stato collegato come versione di {target}.",
   "notifications.linkSuggestionDeclined": "Il tuo suggerimento per {source} è stato rifiutato.",
   "notifications.linkSuggestionDeclinedReason": "Il tuo suggerimento per {source} è stato rifiutato: {reason}.",
+  "notifications.creditedSingerLinked": "{singer} ha creato un account e il suo profilo è collegato alla tua registrazione.",
+  "notifications.creditedSingerLinkedMany": "{singer} ha creato un account e il suo profilo è collegato a {count} delle tue registrazioni.",
   "errors.auth.accountSuspended": "Questo account è sospeso. Contatta un amministratore se pensi che sia un errore.",
   "auth.notice.accountSuspended": "Il tuo account è sospeso. Contatta un amministratore se pensi che sia un errore.",
   "admin.suspend.badge": "Sospeso",

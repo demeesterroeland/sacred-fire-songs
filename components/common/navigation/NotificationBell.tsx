@@ -19,6 +19,7 @@ import {
 } from '@/lib/notifications/queries';
 import { recordingPermalink } from '@/lib/songs/recordingLink';
 import { isSuggestionNotification, suggestionNotificationText } from '@/lib/songs/linkSuggestion';
+import { CREDITED_SINGER_LINKED, creditedSingerNotificationText } from '@/lib/notifications/creditedSinger';
 
 function relativeTime(iso: string, localeTag: string): string {
   const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
@@ -63,6 +64,22 @@ export function NotificationBell({ userId }: { userId: string }) {
     void markRead(n.read_at ? [] : [n.id]);
     if (n.recording_id) router.push(recordingPermalink(n.recording_id));
     else if (n.composition_id) router.push(`/songs/${n.composition_id}`);
+  };
+
+  const notificationText = (n: AppNotification): string => {
+    if (n.type === CREDITED_SINGER_LINKED) {
+      const text = creditedSingerNotificationText(n.metadata, t('user.unnamed'));
+      return t(text.key, text.params);
+    }
+    if (isSuggestionNotification(n.type)) {
+      const text = suggestionNotificationText(n.type, n.metadata);
+      return t(text.key, text.params);
+    }
+    return t('notifications.recordingShared', {
+      actor: n.metadata.actor_name || t('user.unnamed'),
+      recording: n.metadata.recording_name ?? '',
+      song: n.metadata.song_title ?? '',
+    });
   };
 
   const label = unread.length > 0
@@ -119,16 +136,7 @@ export function NotificationBell({ userId }: { userId: string }) {
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className={`block text-sm leading-snug ${n.read_at ? 'text-fg-muted' : 'font-semibold text-fg'}`}>
-                    {isSuggestionNotification(n.type)
-                      ? (() => {
-                          const text = suggestionNotificationText(n.type, n.metadata);
-                          return t(text.key, text.params);
-                        })()
-                      : t('notifications.recordingShared', {
-                          actor: n.metadata.actor_name || t('user.unnamed'),
-                          recording: n.metadata.recording_name ?? '',
-                          song: n.metadata.song_title ?? '',
-                        })}
+                    {notificationText(n)}
                   </span>
                   <span className="block mt-0.5 text-xs text-fg-subtle">
                     {relativeTime(n.created_at, LOCALE_DATE_TAGS[locale])}

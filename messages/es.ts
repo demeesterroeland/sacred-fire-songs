@@ -1395,6 +1395,8 @@ const es: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionAccepted": "{source} se vinculó como versión de {target}.",
   "notifications.linkSuggestionDeclined": "Tu sugerencia para {source} fue rechazada.",
   "notifications.linkSuggestionDeclinedReason": "Tu sugerencia para {source} fue rechazada: {reason}.",
+  "notifications.creditedSingerLinked": "{singer} se ha unido y su perfil está vinculado a tu grabación.",
+  "notifications.creditedSingerLinkedMany": "{singer} se ha unido y su perfil está vinculado a {count} de tus grabaciones.",
   "errors.auth.accountSuspended": "Esta cuenta está suspendida. Contacta con un administrador si crees que es un error.",
   "auth.notice.accountSuspended": "Tu cuenta está suspendida. Contacta con un administrador si crees que es un error.",
   "admin.suspend.badge": "Suspendida",

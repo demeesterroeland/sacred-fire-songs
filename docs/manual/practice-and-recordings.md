@@ -108,6 +108,8 @@ Without the tick the button stays grey and the recording stays private. **Cancel
 3. Or tick **Singer does not have an account yet** and type their name (and optionally e-mail) — shown with the grey label *Pending invite* until they have an account.
 4. **Save Attribution**. **Remove Attribution** clears it.
 
+When a singer you credited with an e-mail address signs up with that address and confirms it, their recordings are linked to their new account by themselves: *Pending invite* disappears and you get one notification. Capitals and spaces around the address do not matter. Nothing else about the recording changes: a private recording stays private, and linking is not the singer's consent to publish it.
+
 ## What the labels under a recording mean
 
 Each recording can show small grey labels with an icon and words (nothing needs a hover):

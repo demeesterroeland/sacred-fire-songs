@@ -1394,6 +1394,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionAccepted": "{source} is gekoppeld als versie van {target}.",
   "notifications.linkSuggestionDeclined": "Je voorstel voor {source} is afgewezen.",
   "notifications.linkSuggestionDeclinedReason": "Je voorstel voor {source} is afgewezen: {reason}.",
+  "notifications.creditedSingerLinked": "{singer} is lid geworden en gekoppeld aan je opname.",
+  "notifications.creditedSingerLinkedMany": "{singer} is lid geworden en gekoppeld aan {count} van je opnames.",
   "errors.auth.accountSuspended": "Dit account is geschorst. Neem contact op met een beheerder als je denkt dat dit een vergissing is.",
   "auth.notice.accountSuspended": "Je account is geschorst. Neem contact op met een beheerder als je denkt dat dit een vergissing is.",
   "admin.suspend.badge": "Geschorst",

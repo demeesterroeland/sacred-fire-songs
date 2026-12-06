@@ -1402,6 +1402,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionAccepted": "{source} {target}pa version hina tinkisqa karqan.",
   "notifications.linkSuggestionDeclined": "{source}paq willasqayki mana chaskisqa karqan.",
   "notifications.linkSuggestionDeclinedReason": "{source}paq willasqayki mana chaskisqa karqan: {reason}.",
+  "notifications.creditedSingerLinked": "{singer} yaykurqan, profilninqa grabaciónniykiwan tinkisqa.",
+  "notifications.creditedSingerLinkedMany": "{singer} yaykurqan, profilninqa {count} grabaciónniykikunawan tinkisqa.",
   "errors.auth.accountSuspended": "Kay yanapakuq huñu harkasqa kachkan. Pantasqa kasqanta yuyaspaykiqa, kamachiqwan rimay.",
   "auth.notice.accountSuspended": "Yanapakuq huñuyki harkasqa kachkan. Pantasqa kasqanta yuyaspaykiqa, kamachiqwan rimay.",
   "admin.suspend.badge": "Harkasqa",
