@@ -1,11 +1,11 @@
-// Story 6.1.43 (#770) — testing/bdd/features/ux-v2-remember-login-mode.feature (@unit scenarios).
+// Story 6.1.43 (#770) — testing/bdd/features/auth/remember-login-mode.feature (@unit scenarios).
 // Rendered RTL and Server Component checks live in testing/unit/tests/auth/loginMode.test.tsx.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(__dirname, '../../..');
+const ROOT = path.resolve(__dirname, '../../../..');
 
 interface LoginModeWorld {
   cookieHeader?: string;
@@ -15,7 +15,7 @@ interface LoginModeWorld {
 async function loadHelper() {
   const modPath = path.join(ROOT, 'lib/auth/loginMode.ts');
   assert.ok(fs.existsSync(modPath), 'lib/auth/loginMode.ts must exist');
-  return (await import('../../../lib/auth/loginMode')) as typeof import('../../../lib/auth/loginMode');
+  return (await import('../../../../lib/auth/loginMode')) as typeof import('../../../../lib/auth/loginMode');
 }
 
 Given('no login mode cookie is set', function (this: LoginModeWorld) {
