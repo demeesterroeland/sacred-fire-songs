@@ -87,16 +87,26 @@ export async function authenticateMcpRequest(
 
   if (credential.kind === 'malformed') throw refuseCredential(deps, ip);
 
-  // Too many refused tokens from this address: answer before touching the database.
-  const failures = deps.limiters.failedAuth.check(ip);
-  if (!failures.ok) throw rateLimited(failures);
-
   if (!deps.jwtSecret) {
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 
-  const token = await deps.resolvePat(hashPatToken(credential.token));
-  if (!token) throw refuseCredential(deps, ip);
+  // Reserve a refused-token slot before touching the database: too many refused (or concurrently
+  // pending) tokens from this address are answered without a lookup.
+  const slot = deps.limiters.failedAuth.reserve(ip);
+  if (!slot.ok) throw rateLimited(slot);
+  let token: PatLookup | null;
+  try {
+    token = await deps.resolvePat(hashPatToken(credential.token));
+  } catch (error) {
+    slot.release();
+    throw error;
+  }
+  if (!token) {
+    slot.commit();
+    throw invalidToken();
+  }
+  slot.release();
 
   const allowed = deps.limiters.token.hit(token.tokenId);
   if (!allowed.ok) throw rateLimited(allowed);
