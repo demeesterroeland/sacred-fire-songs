@@ -31,6 +31,14 @@ describe('PR E2E local Supabase contract', () => {
     expect(wf.raw).not.toMatch(/\be2e:\n[\s\S]*secrets_available/);
   });
 
+  it('only references step outputs of steps that exist in the same job', () => {
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      const ids = new Set((job.steps ?? []).map((s) => s.id).filter(Boolean));
+      const refs = [...JSON.stringify(job.steps ?? []).matchAll(/steps\.([A-Za-z0-9_-]+)\./g)].map((m) => m[1]);
+      for (const ref of refs) expect(ids, `${name} references steps.${ref}`).toContain(ref);
+    }
+  });
+
   it('preserves hosted staging for schedule and manual full runs', () => {
     expect(hasTrigger(wf, 'schedule')).toBe(true);
     expect(hasTrigger(wf, 'workflow_dispatch')).toBe(true);
