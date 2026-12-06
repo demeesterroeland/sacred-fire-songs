@@ -16,7 +16,7 @@ The catalog scenario reads `pg_proc` for the `public` schema: a function writes 
 
 The guard sits at the top of each function. In `admin_set_user_role` it comes right after the advisory lock, as the lock comment asks for. `fn_admin_set_user_suspension` keeps the hint `not_admin` for a suspended admin, which the Server Action maps; the others use `account_suspended`. The one scenario that deliberately lets a suspended admin reach `admin_set_user_role` (to prove the last-admin guard alone) now stubs `fn_is_suspended()` too.
 
-Overlap to know about: the open pull request for the token → session bridge (#796) replaces `admin_set_user_role`, `fn_admin_set_user_suspension` and `fn_clear_catalog_edit` as well (it adds `PERFORM public.fn_refuse_pat_session()`). Both are `CREATE OR REPLACE`, so whichever migration runs last wins on a fresh install; the second PR to merge has to carry both checks.
+Overlap: the token → session bridge (#796) merged while this branch was open and had replaced `admin_set_user_role`, `fn_admin_set_user_suspension` and `fn_clear_catalog_edit` too (it adds `PERFORM public.fn_refuse_pat_session()`). All of these are `CREATE OR REPLACE`, so the last migration wins on a fresh install; after the rebase the new migration is generated from the current `db-schema.sql` text and keeps that guard next to the suspension check (the schema contract tests compare both).
 
 ## Time
 
