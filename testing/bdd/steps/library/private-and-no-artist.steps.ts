@@ -1,4 +1,4 @@
-// #564 / #565 — testing/bdd/features/ux-v2-private-and-no-artist.feature (@unit)
+// #564 / #565 — testing/bdd/features/library/private-and-no-artist.feature (@unit)
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { DICTIONARIES, SUPPORTED_LOCALES, tWithLocale, type TranslationKey } from '@/lib/i18n';

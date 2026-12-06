@@ -1,4 +1,4 @@
-// UX v2 validation round 2 — testing/bdd/features/ux-v2-validation-2.feature (@unit scenarios)
+// UX v2 validation round 2 — testing/bdd/features/library/validation-round-two.feature (@unit scenarios)
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { formatCount } from '../../../../lib/format/count';

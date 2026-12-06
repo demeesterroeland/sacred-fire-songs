@@ -1,4 +1,4 @@
-// Story 6.1.1 / G1.1 (#385) — testing/bdd/features/ux-v2-design-system.feature
+// Story 6.1.1 / G1.1 (#385) — testing/bdd/features/design/design-system.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

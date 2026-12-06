@@ -1,5 +1,5 @@
 /**
- * Step definitions for testing/bdd/features/gitflow-cicd.feature (@ci-contract).
+ * Step definitions for testing/bdd/features/cicd/gitflow-cicd.feature (@ci-contract).
  * Run with: npm run test:bdd:ci
  *
  * Written test-first (Epic 5.1, Phase 0): scenarios for stories that are not

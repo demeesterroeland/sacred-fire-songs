@@ -1,4 +1,4 @@
-// #604 — testing/bdd/features/ux-v2-new-playlist-inline.feature
+// #604 — testing/bdd/features/playlists/new-playlist-inline.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { inlineCreateIntent, type InlineCreateTrigger } from '../../../../lib/playlists/inlineCreate';

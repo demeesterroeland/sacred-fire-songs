@@ -4,7 +4,7 @@
 # Living Gherkin specification for Story 4.6.6 (GitHub #373).
 # Layering:
 #   @unit – Cucumber steps over the pure email helpers in lib/notifications/email.ts
-#           (testing/bdd/steps/share-notifications.steps.ts).
+#           (testing/bdd/steps/recording/share-notifications.steps.ts).
 #   @seed – Cucumber steps against the local Supabase database: notification trigger,
 #           row-level security and the claim_recording_share_email RPC. Writes run in a
 #           rolled-back transaction.

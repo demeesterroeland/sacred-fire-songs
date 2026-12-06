@@ -3,8 +3,8 @@
 #
 # Living Gherkin description of the admin users overview, user details and
 # contributions (Epic 3.6 #257 / Story 3.6.1 #258). Same layering as
-# testing/bdd/features/song.feature:
-#   @unit – Cucumber steps in testing/bdd/steps/admin-users.steps.ts driving
+# testing/bdd/features/songs/song.feature:
+#   @unit – Cucumber steps in testing/bdd/steps/admin/admin-users.steps.ts driving
 #           lib/admin/userOverview.ts and lib/admin/userQueries.ts against the
 #           in-memory Supabase double (testing/support/fakeSupabase.ts);
 #           mirrored by vitest in testing/unit/tests/adminUserOverview.test.ts

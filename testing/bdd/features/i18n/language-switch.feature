@@ -11,7 +11,7 @@ Feature: Read a translation without leaving the song
 
   # Rules decided for this story (also in docs/design/application-analysis&design.md):
   #  - The switch lists the languages the song has in song_translations (lyrics not blank) and picks the language of
-  #    "Translation" / "Both" in the reader switch Original · Translation · Both (#517, testing/bdd/features/ux-v3-translation-both.feature).
+  #    "Translation" / "Both" in the reader switch Original · Translation · Both (#517, testing/bdd/features/reader/translation-both.feature).
   #    "Original" is only in that reader switch. With fewer than two languages the language switch is left out (one
   #    language is not a choice); a song without translations shows no switch and takes no space.
   #  - A translation belongs to the song, not to one version: it replaces the lyrics of the shown version, which stays

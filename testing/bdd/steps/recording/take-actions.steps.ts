@@ -1,4 +1,4 @@
-// Story 6.1.17 / G4.4 (#401) — testing/bdd/features/ux-v2-take-actions.feature
+// Story 6.1.17 / G4.4 (#401) — testing/bdd/features/recording/take-actions.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { takeActionGroups, takeHasActionSheet, type TakeActionGroup, type TakeActionId } from '../../../../lib/songs/takeActions';

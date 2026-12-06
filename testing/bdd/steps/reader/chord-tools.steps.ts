@@ -1,4 +1,4 @@
-// #566 — testing/bdd/features/ux-v3-chord-tools.feature (@unit scenarios)
+// #566 — testing/bdd/features/reader/chord-tools.feature (@unit scenarios)
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

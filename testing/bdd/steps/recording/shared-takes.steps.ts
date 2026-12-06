@@ -1,4 +1,4 @@
-// Story 6.1.15 / G4.2 (#399) — testing/bdd/features/ux-v2-shared-takes.feature
+// Story 6.1.15 / G4.2 (#399) — testing/bdd/features/recording/shared-takes.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { partitionTakes, sharedByName } from '../../../../lib/songs/partitionTakes';

@@ -1,4 +1,4 @@
-// Story 6.2.12 / G2.3 (#515) — testing/bdd/features/ux-v3-all-authors.feature (@unit scenarios)
+// Story 6.2.12 / G2.3 (#515) — testing/bdd/features/search/all-authors.feature (@unit scenarios)
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

@@ -4,7 +4,7 @@
 # Living Gherkin description of who may read profile fields, who may read or
 # change playlist items, and who may write profile fields, categories, playlists
 # and song versions.
-#   @seed – Cucumber steps in testing/bdd/steps/access-policies.steps.ts running
+#   @seed – Cucumber steps in testing/bdd/steps/admin/access-policies.steps.ts running
 #           as the real database roles (anon / authenticated with auth.uid())
 #           against the local Supabase database (DATABASE_URL). Writes run in a
 #           rolled-back transaction.

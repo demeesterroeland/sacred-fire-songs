@@ -1,4 +1,4 @@
-// Story 6.2.19 / G5.2 (#522) — testing/bdd/features/ux-v3-browse-filters.feature
+// Story 6.2.19 / G5.2 (#522) — testing/bdd/features/search/browse-filters.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { DataTable } from '@cucumber/cucumber';

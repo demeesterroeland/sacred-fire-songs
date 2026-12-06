@@ -1,5 +1,5 @@
 /**
- * Step definitions for the @unit scenarios of testing/bdd/features/offline.feature (#353).
+ * Step definitions for the @unit scenarios of testing/bdd/features/offline/offline.feature (#353).
  * public/sw.js and public/offline.html run in a Node vm sandbox
  * (testing/bdd/support/offlineHarness.ts); no browser, no database.
  */

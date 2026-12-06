@@ -6,7 +6,7 @@
 # fn_link_song_as_version (migration 20261112120000_link_song_as_version.sql), moves
 # everything in one transaction; fn_preview_song_link shows what would move.
 #   @unit – Vitest-free Cucumber steps on lib/songs/linkSong.ts (no database).
-#   @seed – Cucumber steps in testing/bdd/steps/ux-v3-link-song-version.steps.ts running
+#   @seed – Cucumber steps in testing/bdd/steps/reader/link-song-version.steps.ts running
 #           as the real database roles against the local Supabase database. Every
 #           scenario runs in a transaction that is rolled back, so nothing it creates stays.
 #

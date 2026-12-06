@@ -1,4 +1,4 @@
-// Story 6.2.22 / G5.5 (#542) — testing/bdd/features/ux-v3-add-songs-search.feature
+// Story 6.2.22 / G5.5 (#542) — testing/bdd/features/library/add-songs-search.feature
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Given, Then, When } from '@cucumber/cucumber';

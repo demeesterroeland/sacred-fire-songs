@@ -7,7 +7,7 @@
 # and admins export the corrections to take them over into the external catalog.
 #   @unit – the importer-contract helper (lib/catalog/importContract.ts) and the export
 #           shape (lib/catalog/catalogEdits.ts), no database.
-#   @seed – Cucumber steps in testing/bdd/steps/ux-v3-protect-app-edits.steps.ts running as
+#   @seed – Cucumber steps in testing/bdd/steps/reader/protect-app-edits.steps.ts running as
 #           the real database roles (anon / authenticated with auth.uid() / service_role)
 #           against the local Supabase database (DATABASE_URL). Writes run in a rolled-back
 #           transaction.

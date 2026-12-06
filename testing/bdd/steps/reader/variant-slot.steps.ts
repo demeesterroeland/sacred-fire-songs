@@ -1,4 +1,4 @@
-// Story 6.1.11 / G2.6 (#395) — testing/bdd/features/ux-v2-variant-slot.feature
+// Story 6.1.11 / G2.6 (#395) — testing/bdd/features/reader/variant-slot.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

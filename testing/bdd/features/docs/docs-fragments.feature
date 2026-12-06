@@ -50,7 +50,7 @@ Feature: Parallel sessions never conflict in docs/
     Then it names the file and the fragment to write instead
     And the release branch chore/docs-release-* and the promotion are exempt
 
-  # Executable: testing/bdd/steps/gitflow-cicd.steps.ts ("Given the file" / "Then outside its changelog")
+  # Executable: testing/bdd/steps/cicd/gitflow-cicd.steps.ts ("Given the file" / "Then outside its changelog")
   @ci-contract
   Scenario Outline: Agents follow the new rules
     Given the file "<file>"

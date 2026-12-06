@@ -1,4 +1,4 @@
-// Story 6.1.20 / G4.7 (#404) — testing/bdd/features/ux-v2-recording-meter.feature
+// Story 6.1.20 / G4.7 (#404) — testing/bdd/features/recording/recording-meter.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

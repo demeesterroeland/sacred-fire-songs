@@ -1,5 +1,5 @@
 /**
- * Pending step stubs for testing/bdd/features/playlist-pdf-export.feature (@unit @pdfExport).
+ * Pending step stubs for testing/bdd/features/playlists/playlist-pdf-export.feature (@unit @pdfExport).
  *
  * The behaviour is covered by Vitest (testing/unit/tests/pdfExport.test.ts,
  * pdfCache.test.ts). These stubs keep `npm run test:bdd` green now that the

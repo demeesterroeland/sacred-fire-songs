@@ -2,7 +2,7 @@
 # Version: 1.2 | Date: Dec 5, 2026
 #
 # Layering:
-#   @unit – steps in testing/bdd/steps/admin-invite-users.steps.ts drive lib/admin/inviteUser.ts with an
+#   @unit – steps in testing/bdd/steps/admin/admin-invite-users.steps.ts drive lib/admin/inviteUser.ts with an
 #           in-memory admin client; mirrored by testing/unit/tests/admin/inviteUser.test.ts (Vitest).
 #   @seed – the same steps against the local Supabase database (rolled-back transaction): the audit log
 #           and the "Invited" marker (migration 20261205120000_admin_invite_users.sql).

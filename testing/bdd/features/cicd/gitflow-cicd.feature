@@ -71,9 +71,9 @@ Feature: Gitflow branching and CI/CD pipeline
   @story-5.1.3 @ci-contract
   Scenario: All feature files are wired into Cucumber
     Given the file "cucumber.json"
-    Then the default profile includes "testing/bdd/features/song.feature"
-    And it includes "testing/bdd/features/playlist-pdf-export.feature"
-    And it includes "testing/bdd/features/gitflow-cicd.feature"
+    Then the default profile includes "testing/bdd/features/songs/song.feature"
+    And it includes "testing/bdd/features/playlists/playlist-pdf-export.feature"
+    And it includes "testing/bdd/features/cicd/gitflow-cicd.feature"
 
   # ── Story 5.1.4: protected long-lived branches ────────────────────────────
   @story-5.1.4 @manual

@@ -1,4 +1,4 @@
-// Story 6.2.11 (#514) — testing/bdd/features/ux-v3-songbook-pages.feature
+// Story 6.2.11 (#514) — testing/bdd/features/library/songbook-pages.feature
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import { Given, Then, When } from '@cucumber/cucumber';

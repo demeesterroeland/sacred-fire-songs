@@ -2,7 +2,7 @@
 # Changelog
 # 1.0 | Nov 15, 2026 | #604: the inline "New playlist" field on Library → Playlists creates only on Enter or Create.
 #
-# @unit – Cucumber steps in testing/bdd/steps/ux-v2-new-playlist-inline.steps.ts (lib/playlists/inlineCreate.ts).
+# @unit – Cucumber steps in testing/bdd/steps/playlists/new-playlist-inline.steps.ts (lib/playlists/inlineCreate.ts).
 # The DOM behaviour (focus kept on Create, blur towards Create) is covered by
 # testing/unit/tests/playlists/CreatePlaylistInput.test.tsx.
 @bug-604

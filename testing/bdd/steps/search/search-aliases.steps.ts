@@ -1,4 +1,4 @@
-// Story 6.2.18 / G5.1 (#521) — testing/bdd/features/ux-v3-search-aliases.feature
+// Story 6.2.18 / G5.1 (#521) — testing/bdd/features/search/search-aliases.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { SongBddWorld } from '../../support/world';
@@ -103,7 +103,7 @@ Given(
   }
 );
 
-// Story 6.2.23 / G5.6 (#547): the title of a translation is searched (testing/bdd/features/ux-v3-search-translations.feature).
+// Story 6.2.23 / G5.6 (#547): the title of a translation is searched (testing/bdd/features/search/search-translations.feature).
 Given('a song {string} with a Dutch translation titled {string}', function (this: object, title: string, translated: string) {
   world(this).songs.push(song({ title, translationTitles: [{ language: 'nl', title: translated }] }));
 });

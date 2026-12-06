@@ -4,7 +4,7 @@
 # Living Gherkin description of the songbook tables (Story 6.2.1, #504): stable
 # catalog keys on songs, per-book versions with their own musical data, source
 # books with page numbers, and translations. Schema only; no screen changes.
-#   @seed – Cucumber steps in testing/bdd/steps/songbook-data-model.steps.ts
+#   @seed – Cucumber steps in testing/bdd/steps/songs/songbook-data-model.steps.ts
 #           running as the real database roles (anon / authenticated with
 #           auth.uid()) against the local Supabase database (DATABASE_URL).
 #           Writes run in a rolled-back transaction.

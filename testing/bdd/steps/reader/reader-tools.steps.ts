@@ -1,4 +1,4 @@
-// Story 6.1.10 / G2.5 (#394) — testing/bdd/features/ux-v2-reader-tools.feature
+// Story 6.1.10 / G2.5 (#394) — testing/bdd/features/reader/reader-tools.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import {

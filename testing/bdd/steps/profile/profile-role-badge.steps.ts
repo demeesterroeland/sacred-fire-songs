@@ -1,4 +1,4 @@
-// Story 6.1.38 (#534) — testing/bdd/features/ux-v2-profile-role-badge.feature
+// Story 6.1.38 (#534) — testing/bdd/features/profile/profile-role-badge.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { roleBadge, type RoleBadgeSpec } from '../../../../lib/users/roleBadge';

@@ -1,4 +1,4 @@
-// #573 — testing/bdd/features/playlist-rename.feature
+// #573 — testing/bdd/features/playlists/playlist-rename.feature
 //
 // @seed steps read the catalog of the local database (support/db.ts, rolled-back transaction).
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// Story 6.2.14 (#517) — testing/bdd/features/ux-v3-translation-both.feature
+// Story 6.2.14 (#517) — testing/bdd/features/reader/translation-both.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { DICTIONARIES } from '../../../../lib/i18n';

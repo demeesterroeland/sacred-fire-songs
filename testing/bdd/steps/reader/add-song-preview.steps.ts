@@ -1,4 +1,4 @@
-// Story 6.1.31 / G8.2 (#415) — testing/bdd/features/ux-v2-add-song-preview.feature
+// Story 6.1.31 / G8.2 (#415) — testing/bdd/features/reader/add-song-preview.feature
 // Source-level checks; the rendered preview is covered by
 // testing/unit/tests/songs/chordPreview.test.tsx and the journey by
 // e2e/tests/ux-v2-add-song-preview.spec.ts.

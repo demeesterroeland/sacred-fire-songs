@@ -5,7 +5,7 @@
 #
 # Layering:
 #   @unit – Cucumber steps over lib/users/profileRecordings.ts
-#           (testing/bdd/steps/ux-v2-profile-playback.steps.ts); the row itself is covered by
+#           (testing/bdd/steps/profile/profile-playback.steps.ts); the row itself is covered by
 #           testing/unit/tests/profile/profileRecordings.test.tsx (Vitest, RTL).
 #   @e2e  – e2e/tests/ux-v2-profile-playback.spec.ts (member, 390 px).
 @story-6.1.37

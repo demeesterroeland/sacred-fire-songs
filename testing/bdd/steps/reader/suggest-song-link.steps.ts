@@ -1,4 +1,4 @@
-// Story 6.2.26 / G1.5 (#598) — testing/bdd/features/ux-v3-suggest-song-link.feature
+// Story 6.2.26 / G1.5 (#598) — testing/bdd/features/reader/suggest-song-link.feature
 //
 // @unit steps run on lib/songs/linkSuggestion.ts. @seed steps call the fn_*_song_link_suggestion functions as the
 // real database roles (authenticated with auth.uid(), or anon) inside the scenario's rolled-back transaction

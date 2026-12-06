@@ -1,4 +1,4 @@
-// #578 — testing/bdd/features/ux-v2-broken-song-links.feature (@unit)
+// #578 — testing/bdd/features/reader/broken-song-links.feature (@unit)
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

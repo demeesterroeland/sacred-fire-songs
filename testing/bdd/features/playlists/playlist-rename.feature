@@ -3,7 +3,7 @@
 #
 # Living Gherkin description of chore #573: the database says "playlist" wherever the app does.
 # Access rules are covered by access-policies.feature; this file only pins the names.
-#   @seed – Cucumber steps in testing/bdd/steps/playlist-rename.steps.ts run against the local
+#   @seed – Cucumber steps in testing/bdd/steps/playlists/playlist-rename.steps.ts run against the local
 #           Supabase database (DATABASE_URL), read-only catalog queries.
 #
 # Run: npm run test:bdd:seed

@@ -2,7 +2,7 @@
 # Version: 1.0 | Date: Dec 6, 2026
 #
 # Layering:
-#   @unit – steps in testing/bdd/steps/admin-regenerate-otp.steps.ts drive lib/admin/regenerateOtp.ts
+#   @unit – steps in testing/bdd/steps/admin/admin-regenerate-otp.steps.ts drive lib/admin/regenerateOtp.ts
 #           with an in-memory admin client; mirrored by testing/unit/tests/admin/regenerateOtp.test.ts.
 #   @seed – verifies against the local Supabase database (rolled-back transaction) that otp_regenerated
 #           audit entries can be written with the service role and read only by admins.

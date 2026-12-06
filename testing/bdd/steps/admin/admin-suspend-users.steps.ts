@@ -12,7 +12,7 @@ import type { SongBddWorld } from '../../support/world';
 import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
 
 /**
- * Steps for testing/bdd/features/admin-suspend-users.feature (Story 3.6.3, #276).
+ * Steps for testing/bdd/features/admin/admin-suspend-users.feature (Story 3.6.3, #276).
  *
  * @unit scenarios drive lib/admin/userSuspension.ts with in-memory doubles for the database function
  * and the Auth ban. @seed scenarios run SQL against the local Supabase database as the real database

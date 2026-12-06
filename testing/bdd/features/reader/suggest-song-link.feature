@@ -6,7 +6,7 @@
 # Migration: supabase/migrations/20261124150000_song_link_suggestions.sql. Plan:
 # docs/plans/2026-11-23-598-version-suggestion.md. Owner answers: issue #598, Nov 24, 2026.
 #   @unit – Cucumber steps on lib/songs/linkSuggestion.ts (no database).
-#   @seed – Cucumber steps in testing/bdd/steps/ux-v3-suggest-song-link.steps.ts running as
+#   @seed – Cucumber steps in testing/bdd/steps/reader/suggest-song-link.steps.ts running as
 #           the real database roles against the local Supabase database. Every scenario runs
 #           in a transaction that is rolled back, so nothing it creates stays.
 #   @e2e  – Playwright journey in e2e/tests/suggest-song-link.spec.ts (CI only).

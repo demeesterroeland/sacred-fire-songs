@@ -1,4 +1,4 @@
-// Story 6.2.7 / G1.2 (#510) — testing/bdd/features/ux-v3-beats-meta.feature (@unit scenarios)
+// Story 6.2.7 / G1.2 (#510) — testing/bdd/features/reader/beats-meta.feature (@unit scenarios)
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { technicalItems, type VersionTechnical } from '../../../../lib/songs/songMeta';

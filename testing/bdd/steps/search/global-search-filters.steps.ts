@@ -1,4 +1,4 @@
-// Story 6.2.25 / G5.8 (#570) — testing/bdd/features/ux-v3-global-search-filters.feature
+// Story 6.2.25 / G5.8 (#570) — testing/bdd/features/search/global-search-filters.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import { browseOptionsFromRows, type SearchFilterCountRow } from '../../../../lib/songs/browseFilters';

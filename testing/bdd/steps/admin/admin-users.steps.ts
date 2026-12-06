@@ -20,7 +20,7 @@ import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
-// Scenario state (testing/bdd/features/admin-users.feature)
+// Scenario state (testing/bdd/features/admin/admin-users.feature)
 // ---------------------------------------------------------------------------
 
 type Row = Record<string, unknown>;

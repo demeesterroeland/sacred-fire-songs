@@ -3,7 +3,7 @@
 #
 # Living Gherkin specification for Epic 4.6 Extension: Private Song Sharing & Recording Attribution.
 # Layering:
-#   @unit – Fast in-memory Cucumber steps in testing/bdd/steps/recording-sharing.steps.ts
+#   @unit – Fast in-memory Cucumber steps in testing/bdd/steps/recording/recording-sharing.steps.ts
 #
 # Changelog
 #   1.0 – Nov 4, 2026 – Initial specification covering user-to-user sharing, DRM-lite permissions,

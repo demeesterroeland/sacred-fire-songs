@@ -1,4 +1,4 @@
-// Story 6.1.26 / G6.1 (#410) — testing/bdd/features/ux-v2-guest-gate.feature
+// Story 6.1.26 / G6.1 (#410) — testing/bdd/features/auth/guest-gate.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import en from '../../../../messages/en';

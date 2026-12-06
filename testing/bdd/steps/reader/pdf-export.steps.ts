@@ -1,4 +1,4 @@
-// Story 6.2.17 (#520) — testing/bdd/features/ux-v3-pdf-export.feature
+// Story 6.2.17 (#520) — testing/bdd/features/reader/pdf-export.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';

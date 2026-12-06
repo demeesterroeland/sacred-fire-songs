@@ -1,4 +1,4 @@
-// Story 6.2.9 / G1.4 (#512) — testing/bdd/features/ux-v3-link-song-version.feature
+// Story 6.2.9 / G1.4 (#512) — testing/bdd/features/reader/link-song-version.feature
 //
 // @seed steps call fn_link_song_as_version / fn_preview_song_link as the real database roles
 // (authenticated with auth.uid()) inside the scenario's rolled-back transaction (support/db.ts),

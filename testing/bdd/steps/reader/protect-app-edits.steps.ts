@@ -22,7 +22,7 @@ import {
 } from '../../../../lib/catalog/catalogEdits';
 
 /**
- * Steps for testing/bdd/features/ux-v3-protect-app-edits.feature (Story 6.2.21, #524).
+ * Steps for testing/bdd/features/reader/protect-app-edits.feature (Story 6.2.21, #524).
  *
  * @seed steps write as the real database roles inside the scenario's rolled-back transaction.
  * Unlike queryAsUser (support/db.ts), `writeAs` keeps the write: it releases its savepoint and
