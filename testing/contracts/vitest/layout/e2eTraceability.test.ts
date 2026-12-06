@@ -400,8 +400,8 @@ describe('a scenario with two @scenario tags', () => {
   });
 });
 
-// The full-suite job runs only the two headless projects (`grepInvert: /@headed/`); a test with `@headed` in its title
-// or tags runs in no CI job, so it proves nothing (#798 review).
+// The full-suite job runs only the two headless projects (`grepInvert: /@headed/`), and the pull request job runs
+// `--grep @smoke` in every project. So a `@headed` test without `@smoke` runs in no CI job and proves nothing (#798 review).
 describe('a test that only the @headed projects run', () => {
   const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
 
