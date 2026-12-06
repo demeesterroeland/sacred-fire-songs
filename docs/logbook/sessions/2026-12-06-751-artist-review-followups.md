@@ -6,6 +6,7 @@
 - [x] Red → green: artist names are matched and stored in Unicode NFC (migration `20261206190000_artist_name_nfc.sql`, `db-schema.sql`, pgTAP)
 - [x] Corrected the comments that called artist matching "the same rule as the artist filter"
 - [x] Glossary **Artist** reworded; stale artist link on edit filed as #803
+- [x] Red → green (review of #816): the merge migration runs in one explicit transaction, also under `scripts/db/run-migrations.sh`
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
