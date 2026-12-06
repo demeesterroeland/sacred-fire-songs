@@ -154,7 +154,8 @@ export function addProgressBullets(text, fragments) {
     const bullet = `${indent}* ${fragment.progress}`;
     const later = bullets.find((i) => isLater(bulletStoryId(lines[i]), fragment.story));
     if (later !== undefined) {
-      lines.splice(later, 0, bullet, '');
+      const gap = BULLET_RE.test(lines[later - 1]) || /^\s+\S/.test(lines[later - 1]) ? [''] : [];
+      lines.splice(later, 0, ...gap, bullet, '');
       continue;
     }
     let after = bullets[bullets.length - 1];
