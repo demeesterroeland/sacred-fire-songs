@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(22);
 
 -- Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked once the address is confirmed.
 -- The BDD scenarios (testing/bdd/features/recording/link-credited-recordings.feature) cover the behaviour;
@@ -39,6 +39,17 @@ SELECT ok(
    WHERE p.oid IN ('public.fn_link_credited_recordings(uuid)'::regprocedure,
                    'public.fn_on_auth_user_email_confirmed()'::regprocedure)),
   'both functions are SECURITY DEFINER with an empty search_path'
+);
+
+-- A locked take must not hold a confirmation up: both functions give up waiting after 2 s, which the
+-- trigger's handler then turns into a WARNING (the take stays unlinked until trusted code runs the
+-- function again). The real lock is checked by hand on a second connection (the harness is one session).
+SELECT ok(
+  (SELECT bool_and(p.proconfig @> ARRAY['lock_timeout=2s'])
+   FROM pg_proc p
+   WHERE p.oid IN ('public.fn_link_credited_recordings(uuid)'::regprocedure,
+                   'public.fn_on_auth_user_email_confirmed()'::regprocedure)),
+  'both functions stop waiting for a row lock after 2 seconds'
 );
 
 -- ── Fixtures: one owner (the seeded member), one song, takes crediting an address ──
