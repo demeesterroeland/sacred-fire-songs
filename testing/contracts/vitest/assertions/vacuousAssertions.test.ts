@@ -61,6 +61,15 @@ describe('data-dependent Playwright skips', () => {
     expect(findDataSkips('a.spec.ts', spec).map((v) => v.line)).toEqual([2, 3, 4]);
   });
 
+  it('accepts a test.fixme quarantine that names its app-bug issue, and nothing looser', () => {
+    const spec = `
+      test.fixme(true, '#811: the bell with an unread badge fails label-content-name-mismatch');
+      test.skip(true, '#811: a skip is not a quarantine');
+      test.fixme(true, 'see #811');
+      test.fixme(!songId, '#813: history stays empty');`;
+    expect(findDataSkips('a.spec.ts', spec).map((v) => v.line)).toEqual([3, 4, 5]);
+  });
+
   it('no E2E spec skips because of missing data', () => {
     const violations = sources('e2e').flatMap(({ file, source }) =>
       findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
