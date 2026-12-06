@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { authenticateMcpRequest, clientIpFromHeaders, defaultMcpAuthDeps, type McpAuthDeps } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
+import { createLookupLanes } from '@/lib/mcp/lookupGate';
 import { createRateLimiter } from '@/lib/mcp/rateLimit';
 import { hashPatToken } from '@/lib/mcp/token';
 
@@ -37,6 +38,7 @@ function fixture(overrides: Partial<McpAuthDeps> = {}, lookup: Record<string, { 
       anonymous: createRateLimiter({ limit: 2, windowMs: 60_000, now }),
       failedAuth: createRateLimiter({ limit: 2, windowMs: 60_000, now }),
     },
+    lookups: createLookupLanes(),
     ...overrides,
   };
   return { deps, resolvePat, tokenJwts };

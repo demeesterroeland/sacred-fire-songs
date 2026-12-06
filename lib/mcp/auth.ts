@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient, type SupabaseClient } from '@supa
 import { createAdminClient } from '@/lib/supabase/admin';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
+import { createLookupLanes, type LookupLanes } from './lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS, type RateLimiter, type RateLimitResult } from './rateLimit';
 import { PAT_SCOPES, type PatScope } from './scopes';
 import { hashPatToken, parseBearerToken } from './token';
@@ -35,6 +36,8 @@ export type McpAuthDeps = {
    */
   trustProxy?: boolean;
   limiters: { token: RateLimiter; anonymous: RateLimiter; failedAuth: RateLimiter };
+  /** Caps on concurrent token lookups. */
+  lookups: LookupLanes;
 };
 
 export type McpTokenCaller = {
@@ -100,22 +103,11 @@ export async function authenticateMcpRequest(
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 
-  // Reserve a refused-token slot before touching the database: too many refused (or concurrently
-  // pending) tokens from this address are answered without a lookup.
-  const slot = deps.limiters.failedAuth.reserve(ip);
-  if (!slot.ok) throw rateLimited(slot);
-  let token: PatLookup | null;
-  try {
-    token = await deps.resolvePat(hashPatToken(credential.token));
-  } catch (error) {
-    slot.release();
-    throw error;
-  }
-  if (!token) {
-    slot.commit();
-    throw invalidToken();
-  }
-  slot.release();
+  const refusedTooOften = deps.limiters.failedAuth.check(ip);
+  if (!refusedTooOften.ok) throw rateLimited(refusedTooOften);
+  const token = await deps.lookups.normal.run(() => deps.resolvePat(hashPatToken(credential.token)));
+  // Only a refused lookup counts towards the refused-token limit.
+  if (!token) throw refuseCredential(deps, ip);
 
   const allowed = deps.limiters.token.hit(token.tokenId);
   if (!allowed.ok) throw rateLimited(allowed);
@@ -145,6 +137,8 @@ const limiters = {
   anonymous: createRateLimiter(MCP_RATE_LIMITS.anonymous),
   failedAuth: createRateLimiter(MCP_RATE_LIMITS.failedAuth),
 };
+
+const lookups = createLookupLanes();
 
 const sessionlessAuth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 
@@ -191,5 +185,6 @@ export function defaultMcpAuthDeps(): McpAuthDeps {
     jwtSecret: process.env.SUPABASE_JWT_SECRET?.trim() || undefined,
     trustProxy: process.env.MCP_TRUST_PROXY?.trim().toLowerCase() === 'true',
     limiters,
+    lookups,
   };
 }
