@@ -25,6 +25,8 @@ RETURNS integer
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
+-- A locked take must not hold a confirmation up (the lock wait raises 55P03, which the trigger's handler catches).
+SET lock_timeout = '2s'
 AS $$
 DECLARE
   v_email text;
@@ -102,6 +104,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
+SET lock_timeout = '2s'
 AS $$
 BEGIN
   -- Linking is a convenience: whatever goes wrong here must never block a sign-up or a confirmation.
