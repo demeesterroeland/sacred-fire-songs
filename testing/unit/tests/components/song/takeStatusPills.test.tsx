@@ -61,7 +61,7 @@ describe('status keys in every locale', () => {
   it.each(keys)('%s exists in all locales; shared keeps the {count} placeholder', (key) => {
     for (const locale of SUPPORTED_LOCALES) {
       const v = (DICTIONARIES[locale] as Record<string, string>)[key];
-      expect(v, `${locale} ${key}`).toBeTruthy();
+      expect(v, `${locale} ${key}`).toMatch(/\S/);
       if (key.includes('shared')) expect(v).toContain('{count}');
     }
   });

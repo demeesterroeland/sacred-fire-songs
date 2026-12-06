@@ -177,7 +177,7 @@ test.describe('Shared by me', () => {
     );
     const take = rows[0];
     // Fail, not skip: without a seeded take the test would prove nothing.
-    expect(take, 'the seed has a take of the member and a named gatekeeper').toBeTruthy();
+    expect(take, 'the seed has a take of the member and a named gatekeeper').toHaveProperty('id');
     const { rows: share } = await db.query<{ id: string }>(
       'INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES ($1, $2) RETURNING id',
       [take.id, GATEKEEPER_ID],

@@ -96,7 +96,7 @@ describe('SongForm — an artist that cannot be saved', () => {
   it('says so in the reader’s language', () => {
     render(<SongForm mode="create" />);
     act(() => hoisted.onError!(new ArtistNotSavedError()));
-    expect(dict['errors.artistNotSaved']).toBeTruthy();
+    expect(dict['errors.artistNotSaved']).toMatch(/\S/);
     expect(screen.getByText(new RegExp(dict['errors.artistNotSaved'] ?? 'errors.artistNotSaved'))).toBeTruthy();
   });
 });

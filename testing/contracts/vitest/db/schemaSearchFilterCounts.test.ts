@@ -25,7 +25,7 @@ const fn = (sql: string, name: string) =>
 describe('db-schema.sql: search filter counts (Story 6.2.25)', () => {
   it('fn_search_filter_counts matches the migration, uses SECURITY INVOKER, and pins search_path', () => {
     const inSchema = fn(schema, 'fn_search_filter_counts');
-    expect(inSchema).toBeTruthy();
+    expect(inSchema).toMatch(/^create or replace function/i);
     expect(inSchema).toBe(fn(migration, 'fn_search_filter_counts'));
     expect(inSchema).toContain('security invoker');
     expect(inSchema).toContain("set search_path = ''");

@@ -93,7 +93,7 @@ test('Lyrics above the fold on five seeded songs', async ({ page }) => {
 });
 
 test('author and tags are links in both states; the chevron adds the rest', async ({ page }) => {
-  test.skip(!songs.length, 'no public song with lyrics seeded');
+  expect(songs.length, 'seed has no public song with lyrics').toBeGreaterThan(0);
   await page.goto(`/songs/${songs[0].id}`);
   const toggle = page.getByTestId('song-meta-line');
   const links = page.getByTestId('song-meta-lines').getByRole('link');
@@ -128,7 +128,7 @@ test('the technical line keeps the beats on screen on a phone', async ({ page })
      LIMIT 1`);
   const target = rows[0];
   // Fail, not skip, when the seed has no such song: a vacuous pass would hide a regression.
-  expect(target, 'seed has a public song with lyrics').toBeTruthy();
+  expect(target, 'seed has a public song with lyrics').toHaveProperty('id');
   await client.query('UPDATE public.song_versions SET beats = $1 WHERE id = $2', ['8y4 then 6y3 to the end', target.version_id]);
   try {
     await page.goto(`/songs/${target.id}?version=${target.version_id}`);

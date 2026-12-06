@@ -72,7 +72,7 @@ describe('Story 9.1.14 (#696): coverage in the CI unit job', () => {
     const groups = raw.slice(raw.indexOf('package-ecosystem: npm'));
     const vitestGroup = groups.match(/\n {6}(\S+):\n {8}patterns: \[([^\]]*)\]/g) ?? [];
     const match = vitestGroup.find((g) => g.includes('"vitest"') && g.includes('"@vitest/*"'));
-    expect(match, 'a group with patterns ["vitest", "@vitest/*"]').toBeDefined();
+    expect(match, 'a group with patterns ["vitest", "@vitest/*"]').toMatch(/patterns:/);
     expect(match).not.toMatch(/update-types/);
     // Dependabot puts a dependency in the first matching group, so this one goes first.
     expect(groups.indexOf(match!)).toBeLessThan(groups.indexOf('npm-minor-and-patch:'));
@@ -89,7 +89,7 @@ describe('Story 9.1.14 (#696): coverage in the CI unit job', () => {
   it('uploads reports/coverage/ always, pinned to a SHA, kept 14 days', () => {
     const upload = steps.find((step) => step.with?.path === 'reports/coverage/');
 
-    expect(upload, 'unit job must upload reports/coverage/').toBeDefined();
+    expect(upload, 'unit job must upload reports/coverage/').toHaveProperty('uses');
     expect(upload?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
     expect(upload?.if).toBe('always()');
     expect(upload?.with?.name).toBe('coverage-report');

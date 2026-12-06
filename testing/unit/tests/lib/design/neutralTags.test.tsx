@@ -110,7 +110,7 @@ describe('one neutral tag style', () => {
   it('every new key exists in all locales', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const d = DICTIONARIES[locale] as Record<string, string>;
-      for (const k of NEW_KEYS) expect(d[k], `${locale}:${k}`).toBeTruthy();
+      for (const k of NEW_KEYS) expect(d[k], `${locale}:${k}`).toMatch(/\S/);
     }
   });
 });

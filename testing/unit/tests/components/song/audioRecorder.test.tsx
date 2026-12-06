@@ -261,7 +261,7 @@ describe('review step', () => {
     expect(save.className).toContain('bg-accent');
     expect(discard.className).not.toContain('bg-accent');
     expect(discard.className).not.toMatch(/\bborder\b/);
-    expect(save.compareDocumentPosition(discard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(save.compareDocumentPosition(discard) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(save.className).toContain('min-h-tap');
     expect(discard.className).toContain('min-h-tap');
   });

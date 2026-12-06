@@ -81,7 +81,7 @@ test.describe('Interface language @i18n', () => {
 
     test('server HTML is already Dutch on first render', async ({ request }) => {
       const res = await request.get('/songs', { headers: { 'Accept-Language': 'nl-BE,nl;q=0.9' } });
-      expect(res.ok()).toBeTruthy();
+      expect(res.ok()).toBe(true);
       const html = await res.text();
       expect(html).toMatch(/<html[^>]*lang="nl"/);
       expect(html).toContain(nl['library.tabs.history']);

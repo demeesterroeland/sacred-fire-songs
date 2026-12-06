@@ -26,8 +26,8 @@ describe('DeleteConfirmationModal', () => {
   it('is an alert dialog named by its title and described by its message', () => {
     setup();
     const dialog = screen.getByRole('alertdialog', { name: 'Delete take?' });
-    expect(dialog.getAttribute('aria-describedby')).toBeTruthy();
-    expect(dialog.textContent).toContain('Remove Take 1?');
+    const description = document.getElementById(dialog.getAttribute('aria-describedby') ?? '');
+    expect(description?.textContent).toContain('Remove Take 1?');
   });
 
   it('moves focus to Cancel (the safe choice) when it opens', async () => {

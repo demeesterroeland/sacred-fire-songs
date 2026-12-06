@@ -38,7 +38,7 @@ describe('SongVersionSwitch', () => {
   it('renders a labelled control with both version names, the current one pressed', () => {
     render(<SongVersionSwitch versions={two} selectedIndex={1} onSelect={() => {}} />);
     const group = screen.getByRole('radiogroup', { name: 'Song version' });
-    expect(group).toBeTruthy();
+    expect(group.querySelectorAll('[role="radio"]')).toHaveLength(2);
     const original = screen.getByRole('radio', { name: /Original/ });
     const simplified = screen.getByRole('radio', { name: /Simplified/ });
     expect(original.getAttribute('aria-checked')).toBe('false');

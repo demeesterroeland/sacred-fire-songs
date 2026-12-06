@@ -44,6 +44,8 @@ test.beforeAll(async () => {
 });
 
 async function openSong(page: Page, id: string, opts: { wakeLock?: boolean } = {}) {
+  // #697: fail, never skip, on a seed gap (a public one-version chord song; key E for the transpose test).
+  expect(id, 'seed has no public chord song of the shape this test needs (run: npx supabase db reset)').not.toBe('');
   await openSongControls(page);
   if (opts.wakeLock) {
     await page.addInitScript(() => {
@@ -78,7 +80,6 @@ test.describe('Musician @story-6.1.10', () => {
   test.use({ storageState: ROLES.musician.storage });
 
   test('Transpose "+" twice from the toolbar: every chord two semitones higher, key reads F#', async ({ page }) => {
-    test.skip(!keyESong, 'no public chord song in key E in the seed');
     await openSong(page, keyESong);
     await expect(page.getByTestId('song-meta-lines')).toContainText('Key E');
     await expect(page.getByTestId('chord').first()).toHaveText('E');
@@ -102,7 +103,6 @@ test.describe('Musician @story-6.1.10', () => {
   });
 
   test('the toolbar keeps 44 px controls inside 390 px (it wraps, never scrolls sideways), clear of the action bar and the lyrics', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 600 }); // lyrics run below the fold: ▶ is offered
     await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
@@ -142,7 +142,6 @@ test.describe('Musician @story-6.1.10', () => {
   });
 
   test('Auto-scroll: starts, keeps the toolbar under the title bar, pauses on a touch', async ({ page, hasTouch }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await makeScrollable(page);
     const toggle = page.getByTestId('autoscroll-toggle');
@@ -193,7 +192,6 @@ test.describe('Musician @story-6.1.10', () => {
   });
 
   test('Auto-scroll speed and start/pause from the tools sheet; the speed is remembered', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await makeScrollable(page);
     const sheet = await openSongMenu(page);
@@ -215,7 +213,6 @@ test.describe('Musician @story-6.1.10', () => {
   });
 
   test('shows the stay-awake indicator while the screen lock is held', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong, { wakeLock: true });
     await expect(page.getByTestId('stay-awake-indicator')).toBeVisible();
     await expect(page.getByTestId('stay-awake-indicator')).toHaveAttribute('aria-label', 'Screen stays on');
@@ -229,7 +226,6 @@ test.describe('Member @story-6.1.10', () => {
   test.use({ storageState: ROLES.member.storage });
 
   test('has auto-scroll but no Transpose', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 520 });
     await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
@@ -242,7 +238,6 @@ test.describe('Member @story-6.1.10', () => {
 
 test.describe('Guest @story-6.1.10', () => {
   test('has auto-scroll but no Transpose', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 520 });
     await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
@@ -254,7 +249,6 @@ test.describe('Guest @story-6.1.10', () => {
 
 test.describe('Auto-scroll only when the song does not fit @validation-1', () => {
   test('a song that fits the screen has no ▶ for a guest, but still the ⋮ menu; shrinking the window brings ▶ back', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await page.setViewportSize({ width: 390, height: 5000 });
     await openSong(page, longSong);
     await page.setViewportSize({ width: 390, height: 5000 });
@@ -271,7 +265,6 @@ test.describe('Auto-scroll only when the song does not fit @validation-1', () =>
   });
 
   test('a running scroll stops when the window grows until the song fits', async ({ page }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     await openSong(page, longSong);
     await makeScrollable(page);
     const toggle = page.getByTestId('autoscroll-toggle');
@@ -284,7 +277,6 @@ test.describe('Auto-scroll only when the song does not fit @validation-1', () =>
   });
 
   test('the ⋮ menu of a musician has no Auto-scroll section on a song that fits and never a Transpose; the stepper is in the toolbar', async ({ browser }) => {
-    test.skip(!longSong, 'no public chord song in the seed');
     const ctx = await browser.newContext({ storageState: ROLES.musician.storage, viewport: { width: 390, height: 5000 } });
     const page = await ctx.newPage();
     await openSong(page, longSong);

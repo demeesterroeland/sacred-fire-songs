@@ -66,7 +66,7 @@ describe('db-schema.sql: songbook data model (Story 6.2.1)', () => {
 
   it.each(CATALOG_GUARDS)('%s guards the catalog key like the migration', (fn) => {
     const definition = guard(schema, fn);
-    expect(definition).toBeDefined();
+    expect(definition).toMatch(/\S/);
     expect(definition).toEqual(guard(migration, fn));
   });
 

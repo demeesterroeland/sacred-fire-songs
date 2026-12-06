@@ -60,7 +60,7 @@ describe('actionErrorMessage', () => {
   it('knows a key for every message and the message files have them all, in every language', () => {
     for (const key of [...new Set([...Object.values(ACTION_ERROR_KEYS), 'errors.generic'])]) {
       for (const [locale, dict] of Object.entries(DICTIONARIES)) {
-        expect((dict as Record<string, string>)[key], `${locale}:${key}`).toBeTruthy();
+        expect((dict as Record<string, string>)[key], `${locale}:${key}`).toMatch(/\S/);
       }
     }
   });

@@ -120,7 +120,7 @@ describe('FinishRegistrationForm for everyone else', () => {
   it('does not ask for a password after sign-up confirmation', async () => {
     user = { id: 'u2', user_metadata: {} };
     render(<FinishRegistrationForm />);
-    await waitFor(() => expect(document.getElementById('full-name')).toBeTruthy());
+    await waitFor(() => expect(document.getElementById('full-name')).toBeInstanceOf(HTMLInputElement));
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByLabelText(dict['field.password'])).toBeNull();
     fillName();
