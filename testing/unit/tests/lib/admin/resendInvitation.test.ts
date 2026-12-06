@@ -182,4 +182,54 @@ describe('resendInvitation', () => {
       await refused('notInvited', fakeAdmin({ authUser: { ...PENDING_AUTH, ...change } }));
     });
   });
+
+  describe('when the auth server or the audit log fails', () => {
+    it.each([
+      ['email_exists', 'notInvited', { code: 'email_exists', status: 422, message: 'A user with this email address has already been registered' }],
+      ['user_already_exists', 'notInvited', { code: 'user_already_exists', status: 422, message: 'exists' }],
+      ['over_email_send_rate_limit', 'rateLimited', { code: 'over_email_send_rate_limit', status: 429, message: 'For security purposes, you can only request this after 60 seconds.' }],
+      ['over_request_rate_limit', 'rateLimited', { code: 'over_request_rate_limit', status: 429, message: 'Request rate limit reached' }],
+      ['a 429 without a code', 'rateLimited', { status: 429, message: 'Too many requests' }],
+      ['any other error', 'failed', { code: 'unexpected_failure', status: 500, message: 'boom' }],
+    ])('answers %s with %s and records nothing', async (_name, expected, inviteError) => {
+      const { resendInvitation } = await loadCore();
+      const fake = fakeAdmin({ inviteError });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({ ok: false, error: expected });
+      expect(fake.inserted).toEqual([]);
+      expect(fake.deleteUser).not.toHaveBeenCalled();
+    });
+
+    it('answers a thrown error with failed and records nothing', async () => {
+      const { resendInvitation } = await loadCore();
+      const fake = fakeAdmin({ inviteThrows: true });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({ ok: false, error: 'failed' });
+      expect(fake.inserted).toEqual([]);
+    });
+
+    it('keeps the account and reports the mail as sent when only the audit insert fails', async () => {
+      const { resendInvitation } = await loadCore();
+      const fake = fakeAdmin({ auditError: true });
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({
+        ok: true,
+        userId: TARGET_ID,
+        email: 'invitee@sfs.example',
+        auditLogged: false,
+      });
+      expect(fake.deleteUser).not.toHaveBeenCalled();
+      expect(fake.update).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith('[resendInvitation] audit insert failed after the mail was sent', expect.anything());
+    });
+
+    it('answers a failing auth lookup with failed', async () => {
+      const { resendInvitation } = await loadCore();
+      const fake = fakeAdmin();
+      fake.getUserById.mockResolvedValueOnce({ data: { user: null }, error: { code: 'unexpected_failure', status: 500, message: 'boom' } } as never);
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(await resendInvitation(asAdmin(fake.client), TARGET_ID)).toEqual({ ok: false, error: 'failed' });
+      expect(fake.inviteUserByEmail).not.toHaveBeenCalled();
+    });
+  });
 });
