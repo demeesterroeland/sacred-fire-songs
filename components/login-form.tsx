@@ -15,6 +15,12 @@ import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
 import { authPageHref } from '@/lib/auth/authBack';
 import {
+  DEFAULT_LOGIN_MODE,
+  readLoginModeCookie,
+  serializeLoginModeCookie,
+  type LoginMode,
+} from '@/lib/auth/loginMode';
+import {
   AuthCard,
   AuthHeader,
   AuthNotice,
@@ -25,20 +31,27 @@ import {
   authLinkClass,
 } from '@/components/auth/AuthShell';
 
-export function LoginForm(props: React.ComponentPropsWithoutRef<"div">) {
+export interface LoginFormProps extends React.ComponentPropsWithoutRef<"div"> {
+  initialMode?: LoginMode;
+}
+
+export function LoginForm({ initialMode, ...props }: LoginFormProps) {
   return (
     <Suspense>
-      <LoginFormContent {...props} />
+      <LoginFormContent initialMode={initialMode} {...props} />
     </Suspense>
   );
 }
 
 function LoginFormContent({
   className,
+  initialMode,
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: LoginFormProps) {
   const { t } = useLocale();
-  const [mode, setMode] = useState<'magic-link' | 'password'>('magic-link');
+  const [mode, setMode] = useState<LoginMode>(() =>
+    initialMode ?? (typeof document !== 'undefined' ? readLoginModeCookie(document.cookie) : DEFAULT_LOGIN_MODE),
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -177,7 +190,11 @@ function LoginFormContent({
         <Button
           type="button"
           variant="outline"
-          onClick={() => setMode(mode === 'magic-link' ? 'password' : 'magic-link')}
+          onClick={() => {
+            const nextMode: LoginMode = mode === 'magic-link' ? 'password' : 'magic-link';
+            setMode(nextMode);
+            document.cookie = serializeLoginModeCookie(nextMode);
+          }}
           className="w-full"
         >
           {mode === 'magic-link' ? (
