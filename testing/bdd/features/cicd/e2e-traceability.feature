@@ -1,0 +1,17 @@
+# @e2e traceability acceptance specification (Chore 10.1.15, #798).
+# Every @e2e scenario carries @scenario:<id>; the Playwright test that proves it repeats the id in its `tag`
+# option. The contract lives in testing/support/e2eTraceability.ts and is pinned by
+# testing/contracts/vitest/layout/e2eTraceability.test.ts.
+
+Feature: Every @e2e scenario is proven by a Playwright test
+
+  @story-10.1.15 @ci-contract
+  Scenario: An @e2e scenario without a Playwright test fails the build
+    Given a feature file with an "@e2e" scenario that no Playwright test links to
+    And the scenario is not on the allowlist
+    Then the traceability contract fails and names the scenario
+
+  @story-10.1.15 @ci-contract
+  Scenario: The allowlist only shrinks
+    Given a scenario on the allowlist that a Playwright test now links to
+    Then the traceability contract fails until the scenario is removed from the allowlist

@@ -108,6 +108,7 @@ Feature: Offline navigation fallback
   # ---------------------------------------------------------------------------
 
   @e2e @offline
+  @scenario:offline-opening-song-while-offline
   Scenario: Opening a song while offline
     Given I am on the songs list
     And my device goes offline
@@ -119,6 +120,7 @@ Feature: Offline navigation fallback
     Then the song loads by itself
 
   @e2e @offline
+  @scenario:offline-signed-session-survives-offline-page
   Scenario: A signed-in session survives the offline page
     Given I am signed in and on the songs list
     And my device goes offline
@@ -128,6 +130,7 @@ Feature: Offline navigation fallback
     Then the song loads and I am still signed in
 
   @e2e @offline
+  @scenario:offline-song-really-does-not-exist
   Scenario: A song that really does not exist still shows "not found"
     Given I am online
     When I open a song id that does not exist

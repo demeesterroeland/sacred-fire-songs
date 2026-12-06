@@ -16,7 +16,7 @@ test.describe('guest', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   for (const route of ['/', '/songs', '/library/playlists']) {
-    test(`bar shows exactly Home, Search, Library on ${route}`, async ({ page }) => {
+    test(`bar shows exactly Home, Search, Library on ${route}`, { tag: '@scenario:6.1.24-bottom-bar-every-page' }, async ({ page }) => {
       await pinEnglish(page);
       await page.goto(route);
       const links = bar(page).getByRole('link');
@@ -34,7 +34,7 @@ test.describe('guest', () => {
     });
   }
 
-  test('Search opens the song list with the search field focused', async ({ page }) => {
+  test('Search opens the song list with the search field focused', { tag: '@scenario:6.1.24-search-tab' }, async ({ page }) => {
     await pinEnglish(page);
     // A tap before React hydrates is a plain navigation (no focus request): wait for the
     // bar's hydration flag once, then tap a single time.
@@ -57,7 +57,7 @@ test.describe('guest', () => {
 test.describe('member', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('Create is a "+" in Library that offers Add Song and New Playlist', async ({ page }) => {
+  test('Create is a "+" in Library that offers Add Song and New Playlist', { tag: '@scenario:6.1.24-create-lives-library' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/library/playlists');
     await expect(bar(page).getByRole('link')).toHaveCount(3);

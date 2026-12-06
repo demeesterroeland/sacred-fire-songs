@@ -11,7 +11,7 @@ const MISSING_UUID = '00000000-0000-4000-8000-000000000000';
 test.describe('Broken song links (#578)', () => {
   test.use({ locale: 'en-US' });
 
-  test('malformed id /songs/xyz shows the same not-found page as a missing UUID, with no Retry button', async ({
+  test('malformed id /songs/xyz shows the same not-found page as a missing UUID, with no Retry button', { tag: ['@scenario:issue-578-malformed-id', '@scenario:issue-578-valid-but-missing-id'] }, async ({
     page,
   }) => {
     await page.goto('/songs/xyz');
@@ -41,7 +41,7 @@ test.describe('Broken song links (#578)', () => {
     await expect(page.getByRole('heading', { name: en['feedback.notFound.recording.title'] })).toBeVisible();
   });
 
-  test('a real load failure shows the translated error with Retry and hides raw error.message', async ({ page }) => {
+  test('a real load failure shows the translated error with Retry and hides raw error.message', { tag: '@scenario:issue-578-real-load-failure' }, async ({ page }) => {
     const rawDbMessage = 'raw postgrest failure: relation compositions is locked';
     await page.route('**/rest/v1/compositions*', async (route) => {
       await route.fulfill({

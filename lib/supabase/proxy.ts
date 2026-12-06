@@ -8,6 +8,7 @@ import {
     isAccountSuspendedError,
     isAuthCookieName,
 } from "@/lib/auth/suspendedAccount";
+import { forcedPasswordDecision, mustChangePassword } from "@/lib/auth/forcedPasswordChange";
 
 export async function updateSession(request: NextRequest) {
     // #600: Server Components get the current path + query, to build a sign-in link with next=.
@@ -66,6 +67,25 @@ export async function updateSession(request: NextRequest) {
             if (isAuthCookieName(name)) response.cookies.set(name, "", { maxAge: 0, path: "/" });
         }
         return response;
+    }
+
+    // Story 3.6.10 (#719): after a one-time password the person must choose their own first. `getUser()` asks
+    // the auth server, so `app_metadata` is fresh and a token issued before the flag changed does not matter.
+    // Page navigations go to the password page, everything else that is not needed for it is refused.
+    if (mustChangePassword(user)) {
+        const decision = forcedPasswordDecision({
+            method: request.method,
+            pathname: request.nextUrl.pathname,
+            search: request.nextUrl.search,
+        });
+        if (decision.kind !== "allow") {
+            const response = decision.kind === "redirect"
+                ? NextResponse.redirect(new URL(decision.href, request.url))
+                : NextResponse.json({ error: "password_change_required" }, { status: 403 });
+            // Keep session cookies that getUser() refreshed during this request.
+            supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+            return response;
+        }
     }
 
     // Only protected prefixes redirect a guest to login; unknown paths fall through to

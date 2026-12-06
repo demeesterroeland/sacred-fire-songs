@@ -48,9 +48,66 @@ describe('/auth/confirm', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/error');
   });
 
+  // Story 3.6.9 (#714): the error page words an expired invitation link differently from other expired links.
+  it('marks an expired invitation link on the way to the error page', async () => {
+    verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
+    const res = await call('token_hash=old&type=invite&next=/auth/finish-registration');
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/auth/error');
+    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.get('flow')).toBe('invite');
+  });
+
+  it.each(['recovery', 'signup', 'email_change'])('does not mark an expired %s link as an invitation', async (type) => {
+    verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
+    const res = await call(`token_hash=old&type=${type}`);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.has('flow')).toBe(false);
+  });
+
   it('sends a request without a code or token hash to the error page', async () => {
     const res = await call('type=invite');
     expect(verifyOtp).not.toHaveBeenCalled();
     expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/error');
+  });
+
+  // Review of #836: the request URL carries a working token_hash or code; a log must never keep it.
+  describe('logs', () => {
+    const SECRET = 'SECRETtokenHASH0123456789abcdef';
+    const spies = () => (['debug', 'error', 'log', 'warn', 'info'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+    const logged = (all: ReturnType<typeof spies>) => JSON.stringify(all.flatMap((s) => s.mock.calls));
+
+    it.each([
+      ['a token hash that verifies', `token_hash=${SECRET}&type=invite&next=/auth/finish-registration`],
+      ['a token hash that is refused', `token_hash=${SECRET}&type=invite`],
+      ['a code that is exchanged', `code=${SECRET}`],
+      ['a code that is refused', `code=${SECRET}&next=/x`],
+      ['a token under its old name', `token=${SECRET}&type=recovery`],
+    ])('never contain the token or code of %s', async (name, query) => {
+      const all = spies();
+      if (/refused/.test(name)) {
+        verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired' } });
+        exchangeCodeForSession.mockResolvedValue({ error: { message: 'bad code', code: 'flow_state_expired' } });
+      }
+      await call(query);
+      expect(logged(all)).not.toContain(SECRET);
+      expect(logged(all)).not.toContain('token_hash=');
+    });
+
+    it('name the path and a known type only', async () => {
+      const all = spies();
+      await call(`token_hash=${SECRET}&type=invite`);
+      const text = logged(all);
+      expect(text).toContain('/auth/confirm');
+      expect(text).toContain('type=invite');
+    });
+
+    it('never print a type that is not one of the known values', async () => {
+      const all = spies();
+      await call(`token_hash=${SECRET}&type=${encodeURIComponent('evil\nINJECTED line')}`);
+      expect(logged(all)).not.toContain('INJECTED');
+      expect(logged(all)).toContain('type=unknown');
+    });
   });
 });

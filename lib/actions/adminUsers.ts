@@ -7,7 +7,9 @@ import { checkAdminAccess } from '@/lib/admin/serverQueries';
 import { resolveSiteOrigin } from '@/lib/admin/siteOrigin';
 import { inviteOrCreateUser, type InviteMode, type InviteResult } from '@/lib/admin/inviteUser';
 import { regenerateUserOtp as regenerateUserOtpCore } from '@/lib/admin/regenerateOtp';
-import type { RegenerateOtpResult } from '@/lib/admin/inviteTypes';
+import { isUuid } from '@/lib/validation/uuid';
+import { resendInvitation as resendInvitationCore } from '@/lib/admin/resendInvitation';
+import type { RegenerateOtpResult, ResendInvitationResult } from '@/lib/admin/inviteTypes';
 
 /**
  * Admin server actions for onboarding users (Story 3.6.2, #275). Both re-check the admin role on
@@ -42,6 +44,17 @@ export async function regenerateUserOtp(targetUserId: unknown): Promise<Regenera
   if (result.ok) {
     revalidatePath('/admin/users');
     revalidatePath(`/admin/users/${result.userId}`);
+  }
+  return result;
+}
+
+/** Sends a new invitation e-mail to an account that has not accepted yet (Story 3.6.9, #714). */
+export async function resendInvitation(targetUserId: unknown): Promise<ResendInvitationResult> {
+  const result = await resendInvitationCore({ access: checkAdminAccess, admin: createAdminClient(), redirectTo }, targetUserId);
+  // A refusal because the account is no longer pending means the page was stale: refresh it too.
+  if (result.ok || result.error === 'notInvited') {
+    revalidatePath('/admin/users');
+    if (typeof targetUserId === 'string' && isUuid(targetUserId)) revalidatePath(`/admin/users/${targetUserId}`);
   }
   return result;
 }

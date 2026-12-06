@@ -8,6 +8,7 @@
  */
 import { tWithLocale } from '@/lib/i18n';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
+import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
 import { EMAIL_WORDMARK, renderEmailLayout, type EmailLayoutInput } from '@/lib/notifications/emailLayout';
 
 export interface AuthEmailTemplate {
@@ -167,5 +168,11 @@ export const RECORDING_SHARED_REFERENCE = buildRecordingSharedEmail(
     link: '{{ link }}',
     settingsLink: '{{ settingsLink }}',
   },
+  'en',
+).html;
+
+/** Design reference for the invitation of a credited singer (Story 3.6.7, #674): English sample copy. */
+export const SINGER_INVITE_REFERENCE = buildSingerInviteEmail(
+  { ownerName: 'Maria', songTitle: 'Danza del Cielo', signUpLink: '{{ signUpLink }}' },
   'en',
 ).html;

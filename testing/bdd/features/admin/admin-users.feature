@@ -79,6 +79,7 @@ Feature: Admin users overview, details and contributions
       And the gatekeeper account cannot read that playlist
 
     @e2e @adminAccess
+    @scenario:admin-users-role-shown-unauthorized-notice
     Scenario Outline: A <role> is shown an unauthorized notice
       Given I am logged in as the <role>
       When I open /admin/users
@@ -92,12 +93,14 @@ Feature: Admin users overview, details and contributions
         | musician   |
 
     @e2e @adminAccess
+    @scenario:admin-users-guest-sent-login-page
     Scenario: A guest is sent to the login page
       When a guest opens /admin/users
       Then they are redirected to the login page
       # proxy.ts redirects before the admin layout runs (no next= parameter)
 
     @e2e @adminAccess
+    @scenario:admin-users-only-admin-sees-admin-portal
     Scenario: Only the admin sees the Admin Portal entry in the account menu
       Given I am logged in as the admin
       When I open the account menu
@@ -213,6 +216,7 @@ Feature: Admin users overview, details and contributions
       And the admin account can read every profile and every playlist in the database
 
     @e2e @adminUsersList
+    @scenario:admin-users-admin-sees-every-seeded-account
     Scenario: The admin sees every seeded account with summary details
       Given I am logged in as the admin
       When I open /admin/users
@@ -220,6 +224,7 @@ Feature: Admin users overview, details and contributions
       And each row shows a role badge, a "Joined" date and a status
 
     @e2e @adminUsersList
+    @scenario:admin-users-searching-filtering-browser
     Scenario: Searching and filtering in the browser
       Given I am logged in as the admin
       When I open /admin/users
@@ -231,6 +236,7 @@ Feature: Admin users overview, details and contributions
       Then only the musician row is listed
 
     @e2e @adminUsersSort
+    @scenario:admin-users-chosen-sort-remembered-278
     Scenario: The chosen sort is remembered (#278)
       Given I am logged in as the admin
       When I open /admin/users and pick "Most songs" in the sort picker
@@ -239,6 +245,7 @@ Feature: Admin users overview, details and contributions
       Then the sort picker still shows "Most songs"
 
     @e2e @adminUsersList
+    @scenario:admin-users-clicking-anywhere-row-opens-users
     Scenario: Clicking anywhere on a row opens the user's details (#279)
       Given I am logged in as the admin
       When I open /admin/users and click the gatekeeper row outside the "Details" button
@@ -290,6 +297,7 @@ Feature: Admin users overview, details and contributions
       Then no user details are returned
 
     @e2e @adminUserDetails
+    @scenario:admin-users-admin-opens-user-browses-their
     Scenario: The admin opens a user and browses their contributions
       Given the gatekeeper owns the song "E2E Admin Overview Song" with the version "E2E Arrangement" and the public playlist "E2E Admin Playlist"
       And I am logged in as the admin
@@ -304,12 +312,14 @@ Feature: Admin users overview, details and contributions
       Then I am back on /admin/users
 
     @e2e @adminUserDetails
+    @scenario:admin-users-musician-shown-musician-status
     Scenario: The musician is shown with musician status
       Given I am logged in as the admin
       When I open the details of the musician account
       Then I see the "Expert" role and "Musician: Yes"
 
     @e2e @adminUserDetails
+    @scenario:admin-users-unknown-user-id-shows-not
     Scenario: An unknown user id shows the not-found page
       Given I am logged in as the admin
       When I open /admin/users/00000000-0000-4000-a000-000000000000

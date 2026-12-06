@@ -77,7 +77,7 @@ test('versions are named after their book or language, original first', async ({
   await expect(options.nth(0)).toHaveAttribute('aria-checked', 'true');
 });
 
-test('four versions fit a 375 px phone: every option reachable, the page never scrolls sideways', async ({ page }) => {
+test('four versions fit a 375 px phone: every option reachable, the page never scrolls sideways', { tag: '@scenario:version-labels-many-versions-fit-phone' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}`);
   const group = page.getByTestId('song-version-switch').getByRole('radiogroup');
   await expect(group).toBeVisible();

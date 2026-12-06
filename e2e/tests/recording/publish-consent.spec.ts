@@ -95,7 +95,7 @@ async function openPublishDialog(page: Page, songId: string, takeName: string) {
   return { dialog, row };
 }
 
-test('the dialog names the take and the song and says guests can listen', async ({ page }) => {
+test('the dialog names the take and the song and says guests can listen', { tag: '@scenario:6.1.21-informed-publish-browser' }, async ({ page }) => {
   const { dialog, row } = await openPublishDialog(page, IDS.song, TAKE);
   await expect(dialog).toContainText(TAKE);
   await expect(dialog).toContainText(SONG_TITLE);
@@ -123,7 +123,7 @@ test('the dialog names the take and the song and says guests can listen', async 
   await expect(row.locator('button[aria-label="More actions"]')).toBeFocused();
 });
 
-test('a very long take name stays inside the dialog and Publish stays reachable', async ({ page }) => {
+test('a very long take name stays inside the dialog and Publish stays reachable', { tag: '@scenario:6.1.21-long-unbroken-name-does-not' }, async ({ page }) => {
   const { dialog } = await openPublishDialog(page, IDS.song, LONG_TAKE);
   await expect(dialog).toContainText(LONG_TAKE);
   const box = (await dialog.boundingBox())!;
@@ -137,7 +137,7 @@ test('a very long take name stays inside the dialog and Publish stays reachable'
   await expect(dialog.getByRole('button', { name: 'Publish Recording' })).toBeInViewport();
 });
 
-test('a take on a private song cannot be published until the song is public', async ({ page }) => {
+test('a take on a private song cannot be published until the song is public', { tag: '@scenario:6.1.21-take-private-song-cannot-be' }, async ({ page }) => {
   await withDb((c) => c.query('UPDATE public.compositions SET is_public = false WHERE id = $1', [IDS.privateSong]));
   const { dialog } = await openPublishDialog(page, IDS.privateSong, PRIVATE_TAKE);
   await expect(dialog).toContainText(PRIVATE_TAKE);
@@ -168,7 +168,7 @@ test('a take on a private song cannot be published until the song is public', as
   });
 });
 
-test('confirming the singer consent publishes the take', async ({ page }) => {
+test('confirming the singer consent publishes the take', { tag: '@scenario:6.1.21-informed-publish-browser' }, async ({ page }) => {
   const { dialog } = await openPublishDialog(page, IDS.song, TAKE);
   await dialog.getByRole('checkbox').check();
   await dialog.getByRole('button', { name: 'Publish Recording' }).click();

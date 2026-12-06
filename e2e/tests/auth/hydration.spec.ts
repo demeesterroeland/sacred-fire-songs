@@ -5,7 +5,7 @@ test.describe('Auth Hydration FOIC', () => {
   // Use a seeded authenticated session
   test.use({ storageState: ROLES.member.storage });
 
-  test('does not flash "Sign In" button on heavy pages when authenticated', async ({ page }) => {
+  test('does not flash "Sign In" button on heavy pages when authenticated', { tag: '@scenario:song-signed-member-never-sees-sign' }, async ({ page }) => {
     // Navigate to a page and commit (do not wait for full load to catch the flash)
     // The flash happens during initial hydration before JS evaluates fully
     const responsePromise = page.waitForResponse(r => r.url().includes('/songs'));

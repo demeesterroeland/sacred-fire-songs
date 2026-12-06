@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AdminAccessResult } from './userQueries';
 import { validateInviteInput, type InviteMode, type InviteResult } from './inviteTypes';
+import { MUST_CHANGE_PASSWORD_KEY } from '@/lib/auth/forcedPasswordChange';
 
 export { validateInviteInput } from './inviteTypes';
 export type { InvitableRole, InviteError, InviteMode, InviteResult } from './inviteTypes';
@@ -24,7 +25,7 @@ export type { InvitableRole, InviteError, InviteMode, InviteResult } from './inv
 export interface InviteDeps {
   access: () => Promise<Pick<AdminAccessResult, 'authorized' | 'user'>>;
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
-  admin: Pick<SupabaseClient, 'auth' | 'from'> | null;
+  admin: Pick<SupabaseClient, 'auth' | 'from' | 'rpc'> | null;
   /**
    * Where the invitation link lands (`<site>/auth/finish-registration`), resolved lazily so request
    * headers are only read for an admin. `null` = no site URL configured (invite → `siteNotConfigured`).
@@ -93,7 +94,9 @@ export async function inviteOrCreateUser(
   const created =
     mode === 'invite'
       ? await admin.auth.admin.inviteUserByEmail(email, { redirectTo: redirectTo! })
-      : await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      : // #719: the flag goes in the same call as the one-time password, so a one-time password never exists
+        // without it. `app_metadata` can only be written with the secret key; the person cannot edit it.
+        await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: true } });
   if (created.error || !created.data.user) {
     if (isDuplicate(created.error)) return { ok: false, error: 'duplicate' };
     if (created.error?.code === 'weak_password') return { ok: false, error: 'weakPassword' };
@@ -102,8 +105,24 @@ export async function inviteOrCreateUser(
   }
   const userId = created.data.user.id;
 
+  // Story 3.6.8 (#675): "Create user" confirms the address at once, so the database has already linked the
+  // takes that credit it (singer_email cleared, owners notified). Deleting the account would leave them
+  // credited by name only and the owners told about an account that never existed: give them back first,
+  // through the database function (the server role has no write privilege on those tables). Not for an
+  // invitation: its address is unconfirmed, so nothing was linked. A failure here must not keep the
+  // account alive: it is logged (never the address) and the rollback goes on.
+  const restoreCreditedTakes = async () => {
+    try {
+      const { error } = await admin.rpc('fn_restore_credited_recordings', { p_user_id: userId, p_email: email });
+      if (error) console.error('[inviteUser] restoring credited takes failed', error.code ?? 'error');
+    } catch {
+      console.error('[inviteUser] restoring credited takes failed');
+    }
+  };
+
   const rollback = async (why: unknown) => {
     console.error('[inviteUser] rolling back the new account', why);
+    if (mode === 'create') await restoreCreditedTakes();
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error) console.error('[inviteUser] rollback failed', error);
     return { ok: false, error: 'failed' } as const;

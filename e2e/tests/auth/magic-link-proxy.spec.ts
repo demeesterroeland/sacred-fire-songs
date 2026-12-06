@@ -32,7 +32,7 @@ async function latestMailTo(address: string): Promise<string> {
 }
 
 test.describe('Magic link through the Supabase API proxy (#623)', () => {
-  test('the verify redirect reaches the browser and signs the user in', async ({ page, baseURL }, testInfo) => {
+  test('the verify redirect reaches the browser and signs the user in', { tag: '@scenario:bug-623-magic-link-opened-through-proxy' }, async ({ page, baseURL }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-desktop-headless', 'one browser is enough');
     test.skip(!(await fetch(`${MAIL_API}/messages`).then((r) => r.ok).catch(() => false)), 'no local mail catcher');
     await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });

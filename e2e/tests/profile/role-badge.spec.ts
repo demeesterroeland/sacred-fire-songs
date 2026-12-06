@@ -34,7 +34,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('a member sees the admin badge and no e-mail address @story-6.1.38', async ({ page }) => {
+test('a member sees the admin badge and no e-mail address @story-6.1.38', { tag: '@scenario:6.1.38-member-sees-admins-role-nothing' }, async ({ page }) => {
   await page.goto(`/users/${ids.admin}`);
   const badge = page.getByTestId('profile-role-badge');
   await expect(badge).toHaveText('Admin');

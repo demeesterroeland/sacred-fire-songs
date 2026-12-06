@@ -25,6 +25,7 @@ Feature: UX v2 readable small labels
     Then "--text-muted" and "--text-subtle" reach 4.5:1 on "--bg", "--surface" and "--surface-2" in both themes
 
   @e2e
+  @scenario:6.1.3-minimum-text-size-contrast
   Scenario: Minimum text size and contrast
     Given the home, songs, song detail and library pages
     When axe-core runs the color-contrast rule

@@ -7,7 +7,7 @@ import { ROLES, passwordFor } from '../../fixtures/roles';
 test.describe('Guest draft on Add Song', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('guest drafts a song, signs in from the banner and keeps the draft', async ({ page }) => {
+  test('guest drafts a song, signs in from the banner and keeps the draft', { tag: '@scenario:6.1.27-guest-drafts-song' }, async ({ page }) => {
     await page.goto('/songs/add');
 
     const banner = page.getByTestId('guest-draft-banner');

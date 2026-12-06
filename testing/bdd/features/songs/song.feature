@@ -151,6 +151,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/media-player.spec.ts`, `e2e/tests/recording.spec.ts`
     @e2e @media-player @recording
+    @scenario:song-youtube-spotify-soundcloud-references
     Scenario: A song with YouTube, Spotify and SoundCloud references
       Given the song "Danza del Cielo Curandero" by "Herbert Quinteros" with key "E", capo 3 and tuning "Standard"
       And it links to "https://www.youtube.com/watch?v=dbbZGLR_e20", "https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH" and "https://soundcloud.com/user-778401370/la-curandera"
@@ -164,6 +165,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/timeouts.spec.ts`
     @e2e @timeouts
+    @scenario:song-youtube-spotify-but-no
     Scenario: A song with YouTube and Spotify but no SoundCloud
       Given a song with key "G", capo 0, a YouTube link and a Spotify link and no SoundCloud link
       When the page loads while authentication is slow
@@ -171,6 +173,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
+    @scenario:song-listen-tab-only-exists-when
     Scenario: The Listen tab only exists when the song has media
       Given a song without any media link
       When a member opens the Practice drawer
@@ -244,6 +247,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/search.spec.ts`
     @e2e @search
+    @scenario:song-searching-by-author-shown-first
     Scenario: Searching by the author shown on the first card
       Given the first song card shows an author that is not "Unknown"
       When the author is typed in lower case into the search box
@@ -285,6 +289,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
+    @scenario:song-filter-modal-offers-least-category
     Scenario: The filter modal offers at least one category checkbox
       When the search options modal is opened on /songs
       Then the first checkbox can be toggled and the list refreshes within the performance budget
@@ -301,6 +306,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/smoke.spec.ts`
     @e2e @smoke
+    @scenario:song-guest-sees-public-songs-only
     Scenario: A guest sees public songs only
       When a guest opens /songs
       Then at least one song link other than /songs/add is shown
@@ -331,6 +337,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/auth-hydration.spec.ts`
     @e2e @auth-hydration
+    @scenario:song-signed-member-never-sees-sign
     Scenario: A signed-in member never sees a "Sign In" flash on /songs
       When the member opens /songs
       Then the header shows the account state without flashing the sign-in button
@@ -340,6 +347,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
+    @scenario:song-recording-playing-downloading-deleting-take
     Scenario: Recording, playing, downloading and deleting a take on the first song
       Given the first song on /songs has no recordings for the member
       When the member records a take and saves it
@@ -350,6 +358,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
+    @scenario:song-uploading-audio-file-recording
     Scenario: Uploading an audio file as a recording
       When the member uploads "dummy-audio.wav"
       Then the recording name defaults to "dummy-audio"
@@ -357,6 +366,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
+    @scenario:song-recording-limits
     Scenario Outline: Recording limits
       When <action>
       Then <outcome>
@@ -368,12 +378,14 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
+    @scenario:song-guest-cannot-record
     Scenario: A guest cannot record
       When a guest opens the Record tab of the Practice drawer
       Then the "Sign in to record" gate covers the recorder
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/media-player.spec.ts`, `e2e/tests/recording.spec.ts`
     @e2e @media-player
+    @scenario:song-mini-player-keeps-playing-while
     Scenario: The mini player keeps playing while the drawer is toggled
       Given a recording is playing in the mini player
       When the drawer is closed and reopened
@@ -392,6 +404,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
+    @scenario:song-gatekeeper-curates-public-playlists-other
     Scenario: A gatekeeper curates public playlists of other users
       Given the member's public playlist "Water Ceremony" with id aaaaaaaa-0001-4000-a000-000000000001
       When the gatekeeper opens it
@@ -402,6 +415,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
+    @scenario:song-member-can-view-but-not
     Scenario: A member can view but not curate an admin's public playlist
       Given the admin's public playlist "Admin Fire Circle" with id aaaaaaaa-0002-4000-a000-000000000002
       When the member opens it
@@ -409,6 +423,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/smoke.spec.ts`
     @e2e @smoke
+    @scenario:song-member-creates-playlist
     Scenario: A member creates a playlist
       When the member creates a playlist named "Smoke Test Playlist <timestamp>"
       Then it appears in their playlists
@@ -478,6 +493,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/search.spec.ts`
     @e2e @search
+    @scenario:song-search-feedback
     Scenario: Search feedback
       When "vuela" is typed into the search box
       Then a spinner appears after the debounce and the list dims while loading
@@ -486,6 +502,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
+    @scenario:song-search-test-returns-within-budget
     Scenario: Search for "test" returns within budget
       When "test" is typed into the search box
       Then results render within the performance budget
@@ -499,6 +516,7 @@ Feature: Songs
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
+    @scenario:song-page-load-budgets
     Scenario Outline: Page load budgets
       Given the database holds <songs> songs
       When "<page>" is loaded

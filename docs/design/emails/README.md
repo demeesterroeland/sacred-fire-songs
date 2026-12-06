@@ -25,6 +25,7 @@
 | `password-changed.html` | Auth server notice (off) | `[auth.email.notification.password_changed]` |
 | `email-changed.html` | Auth server notice (off) | `[auth.email.notification.email_changed]` |
 | `recording-shared.html` | **Design reference only.** The app builds this e-mail in code (`lib/notifications/email.ts`, copy from `messages/*`) | — |
+| `singer-invite.html` | **Design reference only.** The app builds this e-mail in code when an owner credits a singer who has no account (`lib/notifications/singerInviteEmail.ts`, Story 3.6.7); no account is created, the button leads to the sign-up page | — |
 
 The two notices stay `enabled = false` until a story turns them on.
 

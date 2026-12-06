@@ -77,7 +77,7 @@ test.beforeAll(async () => {
   }
 });
 
-test('a recording on a singer profile plays here, one at a time', async ({ page }) => {
+test('a recording on a singer profile plays here, one at a time', { tag: ['@scenario:6.1.37-play-recording-profile', '@scenario:6.1.37-recording-time'] }, async ({ page }) => {
   await page.goto(`/users/${musicianId}`);
 
   const playFirst = page.getByRole('button', { name: `Play ${FIRST}` });
@@ -102,7 +102,7 @@ test('a recording on a singer profile plays here, one at a time', async ({ page 
   await expect(page.getByRole('button', { name: `Play ${SECOND}` })).toBeVisible();
 });
 
-test('a paused recording plays again from the same button', async ({ page }) => {
+test('a paused recording plays again from the same button', { tag: '@scenario:6.1.37-pause-play-again' }, async ({ page }) => {
   await page.goto(`/users/${musicianId}`);
   const play = page.getByRole('button', { name: `Play ${FIRST}` });
   const pause = page.getByRole('button', { name: `Pause ${FIRST}` });
@@ -118,7 +118,7 @@ test('a paused recording plays again from the same button', async ({ page }) => 
   await expect(pause).toBeVisible({ timeout: 10_000 });
 });
 
-test('the play button is a 44 px target and the row opens the song with that take', async ({ page }) => {
+test('the play button is a 44 px target and the row opens the song with that take', { tag: ['@scenario:6.1.37-play-button-44-px-target', '@scenario:6.1.37-open-take-song'] }, async ({ page }) => {
   await page.goto(`/users/${musicianId}`);
   const play = page.getByRole('button', { name: `Play ${FIRST}` });
   await expect(play).toBeVisible({ timeout: 15_000 });
