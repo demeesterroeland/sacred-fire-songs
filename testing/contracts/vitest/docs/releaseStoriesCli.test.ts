@@ -60,4 +60,13 @@ describe('release-stories.mjs: story table', () => {
     expect(r.status, r.stderr).toBe(0);
     expect(read(EPICS)).toBe(EPIC_DOC.replace(ROW_42, `${ROW_42}| 6.1.43 | #770 | — | B | **[Implemented]** As a user, I want my sign-in mode remembered | — |\n`));
   });
+
+  it('writes the status into the Status column when the table has one (Epic 5.1)', () => {
+    const rows = '| Story | Issue | Title | Plan phase | Status |\n|---|---|---|---|---|\n| 5.1.14 | #301 | Dress rehearsal | 5 | [Planned] |\n';
+    write(EPICS, `### Epic 5.1: Gitflow\n\n${rows}`);
+    story('900-x.md', ['story: 5.1.15', 'issue: #900', 'epic: 5.1', 'status: Implemented', 'plan-phase: 5', 'title: Nightly run']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(EPICS)).toBe(`### Epic 5.1: Gitflow\n\n${rows}| 5.1.15 | #900 | Nightly run | 5 | [Implemented] |\n`);
+  });
 });
