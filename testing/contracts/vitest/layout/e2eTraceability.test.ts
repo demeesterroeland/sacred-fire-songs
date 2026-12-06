@@ -312,6 +312,38 @@ test('opens', { tag: '@scenario:demo-opens' }, async () => {
   });
 });
 
+// A `test.fixme(true, '#<issue>: …')` outside every test and describe (or in a file-level hook) skips the whole file.
+describe('a quarantine at the top of a spec file', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+
+  it.each([
+    ["test.fixme(true, '#811: the whole file');\ntest('opens', { tag: '@scenario:demo-opens' }, async () => {});", 'file level'],
+    ["test.beforeEach(async () => {\n  test.fixme(true, '#811: the whole file');\n});\ntest('opens', { tag: '@scenario:demo-opens' }, async () => {});", 'file-level hook'],
+    ["test.describe('group', () => {\n  test.beforeEach(async () => {\n    test.fixme(true, '#811: the group');\n  });\n  test('opens', { tag: '@scenario:demo-opens' }, async () => {});\n});", 'describe-level hook'],
+  ])('proves nothing, as a quarantine inside the test does (%#: %s)', (declaration) => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': `${SPEC_HEAD}${declaration}\n` } });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatch(/quarantined.*#811/);
+  });
+
+  it('does not reach tests that carry no link, and a condition that is not literally true quarantines nothing', () => {
+    const root = repo({
+      features: { 'demo.feature': scenario },
+      specs: {
+        'demo.spec.ts': `${SPEC_HEAD}
+test.fixme(process.env.CI === 'x', '#811: sometimes');
+test('opens', { tag: '@scenario:demo-opens' }, async () => {});
+`,
+      },
+    });
+
+    expect(checkTraceability(root, [])).toEqual([]);
+  });
+});
+
 describe('a test declared as skipped', () => {
   const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
 
