@@ -209,6 +209,7 @@ describe('bddPendingRatchet CLI', () => {
 
   it.each([
     ['the report is missing', 'unit', () => path.join(dir, 'nope.json'), /nope\.json/],
+    ['the report is not a list', 'unit', () => write('object.json', { elements: [] }), /object\.json is not a Cucumber JSON report/],
     ['the report has no scenarios', 'unit', () => write('empty.json', []), /no scenarios/],
     ['the profile has no baseline entry', 'seed', () => write('ok.json', report(scenario('a', 7, 'passed'))), /no "seed" entry/],
   ])('fails closed when %s', (_case, profile, file, expected) => {
