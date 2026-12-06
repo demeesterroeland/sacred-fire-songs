@@ -87,6 +87,18 @@ Feature: A personal access token acts as its owner and never more
     And the same file with a literal SUPABASE_JWT_SECRET is rejected
 
   @story-8.1.3 @ci-contract
+  Scenario Outline: A literal JWT secret is found anywhere in the compose file
+    Given docker-compose.yml
+    And its service "migrator" has a literal JWT secret in its <place>
+    When the contract checks the compose file
+    Then it fails and names the service "migrator"
+
+    Examples:
+      | place           |
+      | environment     |
+      | build arguments |
+
+  @story-8.1.3 @ci-contract
   Scenario: The stack does not start on the public demo secret
     Given docker-compose.yml
     And JWT_SECRET is not set

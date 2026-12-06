@@ -2,6 +2,7 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { parse, stringify } from 'yaml';
 import { authenticateMcpRequest, type McpAuthDeps, type McpCaller, type PatLookup } from '@/lib/mcp/auth';
 import { McpAuthError } from '@/lib/mcp/errors';
 import { createKnownTokens, createLookupLanes } from '@/lib/mcp/lookupGate';
@@ -37,6 +38,8 @@ interface BridgeState {
   /** Outcome of each concurrent request: `token` or the refusal code. */
   outcomes?: string[];
   compose?: string;
+  /** Literal JWT secrets the contract found (#822). */
+  literals?: string[];
   /** Environment for `docker compose config`, and its result (#822). */
   composeEnv?: Record<string, string>;
   rendered?: { status: number | null; stdout: string; stderr: string };
@@ -431,6 +434,26 @@ Then(
 Then('the same file with a literal SUPABASE_JWT_SECRET is rejected', function (this: SongBddWorld) {
   const literal = state(this).compose!.replace(/- SUPABASE_JWT_SECRET=.*/, '- SUPABASE_JWT_SECRET=super-secret');
   assert.deepEqual(literalJwtSecrets(literal), ['app: SUPABASE_JWT_SECRET=super-secret']);
+});
+
+Given(
+  /^its service "([^"]+)" has a literal JWT secret in its (environment|build arguments)$/,
+  function (this: SongBddWorld, service: string, place: string) {
+    const file = parse(state(this).compose!) as { services: Record<string, Record<string, unknown>> };
+    const secret = { JWT_SECRET: 'super-secret' };
+    Object.assign(file.services[service], place === 'environment' ? { environment: secret } : { build: { context: '.', args: secret } });
+    state(this).compose = stringify(file);
+  }
+);
+
+When('the contract checks the compose file', function (this: SongBddWorld) {
+  state(this).literals = literalJwtSecrets(state(this).compose!);
+});
+
+Then('it fails and names the service {string}', function (this: SongBddWorld, service: string) {
+  const { literals = [] } = state(this);
+  assert.equal(literals.length, 1);
+  assert.ok(literals[0].startsWith(`${service} `) || literals[0].startsWith(`${service}:`), literals[0]);
 });
 
 // #822: the real `docker compose config` (renders only, starts nothing). Only PATH and HOME come from the

@@ -51,6 +51,16 @@ describe('docker-compose.yml app secrets (#709)', () => {
   );
 
   it.each([
+    ['environment (map)', '    environment:\n      PGRST_JWT_SECRET: super-secret\n', 'rest: PGRST_JWT_SECRET=super-secret'],
+    ['environment (list)', '    environment:\n      - API_JWT_SECRET=super-secret\n', 'rest: API_JWT_SECRET=super-secret'],
+    ['a name that only contains JWT_SECRET', '    environment:\n      JWT_SECRET_OLD: super-secret\n', 'rest: JWT_SECRET_OLD=super-secret'],
+    ['build.args (map)', '    build:\n      context: .\n      args:\n        JWT_SECRET: super-secret\n', 'rest build.args: JWT_SECRET=super-secret'],
+    ['build.args (list)', '    build:\n      args:\n        - JWT_SECRET=${JWT_SECRET:-super-secret}\n', 'rest build.args: JWT_SECRET=${JWT_SECRET:-super-secret}'],
+  ])('the contract finds a literal of any service in %s (#822)', (_place, definition, finding) => {
+    expect(literalJwtSecrets(`services:\n  app:\n    build: .\n  rest:\n${definition}`)).toEqual([finding]);
+  });
+
+  it.each([
     ['db', 'JWT_SECRET'],
     ['auth', 'GOTRUE_JWT_SECRET'],
     ['rest', 'PGRST_JWT_SECRET'],
