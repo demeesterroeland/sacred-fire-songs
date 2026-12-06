@@ -8,6 +8,8 @@ import {
   type SuspensionDeps,
   type SuspensionResult,
 } from '@/lib/admin/userSuspension';
+import * as suspendedAccount from '@/lib/auth/suspendedAccount';
+import { AUTH_COOKIE_NAME, isAuthCookieName } from '@/lib/auth/suspendedAccount';
 import type { SongBddWorld } from '../../support/world';
 import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
 
@@ -505,4 +507,39 @@ Then('every public table with row-level security has the three {string} policies
   );
   const missing = (rows as Array<{ table: string; guards: string }>).filter((r) => Number(r.guards) < 3).map((r) => r.table);
   assert.deepEqual(missing, [], `Tables without the suspension write guard (call fn_suspension_write_guard_policies): ${missing.join(', ')}`);
+});
+
+// Issue #785: the browser reads the auth cookie to notice that the proxy cleared the session.
+type BrowserCookies = SongBddWorld & { browserCookies?: Map<string, string> };
+
+const cookieString = (world: BrowserCookies) =>
+  [...(world.browserCookies ?? new Map<string, string>())].map(([name, value]) => `${name}=${value}`).join('; ');
+
+function seesServerSession(world: BrowserCookies): boolean {
+  const check = (suspendedAccount as Record<string, unknown>).hasAuthCookie;
+  assert.equal(typeof check, 'function', 'lib/auth/suspendedAccount.ts must export hasAuthCookie()');
+  return (check as (cookies: string) => boolean)(cookieString(world));
+}
+
+Given('the browser holds the session cookie in two chunks and another cookie', function (this: BrowserCookies) {
+  this.browserCookies = new Map([
+    [`${AUTH_COOKIE_NAME}.0`, 'base64-abc'],
+    [`${AUTH_COOKIE_NAME}.1`, 'def'],
+    [`${AUTH_COOKIE_NAME}-code-verifier`, 'pkce'],
+    ['sfs-locale', 'en'],
+  ]);
+});
+
+When('the server clears the session cookies of the suspended user', function (this: BrowserCookies) {
+  for (const name of [...this.browserCookies!.keys()]) {
+    if (isAuthCookieName(name)) this.browserCookies!.delete(name);
+  }
+});
+
+Then('the browser sees a server session', function (this: BrowserCookies) {
+  assert.equal(seesServerSession(this), true);
+});
+
+Then('the browser sees no server session', function (this: BrowserCookies) {
+  assert.equal(seesServerSession(this), false);
 });

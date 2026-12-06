@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ListMusic, Loader2, Menu, Music, PlusCircle, Search, SlidersHorizontal } from 'lucide-react';
 import { useSidebar } from '@/context/SidebarContext';
 import { useAuth, type AuthUser } from '@/hooks/useAuth';
+import { useServerSessionGuard } from '@/hooks/useServerSessionGuard';
 import { getSiteTitle } from '@/lib/env';
 import { UserProfile } from './navigation/UserProfile';
 import { NotificationBell } from './navigation/NotificationBell';
@@ -25,6 +26,8 @@ export default function Header({ initialUser }: { initialUser?: AuthUser | null 
     const searchParams = useSearchParams();
     const { setIsOpen: setSidebarOpen, searchFiltersOpen, setSearchFiltersOpen, hasActiveSearchFilters, isSearching, setIsSearching } = useSidebar();
     const { user } = useAuth(initialUser);
+    // The header is always mounted, so it is the one place that watches for a server-side sign-out.
+    useServerSessionGuard(user?.id);
     // Suggestion panel (Story 6.1.29 / G7.1, #413): shared with the Home search field.
     const {
         inputRef,
