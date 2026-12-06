@@ -73,6 +73,29 @@ describe('transposing a chord', () => {
     );
   });
 
+  it('spells a major seventh the same however the quality is written', () => {
+    const root = fc.constantFrom('C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B');
+    fc.assert(
+      fc.property(root, fc.constantFrom('ma7', 'M7', 'Δ7', '^7'), semitones, (note, quality, n) => {
+        const movedRoot = shift(`${note}${quality}`, n).slice(0, -quality.length);
+        expect(`${movedRoot}maj7`).toBe(shift(`${note}maj7`, n));
+        expect(transposeKey(`${note}${quality}`, n)).toBe(`${transposeKey(`${note}maj7`, n).slice(0, -4)}${quality}`);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('spells a minor chord the same however the quality is written', () => {
+    const root = fc.constantFrom('C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B');
+    fc.assert(
+      fc.property(root, fc.constantFrom('min', 'mi', 'm7', 'madd9'), semitones, (note, quality, n) => {
+        const movedRoot = shift(`${note}${quality}`, n).slice(0, -quality.length);
+        expect(`${movedRoot}m`).toBe(shift(`${note}m`, n));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
   it('twice is the same as once by the sum', () => {
     fc.assert(
       fc.property(chordOrAlternative, semitones, semitones, (chord, a, b) => {
