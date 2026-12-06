@@ -11,10 +11,10 @@
  *   node generate-html-report.mjs 2026-08-09T14-00-00-000Z 2026-08-09T16-00-00-000Z
  *
  * Run IDs are printed at the end of each `run-benchmark.mjs` execution.
- * JSON report files live in: testing/performance/reports/<runId>.json
+ * JSON report files live in: reports/performance/<runId>.json
  *
  * Output:
- *   testing/performance/reports/compare-<runId1>-vs-<runId2>.html
+ *   reports/performance/compare-<runId1>-vs-<runId2>.html
  */
 
 import fs from 'fs';
@@ -22,7 +22,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const reportsDir = path.resolve(__dirname, '../reports');
+const reportsDir = path.resolve(__dirname, '../../../reports/performance');
 
 // ─── CLI args ─────────────────────────────────────────────────────────────────
 
@@ -219,4 +219,4 @@ const outFile = path.join(reportsDir, `compare-${runId1}-vs-${runId2}.html`);
 fs.writeFileSync(outFile, html);
 
 console.log(`\n✅ Comparison report saved:`);
-console.log(`   testing/performance/reports/compare-${runId1}-vs-${runId2}.html`);
+console.log(`   reports/performance/compare-${runId1}-vs-${runId2}.html`);
