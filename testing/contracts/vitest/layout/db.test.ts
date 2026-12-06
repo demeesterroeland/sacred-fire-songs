@@ -63,7 +63,8 @@ describe('Supabase migration versions', () => {
 
 describe('SQL source characters', () => {
   // Review S1 of PR #792: a raw invisible or format character (U+2028, U+FEFF, a no-break space, ...) cannot be seen
-  // in review, and an editor, formatter or copy-paste may silently change it. Write it as a backslash-u escape in an E'' string.
+  // in review, and an editor, formatter or copy-paste may silently change it. Write it as a backslash-u escape
+  // (a regex escape, or an E'' string).
   const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}]/gu;
   const ALLOWED = new Set(['\t', '\n', '\r', ' ']);
   const files = [
