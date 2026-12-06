@@ -8,8 +8,27 @@ export interface Violation {
   detail: string;
 }
 
-/** A skip that depends on the browser project is a scope decision, not a missing precondition. */
-const PROJECT_CONDITION = /\btestInfo\.project\.|\bisMobile\b/;
+/**
+ * A skip that depends only on the browser project is a scope decision, not a missing precondition. Every
+ * root identifier of the condition must be a project fact: `isMobile || !songId` still hides a seed gap.
+ */
+const PROJECT_IDENTIFIERS = new Set(['testInfo', 'isMobile', 'browserName']);
+
+function isProjectCondition(condition: ts.Node): boolean {
+  let projectOnly = true;
+  let mentionsProject = false;
+  walk(condition, (n) => {
+    if (!ts.isIdentifier(n)) return;
+    const parent = n.parent;
+    // A property name (`.project`, `.name`, `.test`) or a binding key (`{ isMobile }`) is not a root identifier.
+    if (ts.isPropertyAccessExpression(parent) && parent.name === n) return;
+    if (ts.isParameter(parent) && parent.name === n && PROJECT_IDENTIFIERS.has(n.text)) return;
+    if (ts.isBindingElement(parent)) return;
+    if (PROJECT_IDENTIFIERS.has(n.text)) mentionsProject = true;
+    else projectOnly = false;
+  });
+  return projectOnly && mentionsProject;
+}
 
 function parse(file: string, source: string): ts.SourceFile {
   return ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
@@ -30,7 +49,7 @@ export function findDataSkips(file: string, source: string, allowedReasons: stri
   walk(sf, (node) => {
     if (!ts.isCallExpression(node) || !/^test\.(skip|fixme)$/.test(node.expression.getText())) return;
     const [condition, reason] = node.arguments;
-    if (condition && PROJECT_CONDITION.test(condition.getText())) return;
+    if (condition && isProjectCondition(condition)) return;
     const text = reason && ts.isStringLiteralLike(reason) ? reason.text : '';
     if (text && allowedReasons.includes(text)) return;
     found.push({
