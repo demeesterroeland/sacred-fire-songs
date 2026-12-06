@@ -1170,6 +1170,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "errors.accessDenied": "Je hebt hier geen toestemming voor.",
   "errors.versionNotSaved": "Er is niets opgeslagen: je mag deze versie niet wijzigen. Vraag het aan een beheerder.",
   "errors.sourceNotCorrected": "De versie is opgeslagen, maar de bron is niet gecorrigeerd. Alleen een beheerder kan een bron corrigeren.",
+  "errors.artistNotSaved": "Er is niets opgeslagen: een artiest kon niet worden toegevoegd. Probeer het opnieuw.",
   "errors.playlistNotFound": "Deze afspeellijst bestaat niet meer.",
   "errors.songNotFound": "Dit lied is niet gevonden.",
   "errors.smartPlaylistLocked": "Deze afspeellijst wordt automatisch bijgehouden en kan niet worden aangepast.",

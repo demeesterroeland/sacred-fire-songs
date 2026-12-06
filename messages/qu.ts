@@ -1178,6 +1178,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "errors.accessDenied": "Pantay tarikurqan. Huk kutita ruway.",
   "errors.versionNotSaved": "Mana imapas waqaychasqachu: kay versionta mana tikrayta atinkichu. Kamachikuqmanta mañakuy.",
   "errors.sourceNotCorrected": "Version waqaychasqam, ichaqa fuentenqa mana allichasqachu. Kamachikuqlla fuentetaqa allichayta atin.",
+  "errors.artistNotSaved": "Manam imapas waqaychasqachu: huk takiqtaqa manam yapayta atikurqanchu. Huktawan rurariy.",
   "errors.playlistNotFound": "Pantay tarikurqan. Huk kutita ruway.",
   "errors.songNotFound": "Pantay tarikurqan. Huk kutita ruway.",
   "errors.smartPlaylistLocked": "Pantay tarikurqan. Huk kutita ruway.",
