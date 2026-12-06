@@ -36,11 +36,6 @@ function rowKey(scenario) {
   return createHash('sha1').update(text.join('\n')).digest('hex').slice(0, 8);
 }
 
-const scenarioId = (uri, scenario) =>
-  scenario.keyword === 'Scenario Outline'
-    ? `${uri} :: ${scenario.name} [${rowKey(scenario)}]`
-    : `${uri} :: ${scenario.name}`;
-
 /**
  * Pending and undefined scenarios of a Cucumber JSON report. The id has no line
  * number, so editing a feature file above a scenario does not "add" one.
@@ -48,11 +43,18 @@ const scenarioId = (uri, scenario) =>
  * @returns {{ id: string, location: string }[]}
  */
 export function pendingScenarios(report) {
-  return report.flatMap((feature) =>
-    (feature.elements ?? [])
+  return report.flatMap(({ uri, elements = [] }) => {
+    // Examples under "Scenario:" keep that keyword; their rows show as a repeated name.
+    const repeated = (name) => elements.filter((s) => s.name === name).length > 1;
+    const isRow = (s) => /Outline|Template/.test(s.keyword) || repeated(s.name);
+
+    return elements
       .filter((s) => (s.steps ?? []).some((step) => NOT_IMPLEMENTED.has(step.result?.status)))
-      .map((s) => ({ id: scenarioId(feature.uri, s), location: `${feature.uri}:${s.line}` })),
-  );
+      .map((s) => ({
+        id: isRow(s) ? `${uri} :: ${s.name} [${rowKey(s)}]` : `${uri} :: ${s.name}`,
+        location: `${uri}:${s.line}`,
+      }));
+  });
 }
 
 function groupById(pending) {
