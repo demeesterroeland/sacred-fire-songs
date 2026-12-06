@@ -349,6 +349,17 @@ describe('clientIpFromHeaders', () => {
     expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': address }), true)).toBe(bucket);
   });
 
+  it.each([
+    ['203.0.113.9:51234', '203.0.113.9'],
+    ['[203.0.113.9]:80', '203.0.113.9'],
+    ['not-an-address', 'unknown'],
+    ['203.0.113.9:port', 'unknown'],
+    ['999.0.113.9', 'unknown'],
+    ['x'.repeat(5_000), 'unknown'],
+  ])('a port or a value that is no address never makes a new bucket: %s (#808)', (address, bucket) => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': address }), true)).toBe(bucket);
+  });
+
   it('uses one shared bucket when no address is known', () => {
     expect(clientIpFromHeaders(new Headers(), true)).toBe('unknown');
   });
