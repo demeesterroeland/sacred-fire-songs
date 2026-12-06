@@ -673,6 +673,12 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.status.active': "Llamkashan",
   'settings.tokens.status.expired': "Tukusqa",
   'settings.tokens.status.revoked': "Qichusqa",
+  'settings.tokens.revoke.action': "Qichuy",
+  'settings.tokens.revoke.named': "{name} qichuy",
+  'settings.tokens.revoke.title': "Kay tokenta qichunkichu?",
+  'settings.tokens.revoke.body': "\"{name}\" nisqawan llamkaqkuna kunallan mana yaykunqachu. Manan kutichiyta atikunchu.",
+  'settings.tokens.revoke.confirm': "Tokenta qichuy",
+  'settings.tokens.revoke.error': "Manan tokenta qichuyta atirqanchu. Yapamanta ruway.",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Rikuchina suti',

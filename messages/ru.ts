@@ -671,6 +671,12 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.status.active': "Активен",
   'settings.tokens.status.expired': "Истёк",
   'settings.tokens.status.revoked': "Отозван",
+  'settings.tokens.revoke.action': "Отозвать",
+  'settings.tokens.revoke.named': "Отозвать {name}",
+  'settings.tokens.revoke.title': "Отозвать этот токен?",
+  'settings.tokens.revoke.body': "Всё, что использует «{name}», сразу потеряет доступ. Это нельзя отменить.",
+  'settings.tokens.revoke.confirm': "Отозвать токен",
+  'settings.tokens.revoke.error': "Не удалось отозвать токен. Попробуйте ещё раз.",
 
   'settings.profile.heading': 'Профиль',
   'settings.profile.displayName': 'Отображаемое имя',

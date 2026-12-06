@@ -668,6 +668,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.status.active': "Actif",
   'settings.tokens.status.expired': "Expiré",
   'settings.tokens.status.revoked': "Révoqué",
+  'settings.tokens.revoke.action': "Révoquer",
+  'settings.tokens.revoke.named': "Révoquer {name}",
+  'settings.tokens.revoke.title': "Révoquer ce jeton ?",
+  'settings.tokens.revoke.body': "Tout ce qui utilise « {name} » perd l’accès immédiatement. Action irréversible.",
+  'settings.tokens.revoke.confirm': "Révoquer le jeton",
+  'settings.tokens.revoke.error': "Impossible de révoquer le jeton. Réessayez.",
 
   'settings.profile.heading': "Profil",
   'settings.profile.displayName': "Nom affiché",

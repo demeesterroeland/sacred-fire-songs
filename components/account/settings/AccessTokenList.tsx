@@ -1,5 +1,17 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { revokeAccessTokenAction } from "@/app/actions/accessTokens";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useLocale } from "@/context/LocaleContext";
 import { LOCALE_DATE_TAGS } from "@/lib/i18n";
 import { tokenStatus } from "@/lib/tokens/status";
@@ -11,10 +23,35 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
   // A fixed time zone, so the server render and the browser agree on the day.
   const format = new Intl.DateTimeFormat(LOCALE_DATE_TAGS[locale], { dateStyle: "medium", timeZone: "UTC" });
   const date = (iso: string) => format.format(new Date(iso));
+  const router = useRouter();
+  const [revoking, setRevoking] = useState<AccessToken | null>(null);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const close = () => {
+    if (pending) return;
+    setRevoking(null);
+    setFailed(false);
+  };
+
+  const confirm = async () => {
+    if (!revoking || pending) return;
+    setPending(true);
+    setFailed(false);
+    const result = await revokeAccessTokenAction(revoking.id).catch(() => ({ ok: false }));
+    setPending(false);
+    if (result.ok) {
+      setRevoking(null);
+      router.refresh();
+    } else {
+      setFailed(true);
+    }
+  };
 
   return (
     <div className="space-y-3">
-      <h3 className="text-row font-semibold text-fg">{t("settings.tokens.list.heading")}</h3>
+      <h3 ref={heading} tabIndex={-1} className="text-row font-semibold text-fg">{t("settings.tokens.list.heading")}</h3>
       {tokens === null ? (
         <p role="alert" className="text-meta text-danger">{t("settings.tokens.list.error")}</p>
       ) : tokens.length === 0 ? (
@@ -43,11 +80,50 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
                     ? t("settings.tokens.list.lastUsed", { date: date(token.lastUsedAt) })
                     : t("settings.tokens.list.neverUsed")}
                 </p>
+                {status === "active" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setRevoking(token)}
+                    aria-label={t("settings.tokens.revoke.named", { name: token.name })}
+                    className="text-danger hover:text-danger"
+                  >
+                    {t("settings.tokens.revoke.action")}
+                  </Button>
+                )}
               </li>
             );
           })}
         </ul>
       )}
+
+      <Dialog open={revoking !== null} onOpenChange={(open) => !open && close()}>
+        <DialogContent
+          className="max-w-md rounded-panel border border-line bg-surface p-6 text-fg shadow-sheet"
+          // The row's button is gone once the token is revoked, so focus goes to the list's heading.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            heading.current?.focus();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle className="text-row font-semibold text-fg">{t("settings.tokens.revoke.title")}</DialogTitle>
+            <DialogDescription className="text-body text-fg-muted">
+              {t("settings.tokens.revoke.body", { name: revoking?.name ?? "" })}
+            </DialogDescription>
+          </DialogHeader>
+          {failed && <p role="alert" className="text-meta text-danger">{t("settings.tokens.revoke.error")}</p>}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={close} disabled={pending}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="button" variant="destructive" onClick={confirm} disabled={pending}>
+              {t("settings.tokens.revoke.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

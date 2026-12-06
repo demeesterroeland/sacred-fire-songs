@@ -666,6 +666,12 @@ const en = {
   'settings.tokens.status.active': "Active",
   'settings.tokens.status.expired': "Expired",
   'settings.tokens.status.revoked': "Revoked",
+  'settings.tokens.revoke.action': "Revoke",
+  'settings.tokens.revoke.named': "Revoke {name}",
+  'settings.tokens.revoke.title': "Revoke this token?",
+  'settings.tokens.revoke.body': "Whatever uses \"{name}\" loses access at once. This cannot be undone.",
+  'settings.tokens.revoke.confirm': "Revoke token",
+  'settings.tokens.revoke.error': "Could not revoke the token. Try again.",
 
   'settings.profile.heading': 'Profile',
   'settings.profile.displayName': 'Display Name',

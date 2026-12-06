@@ -668,6 +668,12 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.status.active': "Actief",
   'settings.tokens.status.expired': "Verlopen",
   'settings.tokens.status.revoked': "Ingetrokken",
+  'settings.tokens.revoke.action': "Intrekken",
+  'settings.tokens.revoke.named': "{name} intrekken",
+  'settings.tokens.revoke.title': "Dit token intrekken?",
+  'settings.tokens.revoke.body': "Alles wat \"{name}\" gebruikt, verliest meteen de toegang. Dit kan niet ongedaan worden gemaakt.",
+  'settings.tokens.revoke.confirm': "Token intrekken",
+  'settings.tokens.revoke.error': "Het token kon niet worden ingetrokken. Probeer het opnieuw.",
 
   'settings.profile.heading': 'Profiel',
   'settings.profile.displayName': 'Weergavenaam',

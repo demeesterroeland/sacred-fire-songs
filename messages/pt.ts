@@ -668,6 +668,12 @@ const pt: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.status.active': "Ativo",
   'settings.tokens.status.expired': "Expirado",
   'settings.tokens.status.revoked': "Revogado",
+  'settings.tokens.revoke.action': "Revogar",
+  'settings.tokens.revoke.named': "Revogar {name}",
+  'settings.tokens.revoke.title': "Revogar este token?",
+  'settings.tokens.revoke.body': "Tudo que usa \"{name}\" perde o acesso na hora. Não é possível desfazer.",
+  'settings.tokens.revoke.confirm': "Revogar token",
+  'settings.tokens.revoke.error': "Não foi possível revogar o token. Tente novamente.",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Nome de exibição',
