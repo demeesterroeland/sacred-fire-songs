@@ -17,7 +17,7 @@ The database compared raw text, so "José" typed as "e" plus a combining accent 
 
 The story row and design bullet were already on `develop` with #790, so they are corrected in place instead of moved to a story fragment.
 
-Open for the owner: "Jose" and "José" are two artist categories but one artist in the filter and on the Artists page. Keep, or align?
+Owner decision (2026-12-06): "Jose" and "José" stay two artist categories and one artist in the filter and on the Artists page.
 
 ## Time
 
