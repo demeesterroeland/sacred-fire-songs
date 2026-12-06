@@ -74,8 +74,14 @@ export function readE2eScenarios(root: string): E2eScenario[] {
 
 export interface PlaywrightLink {
   id: string;
-  /** `<repo-relative spec path>:<line>` of the test (or of the describe that carries the tag). */
+  /** `<repo-relative spec path>:<line>` of the test; a tag on a `test.describe` links each test inside it. */
   location: string;
+}
+
+export interface PlaywrightLinks {
+  links: PlaywrightLink[];
+  /** `tag` options with an entry that is not a string literal: the contract cannot read them. */
+  unreadable: string[];
 }
 
 const TEST_CALL = /^test(\.(only|skip|fixme|fail))?$/;
@@ -84,52 +90,55 @@ const DESCRIBE_CALL = /^test\.describe(\.(serial|parallel|only|skip|fixme))*$/;
 const isFunction = (node: ts.Node | undefined): node is ts.ArrowFunction | ts.FunctionExpression =>
   !!node && (ts.isArrowFunction(node) || ts.isFunctionExpression(node));
 
-/** The ids named by the `tag` option of a `test(...)` or `test.describe(...)` call. */
-function tagIds(options: ts.Expression | undefined): string[] {
+/** The entries of the `tag` option of a `test(...)` or `test.describe(...)` call. */
+function tagEntries(options: ts.Expression | undefined): ts.Expression[] {
   if (!options || !ts.isObjectLiteralExpression(options)) return [];
   const tag = options.properties.find(
     (property): property is ts.PropertyAssignment =>
       ts.isPropertyAssignment(property) && property.name.getText() === 'tag',
   );
   if (!tag) return [];
-  const values = ts.isArrayLiteralExpression(tag.initializer) ? [...tag.initializer.elements] : [tag.initializer];
-  return values
-    .filter((value): value is ts.StringLiteralLike => ts.isStringLiteralLike(value))
-    .map((value) => value.text)
-    .filter((text) => text.startsWith(SCENARIO_TAG_PREFIX))
-    .map((text) => text.slice(SCENARIO_TAG_PREFIX.length));
+  return ts.isArrayLiteralExpression(tag.initializer) ? [...tag.initializer.elements] : [tag.initializer];
 }
 
 /** The scenario ids a spec file links to: tags of a test, and tags of every `test.describe` around it. */
-function linksOf(file: string, source: string): PlaywrightLink[] {
+function linksOf(file: string, source: string): PlaywrightLinks {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  const links: PlaywrightLink[] = [];
+  const result: PlaywrightLinks = { links: [], unreadable: [] };
   const locationOf = (node: ts.Node) => `${file}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
 
+  const idsOf = (call: ts.CallExpression): string[] =>
+    tagEntries(call.arguments[1]).flatMap((entry) => {
+      if (!ts.isStringLiteralLike(entry)) {
+        result.unreadable.push(`${locationOf(entry)} has a tag that is not a string literal: ${entry.getText()}`);
+        return [];
+      }
+      return entry.text.startsWith(SCENARIO_TAG_PREFIX) ? [entry.text.slice(SCENARIO_TAG_PREFIX.length)] : [];
+    });
+
   const visit = (node: ts.Node, inherited: string[]) => {
-    if (ts.isCallExpression(node)) {
+    if (ts.isCallExpression(node) && isFunction(node.arguments[node.arguments.length - 1])) {
       const callee = node.expression.getText();
-      const options = node.arguments[1];
-      if (DESCRIBE_CALL.test(callee) && isFunction(node.arguments[node.arguments.length - 1])) {
-        const own = tagIds(options);
-        for (const id of own) links.push({ id, location: locationOf(node) });
+      if (DESCRIBE_CALL.test(callee)) {
+        const own = idsOf(node);
         ts.forEachChild(node, (child) => visit(child, [...inherited, ...own]));
         return;
       }
-      if (TEST_CALL.test(callee) && isFunction(node.arguments[node.arguments.length - 1])) {
-        for (const id of [...inherited, ...tagIds(options)]) links.push({ id, location: locationOf(node) });
+      if (TEST_CALL.test(callee)) {
+        for (const id of [...inherited, ...idsOf(node)]) result.links.push({ id, location: locationOf(node) });
       }
     }
     ts.forEachChild(node, (child) => visit(child, inherited));
   };
   visit(sf, []);
-  return links;
+  return result;
 }
 
-export function readPlaywrightLinks(root: string): PlaywrightLink[] {
-  return filesUnder(root, SPECS_DIR, '.spec.ts').flatMap((file) =>
+export function readPlaywrightLinks(root: string): PlaywrightLinks {
+  const files = filesUnder(root, SPECS_DIR, '.spec.ts').map((file) =>
     linksOf(file, readFileSync(path.join(root, file), 'utf8')),
   );
+  return { links: files.flatMap((file) => file.links), unreadable: files.flatMap((file) => file.unreadable) };
 }
 
 const describeScenario = (scenario: E2eScenario) =>
@@ -139,7 +148,7 @@ const describeScenario = (scenario: E2eScenario) =>
 export function checkTraceability(root: string, allowlist: readonly string[]): string[] {
   const listed = new Set(allowlist);
   const scenarios = readE2eScenarios(root);
-  const links = readPlaywrightLinks(root);
+  const { links, unreadable } = readPlaywrightLinks(root);
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
   const linked = new Set(links.map((link) => link.id));
 
@@ -165,5 +174,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const stale = entries
     .filter((id) => declared.has(id) && linked.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale, ...gone];
+  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale, ...gone, ...unreadable];
 }
