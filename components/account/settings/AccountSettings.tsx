@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { User } from "@supabase/supabase-js";
-import { User as UserIcon, Lock, Shield, SlidersHorizontal } from "lucide-react";
+import { User as UserIcon, KeyRound, Lock, Shield, SlidersHorizontal } from "lucide-react";
 import ProfileSettings from "@/components/account/settings/ProfileSettings";
 import SecuritySettings from "@/components/account/settings/SecuritySettings";
 import PrivacySettings from "@/components/account/settings/PrivacySettings";
@@ -32,6 +32,7 @@ export default function AccountSettings({ user, profile, initialTab = "profile" 
     profile:     { label: t("settings.tab.profile"),     icon: UserIcon },
     account:     { label: t("settings.tab.security"),    icon: Lock },
     preferences: { label: t("settings.tab.preferences"), icon: SlidersHorizontal },
+    tokens:      { label: t("settings.tab.tokens"),      icon: KeyRound },
     privacy:     { label: t("settings.tab.privacy"),     icon: Shield },
   } satisfies Record<TabType, { label: string; icon: typeof Lock }>;
   const tabs = visibleSettingsTabs().map((id) => ({ id, ...tabMeta[id] }));

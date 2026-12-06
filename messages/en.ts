@@ -634,6 +634,7 @@ const en = {
   'settings.tab.security': 'Security',
   'settings.tab.preferences': 'Preferences',
   'settings.tab.privacy': 'Privacy & Data',
+  'settings.tab.tokens': 'Access tokens',
 
   'settings.profile.heading': 'Profile',
   'settings.profile.displayName': 'Display Name',

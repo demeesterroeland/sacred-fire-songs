@@ -636,6 +636,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'settings.tab.security': 'Beveiliging',
   'settings.tab.preferences': 'Voorkeuren',
   'settings.tab.privacy': 'Privacy & gegevens',
+  'settings.tab.tokens': "Toegangstokens",
 
   'settings.profile.heading': 'Profiel',
   'settings.profile.displayName': 'Weergavenaam',

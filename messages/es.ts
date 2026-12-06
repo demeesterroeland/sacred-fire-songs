@@ -636,6 +636,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'settings.tab.security': 'Seguridad',
   'settings.tab.preferences': 'Preferencias',
   'settings.tab.privacy': 'Privacidad y datos',
+  'settings.tab.tokens': "Tokens de acceso",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Nombre visible',

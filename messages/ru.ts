@@ -639,6 +639,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'settings.tab.security': 'Безопасность',
   'settings.tab.preferences': 'Предпочтения',
   'settings.tab.privacy': 'Приватность и данные',
+  'settings.tab.tokens': "Токены доступа",
 
   'settings.profile.heading': 'Профиль',
   'settings.profile.displayName': 'Отображаемое имя',

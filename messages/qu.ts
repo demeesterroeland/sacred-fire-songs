@@ -641,6 +641,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'settings.tab.security': 'Waqaychay',
   'settings.tab.preferences': 'Munasqakuna',
   'settings.tab.privacy': 'Pakay & Datos',
+  'settings.tab.tokens': "Yaykuna tokenkuna",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Rikuchina suti',
