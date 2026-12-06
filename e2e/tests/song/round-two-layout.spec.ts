@@ -410,7 +410,9 @@ test.describe('admin', () => {
       ).rows[0].n,
     );
     await client.end(); // read-only: nothing is written
-    test.skip(own === 0 || own > 15, 'needs a few own favourites (and fewer than one page) in the seed');
+    const seedNeeds = 'seed needs 1 to 15 own favourites for the admin (fewer than one page)';
+    expect(own, seedNeeds).toBeGreaterThan(0);
+    expect(own, seedNeeds).toBeLessThanOrEqual(15);
     await page.goto('/library/smart');
     await expect(page.getByRole('link', { name: /Your Favorites/ })).toContainText(own === 1 ? '1 song' : `${own} songs`);
     // Follow the card's own address (a click on a card can land on a title preview inside it when the page is busy).
@@ -433,7 +435,9 @@ test.describe('admin', () => {
       ).rows[0].n,
     );
     await client.end();
-    test.skip(own === 0 || own > 15, 'needs a few own drafts (and fewer than one page) in the seed');
+    const seedNeeds = 'seed needs 1 to 15 own drafts for the admin (fewer than one page)';
+    expect(own, seedNeeds).toBeGreaterThan(0);
+    expect(own, seedNeeds).toBeLessThanOrEqual(15);
     await page.goto('/');
     const draftsHref = await page.locator('main a[href*="status=draft"]').first().getAttribute('href');
     expect(draftsHref).toContain('mine=true');

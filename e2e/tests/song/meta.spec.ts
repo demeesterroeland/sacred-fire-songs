@@ -91,7 +91,7 @@ test('Lyrics above the fold on five seeded songs', async ({ page }) => {
 });
 
 test('author and tags are links in both states; the chevron adds the rest', async ({ page }) => {
-  test.skip(!songs.length, 'no public song with lyrics seeded');
+  expect(songs.length, 'seed has no public song with lyrics').toBeGreaterThan(0);
   await page.goto(`/songs/${songs[0].id}`);
   const toggle = page.getByTestId('song-meta-line');
   const links = page.getByTestId('song-meta-lines').getByRole('link');

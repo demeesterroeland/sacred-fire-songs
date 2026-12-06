@@ -36,7 +36,8 @@ const lyricPx = (page: Page) =>
 
 test.beforeEach(async ({ page }) => {
   await openSongControls(page);
-  test.skip(!songId, 'no public song with chords in the seed');
+  // #697: fail, never skip, on a seed gap: a skipped spec reads as green.
+  expect(songId, 'seed has no public song with chords (run: npx supabase db reset)').not.toBe('');
   // Start every test from the defaults on this device, in English.
   await page.goto(`/songs/${songId}`);
   await page.evaluate(() => {
