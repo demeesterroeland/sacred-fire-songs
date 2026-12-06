@@ -543,6 +543,8 @@ const en = {
   'playlists.newButton': 'New Playlist',
   'playlists.empty': 'No playlists yet',
   'playlists.emptyHint': 'Create your first playlist to organize songs.',
+  'playlists.notFound.title': "Playlist not found",
+  'playlists.notFound.description': "This playlist doesn't exist or isn't shared with you.",
   'playlists.new.placeholder': 'New playlist…',
   'playlists.create': 'Create',
   'playlists.detail.addSongs': 'Add Songs',

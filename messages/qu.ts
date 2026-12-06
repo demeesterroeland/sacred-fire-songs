@@ -550,6 +550,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'playlists.newButton': 'Musuq lista',
   'playlists.empty': 'Manaraq listakuna kanchu',
   'playlists.emptyHint': 'Ñawpaq listaykita ruway, takikunata ñiqichanaykipaq.',
+  'playlists.notFound.title': "Lista mana tarisqachu",
+  'playlists.notFound.description': "Kay lista manam kanchu utaq manam qamwan rakisqachu.",
   'playlists.new.placeholder': 'Musuq lista…',
   'playlists.create': 'Ruway',
   'playlists.detail.addSongs': 'Takikuna yapay',

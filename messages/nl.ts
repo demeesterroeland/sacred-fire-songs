@@ -545,6 +545,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'playlists.newButton': 'Nieuwe afspeellijst',
   'playlists.empty': 'Nog geen afspeellijsten',
   'playlists.emptyHint': 'Maak je eerste afspeellijst om liederen te ordenen.',
+  'playlists.notFound.title': "Afspeellijst niet gevonden",
+  'playlists.notFound.description': "Deze afspeellijst bestaat niet of is niet met je gedeeld.",
   'playlists.new.placeholder': 'Nieuwe afspeellijst…',
   'playlists.create': 'Aanmaken',
   'playlists.detail.addSongs': 'Liederen toevoegen',
