@@ -69,4 +69,15 @@ describe('release-stories.mjs: story table', () => {
     expect(r.status, r.stderr).toBe(0);
     expect(read(EPICS)).toBe(`### Epic 5.1: Gitflow\n\n${rows}| 5.1.15 | #900 | Nightly run | 5 | [Implemented] |\n`);
   });
+
+  it('places the rows in story-id order, whatever the file names say', () => {
+    const row = (id: string, issue: string) => story(`${issue}-x.md`, [`story: ${id}`, `issue: ${issue}`, 'epic: 6.1', 'status: Implemented', `title: Story ${id}`]);
+    row('6.1.100', '800');
+    row('6.1.43', '801');
+    row('6.1.9', '802');
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    const ids = [...read(EPICS).split('### Epic 6.2')[0].matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)].map((m) => m[1]);
+    expect(ids).toEqual(['6.1.9', '6.1.42', '6.1.43', '6.1.100']);
+  });
 });
