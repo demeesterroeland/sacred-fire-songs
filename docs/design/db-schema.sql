@@ -3230,7 +3230,21 @@ as $$
       or coalesce(soundcloud_url, '') <> '' or coalesce(melody_notation, '') <> '';
 $$;
 
--- Recompute one song's flags: true when ANY version has chords / a melody. Writes only when a flag differs.
+-- One song's flags: true when ANY version has chords / a melody (false for a song without versions).
+create or replace function public.fn_song_flags(p_composition_id uuid, out has_chords boolean, out has_melody boolean)
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(bool_or(public.fn_has_chords(v.content_chordpro)), false),
+         coalesce(bool_or(public.fn_version_has_melody(v.youtube_url, v.spotify_url, v.soundcloud_url,
+                                                       v.melody_notation)), false)
+    from public.song_versions v
+   where v.composition_id = p_composition_id;
+$$;
+revoke all on function public.fn_song_flags(uuid) from public, anon, authenticated, service_role;
+
+-- Recompute one song's stored flags. Writes only when a flag differs.
 create or replace function public.fn_recompute_song_flags(p_composition_id uuid) returns void
 language sql
 set search_path = ''
@@ -3238,17 +3252,31 @@ as $$
   update public.compositions c
      set has_chords = f.has_chords,
          has_melody = f.has_melody
-    from (
-      select coalesce(bool_or(public.fn_has_chords(v.content_chordpro)), false) as has_chords,
-             coalesce(bool_or(public.fn_version_has_melody(v.youtube_url, v.spotify_url, v.soundcloud_url,
-                                                           v.melody_notation)), false) as has_melody
-        from public.song_versions v
-       where v.composition_id = p_composition_id
-    ) as f
+    from public.fn_song_flags(p_composition_id) as f
    where c.id = p_composition_id
      and (c.has_chords is distinct from f.has_chords or c.has_melody is distinct from f.has_melody);
 $$;
 revoke all on function public.fn_recompute_song_flags(uuid) from public, anon, authenticated, service_role;
+
+-- The flags are derived, never written: an insert or a write of the flags (an older client, an import) gets the
+-- values the versions give. SECURITY DEFINER, so the versions count even where row-level security would hide one.
+create or replace function public.fn_derive_song_flags() returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  select f.has_chords, f.has_melody into new.has_chords, new.has_melody
+    from public.fn_song_flags(new.id) as f;
+  return new;
+end;
+$$;
+revoke all on function public.fn_derive_song_flags() from public, anon, authenticated, service_role;
+
+drop trigger if exists trg_derive_song_flags on public.compositions;
+create trigger trg_derive_song_flags
+before insert or update of has_chords, has_melody on public.compositions
+for each row execute function public.fn_derive_song_flags();
 
 -- SECURITY DEFINER: the person who saves a version may not own the song (a contributor's version on someone
 -- else's song), and row-level security would then silently skip the song's update.
