@@ -46,6 +46,12 @@ Feature: Admin resends an expired invitation
       | created@sfs.example  | was created with a one-time password and has not signed in yet     |
 
   @unit
+  Scenario: Someone who finished registering gets neither a resend nor a note
+    Given an admin session is active for invitation resend
+    And "done@sfs.example" chose a password but has not opened a page yet
+    Then the detail page offers no "Resend invitation" and no note
+
+  @unit
   Scenario: A suspended account cannot be re-invited
     Given an admin session is active for invitation resend
     And "blocked@sfs.example" was invited and is suspended

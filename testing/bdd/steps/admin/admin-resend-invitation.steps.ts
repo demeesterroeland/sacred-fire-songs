@@ -19,6 +19,7 @@ interface Account {
   last_seen_at: string | null;
   confirmed: boolean;
   lastSignIn: string | null;
+  passwordSet?: boolean;
 }
 
 interface Ctx {
@@ -50,6 +51,7 @@ const authUserOf = (a: Account) => ({
   email_confirmed_at: a.confirmed ? '2026-12-06T11:00:00Z' : null,
   last_sign_in_at: a.lastSignIn,
   banned_until: a.status === 'suspended' ? '2999-01-01T00:00:00Z' : null,
+  user_metadata: a.passwordSet ? { password_set: true } : {},
 });
 
 function buildDeps(c: Ctx): ResendInvitationDeps {
@@ -120,7 +122,11 @@ Given('{string} has signed in at least once', function (this: object, email: str
   account(get(this), { email, confirmed: true, lastSignIn: '2026-12-06T11:00:00Z', last_seen_at: '2026-12-06T11:00:00Z' });
 });
 Given('{string} opened the invitation link but never chose a password', function (this: object, email: string) {
-  account(get(this), { email, confirmed: true });
+  // Opening the link signs the person in: the auth server sets last_sign_in_at together with email_confirmed_at.
+  account(get(this), { email, confirmed: true, lastSignIn: '2026-12-06T11:00:00.155Z' });
+});
+Given('{string} chose a password but has not opened a page yet', function (this: object, email: string) {
+  account(get(this), { email, confirmed: true, lastSignIn: '2026-12-06T11:00:00.155Z', passwordSet: true });
 });
 Given('{string} was created with a one-time password and has not signed in yet', function (this: object, email: string) {
   account(get(this), { email, confirmed: true });
@@ -168,6 +174,13 @@ Then('the detail page offers no "Resend invitation" but points to the one-time p
   const a = c.account!;
   const state = await fetchInvitationPanelState(buildDeps(c).admin, TARGET_ID, { status: a.status, invited_at: a.invited_at, last_seen_at: a.last_seen_at });
   assert.equal(state, 'confirmed');
+});
+
+Then('the detail page offers no "Resend invitation" and no note', async function (this: object) {
+  const c = get(this);
+  const a = c.account!;
+  const state = await fetchInvitationPanelState(buildDeps(c).admin, TARGET_ID, { status: a.status, invited_at: a.invited_at, last_seen_at: a.last_seen_at });
+  assert.equal(state, null);
 });
 
 Then('resending is refused with {string} and nothing is sent', function (this: object, code: string) {

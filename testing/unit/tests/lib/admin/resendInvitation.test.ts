@@ -175,6 +175,7 @@ describe('resendInvitation', () => {
 
     it.each([
       ['has confirmed the invitation (no password chosen yet)', { email_confirmed_at: '2026-12-06T11:00:00Z' }],
+      ['opened the link (confirmed and signed in by the link) without choosing a password', { email_confirmed_at: '2026-12-06T11:00:00.148Z', last_sign_in_at: '2026-12-06T11:00:00.155Z' }],
       ['has signed in', { last_sign_in_at: '2026-12-06T11:00:00Z' }],
       ['was created with a one-time password, not invited', { invited_at: null, email_confirmed_at: '2026-12-06T10:00:00Z' }],
       ['signed up by themselves and was never invited', { invited_at: null }],
@@ -255,6 +256,10 @@ describe('invitationPanelState (what the detail page offers)', () => {
 
   it('points to the one-time password for an account that is confirmed but has never been used', async () => {
     const fetchState = await load();
+    // Opening the link signs the person in: the auth server sets last_sign_in_at together with email_confirmed_at
+    // (measured), so this is what "opened the link but never chose a password" looks like.
+    const opened = fakeAdmin({ authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00.148Z', last_sign_in_at: '2026-12-06T11:00:00.155Z' } });
+    expect(await fetchState(opened.client, TARGET_ID, invitedProfile)).toBe('confirmed');
     const confirmed = fakeAdmin({ authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00Z' } });
     expect(await fetchState(confirmed.client, TARGET_ID, invitedProfile)).toBe('confirmed');
     // An account created with a one-time password looks the same: confirmed, never used.
@@ -270,8 +275,11 @@ describe('invitationPanelState (what the detail page offers)', () => {
     expect(await fetchState(client, TARGET_ID, { ...invitedProfile, invited_at: null })).toBeNull();
     const banned = fakeAdmin({ authUser: { ...PENDING_AUTH, banned_until: '2999-01-01T00:00:00Z' } });
     expect(await fetchState(banned.client, TARGET_ID, invitedProfile)).toBeNull();
-    const signedIn = fakeAdmin({ authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00Z', last_sign_in_at: '2026-12-06T11:05:00Z' } });
-    expect(await fetchState(signedIn.client, TARGET_ID, invitedProfile)).toBeNull();
+    // Someone who finished registering (the form records `password_set`) gets no note, even before the first page view sets last_seen_at.
+    const finished = fakeAdmin({
+      authUser: { ...PENDING_AUTH, email_confirmed_at: '2026-12-06T11:00:00.148Z', last_sign_in_at: '2026-12-06T11:00:00.155Z', user_metadata: { password_set: true } },
+    });
+    expect(await fetchState(finished.client, TARGET_ID, invitedProfile)).toBeNull();
   });
 
   it('offers nothing without a secret-key client, or when the auth user cannot be read', async () => {
