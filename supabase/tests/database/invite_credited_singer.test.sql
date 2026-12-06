@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(64);
+SELECT plan(66);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -396,6 +396,24 @@ SELECT is(
   pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73333333-3333-4333-8333-333333334006')->>'outcome',
   'reserved',
   'after a day the member can invite again'
+);
+
+-- ── Addresses are not kept for ever ──
+SELECT pg_temp.new_day();
+INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, created_at, finished_at)
+VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'old@invite.example.org', 'sent', now() - interval '400 days', now() - interval '400 days'),
+       ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'recent@invite.example.org', 'sent', now() - interval '300 days', now() - interval '300 days');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330040', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Ruth', 'purge@invite.example.org');
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330040');
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'old@invite.example.org'),
+  0,
+  'a record older than a year is removed'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'recent@invite.example.org'),
+  1,
+  'a record younger than a year stays'
 );
 
 -- ── Without mail configured nothing is reserved ──
