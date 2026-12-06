@@ -51,7 +51,7 @@ The release step is `npm run docs:release` (= `release-stories.mjs` + `docs:rele
 
 | Script | Purpose | Usage |
 | --- | --- | --- |
-| `db/run-migrations.sh` | Supabase-compatible migration runner (`psql`, advisory lock, `supabase_migrations` tracking); entrypoint of the migrator image. | Copied by `Dockerfile.migrator`; `POSTGRES_HOST=… POSTGRES_PASSWORD=… scripts/db/run-migrations.sh` |
+| `db/run-migrations.sh` | Supabase-compatible migration runner (`psql`, advisory lock, `supabase_migrations` tracking); entrypoint of the migrator image. Stops before applying anything when two files share a version, or an applied version is recorded under another name (tested by `testing/contracts/scripts/run-migrations.bats`). | Copied by `Dockerfile.migrator`; `POSTGRES_HOST=… POSTGRES_PASSWORD=… scripts/db/run-migrations.sh` |
 | `db/setup-test-db.mjs` | Wipes the test database and seeds the fixed accounts plus random songs, playlists and recordings (`E2E_RANDOM_SONGS_COUNT`, default 80). | Run by the Playwright `globalSetup` (`e2e/global-setup.ts`); `node scripts/db/setup-test-db.mjs` |
 | `db/random-seeder.mjs` | Database-side (PL/pgSQL) random seeder with deterministic anchor songs covering every song shape in `testing/bdd/features/song.feature`. | Imported by `setup-test-db.mjs` and `export-random-seed.mjs` |
 | `db/export-random-seed.mjs` | Writes `supabase/seeds/03_songs_random_generated.sql` from the random seeder (needs a local database). | `npm run seed:generate` or `node scripts/db/export-random-seed.mjs [count]` |

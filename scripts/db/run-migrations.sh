@@ -13,6 +13,23 @@ MIGRATIONS_DIR="${MIGRATIONS_DIR:-/migrations}"
 
 export PGPASSWORD="${POSTGRES_PASSWORD}"
 
+# Pre-flight: schema_migrations is keyed by version, so a second file with the
+# same version would be skipped as "already applied". Refuse before applying.
+duplicates=$(
+  for f in "$MIGRATIONS_DIR"/*.sql; do
+    [ -f "$f" ] || continue
+    basename "$f"
+  done | awk '
+    { version = $0; sub(/_.*/, "", version); count[version]++; files[version] = files[version] " " $0 }
+    END { for (version in count) if (count[version] > 1) print version ":" files[version] }
+  '
+)
+if [ -n "$duplicates" ]; then
+  echo "[MIGRATOR] Error: migration files share a version. Nothing was applied." >&2
+  echo "$duplicates" >&2
+  exit 1
+fi
+
 # Helper wrapper for psql execution with strict error handling
 run_psql() {
   psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 "$@"
@@ -35,6 +52,26 @@ run_psql -c "
   ADD COLUMN IF NOT EXISTS inserted_at TIMESTAMPTZ DEFAULT NOW(),
   ADD COLUMN IF NOT EXISTS statements TEXT[];
 " > /dev/null
+
+# Pre-flight: an applied version must belong to the file on disk, otherwise that
+# file would be skipped although it never ran. This runner records the file name
+# without ".sql"; the Supabase CLI records it without the version prefix too.
+mismatches=0
+for f in "$MIGRATIONS_DIR"/*.sql; do
+  [ -f "$f" ] || continue
+  fname=$(basename "$f")
+  ver="${fname%%_*}"
+  recorded=$(run_psql -tA -c "SELECT name FROM supabase_migrations.schema_migrations WHERE version='$ver';")
+  name="${fname%.sql}"
+  if [ -n "$recorded" ] && [ "$recorded" != "$name" ] && [ "$recorded" != "${name#*_}" ]; then
+    echo "[MIGRATOR] Error: version $ver is recorded as '$recorded' but the file on disk is $fname." >&2
+    mismatches=$((mismatches + 1))
+  fi
+done
+if [ "$mismatches" -gt 0 ]; then
+  echo "[MIGRATOR] Nothing was applied." >&2
+  exit 1
+fi
 
 # 3. Apply migration files sequentially in strict natural version order
 if [ -d "$MIGRATIONS_DIR" ]; then
