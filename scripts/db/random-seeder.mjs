@@ -92,7 +92,7 @@ const ANCHOR_SONGS = [
     favorites: ['member'], views: ['member', 'admin'],
   },
   {
-    // Chords-over-lyrics (testing/unit/tests/DownToTheRiver-chordsOverLyrics.txt): page markers, curly apostrophe.
+    // Chords-over-lyrics (testing/fixtures/text/DownToTheRiver-chordsOverLyrics.txt): page markers, curly apostrophe.
     title: 'Down to the River', author: 'Traditional (Spiritual)', is_public: true, owner: 'admin', minutes_ago: 2,
     key: 'G', capo: 0, tuning: 'Standard', youtube: 'https://www.youtube.com/watch?v=6R7pxNzEAaM', has_chords: true,
     content: `{title: Down to the River}
@@ -121,7 +121,7 @@ And who shall wear the robe and crown`,
     recordings: [{ user: 'admin', name: 'First Take', ext: 'webm', count: 1 }], favorites: [], views: ['admin'],
   },
   {
-    // Chords-over-lyrics with complex chords and Italian accents (DonneRiccheChordsOverLyrics.txt); two artists joined by "&".
+    // Chords-over-lyrics with complex chords and Italian accents (testing/fixtures/text/DonneRiccheChordsOverLyrics.txt); two artists joined by "&".
     title: 'Donne Ricche', author: 'Nico Pérez & Fiona Helmer', is_public: true, owner: null, minutes_ago: 3,
     key: 'Gb', capo: 0, tuning: 'Half-Step Down', has_chords: true,
     content: `{title: Donne Ricche}
