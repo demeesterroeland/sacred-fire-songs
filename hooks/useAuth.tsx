@@ -1,8 +1,8 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
@@ -22,10 +22,36 @@ export interface AuthUser {
  * `true` until the client session resolves, so guest guards don't fire on the
  * first render (#321).
  */
+function clearCachedUserData(queryClient: QueryClient) {
+    queryClient.clear();
+    // An unsaved Add Song draft must not reach the next person on this device (#607).
+    clearSongDraft();
+}
+
 export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
+    const currentInitialId = initialUser === undefined ? undefined : (initialUser?.id ?? null);
+    const [prevInitialId, setPrevInitialId] = useState<string | null | undefined>(currentInitialId);
+
+    // Sync immediately when the server's view changes across soft navigations (e.g. proxy clears a suspended session, #777).
+    if (initialUser !== undefined && currentInitialId !== prevInitialId) {
+        setPrevInitialId(currentInitialId);
+        setUser(initialUser);
+    }
+
+    const prevServerIdRef = useRef<string | null | undefined>(currentInitialId);
+    useEffect(() => {
+        const prevId = prevServerIdRef.current;
+        prevServerIdRef.current = currentInitialId;
+        if (prevId && currentInitialId === null) {
+            clearCachedUserData(queryClient);
+            void clearPdfCache();
+            const supabase = createClient();
+            void supabase.auth?.signOut?.({ scope: 'local' })?.catch(() => {});
+        }
+    }, [currentInitialId, queryClient]);
 
     const loadUser = async (signal?: { cancelled: boolean }) => {
         const supabase = createClient();
@@ -91,9 +117,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
                     // Only reload if the state fundamentally changed to avoid unnecessary queries
                     loadUser(signal);
                 } else if (event === 'SIGNED_OUT') {
-                    queryClient.clear();
-                    // An unsaved Add Song draft must not reach the next person on this device (#607).
-                    clearSongDraft();
+                    clearCachedUserData(queryClient);
                     setUser(null);
                     setLoading(false);
                 }
@@ -143,9 +167,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const supabase = createClient();
         await supabase.auth.signOut();
 
-        queryClient.clear();
-        // An unsaved Add Song draft must not reach the next person on this device (#607).
-        clearSongDraft();
+        clearCachedUserData(queryClient);
         // Cached playlist PDFs may contain private playlists (#304).
         await clearPdfCache();
         setUser(null);
