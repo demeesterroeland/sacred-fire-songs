@@ -30,6 +30,7 @@ services:
       - SMTP_FROM=${SMTP_FROM:-}
       - OPERATOR_NAME=${OPERATOR_NAME:-}
       - OPERATOR_CONTACT_EMAIL=${OPERATOR_CONTACT_EMAIL:-}
+      - MCP_ENABLED=${MCP_ENABLED:-}
 
   migrator:
     image: ghcr.io/demeesterroeland/sacred-fire-songs-migrator:${IMAGE_TAG:-preview}
