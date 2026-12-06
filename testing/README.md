@@ -24,6 +24,16 @@ testing/
 npm test
 ```
 
+#### Property tests (fast-check)
+`*.property.test.ts` files check generated input; their generators are in `testing/support/chordArbitraries.ts`.
+The seed (695) and the run count (200) are fixed, so CI is deterministic. To search further without editing code:
+```bash
+FC_SEED=12345 npx vitest run property                      # another set of cases
+FC_NUM_RUNS=20000 npx vitest run property --testTimeout=0  # more cases (no per-test time limit)
+```
+Both must be integers (`FC_NUM_RUNS` at least 1). A failure prints the seed and the shrunk counterexample; rerun with
+that `FC_SEED` (and the same `FC_NUM_RUNS`) to get it again.
+
 ### BDD (Cucumber, non-browser)
 Feature files live in `testing/bdd/features/*.feature`, steps in `testing/bdd/steps/`,
 shared fakes in `testing/support/`.

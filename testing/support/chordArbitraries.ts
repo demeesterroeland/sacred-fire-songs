@@ -3,17 +3,30 @@
  */
 import fc from 'fast-check';
 
+/** An integer from the environment, so a longer or different search needs no code edit. */
+function envInteger(name: string, fallback: number, min: number): number {
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min) throw new Error(`${name} must be an integer of at least ${min}, got "${raw}"`);
+  return value;
+}
+
 /**
- * Fixed seed and bounded runs, so CI is deterministic. On failure fast-check prints the seed, the path and the shrunk
- * counterexample; replay it by passing that `seed` and `path` to `fc.assert`.
+ * Fixed seed and bounded runs, so CI is deterministic; `FC_SEED` and `FC_NUM_RUNS` override them (testing/README.md).
+ * On failure fast-check prints the seed, the path and the shrunk counterexample; replay it by passing that `seed` and
+ * `path` to `fc.assert`.
  */
-export const PROPERTY_RUN = { seed: 695, numRuns: 200 } as const;
+export const PROPERTY_RUN = {
+  seed: envInteger('FC_SEED', 695, Number.MIN_SAFE_INTEGER),
+  numRuns: envInteger('FC_NUM_RUNS', 200, 1),
+};
 
 const NOTES = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
 const GLYPH_NOTES = ['C♯', 'D♭', 'E♭', 'F♯', 'A♭', 'B♭'];
 const QUALITIES = [
   '', 'm', '7', 'm7', 'maj7', 'ma7', 'M7', 'Δ7', '^7', 'min7', 'mi7', 'dim', 'dim7', 'aug', '+', 'sus2', 'sus4',
-  'add9', '(add9)', 'madd9', '7(b9,#11)', '6/9', 'm7b5', '°7', 'ø7', '7alt', '13',
+  'add9', '(add9)', 'madd9', '7(b9,#11)', '6/9', 'm7b5', '°7', 'ø7', '7alt', '13', '6', '9',
 ];
 
 export const note = fc.constantFrom(...NOTES, ...GLYPH_NOTES);
@@ -57,18 +70,54 @@ export const chordProSong = fc
   )
   .map((lines) => lines.join('\n'));
 
-/** A line of chords written above the lyrics, at least two spaces apart. */
+const ABOVE_NOTES = NOTES;
+const ABOVE_QUALITIES = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', 'dim', 'aug', '6', '9'];
+
+/** A chord as it is written above the lyrics: the everyday vocabulary, sometimes with a bass note. */
+const aboveChord = fc
+  .tuple(
+    fc.constantFrom(...ABOVE_NOTES),
+    fc.constantFrom(...ABOVE_QUALITIES),
+    fc.option(fc.constantFrom(...ABOVE_NOTES), { nil: undefined, freq: 4 }),
+  )
+  .map(([root, q, bass]) => `${root}${q}${bass ? `/${bass}` : ''}`);
+
+/** A line of chords written above the lyrics, at least two spaces apart, sometimes with a repeat count. */
 export const bareChordLine = fc
-  .array(fc.tuple(fc.constantFrom('C', 'C#m', 'D7', 'Em', 'F#', 'G/B', 'Am7', 'Bb', 'Dsus4'), fc.integer({ min: 2, max: 8 })), {
-    minLength: 1,
-    maxLength: 5,
-  })
-  .map((tokens) => tokens.map(([c, gap]) => c + ' '.repeat(gap)).join('').trimEnd());
+  .tuple(
+    fc.array(fc.tuple(aboveChord, fc.integer({ min: 2, max: 8 })), { minLength: 1, maxLength: 5 }),
+    fc.option(fc.constant('(x2)'), { nil: '', freq: 5 }),
+  )
+  .map(([tokens, times]) => (tokens.map(([c, gap]) => c + ' '.repeat(gap)).join('') + times).trimEnd());
 
 /** A lyric line that cannot be mistaken for a chord line. */
 export const plainLyricLine = fc
   .array(fc.constantFrom('la', 'danza', 'del', 'cielo', 'agua', 'señor', 'viento'), { minLength: 1, maxLength: 6 })
   .map((w) => w.join(' '));
+
+export interface SongLine {
+  text: string;
+  kind: 'chords' | 'lyrics' | 'chordPro' | 'directive' | 'blank';
+}
+
+const lineOf = (kind: SongLine['kind'], text: fc.Arbitrary<string>): fc.Arbitrary<SongLine> => text.map((t) => ({ kind, text: t }));
+
+/** A song as it is really stored: both chord layouts, sections, comments and stanza breaks in any order. */
+export const mixedSong = fc.array(
+  fc.oneof(
+    { weight: 4, arbitrary: lineOf('chords', bareChordLine) },
+    { weight: 3, arbitrary: lineOf('lyrics', plainLyricLine) },
+    { weight: 2, arbitrary: lineOf('chordPro', chordProLine) },
+    {
+      weight: 2,
+      arbitrary: lineOf('directive', fc.oneof(fc.constantFrom('{soc}', '{eoc}', '{start_of_chorus}', '{end_of_chorus}'), commentLine)),
+    },
+    { weight: 2, arbitrary: lineOf('blank', fc.constant('')) },
+  ),
+  { minLength: 1, maxLength: 10 },
+);
+
+export const songText = (lines: SongLine[]): string => lines.map((l) => l.text).join('\n');
 
 /** Any text, weighted to the characters the parsers care about. */
 export const anyText = fc.oneof(

@@ -1,7 +1,7 @@
 // Chore 9.1.13 (#695): properties of transposing that must hold for every chord and song (L2, pure logic).
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
+import { convertChordsOverLyricsToChordPro, isReadableChord, splitAlternativeChords } from '@/lib/chordProParsing';
 import { transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import {
   PROPERTY_RUN,
@@ -9,7 +9,9 @@ import {
   bracketChords,
   chordOrAlternative,
   chordProSong,
+  mixedSong,
   pitches,
+  songText,
   withoutBrackets,
 } from '../../../../support/chordArbitraries';
 
@@ -133,6 +135,28 @@ describe('transposing a song', () => {
         const moved = transposeChordPro(song, n);
         expect(bracketChords(moved).length).toBe(bracketChords(song).length);
         expect(withoutBrackets(moved)).toBe(withoutBrackets(song));
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('moves every chord of a song that mixes both layouts, and nothing else', () => {
+    // 0 returns the stored text as it is, so there is nothing to compare.
+    fc.assert(
+      fc.property(mixedSong, semitones.filter((n) => n !== 0), (lines, n) => {
+        const chordLines = new Set(lines.filter((l) => l.kind === 'chords').map((l) => l.text));
+        const read = convertChordsOverLyricsToChordPro(songText(lines)).split('\n');
+        const moved = transposeChordPro(songText(lines), n).split('\n');
+        expect(moved).toHaveLength(read.length);
+        read.forEach((line, i) => {
+          // A chord line with no lyric below it stays a line of chords and is shifted in place.
+          if (chordLines.has(line)) {
+            expect(moved[i].split(/\s+/).map((c) => pitches(c))).toEqual(line.split(/\s+/).map((c) => pitches(c, n)));
+          } else {
+            expect(bracketChords(moved[i]).map((c) => pitches(c))).toEqual(bracketChords(line).map((c) => pitches(c, n)));
+            expect(withoutBrackets(moved[i])).toBe(withoutBrackets(line));
+          }
+        });
       }),
       PROPERTY_RUN,
     );

@@ -8,7 +8,9 @@ import {
   bareChordLine,
   bracketChords,
   chordProSong,
+  mixedSong,
   plainLyricLine,
+  songText,
   withoutBrackets,
   words,
 } from '../../../support/chordArbitraries';
@@ -82,6 +84,61 @@ describe('chords written above the lyrics', () => {
       fc.property(fc.array(fc.oneof(bareChordLine, plainLyricLine, fc.constant('')), { minLength: 1, maxLength: 8 }), (lines) => {
         const once = convertChordsOverLyricsToChordPro(lines.join('\n'));
         expect(convertChordsOverLyricsToChordPro(once)).toBe(once);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+});
+
+describe('a song that mixes both layouts, sections, comments and stanza breaks', () => {
+  it('reads the same when converted a second time', () => {
+    fc.assert(
+      fc.property(mixedSong, (lines) => {
+        const once = convertChordsOverLyricsToChordPro(songText(lines));
+        expect(convertChordsOverLyricsToChordPro(once)).toBe(once);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('keeps the stanza breaks', () => {
+    fc.assert(
+      fc.property(mixedSong, (lines) => {
+        const out = convertChordsOverLyricsToChordPro(songText(lines));
+        expect(out.split('\n').filter((l) => l === '')).toHaveLength(lines.filter((l) => l.kind === 'blank').length);
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('leaves ChordPro lines and directives as written, in order', () => {
+    fc.assert(
+      fc.property(mixedSong, (lines) => {
+        const kept = lines.filter((l) => l.kind === 'chordPro' || l.kind === 'directive').map((l) => l.text);
+        const out = convertChordsOverLyricsToChordPro(songText(lines)).split('\n');
+        let from = 0;
+        for (const line of kept) {
+          const at = out.indexOf(line, from);
+          expect(at, line).toBeGreaterThanOrEqual(0);
+          from = at + 1;
+        }
+      }),
+      PROPERTY_RUN,
+    );
+  });
+
+  it('merges every chord line that stands above a lyric line, and counts as a song with chords', () => {
+    fc.assert(
+      fc.property(mixedSong, (lines) => {
+        const out = convertChordsOverLyricsToChordPro(songText(lines));
+        const merged = lines.filter((l, i) => l.kind === 'chords' && ['lyrics', 'blank'].includes(lines[i + 1]?.kind ?? ''));
+        const left = lines.filter((l) => l.kind === 'chords').length - merged.length;
+        const chordLines = new Set(lines.filter((l) => l.kind === 'chords').map((l) => l.text));
+        expect(out.split('\n').filter((l) => chordLines.has(l))).toHaveLength(left);
+        if (chordLines.size > 0) {
+          expect(hasChords(songText(lines))).toBe(true);
+          expect(hasChords(out)).toBe(true);
+        }
       }),
       PROPERTY_RUN,
     );
