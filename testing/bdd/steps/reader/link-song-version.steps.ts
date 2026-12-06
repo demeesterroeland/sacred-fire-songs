@@ -5,9 +5,9 @@
 // so every row a scenario creates is gone afterwards.
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { profileIdByEmail, queryAsUser, seedDb } from '../support/db';
-import { DICTIONARIES, translateFrom } from '../../../lib/i18n';
-import { firstVersion } from '../../../lib/songs/versionOrder';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
+import { DICTIONARIES, translateFrom } from '../../../../lib/i18n';
+import { firstVersion } from '../../../../lib/songs/versionOrder';
 import {
   SONG_LINK_ERROR_KEYS,
   canLinkSong,
@@ -15,8 +15,8 @@ import {
   songLinkError,
   songRedirectHref,
   type SongLinkSummary,
-} from '../../../lib/songs/linkSong';
-import { OTHER_MEMBER_ID, SEEDED_EMAILS } from './access-policies.steps';
+} from '../../../../lib/songs/linkSong';
+import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
 
 interface LinkWorld {
   role?: string;

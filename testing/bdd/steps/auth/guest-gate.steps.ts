@@ -1,8 +1,8 @@
 // Story 6.1.26 / G6.1 (#410) — testing/bdd/features/ux-v2-guest-gate.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import en from '../../../messages/en';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import en from '../../../../messages/en';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 import {
   GUEST_GATE_FEATURES,
   guestGateKeys,
@@ -10,10 +10,10 @@ import {
   returnPath,
   signInHref,
   type GuestGateFeature,
-} from '../../../lib/auth/guestGate';
-import { safeNextPath } from '../../../lib/auth/safeNext';
-import { songsGuestGateFeature } from '../../../lib/songs/guestCollections';
-import { queryAsAnon, seedDb } from '../support/db';
+} from '../../../../lib/auth/guestGate';
+import { safeNextPath } from '../../../../lib/auth/safeNext';
+import { songsGuestGateFeature } from '../../../../lib/songs/guestCollections';
+import { queryAsAnon, seedDb } from '../../support/db';
 
 interface GateState {
   next?: string;

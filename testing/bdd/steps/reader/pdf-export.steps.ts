@@ -2,15 +2,15 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
-import { exportFingerprint } from '../../../lib/export/pdfCache';
-import { PLAYLIST_EXPORT_SELECT, exportSongFromItem, type PlaylistExportItem } from '../../../lib/export/exportSong';
-import { getPdfLabels, type ExportSongData } from '../../../lib/export/pdfExport';
-import { DICTIONARIES, type Locale } from '../../../lib/i18n';
-import { VERSION_SOURCES_SELECT, formatSourceLines, type VersionSourceRow } from '../../../lib/songs/versionSources';
-import { repeatEndText } from '../../../lib/songs/repeatMarks';
-import { queryAsAnon, seedDb } from '../support/db';
-import { recordPlaylistPdf, type DrawnText } from '../support/pdfRecorder';
-import { localApi } from './ux-v3-songbook-source.steps';
+import { exportFingerprint } from '../../../../lib/export/pdfCache';
+import { PLAYLIST_EXPORT_SELECT, exportSongFromItem, type PlaylistExportItem } from '../../../../lib/export/exportSong';
+import { getPdfLabels, type ExportSongData } from '../../../../lib/export/pdfExport';
+import { DICTIONARIES, type Locale } from '../../../../lib/i18n';
+import { VERSION_SOURCES_SELECT, formatSourceLines, type VersionSourceRow } from '../../../../lib/songs/versionSources';
+import { repeatEndText } from '../../../../lib/songs/repeatMarks';
+import { queryAsAnon, seedDb } from '../../support/db';
+import { recordPlaylistPdf, type DrawnText } from '../../support/pdfRecorder';
+import { localApi } from '../library/songbook-source.steps';
 
 type Sheet = { drawn: DrawnText[]; lines: string[] };
 interface World {

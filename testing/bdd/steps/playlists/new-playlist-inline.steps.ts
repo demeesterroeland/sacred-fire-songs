@@ -1,7 +1,7 @@
 // #604 — testing/bdd/features/ux-v2-new-playlist-inline.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { inlineCreateIntent, type InlineCreateTrigger } from '../../../lib/playlists/inlineCreate';
+import { inlineCreateIntent, type InlineCreateTrigger } from '../../../../lib/playlists/inlineCreate';
 
 interface World {
   inlineTitle: string;

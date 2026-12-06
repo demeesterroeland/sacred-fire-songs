@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { DataTable } from '@cucumber/cucumber';
-import { DICTIONARIES } from '../../../lib/i18n';
-import { applyBrowseFilters, browseOptions, type BrowseSelection } from '../../../lib/songs/browseFilters';
-import { songFilterConfig } from '../../../lib/songs/filterConfig';
-import { SONGS_SELECT } from '../../../lib/songs/queries';
-import type { Song } from '../../../lib/songUtils';
+import { DICTIONARIES } from '../../../../lib/i18n';
+import { applyBrowseFilters, browseOptions, type BrowseSelection } from '../../../../lib/songs/browseFilters';
+import { songFilterConfig } from '../../../../lib/songs/filterConfig';
+import { SONGS_SELECT } from '../../../../lib/songs/queries';
+import type { Song } from '../../../../lib/songUtils';
 
 interface BrowseWorld {
   songs: Song[];

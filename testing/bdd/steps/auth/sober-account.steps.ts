@@ -6,10 +6,10 @@ import type { DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
-const ROOT = path.resolve(__dirname, '../../..');
+const ROOT = path.resolve(__dirname, '../../../..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const ACCOUNT = 'components/account/settings/AccountSettings.tsx';
 const PROFILE = 'components/account/settings/ProfileSettings.tsx';

@@ -1,12 +1,12 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { createFakeSupabase, type FakeSupabaseState } from '../../support/fakeSupabase';
+import { createFakeSupabase, type FakeSupabaseState } from '../../../support/fakeSupabase';
 import { changeUserRole, type RoleChangeReason } from '@/lib/admin/roleChange';
 import { fetchAdminUserAuditLog } from '@/lib/admin/userQueries';
 import type { AdminAuditEntry } from '@/lib/admin/types';
-import { profileIdByEmail, queryAsUser, seedDb } from '../support/db';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 import type pg from 'pg';
-import type { SongBddWorld } from '../support/world';
+import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
 // Scenario state (testing/bdd/features/admin-user-roles.feature)

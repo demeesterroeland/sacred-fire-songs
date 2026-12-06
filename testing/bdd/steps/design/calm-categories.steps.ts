@@ -5,14 +5,14 @@ import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
 
 interface World {
   source: string;
 }
 
 Given('the home page category grid', function (this: World) {
-  this.source = fs.readFileSync(path.resolve(__dirname, '../../../components/home/CategoryGrid.tsx'), 'utf8');
+  this.source = fs.readFileSync(path.resolve(__dirname, '../../../../components/home/CategoryGrid.tsx'), 'utf8');
 });
 
 Then('categories use only greyscale colours except the pressed state', function (this: World) {

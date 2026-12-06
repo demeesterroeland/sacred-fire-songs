@@ -3,17 +3,17 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
-import en from '../../../messages/en';
-import nl from '../../../messages/nl';
-import es from '../../../messages/es';
-import it from '../../../messages/it';
-import ru from '../../../messages/ru';
-import qu from '../../../messages/qu';
-import fr from '../../../messages/fr';
-import pt from '../../../messages/pt';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
+import en from '../../../../messages/en';
+import nl from '../../../../messages/nl';
+import es from '../../../../messages/es';
+import it from '../../../../messages/it';
+import ru from '../../../../messages/ru';
+import qu from '../../../../messages/qu';
+import fr from '../../../../messages/fr';
+import pt from '../../../../messages/pt';
 
-const root = path.resolve(__dirname, '..', '..', '..');
+const root = path.resolve(__dirname, '../../../..');
 const KEYS = [
   'home.welcome.title',
   'home.welcome.line',
@@ -53,7 +53,7 @@ When('the Recently added row is built', async function () {
     };
   }
   b.then = (resolve: (v: unknown) => void) => resolve({ data: [], error: null });
-  const { recentlyAddedQuery } = await import('../../../lib/songs/queries');
+  const { recentlyAddedQuery } = await import('../../../../lib/songs/queries');
   await recentlyAddedQuery({ from: () => b } as never);
 });
 

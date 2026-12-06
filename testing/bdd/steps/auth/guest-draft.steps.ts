@@ -6,9 +6,9 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
-import { SONG_DRAFT_KEY, clearSongDraft, readSongDraft, writeSongDraft } from '../../../lib/songs/songDraft';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
+import { SONG_DRAFT_KEY, clearSongDraft, readSongDraft, writeSongDraft } from '../../../../lib/songs/songDraft';
 
 interface World {
   source: string;
@@ -30,7 +30,7 @@ function memoryStorage(): Storage {
   };
 }
 
-const root = path.resolve(__dirname, '../../..');
+const root = path.resolve(__dirname, '../../../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
 Given('the guest draft banner on Add Song', function (this: World) {

@@ -1,8 +1,8 @@
 // Story 6.2.16 / G4.2 (#519) — testing/bdd/features/ux-v3-alternative-chords.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { splitAlternativeChords } from '../../../lib/chordProParsing';
-import { transposeChordPro } from '../../../lib/reader/transpose';
+import { splitAlternativeChords } from '../../../../lib/chordProParsing';
+import { transposeChordPro } from '../../../../lib/reader/transpose';
 
 interface State {
   chord: string;

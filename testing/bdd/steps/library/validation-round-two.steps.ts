@@ -1,13 +1,13 @@
 // UX v2 validation round 2 — testing/bdd/features/ux-v2-validation-2.feature (@unit scenarios)
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { formatCount } from '../../../lib/format/count';
-import { versionSearch } from '../../../lib/songs/versionSwitch';
-import { readOperator } from '../../../lib/legal/operator';
-import { errorKey } from '../../../lib/errors/errorCode';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
-import { parseChordProForDisplay } from '../../../lib/chordUtils';
-import { authNoticeKey } from '../../../lib/auth/notice';
+import { formatCount } from '../../../../lib/format/count';
+import { versionSearch } from '../../../../lib/songs/versionSwitch';
+import { readOperator } from '../../../../lib/legal/operator';
+import { errorKey } from '../../../../lib/errors/errorCode';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
+import { parseChordProForDisplay } from '../../../../lib/chordUtils';
+import { authNoticeKey } from '../../../../lib/auth/notice';
 
 interface State {
   count?: number;
@@ -168,7 +168,7 @@ Then('a line holding only {string}, {string}, {string}, {string} shows as text',
 });
 
 // Favourites of an admin
-import { fetchFavoritesPlaylistId } from '../../../lib/playlists/favorites';
+import { fetchFavoritesPlaylistId } from '../../../../lib/playlists/favorites';
 const playlists = [
   { id: 's-a', owner_id: 'member-a', title: 'My Favorites' },
   { id: 's-admin', owner_id: 'admin-1', title: 'My Favorites' },

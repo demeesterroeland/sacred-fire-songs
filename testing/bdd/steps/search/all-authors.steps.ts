@@ -7,10 +7,10 @@ import {
   songAuthorLabels,
   songAuthors,
   songAuthorNames,
-} from '../../../lib/songs/authors';
-import { songFilterConfig } from '../../../lib/songs/filterConfig';
-import { DICTIONARIES } from '../../../lib/i18n';
-import type { Song } from '../../../lib/songUtils';
+} from '../../../../lib/songs/authors';
+import { songFilterConfig } from '../../../../lib/songs/filterConfig';
+import { DICTIONARIES } from '../../../../lib/i18n';
+import type { Song } from '../../../../lib/songUtils';
 
 const en = DICTIONARIES.en as Record<string, string>;
 const t = (key: string) => (key === 'song.traditional' ? en['song.traditional'] : (en[key] ?? key));

@@ -15,7 +15,7 @@ import {
   type OfflinePage,
   type OfflinePageVisit,
   type ServiceWorkerHarness,
-} from '../support/offlineHarness';
+} from '../../support/offlineHarness';
 
 interface OfflineState {
   existingCaches: string[];

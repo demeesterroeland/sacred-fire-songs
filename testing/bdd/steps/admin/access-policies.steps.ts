@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { QueryResultRow } from 'pg';
-import type { SongBddWorld } from '../support/world';
-import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../support/db';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
 
 /**
  * Steps for testing/bdd/features/access-policies.feature. Every statement runs as the

@@ -1,8 +1,8 @@
 // Story 6.1.22 / G5.1 (#406) — testing/bdd/features/ux-v2-real-404.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { shouldRedirectToLogin } from '../../../lib/supabase/routeAccess';
-import { tWithLocale, type Locale } from '../../../lib/i18n';
+import { shouldRedirectToLogin } from '../../../../lib/supabase/routeAccess';
+import { tWithLocale, type Locale } from '../../../../lib/i18n';
 
 const LOCALES: Locale[] = ['en', 'nl', 'es', 'fr', 'it', 'pt', 'qu', 'ru'];
 const state = new WeakMap<object, { path?: string }>();

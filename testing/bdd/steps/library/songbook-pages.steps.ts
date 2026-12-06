@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { queryAsAnon, queryAsUser, profileIdByEmail, seedDb } from '../support/db';
-import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../lib/i18n';
+import { queryAsAnon, queryAsUser, profileIdByEmail, seedDb } from '../../support/db';
+import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../../lib/i18n';
 import {
   buildSongbookDetail,
   buildSongbookEntries,
@@ -15,11 +15,11 @@ import {
   type RawSongbook,
   type RawSongbookSource,
   type SongbookDetail,
-} from '../../../lib/songbooks/songbookPage';
-import { SONGBOOK_LIST_SELECT, SONGBOOK_PAGE_SELECT } from '../../../lib/songbooks/songbookSelect';
-import { formatSourceLines, type VersionSourceRow } from '../../../lib/songs/versionSources';
-import { localApi } from './ux-v3-songbook-source.steps';
-import { OTHER_MEMBER_ID, SEEDED_EMAILS } from './access-policies.steps';
+} from '../../../../lib/songbooks/songbookPage';
+import { SONGBOOK_LIST_SELECT, SONGBOOK_PAGE_SELECT } from '../../../../lib/songbooks/songbookSelect';
+import { formatSourceLines, type VersionSourceRow } from '../../../../lib/songs/versionSources';
+import { localApi } from './songbook-source.steps';
+import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
 
 const t = (key: string, params?: Record<string, string | number>) => translateFrom(DICTIONARIES.en, DICTIONARIES.en, key, params);
 

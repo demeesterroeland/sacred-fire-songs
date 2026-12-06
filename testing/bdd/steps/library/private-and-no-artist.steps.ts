@@ -2,9 +2,9 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { DICTIONARIES, SUPPORTED_LOCALES, tWithLocale, type TranslationKey } from '@/lib/i18n';
-import { joinMeta } from '../../../components/ui/meta-line';
-import { songRowMeta } from '../../../lib/songs/songMeta';
-import { DRAFT_WORD, SONG_VISIBILITY_KEYS } from '../../support/songVisibilityKeys';
+import { joinMeta } from '../../../../components/ui/meta-line';
+import { songRowMeta } from '../../../../lib/songs/songMeta';
+import { DRAFT_WORD, SONG_VISIBILITY_KEYS } from '../../../support/songVisibilityKeys';
 
 type Dict = Record<string, string>;
 const state = new WeakMap<object, { dicts?: Record<string, Dict>; author?: string | null; line?: string }>();

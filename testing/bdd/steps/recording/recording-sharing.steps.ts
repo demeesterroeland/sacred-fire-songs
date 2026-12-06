@@ -2,8 +2,8 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
-import type { SongBddWorld } from '../support/world';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
+import type { SongBddWorld } from '../../support/world';
 
 export interface RecordingSharingBddState {
   owner: { id: string; name: string; email: string };

@@ -1,15 +1,15 @@
 // Story 6.2.18 / G5.1 (#521) — testing/bdd/features/ux-v3-search-aliases.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import type { SongBddWorld } from '../support/world';
-import { SEEDED_EMAILS } from './access-policies.steps';
-import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../support/db';
-import { DICTIONARIES, SUPPORTED_LOCALES, interpolate } from '../../../lib/i18n';
-import { songFilterConfig } from '../../../lib/songs/filterConfig';
-import { SONGS_SELECT, fetchAllSongRows, mapCompositionToSong, type CompositionRow } from '../../../lib/songs/queries';
-import { rankSongsBySearch, songMatchHintText } from '../../../lib/songs/search';
-import type { Locale } from '../../../lib/i18n';
-import type { Song } from '../../../lib/songUtils';
+import type { SongBddWorld } from '../../support/world';
+import { SEEDED_EMAILS } from '../admin/access-policies.steps';
+import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
+import { DICTIONARIES, SUPPORTED_LOCALES, interpolate } from '../../../../lib/i18n';
+import { songFilterConfig } from '../../../../lib/songs/filterConfig';
+import { SONGS_SELECT, fetchAllSongRows, mapCompositionToSong, type CompositionRow } from '../../../../lib/songs/queries';
+import { rankSongsBySearch, songMatchHintText } from '../../../../lib/songs/search';
+import type { Locale } from '../../../../lib/i18n';
+import type { Song } from '../../../../lib/songUtils';
 
 const en = DICTIONARIES.en as Record<string, string>;
 const t = (key: string, params?: Record<string, string | number>) => interpolate(en[key] ?? key, params);

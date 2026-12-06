@@ -1,17 +1,17 @@
 // Story 6.1.19 / G4.6 (#403) — testing/bdd/features/ux-v2-shared-with-me.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import en from '../../../messages/en';
-import { GUEST_GATE_FEATURES } from '../../../lib/auth/guestGate';
-import { recordingPermalink } from '../../../lib/songs/recordingLink';
+import en from '../../../../messages/en';
+import { GUEST_GATE_FEATURES } from '../../../../lib/auth/guestGate';
+import { recordingPermalink } from '../../../../lib/songs/recordingLink';
 import {
   buildSharedWithMe,
   markSongNotificationsReadInCache,
   unreadSharedCount,
   type SharedTake,
-} from '../../../lib/notifications/sharedWithMe';
-import type { AppNotification } from '../../../lib/notifications/queries';
-import { profileIdByEmail, queryAsUser, seedDb } from '../support/db';
+} from '../../../../lib/notifications/sharedWithMe';
+import type { AppNotification } from '../../../../lib/notifications/queries';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 
 const SEEDED = {
   member: 'member@sfs.example',

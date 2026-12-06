@@ -3,13 +3,13 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseChordProForDisplay } from '../../../lib/chordUtils';
-import { chordTools } from '../../../lib/reader/chordTools';
-import { shiftSemitones, transposeChordPro, transposeKey } from '../../../lib/reader/transpose';
-import { readingState } from '../../../lib/songs/readingState';
-import { technicalItems, type VersionTechnical } from '../../../lib/songs/songMeta';
-import { BOTH_VIEW, TRANSLATION_VIEW, type LanguageChoice, type ReadingView, type SongTranslation } from '../../../lib/songs/translations';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { parseChordProForDisplay } from '../../../../lib/chordUtils';
+import { chordTools } from '../../../../lib/reader/chordTools';
+import { shiftSemitones, transposeChordPro, transposeKey } from '../../../../lib/reader/transpose';
+import { readingState } from '../../../../lib/songs/readingState';
+import { technicalItems, type VersionTechnical } from '../../../../lib/songs/songMeta';
+import { BOTH_VIEW, TRANSLATION_VIEW, type LanguageChoice, type ReadingView, type SongTranslation } from '../../../../lib/songs/translations';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 type Translate = Parameters<typeof technicalItems>[1];
 const en = DICTIONARIES.en as Record<string, string>;
@@ -146,7 +146,7 @@ When('the reader taps transpose {string} twice', function (this: object, sign: s
 Then('the toolbar shows the transpose stepper next to the Chords switch', function (this: object) {
   assert.equal(tools(this).showStepper, true);
   // Next to the switch: the toolbar renders the stepper straight after it (RTL: ReaderToolbar.test.tsx).
-  const toolbar = fs.readFileSync(path.resolve(__dirname, '../../../components/song/ReaderToolbar.tsx'), 'utf8');
+  const toolbar = fs.readFileSync(path.resolve(__dirname, '../../../../components/song/ReaderToolbar.tsx'), 'utf8');
   const at = (needle: string) => toolbar.indexOf(needle);
   assert.ok(at('role="switch"') > 0 && at('<TransposeStepper') > at('role="switch"') && at('<TransposeStepper') < at('<span aria-hidden>A−'));
 });
@@ -175,7 +175,7 @@ Then('every chord is two semitones higher', function (this: object) {
   assert.deepEqual(chords(transposeChordPro(s.version.content_chordpro ?? '', r.shift, { key: 'D' })), ['E', 'A', 'B']);
 });
 Then('it has no Transpose item', function () {
-  const root = path.resolve(__dirname, '../../../');
+  const root = path.resolve(__dirname, '../../../../');
   const menu = fs.readFileSync(path.join(root, 'components/song/SongMenuSheet.tsx'), 'utf8');
   const page = fs.readFileSync(path.join(root, 'app/songs/[id]/page.tsx'), 'utf8');
   assert.ok(!/viewer\.transpose|transpose/i.test(menu.replace(/\/\*[\s\S]*?\*\//g, '')), 'the menu has no transpose code');

@@ -12,15 +12,15 @@ import {
   pushLevel,
   remainingSeconds,
   rmsToLevel,
-} from '../../../lib/recorder/recorderMath';
-import en from '../../../messages/en';
-import nl from '../../../messages/nl';
-import es from '../../../messages/es';
-import it from '../../../messages/it';
-import ru from '../../../messages/ru';
-import qu from '../../../messages/qu';
-import fr from '../../../messages/fr';
-import pt from '../../../messages/pt';
+} from '../../../../lib/recorder/recorderMath';
+import en from '../../../../messages/en';
+import nl from '../../../../messages/nl';
+import es from '../../../../messages/es';
+import it from '../../../../messages/it';
+import ru from '../../../../messages/ru';
+import qu from '../../../../messages/qu';
+import fr from '../../../../messages/fr';
+import pt from '../../../../messages/pt';
 
 const locales: Record<string, Record<string, string>> = { en, nl, es, it, ru, qu, fr, pt };
 const KEYS = ['recorder.meter.label', 'recorder.meter.silent', 'recorder.limit', 'recorder.timeLeft', 'recorder.countIn.label', 'recorder.countIn.status'];

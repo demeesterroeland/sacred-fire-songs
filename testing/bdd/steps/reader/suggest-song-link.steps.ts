@@ -5,8 +5,8 @@
 // (support/db.ts), so every row a scenario creates is gone afterwards.
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { profileIdByEmail, seedDb } from '../support/db';
-import { DICTIONARIES, translateFrom } from '../../../lib/i18n';
+import { profileIdByEmail, seedDb } from '../../support/db';
+import { DICTIONARIES, translateFrom } from '../../../../lib/i18n';
 import {
   SUGGESTION_ERROR_KEYS,
   SUGGESTION_NOTE_MAX,
@@ -19,8 +19,8 @@ import {
   type LinkSuggestion,
   type NoteCheck,
   type SuggestionNotificationType,
-} from '../../../lib/songs/linkSuggestion';
-import { SEEDED_EMAILS, OTHER_MEMBER_ID } from './access-policies.steps';
+} from '../../../../lib/songs/linkSuggestion';
+import { SEEDED_EMAILS, OTHER_MEMBER_ID } from '../admin/access-policies.steps';
 
 type Account = 'member' | 'expert' | 'admin' | 'gatekeeper' | 'gatekeeper2';
 const SECOND_GATEKEEPER_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd3a0b02';

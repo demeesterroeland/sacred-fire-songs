@@ -7,9 +7,9 @@ import {
   emailSettingsLink,
   type EmailContent,
   type RecordingSharedEmailInput,
-} from '../../../lib/notifications/email';
-import { parseRecordingParam, recordingPermalink } from '../../../lib/songs/recordingLink';
-import { profileIdByEmail, queryAsUser, seedDb } from '../support/db';
+} from '../../../../lib/notifications/email';
+import { parseRecordingParam, recordingPermalink } from '../../../../lib/songs/recordingLink';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 
 const SEEDED_EMAILS = {
   member: 'member@sfs.example',

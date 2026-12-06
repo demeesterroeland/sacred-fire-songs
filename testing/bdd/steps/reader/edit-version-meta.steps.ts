@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../support/db';
-import { OTHER_MEMBER_ID, SEEDED_EMAILS } from './access-policies.steps';
-import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../lib/i18n';
-import { technicalItems } from '../../../lib/songs/songMeta';
-import { songNoteParagraphs } from '../../../lib/songs/songNote';
-import { formatSourceLines, type VersionSourceRow } from '../../../lib/songs/versionSources';
+import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
+import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
+import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../../lib/i18n';
+import { technicalItems } from '../../../../lib/songs/songMeta';
+import { songNoteParagraphs } from '../../../../lib/songs/songNote';
+import { formatSourceLines, type VersionSourceRow } from '../../../../lib/songs/versionSources';
 import {
   NOTE_MAX_LENGTH,
   beatsError,
@@ -18,17 +18,17 @@ import {
   noteError,
   sourceFieldsForSave,
   versionMetaFieldsForSave,
-} from '../../../lib/songs/versionMeta';
+} from '../../../../lib/songs/versionMeta';
 import {
   SOURCE_NOT_CORRECTED,
   updateSourceRow,
   updateVersionRow,
   versionUpdateFields,
   type VersionFormValues,
-} from '../../../lib/songs/versionUpdate';
-import { errorMessage } from '../../../lib/errors/errorCode';
-import { EDIT_SONG_SELECT } from '../../../lib/songs/songSelect';
-import { localApi } from './ux-v3-songbook-source.steps';
+} from '../../../../lib/songs/versionUpdate';
+import { errorMessage } from '../../../../lib/errors/errorCode';
+import { EDIT_SONG_SELECT } from '../../../../lib/songs/songSelect';
+import { localApi } from '../library/songbook-source.steps';
 
 const t = (key: string, params?: Record<string, string | number>) =>
   translateFrom(DICTIONARIES.en, DICTIONARIES.en, key, params);

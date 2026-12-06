@@ -1,7 +1,7 @@
 // #574 — testing/bdd/features/ux-v2-explore-redirect.feature (@unit)
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import nextConfig from '../../../next.config';
+import nextConfig from '../../../../next.config';
 
 type Rule = { source: string; destination: string; permanent?: boolean };
 const state = new WeakMap<object, Rule[]>();

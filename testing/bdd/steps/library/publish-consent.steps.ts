@@ -8,9 +8,9 @@ import {
   publishOffer,
   songIsPublicOfTake,
   type PublishOffer,
-} from '../../../lib/songs/publishAudience';
-import { linkedTakeTab } from '../../../lib/songs/recordingLink';
-import { DICTIONARIES, SUPPORTED_LOCALES, interpolate, type Locale } from '../../../lib/i18n';
+} from '../../../../lib/songs/publishAudience';
+import { linkedTakeTab } from '../../../../lib/songs/recordingLink';
+import { DICTIONARIES, SUPPORTED_LOCALES, interpolate, type Locale } from '../../../../lib/i18n';
 
 type Dict = Record<string, string>;
 const dict = (locale: Locale) => DICTIONARIES[locale] as Dict;

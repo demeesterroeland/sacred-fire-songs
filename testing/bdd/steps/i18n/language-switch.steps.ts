@@ -3,9 +3,9 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { DICTIONARIES, type Locale } from '../../../lib/i18n';
-import { SONG_SELECT } from '../../../lib/songs/songSelect';
-import { languageChangeSearch, viewChangeSearch } from '../../../lib/songs/readingState';
+import { DICTIONARIES, type Locale } from '../../../../lib/i18n';
+import { SONG_SELECT } from '../../../../lib/songs/songSelect';
+import { languageChangeSearch, viewChangeSearch } from '../../../../lib/songs/readingState';
 import {
   ORIGINAL_VIEW,
   languageOptions,
@@ -15,11 +15,11 @@ import {
   translationTitle,
   type LanguageChoice,
   type SongTranslation,
-} from '../../../lib/songs/translations';
-import { versionOptions, versionSearch, type VersionLike } from '../../../lib/songs/versionSwitch';
-import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../support/db';
-import { SEEDED_EMAILS } from './access-policies.steps';
-import { localApi } from './ux-v3-songbook-source.steps';
+} from '../../../../lib/songs/translations';
+import { versionOptions, versionSearch, type VersionLike } from '../../../../lib/songs/versionSwitch';
+import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
+import { SEEDED_EMAILS } from '../admin/access-policies.steps';
+import { localApi } from '../library/songbook-source.steps';
 
 const t = (k: string, vars?: Record<string, string | number>) => {
   const text = (DICTIONARIES.en as Record<string, string>)[k] ?? k;

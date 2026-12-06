@@ -1,8 +1,8 @@
 // Story 6.1.33 / G9.1 (#417) — testing/bdd/features/ux-v2-data-hygiene.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { isTestFixtureTitle } from '../../../lib/seed/dataHygiene';
-import { seedDb } from '../support/db';
+import { isTestFixtureTitle } from '../../../../lib/seed/dataHygiene';
+import { seedDb } from '../../support/db';
 
 Given('the local seed is applied', async function () {
   const db = await seedDb();

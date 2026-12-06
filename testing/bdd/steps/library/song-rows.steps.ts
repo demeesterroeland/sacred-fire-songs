@@ -1,8 +1,8 @@
 // Story 6.1.2 / G1.2 (#386) — testing/bdd/features/ux-v2-song-rows.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { joinMeta } from '../../../components/ui/meta-line';
-import { songRowMeta } from '../../../lib/songs/songMeta';
+import { joinMeta } from '../../../../components/ui/meta-line';
+import { songRowMeta } from '../../../../lib/songs/songMeta';
 
 type Cat = { name: string; parent: string | null };
 const state = new WeakMap<object, { author: string | null; cats: Cat[]; line?: string }>();

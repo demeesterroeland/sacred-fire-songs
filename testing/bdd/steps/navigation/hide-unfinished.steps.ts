@@ -1,17 +1,17 @@
 // Story 6.1.5 / G1.5 (#389) — testing/bdd/features/ux-v2-hide-unfinished.feature
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { FEATURES } from '../../../lib/features';
-import { parseSettingsTab, visibleSettingsTabs } from '../../../lib/account/settingsTabs';
-import { libraryTabs } from '../../../lib/navigation';
-import en from '../../../messages/en';
-import nl from '../../../messages/nl';
-import es from '../../../messages/es';
-import it from '../../../messages/it';
-import ru from '../../../messages/ru';
-import qu from '../../../messages/qu';
-import fr from '../../../messages/fr';
-import pt from '../../../messages/pt';
+import { FEATURES } from '../../../../lib/features';
+import { parseSettingsTab, visibleSettingsTabs } from '../../../../lib/account/settingsTabs';
+import { libraryTabs } from '../../../../lib/navigation';
+import en from '../../../../messages/en';
+import nl from '../../../../messages/nl';
+import es from '../../../../messages/es';
+import it from '../../../../messages/it';
+import ru from '../../../../messages/ru';
+import qu from '../../../../messages/qu';
+import fr from '../../../../messages/fr';
+import pt from '../../../../messages/pt';
 
 Given('the unfinished features are switched off', function () {
   assert.equal(Object.values(FEATURES).some(Boolean), false);

@@ -1,17 +1,17 @@
 // Story 6.2.14 (#517) — testing/bdd/features/ux-v3-translation-both.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { DICTIONARIES } from '../../../lib/i18n';
-import { lyricPx, stepBy } from '../../../lib/reader/readerPrefs';
-import { DEFAULT_LYRIC_STEP } from '../../../lib/design/tokens';
-import { bilingualRows, type BilingualRow } from '../../../lib/songs/stanzas';
+import { DICTIONARIES } from '../../../../lib/i18n';
+import { lyricPx, stepBy } from '../../../../lib/reader/readerPrefs';
+import { DEFAULT_LYRIC_STEP } from '../../../../lib/design/tokens';
+import { bilingualRows, type BilingualRow } from '../../../../lib/songs/stanzas';
 import {
   languageChangeSearch,
   readingState,
   staleReadingSearch,
   viewChangeSearch,
   type ReadingState,
-} from '../../../lib/songs/readingState';
+} from '../../../../lib/songs/readingState';
 import {
   LANGUAGE_PARAM,
   ORIGINAL_VIEW,
@@ -23,10 +23,10 @@ import {
   type LanguageChoice,
   type ReadingView,
   type SongTranslation,
-} from '../../../lib/songs/translations';
-import { versionSearch, versionShareUrl } from '../../../lib/songs/versionSwitch';
-import { profileIdByEmail, queryAsAnon, seedDb } from '../support/db';
-import { SEEDED_EMAILS } from './access-policies.steps';
+} from '../../../../lib/songs/translations';
+import { versionSearch, versionShareUrl } from '../../../../lib/songs/versionSwitch';
+import { profileIdByEmail, queryAsAnon, seedDb } from '../../support/db';
+import { SEEDED_EMAILS } from '../admin/access-policies.steps';
 
 const t = (k: string) => (DICTIONARIES.en as Record<string, string>)[k] ?? k;
 const SONG = 'song-517';

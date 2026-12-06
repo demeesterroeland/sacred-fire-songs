@@ -11,7 +11,7 @@ import {
   practiceTab,
   type BarScroll,
   type PracticeTab,
-} from '../../../lib/song/actionBar';
+} from '../../../../lib/song/actionBar';
 
 interface World {
   hasMedia: boolean;

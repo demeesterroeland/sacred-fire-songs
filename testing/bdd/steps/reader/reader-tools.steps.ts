@@ -6,21 +6,21 @@ import {
   SCROLL_SPEEDS,
   speedBy,
   stepScroll,
-} from '../../../lib/reader/autoScroll';
+} from '../../../../lib/reader/autoScroll';
 import {
   DEFAULT_READER_PREFS,
   READER_PREFS_KEY,
   loadReaderPrefs,
   saveReaderPrefs,
   type ReaderPrefs,
-} from '../../../lib/reader/readerPrefs';
+} from '../../../../lib/reader/readerPrefs';
 import {
   canTranspose,
   formatSemitones,
   shiftSemitones,
   transposeChordPro,
   transposeKey,
-} from '../../../lib/reader/transpose';
+} from '../../../../lib/reader/transpose';
 
 type MemStorage = Pick<Storage, 'getItem' | 'setItem'>;
 const memStorage = (): MemStorage => {

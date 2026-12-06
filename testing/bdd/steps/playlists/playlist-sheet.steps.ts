@@ -1,8 +1,8 @@
 // Story 6.1.30 / G8.1 (#414) — testing/bdd/features/ux-v2-playlist-sheet.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { buildPickerRows, toggleMembership, type PickerRow } from '../../../lib/playlists/pickerModel';
-import { SUPPORTED_LOCALES, DICTIONARIES } from '../../../lib/i18n';
+import { buildPickerRows, toggleMembership, type PickerRow } from '../../../../lib/playlists/pickerModel';
+import { SUPPORTED_LOCALES, DICTIONARIES } from '../../../../lib/i18n';
 
 interface World {
   playlists: { id: string; title: string }[];

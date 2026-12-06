@@ -3,7 +3,7 @@
 // @seed steps read the catalog of the local database (support/db.ts, rolled-back transaction).
 import assert from 'node:assert/strict';
 import { Given, Then } from '@cucumber/cucumber';
-import { seedDb } from '../support/db';
+import { seedDb } from '../../support/db';
 
 Given('the playlist rename migration has run', async function () {
   const db = await seedDb();

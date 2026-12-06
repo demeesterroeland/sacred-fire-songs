@@ -1,7 +1,7 @@
 // Story 6.1.40 / G4 (#586) — testing/bdd/features/ux-v2-practice-availability.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { practiceAvailability, type PracticeAvailability } from '../../../lib/song/practiceAvailability';
+import { practiceAvailability, type PracticeAvailability } from '../../../../lib/song/practiceAvailability';
 
 interface World {
   isMember: boolean;

@@ -1,9 +1,9 @@
 // Story 6.1.17 / G4.4 (#401) — testing/bdd/features/ux-v2-take-actions.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { takeActionGroups, takeHasActionSheet, type TakeActionGroup, type TakeActionId } from '../../../lib/songs/takeActions';
-import { shouldDismissSheet } from '../../../lib/design/swipeDismiss';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { takeActionGroups, takeHasActionSheet, type TakeActionGroup, type TakeActionId } from '../../../../lib/songs/takeActions';
+import { shouldDismissSheet } from '../../../../lib/design/swipeDismiss';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 interface World {
   take: { is_owner?: boolean; is_shared?: boolean };

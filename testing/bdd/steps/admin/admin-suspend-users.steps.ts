@@ -8,8 +8,8 @@ import {
   type SuspensionDeps,
   type SuspensionResult,
 } from '@/lib/admin/userSuspension';
-import type { SongBddWorld } from '../support/world';
-import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../support/db';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, queryAsAnon, queryAsUser, seedDb } from '../../support/db';
 
 /**
  * Steps for testing/bdd/features/admin-suspend-users.feature (Story 3.6.3, #276).

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { Given, Then, When } from '@cucumber/cucumber';
-import type { SongBddWorld } from '../support/world';
-import { queryAsAnon, seedDb } from '../support/db';
-import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../lib/i18n';
-import { formatSourceLines, type VersionSourceRow } from '../../../lib/songs/versionSources';
-import { SONG_SELECT } from '../../../lib/songs/songSelect';
-import { linkedVersionChoice, resolveVersionIndex } from '../../../lib/songs/versionSwitch';
+import type { SongBddWorld } from '../../support/world';
+import { queryAsAnon, seedDb } from '../../support/db';
+import { DICTIONARIES, SUPPORTED_LOCALES, translateFrom } from '../../../../lib/i18n';
+import { formatSourceLines, type VersionSourceRow } from '../../../../lib/songs/versionSources';
+import { SONG_SELECT } from '../../../../lib/songs/songSelect';
+import { linkedVersionChoice, resolveVersionIndex } from '../../../../lib/songs/versionSwitch';
 
 interface SourceWorld {
   songTitle: string;

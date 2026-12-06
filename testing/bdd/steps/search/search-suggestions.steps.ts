@@ -3,15 +3,15 @@ import { After, Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { countPaletteClasses } from '../../../lib/design/paletteAudit';
+import { countPaletteClasses } from '../../../../lib/design/paletteAudit';
 import {
   addRecentSearch,
   clearRecentSearches,
   readRecentSearches,
   removeRecentSearch,
-} from '../../../lib/search/history';
+} from '../../../../lib/search/history';
 
-const root = path.resolve(__dirname, '..', '..', '..');
+const root = path.resolve(__dirname, '../../../..');
 
 // lib/search/history.ts reads window.localStorage: give it an in-memory one for these steps.
 type Store = Record<string, string>;

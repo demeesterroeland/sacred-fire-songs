@@ -9,7 +9,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars -- Cucumber checks step arity, so unused `_param`s must stay */
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import type { SongBddWorld } from '../support/world';
+import type { SongBddWorld } from '../../support/world';
 import {
   actionRefs,
   allSteps,
@@ -30,9 +30,9 @@ import {
   triggersOnAllBranches,
   triggersOnBranch,
   type Workflow,
-} from '../../support/workflowContract';
-import { generatedTags, metadataSteps, RUN_CONTEXTS } from '../../support/metadataTags';
-import { checkBranches, checkTitle } from '../../../scripts/cicd/lib/prPolicy.mjs';
+} from '../../../support/workflowContract';
+import { generatedTags, metadataSteps, RUN_CONTEXTS } from '../../../support/metadataTags';
+import { checkBranches, checkTitle } from '../../../../scripts/cicd/lib/prPolicy.mjs';
 
 export interface CiBddState {
   workflows: Workflow[];

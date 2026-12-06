@@ -3,7 +3,7 @@ import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { parseChordProForDisplay } from '@/lib/chordUtils';
 import { parseChordPro } from '@/lib/chordProParsing';
-import type { SongBddWorld } from '../support/world';
+import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
 // Background Steps (No-op for offline @unit scenarios; wired for @seed in #265)

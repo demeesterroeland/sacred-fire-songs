@@ -8,8 +8,8 @@ import {
   knownLanguageSlugs,
   normalizeLegacyLanguageParams,
   type GroupedCategoryOption,
-} from '../../../lib/songs/browseFilters';
-import type { Song } from '../../../lib/songUtils';
+} from '../../../../lib/songs/browseFilters';
+import type { Song } from '../../../../lib/songUtils';
 
 interface LanguageFilterWorld {
   grouped: GroupedCategoryOption<{ id: string; name: string; slug: string }>[];

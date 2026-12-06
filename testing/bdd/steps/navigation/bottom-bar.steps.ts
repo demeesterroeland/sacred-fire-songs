@@ -3,10 +3,10 @@ import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BOTTOM_NAV_ITEMS, isBottomNavActive } from '../../../lib/navigation';
-import { tWithLocale } from '../../../lib/i18n';
+import { BOTTOM_NAV_ITEMS, isBottomNavActive } from '../../../../lib/navigation';
+import { tWithLocale } from '../../../../lib/i18n';
 
-const root = path.resolve(__dirname, '..', '..', '..');
+const root = path.resolve(__dirname, '../../../..');
 
 Given('the bottom bar definition', function () {
   assert.ok(BOTTOM_NAV_ITEMS.length > 0);

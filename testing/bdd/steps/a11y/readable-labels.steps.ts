@@ -3,12 +3,12 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { microTextHits, type MicroTextHit } from '../../../lib/design/labelAudit';
-import { MIN_TEXT_CONTRAST, contrastRatio, parseCssBlock, resolveToken } from '../../../lib/design/tokens';
-import en from '../../../messages/en';
-import { SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { microTextHits, type MicroTextHit } from '../../../../lib/design/labelAudit';
+import { MIN_TEXT_CONTRAST, contrastRatio, parseCssBlock, resolveToken } from '../../../../lib/design/tokens';
+import en from '../../../../messages/en';
+import { SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
-const root = path.resolve(__dirname, '..', '..', '..');
+const root = path.resolve(__dirname, '../../../..');
 const SECTION_KEYS = [
   'explore.categories.heading',
   'library.heading',
@@ -49,7 +49,7 @@ Then('every English section title is sentence case', function () {
 
 Then('no locale writes a section title in capitals', async function () {
   for (const locale of SUPPORTED_LOCALES) {
-    const m = (await import(`../../../messages/${locale}`)).default as Record<string, string>;
+    const m = (await import(`../../../../messages/${locale}`)).default as Record<string, string>;
     for (const k of SECTION_KEYS) {
       const v = m[k];
       assert.ok(v, `${locale} ${k}`);

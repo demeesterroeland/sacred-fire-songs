@@ -1,11 +1,11 @@
 // Story 3.6.2 (#275) — testing/bdd/features/admin-invite-users.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { needsInvitePassword, checkNewPassword } from '../../../lib/auth/invitePassword';
-import { resolveSiteOrigin } from '../../../lib/admin/siteOrigin';
-import { inviteOrCreateUser, type InviteDeps, type InviteResult } from '../../../lib/admin/inviteUser';
-import { getActivityStatus } from '../../../lib/admin/userOverview';
-import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../support/db';
+import { needsInvitePassword, checkNewPassword } from '../../../../lib/auth/invitePassword';
+import { resolveSiteOrigin } from '../../../../lib/admin/siteOrigin';
+import { inviteOrCreateUser, type InviteDeps, type InviteResult } from '../../../../lib/admin/inviteUser';
+import { getActivityStatus } from '../../../../lib/admin/userOverview';
+import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
 
 interface Ctx {
   authorized: boolean;

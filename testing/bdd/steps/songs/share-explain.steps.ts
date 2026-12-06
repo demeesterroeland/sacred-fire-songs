@@ -1,8 +1,8 @@
 // Story 6.1.18 / G4.5 (#402) — testing/bdd/features/ux-v2-share-explain.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { shareDialogStep, type ShareStep } from '../../../lib/songs/shareDialogStep';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { shareDialogStep, type ShareStep } from '../../../../lib/songs/shareDialogStep';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 const en = DICTIONARIES.en as Record<string, string>;
 const P = 'recording.sharing.privateSongPrompt.';

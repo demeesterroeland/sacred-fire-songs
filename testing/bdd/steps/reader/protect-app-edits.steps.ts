@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { QueryResultRow } from 'pg';
-import type { SongBddWorld } from '../support/world';
-import { profileIdByEmail, seedDb } from '../support/db';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, seedDb } from '../../support/db';
 import {
   catalogVersionKey,
   formatSkippedReport,
@@ -12,14 +12,14 @@ import {
   type CatalogImportPlan,
   type CatalogSlugLookup,
   type CatalogSlugResolution,
-} from '../../../lib/catalog/importContract';
+} from '../../../../lib/catalog/importContract';
 import {
   buildCatalogEditsFile,
   catalogEditsFileName,
   parseCatalogEditsExport,
   type CatalogEditsExport,
   type CatalogEditsFile,
-} from '../../../lib/catalog/catalogEdits';
+} from '../../../../lib/catalog/catalogEdits';
 
 /**
  * Steps for testing/bdd/features/ux-v3-protect-app-edits.feature (Story 6.2.21, #524).

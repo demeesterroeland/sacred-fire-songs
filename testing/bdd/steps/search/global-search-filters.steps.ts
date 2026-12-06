@@ -1,10 +1,10 @@
 // Story 6.2.25 / G5.8 (#570) — testing/bdd/features/ux-v3-global-search-filters.feature
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { browseOptionsFromRows, type SearchFilterCountRow } from '../../../lib/songs/browseFilters';
-import { fetchBrowseFilterCounts } from '../../../lib/songs/browseCounts';
-import { formatCount } from '../../../lib/format/count';
-import { queryAsAnon, queryAsUser, seedDb } from '../support/db';
+import { browseOptionsFromRows, type SearchFilterCountRow } from '../../../../lib/songs/browseFilters';
+import { fetchBrowseFilterCounts } from '../../../../lib/songs/browseCounts';
+import { formatCount } from '../../../../lib/format/count';
+import { queryAsAnon, queryAsUser, seedDb } from '../../support/db';
 
 const TEST_OWNER_ID = 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380570';
 

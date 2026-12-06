@@ -3,9 +3,9 @@ import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isUuid } from '../../../lib/validation/uuid';
+import { isUuid } from '../../../../lib/validation/uuid';
 
-const ROOT = path.resolve(__dirname, '../../..');
+const ROOT = path.resolve(__dirname, '../../../..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const ID_ROUTES = [

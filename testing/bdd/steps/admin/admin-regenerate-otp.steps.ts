@@ -1,9 +1,9 @@
 // Story 3.6.11 (#766) — docs/testing/admin-regenerate-otp.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { regenerateUserOtp, type RegenerateOtpDeps } from '../../../lib/admin/regenerateOtp';
-import type { RegenerateOtpResult } from '../../../lib/admin/inviteTypes';
-import { profileIdByEmail, queryAsServiceRole } from '../support/db';
+import { regenerateUserOtp, type RegenerateOtpDeps } from '../../../../lib/admin/regenerateOtp';
+import type { RegenerateOtpResult } from '../../../../lib/admin/inviteTypes';
+import { profileIdByEmail, queryAsServiceRole } from '../../support/db';
 
 const ADMIN_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 const TARGET_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';

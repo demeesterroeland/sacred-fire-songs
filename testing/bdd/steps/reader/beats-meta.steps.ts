@@ -1,8 +1,8 @@
 // Story 6.2.7 / G1.2 (#510) — testing/bdd/features/ux-v3-beats-meta.feature (@unit scenarios)
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { technicalItems, type VersionTechnical } from '../../../lib/songs/songMeta';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { technicalItems, type VersionTechnical } from '../../../../lib/songs/songMeta';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 type Translate = Parameters<typeof technicalItems>[1];
 const en = DICTIONARIES.en as Record<string, string>;

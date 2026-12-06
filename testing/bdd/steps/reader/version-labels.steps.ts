@@ -1,12 +1,12 @@
 // Story 6.2.6 (#509) — testing/bdd/features/ux-v3-version-labels.feature (@unit scenarios)
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { DICTIONARIES, type Locale } from '../../../lib/i18n';
-import { sortVersions } from '../../../lib/songs/versionOrder';
+import { DICTIONARIES, type Locale } from '../../../../lib/i18n';
+import { sortVersions } from '../../../../lib/songs/versionOrder';
 import { createClient } from '@supabase/supabase-js';
-import { EDIT_SONG_SELECT } from '../../../lib/songs/songSelect';
-import { localApi } from './ux-v3-songbook-source.steps';
-import { versionOptions, type VersionLike } from '../../../lib/songs/versionSwitch';
+import { EDIT_SONG_SELECT } from '../../../../lib/songs/songSelect';
+import { localApi } from '../library/songbook-source.steps';
+import { versionOptions, type VersionLike } from '../../../../lib/songs/versionSwitch';
 
 const t = (k: string, vars?: Record<string, string | number>) => {
   const text = (DICTIONARIES.en as Record<string, string>)[k] ?? k;

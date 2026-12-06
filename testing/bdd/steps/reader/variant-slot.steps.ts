@@ -8,9 +8,9 @@ import {
   versionOptions,
   type VersionChoice,
   type VersionLike,
-} from '../../../lib/songs/versionSwitch';
-import { songFlags } from '../../../lib/songs/versionFlags';
-import { songVersionHref } from '../../../lib/songs/versionOrder';
+} from '../../../../lib/songs/versionSwitch';
+import { songFlags } from '../../../../lib/songs/versionFlags';
+import { songVersionHref } from '../../../../lib/songs/versionOrder';
 
 const state = new WeakMap<object, { versions: VersionLike[]; choice?: VersionChoice }>();
 const t = (k: string, vars?: Record<string, string | number>) =>

@@ -3,11 +3,11 @@ import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMAIL_COLORS } from '../../../lib/design/emailTokens';
-import { contrastRatio } from '../../../lib/design/tokens';
-import { AUTH_EMAIL_TEMPLATES, configContentPath, renderTemplate } from '../../../lib/notifications/emailTemplates';
-import { buildRecordingSharedEmail } from '../../../lib/notifications/email';
-import { DICTIONARIES, tWithLocale, type Locale } from '../../../lib/i18n';
+import { EMAIL_COLORS } from '../../../../lib/design/emailTokens';
+import { contrastRatio } from '../../../../lib/design/tokens';
+import { AUTH_EMAIL_TEMPLATES, configContentPath, renderTemplate } from '../../../../lib/notifications/emailTemplates';
+import { buildRecordingSharedEmail } from '../../../../lib/notifications/email';
+import { DICTIONARIES, tWithLocale, type Locale } from '../../../../lib/i18n';
 
 const root = process.cwd();
 const read = (rel: string) => readFileSync(join(root, rel), 'utf8');

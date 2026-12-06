@@ -6,13 +6,13 @@ import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 interface World {
   source: string;
 }
 
-const root = path.resolve(__dirname, '../../..');
+const root = path.resolve(__dirname, '../../../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
 Given('the Add Song chord preview', function (this: World) {

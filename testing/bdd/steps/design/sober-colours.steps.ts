@@ -7,11 +7,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TagPill } from '../../../components/ui/TagPill';
-import { AuthorPill } from '../../../components/ui/AuthorPill';
-import { countPaletteClasses, PALETTE_DIRS, paletteUsage } from '../../../lib/design/paletteAudit';
+import { TagPill } from '../../../../components/ui/TagPill';
+import { AuthorPill } from '../../../../components/ui/AuthorPill';
+import { countPaletteClasses, PALETTE_DIRS, paletteUsage } from '../../../../lib/design/paletteAudit';
 
-const ROOT = path.resolve(__dirname, '../../..');
+const ROOT = path.resolve(__dirname, '../../../..');
 const classOf = (html: string) => html.match(/class="([^"]*)"/)?.[1] ?? '';
 
 interface World {

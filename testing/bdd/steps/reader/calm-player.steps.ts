@@ -1,8 +1,8 @@
 // Story 6.1.13 / G3.2 (#397) — testing/bdd/features/ux-v2-calm-player.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import en from '../../../messages/en';
-import { availableProviders, playStateKey, PROVIDER_NAMES, type ReferenceUrls } from '../../../lib/player/referenceProviders';
+import en from '../../../../messages/en';
+import { availableProviders, playStateKey, PROVIDER_NAMES, type ReferenceUrls } from '../../../../lib/player/referenceProviders';
 
 interface World {
   urls: ReferenceUrls;

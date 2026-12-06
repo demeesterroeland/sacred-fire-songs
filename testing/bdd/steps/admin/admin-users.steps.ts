@@ -1,6 +1,6 @@
 import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { createFakeSupabase, TABLE_COLUMNS, type FakeSupabaseState } from '../../support/fakeSupabase';
+import { createFakeSupabase, TABLE_COLUMNS, type FakeSupabaseState } from '../../../support/fakeSupabase';
 import {
   fetchAdminAccess,
   fetchAdminUserDetails,
@@ -16,8 +16,8 @@ import {
   type AdminUserSort,
 } from '@/lib/admin/userOverview';
 import type { AdminUserDetails, AdminUserSummary, UserRole } from '@/lib/admin/types';
-import { profileIdByEmail, queryAsUser, seedDb } from '../support/db';
-import type { SongBddWorld } from '../support/world';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
+import type { SongBddWorld } from '../../support/world';
 
 // ---------------------------------------------------------------------------
 // Scenario state (testing/bdd/features/admin-users.feature)

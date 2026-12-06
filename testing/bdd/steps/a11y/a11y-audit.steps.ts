@@ -1,7 +1,7 @@
 // Story 6.1.34 / G9.2 (#418) — testing/bdd/features/ux-v2-a11y-audit.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { nextTabIndex, wrapFocusIndex } from '../../../lib/a11y/focusTrap';
+import { nextTabIndex, wrapFocusIndex } from '../../../../lib/a11y/focusTrap';
 
 interface State {
   controls: number;

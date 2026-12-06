@@ -7,7 +7,7 @@ import {
   isMiniPlayerVisible,
   mediaSessionReducer,
   type MediaSessionEvent,
-} from '../../../lib/player/miniPlayer';
+} from '../../../../lib/player/miniPlayer';
 
 interface World {
   started: boolean;

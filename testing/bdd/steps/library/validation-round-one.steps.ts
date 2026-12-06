@@ -1,12 +1,12 @@
 // UX v2 validation round 1 — testing/bdd/features/ux-v2-validation-1.feature (@unit scenarios)
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { endBelowFold } from '../../../lib/reader/autoScroll';
-import { categoryDisplayName } from '../../../lib/taxonomy/categoryName';
-import { songFlags, versionHasChords } from '../../../lib/songs/versionFlags';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
-import { actionErrorMessage } from '../../../lib/errors/actionError';
-import { hasChords } from '../../../lib/chordProParsing';
+import { endBelowFold } from '../../../../lib/reader/autoScroll';
+import { categoryDisplayName } from '../../../../lib/taxonomy/categoryName';
+import { songFlags, versionHasChords } from '../../../../lib/songs/versionFlags';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
+import { actionErrorMessage } from '../../../../lib/errors/actionError';
+import { hasChords } from '../../../../lib/chordProParsing';
 
 interface State {
   viewport: number;

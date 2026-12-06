@@ -1,8 +1,8 @@
 // Story 6.1.6 / G2.1 (#390) — testing/bdd/features/ux-v2-reader-toolbar.feature
 import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { DEFAULT_LYRIC_STEP, LYRIC_STEPS, MIN_FONT_PX } from '../../../lib/design/tokens';
-import { DEFAULT_SCROLL_SPEED } from '../../../lib/reader/autoScroll';
+import { DEFAULT_LYRIC_STEP, LYRIC_STEPS, MIN_FONT_PX } from '../../../../lib/design/tokens';
+import { DEFAULT_SCROLL_SPEED } from '../../../../lib/reader/autoScroll';
 import {
   DEFAULT_READER_PREFS,
   READER_PREFS_KEY,
@@ -11,7 +11,7 @@ import {
   saveReaderPrefs,
   stepBy,
   type ReaderPrefs,
-} from '../../../lib/reader/readerPrefs';
+} from '../../../../lib/reader/readerPrefs';
 
 type MemStorage = Pick<Storage, 'getItem' | 'setItem'>;
 const memStorage = (): MemStorage => {

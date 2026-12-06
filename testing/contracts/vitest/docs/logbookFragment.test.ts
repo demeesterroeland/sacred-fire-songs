@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatLongDate, isSessionFragmentName, parseSessionFragment } from '../../../../scripts/docs/lib/logbook.mjs';
 
-// Logbook session fragments (#670). Spec: testing/bdd/features/docs-fragments.feature.
+// Logbook session fragments (#670). Spec: testing/bdd/features/docs/docs-fragments.feature.
 
 const FRAGMENT = `# Story 3.6.4, #277: admin changes a user's role
 

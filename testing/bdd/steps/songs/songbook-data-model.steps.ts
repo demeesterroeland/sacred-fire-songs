@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { QueryResultRow } from 'pg';
-import type { SongBddWorld } from '../support/world';
-import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../support/db';
-import { sortVersions } from '../../../lib/songs/versionOrder';
-import { OTHER_MEMBER_ID, SEEDED_EMAILS } from './access-policies.steps';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, queryAsAnon, queryAsServiceRole, queryAsUser, seedDb } from '../../support/db';
+import { sortVersions } from '../../../../lib/songs/versionOrder';
+import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
 
 /**
  * Steps for testing/bdd/features/songbook-data-model.feature (Story 6.2.1). Fixtures are

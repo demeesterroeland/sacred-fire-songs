@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Given, Then, When } from '@cucumber/cucumber';
-import { DICTIONARIES, SUPPORTED_LOCALES, interpolate } from '../../../lib/i18n';
-import { addSongsResults } from '../../../lib/playlists/addSongsSearch';
-import { songMatchHintText } from '../../../lib/songs/search';
-import type { Song } from '../../../lib/songUtils';
+import { DICTIONARIES, SUPPORTED_LOCALES, interpolate } from '../../../../lib/i18n';
+import { addSongsResults } from '../../../../lib/playlists/addSongsSearch';
+import { songMatchHintText } from '../../../../lib/songs/search';
+import type { Song } from '../../../../lib/songUtils';
 
 const en = DICTIONARIES.en as Record<string, string>;
 const t = (key: string, params?: Record<string, string | number>) => interpolate(en[key] ?? key, params);

@@ -10,8 +10,8 @@ import {
   loadTokenSources,
   missingThemeReferences,
   type TokenSources,
-} from '../../../lib/design/tokenAudit';
-import { smallTextUsage } from '../../../lib/design/paletteAudit';
+} from '../../../../lib/design/tokenAudit';
+import { smallTextUsage } from '../../../../lib/design/paletteAudit';
 
 const state = new WeakMap<object, { s?: TokenSources }>();
 const get = (w: object) => {

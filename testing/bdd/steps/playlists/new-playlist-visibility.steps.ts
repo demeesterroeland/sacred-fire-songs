@@ -7,8 +7,8 @@ import {
   canCreatePlaylist,
   toIsPublic,
   visibilityExplainKey,
-} from '../../../lib/playlists/visibility';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+} from '../../../../lib/playlists/visibility';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 const en = DICTIONARIES.en as Record<string, string>;
 

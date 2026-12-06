@@ -1,8 +1,8 @@
 // Story 6.2.15 (#518) — testing/bdd/features/ux-v3-repeat-bars.feature (@unit scenarios)
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { parseChordProForDisplay } from '../../../lib/chordUtils';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { parseChordProForDisplay } from '../../../../lib/chordUtils';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 const contents = new WeakMap<object, string>();
 const linesOf = (w: object) => parseChordProForDisplay(contents.get(w) ?? '').flatMap((s) => s.lines);

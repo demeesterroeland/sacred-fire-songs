@@ -2,7 +2,7 @@
 import { Given, When, Then, After } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { NextRequest } from 'next/server';
-import { GET } from '../../../app/supabase-api/[...path]/route';
+import { GET } from '../../../../app/supabase-api/[...path]/route';
 
 interface ProxyWorld {
   upstream?: () => Response;

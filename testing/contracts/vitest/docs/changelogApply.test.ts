@@ -3,7 +3,7 @@ import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyFragments, bumpVersion } from '../../../../scripts/docs/lib/changelog.mjs';
 
-// Assigning versions at promotion (#670). Spec: testing/bdd/features/docs-fragments.feature.
+// Assigning versions at promotion (#670). Spec: testing/bdd/features/docs/docs-fragments.feature.
 
 const frag = (fileName: string, date: string, description: string, file = 'docs/x.md') => ({
   fileName,
