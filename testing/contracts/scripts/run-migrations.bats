@@ -68,3 +68,15 @@ migration() {
   [[ "$output" == *"20990101000000_b.sql"* ]]
   [[ "$output" != *"Applying migration"* ]]
 }
+
+# The Supabase CLI (db push / db reset) records the name without the version.
+@test "a version recorded by the Supabase CLI under its short name is skipped" {
+  echo "20990101000000|a" > "$DB"
+  migration 20990101000000_a
+
+  run sh "$SCRIPT"
+
+  echo "$output"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping 20990101000000_a.sql (already applied)"* ]]
+}
