@@ -71,7 +71,7 @@ export function isChordOrAlternative(token: string): boolean {
     return isChordToken(token) || splitAlternativeChords(token) !== null;
 }
 
-/** Simplified chord of a chords-above line, e.g. C, C#m7, G/B, Dsus4. The flags migration mirrors this one. */
+/** Simplified chord of a chords-above line, e.g. C, C#m7, G/B, Dsus4. */
 const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)?$/;
 /**
  * `LINE_CHORD` plus the ♭/♯ signs and `ma` before a digit (`Cma7`; not `Ama` or `Amma`, which are words). Still much narrower than `READABLE_CHORD` on purpose: on a line without brackets a
@@ -121,8 +121,9 @@ export function hasChords(text: string): boolean {
 
     // 2. Check for Chords-over-Lyrics heuristic
     const lines = text.split('\n');
-    // `isBareChordLine` as well, so that whatever the conversion turns into brackets counts before and after it.
-    return lines.some(line => isChordLine(line) || isBareChordLine(line));
+    // The wider rule, so that whatever the conversion turns into brackets counts before and after it. The database
+    // rule (`public.fn_has_chords`, migration 20261206170000_song_flags_rule_spellings.sql) says the same.
+    return lines.some(line => isLineOfChords(line, BARE_LINE_CHORD));
 }
 
 /** A directive, or a line with a `[chord]` in it: it is ChordPro already. */
@@ -133,7 +134,7 @@ function isChordProLine(line: string): boolean {
 
 /**
  * A line of chords written above the lyrics. A ChordPro line never is one, whatever its words are ("A E" in a mantra).
- * It reads more spellings than the plain `isChordLine`, which the flags migration mirrors.
+ * It reads the same spellings as `hasChords`, more than the plain `isChordLine`.
  */
 export function isBareChordLine(line: string): boolean {
     return !isChordProLine(line) && isLineOfChords(line, BARE_LINE_CHORD);
