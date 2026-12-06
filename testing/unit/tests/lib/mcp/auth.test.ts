@@ -335,6 +335,20 @@ describe('clientIpFromHeaders', () => {
     expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': '203.0.113.7' }), true)).toBe('203.0.113.7');
   });
 
+  it.each([
+    ['2001:db8:1:2:aaaa::1', '2001:db8:1:2::/64'],
+    ['2001:DB8:1:2:ffff:ffff:ffff:ffff', '2001:db8:1:2::/64'],
+    ['2001:db8:1:3::1', '2001:db8:1:3::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['[2001:db8:1:2::9]:51234', '2001:db8:1:2::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['::ffff:cb00:7107', '203.0.113.7'],
+  ])('groups IPv6 client %s as %s, because one client usually has a whole /64 (#808)', (address, bucket) => {
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': address }), true)).toBe(bucket);
+  });
+
   it('uses one shared bucket when no address is known', () => {
     expect(clientIpFromHeaders(new Headers(), true)).toBe('unknown');
   });
