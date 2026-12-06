@@ -1,0 +1,255 @@
+BEGIN;
+
+SELECT plan(42);
+
+-- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
+-- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
+-- this file covers the privileges, the pinned search_path, the limits and the edge cases of the functions.
+
+-- ── Privileges: the record of invitations is private, the functions are for trusted server code ──
+SELECT ok(
+  (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.singer_invitations'::regclass),
+  'singer_invitations has row-level security'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon', 'public.singer_invitations', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.singer_invitations', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('service_role', 'public.singer_invitations', 'SELECT,INSERT,UPDATE,DELETE'),
+  'nobody reaches singer_invitations through the API, not even the server role: only the functions write it'
+);
+
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'singer_invitations' AND policyname NOT LIKE 'Suspended accounts cannot %'),
+  'no policy opens singer_invitations to members'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE'),
+  'fn_process_singer_invite: only the server role can execute it'
+);
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_finish_singer_invite(uuid, boolean)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_finish_singer_invite(uuid, boolean)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_finish_singer_invite(uuid, boolean)', 'EXECUTE'),
+  'fn_finish_singer_invite: only the server role can execute it'
+);
+
+SELECT ok(
+  has_function_privilege('authenticated', 'public.own_recording_singer_invited(uuid[])', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.own_recording_singer_invited(uuid[])', 'EXECUTE'),
+  'own_recording_singer_invited: signed-in members only'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p, LATERAL aclexplode(p.proacl) a
+    WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+                    'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
+                    'public.own_recording_singer_invited(uuid[])'::regprocedure)
+      AND a.grantee = 0
+  ),
+  'none of the three functions is executable by PUBLIC'
+);
+
+SELECT ok(
+  (SELECT bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=""'])
+   FROM pg_proc p
+   WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+                   'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
+                   'public.own_recording_singer_invited(uuid[])'::regprocedure)),
+  'all three functions are SECURITY DEFINER with an empty search_path'
+);
+
+-- ── Fixtures ──
+INSERT INTO public.compositions (id, title, owner_id, is_public)
+VALUES ('71111111-1111-4111-8111-111111110001', 'Invite Test Song', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true);
+
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+VALUES ('72222222-2222-4222-8222-222222220001', '71111111-1111-4111-8111-111111110001', 'Main', '[Am]Invite test', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13');
+
+-- Bart (member) and Eva (expert) own takes; both are seeded profiles.
+CREATE FUNCTION pg_temp.take(p_id uuid, p_owner uuid, p_name text, p_email text) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
+  VALUES (p_id, p_owner, '72222222-2222-4222-8222-222222220001', 'Take',
+          p_owner || '/pgtap-invite-' || p_id || '.webm', p_name, p_email);
+$$;
+
+CREATE FUNCTION pg_temp.process(p_owner uuid, p_take uuid, p_can_send boolean DEFAULT true) RETURNS jsonb
+LANGUAGE sql AS $$ SELECT public.fn_process_singer_invite(p_owner, p_take, p_can_send) $$;
+
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ana', '  Ana@Invite.EXAMPLE.org ');
+
+-- ── An invitation is reserved for a take with an unknown address ──
+CREATE TEMP TABLE r1 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330001') AS res;
+
+SELECT is((SELECT res->>'outcome' FROM r1), 'reserved', 'an unknown address gets an invitation reserved');
+SELECT is((SELECT res->>'email' FROM r1), 'ana@invite.example.org', 'the address is trimmed and lower-cased');
+SELECT is((SELECT res->>'owner_name' FROM r1), 'Local Member', 'the owner is named by display name');
+SELECT is((SELECT res->>'song_title' FROM r1), 'Invite Test Song', 'the song is named by title');
+SELECT ok(
+  NOT ((SELECT res FROM r1)::text ~* 'pgtap-invite|\.webm|storage_path|Take'),
+  'the result carries no recording name or file'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations
+    WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r1)
+      AND inviter_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
+      AND recording_id = '73333333-3333-4333-8333-333333330001'
+      AND email_norm = 'ana@invite.example.org' AND status = 'reserved'),
+  1,
+  'who, which address, which take and when are recorded'
+);
+
+-- Nothing counts as pending before the mail has really gone out.
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330001'::uuid])),
+  0,
+  'a reserved invitation is not "pending invite" yet'
+);
+RESET ROLE;
+
+-- ── The same take and address is not processed twice ──
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330001')->>'outcome',
+  'unchanged',
+  'saving the same address again does nothing while its invitation is under way'
+);
+SELECT is((SELECT count(*)::int FROM public.singer_invitations), 1, 'and records nothing new');
+
+-- ── The mail went out ──
+SELECT lives_ok(
+  $$SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r1), true)$$,
+  'a sent invitation is marked sent'
+);
+SELECT is(
+  (SELECT status || ':' || (finished_at IS NOT NULL)::text FROM public.singer_invitations WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r1)),
+  'sent:true',
+  'it is sent and has a finish time'
+);
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r1), false);
+SELECT is(
+  (SELECT status FROM public.singer_invitations WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r1)),
+  'sent',
+  'a finished invitation cannot be turned into a failure afterwards'
+);
+
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT recording_id FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330001'::uuid])),
+  '73333333-3333-4333-8333-333333330001'::uuid,
+  'the owner sees "pending invite" once the invitation was sent'
+);
+RESET ROLE;
+
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"}', true);
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330001'::uuid])),
+  0,
+  'someone else asking about that take learns nothing'
+);
+RESET ROLE;
+
+UPDATE public.user_recordings SET singer_email = 'someone.else@invite.example.org' WHERE id = '73333333-3333-4333-8333-333333330001';
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330001'::uuid])),
+  0,
+  'a different address on the take is not "pending invite": the invitation went to the old address'
+);
+RESET ROLE;
+
+-- ── A failed send can be retried ──
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Bo', 'bo@invite.example.org');
+CREATE TEMP TABLE r2 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330002') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r2), false);
+SELECT is(
+  (SELECT status FROM public.singer_invitations WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r2)),
+  'failed',
+  'a failed send is recorded as failed'
+);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330002')->>'outcome',
+  'reserved',
+  'saving again after a failed send tries again'
+);
+
+-- ── Nothing to invite ──
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Cy', NULL);
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Di', '   ');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ed', 'not-an-address');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330006', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Fy', 'fy@invite.example.org' || E'\r\nBcc: x@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330007', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Gu', repeat('x', 250) || '@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330008', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Hu', 'hu@invite.example.org');
+UPDATE public.user_recordings SET singer_profile_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' WHERE id = '73333333-3333-4333-8333-333333330008';
+
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330003')->>'outcome', 'none', 'a name without an address invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330004')->>'outcome', 'none', 'a blank address invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330005')->>'outcome', 'none', 'text that is not an address invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330006')->>'outcome', 'none', 'an address with a line break in it invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330007')->>'outcome', 'none', 'an address longer than 254 characters invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330008')->>'outcome', 'none', 'a take that already has a singer profile invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330001')->>'outcome', 'none', 'someone who does not own the take invites nobody');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-3333333399ff')->>'outcome', 'none', 'a take that does not exist invites nobody');
+SELECT is(pg_temp.process(NULL, '73333333-3333-4333-8333-333333330001')->>'outcome', 'none', 'no caller invites nobody');
+
+-- ── Without mail configured nothing is reserved ──
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330009', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ivo', 'ivo@invite.example.org');
+SELECT is(pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330009', false)->>'outcome', 'skipped', 'without mail the invitation is skipped');
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'ivo@invite.example.org' AND status IN ('reserved', 'sent')),
+  0,
+  'and no invitation is recorded as reserved or sent'
+);
+
+-- ── A suspended account cannot invite ──
+ALTER TABLE public.profiles DISABLE TRIGGER trg_guard_profile_suspension;
+UPDATE public.profiles SET status = 'suspended', suspended_at = now() WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14';
+ALTER TABLE public.profiles ENABLE TRIGGER trg_guard_profile_suspension;
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330010', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'Jo', 'jo@invite.example.org');
+SELECT throws_ok(
+  $$SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73333333-3333-4333-8333-333333330010')$$,
+  '42501',
+  NULL,
+  'a suspended account cannot invite'
+);
+
+-- ── Roles ──
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+SET LOCAL ROLE authenticated;
+SELECT throws_ok(
+  $$SELECT public.fn_process_singer_invite('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330001', true)$$,
+  '42501', NULL, 'a signed-in member cannot run the invite function directly'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.singer_invitations$$,
+  '42501', NULL, 'a signed-in member cannot read the record of invitations'
+);
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT throws_ok(
+  $$SELECT public.fn_finish_singer_invite(gen_random_uuid(), true)$$,
+  '42501', NULL, 'a guest cannot finish an invitation'
+);
+RESET ROLE;
+
+-- ── A new table with row-level security gets the suspension guard (it has no member policy either way) ──
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'singer_invitations' AND policyname = 'Suspended accounts cannot insert'),
+  'singer_invitations carries the suspension write guard'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
