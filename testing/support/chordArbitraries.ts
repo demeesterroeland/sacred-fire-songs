@@ -71,7 +71,7 @@ export const chordProSong = fc
   .map((lines) => lines.join('\n'));
 
 const ABOVE_NOTES = [...NOTES, ...GLYPH_NOTES];
-const ABOVE_QUALITIES = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', 'dim', 'aug', '6', '9'];
+const ABOVE_QUALITIES = ['', 'm', '7', 'maj7', 'ma7', 'm7', 'sus2', 'sus4', 'add9', 'dim', 'aug', '6', '9'];
 
 /** A chord as it is written above the lyrics: the everyday vocabulary, sometimes with a bass note. */
 const aboveChord = fc

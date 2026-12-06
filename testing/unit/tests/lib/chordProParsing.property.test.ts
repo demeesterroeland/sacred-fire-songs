@@ -152,11 +152,13 @@ describe('counterexamples the properties found (#695)', () => {
     ['a chord line above a ChordPro line', 'E A\n[E]Hola', 'E A\n[E]Hola'],
     ['a blank line after a chord line', 'C\n\nla', '[C]\n\nla'],
     ['chords above the lyrics written with ♭ and ♯', 'F♯m  B♭/D♭\nla danza', '[F♯m]la da[B♭/D♭]nza'],
+    ['a major seventh written `ma7` above the lyrics', 'Cma7  Fma7\nla danza', '[Cma7]la dan[Fma7]za'],
+    ['sung words that look almost like chords', 'Amma Ama Dada\nla', 'Amma Ama Dada\nla'],
   ])('%s', (_name, input, expected) => {
     expect(convertChordsOverLyricsToChordPro(input)).toBe(expected);
   });
 
-  it.each(['F♯m  B♭\nla', '[F♯m]la[B♭]'])('%j is a song with chords', (song) => {
+  it.each(['F♯m  B♭\nla', '[F♯m]la[B♭]', 'Cma7  Fma7\nla', '[Cma7]la'])('%j is a song with chords', (song) => {
     expect(hasChords(song)).toBe(true);
   });
 });
