@@ -11,6 +11,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 1 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-every-sign-button-accent-primary
   Scenario: Every Sign In button is the accent primary button
     Given a guest on the song list
     Then the Sign In button in the header has the accent fill and the 6 px control radius
@@ -18,6 +19,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 2 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-library-floats-bottom-right
   Scenario: The Library "+" floats at the bottom right
     Given a member on the Library on a phone
     Then the "+" button is fixed at the bottom right, above the bottom bar
@@ -25,6 +27,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 3 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-history-artists-shared-me-share
   Scenario: History, Artists and Shared with me share one heading size
     Given a member on each of the three Library sub-pages
     Then their headings have the same font size
@@ -45,6 +48,7 @@ Feature: UX v2 validation round 2, batch 2
     Then the address has no parameters
 
   @e2e
+  @scenario:validation-2-switching-version-replaces-address-place
   Scenario: Switching version replaces the address in place and Share shares it
     Given a guest on a song with two versions
     When I choose the second version
@@ -54,6 +58,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 6 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-full-title-wraps-phone
   Scenario: The full title wraps on a phone
     Given a guest on a song with a very long title on a phone
     Then the full title wraps at the top of the page
@@ -63,6 +68,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 7 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-song-buttons-desktop-neutral-practice
   Scenario: Song buttons on a desktop are neutral, Practice is the one accent
     Given an admin on a song page on a 1440 px desktop
     Then Practice has the accent fill
@@ -78,6 +84,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 9 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-your-recordings-card-true
   Scenario: The Your recordings card is true
     Given a member on the Library
     Then the card reads "Your recordings" and counts recordings, with public and private
@@ -85,6 +92,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 10 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-screen-stays-switch
   Scenario: Screen stays on is a switch
     Given a guest on a song page whose browser supports the screen wake lock
     Then the switch in the menu is on
@@ -93,6 +101,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 11 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-overflow-menu
   Scenario: One overflow menu
     Given a guest on a song page
     Then there is one menu button
@@ -108,6 +117,7 @@ Feature: UX v2 validation round 2, batch 2
     Then the operator has that name and that email
 
   @e2e
+  @scenario:validation-2-terms-privacy-real-pages-draft
   Scenario: Terms and Privacy are real pages with a Draft note
     Given a guest on the sign-up page
     When I open the Terms link and the Privacy link
@@ -115,6 +125,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 13 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-my-drafts-counts-only-my
   Scenario: My Drafts counts only my own drafts, also for an admin
     Given an admin who owns some drafts while others own more
     Then the card counts only the admin's own
@@ -127,6 +138,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # 15 ─────────────────────────────────────────────────────────────────────────
   @e2e
+  @scenario:validation-2-main-landmark-per-page
   Scenario: One main landmark per page
     Given any page
     Then it has exactly one main landmark
@@ -163,6 +175,7 @@ Feature: UX v2 validation round 2, batch 2
 
   # Review of PR #477 ─────────────────────────────────────────────────────────
   @unit @e2e
+  @scenario:validation-2-auth-pages-show-translated-messages
   Scenario: Auth pages show translated messages by code
     Given an address with a message parameter that is not a known code
     Then the page shows the default text and not the parameter
@@ -170,12 +183,14 @@ Feature: UX v2 validation round 2, batch 2
     Then the page shows the translated sentence
 
   @e2e
+  @scenario:validation-2-opening-menu-does-not-stop
   Scenario: Opening the menu does not stop auto-scroll
     Given auto-scroll is running on a long song
     When I open the menu and press Faster
     Then the scroll keeps running at the new speed
 
   @unit @e2e
+  @scenario:validation-2-version-switch-drops-recording-link
   Scenario: A version switch drops the recording link
     Given a song opened with a recording link
     When I switch to another version
@@ -183,6 +198,7 @@ Feature: UX v2 validation round 2, batch 2
     And a reload shows that version
 
   @e2e
+  @scenario:validation-2-my-drafts-opens-drafts-counts
   Scenario: My Drafts opens the drafts it counts
     Given an admin who owns some drafts while others own more
     When they open the My Drafts card
@@ -201,6 +217,7 @@ Feature: UX v2 validation round 2, batch 2
     Then they close, and a right-click inside them does not close them
 
   @unit @e2e
+  @scenario:validation-2-admin-sees-their-own-favourites
   Scenario: An admin sees their own favourites
     Given several members have a "My Favorites" playlist that an admin can read
     When the admin opens the favourites list

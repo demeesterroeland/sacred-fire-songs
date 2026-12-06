@@ -16,6 +16,7 @@ Feature: Sober colours in playlists
       | components/playlists/PlaylistDetailHeader.tsx |
 
   @e2e
+  @scenario:6.1.35-playlist-details-menus-add-songs
   Scenario: Playlist details, menus, add-songs sheet and export dialog stay readable in light and dark mode
     Given a member opens one of their playlists
     When they view the playlist menu and Add Songs sheet, and a guest opens the export sign-in dialog

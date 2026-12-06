@@ -25,6 +25,7 @@ Feature: UX v2 bottom bar
     Then the "\/explore" route and the "nav.explore" message no longer exist
 
   @e2e
+  @scenario:6.1.24-bottom-bar-every-page
   Scenario: Bottom bar on every page
     Given a phone viewport of 390 px
     When I open Home, the song list and Library
@@ -32,12 +33,14 @@ Feature: UX v2 bottom bar
     And each item is at least 44 px high with a label of at least 12 px
 
   @e2e
+  @scenario:6.1.24-search-tab
   Scenario: Search tab
     Given I am on Home
     When I tap "Search" in the bottom bar
     Then I land on the song list and the search field has focus
 
   @e2e
+  @scenario:6.1.24-create-lives-library
   Scenario: Create lives in Library
     Given I am a signed-in member on Library
     When I tap "+"

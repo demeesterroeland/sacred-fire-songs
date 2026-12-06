@@ -44,12 +44,14 @@ Feature: Mini player appears only after play
     Then nothing is reserved at the bottom
 
   @e2e
+  @scenario:6.1.12-player-appears-after-play-does
   Scenario: Player appears after play and does not cover the drawer
     Given a member opened the Practice drawer and pressed play on the reference track
     When the drawer is scrolled to the end
     Then the last row is fully visible above the mini player
 
   @e2e
+  @scenario:6.1.12-playback-does-not-follow-user
   Scenario: Playback does not follow the user to another song
     Given a member pressed play on a take of song A
     When the member opens song B

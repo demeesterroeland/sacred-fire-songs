@@ -26,28 +26,33 @@ Feature: UX v2 Home welcome for first-time visitors
     Then the Home welcome block uses only design tokens
 
   @e2e
+  @scenario:6.1.28-first-visit
   Scenario: First visit
     Given a guest on the home page
     Then a one-line description of the site, a search field and a "Recently added" row are visible
 
   @e2e
+  @scenario:6.1.28-search-from-home
   Scenario: Search from Home
     Given a guest on the home page
     When they type "agua" in the Home search field and submit
     Then the song list opens filtered by "agua"
 
   @e2e
+  @scenario:6.1.28-recently-added-rows-open-song
   Scenario: Recently added rows open a song
     Given a guest on the home page
     When they tap a row in "Recently added"
     Then the song opens
 
   @e2e
+  @scenario:6.1.28-search-field-home-guests
   Scenario: One search field on Home for guests
     Given a guest on the home page
     Then only the Home search field is shown, not a second one in the header
 
   @e2e
+  @scenario:6.1.28-members-keep-your-library
   Scenario: Members keep Your library
     Given a signed-in member on the home page
     Then "Your library" is shown and the welcome block is not

@@ -34,6 +34,7 @@ Feature: Add to playlist as a bottom sheet
     Then every locale has the Add to playlist sheet copy
 
   @e2e
+  @scenario:6.1.30-member-sees-where-song-already
   Scenario: A member sees where the song already is
     Given a member with the playlists "Water Ceremony" and "Fire Circle" and a song in "Water Ceremony"
     When they tap "Add to playlist" on that song at 390 px

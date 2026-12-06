@@ -23,6 +23,7 @@ Feature: Sober colours in the song form
     And the YouTube, Spotify and SoundCloud icons carry no brand colour
 
   @e2e
+  @scenario:6.1.35-add-song-stays-readable-light
   Scenario: Add Song stays readable in light and dark mode
     Given a member opens Add Song
     When they open the metadata, tags and links sections
