@@ -137,4 +137,12 @@ describe('release-stories.mjs: design progress list', () => {
       ].join('\n'),
     );
   });
+
+  it('goes after the whole last bullet, its nested lines included, at the level of the list', () => {
+    write(DESIGN, '### 6.5 Languages\n* **Locales:** eight.\n  * `en`\n  continued text\n\nA closing paragraph.\n');
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'section: 6.5', 'progress: **New (Story 6.1.43, #770):** text.']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(DESIGN)).toBe('### 6.5 Languages\n* **Locales:** eight.\n  * `en`\n  continued text\n\n* **New (Story 6.1.43, #770):** text.\n\nA closing paragraph.\n');
+  });
 });
