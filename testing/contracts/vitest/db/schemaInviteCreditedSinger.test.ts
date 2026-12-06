@@ -58,4 +58,25 @@ describe('db-schema.sql: invite a credited singer (Story 3.6.7)', () => {
     expect(body).toContain("interval '30 days'");
     expect(body).toContain('c_daily_limit constant integer := 5');
   });
+
+  it('forgets the records of a deleted account, never blocks the deletion, and indexes the foreign keys', () => {
+    const inSchema = fn(schema, 'fn_forget_singer_invitations');
+    expect(inSchema).toBe(fn(migration, 'fn_forget_singer_invitations'));
+    expect(inSchema).toContain('security definer');
+    expect(inSchema).toContain("set search_path = ''");
+    expect(inSchema).toContain('exception when others then raise warning');
+    expect(schema).toContain('revoke all on function public.fn_forget_singer_invitations() from public, anon, authenticated;');
+    expect(schema).toContain('create trigger trg_forget_singer_invitations after delete on public.profiles for each row execute function public.fn_forget_singer_invitations();');
+    expect(schema).toContain('inviter_id uuid references public.profiles(id) on delete cascade');
+    expect(schema).toContain('create index if not exists idx_singer_invitations_recording on public.singer_invitations (recording_id) where recording_id is not null;');
+  });
+
+  it('accepts one plain address only and compares mailboxes without the plus tag', () => {
+    const body = fn(schema, 'fn_process_singer_invite') ?? '';
+    expect(body).toContain("a-z0-9.!#$%&''*+/=?^_{|}~-");
+    expect(body).toContain("regexp_replace(v_email, '\\+[^@]*@', '@')");
+    expect(schema).toContain("email_key text generated always as (regexp_replace(email_norm, '\\+[^@]*@', '@')) stored");
+    // the member lookup and the exact address are not touched by the tag rule
+    expect(body).toContain('lower(btrim(u.email)) = v_email');
+  });
 });
