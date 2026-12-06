@@ -34,6 +34,28 @@ npm run test:bdd:seed     # @seed only (needs the seeded local database)
 npm run test:bdd:i18n     # @unit scenarios of testing/bdd/features/i18n.feature
 ```
 
+### Pending-scenario ratchet (Chore 10.1.16, #799)
+The `unit` and `seed` profiles run with `"strict": false`, so a pending or undefined step does not fail
+Cucumber. Their number may only go down: `testing/bdd/pending-baseline.json` lists, per profile, the count
+and every pending scenario as `feature path :: scenario name` (a scenario outline once per pending example).
+CI compares it with the JSON report (`reports/cucumber/<profile>.json`) in the `bdd` job (`unit`) and the
+`db` job (`seed`).
+
+```bash
+npm run test:bdd:unit && node scripts/cicd/lib/bddPendingRatchet.mjs unit
+npm run test:bdd:seed && node scripts/cicd/lib/bddPendingRatchet.mjs seed   # needs the seeded local database
+```
+
+The check fails when:
+- **a pending or undefined scenario is not in the baseline** (also when the count stays equal because another
+  one was implemented): implement it. For a renamed or moved scenario, rename its baseline entry.
+- **a baseline scenario is no longer pending** (implemented, retagged or deleted): replace the profile's entry
+  with the one the check prints, in the same PR.
+
+Never add entries or raise a count for new work. When every count is 0, set `"strict": true` in
+`cucumber.json` and drop the ratchet. `ci-gate` is strict already and needs no baseline; `ci`, `i18n` and
+`offline` are not run by CI as separate profiles.
+
 ### E2E Tests
 ```bash
 npm run test:e2e          # All E2E tests
