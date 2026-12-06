@@ -67,7 +67,7 @@ const accentRgb = (page: Page) =>
 test.describe('text field focus @fix-3', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('the New Playlist name field shows one focus cue: a 2 px accent underline, no box', async ({ page }) => {
+  test('the New Playlist name field shows one focus cue: a 2 px accent underline, no box', { tag: '@scenario:validation-1-text-field-shows-focus-cue' }, async ({ page }) => {
     await page.goto('/library/playlists/add');
     const name = page.getByRole('textbox', { name: /Playlist name/ });
     await name.focus();
@@ -83,7 +83,7 @@ test.describe('text field focus @fix-3', () => {
   });
 });
 
-test('a boxed text field keeps the visible 2 px focus outline and stacks nothing on it', async ({ page }) => {
+test('a boxed text field keeps the visible 2 px focus outline and stacks nothing on it', { tag: '@scenario:validation-1-text-field-shows-focus-cue' }, async ({ page }) => {
   await page.goto('/songs');
   const field = searchField(page);
   // A key press first puts the page in keyboard modality, so :focus-visible also applies on
@@ -105,7 +105,7 @@ test('a boxed text field keeps the visible 2 px focus outline and stacks nothing
 
 // ── Fix 4: the suggestions panel is part of the page flow ──────────────────────────────────────────────────
 test.describe('suggestions panel in the flow @fix-4', () => {
-  test('on the song list the panel pushes the list down instead of covering the first songs', async ({ page }) => {
+  test('on the song list the panel pushes the list down instead of covering the first songs', { tag: '@scenario:validation-1-search-suggestions-push-page-down' }, async ({ page }) => {
     await page.goto('/songs');
     const firstRow = page.getByTestId('song-row').first();
     await expect(firstRow).toBeVisible();
@@ -203,7 +203,7 @@ test.describe('search options @fix-5', () => {
 
 // ── Fix 7: song flags and the reader follow different rules ───────────────────────────────────────────────
 test.describe('song flags @fix-7', () => {
-  test('Original has chords, Simplified is lyrics only: showing Simplified has no Chords switch, the song is still found by the chords filter', async ({ page }) => {
+  test('Original has chords, Simplified is lyrics only: showing Simplified has no Chords switch, the song is still found by the chords filter', { tag: '@scenario:validation-1-showing-lyrics-only-version-hides' }, async ({ page }) => {
     await page.goto(`/songs/${IDS.song}`);
     const chordsSwitch = page.getByRole('switch', { name: 'Chords' });
     await expect(page.getByText('Fire in the')).toBeVisible();

@@ -47,12 +47,14 @@ Feature: UX v2 reader tools
     And older stored preferences without a speed get the default level
 
   @e2e
+  @scenario:6.1.10-musician-transposes-from-toolbar-phone
   Scenario: Musician transposes from the toolbar on a phone
     Given a musician on a seeded song in key E on a 390 x 844 viewport
     When they tap "Up a semitone" twice in the toolbar stepper next to the Chords switch
     Then the chords are two semitones higher and the song page shows "Key F#"
 
   @e2e
+  @scenario:6.1.10-row-44-px-controls-does
   Scenario: One row of 44 px controls that does not cover the lyrics
     Given a seeded song with chords on a 390 x 844 viewport
     Then the toolbar shows Chords, A−, A+ and Auto-scroll in one row, and the ⋮ menu is in the title bar
@@ -60,6 +62,7 @@ Feature: UX v2 reader tools
     And the lyrics start below the toolbar and the last line ends above the action bar
 
   @e2e
+  @scenario:6.1.10-auto-scroll-keeps-toolbar-reach
   Scenario: Auto-scroll keeps the toolbar in reach and pauses on a touch
     Given a seeded song with chords on a 390 x 844 viewport
     When I start auto-scroll
@@ -68,11 +71,13 @@ Feature: UX v2 reader tools
     Then auto-scroll is paused and the toolbar scrolls away with the page again
 
   @e2e
+  @scenario:6.1.10-members-guests-get-auto-scroll
   Scenario: Members and guests get auto-scroll but no transpose
     Given a member on a seeded song with chords on a 390 x 844 viewport
     Then "Auto-scroll" is in the toolbar and there is no transpose stepper
 
   @e2e
+  @scenario:6.1.10-stay-awake-indicator
   Scenario: Stay-awake indicator
     Given a browser that grants the screen wake lock
     When I open a seeded song

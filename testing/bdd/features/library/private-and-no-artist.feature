@@ -26,6 +26,7 @@ Feature: One word for private songs and for songs without an artist
     Then no song-visibility label uses the local word for "draft"
 
   @e2e
+  @scenario:issue-564-search-filter-popup
   Scenario: Search filter popup
     Given a signed-in member on /songs
     When they open the filter popup
@@ -33,6 +34,7 @@ Feature: One word for private songs and for songs without an artist
     And the word "Draft" does not appear
 
   @e2e
+  @scenario:issue-564-song-form
   Scenario: Song form
     Given a member on the Add Song form
     Then the save option for a song that is not public reads "Save as private"
@@ -59,6 +61,7 @@ Feature: One word for private songs and for songs without an artist
     And the admin artist fallback equals that locale's "No artist"
 
   @e2e
+  @scenario:issue-564-song-row-song-page
   Scenario: Song row and song page
     Given a public song with no author
     When a reader sees it in the song list or opens it
@@ -66,6 +69,7 @@ Feature: One word for private songs and for songs without an artist
     And it does not show "Traditional"
 
   @e2e
+  @scenario:issue-564-admin-detail
   Scenario: Admin detail
     Given an admin opens the member page of the owner of a song without an author
     Then the artist field shows "No artist"

@@ -16,7 +16,7 @@ const recent = (page: Page) => page.getByTestId('recently-added');
 test.describe('guest', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('first visit: welcome line, search field and Recently added are visible', async ({ page }) => {
+  test('first visit: welcome line, search field and Recently added are visible', { tag: '@scenario:6.1.28-first-visit' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome' })).toBeVisible();
@@ -33,7 +33,7 @@ test.describe('guest', () => {
     expect(field.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('the header has no second search field on Home (the inline one replaces it)', async ({ page }) => {
+  test('the header has no second search field on Home (the inline one replaces it)', { tag: '@scenario:6.1.28-search-field-home-guests' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(homeSearch(page)).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('guest', () => {
     await expect(page.locator('#app-navbar').getByRole('textbox')).toHaveCount(1);
   });
 
-  test('searching from Home opens the song list filtered by the term', async ({ page }) => {
+  test('searching from Home opens the song list filtered by the term', { tag: '@scenario:6.1.28-search-from-home' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(page.getByTestId('bottom-nav')).toBeVisible();
@@ -63,7 +63,7 @@ test.describe('guest', () => {
     await expect(page).toHaveURL(/\/songs\?category=/);
   });
 
-  test('a Recently added row opens the song', async ({ page }) => {
+  test('a Recently added row opens the song', { tag: '@scenario:6.1.28-recently-added-rows-open-song' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await recent(page).getByTestId('song-row').first().getByRole('link').first().click();
@@ -75,7 +75,7 @@ test.describe('member', () => {
   test.use({ storageState: ROLES.member.storage });
 
   // Story 6.1.36 (#488): members get the guest layout (Recently added, categories) under Your library.
-  test('keeps Your library and gets no welcome block', async ({ page }) => {
+  test('keeps Your library and gets no welcome block', { tag: '@scenario:6.1.28-members-keep-your-library' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(page.getByText('Your library')).toBeVisible();

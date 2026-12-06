@@ -994,6 +994,47 @@ GRANT ALL ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) TO serv
 COMMENT ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) IS 'Story 7.1.12 (#751): find or create the artist sub-categories for the given names (in order, blanks skipped); raises instead of dropping a name.';
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_finish_singer_invite(uuid, boolean)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_finish_singer_invite(p_invitation_id uuid, p_sent boolean) RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  UPDATE public.singer_invitations
+     SET status = CASE WHEN p_sent THEN 'sent' ELSE 'failed' END,
+         finished_at = now()
+   WHERE id = p_invitation_id
+     AND status = 'reserved';
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_finish_singer_invite(p_invitation_id uuid, p_sent boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_finish_singer_invite(p_invitation_id uuid, p_sent boolean) TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_forget_singer_invitations()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_forget_singer_invitations() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF OLD.email IS NOT NULL THEN
+    BEGIN
+      DELETE FROM public.singer_invitations
+       WHERE email_key = regexp_replace(lower(btrim(OLD.email)), '\+[^@]*@', '@');
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'fn_forget_singer_invitations: clean-up failed (SQLSTATE %)', SQLSTATE;
+    END;
+  END IF;
+  RETURN OLD;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_forget_singer_invitations() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_guard_catalog_slug()
 -- -----------------------------------------------------------------------------
 
@@ -1315,6 +1356,84 @@ GRANT ALL ON FUNCTION public.fn_is_suspended() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_is_suspended() TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_link_credited_recordings(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_link_credited_recordings(p_user_id uuid) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    SET lock_timeout TO '2s'
+    AS $$
+DECLARE
+  v_email text;
+  v_profile_name text;
+  v_linked integer;
+  v_owners jsonb;
+BEGIN
+  SELECT lower(btrim(u.email))
+    INTO v_email
+    FROM auth.users u
+   WHERE u.id = p_user_id
+     AND u.email_confirmed_at IS NOT NULL;
+
+  IF v_email IS NULL OR v_email = '' THEN
+    RETURN 0;
+  END IF;
+
+  SELECT nullif(btrim(p.full_name), '') INTO v_profile_name FROM public.profiles p WHERE p.id = p_user_id;
+
+  WITH linked AS (
+    UPDATE public.user_recordings ur
+       SET singer_profile_id = p_user_id,
+           singer_email = NULL
+     WHERE ur.singer_profile_id IS NULL
+       AND ur.singer_email IS NOT NULL
+       AND lower(btrim(ur.singer_email)) = v_email
+    RETURNING ur.id, ur.user_id, ur.song_version_id, ur.singer_name, ur.created_at
+  ), per_owner AS (
+    SELECT l.user_id,
+           count(*)::integer AS recording_count,
+           (array_agg(l.id ORDER BY l.created_at, l.id))[1] AS recording_id,
+           (array_agg(sv.composition_id ORDER BY l.created_at, l.id))[1] AS composition_id,
+           (array_agg(nullif(btrim(l.singer_name), '') ORDER BY l.created_at, l.id)
+              FILTER (WHERE nullif(btrim(l.singer_name), '') IS NOT NULL AND l.singer_name NOT LIKE '%@%'))[1] AS singer_name
+      FROM linked l
+      LEFT JOIN public.song_versions sv ON sv.id = l.song_version_id
+     GROUP BY l.user_id
+  )
+  SELECT coalesce(sum(po.recording_count), 0)::integer,
+         coalesce(jsonb_agg(to_jsonb(po)), '[]'::jsonb)
+    INTO v_linked, v_owners
+    FROM per_owner po;
+
+  IF v_linked > 0 THEN
+    BEGIN
+      INSERT INTO public.notifications (user_id, actor_id, type, recording_id, composition_id, metadata)
+      SELECT o.user_id,
+             p_user_id,
+             'credited_singer_linked',
+             o.recording_id,
+             o.composition_id,
+             jsonb_build_object(
+               'singer_name', coalesce(o.singer_name, CASE WHEN v_profile_name LIKE '%@%' THEN NULL ELSE v_profile_name END, ''),
+               'recording_count', o.recording_count
+             )
+        FROM jsonb_to_recordset(v_owners)
+             AS o(user_id uuid, recording_id uuid, composition_id uuid, singer_name text, recording_count integer)
+       WHERE o.user_id <> p_user_id;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'fn_link_credited_recordings: notifying the owners failed (SQLSTATE %)', SQLSTATE;
+    END;
+  END IF;
+
+  RETURN v_linked;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_link_credited_recordings(p_user_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_link_credited_recordings(p_user_id uuid) TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_link_song_as_version(uuid, uuid)
 -- -----------------------------------------------------------------------------
 
@@ -1612,6 +1731,30 @@ END;
 $$;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_on_auth_user_email_confirmed()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_on_auth_user_email_confirmed() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    SET lock_timeout TO '2s'
+    AS $$
+BEGIN
+  -- Linking is a convenience: whatever goes wrong here must never block a sign-up or a confirmation.
+  -- The block is a subtransaction, so a failure leaves no half-done link. The WARNING carries the
+  -- SQLSTATE and the account id only: the error text could contain an address.
+  BEGIN
+    PERFORM public.fn_link_credited_recordings(NEW.id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'link credited recordings failed for account % (SQLSTATE %)', NEW.id, SQLSTATE;
+  END;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_on_auth_user_email_confirmed() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_open_song_link_suggestion_count()
 -- -----------------------------------------------------------------------------
 
@@ -1703,6 +1846,150 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_preview_song_link_suggestion(p_id uuid, p_swap boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_preview_song_link_suggestion(p_id uuid, p_swap boolean) TO authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_process_singer_invite(uuid, uuid, boolean)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+DECLARE
+  c_retry_window constant interval := interval '30 days';
+  c_daily_limit constant integer := 5;
+  v_email text;
+  v_key text;
+  v_profile uuid;
+  v_composition_title text;
+  v_owner_name text;
+  v_member uuid;
+  v_linked boolean;
+  v_id uuid;
+BEGIN
+  IF p_user_id IS NULL OR p_recording_id IS NULL THEN
+    RETURN jsonb_build_object('outcome', 'none');
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_user_id AND p.status = 'suspended') THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
+
+  -- Requests of one member are handled one after the other, and so are requests for one address, so the
+  -- limits hold when several arrive at the same moment (a counter that is read and then written would let
+  -- them all through). Fixed order: member first, address second, so two requests can never wait for
+  -- each other. The locks are released at the end of the transaction.
+  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.member:' || p_user_id::text, 0));
+
+  -- An address is not kept for ever: the 30-day rule needs a month, so a record older than a year goes.
+  DELETE FROM public.singer_invitations WHERE created_at < now() - interval '1 year';
+
+  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
+    INTO v_email, v_profile, v_composition_title
+    FROM public.user_recordings ur
+    LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+    LEFT JOIN public.compositions c ON c.id = sv.composition_id
+   WHERE ur.id = p_recording_id
+     AND ur.user_id = p_user_id;
+
+  -- Exactly ONE plain address (letters, digits, the usual signs, dot-separated labels, no quotes, no brackets,
+  -- no comma, colon or semicolon). Anything else would be read by a mail library as an address list or as a
+  -- name plus an address: it would reach the same mailbox, get round the 30-day rule and carry member-typed
+  -- text into the recipient name. The attribution stays saved; it just invites nobody.
+  IF NOT FOUND OR v_profile IS NOT NULL OR v_email IS NULL
+     OR char_length(v_email) > 254
+     OR v_email !~ '^[a-z0-9.!#$%&''*+/=?^_{|}~-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' THEN
+    RETURN jsonb_build_object('outcome', 'none');
+  END IF;
+
+  -- One lock per mailbox (without the +tag), so two requests for user+1@x and user+2@x wait for each other.
+  v_key := regexp_replace(v_email, '\+[^@]*@', '@');
+  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:' || v_key, 0));
+
+  -- At most 5 lookups per member per rolling day, whatever came of them (a failed send and a member link
+  -- count too), so nobody can test addresses in bulk. Over the limit nothing is looked up and nothing is
+  -- recorded; the attribution is saved all the same.
+  IF (SELECT count(*) FROM public.singer_invitations i
+       WHERE i.inviter_id = p_user_id AND i.created_at > now() - interval '24 hours') >= c_daily_limit THEN
+    RETURN jsonb_build_object('outcome', 'limit');
+  END IF;
+
+  -- An address that belongs to a confirmed member links that member's profile (the same function the
+  -- confirmation trigger uses) and sends nothing. The result is the same shape and wording as for any
+  -- other address towards the caller; only this server-side outcome differs.
+  SELECT u.id INTO v_member
+    FROM auth.users u
+   WHERE lower(btrim(u.email)) = v_email
+     AND u.email_confirmed_at IS NOT NULL
+   ORDER BY u.created_at
+   LIMIT 1;
+
+  IF v_member IS NOT NULL THEN
+    v_linked := true;
+    BEGIN
+      PERFORM public.fn_link_credited_recordings(v_member);
+    EXCEPTION WHEN OTHERS THEN
+      -- Never the address in the message: the SQLSTATE and the take only.
+      v_linked := false;
+      RAISE WARNING 'fn_process_singer_invite: linking take % failed (SQLSTATE %)', p_recording_id, SQLSTATE;
+    END;
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
+    RETURN jsonb_build_object('outcome', 'linked');
+  END IF;
+
+  -- The same owner, take and address are not invited again while the first invitation stands. This comes AFTER
+  -- the limit and the member lookup: a person who signed up since (or a member who was linked, then removed)
+  -- is linked now, not ignored for 30 days, and the lookup stays behind the daily limit.
+  IF EXISTS (
+    SELECT 1 FROM public.singer_invitations i
+     WHERE i.inviter_id = p_user_id AND i.recording_id = p_recording_id AND i.email_norm = v_email
+       AND i.created_at > now() - c_retry_window
+       AND i.status IN ('sent', 'reserved')
+  ) THEN
+    RETURN jsonb_build_object('outcome', 'unchanged');
+  END IF;
+
+  -- One invitation per mailbox (the address without its +tag) per 30 days, whoever the owner is. A sent invitation counts, and so does a
+  -- reserved one however old it is: nobody recorded how its send ended, so the mail may well have gone out,
+  -- and one mail too few is better than a second one to a stranger. Only a send that definitely failed
+  -- (recorded as failed) frees the address. The attribution is saved either way, and the caller cannot tell
+  -- this from any other outcome.
+  IF EXISTS (
+    SELECT 1 FROM public.singer_invitations i
+     WHERE i.email_key = v_key
+       AND i.created_at > now() - c_retry_window
+       AND i.status IN ('sent', 'reserved')
+  ) THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'suppressed', now());
+    RETURN jsonb_build_object('outcome', 'suppressed');
+  END IF;
+
+  IF NOT p_can_send THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
+    VALUES (p_user_id, p_recording_id, v_email, 'skipped');
+    RETURN jsonb_build_object('outcome', 'skipped');
+  END IF;
+
+  INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
+  VALUES (p_user_id, p_recording_id, v_email, 'reserved')
+  RETURNING id INTO v_id;
+
+  SELECT nullif(btrim(p.full_name), '') INTO v_owner_name FROM public.profiles p WHERE p.id = p_user_id;
+
+  RETURN jsonb_build_object(
+    'outcome', 'reserved',
+    'invitation_id', v_id,
+    'email', v_email,
+    'owner_name', v_owner_name,
+    'song_title', v_composition_title
+  );
+END;
+$_$;
+
+REVOKE ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_recompute_song_flags(uuid)
@@ -1891,6 +2178,39 @@ $_$;
 
 REVOKE ALL ON FUNCTION public.fn_resolve_pat(p_token_hash text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_resolve_pat(p_token_hash text) TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_restore_credited_recordings(uuid, text)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_restore_credited_recordings(p_user_id uuid, p_email text) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    SET lock_timeout TO '2s'
+    AS $$
+DECLARE
+  v_restored integer;
+BEGIN
+  IF p_user_id IS NULL OR nullif(btrim(p_email), '') IS NULL THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.user_recordings ur
+     SET singer_profile_id = NULL,
+         singer_email = lower(btrim(p_email))
+   WHERE ur.singer_profile_id = p_user_id;
+  GET DIAGNOSTICS v_restored = ROW_COUNT;
+
+  DELETE FROM public.notifications n
+   WHERE n.actor_id = p_user_id
+     AND n.type = 'credited_singer_linked';
+
+  RETURN v_restored;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_restore_credited_recordings(p_user_id uuid, p_email text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_restore_credited_recordings(p_user_id uuid, p_email text) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_search_filter_counts()
@@ -2422,6 +2742,31 @@ GRANT ALL ON FUNCTION public.own_recording_singer_emails(p_recording_ids uuid[])
 GRANT ALL ON FUNCTION public.own_recording_singer_emails(p_recording_ids uuid[]) TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.own_recording_singer_invited(uuid[])
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.own_recording_singer_invited(p_recording_ids uuid[]) RETURNS TABLE(recording_id uuid)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT ur.id
+    FROM public.user_recordings ur
+   WHERE ur.id = ANY (p_recording_ids)
+     AND ur.user_id = auth.uid()
+     AND ur.singer_profile_id IS NULL
+     AND ur.singer_email IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM public.singer_invitations i
+        WHERE i.inviter_id = auth.uid()
+          AND i.status IN ('sent', 'suppressed')
+          AND i.email_norm = lower(btrim(ur.singer_email))
+     );
+$$;
+
+REVOKE ALL ON FUNCTION public.own_recording_singer_invited(p_recording_ids uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.own_recording_singer_invited(p_recording_ids uuid[]) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.search_users_for_sharing(text)
 -- -----------------------------------------------------------------------------
 
@@ -2674,7 +3019,7 @@ CREATE TABLE public.notifications (
     metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     read_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT notifications_type_check CHECK ((type = ANY (ARRAY['recording_shared'::text, 'link_suggestion_accepted'::text, 'link_suggestion_declined'::text])))
+    CONSTRAINT notifications_type_check CHECK ((type = ANY (ARRAY['recording_shared'::text, 'link_suggestion_accepted'::text, 'link_suggestion_declined'::text, 'credited_singer_linked'::text])))
 );
 
 ALTER TABLE ONLY public.notifications
@@ -2929,6 +3274,8 @@ ALTER TABLE ONLY public.profiles
 ALTER TABLE ONLY public.profiles
     ADD CONSTRAINT profiles_suspended_by_fkey FOREIGN KEY (suspended_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
 
+CREATE TRIGGER trg_forget_singer_invitations AFTER DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_forget_singer_invitations();
+
 CREATE TRIGGER trg_guard_last_active_admin BEFORE UPDATE OF role, status ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_guard_last_active_admin();
 
 CREATE TRIGGER trg_guard_profile_fields BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_guard_profile_fields();
@@ -3009,6 +3356,47 @@ CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS R
 GRANT ALL ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
 GRANT SELECT ON TABLE public.recording_shares TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Table public.singer_invitations
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.singer_invitations (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    inviter_id uuid,
+    recording_id uuid,
+    email_norm text NOT NULL,
+    email_key text GENERATED ALWAYS AS (regexp_replace(email_norm, '\+[^@]*@'::text, '@'::text)) STORED,
+    status text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone,
+    CONSTRAINT singer_invitations_status_check CHECK ((status = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text, 'linked'::text, 'suppressed'::text, 'skipped'::text])))
+);
+
+ALTER TABLE ONLY public.singer_invitations
+    ADD CONSTRAINT singer_invitations_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.singer_invitations
+    ADD CONSTRAINT singer_invitations_inviter_id_fkey FOREIGN KEY (inviter_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.singer_invitations
+    ADD CONSTRAINT singer_invitations_recording_id_fkey FOREIGN KEY (recording_id) REFERENCES public.user_recordings(id) ON DELETE SET NULL;
+
+CREATE INDEX idx_singer_invitations_email ON public.singer_invitations USING btree (email_norm, created_at DESC);
+
+CREATE INDEX idx_singer_invitations_email_key ON public.singer_invitations USING btree (email_key, created_at DESC);
+
+CREATE INDEX idx_singer_invitations_inviter ON public.singer_invitations USING btree (inviter_id, created_at DESC);
+
+CREATE INDEX idx_singer_invitations_recording ON public.singer_invitations USING btree (recording_id) WHERE (recording_id IS NOT NULL);
+
+ALTER TABLE public.singer_invitations ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.singer_invitations AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.singer_invitations AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.singer_invitations AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 -- -----------------------------------------------------------------------------
 -- Table public.song_category_map
@@ -3495,6 +3883,8 @@ ALTER TABLE ONLY public.user_recordings
 ALTER TABLE ONLY public.user_recordings
     ADD CONSTRAINT user_recordings_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
+CREATE INDEX idx_user_recordings_credited_email ON public.user_recordings USING btree (lower(btrim(singer_email))) WHERE ((singer_profile_id IS NULL) AND (singer_email IS NOT NULL));
+
 CREATE INDEX idx_user_recordings_public ON public.user_recordings USING btree (song_version_id) WHERE (is_public = true);
 
 CREATE INDEX idx_user_recordings_singer ON public.user_recordings USING btree (singer_profile_id) WHERE (singer_profile_id IS NOT NULL);
@@ -3621,6 +4011,10 @@ CREATE VIEW public.song_with_categories WITH (security_invoker='true') AS
 -- -----------------------------------------------------------------------------
 
 CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+CREATE TRIGGER on_auth_user_created_link_recordings AFTER INSERT ON auth.users FOR EACH ROW WHEN ((new.email_confirmed_at IS NOT NULL)) EXECUTE FUNCTION public.fn_on_auth_user_email_confirmed();
+
+CREATE TRIGGER on_auth_user_email_confirmed_link_recordings AFTER UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW WHEN (((old.email_confirmed_at IS NULL) AND (new.email_confirmed_at IS NOT NULL))) EXECUTE FUNCTION public.fn_on_auth_user_email_confirmed();
 
 -- -----------------------------------------------------------------------------
 -- Managed table storage.objects

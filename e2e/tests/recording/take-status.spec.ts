@@ -9,7 +9,9 @@ import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * Gherkin: testing/bdd/features/ux-v2-take-status.feature (@e2e).
  *
  * The member owns a public take that is shared with two people and attributed to a
- * singer without an account. Fixed ids; e2e/global-teardown.ts removes the rows.
+ * singer without an account, with an e-mail address that was sent an invitation ("Pending invite" is only
+ * shown for an invitation that really went out, Story 3.6.7, #674). Fixed ids; e2e/global-teardown.ts removes
+ * the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ timeout: 90_000 });
@@ -18,6 +20,7 @@ const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const SONG_TITLE = 'E2E Take Status Song';
 const TAKE = 'E2E Status Take';
+const SINGER_EMAIL = 'e2e-status-ana@sfs.example';
 
 test.beforeAll(async () => {
   const client = new pg.Client({ connectionString: DATABASE_URL });
@@ -47,11 +50,19 @@ test.beforeAll(async () => {
     await client.query(
       `INSERT INTO public.user_recordings
          (id, user_id, song_version_id, recording_name, storage_path, duration_seconds,
-          is_public, singer_consent_confirmed, singer_name)
-       VALUES ($1, $2, $3, $4, $5, 42, true, true, 'E2E Ana')
-       ON CONFLICT (id) DO UPDATE SET is_public = true, singer_name = 'E2E Ana', recording_name = EXCLUDED.recording_name`,
-      [IDS.take, member, IDS.version, TAKE, `e2e-take-status/${IDS.take}.webm`]
+          is_public, singer_consent_confirmed, singer_name, singer_email)
+       VALUES ($1, $2, $3, $4, $5, 42, true, true, 'E2E Ana', $6)
+       ON CONFLICT (id) DO UPDATE SET is_public = true, singer_name = 'E2E Ana', singer_email = $6, recording_name = EXCLUDED.recording_name`,
+      [IDS.take, member, IDS.version, TAKE, `e2e-take-status/${IDS.take}.webm`, SINGER_EMAIL]
     );
+    // An invitation that really went out, decided the way the app decides it (records of earlier runs first).
+    await client.query('DELETE FROM public.singer_invitations WHERE email_norm = $1', [SINGER_EMAIL]);
+    const { rows: decided } = await client.query<{ res: { outcome: string; invitation_id?: string } }>(
+      'SELECT public.fn_process_singer_invite($1, $2, true) AS res',
+      [member, IDS.take]
+    );
+    if (decided[0].res.outcome !== 'reserved') throw new Error(`Expected a reserved invitation, got ${decided[0].res.outcome}`);
+    await client.query('SELECT public.fn_finish_singer_invite($1, true)', [decided[0].res.invitation_id]);
     for (const user of [gatekeeper, musician]) {
       await client.query(
         `INSERT INTO public.recording_shares (recording_id, shared_with_user_id)
@@ -69,7 +80,7 @@ async function openRecordTab(page: Page) {
   await openPracticeRecordTab(page);
 }
 
-test('take status: a public take shared with two people says so in words', async ({ page }) => {
+test('take status: a public take shared with two people says so in words', { tag: '@scenario:6.1.16-status-readable-phone-without-hovering' }, async ({ page }) => {
   await openRecordTab(page);
 
   const row = page.locator('[data-recording-id]', { hasText: TAKE });

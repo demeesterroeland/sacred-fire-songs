@@ -42,6 +42,7 @@ export default async function globalTeardown(): Promise<void> {
     await client.query('DELETE FROM public.compositions WHERE id = $1', [shared.song]);
     const status = TAKE_STATUS_FIXTURE_IDS;
     await client.query('DELETE FROM public.user_recordings WHERE id = $1', [status.take]);
+    await client.query("DELETE FROM public.singer_invitations WHERE email_norm = 'e2e-status-ana@sfs.example'");
     await client.query('DELETE FROM public.song_versions WHERE id = $1', [status.version]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [status.song]);
     const actions = TAKE_ACTIONS_FIXTURE_IDS;

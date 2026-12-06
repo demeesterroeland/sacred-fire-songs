@@ -22,6 +22,7 @@ Feature: The Supabase API proxy passes redirects to the browser
 
   # Playwright: e2e/tests/auth-magic-link-proxy.spec.ts (local Supabase stack and its mail catcher)
   @e2e
+  @scenario:bug-623-magic-link-opened-through-proxy
   Scenario: A magic link opened through the proxy signs the user in
     Given a member asks for a magic link on the sign-in page
     When the member opens the emailed verify link through the app's proxy

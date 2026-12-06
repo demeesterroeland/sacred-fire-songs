@@ -15,6 +15,8 @@ const DATABASE_CONTRACTS = [
 const PG_TAP_SUITES = [
   'api_privileges.test.sql',
   'artists.test.sql',
+  'invite_credited_singer.test.sql',
+  'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',

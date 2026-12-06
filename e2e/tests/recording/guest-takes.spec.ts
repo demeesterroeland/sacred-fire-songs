@@ -86,7 +86,7 @@ test.beforeEach(async ({}, testInfo) => {
   test.skip(!/mobile/.test(testInfo.project.name), 'phone project only');
 });
 
-test('a guest sees a public take on the Listen tab, read only, and can play it', async ({ page }) => {
+test('a guest sees a public take on the Listen tab, read only, and can play it', { tag: '@scenario:6.1.21-guests-hear-public-takes-listen' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.guestSong}`);
   await clickPractice(page);
   await expect(page.getByTestId('practice-drawer')).toBeVisible({ timeout: 10_000 });
@@ -111,14 +111,14 @@ test('a guest sees a public take on the Listen tab, read only, and can play it',
   await expect(page.getByTestId('guest-gate').first()).toBeVisible();
 });
 
-test('a song without public takes shows an empty state to a guest', async ({ page }) => {
+test('a song without public takes shows an empty state to a guest', { tag: '@scenario:6.1.21-guests-hear-public-takes-listen' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.emptySong}`);
   await clickPractice(page);
   await expect(page.getByTestId('practice-drawer')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('guest-public-takes-empty')).toHaveText('No public recordings of this song yet.', { timeout: 15_000 });
 });
 
-test('a take link opens a guest on Listen with that take highlighted, in view and playable', async ({ page }) => {
+test('a take link opens a guest on Listen with that take highlighted, in view and playable', { tag: '@scenario:6.1.21-take-link-opens-guest-take' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.guestSong}?recording=${IDS.guestTake}`);
   await expect(page.getByTestId('practice-drawer')).toBeVisible({ timeout: 15_000 });
   // Listen, not the Record gate.
@@ -142,7 +142,7 @@ test('a link to a take that is not there keeps the sign-in prompt of the Record 
 test.describe('on a wide screen', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('Practice opens a guest on Listen, not on the Record gate', async ({ page }) => {
+  test('Practice opens a guest on Listen, not on the Record gate', { tag: '@scenario:6.1.21-practice-wide-screen-opens-guest' }, async ({ page }) => {
     await page.goto(`/songs/${IDS.guestSong}`);
     await clickPractice(page);
     await expect(page.getByTestId('practice-drawer')).toBeVisible({ timeout: 10_000 });

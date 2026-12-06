@@ -34,8 +34,13 @@ describe('TakeStatusPills', () => {
     expect(screen.getByText('Verified musician')).toBeTruthy();
   });
 
+  it('shows "Singer not linked" as text', () => {
+    render(<TakeStatusPills pills={[{ kind: 'unlinked' }]} />);
+    expect(screen.getByText('Singer not linked')).toBeTruthy();
+  });
+
   it('has no title-only semantics: no title attribute, icons are decorative', () => {
-    const { container } = render(<TakeStatusPills pills={[{ kind: 'public' }, { kind: 'shared', count: 2 }, { kind: 'pending' }, { kind: 'verified' }]} />);
+    const { container } = render(<TakeStatusPills pills={[{ kind: 'public' }, { kind: 'shared', count: 2 }, { kind: 'pending' }, { kind: 'unlinked' }, { kind: 'verified' }]} />);
     expect(container.querySelectorAll('[title]')).toHaveLength(0);
     expect(container.querySelectorAll('title')).toHaveLength(0);
     for (const svg of container.querySelectorAll('svg')) expect(svg.getAttribute('aria-hidden')).toBe('true');
@@ -57,7 +62,7 @@ describe('TakeStatusPills', () => {
 });
 
 describe('status keys in every locale', () => {
-  const keys = ['recording.status.public', 'recording.status.shared', 'recording.status.pending', 'recording.status.verified', 'recording.status.sharedLabel'];
+  const keys = ['recording.status.public', 'recording.status.shared', 'recording.status.pending', 'recording.status.unlinked', 'recording.status.verified', 'recording.status.sharedLabel'];
   it.each(keys)('%s exists in all locales; shared keeps the {count} placeholder', (key) => {
     for (const locale of SUPPORTED_LOCALES) {
       const v = (DICTIONARIES[locale] as Record<string, string>)[key];

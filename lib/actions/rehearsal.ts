@@ -38,6 +38,11 @@ export interface UserRecording {
   singer_consent_confirmed?: boolean;
   singer_profile_id?: string | null;
   singer_name?: string | null;
+  /**
+   * Owner only: an invitation was really sent to this take's singer address (Story 3.6.7, #674).
+   * Set by getUserRecordings; never says anything about invitations of other owners.
+   */
+  singer_invited?: boolean;
   created_at: string;
   audioUrl?: string; // Resolved temporary signed URL or public URL
   is_owner?: boolean;
@@ -160,6 +165,22 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
     for (const id of otherOwnerIds) ownerNames.set(id, sharedByName({ full_name: names.get(id) }));
   }
 
+  // "Pending invite" only for an invitation that was really sent (Story 3.6.7, #674): ask the owner-only
+  // database function about the owner's own takes that name a singer who has no profile. It never says
+  // anything about invitations of other owners; if the question fails, the take shows "Singer not linked".
+  const invitedIds = new Set<string>();
+  const askIds = user
+    ? rawRecordings.filter((r) => r.user_id === user.id && !r.singer_profile_id && !!r.singer_name).map((r) => r.id)
+    : [];
+  if (askIds.length > 0) {
+    const { data: invited, error: invitedError } = await supabase.rpc("own_recording_singer_invited", { p_recording_ids: askIds });
+    if (invitedError) {
+      console.error("[rehearsal] RPC own_recording_singer_invited error:", invitedError);
+    } else {
+      for (const row of (invited ?? []) as { recording_id: string }[]) invitedIds.add(row.recording_id);
+    }
+  }
+
   // Create temporary signed URLs for each recording since the rehearsals bucket is private
   const recordingsWithUrls = await Promise.all(
     rawRecordings.map(async (rec) => {
@@ -174,6 +195,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
         : null;
 
       const sharedWith = isOwner ? sharesMap.get(rec.id) || [] : undefined;
+      const singerInvited = invitedIds.has(rec.id) ? true : undefined;
       const sharedByNameFor = isShared ? ownerNames.get(rec.user_id) ?? null : undefined;
 
       if (!rec.storage_path) {
@@ -184,6 +206,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
           can_download: canDownload,
           can_share: canShare,
           singer_profile: singerProfile,
+          singer_invited: singerInvited,
           shared_with: sharedWith,
           shared_by_name: sharedByNameFor,
         };
@@ -203,6 +226,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
             can_download: canDownload,
             can_share: canShare,
             singer_profile: singerProfile,
+            singer_invited: singerInvited,
             shared_with: sharedWith,
           shared_by_name: sharedByNameFor,
           };
@@ -216,6 +240,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
           can_download: canDownload,
           can_share: canShare,
           singer_profile: singerProfile,
+          singer_invited: singerInvited,
           shared_with: sharedWith,
           shared_by_name: sharedByNameFor,
         };
@@ -228,6 +253,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
           can_download: canDownload,
           can_share: canShare,
           singer_profile: singerProfile,
+          singer_invited: singerInvited,
           shared_with: sharedWith,
           shared_by_name: sharedByNameFor,
         };
@@ -692,41 +718,7 @@ export async function unpublishRecording(
   return { success: true };
 }
 
-// 11. Update singer attribution (owner only)
-export async function updateSingerAttribution(
-  recordingId: string,
-  attribution: {
-    singerProfileId?: string | null;
-    singerName?: string | null;
-    /** Leave out (undefined) to keep the stored address. */
-    singerEmail?: string | null;
-  }
-): Promise<{ success: boolean; error?: string }> {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { success: false, error: "Not authenticated" };
-  }
-
-  const { error } = await supabase
-    .from("user_recordings")
-    .update({
-      singer_profile_id: attribution.singerProfileId || null,
-      singer_name: attribution.singerName?.trim() || null,
-      ...(attribution.singerEmail === undefined
-        ? {}
-        : { singer_email: attribution.singerEmail?.trim() || null }),
-    })
-    .eq("id", recordingId)
-    .eq("user_id", user.id);
-
-  if (error) {
-    console.error("[rehearsal] Error updating singer attribution:", error);
-    return { success: false, error: error.message };
-  }
-
-  return { success: true };
-}
+// 11. Singer attribution is saved by the server action in lib/actions/singerAttribution.ts (Story 3.6.7, #674).
 
 // 12. Strict DRM-lite download URL check: only owner may download
 export async function getRecordingDownloadUrl(

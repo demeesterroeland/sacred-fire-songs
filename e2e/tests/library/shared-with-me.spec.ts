@@ -98,7 +98,7 @@ async function bellUnread(page: Page): Promise<number> {
   return Number(/\((\d+) unread\)/.exec(label)?.[1] ?? 0);
 }
 
-test('the bell and the account menu say there is a new shared take; Library pages have no "Shared with me" row', async ({ page }) => {
+test('the bell and the account menu say there is a new shared take; Library pages have no "Shared with me" row', { tag: '@scenario:6.1.19-recipient-sees-badge-opens-song' }, async ({ page }) => {
   await page.goto('/library/playlists');
 
   await expect(bell(page)).toHaveAttribute('aria-label', /\(\d+ unread\)/, { timeout: 15_000 });
@@ -118,7 +118,7 @@ test('the bell and the account menu say there is a new shared take; Library page
   expect((await menuEntry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test('"Shared with me" lists the song with the sharer; opening it and the Practice drawer clears the badge', async ({ page }) => {
+test('"Shared with me" lists the song with the sharer; opening it and the Practice drawer clears the badge', { tag: '@scenario:6.1.19-recipient-sees-badge-opens-song' }, async ({ page }) => {
   await page.goto('/library/shared');
 
   const row = page.getByTestId('shared-with-me-row').filter({ hasText: SONG_TITLE });
@@ -146,7 +146,7 @@ test('"Shared with me" lists the song with the sharer; opening it and the Practi
   await expect(page.getByTestId('shared-with-me-unread')).toHaveCount(0);
 });
 
-test('opening Practice on the song page marks that song read and drops the bell badge', async ({ page }) => {
+test('opening Practice on the song page marks that song read and drops the bell badge', { tag: '@scenario:6.1.19-recipient-sees-badge-opens-song' }, async ({ page }) => {
   await shareFresh();
   await page.goto(`/songs/${IDS.song}`);
   await expect.poll(() => bellUnread(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(1);

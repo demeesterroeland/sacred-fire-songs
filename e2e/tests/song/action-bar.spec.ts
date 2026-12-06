@@ -81,7 +81,7 @@ test.describe('Member @story-6.1.9', () => {
     await expect(page.getByRole('button', { name: 'Upload File' })).toBeVisible({ timeout: 10_000 });
   });
 
-  test('two taps to the recorder when the song has media: Practice → Record', async ({ page }) => {
+  test('two taps to the recorder when the song has media: Practice → Record', { tag: '@scenario:6.1.9-two-taps-recorder' }, async ({ page }) => {
     await openSong(page, withMedia);
     await page.getByTestId('song-action-practice').click(); // tap 1: opens on Listen
     await expect(page.getByTestId('practice-tab-listen')).toBeVisible({ timeout: 10_000 });
@@ -179,7 +179,7 @@ test.describe('Member @story-6.1.9', () => {
 });
 
 test.describe('Guest @story-6.1.9', () => {
-  test('the heart opens the favourites gate with the current path in next=', async ({ page }) => {
+  test('the heart opens the favourites gate with the current path in next=', { tag: '@scenario:6.1.9-guest-taps-heart' }, async ({ page }) => {
     await openSong(page, withoutMedia);
     await page.getByTestId('song-action-favorite').click();
     const gate = page.locator('[data-testid="guest-gate"][data-feature="favourites"]');

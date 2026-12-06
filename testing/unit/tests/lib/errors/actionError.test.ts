@@ -35,6 +35,9 @@ describe('actionErrorMessage', () => {
     ['Cannot share recording with yourself.', 'errors.shareWithSelf'],
     ['Only the song owner or an admin can publish this song.', 'errors.notSongOwner'],
     ['Singer consent must be explicitly confirmed before publishing publicly.', 'errors.consentRequired'],
+    ['This account is suspended', 'errors.auth.accountSuspended'],
+    ['The singer of this take changed in the meantime.', 'recording.attribution.changedMeanwhile'],
+    ['The singer details are too long.', 'recording.attribution.tooLong'],
     ['This song is private, so this take has no audience yet. Make the song public first, then publish the take.', 'recording.publish.errorSongPrivate'],
   ])('%s → %s', (error, key) => {
     expect(actionErrorMessage(error, t)).toBe(`T:${key}`);

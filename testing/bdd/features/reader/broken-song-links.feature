@@ -21,17 +21,20 @@ Feature: Broken song links
     And it logs the error to the console without rendering songError.message
 
   @e2e
+  @scenario:issue-578-malformed-id
   Scenario: Malformed id
     Given a visitor opens /songs/xyz
     Then they see the not-found page
     And no Retry button is shown
 
   @e2e
+  @scenario:issue-578-valid-but-missing-id
   Scenario: Valid but missing id
     Given a visitor opens /songs/00000000-0000-4000-8000-000000000000
     Then they see the same not-found page
 
   @e2e
+  @scenario:issue-578-real-load-failure
   Scenario: Real load failure
     Given the song request fails for another reason
     Then the page shows a translated error with Retry

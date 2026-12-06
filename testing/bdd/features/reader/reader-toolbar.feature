@@ -25,6 +25,7 @@ Feature: UX v2 reader toolbar
     And unreadable stored preferences give the defaults
 
   @e2e
+  @scenario:6.1.6-text-size-persists-across-reload
   Scenario: Text size persists across reload
     Given a seeded song with chords on a 390 x 844 viewport
     When I press A+ twice
@@ -32,6 +33,7 @@ Feature: UX v2 reader toolbar
     And after a reload the lyrics keep that size
 
   @e2e
+  @scenario:6.1.6-chords-off-hides-chord-layer
   Scenario: Chords off hides the chord layer without merging lines
     Given a seeded song with chords on a 390 x 844 viewport
     When I switch Chords off

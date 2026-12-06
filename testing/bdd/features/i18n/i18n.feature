@@ -244,6 +244,7 @@ Feature: Interface language
   Rule: The interface follows the choice in the browser
 
     @e2e @i18n
+    @scenario:i18n-01-unsupported-browser-language
     Scenario: I18N-01 An unsupported browser language shows English
       Given a guest whose browser language is "de-DE" and who never chose a language
       When the guest opens "/songs"
@@ -252,12 +253,14 @@ Feature: Interface language
       # e2e/tests/i18n.spec.ts
 
     @e2e @i18n
+    @scenario:i18n-02-dutch-browser-gets
     Scenario: I18N-02 A Dutch browser gets Dutch from the first server render
       Given a guest whose browser language is "nl-BE" and who never chose a language
       When the guest requests "/songs"
       Then the server HTML has lang "nl" and contains "Recent bekeken"
 
     @e2e @i18n
+    @scenario:i18n-03-guest-switches-dutch
     Scenario: I18N-03 A guest switches to Dutch from the sidebar
       Given a guest whose browser language is "en-US"
       When the guest opens "/songs" and presses "NL" in the sidebar language switcher
@@ -266,24 +269,28 @@ Feature: Interface language
       And "NL" is marked as pressed
 
     @e2e @i18n
+    @scenario:i18n-04-choice-survives-reload
     Scenario: I18N-04 The choice survives a reload and navigation
       Given a guest who switched to Dutch
       When the guest reloads the page and opens "/library/playlists"
       Then the interface is still Dutch
 
     @e2e @i18n
+    @scenario:i18n-04-members-choice-survives
     Scenario: I18N-04 A member's choice survives signing out and in again
       Given a member who switched to Dutch in Account, Preferences
       When the member signs out and signs in again
       Then the interface is still Dutch
 
     @e2e @i18n
+    @scenario:i18n-05-no-hydration-mismatch
     Scenario: I18N-05 No hydration mismatch with Dutch selected
       Given a guest who switched to Dutch
       When the guest reloads "/songs"
       Then the browser console shows no hydration error
 
     @e2e @i18n
+    @scenario:i18n-10-song-content-not
     Scenario: I18N-10 Song content is not translated
       Given a guest who switched to Dutch
       When the guest opens a song from the list

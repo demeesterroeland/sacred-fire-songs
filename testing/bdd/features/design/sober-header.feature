@@ -39,6 +39,7 @@ Feature: Sober colours in the header, the user menu and the notifications
     And the badge uses the accent token
 
   @e2e
+  @scenario:6.1.35-user-menu-notifications-stay-readable
   Scenario: The user menu and the notifications stay readable in light and dark mode
     Given a member opens the user menu or the notifications
     When I switch between light and dark mode

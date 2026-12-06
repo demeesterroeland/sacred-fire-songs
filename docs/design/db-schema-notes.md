@@ -531,6 +531,16 @@ Story 7.1.1 / D1.1 (#551), migrations 20261206150000_song_flags_rule.sql and 202
 
 Story 7.1.8 / D5.1 (#558): public takes now require recorded consent and a public composition, with database repair and triggers that hide public takes when a composition becomes private.
 
+### `674-invite-credited-singer-schema.md` (2026-12-06)
+
+Story 3.6.7 (#674): table `singer_invitations` (private: row-level security, no permissive policy, no grants) and the functions `fn_process_singer_invite`, `fn_finish_singer_invite` and `own_recording_singer_invited` (migration `20261206220000_invite_credited_singer.sql`).
+
+Review fixes (#842): one plain address only; the mailbox without its `+tag` for the 30-day rule (`email_key`); the member lookup before `unchanged`; the owner's own `suppressed` record counts for the status; a `reserved` record blocks the address for 30 days; records about an address and by an account are deleted with the account (`fn_forget_singer_invitations`, `ON DELETE CASCADE`); an index on `recording_id`.
+
+### `675-link-credited-recordings-schema.md` (2026-12-06)
+
+Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked to the profile once the address is confirmed (`fn_link_credited_recordings`, two triggers on `auth.users`, index on the normalised address); notifications gain the type `credited_singer_linked`.
+
 ### `695-song-flags-spellings.md` (2026-12-06)
 
 Chore #695 (review of PR #802): `public.fn_has_chords` also counts chords written with ♭/♯ and `ma7` (`[B♭]`, `[Cma7]`, `F♯m  B♭` above the lyrics), as `hasChords()` does; migrations `20261206180000_song_flags_rule_spellings.sql` and `20261206180100_song_flags_backfill_spellings.sql` (backfill of the stored flags).

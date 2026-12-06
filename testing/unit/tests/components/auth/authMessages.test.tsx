@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { DICTIONARIES } from '@/lib/i18n';
+import { DICTIONARIES, SUPPORTED_LOCALES, tWithLocale } from '@/lib/i18n';
 import { authNoticeKey, errorKeyForCode, knownAuthCode, safeEmailParam } from '@/lib/auth/notice';
 
 const dict = DICTIONARIES.en as Record<string, string>;
@@ -39,6 +39,7 @@ describe('authNoticeKey', () => {
   });
   it('maps a known code to its key', () => {
     expect(authNoticeKey('login_required')).toBe('auth.notice.loginRequired');
+    expect(authNoticeKey('password_change_required')).toBe('auth.notice.passwordChangeRequired');
   });
   it('gives the default key for any other value', () => {
     expect(authNoticeKey(ARBITRARY)).toBe('auth.error.default');
@@ -90,6 +91,54 @@ describe('the error page', () => {
     const { container } = render(<AuthErrorPage />);
     expect(container.textContent).not.toContain(ARBITRARY);
     expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
+  });
+});
+
+describe('the error page: expired invitation link (Story 3.6.9, #714)', () => {
+  it('tells the invitee the link expired and to ask an administrator for a new invitation', () => {
+    query = 'code=otp_expired&flow=invite';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['auth.error.inviteExpired'])).toBeTruthy();
+    expect(dict['auth.error.inviteExpired']).toContain('Ask an administrator to send you a new invitation');
+    expect(screen.queryByText(dict['errors.auth.linkExpired'])).toBeNull();
+  });
+  it('offers a sign-in link, for someone who already joined and clicked the old mail again', () => {
+    query = 'code=otp_expired&flow=invite';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['auth.error.inviteExpired'])).toBeTruthy();
+    expect(dict['auth.error.inviteExpired']).toContain('If you already chose a password, sign in instead.');
+    expect(screen.getByRole('link', { name: dict['auth.error.backToLogin'] }).getAttribute('href')).toBe('/auth/login');
+  });
+  // An already used link gives the same code as an expired one, so every language also says: sign in instead.
+  const SIGN_IN_INSTEAD: Record<string, string> = {
+    en: 'If you already chose a password, sign in instead.',
+    nl: 'Heb je al een wachtwoord gekozen? Log dan gewoon in.',
+    es: 'Si ya elegiste una contraseña, inicia sesión.',
+    it: 'Se hai già scelto una password, accedi.',
+    fr: 'Si vous avez déjà choisi un mot de passe, connectez-vous.',
+    pt: 'Se já escolheu uma palavra-passe, inicie sessão.',
+    ru: 'Если вы уже выбрали пароль, просто войдите.',
+    qu: 'Yaykuna simiykita akllarqankiña chayqa, yaykuy.',
+  };
+  it.each(SUPPORTED_LOCALES)('%s says to sign in when a password was already chosen', (locale) => {
+    expect(tWithLocale(locale, 'auth.error.inviteExpired')).toContain(SIGN_IN_INSTEAD[locale]);
+  });
+  it('keeps the general sentence for an expired link of any other kind', () => {
+    query = 'code=otp_expired';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
+    expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
+  });
+  it.each(['recovery', ARBITRARY, 'constructor', ''])('ignores the flow value %j', (flow) => {
+    query = `code=otp_expired&flow=${encodeURIComponent(flow)}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
+  });
+  it('words only an expired link as an invitation, never another failure', () => {
+    query = 'code=weak_password&flow=invite';
+    render(<AuthErrorPage />);
+    expect(screen.getByText(dict['errors.auth.weakPassword'])).toBeTruthy();
+    expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
   });
 });
 

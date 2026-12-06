@@ -76,7 +76,7 @@ async function openSheet(page: import('@playwright/test').Page) {
   return dialog;
 }
 
-test('Add to playlist opens a bottom sheet: New playlist first, check on the playlist that holds the song', async ({ page }) => {
+test('Add to playlist opens a bottom sheet: New playlist first, check on the playlist that holds the song', { tag: '@scenario:6.1.30-member-sees-where-song-already' }, async ({ page }) => {
   const dialog = await openSheet(page);
   const rows = dialog.getByTestId('picker-row');
   await expect(rows.first()).toContainText('New playlist');
@@ -93,7 +93,7 @@ test('Add to playlist opens a bottom sheet: New playlist first, check on the pla
   }
 });
 
-test('tapping a playlist adds or removes the song and flips its check', async ({ page }) => {
+test('tapping a playlist adds or removes the song and flips its check', { tag: '@scenario:6.1.30-member-sees-where-song-already' }, async ({ page }) => {
   const dialog = await openSheet(page);
   const water = dialog.getByRole('checkbox', { name: WATER });
   const fire = dialog.getByRole('checkbox', { name: FIRE });

@@ -20,6 +20,7 @@ Feature: A calm category grid on the home page
     Then the tags are text links with a grey count, not coloured chips
 
   @e2e
+  @scenario:6.1.4-category-links-easy-tap-phone
   Scenario: Category links are easy to tap on a phone
     Given a guest on the home page on a 390 px phone
     Then every category and tag link in the grid is at least 44 px tall

@@ -37,6 +37,7 @@ Feature: Take actions in a grouped bottom sheet
     Then every language has the texts of the take actions
 
   @e2e
+  @scenario:6.1.17-grouped-actions
   Scenario: Grouped actions
     Given a member with a take on a song
     When they tap the actions button of the take on a phone

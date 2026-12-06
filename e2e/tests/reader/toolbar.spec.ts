@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('reader-toolbar')).toBeVisible();
 });
 
-test('Text size persists across reload', async ({ page }) => {
+test('Text size persists across reload', { tag: '@scenario:6.1.6-text-size-persists-across-reload' }, async ({ page }) => {
   const toolbar = page.getByTestId('reader-toolbar');
   await expect.poll(() => lyricPx(page)).toBe(LYRIC_STEPS[DEFAULT_LYRIC_STEP]);
 
@@ -69,7 +69,7 @@ test('Text size persists across reload', async ({ page }) => {
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
 });
 
-test('Chords off hides the chord layer without merging lines', async ({ page }) => {
+test('Chords off hides the chord layer without merging lines', { tag: '@scenario:6.1.6-chords-off-hides-chord-layer' }, async ({ page }) => {
   const lines = page.getByTestId('lyric-line');
   const before = await lines.count();
   expect(before).toBeGreaterThan(0);

@@ -71,7 +71,7 @@ async function press(page: Page, kind: 'phone' | 'desktop', at: { x: number; y: 
 
 // ── B1 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 for (const kind of ['phone', 'desktop'] as const) {
-  test(`B1 ${kind}: a press on a song below the open suggestions opens that song and closes the panel`, async ({ browser }) => {
+  test(`B1 ${kind}: a press on a song below the open suggestions opens that song and closes the panel`, { tag: '@scenario:validation-1-pressing-song-below-open-suggestions' }, async ({ browser }) => {
     const ctx = await context(browser, kind);
     const page = await ctx.newPage();
     await pinEnglish(page);
@@ -127,7 +127,7 @@ for (const [label, path, role] of [
   ['Home (member)', '/', 'member'],
   ['Playlists (member)', '/library/playlists', 'member'],
 ] as const) {
-  test(`H1 desktop: opening and closing the suggestions keeps the scroll position (${label})`, async ({ browser }) => {
+  test(`H1 desktop: opening and closing the suggestions keeps the scroll position (${label})`, { tag: '@scenario:validation-1-opening-closing-suggestions-keeps-scroll' }, async ({ browser }) => {
     const ctx = await context(browser, 'desktop', role ? ROLES[role].storage : undefined);
     const page = await ctx.newPage();
     await pinEnglish(page);
@@ -236,7 +236,7 @@ test('H2 phone: lyrics hidden behind the Practice and bottom bars show ▶; lyri
   await ctx.close();
 });
 
-test('H2 desktop: padding below the text is not lyrics; text below the window shows ▶', async ({ browser }) => {
+test('H2 desktop: padding below the text is not lyrics; text below the window shows ▶', { tag: '@scenario:validation-1-padding-below-text-not-lyrics' }, async ({ browser }) => {
   const ctx = await context(browser, 'desktop');
   const page = await ctx.newPage();
   await openFixture(page, 1280, 1400);
@@ -255,7 +255,7 @@ test('H2 desktop: padding below the text is not lyrics; text below the window sh
 
 // ── M1 ── (the ⋮ menu is never empty now (Share and the Screen stays on switch), so it no longer closes by itself)
 for (const which of ['autoscroll-toggle'] as const) {
-  test(`M1: focus on ${which} moves to A+ when it goes away on resize`, async ({ browser }) => {
+  test(`M1: focus on ${which} moves to A+ when it goes away on resize`, { tag: '@scenario:validation-1-focus-play-button-moves-larger' }, async ({ browser }) => {
     const ctx = await context(browser, 'phone');
     const page = await ctx.newPage();
     await openFixture(page, 390, 1400);
@@ -272,7 +272,7 @@ for (const which of ['autoscroll-toggle'] as const) {
 }
 
 // ── M6 + L6 ────────────────────────────────────────────────────────────────────────────────────────────────
-test('M6: a version whose only brackets are section labels has no Chords switch; the song stays in the Chords filter', async ({ browser }) => {
+test('M6: a version whose only brackets are section labels has no Chords switch; the song stays in the Chords filter', { tag: '@scenario:validation-1-bracketed-section-label-stays-visible' }, async ({ browser }) => {
   const ctx = await context(browser, 'phone');
   const page = await ctx.newPage();
   await openFixture(page, 390, 1400);
@@ -319,7 +319,7 @@ async function focusCues(page: Page, field: ReturnType<Page['locator']>, box: Re
   return { rest, inField: await field.evaluate(read), onBox: await box.evaluate(read) };
 }
 
-test('M2: the tag field of Search options draws one cue: the container outline, none on the input, no border change', async ({ browser }) => {
+test('M2: the tag field of Search options draws one cue: the container outline, none on the input, no border change', { tag: '@scenario:validation-1-field-has-focus-cue' }, async ({ browser }) => {
   const ctx = await context(browser, 'phone');
   const page = await ctx.newPage();
   await pinEnglish(page);
@@ -339,7 +339,7 @@ test('M2: the tag field of Search options draws one cue: the container outline, 
 test.describe('member forms', () => {
   test.use({ storageState: ROLES.member.storage });
 
-  test('M2: the artist field of the song form draws one cue', async ({ page }) => {
+  test('M2: the artist field of the song form draws one cue', { tag: '@scenario:validation-1-field-has-focus-cue' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/songs/add');
     const field = page.getByPlaceholder('e.g. Traditional or Artist Name');
@@ -351,7 +351,7 @@ test.describe('member forms', () => {
     expect(c.onBox.border).toBe(c.rest.border);
   });
 
-  test('M2: the key, capo and tuning selects of the song form draw the global outline and no ring', async ({ page }) => {
+  test('M2: the key, capo and tuning selects of the song form draw the global outline and no ring', { tag: '@scenario:validation-1-field-has-focus-cue' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/songs/add');
     await page.getByText('Key, Capo & Tuning').click();
@@ -368,7 +368,7 @@ test.describe('member forms', () => {
     }
   });
 
-  test('M5: Search options at 390 px show every label in full, in all eight languages', async ({ browser }) => {
+  test('M5: Search options at 390 px show every label in full, in all eight languages', { tag: '@scenario:validation-1-search-options-show-full-labels' }, async ({ browser }) => {
     test.setTimeout(120_000);
     for (const locale of SUPPORTED_LOCALES) {
       const ctx = await browser.newContext({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -396,7 +396,7 @@ test.describe('member forms', () => {
 
 // ── M3 ─────────────────────────────────────────────────────────────────────────────────────────────────────
 for (const scheme of ['light', 'dark'] as const) {
-  test(`M3: the open tag browser (counts in the chips) meets AA contrast, ${scheme}`, async ({ browser }) => {
+  test(`M3: the open tag browser (counts in the chips) meets AA contrast, ${scheme}`, { tag: '@scenario:validation-1-tag-counts-open-tag-browser' }, async ({ browser }) => {
     const ctx = await context(browser, 'phone');
     const page = await ctx.newPage();
     await page.emulateMedia({ colorScheme: scheme });
@@ -424,7 +424,7 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the song action bar does not cover the suggestions on a low phone window', async ({ browser }) => {
+test('the song action bar does not cover the suggestions on a low phone window', { tag: '@scenario:validation-1-song-action-bar-does-not' }, async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await pinEnglish(page);
@@ -448,7 +448,7 @@ test('the song action bar does not cover the suggestions on a low phone window',
   await ctx.close();
 });
 
-test('a right-click on a song closes the suggestions once focus has left them', async ({ browser }) => {
+test('a right-click on a song closes the suggestions once focus has left them', { tag: '@scenario:validation-1-right-click-song-closes-suggestions' }, async ({ browser }) => {
   const ctx = await context(browser, 'desktop');
   const page = await ctx.newPage();
   await pinEnglish(page);

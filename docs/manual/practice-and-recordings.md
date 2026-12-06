@@ -64,7 +64,8 @@ Under **My recordings** each recording shows ▶ play, name, date and length, an
 | 👥 + number | Shared with that many people |
 | 🌐 | Public — everyone visiting the song can listen |
 | ✓ next to a singer name | Singer is a verified musician |
-| 🕓 next to a singer name | Singer has no account yet (pending invite) |
+| 🔗 next to a singer name | Singer has no account yet and no invitation was sent (singer not linked) |
+| 🕓 next to a singer name | Singer has no account yet and an invitation e-mail was sent (pending invite) |
 
 Drag the ⠿ handle to reorder recordings (sort: Newest, Oldest, Custom → **Save order**).
 
@@ -105,8 +106,21 @@ Without the tick the button stays grey and the recording stays private. **Cancel
 
 1. ⋯ → **Singer Attribution**.
 2. Search a **registered musician or user** — their name links to their profile, and the recording shows the grey label *Verified musician* when they are one.
-3. Or tick **Singer does not have an account yet** and type their name (and optionally e-mail) — shown with the grey label *Pending invite* until they have an account.
+3. Or tick **Singer does not have an account yet** and type their name (and optionally e-mail). Without an e-mail address the recording shows the grey label *Singer not linked*. With one, see *Inviting the singer by e-mail* below.
 4. **Save Attribution**. **Remove Attribution** clears it.
+
+### Inviting the singer by e-mail
+
+If you type an e-mail address and nobody has an account with it, the app sends that address **one** e-mail that invites the person to sign up, with a link to the normal sign-up page. The e-mail names you (by your name, if you have set one) and the song. It never contains an e-mail address or the recording, and it says why it was sent and that it can be ignored. No account is created for the person. Your attribution is always saved, whatever happens to the e-mail.
+
+- You can send at most **5 invitations a day**. A lookup of an address of someone who already has an account counts as one too.
+- An address is invited **once in 30 days**, whoever credits it. A tag such as `+choir` does not make it a new address. Another member may have invited the address already: then no second e-mail goes out, and the recording looks the same to you as if it had.
+- If the address already belongs to a member, the recording is linked to them at once and no e-mail is sent. If the mail server is not set up, nothing is sent, and the recording shows *Singer not linked*.
+- Only a name or title with letters is used in the e-mail. A name that looks like a link, an e-mail address or a long number, and a name written like `St.Germain` or `J.Smith` (no space after the dot), is replaced by neutral wording ("A member", "a song"). Write `St. Germain` or `J. Smith` with a space to keep the name.
+- Only one plain address is used. A value such as `<a@b.org>` or two addresses separated by a comma is saved as typed, but nobody is invited.
+- The app keeps a record of who invited which address, and when, for about a year. Members cannot read it. It is removed when the invited person's account, or yours, is deleted.
+
+When a singer you credited with an e-mail address signs up with that address and confirms it, their recordings are linked to their new account by themselves: *Pending invite* or *Singer not linked* disappears and you get one notification. Capitals and spaces around the address do not matter. Nothing else about the recording changes: a private recording stays private, and linking is not the singer's consent to publish it.
 
 ## What the labels under a recording mean
 
@@ -117,7 +131,8 @@ Each recording can show small grey labels with an icon and words (nothing needs 
 | **Public** | Everyone who visits the song can listen. |
 | **Shared · 2** | You shared it with 2 people (only you see this number). |
 | **Verified musician** | The singer is a verified musician with a profile. |
-| **Pending invite** | The singer has no account yet. Only you, the owner, see this label. |
+| **Pending invite** | The singer has no account yet and an invitation e-mail went to that address (also when another member invited it first). Only you, the owner, see this label. |
+| **Singer not linked** | The singer has no account yet and no invitation went out (no e-mail address, the daily limit, or no mail server). Only you, the owner, see this label. |
 
 A private recording that nobody has seen has no label. A public recording shared with two people shows both **Public** and **Shared · 2**.
 

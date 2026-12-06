@@ -212,7 +212,7 @@ const activeIn = (loc: Locator) => loc.evaluate((root) => root.contains(document
 // Part 1: axe-core
 
 for (const theme of THEMES) {
-  test.describe(`axe-core, ${theme}`, () => {
+  test.describe(`axe-core, ${theme}`, { tag: ['@scenario:6.1.34-every-state-guest-or-member', '@scenario:6.1.35-dialogs-stay-readable-light-dark'] }, () => {
     test.describe('guest', () => {
       test.use({ storageState: { cookies: [], origins: [] } });
       test.beforeEach(({ page }) => setTheme(page, theme));
@@ -223,7 +223,7 @@ for (const theme of THEMES) {
         await audit(page, `song page / guest / ${theme}`);
       });
 
-      test(`Practice open on Listen with a public take (guest, ${theme})`, async ({ page }) => {
+      test(`Practice open on Listen with a public take (guest, ${theme})`, { tag: '@scenario:6.1.34-automated-audit' }, async ({ page }) => {
         await page.goto(`/songs/${IDS.song}`);
         await openPractice(page, 'listen');
         await expect(takeRow(page, PUBLIC_TAKE)).toHaveCount(1, { timeout: 15_000 });
@@ -272,7 +272,7 @@ for (const theme of THEMES) {
         });
       });
 
-      test(`Practice open on Record with takes (member, ${theme}) @smoke`, async ({ page }) => {
+      test(`Practice open on Record with takes (member, ${theme}) @smoke`, { tag: '@scenario:6.1.34-automated-audit' }, async ({ page }) => {
         await page.goto(`/songs/${IDS.song}`);
         await openPractice(page, 'record');
         await expect(takeRow(page, PRIVATE_TAKE)).toHaveCount(1, { timeout: 15_000 });
@@ -366,7 +366,7 @@ test.describe('keyboard and screen reader behaviour', () => {
   test.describe('member', () => {
     test.use({ storageState: ROLES.member.storage });
 
-    test('Practice is a labelled dialog: focus moves in, stays in, Escape closes and focus returns @smoke', async ({ page }) => {
+    test('Practice is a labelled dialog: focus moves in, stays in, Escape closes and focus returns @smoke', { tag: '@scenario:6.1.34-practice-modal-dialog-gives-focus' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const opener = page.getByTestId('song-action-practice');
       await expect(opener).toBeVisible({ timeout: 15_000 });
@@ -415,7 +415,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(page.getByTestId('song-action-practice')).toBeFocused();
     });
 
-    test('the take actions sheet returns focus to its "More actions" button', async ({ page }) => {
+    test('the take actions sheet returns focus to its "More actions" button', { tag: '@scenario:6.1.34-sheets-dialogs-return-focus-their' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const { trigger, sheet } = await openTakeActions(page);
       await expect.poll(() => activeIn(sheet)).toBe(true);
@@ -445,7 +445,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(drawer(page)).toBeVisible();
     });
 
-    test('Delete recording: the confirmation takes focus, holds it, Escape closes only it and focus returns', async ({ page }) => {
+    test('Delete recording: the confirmation takes focus, holds it, Escape closes only it and focus returns', { tag: '@scenario:6.1.34-delete-confirmation-real-dialog' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const { trigger, sheet } = await openTakeActions(page);
       await sheet.getByRole('button', { name: 'Delete recording', exact: true }).click();
@@ -496,7 +496,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(takeRow(page, PRIVATE_TAKE)).toHaveCount(1);
     });
 
-    test('renaming a take: Escape ends the edit and keeps the Practice panel open', async ({ page }) => {
+    test('renaming a take: Escape ends the edit and keeps the Practice panel open', { tag: '@scenario:6.1.34-escape-while-renaming-take-only' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const { sheet } = await openTakeActions(page);
       await sheet.getByRole('button', { name: 'Edit recording name', exact: true }).click();
@@ -513,7 +513,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(drawer(page)).toBeHidden();
     });
 
-    test('reordering takes with the keyboard: Escape cancels the drag only, the next Escape closes the panel', async ({ page }) => {
+    test('reordering takes with the keyboard: Escape cancels the drag only, the next Escape closes the panel', { tag: '@scenario:6.1.34-escape-while-moving-take-keyboard' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       await openPractice(page, 'record');
       const rows = drawer(page).locator('[data-recording-id]');
@@ -547,7 +547,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(page.getByTestId('song-action-practice')).toBeFocused();
     });
 
-    test('Listen: Tab goes on to the embedded player, and leaving it never strands focus outside the panel', async ({ page }) => {
+    test('Listen: Tab goes on to the embedded player, and leaving it never strands focus outside the panel', { tag: '@scenario:6.1.34-tab-goes-embedded-player-focus' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.playerSong}`);
       await openPractice(page, 'listen');
       const dlg = drawer(page);
@@ -581,7 +581,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       expect(back, 'focus is back inside the Practice dialog').toBe(true);
     });
 
-    test('the playlist sheet returns focus to Playlist', async ({ page }) => {
+    test('the playlist sheet returns focus to Playlist', { tag: '@scenario:6.1.34-sheets-dialogs-return-focus-their' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const opener = page.getByTestId('song-action-playlist');
       await expect(async () => {
@@ -594,7 +594,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(opener).toBeFocused();
     });
 
-    test('the song menu (⋯) is a dialog with a name; Escape returns focus to ⋯', async ({ page }) => {
+    test('the song menu (⋯) is a dialog with a name; Escape returns focus to ⋯', { tag: '@scenario:6.1.34-sheets-dialogs-return-focus-their' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const opener = page.getByRole('button', { name: 'More actions' }).first();
       await expect(async () => {
@@ -608,7 +608,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(opener).toBeFocused();
     });
 
-    test('song menu → Delete → Escape: focus returns to ⋯ (the song is kept)', async ({ page }) => {
+    test('song menu → Delete → Escape: focus returns to ⋯ (the song is kept)', { tag: '@scenario:6.1.34-dialogs-opened-from-menu-give' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const opener = page.getByRole('button', { name: 'More actions' }).first();
       await expect(async () => {
@@ -625,7 +625,7 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(opener).toBeFocused();
     });
 
-    test('Share and Singer dialogs: Escape returns focus to the take\'s "More actions" button', async ({ page }) => {
+    test('Share and Singer dialogs: Escape returns focus to the take\'s "More actions" button', { tag: '@scenario:6.1.34-dialogs-opened-from-menu-give' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       const { trigger, sheet } = await openTakeActions(page);
       await sheet.getByRole('button', { name: 'Share', exact: true }).click();

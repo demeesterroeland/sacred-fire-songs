@@ -4,7 +4,11 @@
  */
 import { createClient } from '@/lib/supabase/client';
 
-export type NotificationType = 'recording_shared' | 'link_suggestion_accepted' | 'link_suggestion_declined';
+export type NotificationType =
+  | 'recording_shared'
+  | 'link_suggestion_accepted'
+  | 'link_suggestion_declined'
+  | 'credited_singer_linked';
 
 export interface AppNotification {
   id: string;
@@ -20,6 +24,9 @@ export interface AppNotification {
     target_title?: string;
     reviewer_name?: string;
     reason?: string;
+    /** credited_singer_linked: the name the owner typed and the number of takes that were linked. */
+    singer_name?: string;
+    recording_count?: number;
   };
   read_at: string | null;
   created_at: string;

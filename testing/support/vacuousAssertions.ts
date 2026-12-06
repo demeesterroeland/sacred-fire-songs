@@ -43,7 +43,7 @@ function walk(node: ts.Node, visit: (n: ts.Node) => void): void {
  * A known app bug quarantined until its issue is fixed: `test.fixme(true, '#811: …')`. Unconditional and
  * tied to an issue, so it cannot hide a missing seed row, and it reads as fixme (not passed) in the report.
  */
-const QUARANTINE_REASON = /^#\d+: \S/;
+export const QUARANTINE_REASON = /^#\d+: \S/;
 
 function isQuarantine(callee: string, condition: ts.Node | undefined, reason: string): boolean {
   return callee === 'test.fixme' && condition?.kind === ts.SyntaxKind.TrueKeyword && QUARANTINE_REASON.test(reason);

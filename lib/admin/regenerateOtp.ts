@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { safeParse, uuid } from '@/lib/validation/schemas';
 import { generateOneTimePassword } from './inviteUser';
+import { MUST_CHANGE_PASSWORD_KEY } from '@/lib/auth/forcedPasswordChange';
 import type { AdminAccessResult } from './userQueries';
 import type { RegenerateOtpResult } from './inviteTypes';
 
@@ -52,10 +53,11 @@ export async function regenerateUserOtp(deps: RegenerateOtpDeps, targetUserId: u
   if (!profile) return { ok: false, error: 'notFound' };
   if (profile.status === 'suspended') return { ok: false, error: 'suspended' };
 
-  // 6. Generate and set the new one-time password in Supabase Auth.
+  // 6. Generate and set the new one-time password in Supabase Auth. #719: the must_change_password flag
+  // (server-only `app_metadata`) goes in the same call, so the password never exists without it.
   const password = (deps.generatePassword ?? generateOneTimePassword)();
   try {
-    const updated = await admin.auth.admin.updateUserById(targetId, { password });
+    const updated = await admin.auth.admin.updateUserById(targetId, { password, app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: true } });
     if (updated.error || !updated.data.user) {
       if (updated.error?.code === 'weak_password') return { ok: false, error: 'weakPassword' };
       if (isUserNotFound(updated.error)) return { ok: false, error: 'notFound' };

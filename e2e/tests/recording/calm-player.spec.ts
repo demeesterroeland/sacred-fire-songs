@@ -79,7 +79,7 @@ test('providers keep a fixed order and the chosen one is checked, not only colou
   for (let i = 0; i < 3; i++) expect((await buttons.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test('the mini player is a plain surface, accent only on play, and names its state in words', async ({ page }) => {
+test('the mini player is a plain surface, accent only on play, and names its state in words', { tag: '@scenario:6.1.13-player-calm-status-line-wraps' }, async ({ page }) => {
   await openSong(page, LINKS);
   await page.evaluate(() => window.postMessage('{"event":"onStateChange","info":1}', '*'));
   const bar = page.getByTestId('bottom-mini-player');
@@ -124,7 +124,7 @@ test('the mini player is a plain surface, accent only on play, and names its sta
 // The Record tab is a blurred, inert preview for guests: this one runs as a member.
 test.describe('Record tab status line', () => {
   test.use({ storageState: ROLES.member.storage });
-  test('the reference status line wraps instead of truncating, and "Open player" leads to the Listen tab', async ({ page }) => {
+  test('the reference status line wraps instead of truncating, and "Open player" leads to the Listen tab', { tag: '@scenario:6.1.13-player-calm-status-line-wraps' }, async ({ page }) => {
     await openSong(page, LINKS);
     await page.getByTestId('practice-tab-record').click();
     const status = page.getByTestId('reference-status');

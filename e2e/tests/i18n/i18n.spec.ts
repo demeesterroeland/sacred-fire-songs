@@ -69,7 +69,7 @@ test.describe('Interface language @i18n', () => {
   test.describe('I18N-01: unsupported browser language', () => {
     test.use({ locale: 'de-DE' });
 
-    test('shows English when nothing was chosen', async ({ page }) => {
+    test('shows English when nothing was chosen', { tag: '@scenario:i18n-01-unsupported-browser-language' }, async ({ page }) => {
       await page.goto('/songs');
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expectSidebarLanguage(page, en);
@@ -79,7 +79,7 @@ test.describe('Interface language @i18n', () => {
   test.describe('I18N-02: Dutch browser language', () => {
     test.use({ locale: 'nl-BE' });
 
-    test('server HTML is already Dutch on first render', async ({ request }) => {
+    test('server HTML is already Dutch on first render', { tag: '@scenario:i18n-02-dutch-browser-gets' }, async ({ request }) => {
       const res = await request.get('/songs', { headers: { 'Accept-Language': 'nl-BE,nl;q=0.9' } });
       expect(res.ok()).toBe(true);
       const html = await res.text();
@@ -99,7 +99,7 @@ test.describe('Interface language @i18n', () => {
   test.describe('I18N-03/04: guest switches language', () => {
     test.use({ locale: 'en-US' });
 
-    test('switches to Dutch without a reload and keeps it after reload and navigation', async ({ page, context }) => {
+    test('switches to Dutch without a reload and keeps it after reload and navigation', { tag: ['@scenario:i18n-03-guest-switches-dutch', '@scenario:i18n-04-choice-survives-reload'] }, async ({ page, context }) => {
       await page.goto('/songs');
       await expectSidebarLanguage(page, en);
 
@@ -146,18 +146,22 @@ test.describe('Interface language @i18n', () => {
     // runs and clears the local session.
     test.use({ locale: 'en-US' });
 
-    test('choice from Preferences survives signing out and in again', async ({ page }) => {
+    test('choice from Preferences survives signing out and in again', { tag: '@scenario:i18n-04-members-choice-survives' }, async ({ page }) => {
       await page.route('**/auth/v1/logout**', (route) => route.fulfill({ status: 204, body: '' }));
       const { email } = ROLES.musician;
 
       const signIn = async (dict: Dict) => {
         await page.goto('/auth/login');
         const switchToPassword = page.getByRole('button', { name: dict['auth.login.switchToPassword'] });
-        if (await switchToPassword.isVisible()) {
-          await switchToPassword.click();
-        }
+        const password = page.locator('#password');
+        // The form can render after `goto` returns, and a cookie remembers password mode for
+        // the second sign-in. So wait for the field itself, and switch only while it is missing.
+        await expect(async () => {
+          if (!(await password.isVisible())) await switchToPassword.click({ timeout: 1_000 });
+          await expect(password).toBeVisible({ timeout: 1_000 });
+        }).toPass({ timeout: 10_000 });
         await page.locator('#email').fill(email);
-        await page.locator('#password').fill(passwordFor('musician'));
+        await password.fill(passwordFor('musician'));
         await page.getByRole('button', { name: dict['auth.login.submit'], exact: true }).click();
         await page.waitForURL((url) => url.pathname === '/');
       };
@@ -186,7 +190,7 @@ test.describe('Interface language @i18n', () => {
   test.describe('I18N-05 / I18N-10: Dutch selected', () => {
     test.use({ locale: 'en-US' });
 
-    test('no hydration mismatch is logged', async ({ page, context, baseURL }) => {
+    test('no hydration mismatch is logged', { tag: '@scenario:i18n-05-no-hydration-mismatch' }, async ({ page, context, baseURL }) => {
       const errors: string[] = [];
       page.on('console', (msg) => {
         if (msg.type() === 'error') errors.push(msg.text());
@@ -202,7 +206,7 @@ test.describe('Interface language @i18n', () => {
       expect(errors.filter((e) => /hydrat|did not match|#418|#423|#425/i.test(e))).toEqual([]);
     });
 
-    test('song content is not translated', async ({ page, context, baseURL }) => {
+    test('song content is not translated', { tag: '@scenario:i18n-10-song-content-not' }, async ({ page, context, baseURL }) => {
       await page.goto('/songs');
       const firstSong = page.locator('a[href^="/songs/"]:not([href="/songs/add"])').first();
       const href = await firstSong.getAttribute('href');
