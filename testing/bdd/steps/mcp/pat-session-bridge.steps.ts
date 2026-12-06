@@ -489,5 +489,5 @@ Then('every JWT secret in it is that test value', function (this: SongBddWorld) 
   const { status, stdout, stderr } = state(this).rendered!;
   assert.equal(status, 0, stderr);
   const secrets = [...stdout.matchAll(/^\s+\w*JWT_SECRET: (.*)$/gm)].map(([, value]) => value);
-  assert.deepEqual(secrets, Array(7).fill(TEST_JWT_SECRET));
+  assert.deepEqual(secrets, Array(8).fill(TEST_JWT_SECRET));
 });
