@@ -17,6 +17,7 @@ const DATABASE_CONTRACTS = [
   'schemaSongbookTables.test.ts',
 ];
 const PG_TAP_SUITES = [
+  'artists.test.sql',
   'link_suggestions.test.sql',
   'playlists.test.sql',
   'profiles.test.sql',

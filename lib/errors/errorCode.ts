@@ -33,6 +33,8 @@ const CODES: Readonly<Record<string, TranslationKey>> = {
   // correction refused after the rest of the save went through
   sfs_version_not_saved: 'errors.versionNotSaved',
   sfs_source_not_corrected: 'errors.sourceNotCorrected',
+  // An artist the database could not find or create (lib/songs/artistUtils.ts): the save stopped before any write
+  sfs_artist_not_saved: 'errors.artistNotSaved',
 };
 
 /** Older answers carry no code, only these texts. */

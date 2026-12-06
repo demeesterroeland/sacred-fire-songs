@@ -1171,6 +1171,7 @@ const it: Partial<Record<TranslationKey, string>> = {
   "errors.accessDenied": "Non hai il permesso di farlo.",
   "errors.versionNotSaved": "Non è stato salvato nulla: non puoi modificare questa versione. Chiedi a un amministratore.",
   "errors.sourceNotCorrected": "La versione è salvata, ma la sua fonte non è stata corretta. Solo un amministratore può correggere una fonte.",
+  "errors.artistNotSaved": "Non è stato salvato nulla: non è stato possibile aggiungere un artista. Riprova.",
   "errors.playlistNotFound": "Questa playlist non esiste più.",
   "errors.songNotFound": "Questo canto non è stato trovato.",
   "errors.smartPlaylistLocked": "Questa playlist si aggiorna da sola e non può essere modificata.",

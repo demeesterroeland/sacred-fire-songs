@@ -296,6 +296,10 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
         mutationFn: async (data: SongFormData) => {
             if (mode === 'create') {
                 const supabase = createClient();
+                // The artists first (Story 7.1.12, #751): one that cannot be saved stops the save before anything is
+                // written, instead of a song without that artist.
+                const artistCatIds = await ensureArtistCategoryIds(supabase, parseArtists(data.author));
+
                 const { data: composition, error: compError } = await supabase
                     .from('compositions')
                     .insert({
@@ -330,7 +334,6 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                 if (versionError) throw versionError;
 
                 // 3. Insert Categories & Artist Categories
-                const artistCatIds = await ensureArtistCategoryIds(supabase, parseArtists(data.author));
                 const allCategoryIds = Array.from(new Set([...(data.categoryIds || []), ...artistCatIds]));
 
                 if (allCategoryIds.length > 0) {
@@ -351,6 +354,10 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
             } else {
                 const supabase = createClient();
                 if (!songId || !versionId) throw new Error('Missing ID for update');
+
+                // The artists first (Story 7.1.12, #751): one that cannot be saved stops the save before the version,
+                // the song or its categories change.
+                const artistCatIds = await ensureArtistCategoryIds(supabase, parseArtists(data.author));
 
                 // has_chords / has_melody describe the whole song (ANY version): the database derives them from the
                 // versions after this save (trigger trg_sync_song_flags, #551), so the form neither reads the other
@@ -383,7 +390,6 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
 
                 if (deleteCatError) throw deleteCatError;
 
-                const artistCatIds = await ensureArtistCategoryIds(supabase, parseArtists(data.author));
                 const allCategoryIds = Array.from(new Set([...(data.categoryIds || []), ...artistCatIds]));
 
                 if (allCategoryIds.length > 0) {
