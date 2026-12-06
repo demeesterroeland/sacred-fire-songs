@@ -202,3 +202,22 @@ describe('release-stories.mjs: the fragments', () => {
     expect(read(EPICS)).toBe(after);
   });
 });
+
+describe('release-stories.mjs --check', () => {
+  it('lists the pending fragments, exits 1 and writes nothing', () => {
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'title: T']);
+    const r = run('--check');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Pending story fragments');
+    expect(r.stderr).toContain('docs/logbook/stories.d/770-x.md');
+    expect(read(EPICS)).toBe(EPIC_DOC);
+    expect(existsSync(join(root, 'docs/logbook/stories.d/770-x.md'))).toBe(true);
+  });
+
+  it('passes when nothing is pending, also without a stories.d folder', () => {
+    expect(run('--check').status).toBe(0);
+    rmSync(join(root, 'docs/logbook/stories.d'), { recursive: true });
+    const r = run('--check');
+    expect(r.status, r.stderr).toBe(0);
+  });
+});
