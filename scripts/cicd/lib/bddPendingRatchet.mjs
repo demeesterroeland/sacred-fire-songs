@@ -111,6 +111,7 @@ function run(argv) {
 
   const reportFile = values.report ?? `reports/cucumber/${profile}.json`;
   const report = readJson(reportFile);
+  if (!Array.isArray(report)) throw new Error(`${reportFile} is not a Cucumber JSON report`);
   if (!report.some((feature) => feature.elements?.length > 0)) throw new Error(`${reportFile} has no scenarios`);
   const entry = readJson(values.baseline)[profile];
   if (!entry) throw new Error(`${values.baseline} has no "${profile}" entry`);
