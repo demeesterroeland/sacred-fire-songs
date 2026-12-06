@@ -28,6 +28,17 @@ describe('formatSchema: header and run-specific lines', () => {
     expect(head).toContain('supabase/migrations/');
   });
 
+  it('says that platform default grants are left out, so a real database can grant more, and that row-level security protects the rows', () => {
+    const head = out.slice(0, out.indexOf('\n-- ----'));
+    const text = head.replace(/^-- ?/gm, '').replace(/\s+/g, ' ');
+    expect(text).toMatch(/default (grants|privileges) of the platform are left out/i);
+    expect(text).toMatch(/only the grants and revokes (that )?our migrations make/i);
+    expect(text).toMatch(/real database can (give|have|grant) a role more privileges/i);
+    expect(text).toMatch(/anon.* (INSERT|write)/i);
+    expect(text).toMatch(/row-level security.*(protects|boundary)/i);
+    expect(text).toMatch(/never read a missing GRANT as no access/i);
+  });
+
   it('names the PostgreSQL major version but no minor version or date', () => {
     expect(out).toContain('PostgreSQL 17');
     expect(out).not.toMatch(/17\.6/);
