@@ -13,6 +13,13 @@
 --
 -- Shows the final schema, each object once in its current form. It is a reference to read,
 -- not an install script: a database is built or upgraded only by running the migrations.
+--
+-- GRANTS: the default privileges of the platform are left out. Supabase gives new tables, functions and
+-- sequences to anon, authenticated and service_role by default, and that default differs between image
+-- versions, so it is cleared before the dump: this file shows only the grants and revokes that our
+-- migrations make. A real database can give a role more privileges than shown here (for example anon
+-- INSERT, UPDATE, DELETE and TRUNCATE on a table that has a SELECT grant below). Never read a missing
+-- GRANT as no access. Row-level security (the policies below) is what protects the rows, not the grants.
 -- Built with PostgreSQL 17 on the local Supabase stack.
 -- =============================================================================
 
