@@ -249,7 +249,7 @@ SELECT is(
 CREATE TEMP TABLE m1_plain (n int PRIMARY KEY, addr text NOT NULL, label text NOT NULL);
 INSERT INTO m1_plain VALUES
   (1, 'first.last@invite.example.org', 'dots in the local part'),
-  (2, 'first.last+choir@invite.example.org', 'a plus tag'),
+  (2, 'choir.alto+tag@invite.example.org', 'a plus tag'),
   (3, 'a-b_c@my-host.sub.example.co.uk', 'hyphens, an underscore, a subdomain and a country domain'),
   (4, 'o''brien@invite.example.org', 'an apostrophe');
 SELECT pg_temp.take(('73333333-3333-4333-8333-3333333351' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ann', addr)

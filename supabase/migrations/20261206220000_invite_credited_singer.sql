@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS public.singer_invitations (
   inviter_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   recording_id uuid REFERENCES public.user_recordings(id) ON DELETE SET NULL,
   email_norm text NOT NULL,
+  -- The mailbox without a "+tag" (user+1@x and user+2@x are one mailbox): what the 30-day rule compares.
+  -- Sending and the member lookup always use the exact address in email_norm.
+  email_key text GENERATED ALWAYS AS (regexp_replace(email_norm, '\+[^@]*@', '@')) STORED,
   -- reserved: the mail is being sent, or how it ended is unknown (it blocks the address like a sent one);
   -- sent / failed: the outcome (failed = the server refused it or was never reached); skipped: no mail is configured.
   status text NOT NULL CHECK (status IN ('reserved', 'sent', 'failed', 'linked', 'suppressed', 'skipped')),
@@ -22,6 +25,7 @@ CREATE TABLE IF NOT EXISTS public.singer_invitations (
 );
 
 CREATE INDEX IF NOT EXISTS idx_singer_invitations_email ON public.singer_invitations (email_norm, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_singer_invitations_email_key ON public.singer_invitations (email_key, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_singer_invitations_inviter ON public.singer_invitations (inviter_id, created_at DESC);
 
 ALTER TABLE public.singer_invitations ENABLE ROW LEVEL SECURITY;
@@ -42,6 +46,7 @@ DECLARE
   c_retry_window constant interval := interval '30 days';
   c_daily_limit constant integer := 5;
   v_email text;
+  v_key text;
   v_profile uuid;
   v_composition_title text;
   v_owner_name text;
@@ -84,7 +89,9 @@ BEGIN
     RETURN jsonb_build_object('outcome', 'none');
   END IF;
 
-  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:' || v_email, 0));
+  -- One lock per mailbox (without the +tag), so two requests for user+1@x and user+2@x wait for each other.
+  v_key := regexp_replace(v_email, '\+[^@]*@', '@');
+  PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:' || v_key, 0));
 
   -- At most 5 lookups per member per rolling day, whatever came of them (a failed send and a member link
   -- count too), so nobody can test addresses in bulk. Over the limit nothing is looked up and nothing is
@@ -130,14 +137,14 @@ BEGIN
     RETURN jsonb_build_object('outcome', 'unchanged');
   END IF;
 
-  -- One invitation per address per 30 days, whoever the owner is. A sent invitation counts, and so does a
+  -- One invitation per mailbox (the address without its +tag) per 30 days, whoever the owner is. A sent invitation counts, and so does a
   -- reserved one however old it is: nobody recorded how its send ended, so the mail may well have gone out,
   -- and one mail too few is better than a second one to a stranger. Only a send that definitely failed
   -- (recorded as failed) frees the address. The attribution is saved either way, and the caller cannot tell
   -- this from any other outcome.
   IF EXISTS (
     SELECT 1 FROM public.singer_invitations i
-     WHERE i.email_norm = v_email
+     WHERE i.email_key = v_key
        AND i.created_at > now() - c_retry_window
        AND i.status IN ('sent', 'reserved')
   ) THEN
