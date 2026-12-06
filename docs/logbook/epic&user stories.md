@@ -2703,7 +2703,7 @@ Business rules that must hold under failure and concurrency: one user action tha
 | 7.1.2 | #552 | `D1.2` | A | **[Planned, not started]** As a Contributor, I want saving a song to succeed or fail as a whole so that I never end up with a song without a version or without its categories | #551 |
 | 7.1.3 | #553 | `D2.1` | A | **[Planned, not started]** As a Member, I want my Favorites to be a real system playlist so that a playlist I name "My Favorites" can never break it or get locked | — |
 | 7.1.4 | #554 | `D2.2` | B | **[Planned, not started]** As a Member, I want a song to appear at most once in a playlist, in a stable order, so that a double tap or two devices never create duplicates | #553 |
-| 7.1.8 | #558 | `D5.1` | A | **[Planned, not started]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
+| 7.1.8 | #558 | `D5.1` | A | **[Implemented]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
 
 Priority **A** = start first, **B** = after its blocker. Acceptance criteria (Gherkin) live in each GitHub issue and move to an executable feature file when a story starts.
 

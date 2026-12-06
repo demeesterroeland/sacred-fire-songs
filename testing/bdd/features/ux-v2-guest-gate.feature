@@ -89,13 +89,13 @@ Feature: UX v2 GuestGate on every members-only screen
 
   @seed
   Scenario: Guests see public takes only when the singer consented
-    Given a consented public take and a public take without singer consent
+    Given a consented public take and a private take without singer consent
     When a guest lists the public takes
     Then the guest sees the consented take
     And the guest does not see the take without singer consent
 
   @seed
   Scenario: Guests cannot stream the audio of a public take without singer consent
-    Given a consented public take and a public take without singer consent
+    Given a consented public take and a private take without singer consent
     When a guest lists the audio files of public takes
     Then the guest can read the audio file of the consented take only

@@ -6,6 +6,7 @@
  ## Usage
  This script provides a complete setup for the "Sacred Fire Songs" database. 
  It consolidates the initial schema and all subsequent migrations up to December 5, 2026.
+ (v3.24: Story 7.1.8 / D5.1 (#558), migration 20261206010000_take_public_consent_invariants.sql: existing inconsistent public takes are repaired, user_recordings gains a consent CHECK constraint and insert/update/composition guards, making a composition private automatically hides its public takes, and signed-in/guest table and storage read policies require consent plus a public composition.)
  (v3.23: review fixes of PR #679 in migration 20261205120000_admin_invite_users.sql: admin_audit_log is now defined exactly like the role-change migration (revoke all from public, anon, authenticated; grant select to authenticated; no extra created_at index; the explicit grant all to service_role is kept, which Supabase grants by default anyway); audit actions are named user_invited / user_created.)
  (v3.22: an admin invites or creates a user with a role, Story 3.6.2 (#275), migration 20261205120000_admin_invite_users.sql: profiles.invited_at (set by the server when an admin invites or creates the account; with no last_seen_at the users list shows "Invited") and the table admin_audit_log (actor_id, target_user_id, action, details; admins read, nobody writes through the API, the server writes with the service role; shared with the role-change and suspend actions).)
  (v3.21: admin suspends and reactivates a user account, Story 3.6.3 (#276), migration 20261205110000_suspend_reactivate_users.sql: profiles.status ('active' | 'suspended') with suspended_at, suspended_by and suspension_reason; table admin_audit_log (admins read; nobody writes through the API; also created by the role-change migration with the same definition); SECURITY DEFINER fn_admin_set_user_suspension(target, suspend, reason) for active admins (no self-suspension, a reason is required, audit entry in the same transaction); triggers trg_guard_profile_suspension (the status fields change only through that function) and trg_guard_last_active_admin ("At least one active admin is required", for every path); fn_is_admin() is false for a suspended admin; fn_is_suspended() and fn_suspension_write_guard_policies() add restrictive INSERT / UPDATE / DELETE policies on every table with row-level security and on storage.objects, so a suspended user cannot write through RLS with an access token that is still valid (older SECURITY DEFINER write functions, such as the song-link suggestions and fn_clear_catalog_edit, do not check the status yet). The Auth ban itself is set by the app server with the secret key).
@@ -164,7 +165,8 @@ create table public.user_recordings (
   singer_profile_id uuid references public.profiles(id) on delete set null,
   singer_name text,
   singer_email text,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  constraint user_recordings_public_requires_consent check (not is_public or singer_consent_confirmed)
 );
 -- RECORDING SHARES (Private user-to-user sharing)
 create table public.recording_shares (
@@ -257,6 +259,65 @@ create trigger trg_check_subcategory before
 insert
   or
 update on public.song_category_map for each row execute function public.check_is_subcategory();
+-- Public take invariants (Story 7.1.8 / D5.1, #558)
+create or replace function public.fn_guard_public_take()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_composition_is_public boolean;
+begin
+  if coalesce(new.is_public, false) and not coalesce(new.singer_consent_confirmed, false) then
+    raise exception 'A public take requires singer consent' using errcode = '23514';
+  end if;
+  if coalesce(new.is_public, false) then
+    select c.is_public
+      into v_composition_is_public
+      from public.song_versions sv
+      join public.compositions c on c.id = sv.composition_id
+     where sv.id = new.song_version_id;
+    if coalesce(v_composition_is_public, false) = false then
+      raise exception 'A take can only be public on a public composition' using errcode = 'P0001';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fn_guard_public_take() from public, anon, authenticated;
+grant execute on function public.fn_guard_public_take() to service_role;
+drop trigger if exists trg_guard_public_take on public.user_recordings;
+create trigger trg_guard_public_take
+before insert or update of is_public, song_version_id, singer_consent_confirmed
+on public.user_recordings
+for each row execute function public.fn_guard_public_take();
+
+create or replace function public.fn_hide_public_takes_when_composition_private()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.is_public = true and not (new.is_public is true) then
+    update public.user_recordings ur
+       set is_public = false
+      from public.song_versions sv
+     where sv.composition_id = new.id
+       and ur.song_version_id = sv.id
+       and ur.is_public = true;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fn_hide_public_takes_when_composition_private() from public, anon, authenticated;
+grant execute on function public.fn_hide_public_takes_when_composition_private() to service_role;
+drop trigger if exists trg_hide_public_takes_when_composition_private on public.compositions;
+create trigger trg_hide_public_takes_when_composition_private
+after update of is_public
+on public.compositions
+for each row execute function public.fn_hide_public_takes_when_composition_private();
 -- Create a profile for every new auth user. New profiles start with the default role.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql
@@ -700,16 +761,76 @@ update using (auth.uid() = user_id);
 create policy "Allow users to read accessible recordings" on public.user_recordings for
 select to authenticated using (
   auth.uid() = user_id
-  or is_public = true
+  or (
+    is_public = true
+    and singer_consent_confirmed = true
+    and exists (
+      select 1
+      from public.song_versions sv
+      join public.compositions c on c.id = sv.composition_id
+      where sv.id = song_version_id
+        and c.is_public = true
+    )
+  )
   or public.has_recording_share(id, auth.uid())
 );
 create policy "Allow public to read public recordings" on public.user_recordings for
-select to anon using (is_public = true and singer_consent_confirmed = true);
+select to anon using (
+  is_public = true
+  and singer_consent_confirmed = true
+  and exists (
+    select 1
+    from public.song_versions sv
+    join public.compositions c on c.id = sv.composition_id
+    where sv.id = song_version_id
+      and c.is_public = true
+  )
+);
 create policy "Allow users to insert their own recordings" on public.user_recordings for
 insert to authenticated with check (auth.uid() = user_id);
 create policy "Allow users to update their own recordings" on public.user_recordings for
 update to authenticated using (auth.uid() = user_id);
 create policy "Allow users to delete their own recordings" on public.user_recordings for delete to authenticated using (auth.uid() = user_id);
+
+-- Rehearsal audio follows the same public-take audience rule.
+create policy "Allow public to read public rehearsals" on storage.objects
+for select to anon
+using (
+  bucket_id = 'rehearsals'
+  and exists (
+    select 1
+    from public.user_recordings ur
+    join public.song_versions sv on sv.id = ur.song_version_id
+    join public.compositions c on c.id = sv.composition_id
+    where ur.storage_path = name
+      and ur.is_public = true
+      and ur.singer_consent_confirmed = true
+      and c.is_public = true
+  )
+);
+create policy "Allow authenticated users to read accessible rehearsals" on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'rehearsals'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or exists (
+      select 1
+      from public.user_recordings ur
+      join public.song_versions sv on sv.id = ur.song_version_id
+      join public.compositions c on c.id = sv.composition_id
+      where ur.storage_path = name
+        and (
+          (
+            ur.is_public = true
+            and ur.singer_consent_confirmed = true
+            and c.is_public = true
+          )
+          or public.has_recording_share(ur.id, auth.uid())
+        )
+    )
+  )
+);
 
 -- Recording Shares Policies
 create policy "Allow owners and recipients to read shares" on public.recording_shares for
