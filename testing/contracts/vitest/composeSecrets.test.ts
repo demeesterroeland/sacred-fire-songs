@@ -61,6 +61,15 @@ describe('docker-compose.yml app secrets (#709)', () => {
   });
 
   it.each([
+    ['environment (list)', '    environment:\n      - SUPABASE_JWT_SECRET\n'],
+    ['environment (map)', '    environment:\n      SUPABASE_JWT_SECRET:\n'],
+    ['build.args (list)', '    build:\n      args:\n        - SUPABASE_JWT_SECRET\n'],
+    ['build.args (map)', '    build:\n      args:\n        SUPABASE_JWT_SECRET:\n'],
+  ])('the contract accepts a pass-through entry in %s (#822)', (_place, definition) => {
+    expect(literalJwtSecrets(`services:\n  app:\n${definition}`)).toEqual([]);
+  });
+
+  it.each([
     ['db', 'JWT_SECRET'],
     ['auth', 'GOTRUE_JWT_SECRET'],
     ['rest', 'PGRST_JWT_SECRET'],
