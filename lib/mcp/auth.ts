@@ -2,7 +2,14 @@ import { createClient as createSupabaseClient, type SupabaseClient } from '@supa
 import { createAdminClient } from '@/lib/supabase/admin';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
-import { createKnownTokens, createLookupLanes, type KnownTokens, type LookupLanes } from './lookupGate';
+import {
+  createKnownTokens,
+  createLookupLanes,
+  lookupUnavailable,
+  PAT_LOOKUP_TIMEOUT_MS,
+  type KnownTokens,
+  type LookupLanes,
+} from './lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS, type RateLimiter, type RateLimitResult } from './rateLimit';
 import { PAT_SCOPES, type PatScope } from './scopes';
 import { hashPatToken, parseBearerToken } from './token';
@@ -22,7 +29,7 @@ export type PatLookup = { tokenId: string; ownerId: string; scopes: string[] };
 
 export type McpAuthDeps = {
   /** Token hash → live token of an active owner, or null (unknown, revoked, expired, owner suspended). */
-  resolvePat(tokenHash: string): Promise<PatLookup | null>;
+  resolvePat(tokenHash: string, signal: AbortSignal): Promise<PatLookup | null>;
   /** Supabase client that sends `jwt` as the session of every request. */
   createTokenClient(jwt: string): SupabaseClient;
   /** Supabase client without a session (role anon). */
@@ -84,6 +91,23 @@ function refuseCredential(deps: McpAuthDeps, ip: string): McpAuthError {
   return counted.ok ? invalidToken() : rateLimited(counted);
 }
 
+/** Gives up on a hanging lookup, so it frees its slot; the token is not counted as refused. */
+async function resolveWithTimeout(deps: McpAuthDeps, tokenHash: string): Promise<PatLookup | null> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(lookupUnavailable());
+      controller.abort();
+    }, PAT_LOOKUP_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([deps.resolvePat(tokenHash, controller.signal), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const isKnownScope = (scope: string): scope is PatScope => (PAT_SCOPES as readonly string[]).includes(scope);
 
 export async function authenticateMcpRequest(
@@ -118,7 +142,7 @@ export async function authenticateMcpRequest(
   // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
   const unknownLane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
   const lane = knownId !== undefined ? 'known' : unknownLane;
-  const token = await deps.lookups[lane].run(() => deps.resolvePat(tokenHash));
+  const token = await deps.lookups[lane].run(() => resolveWithTimeout(deps, tokenHash));
   // Only a refused lookup counts towards the refused-token limit.
   if (!token) {
     deps.knownTokens.forget(tokenHash);
@@ -175,12 +199,12 @@ function supabaseUrlAndKey(): { url: string; key: string } {
 }
 
 /** Looks a token hash up with the service role (`fn_resolve_pat`, executable by the service role only). */
-export async function resolvePatWithServiceRole(tokenHash: string): Promise<PatLookup | null> {
+export async function resolvePatWithServiceRole(tokenHash: string, signal: AbortSignal): Promise<PatLookup | null> {
   const admin = createAdminClient();
   if (!admin) {
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
-  const { data, error } = await admin.rpc('fn_resolve_pat', { p_token_hash: tokenHash });
+  const { data, error } = await admin.rpc('fn_resolve_pat', { p_token_hash: tokenHash }).abortSignal(signal);
   if (error) throw new Error(`Token lookup failed: ${error.message}`);
   const row = (data as { token_id: string; owner_id: string; scopes: string[] }[] | null)?.[0];
   return row ? { tokenId: row.token_id, ownerId: row.owner_id, scopes: row.scopes } : null;

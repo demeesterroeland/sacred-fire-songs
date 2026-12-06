@@ -72,7 +72,7 @@ describe('authenticateMcpRequest (Story 8.1.3, #709)', () => {
     const { deps, resolvePat, tokenJwts } = fixture();
     const caller = await authenticateMcpRequest(withToken(), deps);
 
-    expect(resolvePat).toHaveBeenCalledWith(hashPatToken(TOKEN));
+    expect(resolvePat).toHaveBeenCalledWith(hashPatToken(TOKEN), expect.any(AbortSignal));
     expect(caller).toMatchObject({ kind: 'token', tokenId: TOKEN_ID, ownerId: OWNER, scopes: ['songs:read'] });
     expect(caller.supabase).toEqual({ kind: 'token-client' });
     expect(tokenJwts).toHaveLength(1);

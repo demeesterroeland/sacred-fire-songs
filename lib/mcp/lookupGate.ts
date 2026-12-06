@@ -17,7 +17,8 @@ export type LookupGate = {
   run<T>(lookup: () => Promise<T>): Promise<T>;
 };
 
-const busy = () =>
+/** A token that could not be checked: the lookup found no slot in time, or hung. */
+export const lookupUnavailable = () =>
   new McpAuthError(503, 'unavailable', 'access tokens cannot be checked right now: retry after 1 second', {
     retryAfterSeconds: 1,
   });
@@ -33,7 +34,7 @@ export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: Looku
       running += 1;
       return;
     }
-    if (waiting.size >= maxWaiting) throw busy();
+    if (waiting.size >= maxWaiting) throw lookupUnavailable();
     await new Promise<void>((resolve, reject) => {
       const start = () => {
         clearTimeout(timer);
@@ -42,7 +43,7 @@ export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: Looku
       };
       const timer = setTimeout(() => {
         waiting.delete(start);
-        reject(busy());
+        reject(lookupUnavailable());
       }, maxWaitMs);
       waiting.add(start);
     });
@@ -82,6 +83,9 @@ export const PAT_LOOKUP_LANES: Record<keyof LookupLanes, LookupGateRule> = {
   normal: { maxConcurrent: 10, maxWaiting: 200, maxWaitMs: 2_000 },
   throttled: { maxConcurrent: 2, maxWaiting: 50, maxWaitMs: 2_000 },
 };
+
+/** A running lookup is given up after this long. */
+export const PAT_LOOKUP_TIMEOUT_MS = 5_000;
 
 export function createLookupLanes(rules = PAT_LOOKUP_LANES): LookupLanes {
   return {
