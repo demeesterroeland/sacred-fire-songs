@@ -10,6 +10,15 @@ import { formatSchema } from '../../../../scripts/db/lib/schemaDump.mjs';
 const dump = readFileSync(join(process.cwd(), 'testing/fixtures/db/pg-dump-excerpt.sql'), 'utf8');
 const out = formatSchema(dump);
 
+/** The text under one section heading ("-- Table public.songbooks"), up to the next heading. */
+function section(text: string, title: string): string {
+  const parts = text.split(/^-- -{20,}\n-- (.+)\n-- -{20,}\n/m);
+  const at = parts.indexOf(title);
+  return at === -1 ? '' : parts[at + 1];
+}
+const sectionTitles = (text: string) => text.split(/^-- -{20,}\n-- (.+)\n-- -{20,}\n/m).filter((_, i) => i % 2 === 1);
+const count = (text: string, needle: string) => text.split(needle).length - 1;
+
 describe('formatSchema: header and run-specific lines', () => {
   it('opens with a "generated, do not edit" header that names the command and the migrations', () => {
     const head = out.split('\n').slice(0, 20).join('\n');
@@ -43,5 +52,64 @@ describe('formatSchema: header and run-specific lines', () => {
     expect(out).not.toMatch(/\n{4,}/);
     expect(out.endsWith('\n')).toBe(true);
     expect(out.endsWith('\n\n')).toBe(false);
+  });
+});
+
+describe('formatSchema: grouped per object', () => {
+  it('puts a table, its constraints, indexes, policies, row security and grants in one section, in that order', () => {
+    const songbooks = section(out, 'Table public.songbooks');
+    const order = [
+      'CREATE TABLE public.songbooks',
+      'ADD CONSTRAINT songbooks_pkey',
+      'ADD CONSTRAINT songbooks_owner_fkey',
+      'CREATE INDEX idx_songbooks_title',
+      'ENABLE ROW LEVEL SECURITY',
+      'CREATE POLICY "Songbooks are readable"',
+      'GRANT SELECT ON TABLE public.songbooks TO anon',
+    ].map((needle) => songbooks.indexOf(needle));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('keeps the triggers, column comments and column grants of a table with that table', () => {
+    const profiles = section(out, 'Table public.profiles');
+    expect(profiles).toContain('CREATE TRIGGER trg_guard_profile_fields');
+    expect(profiles).toContain("COMMENT ON COLUMN public.profiles.role IS 'Changes only through admin_set_user_role.';");
+    expect(profiles).toContain('GRANT SELECT(role) ON TABLE public.profiles TO anon;');
+    expect(profiles).not.toContain('songbooks');
+  });
+
+  it('gives views, types, functions and the schema grants their own sections', () => {
+    expect(section(out, 'View public.public_profiles')).toContain('CREATE VIEW public.public_profiles');
+    expect(section(out, 'Type public.user_role')).toContain('CREATE TYPE public.user_role AS ENUM');
+    expect(section(out, 'Schema public')).toContain('GRANT USAGE ON SCHEMA public TO anon;');
+  });
+
+  it('puts a function with its grants and its comment, each function once', () => {
+    const fn = section(out, 'Function public.fn_is_suspended()');
+    expect(fn).toContain('CREATE FUNCTION public.fn_is_suspended()');
+    expect(fn).toContain('REVOKE ALL ON FUNCTION public.fn_is_suspended() FROM PUBLIC;');
+    expect(fn).toContain('GRANT ALL ON FUNCTION public.fn_is_suspended() TO authenticated;');
+    expect(fn).toContain("COMMENT ON FUNCTION public.fn_is_suspended() IS 'True for a suspended account.';");
+    expect(count(out, 'CREATE FUNCTION public.fn_is_suspended()')).toBe(1);
+  });
+
+  it('lists types, functions, tables and views alphabetically', () => {
+    const titles = sectionTitles(out);
+    const functions = titles.filter((t) => t.startsWith('Function '));
+    expect(functions).toEqual(['Function public.admin_note(text)', 'Function public.fn_is_suspended()', 'Function public.handle_new_user()']);
+    const tables = titles.filter((t) => t.startsWith('Table '));
+    expect(tables).toEqual(['Table public.profiles', 'Table public.songbooks']);
+  });
+
+  it('writes every statement exactly once', () => {
+    for (const needle of ['CREATE TABLE public.profiles', 'CREATE INDEX idx_songbooks_title', 'CREATE POLICY "Songbooks are readable"', 'ADD CONSTRAINT profiles_pkey']) {
+      expect(count(out, needle)).toBe(1);
+    }
+  });
+
+  it('gives the same file whatever order pg_dump wrote the objects in', () => {
+    const [preamble, ...blocks] = dump.split(/(?=^--\n-- Name: )/m);
+    expect(formatSchema([preamble, ...blocks.reverse()].join(''))).toBe(out);
   });
 });
