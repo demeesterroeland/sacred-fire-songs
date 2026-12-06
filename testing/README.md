@@ -107,18 +107,21 @@ A link proves nothing, and the scenario stays on the allowlist, when the test:
 - is quarantined with `test.fixme(true, '#<issue>: …')` (in the test, in a describe, in a `beforeEach`, or at the top
   of the file) or declared with `test.skip`/`test.fixme`: the link is recorded, and once the test is fixed the contract
   asks you to remove the entry;
-- has `@headed` in its title or tags, or sits in a describe that has: the full-suite job runs only the two headless
-  projects (`grepInvert: /@headed/`), so no CI job runs it.
+- is `@headed` and not `@smoke` (in its title or tags, or those of a describe around it): the full-suite job runs only
+  the two headless projects (`grepInvert: /@headed/`), so no CI job runs it. A `@headed` test that is also `@smoke`
+  counts: the pull request job runs `--grep @smoke` in every project.
 
 Growing the list: the contract test holds the length the list may not exceed (`CEILING`, 25 when the list was first
-written, 32 after the review of #823 moved seven scenarios whose links were false or partial to it). Lowering the
+written, 32 after the review of #823: eight scenarios with a false or partial link moved to it, one left). Lowering the
 list lowers the ceiling too. Growing it takes a visible edit of that constant, and the `pr-policy` job warns (never
 fails) when the list has an entry that the base branch does not
 (`scripts/cicd/lib/e2eAllowlistWarning.mjs`, like the pending baseline of #799).
 
 The contract reads the source, it does not run it. Cases it cannot see, which are contrived and not guarded: a
 project condition that excludes every project (`test.skip(({ isMobile }) => true)`), a test in a function that is
-never called, under `if (false)` or in a loop over an empty list, and `test.fail`. A tag on a `test.describe` counts
+never called, under `if (false)` or in a loop over an empty list, `test.fail`, and `@headed` or `@smoke` in a title
+that is held by a constant. The other way round, a `test.fixme(true, …)` under a condition in a file-level hook, or in
+a helper that is never called, counts as a quarantine of the whole file. A tag on a `test.describe` counts
 as one link for every id on it when a single test inside runs (the axe describe of `a11y/audit.spec.ts` gives 14
 tests to two ids; 13 can disappear unnoticed, and the one quarantined under #811 is only a state the scenarios do not
 list). Prefer a tag on the test that asserts the scenario.
