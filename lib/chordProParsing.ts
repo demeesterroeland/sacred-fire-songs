@@ -212,7 +212,8 @@ export function convertChordsOverLyricsToChordPro(text: string): string {
             }
 
             outputLines.push(buffer);
-            i++; // Skip next line as we consumed it
+            // The lyric line is consumed; a blank line is a stanza break and stays.
+            if (nextLine.trim() !== '') i++;
         } else {
             outputLines.push(currentLine);
         }
