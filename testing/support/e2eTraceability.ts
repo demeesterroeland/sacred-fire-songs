@@ -149,5 +149,11 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const dangling = links
     .filter((link) => !declared.has(link.id))
     .map((link) => `${link.location} links to ${SCENARIO_TAG_PREFIX}${link.id}, which no @e2e scenario carries`);
-  return [...unlinked, ...dangling];
+  const duplicates = [...Map.groupBy(scenarios.filter((scenario) => scenario.id), (scenario) => scenario.id)]
+    .filter(([, sharing]) => sharing.length > 1)
+    .map(
+      ([id, sharing]) =>
+        `${SCENARIO_TAG_PREFIX}${id} is carried by ${sharing.length} scenarios: ${sharing.map(describeScenario).join(', ')}`,
+    );
+  return [...duplicates, ...unlinked, ...dangling];
 }
