@@ -5,6 +5,8 @@ const getUser = vi.fn();
 const rpc = vi.fn();
 const revalidatePath = vi.fn();
 let mcp = true;
+const revoke = vi.fn();
+vi.mock('@/lib/tokens/serverQueries', () => ({ revokeAccessToken: (...a: unknown[]) => revoke(...a) }));
 
 vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 vi.mock('@/lib/supabase/server', () => ({
@@ -67,6 +69,45 @@ describe('createAccessTokenAction', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     rpc.mockResolvedValue({ data: null, error: dbError });
     await expect(createAccessTokenAction(input)).resolves.toEqual({ ok: false, error });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe('revokeAccessTokenAction', () => {
+  const ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';
+
+  async function loadRevoke() {
+    const mod = (await loadActions()) as Record<string, unknown>;
+    expect(mod.revokeAccessTokenAction, 'must export revokeAccessTokenAction').toBeTypeOf('function');
+    return mod.revokeAccessTokenAction as typeof import('@/app/actions/accessTokens').revokeAccessTokenAction;
+  }
+
+  it('revokes the signed-in member\'s token', async () => {
+    const revokeAccessTokenAction = await loadRevoke();
+    revoke.mockResolvedValue(true);
+    await expect(revokeAccessTokenAction(ID)).resolves.toEqual({ ok: true });
+    expect(revoke).toHaveBeenCalledWith(expect.anything(), 'owner-1', ID);
+    expect(revalidatePath).toHaveBeenCalledWith('/account/settings');
+  });
+
+  it('can still revoke while MCP is switched off', async () => {
+    const revokeAccessTokenAction = await loadRevoke();
+    mcp = false;
+    revoke.mockResolvedValue(true);
+    await expect(revokeAccessTokenAction(ID)).resolves.toEqual({ ok: true });
+  });
+
+  it.each([
+    ['the id is not a uuid', ID.slice(1), () => {}],
+    ['nobody is signed in', ID, () => getUser.mockResolvedValue({ data: { user: null } })],
+    ['no row changed', ID, () => revoke.mockResolvedValue(false)],
+    ['the update fails', ID, () => revoke.mockRejectedValue(new Error('suspended'))],
+  ])('reports a failure when %s', async (_name, id, arrange) => {
+    const revokeAccessTokenAction = await loadRevoke();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    revoke.mockResolvedValue(true);
+    arrange();
+    await expect(revokeAccessTokenAction(id)).resolves.toEqual({ ok: false });
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
