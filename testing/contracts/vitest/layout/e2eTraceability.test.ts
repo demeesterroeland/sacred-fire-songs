@@ -261,3 +261,30 @@ test('constant', { tag: TAG }, async () => {});
     expect(violations.join('\n')).toMatch(/string literal/);
   });
 });
+
+// A test under `test.fixme(true, '#<issue>: …')` is a known app bug (#811, #812, #813): the test is skipped, so
+// it proves nothing yet. Its link stays in place, and the scenario stays on the allowlist until the quarantine goes.
+describe('a quarantined Playwright test', () => {
+  const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
+  const quarantined = `${SPEC_HEAD}
+test('opens', { tag: '@scenario:demo-opens' }, async () => {
+  test.fixme(true, '#811: the demo does not open');
+});
+`;
+
+  it('does not prove its scenario: the scenario must be on the allowlist, and the issue is named', () => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': quarantined } });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('The demo opens');
+    expect(violations[0]).toMatch(/quarantined.*#811/);
+  });
+
+  it('lets the scenario stay on the allowlist while the quarantine lasts', () => {
+    const root = repo({ features: { 'demo.feature': scenario }, specs: { 'demo.spec.ts': quarantined } });
+
+    expect(checkTraceability(root, ['demo-opens'])).toEqual([]);
+  });
+});
