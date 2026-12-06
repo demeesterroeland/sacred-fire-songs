@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(48);
+SELECT plan(58);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -251,6 +251,96 @@ SELECT is(
   (SELECT singer_profile_id FROM public.user_recordings WHERE id = '73333333-3333-4333-8333-333333330012'),
   NULL,
   'and the take stays unlinked'
+);
+
+-- ── One invitation per address per 30 days, across all owners ──
+CREATE FUNCTION pg_temp.bart() RETURNS void LANGUAGE sql AS $$
+  SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13"}', true);
+$$;
+CREATE FUNCTION pg_temp.eva() RETURNS void LANGUAGE sql AS $$
+  SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12"}', true);
+$$;
+
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330020', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Mo', 'shared@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330021', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Mo', ' Shared@Invite.Example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330022', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Mo again', 'SHARED@invite.example.org ');
+
+CREATE TEMP TABLE r4 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330020') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r4), true);
+
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330021')->>'outcome',
+  'suppressed',
+  'another owner crediting an address that was invited less than 30 days ago sends no new invitation'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'shared@invite.example.org' AND status IN ('reserved', 'sent')),
+  1,
+  'there is still exactly one invitation for that address'
+);
+SELECT pg_temp.eva();
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330021'::uuid])),
+  0,
+  'the second owner does not see "pending invite": the status never reveals another owner''s invitation'
+);
+RESET ROLE;
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330022')->>'outcome',
+  'suppressed',
+  'the same owner crediting the same address (other spelling) on another take sends no new invitation either'
+);
+SELECT pg_temp.bart();
+SET LOCAL ROLE authenticated;
+SELECT is(
+  (SELECT count(*)::int FROM public.own_recording_singer_invited(ARRAY['73333333-3333-4333-8333-333333330020'::uuid, '73333333-3333-4333-8333-333333330022'::uuid])),
+  2,
+  'the owner who sent it sees "pending invite" on both takes of that address'
+);
+RESET ROLE;
+
+UPDATE public.singer_invitations SET created_at = now() - interval '29 days' WHERE email_norm = 'shared@invite.example.org' AND status = 'sent';
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330023', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Mo', 'shared@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330023')->>'outcome',
+  'suppressed',
+  'an invitation sent 29 days ago still counts'
+);
+UPDATE public.singer_invitations SET created_at = now() - interval '31 days' WHERE email_norm = 'shared@invite.example.org' AND status = 'sent';
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330024', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Mo', 'shared@invite.example.org');
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330024')->>'outcome',
+  'reserved',
+  'after 30 days the address can be invited again'
+);
+
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330030', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Ny', 'failed@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330031', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Ny', 'failed@invite.example.org');
+CREATE TEMP TABLE r5 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330030') AS res;
+SELECT public.fn_finish_singer_invite((SELECT (res->>'invitation_id')::uuid FROM r5), false);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330031')->>'outcome',
+  'reserved',
+  'a failed send does not block the address for 30 days'
+);
+
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330032', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Oz', 'stale@invite.example.org');
+SELECT pg_temp.take('73333333-3333-4333-8333-333333330033', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Oz', 'stale@invite.example.org');
+CREATE TEMP TABLE r6 AS
+SELECT pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '73333333-3333-4333-8333-333333330032') AS res;
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330033')->>'outcome',
+  'suppressed',
+  'an invitation that is being sent right now blocks a second one'
+);
+UPDATE public.singer_invitations SET created_at = now() - interval '11 minutes' WHERE id = (SELECT (res->>'invitation_id')::uuid FROM r6);
+SELECT is(
+  pg_temp.process('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '73333333-3333-4333-8333-333333330033')->>'outcome',
+  'reserved',
+  'one that has been "being sent" for more than 10 minutes was lost and blocks nobody'
 );
 
 -- ── Without mail configured nothing is reserved ──
