@@ -1,7 +1,16 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { addressBucket } from './clientAddress';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
+import {
+  createKnownTokens,
+  createLookupLanes,
+  lookupUnavailable,
+  PAT_LOOKUP_TIMEOUT_MS,
+  type KnownTokens,
+  type LookupLanes,
+} from './lookupGate';
 import { createRateLimiter, MCP_RATE_LIMITS, type RateLimiter, type RateLimitResult } from './rateLimit';
 import { PAT_SCOPES, type PatScope } from './scopes';
 import { hashPatToken, parseBearerToken } from './token';
@@ -21,7 +30,7 @@ export type PatLookup = { tokenId: string; ownerId: string; scopes: string[] };
 
 export type McpAuthDeps = {
   /** Token hash → live token of an active owner, or null (unknown, revoked, expired, owner suspended). */
-  resolvePat(tokenHash: string): Promise<PatLookup | null>;
+  resolvePat(tokenHash: string, signal: AbortSignal): Promise<PatLookup | null>;
   /** Supabase client that sends `jwt` as the session of every request. */
   createTokenClient(jwt: string): SupabaseClient;
   /** Supabase client without a session (role anon). */
@@ -35,6 +44,10 @@ export type McpAuthDeps = {
    */
   trustProxy?: boolean;
   limiters: { token: RateLimiter; anonymous: RateLimiter; failedAuth: RateLimiter };
+  /** Caps on concurrent token lookups. */
+  lookups: LookupLanes;
+  /** Tokens that worked before; their lookups never queue behind junk. */
+  knownTokens: KnownTokens;
 };
 
 export type McpTokenCaller = {
@@ -50,7 +63,7 @@ export type McpCaller = McpTokenCaller | McpAnonymousCaller;
 /**
  * Client address for the anonymous and refused-token limits.
  * - `trustProxy` (server env `MCP_TRUST_PROXY=true`): the last X-Forwarded-For entry, which the
- *   nearest reverse proxy appends and a client cannot forge.
+ *   nearest reverse proxy appends and a client cannot forge; IPv6 clients are grouped by /64.
  * - Otherwise the header is ignored, because a client that reaches the app directly could send any
  *   value and pick its own bucket. All callers then share the bucket "unknown".
  */
@@ -62,7 +75,7 @@ export function clientIpFromHeaders(headers: Headers, trustProxy = false): strin
     .map((part) => part.trim())
     .filter(Boolean)
     .pop();
-  return last || 'unknown';
+  return last ? addressBucket(last) : 'unknown';
 }
 
 function rateLimited(result: Extract<RateLimitResult, { ok: false }>): McpAuthError {
@@ -77,6 +90,23 @@ const invalidToken = () => new McpAuthError(401, 'invalid_token', 'invalid, expi
 function refuseCredential(deps: McpAuthDeps, ip: string): McpAuthError {
   const counted = deps.limiters.failedAuth.hit(ip);
   return counted.ok ? invalidToken() : rateLimited(counted);
+}
+
+/** Gives up on a hanging lookup, so it frees its slot; the token is not counted as refused. */
+async function resolveWithTimeout(deps: McpAuthDeps, tokenHash: string): Promise<PatLookup | null> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(lookupUnavailable());
+      controller.abort();
+    }, PAT_LOOKUP_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([deps.resolvePat(tokenHash, controller.signal), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const isKnownScope = (scope: string): scope is PatScope => (PAT_SCOPES as readonly string[]).includes(scope);
@@ -100,25 +130,27 @@ export async function authenticateMcpRequest(
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
 
-  // Reserve a refused-token slot before touching the database: too many refused (or concurrently
-  // pending) tokens from this address are answered without a lookup.
-  const slot = deps.limiters.failedAuth.reserve(ip);
-  if (!slot.ok) throw rateLimited(slot);
-  let token: PatLookup | null;
-  try {
-    token = await deps.resolvePat(hashPatToken(credential.token));
-  } catch (error) {
-    slot.release();
-    throw error;
-  }
-  if (!token) {
-    slot.commit();
-    throw invalidToken();
-  }
-  slot.release();
+  const countCall = (tokenId: string) => {
+    const allowed = deps.limiters.token.hit(tokenId);
+    if (!allowed.ok) throw rateLimited(allowed);
+  };
 
-  const allowed = deps.limiters.token.hit(token.tokenId);
-  if (!allowed.ok) throw rateLimited(allowed);
+  // A token that worked before is counted before its lookup, so it cannot hold the lookup slots.
+  const tokenHash = hashPatToken(credential.token);
+  const knownId = deps.knownTokens.tokenId(tokenHash);
+  if (knownId !== undefined) countCall(knownId);
+
+  // Too many refused tokens from this address slow its lookups down; they never refuse a valid token.
+  const unknownLane = deps.limiters.failedAuth.check(ip).ok ? 'normal' : 'throttled';
+  const lane = knownId !== undefined ? 'known' : unknownLane;
+  const token = await deps.lookups[lane].run(() => resolveWithTimeout(deps, tokenHash));
+  // Only a refused lookup counts towards the refused-token limit.
+  if (!token) {
+    deps.knownTokens.forget(tokenHash);
+    throw refuseCredential(deps, ip);
+  }
+  deps.knownTokens.remember(tokenHash, token.tokenId);
+  if (knownId === undefined) countCall(token.tokenId);
 
   const scopes = token.scopes.filter(isKnownScope);
   const jwt = mintPatSessionJwt({
@@ -128,13 +160,14 @@ export async function authenticateMcpRequest(
     secret: deps.jwtSecret,
   });
 
-  return {
-    kind: 'token',
-    tokenId: token.tokenId,
-    ownerId: token.ownerId,
-    scopes,
-    supabase: deps.createTokenClient(jwt),
-  };
+  let supabase: SupabaseClient;
+  try {
+    supabase = deps.createTokenClient(jwt);
+  } catch {
+    // The original error is dropped on purpose: it could quote the JWT.
+    throw new McpAuthError(503, 'not_configured', 'the database connection is not configured on this server');
+  }
+  return { kind: 'token', tokenId: token.tokenId, ownerId: token.ownerId, scopes, supabase };
 }
 
 // --- Default wiring (server env) -------------------------------------------------------------------
@@ -145,6 +178,9 @@ const limiters = {
   anonymous: createRateLimiter(MCP_RATE_LIMITS.anonymous),
   failedAuth: createRateLimiter(MCP_RATE_LIMITS.failedAuth),
 };
+
+const lookups = createLookupLanes();
+const knownTokens = createKnownTokens();
 
 const sessionlessAuth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 
@@ -165,13 +201,17 @@ function supabaseUrlAndKey(): { url: string; key: string } {
 }
 
 /** Looks a token hash up with the service role (`fn_resolve_pat`, executable by the service role only). */
-export async function resolvePatWithServiceRole(tokenHash: string): Promise<PatLookup | null> {
+export async function resolvePatWithServiceRole(tokenHash: string, signal: AbortSignal): Promise<PatLookup | null> {
   const admin = createAdminClient();
   if (!admin) {
     throw new McpAuthError(503, 'not_configured', 'access tokens are not configured on this server');
   }
-  const { data, error } = await admin.rpc('fn_resolve_pat', { p_token_hash: tokenHash });
-  if (error) throw new Error(`Token lookup failed: ${error.message}`);
+  const { data, error } = await admin.rpc('fn_resolve_pat', { p_token_hash: tokenHash }).abortSignal(signal);
+  if (error) {
+    // Only the code: the caller gets no database detail, and the log no token data.
+    console.error('[mcp] token lookup failed', error.code);
+    throw lookupUnavailable();
+  }
   const row = (data as { token_id: string; owner_id: string; scopes: string[] }[] | null)?.[0];
   return row ? { tokenId: row.token_id, ownerId: row.owner_id, scopes: row.scopes } : null;
 }
@@ -191,5 +231,7 @@ export function defaultMcpAuthDeps(): McpAuthDeps {
     jwtSecret: process.env.SUPABASE_JWT_SECRET?.trim() || undefined,
     trustProxy: process.env.MCP_TRUST_PROXY?.trim().toLowerCase() === 'true',
     limiters,
+    lookups,
+    knownTokens,
   };
 }

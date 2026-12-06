@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Personal access token → session bridge (Story 8.1.3, issue #709)
-# Version: 1.0 | Date: Dec 6, 2026
+# Version: 1.1 | Date: Dec 6, 2026
 #
 # Living Gherkin description of how a request with a personal access token acts as its owner and never more
 # (Epic 8.1 #681 / Story 8.1.3 #709). Layering:
@@ -9,10 +9,12 @@
 #           fn_resolve_pat (service role), and the minted JWT's claims run the query as the `authenticated`
 #           role, exactly as the Supabase API does. Writes run in a rolled-back transaction.
 #           pgTAP: supabase/tests/database/pat_sessions.test.sql, pat_session_guards.test.sql.
+#   @ci-contract – repository files (docker-compose.yml), checked by testing/support/composeSecrets.ts.
 #
-# Run: npm run test:bdd:unit, npm run test:bdd:seed
+# Run: npm run test:bdd:unit, npm run test:bdd:seed, npm run test:bdd:ci-gate
 #
 # Changelog
+#   1.1 – Dec 6, 2026 – #808: rate limits never lock out valid tokens; song-link functions refuse token sessions.
 #   1.0 – Dec 6, 2026 – Initial catalogue for Story 8.1.3 acceptance criteria.
 
 @mcp
@@ -63,3 +65,35 @@ Feature: A personal access token acts as its owner and never more
     When it makes more calls than the anonymous rate limit allows
     Then further calls get "rate limited" until the window resets
     And a client with a valid token at the same address is not affected
+
+  @story-8.1.3 @unit
+  Scenario: Junk tokens do not block a valid token
+    Given the proxy is not trusted
+    And 10 requests with unknown tokens were refused
+    When a request arrives with a valid token
+    Then it is served, not rate limited
+
+  @story-8.1.3 @unit
+  Scenario: Concurrent valid requests are not refused by the lookup cap
+    Given 25 concurrent requests with valid tokens from one address
+    Then none is answered "rate_limited" by the refused-token limiter
+
+  @story-8.1.3 @ci-contract
+  Scenario: The app never gets a literal JWT secret
+    Given docker-compose.yml
+    Then the app's SUPABASE_JWT_SECRET is a variable reference without a literal value or fallback
+    And the same file with a literal SUPABASE_JWT_SECRET is rejected
+
+  @story-8.1.3 @seed
+  Scenario Outline: A token session cannot link songs
+    Given the member "<email>" has an access token with scopes "songs:read,library:read,library:write,songs:write"
+    When a request with that token calls the sensitive function "<function>"
+    Then the call is refused with "Not allowed with a personal access token"
+
+    Examples:
+      | email              | function                        |
+      | member@sfs.example | fn_link_song_as_version         |
+      | admin@sfs.example  | fn_link_song_as_version         |
+      | admin@sfs.example  | fn_accept_song_link_suggestion  |
+      | admin@sfs.example  | fn_decline_song_link_suggestion |
+      | admin@sfs.example  | fn_reopen_song_link_suggestion  |
