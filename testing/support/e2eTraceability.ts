@@ -158,5 +158,8 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
       ([id, sharing]) =>
         `${SCENARIO_TAG_PREFIX}${id} is carried by ${sharing.length} scenarios: ${sharing.map(describeScenario).join(', ')}`,
     );
-  return [...untagged, ...duplicates, ...unlinked, ...dangling];
+  const stale = [...new Set(allowlist)]
+    .filter((id) => linked.has(id) && declared.has(id))
+    .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but a Playwright test links to it now: remove it from the allowlist`);
+  return [...untagged, ...duplicates, ...unlinked, ...dangling, ...stale];
 }
