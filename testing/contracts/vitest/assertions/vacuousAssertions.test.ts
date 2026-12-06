@@ -1,0 +1,60 @@
+// #697: every test must be able to fail for the right reason.
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { findDataSkips } from '../../../support/vacuousAssertions';
+
+const REPO_ROOT = path.resolve(__dirname, '../../../..');
+
+/**
+ * Skips that depend on the environment the suite runs in, never on seed data. Do not add an entry for a
+ * missing song, row or account: assert it with a message, so the run fails instead of passing vacuously.
+ */
+const ENVIRONMENT_SKIPS: Record<string, string[]> = {
+  'e2e/tests/admin/invite-flow.spec.ts': [
+    'no local mail catcher',
+    'the app under test has no SUPABASE_SECRET_KEY / SITE_URL',
+    'the local stack still renders the default invite template: restart it (npx supabase stop && npx supabase start)',
+  ],
+  'e2e/tests/auth/magic-link-proxy.spec.ts': ['no local mail catcher'],
+  'e2e/tests/profile/role-badge.spec.ts': ['needs the local Supabase URL and publishable key'], // CI asserts both first
+  'e2e/tests/recording/recording.spec.ts': ['PREVIEW_URL is not set'],
+};
+
+function sources(dir: string): { file: string; source: string }[] {
+  return readdirSync(path.join(REPO_ROOT, dir), { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.(ts|tsx|mjs)$/.test(f))
+    .map((f) => path.posix.join(dir, f.split(path.sep).join('/')))
+    .sort()
+    .map((file) => ({ file, source: readFileSync(path.join(REPO_ROOT, file), 'utf8') }));
+}
+
+describe('data-dependent Playwright skips', () => {
+  it('reports a skip that hides a missing seed row', () => {
+    const spec = `test('x', async () => { test.skip(!songId, 'no song in the seed'); });`;
+    expect(findDataSkips('a.spec.ts', spec).map((v) => v.detail)).toEqual(['no song in the seed']);
+  });
+
+  it('accepts project scoping and listed environment skips', () => {
+    const spec = `
+      test.skip(testInfo.project.name !== 'chromium-desktop-headless', 'one browser is enough');
+      test.skip(({ isMobile }) => isMobile, 'desktop only');
+      test.skip(!url, 'PREVIEW_URL is not set');`;
+    expect(findDataSkips('a.spec.ts', spec, ['PREVIEW_URL is not set'])).toEqual([]);
+  });
+
+  it('no E2E spec skips because of missing data', () => {
+    const violations = sources('e2e').flatMap(({ file, source }) =>
+      findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
+    );
+    expect(violations, 'assert the precondition with a message instead of test.skip').toEqual([]);
+  });
+
+  it('keeps no stale environment skip in the allow-list', () => {
+    const stale = Object.entries(ENVIRONMENT_SKIPS).flatMap(([file, reasons]) => {
+      const source = readFileSync(path.join(REPO_ROOT, file), 'utf8');
+      return reasons.filter((r) => !source.includes(`'${r}'`)).map((r) => `${file}: ${r}`);
+    });
+    expect(stale).toEqual([]);
+  });
+});
