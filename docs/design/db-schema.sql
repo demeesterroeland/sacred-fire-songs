@@ -4421,16 +4421,6 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:' || v_email, 0));
 
-  -- The same owner, take and address are not processed again while the first attempt stands.
-  IF EXISTS (
-    SELECT 1 FROM public.singer_invitations i
-     WHERE i.inviter_id = p_user_id AND i.recording_id = p_recording_id AND i.email_norm = v_email
-       AND i.created_at > now() - c_retry_window
-       AND (i.status IN ('sent', 'linked') OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
-  ) THEN
-    RETURN jsonb_build_object('outcome', 'unchanged');
-  END IF;
-
   -- At most 5 lookups per member per rolling day, whatever came of them (a failed send and a member link
   -- count too), so nobody can test addresses in bulk. Over the limit nothing is looked up and nothing is
   -- recorded; the attribution is saved all the same.
@@ -4461,6 +4451,18 @@ BEGIN
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
     VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
     RETURN jsonb_build_object('outcome', 'linked');
+  END IF;
+
+  -- The same owner, take and address are not invited again while the first invitation stands. This comes AFTER
+  -- the limit and the member lookup: a person who signed up since (or a member who was linked, then removed)
+  -- is linked now, not ignored for 30 days, and the lookup stays behind the daily limit.
+  IF EXISTS (
+    SELECT 1 FROM public.singer_invitations i
+     WHERE i.inviter_id = p_user_id AND i.recording_id = p_recording_id AND i.email_norm = v_email
+       AND i.created_at > now() - c_retry_window
+       AND (i.status = 'sent' OR (i.status = 'reserved' AND i.created_at > now() - interval '10 minutes'))
+  ) THEN
+    RETURN jsonb_build_object('outcome', 'unchanged');
   END IF;
 
   -- One invitation per address per 30 days, whoever the owner is. A send that is still under way counts
