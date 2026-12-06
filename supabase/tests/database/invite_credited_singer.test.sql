@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(102);
+SELECT plan(109);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -600,6 +600,59 @@ SELECT is(
   1,
   'a record younger than a year stays'
 );
+
+-- ── Deleting an account removes what the invitation record holds about it (review S3 of #842) ──
+SELECT pg_temp.new_day();
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440007', 'Leaver+x@invite.example.org', true);
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440008', 'inviter.leaves@invite.example.org', true);
+INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at) VALUES
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'leaver+x@invite.example.org', 'sent', now()),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'leaver@invite.example.org', 'suppressed', now()),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'stays@invite.example.org', 'sent', now()),
+  ('74444444-4444-4444-8444-444444440008', NULL, 'made.by.leaver@invite.example.org', 'sent', now()),
+  ('74444444-4444-4444-8444-444444440008', NULL, 'stays@invite.example.org', 'sent', now());
+DELETE FROM auth.users WHERE id = '74444444-4444-4444-8444-444444440007';
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_key = 'leaver@invite.example.org'),
+  0,
+  'when the invited person deletes their account, the records about their address go (any +tag of it too)'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'stays@invite.example.org' AND inviter_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'),
+  1,
+  'records about other addresses stay'
+);
+DELETE FROM auth.users WHERE id = '74444444-4444-4444-8444-444444440008';
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE inviter_id IS NULL OR email_norm = 'made.by.leaver@invite.example.org'),
+  0,
+  'when a member deletes their account, the invitations they made go with it (no record is left with nobody attached)'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_invitations WHERE email_norm = 'stays@invite.example.org'),
+  1,
+  'and only theirs: the other owner''s record for the same address stays'
+);
+-- Deleting an account must never fail because of this clean-up.
+SELECT pg_temp.new_user('74444444-4444-4444-8444-444444440009', 'unlucky@invite.example.org', true);
+ALTER TABLE public.singer_invitations RENAME TO singer_invitations_away;
+SELECT lives_ok(
+  $$DELETE FROM auth.users WHERE id = '74444444-4444-4444-8444-444444440009'$$,
+  'deleting an account still works when the clean-up of the invitation record fails'
+);
+ALTER TABLE public.singer_invitations_away RENAME TO singer_invitations;
+SELECT is(
+  (SELECT count(*)::int FROM public.profiles WHERE id = '74444444-4444-4444-8444-444444440009'),
+  0,
+  'and the account is gone'
+);
+SELECT ok(
+  (SELECT prosecdef AND proconfig @> ARRAY['search_path=""'] FROM pg_proc WHERE oid = to_regprocedure('public.fn_forget_singer_invitations()'))
+  AND NOT coalesce(has_function_privilege('authenticated', to_regprocedure('public.fn_forget_singer_invitations()'), 'EXECUTE'), true)
+  AND NOT coalesce(has_function_privilege('anon', to_regprocedure('public.fn_forget_singer_invitations()'), 'EXECUTE'), true),
+  'the clean-up function is SECURITY DEFINER with an empty search_path and out of reach of the API roles'
+);
+SELECT pg_temp.new_day();
 
 -- ── Without mail configured nothing is reserved ──
 SELECT pg_temp.new_day();
