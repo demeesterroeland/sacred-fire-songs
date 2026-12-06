@@ -112,6 +112,12 @@ describe('POST /auth/update-password/submit', () => {
     expect(serverAuth.updateUser).not.toHaveBeenCalled();
   });
 
+  it('answers 422 tooLong for a password over 72 bytes', async () => {
+    const response = await POST(post({ password: 'é'.repeat(37) }));
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ ok: false, error: 'tooLong' });
+  });
+
   it('never takes a user id from the request body', async () => {
     await POST(post({ password: 'My-own#Pass-2026', userId: 'someone-else', id: 'someone-else' }));
     expect(updateUserById).toHaveBeenCalledWith('u1', expect.anything());

@@ -137,8 +137,26 @@ describe('changePassword: callers who must not get through', () => {
     expect(s.updateUserById).not.toHaveBeenCalled();
   });
 
+  it('refuses more than 72 bytes (UTF-8 bytes, not characters) with "tooLong", before any call', async () => {
+    for (const long of ['a'.repeat(73), 'é'.repeat(37), '🙂'.repeat(19)]) {
+      for (const user of [FLAGGED, FREE]) {
+        const s = setup({ user });
+        expect(await changePassword(s.deps, long), long.slice(0, 4)).toEqual({ ok: false, error: 'tooLong' });
+        expect(s.passwordMatchesCurrent).not.toHaveBeenCalled();
+        expect(s.updateUserById).not.toHaveBeenCalled();
+        expect(s.updateUser).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it('accepts exactly 72 bytes', async () => {
+    for (const ok of ['a'.repeat(72), 'é'.repeat(36), '🙂'.repeat(18)]) {
+      expect(await changePassword(setup().deps, ok), ok.slice(0, 4)).toMatchObject({ ok: true });
+    }
+  });
+
   it('refuses a missing, non-string or oversized password without any call', async () => {
-    for (const bad of [undefined, null, 42, '', 'x'.repeat(300), {}]) {
+    for (const bad of [undefined, null, 42, '', {}]) {
       const s = setup();
       expect(await changePassword(s.deps, bad), String(bad)).toEqual({ ok: false, error: 'invalid' });
       expect(s.updateUserById).not.toHaveBeenCalled();
