@@ -1351,6 +1351,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can export catalog edits' USING ERRCODE = '42501';
   END IF;
@@ -1407,6 +1409,8 @@ DECLARE
   cleared integer;
   marked boolean;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can clear catalog edits' USING ERRCODE = '42501';
   END IF;
@@ -2553,6 +2557,8 @@ DECLARE
   old_role public.user_role;
   other_active_admins integer;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   -- Serialise role changes so two admins cannot demote each other at the same moment.
   -- Take the lock before the admin check: each later statement gets a fresh snapshot, so a
   -- caller demoted by a concurrent change is refused once that change commits.
@@ -3262,29 +3268,67 @@ SET title = 'Victory Member Song',
 WHERE title = 'Victory Song';
 END IF;
 END $$;
--- 9. Song flags (any version): recompute compositions.has_chords / has_melody (v3.3)
--- Recompute compositions.has_chords / has_melody for every song (UX v2 validation 1, fix 7).
---
--- The flags describe the whole song: true when ANY version has them. The rule is the one in
--- lib/songs/versionFlags.ts:
---   melody = a version has a YouTube / Spotify / SoundCloud link or a melody notation;
---   chords = a version passes lib/chordProParsing.ts hasChords(): a bracketed chord ("[Am]") or a
---            chords-over-lyrics line (more than half of its tokens are chords or "|").
--- Songs saved before the "any version" rule (or created by seeds/imports) can disagree with it, e.g. an
--- "Original" with chords next to a lyrics-only "Simplified" that was the last one saved.
---
--- Idempotent: only rows whose flags differ are written, so a second run changes nothing. No schema change,
--- no new object is left behind (the helper lives in pg_temp and vanishes with the session).
+-- 9. Song flags (any version): compositions.has_chords / has_melody are derived in the database
+-- (Story 7.1.1 / D1.1, #551; migrations 20261206150000_song_flags_rule.sql and 20261206150100_song_flags_trigger.sql).
+-- The flags describe the whole song: true when ANY version has them. The rule mirrors lib/chordProParsing.ts
+-- hasChords() and lib/songs/versionFlags.ts versionHasMelody() (parity: testing/unit/tests/lib/songs/songFlagsParity.test.ts):
+--   melody = a YouTube / Spotify / SoundCloud link or a melody notation (non-empty);
+--   chords = a bracketed chord token ("[Am]", "[C#m7/G#]", an alternative "[A7/C7]"; a bracketed label such as
+--            "[Chorus]" is not a chord) or a chords-over-lyrics line (more than half of its tokens are chords,
+--            alternatives of plain chords or "|"). Whitespace is the set JavaScript's \s and trim() use.
 
-create or replace function pg_temp.sfs_has_chords(content text) returns boolean
-language sql immutable as $$
+-- splitAlternativeChords(): "A7/C7" is two chords (play either); "C/E" is one chord with a bass note. Returns the
+-- chords (at least two), or null. A bare note as the last part is the bass of the chord before it.
+create or replace function public.fn_split_alternative_chords(token text) returns text[]
+language plpgsql immutable
+set search_path = ''
+as $$
+declare
+  parts text[];
+  n integer;
+  last_part text;
+begin
+  if token is null or char_length(token) > 32 or strpos(token, '/') = 0 then
+    return null;
+  end if;
+  parts := string_to_array(token, '/');
+  n := cardinality(parts);
+  if n < 2 then
+    return null;
+  end if;
+  -- every part a plain chord: root, then chord-quality pieces only (the wider spelling of READABLE_CHORD)
+  if exists (
+    select 1 from unnest(parts) as p(part)
+    where p.part !~ '^[A-G][#b♯♭]?(maj|min|mi|ma|dim|aug|alt|sus|add|m|M|Δ|\^|\+|-|−|°|ø|[0-9]|[#b♯♭(),]|/[0-9])*$'
+  ) then
+    return null;
+  end if;
+  last_part := parts[n];
+  if last_part ~ '^[A-G][#b♯♭]?$' then
+    parts := parts[1:n - 1];
+    parts[n - 1] := parts[n - 1] || '/' || last_part;
+  end if;
+  if cardinality(parts) >= 2 then
+    return parts;
+  end if;
+  return null;
+end;
+$$;
+
+-- hasChords(): does this ChordPro text carry chords?
+create or replace function public.fn_has_chords(content text) returns boolean
+language sql immutable
+set search_path = ''
+as $$
   select exists (
-    -- a bracketed chord ("[Am]", "[C#m7/G#]"); a bracketed label such as "[Chorus]" is not a chord
+    -- a bracketed chord or alternative; a bracketed label such as "[Chorus]" is not a chord
     select 1
     from regexp_matches(coalesce(content, ''), '\[([^\]\[]*)\]', 'g') as b(m)
     where b.m[1] ~ '^[A-G][#b]?(maj|min|dim|aug|sus|add|m|M|\+|-|°|ø|[0-9]|#|b|\(|\))*(/[A-G][#b]?)?$'
+       or public.fn_split_alternative_chords(b.m[1]) is not null
   )
   or exists (
+    -- a chords-over-lyrics line
     select 1
     from regexp_split_to_table(coalesce(content, ''), E'\n') as raw(line)
     cross join lateral (
@@ -3301,29 +3345,120 @@ language sql immutable as $$
       and cardinality(r.toks) > 0
       and (
         select count(*) from unnest(r.toks) as x(tok)
-        where x.tok ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$' or x.tok = '|'
+        where x.tok ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$'
+           or x.tok = '|'
+           or coalesce((
+                select bool_and(part ~ '^[A-G][#b]?(m|min|maj|dim|aug|sus|add)?[0-9]*(/[A-G][#b]?)?$')
+                from unnest(public.fn_split_alternative_chords(x.tok)) as a(part)
+              ), false)
       ) > cardinality(r.toks) * 0.5
   );
 $$;
 
-with calc as (
-  select
-    c.id,
-    coalesce(bool_or(pg_temp.sfs_has_chords(v.content_chordpro)), false) as chords,
-    coalesce(bool_or(
-      coalesce(v.youtube_url, '') <> '' or coalesce(v.spotify_url, '') <> ''
-      or coalesce(v.soundcloud_url, '') <> '' or coalesce(v.melody_notation, '') <> ''
-    ), false) as melody
-  from public.compositions c
-  left join public.song_versions v on v.composition_id = c.id
-  group by c.id
-)
-update public.compositions c
-set has_chords = calc.chords,
-    has_melody = calc.melody
-from calc
-where c.id = calc.id
-  and (c.has_chords is distinct from calc.chords or c.has_melody is distinct from calc.melody);
+-- versionHasMelody(): a reference link or a melody notation.
+create or replace function public.fn_version_has_melody(
+  youtube_url text, spotify_url text, soundcloud_url text, melody_notation text
+) returns boolean
+language sql immutable
+set search_path = ''
+as $$
+  select coalesce(youtube_url, '') <> '' or coalesce(spotify_url, '') <> ''
+      or coalesce(soundcloud_url, '') <> '' or coalesce(melody_notation, '') <> '';
+$$;
+
+-- The pure rule helpers run only inside the owner's functions below (no client calls them). fn_has_chords costs
+-- CPU on bracket-heavy input, so they are no public RPCs. (Revoked here, not in the rule migration, which PGlite
+-- loads without these roles.)
+revoke all on function public.fn_has_chords(text) from public, anon, authenticated;
+revoke all on function public.fn_split_alternative_chords(text) from public, anon, authenticated;
+revoke all on function public.fn_version_has_melody(text, text, text, text) from public, anon, authenticated;
+
+-- One song's flags: true when ANY version has chords / a melody (false for a song without versions).
+create or replace function public.fn_song_flags(p_composition_id uuid, out has_chords boolean, out has_melody boolean)
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(bool_or(public.fn_has_chords(v.content_chordpro)), false),
+         coalesce(bool_or(public.fn_version_has_melody(v.youtube_url, v.spotify_url, v.soundcloud_url,
+                                                       v.melody_notation)), false)
+    from public.song_versions v
+   where v.composition_id = p_composition_id;
+$$;
+revoke all on function public.fn_song_flags(uuid) from public, anon, authenticated, service_role;
+
+-- Recompute one song's stored flags. Writes only when a flag differs.
+-- Lock the song row first, then compute in a new statement: two transactions writing two versions of one song
+-- recompute one after the other, and under READ COMMITTED the second one's next statement sees the first one's
+-- committed versions. Computing first and locking only on a change would let a "nothing changes" recompute miss
+-- the other transaction's write (stale flags). FOR NO KEY UPDATE, not FOR UPDATE: the version's foreign key takes
+-- FOR KEY SHARE on the song, which FOR UPDATE would conflict with (deadlock).
+create or replace function public.fn_recompute_song_flags(p_composition_id uuid) returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  perform 1 from public.compositions where id = p_composition_id for no key update;
+  update public.compositions c
+     set has_chords = f.has_chords,
+         has_melody = f.has_melody
+    from public.fn_song_flags(p_composition_id) as f
+   where c.id = p_composition_id
+     and (c.has_chords is distinct from f.has_chords or c.has_melody is distinct from f.has_melody);
+end;
+$$;
+revoke all on function public.fn_recompute_song_flags(uuid) from public, anon, authenticated, service_role;
+
+-- The flags are derived, never written: an insert or a write of the flags (an older client, an import) gets the
+-- values the versions give. SECURITY DEFINER, so the versions count even where row-level security would hide one.
+create or replace function public.fn_derive_song_flags() returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  select f.has_chords, f.has_melody into new.has_chords, new.has_melody
+    from public.fn_song_flags(new.id) as f;
+  return new;
+end;
+$$;
+revoke all on function public.fn_derive_song_flags() from public, anon, authenticated, service_role;
+
+drop trigger if exists trg_derive_song_flags on public.compositions;
+create trigger trg_derive_song_flags
+before insert or update of has_chords, has_melody on public.compositions
+for each row execute function public.fn_derive_song_flags();
+
+-- SECURITY DEFINER: the person who saves a version may not own the song (a contributor's version on someone
+-- else's song), and row-level security would then silently skip the song's update.
+create or replace function public.fn_sync_song_flags() returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform public.fn_recompute_song_flags(new.composition_id);
+  elsif tg_op = 'UPDATE' and new.composition_id is distinct from old.composition_id then
+    -- A move: both songs, in id order, so two opposite moves lock the songs in the same order (no deadlock).
+    perform public.fn_recompute_song_flags(least(old.composition_id, new.composition_id));
+    perform public.fn_recompute_song_flags(greatest(old.composition_id, new.composition_id));
+  else
+    perform public.fn_recompute_song_flags(old.composition_id);
+  end if;
+  return null;
+end;
+$$;
+revoke all on function public.fn_sync_song_flags() from public, anon, authenticated, service_role;
+
+drop trigger if exists trg_sync_song_flags on public.song_versions;
+create trigger trg_sync_song_flags
+after insert or delete or update of composition_id, content_chordpro, youtube_url, spotify_url, soundcloud_url, melody_notation
+on public.song_versions
+for each row execute function public.fn_sync_song_flags();
+
+-- Recompute every song once: the versions inserted above this section predate the trigger.
+select public.fn_recompute_song_flags(c.id) from public.compositions c;
 
 -- =====================================================================================
 -- SUSPEND AND REACTIVATE USERS (v3.20, Story 3.6.3, migration 20261205110000_suspend_reactivate_users.sql).
@@ -3471,6 +3606,8 @@ DECLARE
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
   v_previous_suspension jsonb;
 BEGIN
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
   IF v_caller IS NULL OR NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can suspend or reactivate users'
       USING ERRCODE = '42501', HINT = 'not_admin';
@@ -3679,7 +3816,11 @@ GRANT SELECT (id, owner_id, name, token_prefix, scopes, created_at, expires_at, 
 GRANT UPDATE (revoked_at) ON public.personal_access_tokens TO authenticated;
 GRANT ALL ON TABLE public.personal_access_tokens TO service_role;
 
-CREATE OR REPLACE FUNCTION public.fn_create_pat(p_name text, p_scopes text[], p_expires_in_days integer)
+CREATE OR REPLACE FUNCTION public.fn_create_pat(
+  p_name text,
+  p_scopes text[],
+  p_expires_in_days integer
+)
 RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -3697,42 +3838,188 @@ DECLARE
   v_i integer;
   v_active_count integer;
 BEGIN
-  IF v_caller IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501'; END IF;
-  SELECT p.status::text INTO v_status FROM public.profiles p WHERE p.id = v_caller;
+  -- A personal access token session never reaches this function (Story 8.1.3, #709).
+  PERFORM public.fn_refuse_pat_session();
+  IF v_caller IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT p.status::text
+    INTO v_status
+    FROM public.profiles p
+   WHERE p.id = v_caller;
+
   IF NOT FOUND OR v_status IS DISTINCT FROM 'active' OR public.fn_is_suspended() THEN
     RAISE EXCEPTION 'Suspended or inactive accounts cannot create personal access tokens'
-      USING ERRCODE = '42501';
+      USING ERRCODE = '42501', HINT = 'account_not_active';
   END IF;
+
   IF v_name IS NULL OR char_length(v_name) > 100 THEN
-    RAISE EXCEPTION 'Token name must contain 1 to 100 characters' USING ERRCODE = '22023';
+    RAISE EXCEPTION 'Token name must contain 1 to 100 characters'
+      USING ERRCODE = '22023';
   END IF;
-  IF p_scopes IS NULL OR cardinality(p_scopes) = 0
-     OR NOT (p_scopes <@ ARRAY['songs:read','library:read','library:write','songs:write']::text[]) THEN
-    RAISE EXCEPTION 'Token scopes contain an unknown or empty scope' USING ERRCODE = '22023';
+
+  IF p_scopes IS NULL
+     OR cardinality(p_scopes) = 0
+     OR NOT (p_scopes <@ ARRAY[
+       'songs:read',
+       'library:read',
+       'library:write',
+       'songs:write'
+     ]::text[])
+  THEN
+    RAISE EXCEPTION 'Token scopes contain an unknown or empty scope'
+      USING ERRCODE = '22023';
   END IF;
-  IF p_expires_in_days IS NULL OR p_expires_in_days < 1 OR p_expires_in_days > 365 THEN
-    RAISE EXCEPTION 'Token expiry must be between 1 and 365 days' USING ERRCODE = '22023';
+
+  IF p_expires_in_days IS NULL
+     OR p_expires_in_days < 1
+     OR p_expires_in_days > 365
+  THEN
+    RAISE EXCEPTION 'Token expiry must be between 1 and 365 days'
+      USING ERRCODE = '22023';
   END IF;
+
   PERFORM pg_advisory_xact_lock(hashtext('public.personal_access_tokens:' || v_caller::text));
-  SELECT count(*)::integer INTO v_active_count FROM public.personal_access_tokens
-   WHERE owner_id = v_caller AND revoked_at IS NULL AND expires_at > now();
+
+  SELECT count(*)::integer
+    INTO v_active_count
+    FROM public.personal_access_tokens
+   WHERE owner_id = v_caller
+     AND revoked_at IS NULL
+     AND expires_at > now();
+
   IF v_active_count >= 10 THEN
     RAISE EXCEPTION 'Maximum of 10 active personal access tokens'
-      USING ERRCODE = 'P0001';
+      USING ERRCODE = 'P0001', HINT = 'active_token_limit';
   END IF;
+
   v_random := extensions.gen_random_bytes(48);
   FOR v_i IN 0..47 LOOP
-    v_plain_token := v_plain_token || substring(v_alphabet, (get_byte(v_random, v_i) % 62) + 1, 1);
+    v_plain_token := v_plain_token || substring(
+      v_alphabet,
+      (get_byte(v_random, v_i) % 62) + 1,
+      1
+    );
   END LOOP;
+
   v_hash := encode(extensions.digest(v_plain_token, 'sha256'), 'hex');
   v_prefix := substring(v_plain_token FROM 1 FOR 16);
-  INSERT INTO public.personal_access_tokens (owner_id,name,token_hash,token_prefix,scopes,expires_at)
-  VALUES (v_caller,v_name,v_hash,v_prefix,p_scopes,now() + make_interval(days => p_expires_in_days));
+
+  INSERT INTO public.personal_access_tokens (
+    owner_id,
+    name,
+    token_hash,
+    token_prefix,
+    scopes,
+    expires_at
+  ) VALUES (
+    v_caller,
+    v_name,
+    v_hash,
+    v_prefix,
+    p_scopes,
+    now() + make_interval(days => p_expires_in_days)
+  );
+
   RETURN v_plain_token;
 END;
 $$;
 REVOKE ALL ON FUNCTION public.fn_create_pat(text,text[],integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.fn_create_pat(text,text[],integer) TO authenticated;
+
+-- Story 8.1.3 / #709 (migration 20261206120000_pat_token_resolution.sql): the app server resolves a
+-- token hash to its owner and scopes with the service role; revoked, expired, suspended or banned -> nothing.
+-- A successful lookup records last_used_at, at most once per minute per token.
+CREATE OR REPLACE FUNCTION public.fn_resolve_pat(p_token_hash text)
+RETURNS TABLE (token_id uuid, owner_id uuid, scopes text[])
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_token_id uuid;
+  v_owner_id uuid;
+  v_scopes text[];
+  v_last_used_at timestamptz;
+BEGIN
+  IF p_token_hash IS NULL OR p_token_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN;
+  END IF;
+
+  SELECT t.id, t.owner_id, t.scopes, t.last_used_at
+    INTO v_token_id, v_owner_id, v_scopes, v_last_used_at
+    FROM public.personal_access_tokens t
+    JOIN public.profiles p ON p.id = t.owner_id
+    JOIN auth.users u ON u.id = t.owner_id
+   WHERE t.token_hash = p_token_hash
+     AND t.revoked_at IS NULL
+     AND t.expires_at > now()
+     AND p.status = 'active'
+     AND u.deleted_at IS NULL
+     AND (u.banned_until IS NULL OR u.banned_until <= now());
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  -- Record the use at most once per minute per token, so a busy client does not write a row
+  -- on every request.
+  IF v_last_used_at IS NULL OR v_last_used_at < now() - interval '1 minute' THEN
+    UPDATE public.personal_access_tokens t
+       SET last_used_at = now()
+     WHERE t.id = v_token_id;
+  END IF;
+
+  token_id := v_token_id;
+  owner_id := v_owner_id;
+  scopes := v_scopes;
+  RETURN NEXT;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_resolve_pat(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_resolve_pat(text) TO service_role;
+
+-- Story 8.1.3 / #709 (migration 20261206120100_pat_session_guards.sql): a JWT with the claim sfs_pat is a
+-- personal access token session. Sensitive functions call fn_refuse_pat_session() first (role changes,
+-- suspensions, catalog-edit export/clear, fn_create_pat); token sessions cannot read or change token rows.
+CREATE OR REPLACE FUNCTION public.fn_is_pat_session()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT coalesce((SELECT auth.jwt()) ? 'sfs_pat', false);
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_is_pat_session() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_is_pat_session() TO anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.fn_refuse_pat_session()
+RETURNS void
+LANGUAGE plpgsql
+STABLE
+SET search_path = ''
+AS $$
+BEGIN
+  IF public.fn_is_pat_session() THEN
+    RAISE EXCEPTION 'Not allowed with a personal access token'
+      USING ERRCODE = '42501', HINT = 'pat_session_refused';
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_refuse_pat_session() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_refuse_pat_session() TO anon, authenticated, service_role;
+
+DROP POLICY IF EXISTS "Token sessions cannot use personal access tokens" ON public.personal_access_tokens;
+CREATE POLICY "Token sessions cannot use personal access tokens"
+  ON public.personal_access_tokens
+  AS RESTRICTIVE
+  FOR ALL TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()))
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()));
 
 DO $$
 DECLARE

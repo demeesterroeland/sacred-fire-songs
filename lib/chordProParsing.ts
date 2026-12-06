@@ -11,8 +11,9 @@ export interface ParsedChordPro {
  * (m, maj, min, dim, aug, sus, add, M, +, −, °, ø, digits, #/b, brackets), then an optional /bass.
  * Section labels such as `Chorus`, `Coro` or `Coda` do not match, so they are never shifted, and a bracketed
  * label like `[Chorus]` does not make a version "have chords". The transposer, the Chords switch and the
- * data migration `20261106180000_recompute_song_flags.sql` all use this one grammar; keep them in step
- * (testing/unit/tests/lib/songs/flagsMigration.test.ts compares the SQL with this file).
+ * database rule `public.fn_has_chords` (migration `20261206150000_song_flags_rule.sql`, which derives
+ * `compositions.has_chords`, #551) all use this one grammar; keep them in step
+ * (testing/unit/tests/lib/songs/songFlagsParity.test.ts compares the SQL with this file).
  */
 const CHORD_TOKEN = /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|-|°|ø|\d|#|b|\(|\))*(?:\/[A-G][#b]?)?$/;
 
@@ -24,7 +25,7 @@ export function isChordToken(token: string): boolean {
  * The wider spelling a musician may write (review of #528): ♭/♯ next to b/#, and the quality words and signs of the
  * common chord charts: `maj`, `ma`, `min`, `mi`, `m`, `M`, `Δ`, `^`, `dim`, `aug`, `alt`, `sus`, `add`, `+`, `-`, `−`, `°`,
  * `ø`, digits, brackets, commas for `C7(b9,#11)` and a digit after a slash for `C6/9`. The transposer and the alternative
- * chords read this grammar. `isChordToken` stays narrower because the one-off flags migration uses the same rule.
+ * chords read this grammar. `isChordToken` stays narrower because the database rule `public.fn_has_chords` uses it.
  */
 const NOTE = '[A-G][#b♯♭]?';
 const QUALITY = '(?:maj|min|mi|ma|dim|aug|alt|sus|add|m|M|Δ|\\^|\\+|-|−|°|ø|\\d|[#b♯♭(),]|\\/\\d)*';
@@ -63,8 +64,8 @@ export function splitAlternativeChords(token: string): string[] | null {
 
 /**
  * `isChordToken` plus alternative chords. The transposer and `hasChords` (which also takes `BARE_LINE_CHORD` below) use
- * this one; the one-off flags migration `20261106180000_recompute_song_flags.sql` predates alternatives and keeps the
- * narrower rule.
+ * this one, and so does the database rule (`public.fn_split_alternative_chords`, migration
+ * `20261206150000_song_flags_rule.sql`).
  */
 export function isChordOrAlternative(token: string): boolean {
     return isChordToken(token) || splitAlternativeChords(token) !== null;
