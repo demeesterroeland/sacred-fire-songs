@@ -276,14 +276,9 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
       await expect(playBtn).toBeVisible();
       await playBtn.click();
 
-      // Close the drawer while playing: desktop shows an equalizer in the header
-      // Practice button, mobile (button hidden) shows the mini-player
+      // Close the drawer while playing: the bottom mini-player stays visible on desktop and mobile
       await page.locator('button[aria-label="Close"]').click();
-      if (isMobile) {
-        await expect(page.locator('[data-testid="bottom-mini-player"]')).toBeVisible({ timeout: 5000 });
-      } else {
-        await expect(page.locator('div[title="Playing"]')).toBeVisible({ timeout: 5000 });
-      }
+      await expect(page.locator('[data-testid="bottom-mini-player"]')).toBeVisible({ timeout: 5000 });
 
       // Re-open drawer and return to Record tab if Listen tab is active by default
       await openRecordingsDrawer(page);
