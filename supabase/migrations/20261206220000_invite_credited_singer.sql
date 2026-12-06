@@ -185,10 +185,12 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_finish_singer_invite(uuid, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fn_finish_singer_invite(uuid, boolean) TO service_role;
 
--- For the owner's take list: which of these takes (the caller's own, still without a singer profile)
--- have an invitation that was really SENT, by this owner, to the address the take stores now. An
--- invitation of another owner never counts, so the take list cannot reveal that somebody else invited
--- the address. Read-only; the address itself is not returned.
+-- For the owner's take list: which of these takes (the caller's own, still without a singer profile) have
+-- an invitation recorded by THIS owner for the address the take stores now: one that was sent, or one that
+-- was suppressed because the address was invited (by anybody) in the last 30 days. Both count, so a take of
+-- an address somebody else invited looks exactly like one of a fresh address, and the take list cannot
+-- reveal who invited whom. The label stays true: an invitation did go to that address. Read-only; the
+-- address itself is not returned.
 CREATE OR REPLACE FUNCTION public.own_recording_singer_invited(p_recording_ids uuid[])
 RETURNS TABLE (recording_id uuid)
 LANGUAGE sql
@@ -205,7 +207,7 @@ AS $$
      AND EXISTS (
        SELECT 1 FROM public.singer_invitations i
         WHERE i.inviter_id = auth.uid()
-          AND i.status = 'sent'
+          AND i.status IN ('sent', 'suppressed')
           AND i.email_norm = lower(btrim(ur.singer_email))
      );
 $$;
