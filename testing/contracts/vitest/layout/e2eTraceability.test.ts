@@ -238,3 +238,26 @@ for (const role of ['member', 'musician', 'guest']) {
     expect(ids(root)).toEqual(['examples-tagged']);
   });
 });
+
+describe('a tag the contract cannot read', () => {
+  it('fails when a test builds its tag at run time instead of writing a string literal', () => {
+    const root = repo({
+      specs: {
+        'demo.spec.ts': `${SPEC_HEAD}
+const TAG = '@scenario:demo-opens';
+for (const theme of ['light', 'dark']) {
+  test(\`opens (\${theme})\`, { tag: \`@scenario:demo-\${theme}\` }, async () => {});
+}
+test('constant', { tag: TAG }, async () => {});
+`,
+      },
+    });
+
+    const violations = checkTraceability(root, []);
+
+    expect(violations).toHaveLength(2);
+    expect(violations[0]).toContain('e2e/tests/demo.spec.ts:5');
+    expect(violations[1]).toContain('e2e/tests/demo.spec.ts:7');
+    expect(violations.join('\n')).toMatch(/string literal/);
+  });
+});
