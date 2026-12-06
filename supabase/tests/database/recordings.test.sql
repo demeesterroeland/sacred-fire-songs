@@ -68,10 +68,10 @@ INSERT INTO public.user_recordings (
 )
 VALUES
   ('53333333-3333-4333-8333-333333330001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Public Consented',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec1.webm', true,  true,  'consent@example.com'),
-  ('53333333-3333-4333-8333-333333330002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Public No Consent',  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec2.webm', true,  false, 'noconsent@example.com'),
+  ('53333333-3333-4333-8333-333333330002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Public No Consent',  'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec2.webm', false, false, 'noconsent@example.com'),
   ('53333333-3333-4333-8333-333333330003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Private Shared',     'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec3.webm', false, false, 'shared@example.com'),
   ('53333333-3333-4333-8333-333333330004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Private Unshared',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec4.webm', false, false, 'private@example.com'),
-  ('53333333-3333-4333-8333-333333330005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220002', 'Private Song Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec5.webm', true, true, 'private-song@example.com');
+  ('53333333-3333-4333-8333-333333330005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220002', 'Private Song Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-rec5.webm', false, true, 'private-song@example.com');
 
 INSERT INTO storage.objects (id, bucket_id, name, owner)
 VALUES
