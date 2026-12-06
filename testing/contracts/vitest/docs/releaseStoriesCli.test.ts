@@ -36,6 +36,29 @@ const EPIC_DOC = [
 
 const ROW_42 = '| 6.1.42 | #768 | — | A | **[Implemented]** As a user, I want a toggle | — |\n';
 
+const DESIGN = 'docs/design/application-analysis&design.md';
+
+const DESIGN_DOC = [
+  '# Design',
+  '',
+  '### Phase 3 & 4 (Future)',
+  '* **[~]** Administrative Management (Epic 3.6): one status line per story below.',
+  '',
+  '  * **[x]** Story 3.6.6 open a user from the whole row',
+  '',
+  '  * **[x]** Story 3.6.11 regenerate a one-time password',
+  '',
+  '## 5. Domain',
+  '',
+  '### 6.12 GuestGate (Story 6.1.26)',
+  '* **One pattern:** `GuestGate`.',
+  '* **Tests:** `guestGate.test.ts`.',
+  '',
+  '### 6.13 Mini Player',
+  '* **Gating:** only after play.',
+  '',
+].join('\n');
+
 let root: string;
 const write = (rel: string, content: string) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -48,6 +71,7 @@ const story = (name: string, frontMatter: string[]) => write(`docs/logbook/stori
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'sfs-stories-'));
   write(EPICS, EPIC_DOC);
+  write(DESIGN, DESIGN_DOC);
   write('docs/logbook/stories.d/README.md', '# Not a fragment\n');
 });
 
@@ -79,5 +103,17 @@ describe('release-stories.mjs: story table', () => {
     expect(r.status, r.stderr).toBe(0);
     const ids = [...read(EPICS).split('### Epic 6.2')[0].matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)].map((m) => m[1]);
     expect(ids).toEqual(['6.1.9', '6.1.42', '6.1.43', '6.1.100']);
+  });
+});
+
+describe('release-stories.mjs: design progress list', () => {
+  it('adds the bullet at the end of the list of its section, after a blank line', () => {
+    story('770-x.md', ['story: 6.1.43', 'issue: 770', 'section: 6.12', 'progress: **Remembered sign-in mode (Story 6.1.43, #770):** a cookie.']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(DESIGN)).toBe(
+      DESIGN_DOC.replace('* **Tests:** `guestGate.test.ts`.\n', '* **Tests:** `guestGate.test.ts`.\n\n* **Remembered sign-in mode (Story 6.1.43, #770):** a cookie.\n'),
+    );
+    expect(read(EPICS)).toBe(EPIC_DOC);
   });
 });
