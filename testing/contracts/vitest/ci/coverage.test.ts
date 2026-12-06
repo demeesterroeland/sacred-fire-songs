@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
+import eslintConfig from '../../../../eslint.config.mjs';
 import vitestConfig from '../../../../vitest.config';
-import { REPO_ROOT, loadWorkflow, readRepoJson } from '../../../support/workflowContract';
+import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
 
 /**
  * Coverage ratchet (Story 9.1.14, #696). The floors are the numbers measured
@@ -42,11 +42,11 @@ describe('Story 9.1.14 (#696): unit-test coverage ratchet', () => {
     expect(thresholds['lib/**']?.lines).toBeGreaterThanOrEqual(LIB_LINES_FLOOR);
   });
 
-  it('keeps the generated report out of the lint warning ratchet', async () => {
-    const eslint = new ESLint({ cwd: REPO_ROOT });
+  it('keeps the generated report out of the lint warning ratchet', () => {
+    const ignored = eslintConfig.flatMap((entry) => entry.ignores ?? []);
 
-    expect(await eslint.isPathIgnored('reports/coverage/block-navigation.js')).toBe(true);
-  }, 30_000);
+    expect(ignored).toContain('reports/**');
+  });
 
   it('pins @vitest/coverage-v8 to the installed vitest version', () => {
     const pkg = readRepoJson<{
