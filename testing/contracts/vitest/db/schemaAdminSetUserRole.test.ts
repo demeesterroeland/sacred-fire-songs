@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 /**
  * Story 3.6.4 (#277): the fresh-install script must carry the audit log, admin_set_user_role and
  * the stricter profile guard of migration 20261205100000_admin_set_user_role.sql, unchanged.
- * admin_set_user_role was last redefined by 20261206120100_pat_session_guards.sql (Story 8.1.3, #709:
- * token sessions refused).
+ * admin_set_user_role was last redefined by 20261206170000_suspended_definer_write_guard.sql (#717: suspended
+ * accounts refused, on top of the token-session guard of 20261206120100, Story 8.1.3, #709).
  * Runtime role-change, profile-guard and audit-log enforcement live in pgTAP (profiles.test.sql).
  */
 const normalize = (sql: string) =>
@@ -20,10 +20,11 @@ const normalize = (sql: string) =>
 const read = (path: string) => normalize(readFileSync(join(process.cwd(), path), 'utf8'));
 const schema = read('docs/design/db-schema.sql');
 const migration = read('supabase/migrations/20261205100000_admin_set_user_role.sql');
-const patGuards = read('supabase/migrations/20261206120100_pat_session_guards.sql');
+// Migration 20261206170000 (#717) added the suspension check on top of the token-session guard.
+const suspensionGuard = read('supabase/migrations/20261206170000_suspended_definer_write_guard.sql');
 // Latest definition of each function: a later migration replaces an earlier one.
 const latestMigration: Record<string, string> = {
-  admin_set_user_role: patGuards,
+  admin_set_user_role: suspensionGuard,
   fn_guard_profile_fields: migration,
 };
 

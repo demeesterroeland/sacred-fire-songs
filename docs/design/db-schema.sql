@@ -9,7 +9,7 @@
  (v3.24: Story 7.1.8 / D5.1 (#558), migration 20261206010100_take_public_consent_invariants.sql: existing inconsistent public takes are repaired, user_recordings gains a consent CHECK constraint and insert/update/composition guards, making a composition private automatically hides its public takes, and signed-in/guest table and storage read policies require consent plus a public composition.)
  (v3.23: review fixes of PR #679 in migration 20261205120000_admin_invite_users.sql: admin_audit_log is now defined exactly like the role-change migration (revoke all from public, anon, authenticated; grant select to authenticated; no extra created_at index; the explicit grant all to service_role is kept, which Supabase grants by default anyway); audit actions are named user_invited / user_created.)
  (v3.22: an admin invites or creates a user with a role, Story 3.6.2 (#275), migration 20261205120000_admin_invite_users.sql: profiles.invited_at (set by the server when an admin invites or creates the account; with no last_seen_at the users list shows "Invited") and the table admin_audit_log (actor_id, target_user_id, action, details; admins read, nobody writes through the API, the server writes with the service role; shared with the role-change and suspend actions).)
- (v3.21: admin suspends and reactivates a user account, Story 3.6.3 (#276), migration 20261205110000_suspend_reactivate_users.sql: profiles.status ('active' | 'suspended') with suspended_at, suspended_by and suspension_reason; table admin_audit_log (admins read; nobody writes through the API; also created by the role-change migration with the same definition); SECURITY DEFINER fn_admin_set_user_suspension(target, suspend, reason) for active admins (no self-suspension, a reason is required, audit entry in the same transaction); triggers trg_guard_profile_suspension (the status fields change only through that function) and trg_guard_last_active_admin ("At least one active admin is required", for every path); fn_is_admin() is false for a suspended admin; fn_is_suspended() and fn_suspension_write_guard_policies() add restrictive INSERT / UPDATE / DELETE policies on every table with row-level security and on storage.objects, so a suspended user cannot write through RLS with an access token that is still valid (older SECURITY DEFINER write functions, such as the song-link suggestions and fn_clear_catalog_edit, do not check the status yet). The Auth ban itself is set by the app server with the secret key).
+ (v3.21: admin suspends and reactivates a user account, Story 3.6.3 (#276), migration 20261205110000_suspend_reactivate_users.sql: profiles.status ('active' | 'suspended') with suspended_at, suspended_by and suspension_reason; table admin_audit_log (admins read; nobody writes through the API; also created by the role-change migration with the same definition); SECURITY DEFINER fn_admin_set_user_suspension(target, suspend, reason) for active admins (no self-suspension, a reason is required, audit entry in the same transaction); triggers trg_guard_profile_suspension (the status fields change only through that function) and trg_guard_last_active_admin ("At least one active admin is required", for every path); fn_is_admin() is false for a suspended admin; fn_is_suspended() and fn_suspension_write_guard_policies() add restrictive INSERT / UPDATE / DELETE policies on every table with row-level security and on storage.objects, so a suspended user cannot write through RLS with an access token that is still valid (SECURITY DEFINER functions bypass RLS: the ones that write check fn_is_suspended() themselves since migration 20261206170000_suspended_definer_write_guard.sql, issue #717). The Auth ban itself is set by the app server with the secret key).
  (v3.20: an admin changes a user's role, Story 3.6.4 (#277), migration 20261205100000_admin_set_user_role.sql: table admin_audit_log (admins read, nobody writes through the API) and the SECURITY DEFINER function admin_set_user_role(target_user, new_role) (admin only, never the caller's own role, at least one other active admin, audit entry in the same transaction); fn_guard_profile_fields now refuses every role UPDATE from the API, admins included).
  (v3.19: review fixes of PR #669 in migration 20261124180000_gatekeepers_suggest_links.sql: fn_preview_song_link_suggestion refuses a reviewer previewing their own suggestion; fn_accept_song_link_suggestion checks it before any song check; a direct link by the suggester closes their own suggestion as superseded, not accepted).
  (v3.18: gatekeepers suggest too (owner decision on PR #658): fn_suggest_song_link refuses an admin, and a gatekeeper only when they own both songs; a reviewer never decides their own suggestion (fn_link_song_as_version_core and fn_decline_song_link_suggestion raise 42501 "You cannot decide your own suggestion"); fn_open_song_link_suggestion_count does not count the caller's own open suggestions).
@@ -1409,6 +1409,9 @@ DECLARE
   cleared integer;
   marked boolean;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   -- A personal access token session never reaches this function (Story 8.1.3, #709).
   PERFORM public.fn_refuse_pat_session();
   IF NOT public.fn_is_admin() THEN
@@ -2038,6 +2041,9 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   RETURN public.fn_link_song_as_version_core(p_source, p_target, NULL);
 END;
 $$;
@@ -2062,6 +2068,9 @@ DECLARE
   v_target_row public.compositions%ROWTYPE;
   v_id uuid;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   SELECT role::text INTO v_role FROM public.profiles WHERE id = v_uid;
   IF v_uid IS NULL OR v_role IS NULL THEN
     RAISE EXCEPTION 'Sign in to suggest a link' USING ERRCODE = '42501';
@@ -2160,6 +2169,9 @@ DECLARE
   v_uid uuid := auth.uid();
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Sign in to suggest a link' USING ERRCODE = '42501';
   END IF;
@@ -2193,6 +2205,9 @@ DECLARE
   v_reviewer text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   SELECT role::text INTO v_role FROM public.profiles WHERE id = v_uid;
   IF v_uid IS NULL OR v_role IS NULL OR v_role NOT IN ('admin', 'gatekeeper') THEN
     RAISE EXCEPTION 'Only gatekeepers and admins can review suggestions' USING ERRCODE = '42501';
@@ -2292,6 +2307,9 @@ DECLARE
   v_role text;
   v_row public.song_link_suggestions%ROWTYPE;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   SELECT role::text INTO v_role FROM public.profiles WHERE id = v_uid;
   IF v_uid IS NULL OR v_role IS NULL OR v_role NOT IN ('admin', 'gatekeeper') THEN
     RAISE EXCEPTION 'Only gatekeepers and admins can review suggestions' USING ERRCODE = '42501';
@@ -2334,6 +2352,9 @@ DECLARE
   v_source public.compositions%ROWTYPE;
   v_target public.compositions%ROWTYPE;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
   SELECT role::text INTO v_role FROM public.profiles WHERE id = v_uid;
   IF v_uid IS NULL OR v_role IS DISTINCT FROM 'admin' THEN
     RAISE EXCEPTION 'Only admins can reopen suggestions' USING ERRCODE = '42501';
@@ -2563,6 +2584,9 @@ BEGIN
   -- Take the lock before the admin check: each later statement gets a fresh snapshot, so a
   -- caller demoted by a concurrent change is refused once that change commits.
   PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
 
   IF caller IS NULL OR NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can change roles' USING ERRCODE = '42501';
@@ -3606,6 +3630,9 @@ DECLARE
   v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
   v_previous_suspension jsonb;
 BEGIN
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'not_admin';
+  END IF;
   -- A personal access token session never reaches this function (Story 8.1.3, #709).
   PERFORM public.fn_refuse_pat_session();
   IF v_caller IS NULL OR NOT public.fn_is_admin() THEN

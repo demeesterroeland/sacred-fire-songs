@@ -77,8 +77,8 @@ Feature: Admin changes a user's role
       When I view my own details
       Then the role selector is disabled
 
-    # The scenario lets a suspended admin count as caller (fn_is_admin() made role-only inside the rolled-back
-    # transaction), so the guard is proven on its own, whatever the status rules of Story 3.6.3 are.
+    # The scenario lets a suspended admin count as caller (fn_is_admin() made role-only and fn_is_suspended()
+    # false inside the rolled-back transaction), so the guard is proven on its own, whatever the status rules are.
     @seed @adminRoles
     Scenario: The last active admin keeps the admin role
       Given the musician is a second admin and the admin account is suspended

@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Admin suspends and reactivates user accounts (Story 3.6.3, issue #276)
-# Version: 1.3 | Date: Dec 6, 2026
+# Version: 1.4 | Date: Dec 6, 2026
 #
 # Living Gherkin description of suspending and reactivating a user account (Epic 3.6 #257).
 # Same layering as testing/bdd/features/admin/admin-users.feature:
@@ -19,6 +19,7 @@
 # through the API). The user's songs, versions, recordings and playlists are never touched.
 #
 # Changelog
+#   1.4 – Dec 6, 2026 – Issue #717: database functions that write (SECURITY DEFINER) refuse a suspended account.
 #   1.3 – Dec 6, 2026 – Issue #785: the browser notices that the proxy cleared a suspended session.
 #   1.2 – Dec 5, 2026 – Auth exceptions roll back the database change; failed reactivation restores the original suspension metadata.
 #   1.1 – Dec 5, 2026 – Review fixes: retrying repairs a half-done ban; every table with RLS carries the write guard.
@@ -173,6 +174,52 @@ Feature: Admin suspends and reactivates user accounts
     @seed
     Scenario: Every table with row-level security carries the suspension write guard
       Then every public table with row-level security has the three "Suspended accounts" policies
+
+  Rule: A suspended account cannot write through database functions
+
+    # SECURITY DEFINER functions bypass row-level security, so each one that writes checks the
+    # status itself (issue #717). The caller of every example is allowed to use the function while active.
+
+    @seed
+    Scenario Outline: A suspended user calls a writing function
+      Given the <account> can use "<function>"
+      And the <account> is suspended
+      When the <account> calls "<function>" with a token that is still valid
+      Then the database refuses the write
+
+      Examples:
+        | function                         | account    |
+        | fn_suggest_song_link             | member     |
+        | fn_withdraw_song_link_suggestion | member     |
+        | fn_decline_song_link_suggestion  | gatekeeper |
+        | fn_accept_song_link_suggestion   | gatekeeper |
+        | fn_link_song_as_version          | gatekeeper |
+        | fn_reopen_song_link_suggestion   | admin      |
+        | fn_clear_catalog_edit            | admin      |
+        | admin_set_user_role              | admin      |
+        | fn_admin_set_user_suspension     | admin      |
+
+    @seed
+    Scenario Outline: An active user calls the same function as before
+      Given the <account> can use "<function>"
+      When the <account> calls "<function>" with a token that is still valid
+      Then the call succeeds
+
+      Examples:
+        | function                         | account    |
+        | fn_suggest_song_link             | member     |
+        | fn_withdraw_song_link_suggestion | member     |
+        | fn_decline_song_link_suggestion  | gatekeeper |
+        | fn_accept_song_link_suggestion   | gatekeeper |
+        | fn_link_song_as_version          | gatekeeper |
+        | fn_reopen_song_link_suggestion   | admin      |
+        | fn_clear_catalog_edit            | admin      |
+        | admin_set_user_role              | admin      |
+        | fn_admin_set_user_suspension     | admin      |
+
+    @seed
+    Scenario: Every writing SECURITY DEFINER function checks the status
+      Then every writing SECURITY DEFINER function that "authenticated" can execute calls fn_is_suspended()
 
   Rule: The browser notices that the server cleared a suspended session
 
