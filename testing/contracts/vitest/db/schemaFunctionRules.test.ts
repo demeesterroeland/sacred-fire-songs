@@ -36,4 +36,15 @@ describe('db-schema.sql: functions that serialise concurrent requests', () => {
     expect(source).toContain('pg_advisory_xact_lock(hashtext(\'song_link_suggestions:\'');
     expect(source).toContain("status = 'open'");
   });
+
+  it('fn_process_singer_invite locks the member, then the mailbox, and counts only after both locks', () => {
+    const source = functionSource('fn_process_singer_invite');
+    const member = source.indexOf("pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.member:'");
+    const address = source.indexOf("pg_advisory_xact_lock(hashtextextended('sfs.singer_invite.address:'");
+    expect(member).toBeGreaterThan(-1);
+    expect(address).toBeGreaterThan(member);
+    // the daily limit is counted after the member lock, the 30-day rule after the mailbox lock
+    expect(source.indexOf('>= c_daily_limit')).toBeGreaterThan(address);
+    expect(source.indexOf('now() - c_retry_window')).toBeGreaterThan(address);
+  });
 });
