@@ -87,6 +87,11 @@ test('a boxed text field keeps the visible 2 px focus outline and stacks nothing
   await page.goto('/songs');
   const field = searchField(page);
   await field.focus();
+  // Keyboard focus, so :focus-visible applies on the touch (Pixel 5) project too:
+  // a script focus() after a tap does not show the focus ring there.
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(field).toBeFocused();
   const style = await field.evaluate((el) => {
     const cs = getComputedStyle(el);
     return { outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, shadow: cs.boxShadow };

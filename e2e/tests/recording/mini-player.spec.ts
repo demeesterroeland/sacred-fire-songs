@@ -46,8 +46,13 @@ test('a playing take shows the bar, never covers the last row, and does not foll
   await expect(page.getByTestId('bottom-mini-player')).toHaveCount(0);
 
   await openPractice(page);
-  await page.locator('[data-testid="practice-tab-record"]').first().click({ force: true });
-  await page.getByRole('button', { name: 'Upload File' }).click({ force: true });
+  // A member opens straight on Record (no tabs) when the song has no reference media
+  // and no takes (lib/song/practiceAvailability.ts); the seeded first song may be one.
+  const recordTab = page.locator('[data-testid="practice-tab-record"]').first();
+  const upload = page.getByRole('button', { name: 'Upload File' });
+  await expect(recordTab.or(upload).first()).toBeVisible({ timeout: 10_000 });
+  if (await recordTab.isVisible()) await recordTab.click({ force: true });
+  await upload.click({ force: true });
   const chooser = page.waitForEvent('filechooser');
   await page.locator('text=Click to select an audio file').click();
   await (await chooser).setFiles('e2e/fixtures/dummy-audio.wav');

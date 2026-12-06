@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ROLES } from '../../fixtures/roles';
+import { viewFirstSong } from '../../fixtures/recentlyViewed';
 
 /**
  * Story 6.1.2 / G1.2 (#386): compact song rows — title plus one grey meta line.
@@ -99,13 +100,8 @@ test.describe('as a member', () => {
 
   test('recently viewed uses the same row with one grey meta line', async ({ page }) => {
     // Open one song so the history is not empty.
-    await page.goto('/songs');
-    const first = page.getByTestId('song-row').first();
-    const title = (await first.locator('h3').innerText()).trim();
-    await first.getByRole('link').click();
-    await expect(page).toHaveURL(/\/songs\/[0-9a-f-]+/);
+    const title = await viewFirstSong(page);
 
-    await page.goto('/library/recently-viewed');
     const rows = page.getByTestId('song-rows').getByTestId('song-row');
     await expect(rows.first()).toBeVisible();
     await expect(rows.filter({ hasText: title }).first()).toBeVisible();

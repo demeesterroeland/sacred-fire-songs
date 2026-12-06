@@ -51,6 +51,7 @@ test.describe('Admin users – role change (Story 3.6.4)', () => {
 
   test('the details page shows the history section', async ({ page }) => {
     await openDetails(page, ROLES.member.email);
-    await expect(page.getByText('History', { exact: true })).toBeVisible();
+    // The header also has a History link; the section is the region it labels.
+    await expect(page.getByRole('region', { name: 'History' })).toBeVisible();
   });
 });
