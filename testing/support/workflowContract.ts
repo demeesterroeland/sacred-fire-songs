@@ -16,6 +16,7 @@ export const WORKFLOW_DIR = path.join(REPO_ROOT, '.github/workflows');
 type Dict = Record<string, unknown>;
 
 export interface WorkflowStep {
+  id?: string;
   name?: string;
   uses?: string;
   run?: string;
