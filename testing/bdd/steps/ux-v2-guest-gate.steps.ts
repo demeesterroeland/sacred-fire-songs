@@ -75,7 +75,9 @@ Then('every GuestGate feature has a title and a reason in all supported locales'
 
 // ─── @seed: UXD-2 anon RLS ─────────────────────────────────────────────────────
 
-Given('a consented public take and a public take without singer consent', async function (this: object) {
+Given(
+  /a consented public take and (?:a public|a private) take without singer consent/,
+  async function (this: object) {
   const db = await seedDb();
   const { rows } = await db.query<{ id: string; user_id: string; song_version_id: string }>(
     'SELECT id, user_id, song_version_id FROM public.user_recordings ORDER BY created_at LIMIT 1',
