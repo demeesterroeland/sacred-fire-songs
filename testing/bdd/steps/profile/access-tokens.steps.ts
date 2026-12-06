@@ -51,6 +51,6 @@ Given('an access token that was revoked', function (this: object) {
   };
 });
 
-Then('its status is {string}', function (this: object, status: string) {
+Then('the token status is {string}', function (this: object, status: string) {
   assert.equal(tokenStatus(st(this).token!), status);
 });

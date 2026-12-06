@@ -27,7 +27,7 @@ Feature: Access tokens in the settings
   @unit
   Scenario: A revoked token is shown as revoked
     Given an access token that was revoked
-    Then its status is "revoked"
+    Then the token status is "revoked"
 
   @e2e
   Scenario: The tab is hidden when MCP is off
