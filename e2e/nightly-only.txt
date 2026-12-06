@@ -30,6 +30,7 @@ e2e/tests/playlists/add-sheet.spec.ts
 e2e/tests/playlists/new-visibility.spec.ts
 e2e/tests/playlists/public-curation.spec.ts
 e2e/tests/playlists/theme.spec.ts
+e2e/tests/profile/access-tokens.spec.ts
 e2e/tests/profile/account-settings-theme.spec.ts
 e2e/tests/profile/playback.spec.ts
 e2e/tests/profile/role-badge.spec.ts
