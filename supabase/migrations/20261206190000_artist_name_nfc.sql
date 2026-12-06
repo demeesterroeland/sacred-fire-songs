@@ -4,6 +4,10 @@
 -- pasted text or an imported file). Migration 20261206140000 compared the raw text, so the two spellings became
 -- two identical-looking artists. Now the artist key and the stored name are normalised to NFC.
 
+-- One explicit transaction: scripts/db/run-migrations.sh runs a file with a plpgsql BEGIN in autocommit mode, and
+-- a failure (for example two sub-categories that clash after a merge) must not leave the merge half-applied.
+BEGIN;
+
 -- The unique index is built on fn_artist_name_key; drop it before the function changes its answers.
 DROP INDEX IF EXISTS public.categories_artist_name_key;
 
@@ -25,7 +29,8 @@ COMMENT ON FUNCTION public.fn_artist_name_key(text) IS
   'Story 7.1.12 (#751): normalised artist name (NFC, lower case, single spaces, trimmed; accents kept).';
 
 -- 2. Merge artists that are the same name in two Unicode forms: the oldest one keeps the song links and the
---    sub-categories of the others. The notice shows how many were merged.
+--    sub-categories of the others. The slug, emoji, icon and flavour text of a duplicate go with its row.
+--    The notice shows how many were merged.
 DO $$
 DECLARE
   r record;
@@ -151,3 +156,5 @@ BEGIN
   RETURN v_ids;
 END;
 $$;
+
+COMMIT;
