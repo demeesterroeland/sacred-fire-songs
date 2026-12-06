@@ -10,3 +10,8 @@ Feature: Every @e2e scenario is proven by a Playwright test
     Given a feature file with an "@e2e" scenario that no Playwright test links to
     And the scenario is not on the allowlist
     Then the traceability contract fails and names the scenario
+
+  @story-10.1.15 @ci-contract
+  Scenario: The allowlist only shrinks
+    Given a scenario on the allowlist that a Playwright test now links to
+    Then the traceability contract fails until the scenario is removed from the allowlist
