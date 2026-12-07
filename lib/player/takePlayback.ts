@@ -23,6 +23,7 @@ export interface TakeElement {
   readonly error: { code: number } | null;
   readonly buffered: { length: number; start(i: number): number; end(i: number): number };
   load(): void;
+  removeAttribute(name: "src"): void;
   play(): Promise<void>;
   pause(): void;
   addEventListener(type: "loadedmetadata", listener: () => void, options?: { once: boolean }): void;
@@ -121,6 +122,9 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   const refuse = () => {
     wanted = false;
     element.pause();
+    // Nothing stays loaded that a lock-screen or headset button could resume.
+    element.removeAttribute("src");
+    element.load();
     deps.onDenied();
   };
 

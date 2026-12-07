@@ -222,7 +222,7 @@ describe('a link that expired', () => {
   it('is not replaced when the take became private meanwhile: it stops and says so', async () => {
     const { element, playback, deps } = await paused([granted('link-1'), { status: 'denied' }]);
     await playback.seek(90);
-    expect(element.src).toBe('link-1');
+    expect(element.src).toBe('');
     expect(deps.onDenied).toHaveBeenCalledTimes(1);
   });
 });
