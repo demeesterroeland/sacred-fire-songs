@@ -8,7 +8,7 @@ name: Mutation check (changed lines)
 # Logic + tests: scripts/cicd/lib/mutationChanged.mjs, testing/contracts/vitest/ci/mutationChanged.test.ts.
 #
 # No paths filter: the job always starts and the first step asks git, so the scope cannot drift.
-# The code of the pull request is untrusted: `pull_request` only, read-only, no secrets.
+# The code of the pull request is untrusted: `pull_request` only and read-only, without any secret.
 
 on:
   pull_request:
