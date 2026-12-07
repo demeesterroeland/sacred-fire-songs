@@ -66,4 +66,11 @@ describe('npm run docs:release', () => {
     expect(run.stdout).toContain('master-tasks.md');
     expect(run.stdout).toContain('Dry run: nothing was written.');
   });
+
+  it('--dry-run without the -- is a dry run as well: npm keeps that option for itself', () => {
+    const before = docs();
+    const run = release('--dry-run');
+    expect(docs()).toEqual(before);
+    expect(run.stdout).toContain('Dry run: nothing was written.');
+  });
 });
