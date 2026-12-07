@@ -54,11 +54,11 @@ test.describe('Magic link through the Supabase API proxy (#623)', () => {
     expect(code, `code in Location ${location}`).toMatch(/\S/);
 
     // The local auth server only allows its default site URL, so open the callback on the app under test.
-    // Not followed: a production build behind no TLS proxy answers with an https:// redirect.
+    // Not followed: only the redirect itself and its cookies are checked. Without SITE_URL the Location is relative (#715).
     const callback = await page.request.get(`/auth/callback?code=${encodeURIComponent(code!)}`, { maxRedirects: 0 });
     expect(callback.status()).toBeGreaterThanOrEqual(300);
     expect(callback.status()).toBeLessThan(400);
-    expect(new URL(callback.headers()['location']).pathname).not.toMatch(/^\/auth\/(error|login)/);
+    expect(new URL(callback.headers()['location'], baseURL).pathname).not.toMatch(/^\/auth\/(error|login)/);
     const setCookies = callback.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie').map((h) => h.value);
     expect(setCookies.some((c) => /^sb-(?:[^=]*-)?auth-token(?:\.\d+)?=[^;]+/.test(c)), 'session cookie set').toBe(true);
   });

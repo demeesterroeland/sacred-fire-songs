@@ -328,10 +328,10 @@ const ARBITRARY = 'Zebra crossing text 12345';
 
 test.describe('auth pages show translated messages by code', () => {
   test('the error page never prints text from the address', async ({ page }) => {
-    await page.goto(`/auth/error?error=${encodeURIComponent(ARBITRARY)}&message=${encodeURIComponent(ARBITRARY)}&code=${encodeURIComponent(ARBITRARY)}`);
+    await page.goto(`/auth/error?error=${encodeURIComponent(ARBITRARY)}&message=${encodeURIComponent(ARBITRARY)}&reason=${encodeURIComponent(ARBITRARY)}`);
     await expect(page.getByText('We encountered an error during authentication')).toBeVisible();
     await expect(page.getByText(ARBITRARY)).toHaveCount(0);
-    await page.goto('/auth/error?code=otp_expired');
+    await page.goto('/auth/error?reason=otp_expired');
     await expect(page.getByText('This link or code has expired. Request a new one.')).toBeVisible();
   });
 
@@ -351,7 +351,7 @@ test.describe('auth pages show translated messages by code', () => {
 
   test('the confirm route sends a bad link to the error page with a code only', async ({ page }) => {
     await page.goto(`/auth/confirm?secret_param=${encodeURIComponent(ARBITRARY)}`);
-    await expect(page).toHaveURL(/\/auth\/error\?code=missing_params$/);
+    await expect(page).toHaveURL(/\/auth\/error\?reason=missing_params$/);
     await expect(page.getByText('This link is not valid. Request a new one.')).toBeVisible();
   });
 });

@@ -1679,6 +1679,30 @@ Feature: Plain wording for the singer of a recording
 
 **Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking or publishing, at most one per owner per day, none for yourself; only recordings you can open count, so a private one is announced when it is published, and each recording once; a later share sends only the share notification; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
 
+**Story 4.6.11: [Implemented]** (#849) As a recording owner, I want a recording I make private to stop playing for others right away, so that "private" means private.
+
+> Access is asked again at every play of somebody else's recording, also after a share was withdrawn, and links for others last five minutes. A link made earlier keeps working until it expires, and audio already loaded or saved cannot be taken back; full stream protection stays in #372.
+
+```gherkin
+Scenario: Guest presses play after the recording became private
+  Given a guest has a song page open with a public recording
+  And the owner makes that recording private
+  When the guest presses play
+  Then the recording does not play
+  And it disappears from the list with a message that it is no longer available
+
+Scenario: Guest returns to the tab
+  Given a guest has a song page open with a public recording
+  And the owner makes that recording private
+  When the guest returns to the tab
+  Then the recording is no longer in the list
+
+Scenario: Public recording keeps playing
+  Given a recording is still public
+  When a guest plays, pauses and seeks
+  Then playback works as before
+```
+
 ## Phase 5: Engineering Excellence
 
 Delivery-pipeline work. Personas: **Maintainer** (project owner) and **Contributor** (human or AI agent). GitHub master epic: #280 (phases #281–#286, Task 5.1.0 #287). Full acceptance spec: `testing/bdd/features/cicd/gitflow-cicd.feature` (tag `@story-5.1.x`). Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`.

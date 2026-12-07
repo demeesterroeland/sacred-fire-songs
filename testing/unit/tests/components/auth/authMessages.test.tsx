@@ -81,13 +81,13 @@ describe('safeEmailParam', () => {
 
 describe('the error page', () => {
   it('shows the default text and never the text from the address', () => {
-    query = `error=${encodeURIComponent(ARBITRARY)}&message=${encodeURIComponent(ARBITRARY)}&code=${encodeURIComponent(ARBITRARY)}`;
+    query = `error=${encodeURIComponent(ARBITRARY)}&message=${encodeURIComponent(ARBITRARY)}&reason=${encodeURIComponent(ARBITRARY)}`;
     const { container } = render(<AuthErrorPage />);
     expect(container.textContent).not.toContain(ARBITRARY);
     expect(screen.getByText(dict['auth.error.default'])).toBeTruthy();
   });
   it('ignores the old error parameter even when a code is known', () => {
-    query = `error=${encodeURIComponent(ARBITRARY)}&code=otp_expired`;
+    query = `error=${encodeURIComponent(ARBITRARY)}&reason=otp_expired`;
     const { container } = render(<AuthErrorPage />);
     expect(container.textContent).not.toContain(ARBITRARY);
     expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
@@ -96,14 +96,14 @@ describe('the error page', () => {
 
 describe('the error page: expired invitation link (Story 3.6.9, #714)', () => {
   it('tells the invitee the link expired and to ask an administrator for a new invitation', () => {
-    query = 'code=otp_expired&flow=invite';
+    query = 'reason=otp_expired&flow=invite';
     render(<AuthErrorPage />);
     expect(screen.getByText(dict['auth.error.inviteExpired'])).toBeTruthy();
     expect(dict['auth.error.inviteExpired']).toContain('Ask an administrator to send you a new invitation');
     expect(screen.queryByText(dict['errors.auth.linkExpired'])).toBeNull();
   });
   it('offers a sign-in link, for someone who already joined and clicked the old mail again', () => {
-    query = 'code=otp_expired&flow=invite';
+    query = 'reason=otp_expired&flow=invite';
     render(<AuthErrorPage />);
     expect(screen.getByText(dict['auth.error.inviteExpired'])).toBeTruthy();
     expect(dict['auth.error.inviteExpired']).toContain('If you already chose a password, sign in instead.');
@@ -124,18 +124,18 @@ describe('the error page: expired invitation link (Story 3.6.9, #714)', () => {
     expect(tWithLocale(locale, 'auth.error.inviteExpired')).toContain(SIGN_IN_INSTEAD[locale]);
   });
   it('keeps the general sentence for an expired link of any other kind', () => {
-    query = 'code=otp_expired';
+    query = 'reason=otp_expired';
     render(<AuthErrorPage />);
     expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
     expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
   });
   it.each(['recovery', ARBITRARY, 'constructor', ''])('ignores the flow value %j', (flow) => {
-    query = `code=otp_expired&flow=${encodeURIComponent(flow)}`;
+    query = `reason=otp_expired&flow=${encodeURIComponent(flow)}`;
     render(<AuthErrorPage />);
     expect(screen.getByText(dict['errors.auth.linkExpired'])).toBeTruthy();
   });
   it('words only an expired link as an invitation, never another failure', () => {
-    query = 'code=weak_password&flow=invite';
+    query = 'reason=weak_password&flow=invite';
     render(<AuthErrorPage />);
     expect(screen.getByText(dict['errors.auth.weakPassword'])).toBeTruthy();
     expect(screen.queryByText(dict['auth.error.inviteExpired'])).toBeNull();
@@ -207,7 +207,7 @@ describe('redirect routes carry a known code only', () => {
     const { NextRequest } = await import('next/server');
     const res = await GET(new NextRequest('http://localhost:3000/auth/confirm?code=abc&foo=bar'));
     const loc = locationOf(res);
-    expect(loc).toContain('/auth/error?code=otp_expired');
+    expect(loc).toContain('/auth/error?reason=otp_expired');
     expect(loc).not.toContain(ARBITRARY);
     expect(loc).not.toContain('foo');
   });
@@ -217,7 +217,7 @@ describe('redirect routes carry a known code only', () => {
     const { NextRequest } = await import('next/server');
     const res = await GET(new NextRequest('http://localhost:3000/auth/confirm?token_hash=x&type=signup'));
     const loc = locationOf(res);
-    expect(new URL(loc).pathname).toBe('/auth/error');
+    expect(new URL(loc, 'http://localhost').pathname).toBe('/auth/error');
     expect(loc).not.toContain(ARBITRARY);
     expect(loc).not.toContain('unheard_of_code');
   });
@@ -227,7 +227,7 @@ describe('redirect routes carry a known code only', () => {
     const { NextRequest } = await import('next/server');
     const res = await GET(new NextRequest('http://localhost:3000/auth/confirm?secret_param=1&other=2'));
     const loc = locationOf(res);
-    expect(loc).toContain('/auth/error?code=missing_params');
+    expect(loc).toContain('/auth/error?reason=missing_params');
     expect(loc).not.toContain('secret_param');
     expect(loc).not.toContain('other');
   });
@@ -236,14 +236,38 @@ describe('redirect routes carry a known code only', () => {
     const { GET } = await import('@/app/auth/callback/route');
     const res = await GET(new Request('http://localhost:3000/auth/callback?code=abc'));
     const loc = locationOf(res);
-    expect(loc).toContain('/auth/error?code=otp_expired');
+    expect(loc).toContain('/auth/error?reason=otp_expired');
     expect(loc).not.toContain(ARBITRARY);
   });
 
   it('callback: no code redirects to the plain error page', async () => {
     const { GET } = await import('@/app/auth/callback/route');
     const res = await GET(new Request('http://localhost:3000/auth/callback'));
-    expect(new URL(locationOf(res)).search).toBe('');
+    expect(new URL(locationOf(res), 'http://localhost').search).toBe('');
+  });
+});
+
+describe('the error page of a sign-up link', () => {
+  const signInLink = () => screen.getByRole('link', { name: dict['auth.signInLink'] });
+
+  it('offers sign-in and keeps the page to return to', () => {
+    query = `flow=signup&next=${encodeURIComponent('/songs/abc?v=2')}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByRole('heading', { name: dict['auth.error.signUpTitle'] }).tagName).toBe('H1');
+    expect(screen.getByText(dict['auth.error.signUpMayBeConfirmed']).tagName).toBe('P');
+    expect(signInLink().getAttribute('href')).toBe('/auth/login?next=%2Fsongs%2Fabc%3Fv%3D2');
+  });
+
+  it.each(['', '//evil.example', 'https://evil.example', '/admin/users'])('signs in towards home for next="%s"', (next) => {
+    query = `flow=signup&reason=otp_expired&next=${encodeURIComponent(next)}`;
+    render(<AuthErrorPage />);
+    expect(signInLink().getAttribute('href')).toBe('/auth/login');
+  });
+
+  it('keeps the plain page for every other link', () => {
+    query = `reason=otp_expired&next=${encodeURIComponent('/songs/abc')}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByRole('link', { name: dict['auth.error.backToLogin'] }).getAttribute('href')).toBe('/auth/login');
   });
 });
 

@@ -14,6 +14,7 @@ import { useLocale } from "@/context/LocaleContext";
 import { authNoticeKey } from "@/lib/auth/notice";
 import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { continueHref } from '@/lib/auth/registration';
 import { authPageHref } from '@/lib/auth/authBack';
 import {
   DEFAULT_LOGIN_MODE,
@@ -101,7 +102,8 @@ function LoginFormContent({
       if (error) throw error;
 
       window.dispatchEvent(new Event("auth-role-change"));
-      router.push(safeNextPath(next));
+      // #845: a member without a name is asked for it on the way to `next`.
+      router.push(continueHref(safeNextPath(next)));
     } catch (error: unknown) {
       setError(errorMessage(error, t, 'common.errorOccurred'));
     } finally {

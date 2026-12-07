@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useLocale } from "@/context/LocaleContext";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PASSWORD_SET_FLAG } from "@/lib/auth/invitePassword";
 
 interface SecuritySettingsProps {
   user: User;
@@ -28,7 +29,8 @@ export default function SecuritySettings({ user }: SecuritySettingsProps) {
 
     setIsUpdating(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      // `password_set`: an invited person who has not given a name yet is not asked for a password again there.
+      const { error } = await supabase.auth.updateUser({ password: newPassword, data: { [PASSWORD_SET_FLAG]: true } });
       if (error) throw error;
       toast.success(t("settings.security.success"));
       setNewPassword("");

@@ -3,6 +3,7 @@ import { signedUrlByPath, type ProfileRecording } from "@/lib/users/profileRecor
 import { toProfileRole } from "@/lib/users/roleBadge";
 import type { UserRole } from "@/lib/admin/types";
 import { isUuid } from "@/lib/validation/uuid";
+import { linkSeconds } from "@/lib/player/recordingAccess";
 
 export type AttributedRecordingSummary = ProfileRecording;
 
@@ -53,12 +54,20 @@ export async function fetchMusicianProfile(userId: string): Promise<MusicianProf
 
   const rawRows = (recordings || []) as unknown as DbRecordingRow[];
 
+  const { data: { user } } = await supabase.auth.getUser();
+  const isOwn = (r: DbRecordingRow) => !!user && r.user_id === user.id;
+
   // Signed with the viewer's session, so the storage read policy decides (own, public, shared).
-  const paths = rawRows.map((r) => r.storage_path).filter(Boolean);
-  const { data: signed } = paths.length
-    ? await supabase.storage.from("rehearsals").createSignedUrls(paths, 3600)
-    : { data: [] };
-  const urls = signedUrlByPath(signed);
+  // Links to the takes of others are short-lived; playing one asks again (#849).
+  const urls = new Map<string, { url: string; expiresAt: number }>();
+  for (const own of [true, false]) {
+    const paths = rawRows.filter((r) => isOwn(r) === own && r.storage_path).map((r) => r.storage_path);
+    if (paths.length === 0) continue;
+    const seconds = linkSeconds(own);
+    const expiresAt = Date.now() + seconds * 1000;
+    const { data: signed } = await supabase.storage.from("rehearsals").createSignedUrls(paths, seconds);
+    for (const [path, url] of signedUrlByPath(signed)) urls.set(path, { url, expiresAt });
+  }
 
   const attributedRecordings: AttributedRecordingSummary[] = rawRows.map((r) => ({
     id: r.id,
@@ -66,7 +75,9 @@ export async function fetchMusicianProfile(userId: string): Promise<MusicianProf
     recording_name: r.recording_name,
     song_version_id: r.song_version_id,
     storage_path: r.storage_path,
-    audio_url: urls.get(r.storage_path) ?? null,
+    audio_url: urls.get(r.storage_path)?.url ?? null,
+    audio_url_expires_at: urls.get(r.storage_path)?.expiresAt,
+    is_owner: isOwn(r),
     song_id: r.song_versions?.composition_id,
     song_title: r.song_versions?.compositions?.title,
     created_at: r.created_at,

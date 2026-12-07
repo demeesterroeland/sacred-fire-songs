@@ -12,6 +12,7 @@ import { Flame, User, Compass, Lock } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { ASKED_AT_SIGN_IN, ASKED_PARAM, afterRegistrationPath } from '@/lib/auth/registration';
 import { PASSWORD_SET_FLAG, checkNewPassword, needsInvitePassword } from '@/lib/auth/invitePassword';
 
 export function FinishRegistrationForm(props: React.ComponentPropsWithoutRef<"div">) {
@@ -40,6 +41,8 @@ function FinishRegistrationFormContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
+  // Reached by signing in (an existing member without a name), not by a sign-up or invitation link.
+  const askedAtSignIn = searchParams.get(ASKED_PARAM) === ASKED_AT_SIGN_IN;
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +67,12 @@ function FinishRegistrationFormContent({
     const supabase = createClient();
     setError(null);
 
+    // A name of only spaces is no name: the next sign-in would ask again.
+    const name = fullName.trim();
+    if (!name) {
+      setError(t('auth.finishRegistration.nameLabel'));
+      return;
+    }
     if (askPassword) {
       const problem = checkNewPassword(password, confirmation);
       if (problem) {
@@ -92,7 +101,7 @@ function FinishRegistrationFormContent({
 
       const { error: profileError } = await supabase
         .from("profiles")
-        .update({ full_name: fullName })
+        .update({ full_name: name })
         .eq("id", user.id);
 
       if (profileError) throw profileError;
@@ -100,7 +109,8 @@ function FinishRegistrationFormContent({
       // Notify other components like Sidebar to refresh auth state
       window.dispatchEvent(new Event("auth-role-change"));
 
-      router.push(safeNextPath(next, "/"));
+      // `next` comes from the address: same-site paths only, and no admin page right after registering.
+      router.push(afterRegistrationPath(safeNextPath(next)));
     } catch (error: unknown) {
       setError(errorMessage(error, t, 'auth.error.default'));
     } finally {
@@ -148,15 +158,21 @@ function FinishRegistrationFormContent({
 
         {/* Finish Registration Form */}
         <form onSubmit={handleFinishRegistration} className="space-y-6 md:space-y-8">
-          <div className="bg-surface-2 border border-line-strong p-4 rounded-control text-fg text-body font-medium text-center mb-6">
-            {t('auth.finishRegistration.emailVerified')}
-          </div>
+          {askedAtSignIn ? (
+            <p className="text-fg-muted text-sm text-center leading-relaxed">{t('auth.finishRegistration.missingName')}</p>
+          ) : (
+            <>
+              <div className="bg-surface-2 border border-line-strong p-4 rounded-control text-fg text-body font-medium text-center mb-6">
+                {t('auth.finishRegistration.emailVerified')}
+              </div>
 
-          <div className="space-y-4">
-            <p className="text-fg-muted text-sm text-center leading-relaxed">
-              {t('auth.finishRegistration.description')}
-            </p>
-          </div>
+              <div className="space-y-4">
+                <p className="text-fg-muted text-sm text-center leading-relaxed">
+                  {t('auth.finishRegistration.description')}
+                </p>
+              </div>
+            </>
+          )}
 
           <div className="space-y-1">
             <Label htmlFor="full-name" className="text-meta font-semibold text-fg-muted ml-1">{t('auth.finishRegistration.nameLabel')}</Label>

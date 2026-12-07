@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render as renderDom, screen, fireEvent, cleanup } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import { DICTIONARIES } from '@/lib/i18n';
 import { signedUrlByPath, toBrowserStorageUrl, toPlayableRecording, type ProfileRecording } from '@/lib/users/profileRecordings';
 
@@ -23,6 +25,9 @@ vi.mock('@/context/LocaleContext', () => ({
 }));
 
 import UserProfileView from '@/components/profile/UserProfileView';
+
+const render = (ui: ReactElement) =>
+  renderDom(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 const rec = (over: Partial<ProfileRecording> = {}): ProfileRecording => ({
   id: 'rec-1',

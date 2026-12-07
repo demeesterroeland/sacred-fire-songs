@@ -100,7 +100,7 @@ Open the same song → **Practice** → **Record**. Recordings shared with you a
 5. Tick *I confirm that I have obtained explicit consent and permission from the singer/musician to publish this recording publicly.*
 6. **Publish Recording**. The recording is now public.
 
-Without the tick the button stays grey and the recording stays private. **Cancel** changes nothing (it is locked for the moment the recording is being published). You can make the recording private again at any time: ⋯ → **Make Private**. New visitors then can't listen, but this can't undo what someone already heard or saved.
+Without the tick the button stays grey and the recording stays private. **Cancel** changes nothing (it is locked for the moment the recording is being published). You can make the recording private again at any time: ⋯ → **Make Private**. New visitors then can't listen, and someone who still has the page open is told *This recording is no longer available* when they press play. The same happens after you withdraw a share. This can't undo what someone already heard or saved: audio that is playing goes on until it is stopped.
 
 ## Naming the singer
 

@@ -7,9 +7,11 @@ import type { MusicianProfileData } from "@/lib/users/serverQueries";
 import { ArrowLeft, Mic } from "lucide-react";
 import { ProfileRecordingRow } from "@/components/profile/ProfileRecordingRow";
 import RoleBadge from "@/components/profile/RoleBadge";
+import { useReadableProfileRecordings } from "@/hooks/useReadableProfileRecordings";
 
 export default function UserProfileView({ profile }: { profile: MusicianProfileData }) {
   const { t } = useLocale();
+  const recordings = useReadableProfileRecordings(profile.id, profile.attributed_recordings);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
@@ -41,10 +43,10 @@ export default function UserProfileView({ profile }: { profile: MusicianProfileD
       <div className="space-y-3 text-left">
         <h2 className="text-sm font-semibold text-fg-muted flex items-center gap-2">
           <Mic className="w-4 h-4 text-accent" />
-          {t("user.profile.attributedRecordings")} ({profile.attributed_recordings.length})
+          {t("user.profile.attributedRecordings")} ({recordings.length})
         </h2>
 
-        {profile.attributed_recordings.length === 0 ? (
+        {recordings.length === 0 ? (
           <div className="p-8 text-center rounded-panel border border-dashed border-line">
             <p className="text-xs text-fg-muted italic">
               {t("user.profile.noAttributedRecordings")}
@@ -52,7 +54,7 @@ export default function UserProfileView({ profile }: { profile: MusicianProfileD
           </div>
         ) : (
           <ul className="border-y border-line">
-            {profile.attributed_recordings.map((rec) => (
+            {recordings.map((rec) => (
               <ProfileRecordingRow key={rec.id} recording={rec} />
             ))}
           </ul>

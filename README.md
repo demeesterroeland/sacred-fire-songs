@@ -78,6 +78,7 @@ npm install
 cp .env.example .env.local
 # Self-hosting: set OPERATOR_NAME and OPERATOR_CONTACT_EMAIL (server-side, never NEXT_PUBLIC_) so the /terms and /privacy pages say who runs your server
 # Add your Supabase URL and anon key
+# Local development: leave SITE_URL empty (see "Public address" below before you host it for others)
 
 # 4. Run locally
 npm run dev
@@ -102,6 +103,12 @@ The two stacks use separate host ports, so both can run on one machine (#654):
 | App | 3000 (`npm run dev`) | 3000 |
 
 When you change `SFS_API_PORT`, set the same port in `NEXT_PUBLIC_SUPABASE_URL` (and `API_EXTERNAL_URL`, if set).
+
+### Public address (`SITE_URL`)
+
+`SITE_URL` is the address your members open, for example `https://songs.example.org`. Links in e-mails and the redirect after an e-mail link (`/auth/confirm`, `/auth/callback`) go there. Leave it empty for local development.
+
+**Upgrading a server that others use:** check `SITE_URL` before you update. The redirect after an e-mail link now goes to `SITE_URL`; before, it followed the address of the request. `docker-compose.yml` uses `http://localhost:3000` when it is not set, which would send members to their own computer. Use one public address: a sign-in is stored for the address that was opened, so a member who opens a link on a second address arrives on `SITE_URL` without being signed in.
 
 ### Self-host stack: JWT secret and API keys
 

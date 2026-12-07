@@ -124,9 +124,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LocaleProvider serverLocale={locale}>
         <SongCountProvider count={publicSongCount}>
         <UserPreferencesProvider>
-          <AudioProvider>
-            <SidebarProvider>
-              <QueryProvider>
+          <SidebarProvider>
+            <QueryProvider>
+              {/* Inside QueryProvider: a take that is no longer playable leaves the cached lists (#849). */}
+              <AudioProvider>
                 <div className="min-h-screen bg-bg text-fg font-sans selection:bg-accent-soft overflow-x-clip">
                   {/* Top navigation bar (full width, like Immich) */}
                   <Suspense>
@@ -154,9 +155,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   {/* Mobile bottom navigation */}
                   <MobileBottomNav />
                 </div>
-              </QueryProvider>
-            </SidebarProvider>
-          </AudioProvider>
+              </AudioProvider>
+            </QueryProvider>
+          </SidebarProvider>
           <ThemedToaster />
         </UserPreferencesProvider>
         </SongCountProvider>
