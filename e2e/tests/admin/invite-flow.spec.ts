@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
 import { ROLES } from '../../fixtures/roles';
 
@@ -96,5 +96,57 @@ test.describe('Admin invites a user and the user signs in (#275)', () => {
     } finally {
       await cleanup(email);
     }
+  });
+});
+
+/**
+ * #844: what a password manager extension does to keep its inline menu the last child of <body> (see
+ * `processContainerElementMutation` in bitwarden/clients): whatever is appended after the menu element is
+ * moved in front of it. Overlay and content that are two children of <body> end up in reverse order.
+ */
+async function addPasswordManagerMenu(page: Page) {
+  await page.evaluate(() => {
+    const menu = document.createElement('div');
+    menu.setAttribute('data-e2e-extension-menu', '');
+    document.body.appendChild(menu);
+    new MutationObserver(() => {
+      const last = document.body.lastElementChild;
+      if (last && last !== menu) document.body.insertBefore(last, menu);
+    }).observe(document.body, { childList: true });
+  });
+}
+
+async function openInviteDialog(page: Page) {
+  await page.goto('/admin/users');
+  // The extension adds its menu element after the page has loaded and before the dialog opens.
+  await expect(page.getByRole('button', { name: 'Invite user' })).toBeEnabled();
+  await addPasswordManagerMenu(page);
+  await page.getByRole('button', { name: 'Invite user' }).click();
+  const dialog = page.getByTestId('admin-invite-dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.describe('Dialogs stay usable when the DOM order changes (#844) @smoke', () => {
+  test.use({ storageState: ROLES.admin.storage });
+
+  test('the e-mail field can be clicked and typed in', { tag: '@scenario:844-content-above-overlay' }, async ({ page }) => {
+    const dialog = await openInviteDialog(page);
+    const email = dialog.getByLabel('E-mail address');
+
+    // A real click: Playwright refuses it while the overlay is on top of the field.
+    await email.click({ timeout: 5000 });
+    await page.keyboard.type('someone@sfs.example');
+
+    await expect(email).toHaveValue('someone@sfs.example');
+    await expect(dialog).toBeVisible();
+  });
+
+  test('clicking outside closes the dialog', { tag: '@scenario:844-click-outside-closes' }, async ({ page }) => {
+    const dialog = await openInviteDialog(page);
+
+    await page.mouse.click(8, 8);
+
+    await expect(dialog).toBeHidden();
   });
 });
