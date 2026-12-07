@@ -24,35 +24,33 @@ describe('/auth/confirm', () => {
   it('verifies an invite token hash and opens finish-registration', async () => {
     const res = await call('token_hash=abc&type=invite');
     expect(verifyOtp).toHaveBeenCalledWith({ type: 'invite', token_hash: 'abc' });
-    expect(res.headers.get('location')).toBe('http://localhost:3000/auth/finish-registration');
+    expect(res.headers.get('location')).toBe('/auth/finish-registration');
   });
 
   it('keeps the next path of the invite e-mail', async () => {
     const res = await call('token_hash=abc&type=invite&next=/auth/finish-registration');
-    expect(res.headers.get('location')).toBe('http://localhost:3000/auth/finish-registration');
+    expect(res.headers.get('location')).toBe('/auth/finish-registration');
   });
 
   it.each(['https://evil.example/x', '//evil.example', '/\\evil.example', '%2F%2Fevil.example'])(
     'never redirects off-site (next=%s)',
     async (next) => {
       const res = await call(`token_hash=abc&type=invite&next=${encodeURIComponent(next)}`);
-      const location = new URL(res.headers.get('location')!);
-      expect(location.origin).toBe('http://localhost:3000');
-      expect(location.pathname).toBe('/');
+      expect(res.headers.get('location')).toBe('/');
     }
   );
 
   it('sends a failed verification to the error page', async () => {
     verifyOtp.mockResolvedValue({ error: { message: 'Token has expired or is invalid', code: 'otp_expired' } });
     const res = await call('token_hash=old&type=invite');
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/error');
+    expect(new URL(res.headers.get('location')!, 'http://localhost:3000').pathname).toBe('/auth/error');
   });
 
   // Story 3.6.9 (#714): the error page words an expired invitation link differently from other expired links.
   it('marks an expired invitation link on the way to the error page', async () => {
     verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
     const res = await call('token_hash=old&type=invite&next=/auth/finish-registration');
-    const location = new URL(res.headers.get('location')!);
+    const location = new URL(res.headers.get('location')!, 'http://localhost:3000');
     expect(location.pathname).toBe('/auth/error');
     expect(location.searchParams.get('code')).toBe('otp_expired');
     expect(location.searchParams.get('flow')).toBe('invite');
@@ -61,7 +59,7 @@ describe('/auth/confirm', () => {
   it.each(['recovery', 'signup', 'email_change'])('does not mark an expired %s link as an invitation', async (type) => {
     verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
     const res = await call(`token_hash=old&type=${type}`);
-    const location = new URL(res.headers.get('location')!);
+    const location = new URL(res.headers.get('location')!, 'http://localhost:3000');
     expect(location.searchParams.get('code')).toBe('otp_expired');
     expect(location.searchParams.has('flow')).toBe(false);
   });
@@ -69,7 +67,7 @@ describe('/auth/confirm', () => {
   it('sends a request without a code or token hash to the error page', async () => {
     const res = await call('type=invite');
     expect(verifyOtp).not.toHaveBeenCalled();
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/error');
+    expect(new URL(res.headers.get('location')!, 'http://localhost:3000').pathname).toBe('/auth/error');
   });
 
   // Review of #836: the request URL carries a working token_hash or code; a log must never keep it.
@@ -156,4 +154,31 @@ describe('/auth/confirm success redirect', () => {
       expect(res.headers.get('location')).toBe('https://songs.example.org/auth/update-password');
     },
   );
+});
+
+// #715: without SITE_URL the redirect is relative, so the browser stays on the address it used itself:
+// right behind any reverse proxy and on localhost, never the listen address, nothing a header can steer.
+describe('/auth/confirm without SITE_URL', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('SITE_URL', '');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const behindProxy = (query: string) =>
+    GET(new NextRequest(`https://0.0.0.0:3000/auth/confirm?${query}`, { headers: { 'x-forwarded-host': 'evil.example' } }));
+
+  it('redirects a verified link to a relative path', async () => {
+    verifyOtp.mockResolvedValue({ error: null });
+    const res = await behindProxy('token_hash=abc&type=recovery');
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('/auth/update-password');
+  });
+
+  it('redirects a failed link to a relative path', async () => {
+    const res = await behindProxy('type=signup');
+    expect(res.headers.get('location')).toBe('/auth/error?code=missing_params');
+  });
 });
