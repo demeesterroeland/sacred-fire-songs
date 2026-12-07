@@ -50,6 +50,8 @@ export interface TakePlayback {
   start(): Promise<PlayOutcome>;
   pause(): void;
   seek(seconds: number): Promise<void>;
+  /** The element reported an error, or is waiting for data. */
+  recover(): Promise<void>;
 }
 
 export function createTakePlayback(take: PlayableTake, element: TakeElement, deps: TakePlaybackDeps): TakePlayback {
@@ -64,6 +66,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   /** Position to restore once a new link has loaded. */
   let target: number | null = null;
   let renewal: Promise<void> | null = null;
+  /** Where the last automatic renewal happened, so one broken spot is not retried forever. */
+  let recoveredAt: number | null = null;
 
   const expired = () => deps.now() >= expiresAt - EXPIRY_MARGIN_MS;
 
@@ -170,6 +174,16 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       wanted = false;
       retryUntil = 0;
       element.pause();
+    },
+
+    async recover() {
+      // Code 3 is a decode error: a new link cannot help. Without an error, only an expired link can.
+      const code = element.error?.code;
+      if (!element.src || code === 3 || (!code && !expired())) return;
+      const at = target ?? element.currentTime;
+      if (recoveredAt !== null && Math.abs(at - recoveredAt) < 1) return;
+      recoveredAt = at;
+      return renewOnce();
     },
 
     async seek(seconds) {
