@@ -368,7 +368,7 @@ test.describe('auth pages show translated messages by code', () => {
     await expect(page.getByText('We encountered an error during authentication')).toBeVisible();
     await expect(page.getByText(ARBITRARY)).toHaveCount(0);
     await page.goto('/auth/error?reason=otp_expired');
-    await expect(page.getByText('This link or code has expired. Request a new one.')).toBeVisible();
+    await expect(page.getByText('This link has expired. Request a new one.')).toBeVisible();
   });
 
   test('sign-in shows the sentence of a known code, the default text for anything else', { tag: '@scenario:validation-2-auth-pages-show-translated-messages' }, async ({ page }) => {

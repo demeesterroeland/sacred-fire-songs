@@ -989,9 +989,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'songForm.artists.addNew': 'Musuq takiq "{name}" yapay',
   'songForm.artists.remove': '{name} qichuy',
   'settings.prefs.notSupported': 'Navegadorniykiqa mana yanapanchu',
-  'auth.signUpSuccess.verify': 'Takyachiy & Puriy',
   'auth.signUpSuccess.returnToLogin': 'Yaykuyman kutiy',
-  'auth.signUpSuccess.orEnterCode': 'Icha kodigota qillqay',
   'library.matchAny': 'Ima tupaqpas',
 
   // ─── Playlist PDF export (#220) ──────────────────────────────────────────
@@ -1314,8 +1312,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Chay contraseñaqa mana kallpayuqmi. Aswan hatun contraseñata churay.",
   "errors.auth.samePassword": "Musuq contraseñaqa ñawpaq contraseñamanta huk kanan.",
   "errors.auth.rateLimited": "Achka kutita pruebarqanki. Pisi samay, kutimuspa ruway.",
-  "errors.auth.linkExpired": "Kay link icha codigo wañusqañam. Musuqta mañakuy.",
-  "errors.auth.signUpAgain": "Correo mana tarisqachu. Musuqmanta cuentata ruray.",
+  "errors.auth.linkExpired": "Kay link wañusqañam. Musuqta mañakuy.",
   "errors.network": "Mana conexionchu. Internetniykita qhaway, kutimuspa ruway.",
   "errors.alreadyExists": "Chayqa kachkallanñam.",
   "legal.draft": "Borrador: kay qillqaqa manaraq chaskisqachu, hukchasqapas kanman. Manam leypa yachaynichu.",

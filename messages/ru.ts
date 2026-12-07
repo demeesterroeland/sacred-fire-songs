@@ -986,9 +986,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'songForm.artists.addNew': 'Добавить исполнителя «{name}»',
   'songForm.artists.remove': 'Удалить {name}',
   'settings.prefs.notSupported': 'Не поддерживается твоим браузером',
-  'auth.signUpSuccess.verify': 'Подтвердить и продолжить',
   'auth.signUpSuccess.returnToLogin': 'Вернуться ко входу',
-  'auth.signUpSuccess.orEnterCode': 'Или введите код',
   'library.matchAny': 'Любое совпадение',
 
   // ─── Playlist PDF export (#220) ──────────────────────────────────────────
@@ -1309,8 +1307,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Этот пароль слишком простой. Выберите подлиннее.",
   "errors.auth.samePassword": "Новый пароль должен отличаться от старого.",
   "errors.auth.rateLimited": "Слишком много попыток. Подождите немного и повторите.",
-  "errors.auth.linkExpired": "Ссылка или код устарели. Запросите новые.",
-  "errors.auth.signUpAgain": "Адрес почты не найден. Зарегистрируйтесь снова.",
+  "errors.auth.linkExpired": "Ссылка устарела. Запросите новую.",
   "errors.network": "Нет соединения. Проверьте интернет и повторите.",
   "errors.alreadyExists": "Такая запись уже существует.",
   "legal.draft": "Черновик: этот текст ещё не утверждён и может измениться. Это не юридическая консультация.",

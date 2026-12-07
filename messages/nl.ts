@@ -983,9 +983,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'songForm.artists.addNew': 'Nieuwe artiest "{name}" toevoegen',
   'songForm.artists.remove': '{name} verwijderen',
   'settings.prefs.notSupported': 'Niet ondersteund door je browser',
-  'auth.signUpSuccess.verify': 'Verifiëren & doorgaan',
   'auth.signUpSuccess.returnToLogin': 'Terug naar aanmelden',
-  'auth.signUpSuccess.orEnterCode': 'Of voer de code in',
   'library.matchAny': 'Komt overeen met één',
 
   // ─── Playlist PDF export (#220) ──────────────────────────────────────────
@@ -1306,8 +1304,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Dat wachtwoord is te zwak. Kies een langer wachtwoord.",
   "errors.auth.samePassword": "Het nieuwe wachtwoord moet anders zijn dan het oude.",
   "errors.auth.rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
-  "errors.auth.linkExpired": "Deze link of code is verlopen. Vraag een nieuwe aan.",
-  "errors.auth.signUpAgain": "E-mailadres niet gevonden. Meld je opnieuw aan.",
+  "errors.auth.linkExpired": "Deze link is verlopen. Vraag een nieuwe aan.",
   "errors.network": "Geen verbinding. Controleer je internet en probeer het opnieuw.",
   "errors.alreadyExists": "Dat bestaat al.",
   "legal.draft": "Concept: deze tekst is nog niet goedgekeurd en kan nog veranderen. Het is geen juridisch advies.",

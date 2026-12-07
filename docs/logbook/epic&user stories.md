@@ -620,7 +620,7 @@ Scenario: Consistent playlist creation
   Then the same creation interface and validation are presented
 ```
 
-**Story 3.1.5: [Planned, not started]** (#718; owner decision on #632) As a new Member, I want the sign-up e-mail to show a short one-time code next to the link, so that I can confirm my account even when I open the e-mail on another device or a mail scanner already used the link. (The link uses PKCE and only works in the browser where sign-up started; the code is typed into that browser. Acceptance criteria in the issue.)
+**Story 3.1.5: [Planned, not started]** (#718; owner decision of Dec 7, 2026, replaces the earlier plan with a one-time code) As a new Member, I want the link in my e-mail to open a page with a confirm button, so that it works on any device and is not used up before I confirm. (Acceptance criteria in the issue.)
 
 ### Epic 3.2: Version Control
 

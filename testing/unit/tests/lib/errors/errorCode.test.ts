@@ -45,7 +45,7 @@ describe('errorMessage', () => {
 
 describe('every locale defines the new keys', () => {
   const KEYS = ['errors.auth.invalidCredentials', 'errors.auth.emailNotConfirmed', 'errors.auth.userExists', 'errors.auth.weakPassword',
-    'errors.auth.samePassword', 'errors.auth.rateLimited', 'errors.auth.linkExpired', 'errors.auth.signUpAgain', 'errors.network', 'errors.alreadyExists'];
+    'errors.auth.samePassword', 'errors.auth.rateLimited', 'errors.auth.linkExpired', 'errors.network', 'errors.alreadyExists'];
   it.each([...SUPPORTED_LOCALES])('%s', (locale) => {
     const d = DICTIONARIES[locale as keyof typeof DICTIONARIES] as Record<string, string>;
     for (const k of KEYS) expect(d[k], k).toMatch(/\S/);
@@ -56,7 +56,7 @@ describe('call sites show a translated message, not error.message', () => {
   const files = [
     'components/login-form.tsx', 'components/sign-up-form.tsx', 'components/forgot-password-form.tsx',
     'components/update-password-form.tsx', 'components/finish-registration-form.tsx', 'components/song/SongForm.tsx',
-    'app/auth/update-password/page.tsx', 'app/auth/forgot-password/page.tsx', 'app/auth/sign-up-success/page.tsx',
+    'app/auth/update-password/page.tsx', 'app/auth/forgot-password/page.tsx',
   ];
   it.each(files)('%s', (file) => {
     const src = readFileSync(file, 'utf8');
