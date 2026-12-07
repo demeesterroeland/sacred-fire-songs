@@ -76,10 +76,16 @@ case "${1:-}" in
 import json, os, re, sys
 call = json.load(sys.stdin)
 tool, d = call.get("tool_name", ""), call.get("tool_input", {})
-root = os.path.realpath(os.environ["REPO_ROOT"]) + os.sep
+root = os.path.realpath(os.environ["REPO_ROOT"])
+def in_project(path):
+    # This project, or another checkout of it (worktree, clone): it has this script.
+    while path != os.path.dirname(path):
+        path = os.path.dirname(path)
+        if path == root or os.path.exists(os.path.join(path, "scripts", "dev", "isolation-guard.sh")):
+            return True
+    return False
 if tool in ("Write", "Edit", "MultiEdit"):
-    path = os.path.realpath(d.get("file_path", ""))
-    if not path.startswith(root):
+    if not in_project(os.path.realpath(d.get("file_path", ""))):
         sys.exit(0)
     parts = [d.get("content", ""), d.get("new_string", "")]
     parts += [e.get("new_string", "") for e in d.get("edits", []) or []]
