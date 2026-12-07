@@ -301,6 +301,8 @@ const en = {
   'rehearsal.recording.drag.ariaLabel': 'Drag to reorder',
   'rehearsal.recording.missingBadge': 'Missing File',
   'rehearsal.recording.missingTitle': 'Audio file missing or corrupted',
+  'rehearsal.recording.unavailable': 'This recording is no longer available.',
+  'rehearsal.recording.loadFailed': 'Could not load the recording. Check your connection and try again.',
   'rehearsal.recording.rename.save': 'Save',
   'rehearsal.recording.rename.cancel': 'Cancel',
   "rehearsal.recording.delete.success": "Recording deleted.",
