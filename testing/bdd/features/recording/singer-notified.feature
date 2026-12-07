@@ -89,3 +89,8 @@ Feature: The singer knows about linked recordings
     When Ana opens it
     Then it reads that Bart added her as singer on 2 recordings
     And it leads to her own profile page
+
+  @unit
+  Scenario: Own profile
+    When a signed-in member opens the account menu
+    Then it has a link to their own profile page

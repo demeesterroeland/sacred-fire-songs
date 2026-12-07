@@ -93,6 +93,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Аккаунт',
+  'userMenu.profile': "Мой профиль",
   'userMenu.settings': 'Настройки аккаунта',
   'userMenu.favorites': 'Твоё избранное',
   'userMenu.drafts': "Мои личные песни",

@@ -88,6 +88,7 @@ const en = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "My profile",
   'userMenu.settings': 'Account Settings',
   'userMenu.favorites': 'Your Favorites',
   'userMenu.drafts': "My private songs",

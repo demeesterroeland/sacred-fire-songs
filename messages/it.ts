@@ -90,6 +90,7 @@ const it: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "Il mio profilo",
   'userMenu.settings': 'Impostazioni account',
   'userMenu.favorites': 'I tuoi preferiti',
   'userMenu.drafts': "I miei canti privati",

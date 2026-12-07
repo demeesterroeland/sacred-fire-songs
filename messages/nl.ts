@@ -90,6 +90,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "Mijn profiel",
   'userMenu.settings': 'Accountinstellingen',
   'userMenu.favorites': 'Jouw favorieten',
   'userMenu.drafts': "Mijn privéliederen",

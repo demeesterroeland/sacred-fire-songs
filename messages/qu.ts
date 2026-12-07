@@ -94,6 +94,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Cuenta',
+  'userMenu.profile': "Ñuqap profilniy",
   'userMenu.settings': 'Cuenta configuración',
   'userMenu.favorites': 'Munasqaykikuna',
   'userMenu.drafts': "Pakasqa takiykikuna",

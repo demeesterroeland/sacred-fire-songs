@@ -1,5 +1,6 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { addedAsSingerNotificationText } from '../../../../lib/notifications/addedAsSinger';
 import { ownProfileHref } from '../../../../lib/users/ownProfile';
 import { DICTIONARIES } from '../../../../lib/i18n';
@@ -33,4 +34,15 @@ Then('it reads that Bart added her as singer on {int} recordings', function (thi
 
 Then('it leads to her own profile page', function (this: object) {
   assert.equal(state.get(this)!.href, `/users/${ANA}`);
+});
+
+// The rendered menu (open, click, close) is covered by accountMenuProfileLink.test.tsx.
+When('a signed-in member opens the account menu', function (this: object) {
+  state.set(this, { metadata: { actor_name: '', recording_count: 0 }, text: readFileSync('components/common/navigation/UserProfile.tsx', 'utf8') });
+});
+
+Then('it has a link to their own profile page', function (this: object) {
+  const menu = state.get(this)!.text!;
+  assert.match(menu, /href=\{ownProfileHref\(user\.id\)\}[^\n]*\n[^\n]*\n[^\n]*t\('userMenu\.profile'\)/);
+  assert.equal(ownProfileHref(ANA), `/users/${ANA}`);
 });
