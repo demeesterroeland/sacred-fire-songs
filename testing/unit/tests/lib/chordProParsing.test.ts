@@ -152,7 +152,7 @@ describe('telling a chord line from a lyric line', () => {
       expect(isBareChordLine(line), line).toBe(true);
       expect(hasChords(`${line}\nwords`), line).toBe(true);
     }
-    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|', 'C |soft']) {
+    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|', 'C |soft', 'C soft|']) {
       expect(isChordLine(line), line).toBe(false);
       expect(hasChords(`${line}\nwords`), line).toBe(false);
     }
