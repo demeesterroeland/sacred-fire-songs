@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(7);
+SELECT plan(8);
 
 -- Story 4.6.10 (#848): the singer is told about linked recordings. The behaviour is in
 -- testing/bdd/features/recording/singer-notified.feature; this file covers the privileges, the private
@@ -65,6 +65,19 @@ SELECT is(
 );
 
 DROP TRIGGER pgtap_block_notice ON public.notifications;
+
+-- ── None to a suspended account, even where a link gets past the guard ──
+UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12';
+ALTER TABLE public.user_recordings DISABLE TRIGGER trg_guard_singer_link;
+UPDATE public.user_recordings SET singer_profile_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+ WHERE id = '75555555-5555-4555-8555-555555550002';
+
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications
+    WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND type = 'added_as_singer'),
+  0,
+  'a suspended account gets no notification'
+);
 
 SELECT * FROM finish();
 
