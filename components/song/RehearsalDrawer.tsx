@@ -12,7 +12,7 @@ import { getYouTubeEmbedUrl } from "./MediaEmbeds";
 import { useAuth } from "@/hooks/useAuth";
 import { useMarkSongNotificationsRead } from "@/hooks/useMarkSongNotificationsRead";
 import { useAudio } from "./AudioProvider";
-import { applyMiniPlayerHeight, isMiniPlayerVisible, mediaSessionReducer, miniPlayerClose, ownsActiveTake } from "@/lib/player/miniPlayer";
+import { applyMiniPlayerHeight, isMiniPlayerVisible, mediaSessionReducer, miniPlayerClose, ownsActiveTake, songTakeIds } from "@/lib/player/miniPlayer";
 import { availableProviders, defaultProvider, PROVIDER_NAMES, playStateKey } from "@/lib/player/referenceProviders";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -507,7 +507,10 @@ export default function RehearsalDrawer({
   const tabCounts = practiceAvailability({ providerCount: referenceProviders.length, takeCount: recordings.length, isMember: !!user });
   // #601 / #586: tabs whenever a tab has something to show, so takes without reference media still get their Record count.
   const showTabs = tabCounts.tabs;
-  const songRecordingIds = useMemo(() => recordings.map((r) => r.id), [recordings]);
+  const songRecordingIds = useMemo(
+    () => songTakeIds(recordings, activeRecording, songVersionId),
+    [recordings, activeRecording, songVersionId],
+  );
   const miniPlayerVisible = isMiniPlayerVisible({ mediaSessionStarted, activePlaybackId, songRecordingIds });
 
   // Leaving the song page: stop a take of this song, so no audio keeps playing without its bar.
@@ -572,7 +575,9 @@ export default function RehearsalDrawer({
     const recordingInfo = activePlaybackId ? {
       type: 'recording' as const,
       isPlaying: isRecordingPlaying,
-      label: recordings.find(r => r.id === activePlaybackId)?.recording_name ?? t('miniPlayer.source.userRecording'),
+      label: recordings.find(r => r.id === activePlaybackId)?.recording_name
+        ?? activeRecording?.recording_name
+        ?? t('miniPlayer.source.userRecording'),
       recordingId: activePlaybackId,
       source: null as null,
       currentTime: recordingCurrentTime,
@@ -610,7 +615,7 @@ export default function RehearsalDrawer({
   }, [
     activePlaybackId, isRecordingPlaying, recordingCurrentTime, recordingDuration,
     playingSource, isMediaPlaying, mediaCurrentTime, mediaDuration,
-    recordings, hasMedia, activeDomain, t,
+    recordings, activeRecording, hasMedia, activeDomain, t,
   ]);
   // State word (none for Spotify) and the short name for the 390 px bar: brand only for references.
   const stateKey = playStateKey(nowPlaying.isPlaying, nowPlaying.type === 'media' ? nowPlaying.source : null);
