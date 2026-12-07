@@ -43,3 +43,18 @@ Feature: The singer knows about linked recordings
   Scenario: Setting yourself as singer
     When Bart sets himself as the singer of a recording
     Then Bart gets no notification about being added
+
+  @seed
+  Scenario: A private song is not named and nothing points at the recording
+    Given Ana has an account
+    When Bart sets Ana as the singer of a recording of a private song
+    Then Ana has one notification that Bart added her as singer
+    And it does not name the song
+    And it does not point at the recording, its name or the song
+
+  @seed
+  Scenario: No e-mail address in the notification
+    Given Ana has an account
+    And Bart's profile name is an e-mail address and so is the song title
+    When Bart sets Ana as the singer of that song's recording
+    Then the notification to Ana contains no e-mail address

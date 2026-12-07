@@ -177,3 +177,43 @@ Then('Bart gets no notification about being added', async function () {
   const notices = await noticesFor(await profileIdByEmail(OWNER_EMAIL));
   assert.deepEqual(notices.filter((n) => n.type === 'added_as_singer'), []);
 });
+
+When('Bart sets Ana as the singer of a recording of a private song', async function (this: object) {
+  await setSinger(await addRecording(this, false), getState(this).anaId!);
+});
+
+Then('it does not name the song', async function (this: object) {
+  const [notice] = await noticesFor(getState(this).anaId!);
+  assert.equal(notice.metadata.song_title, undefined);
+});
+
+Then('it does not point at the recording, its name or the song', async function (this: object) {
+  const [notice] = await noticesFor(getState(this).anaId!);
+  assert.equal(notice.recording_id, null);
+  assert.equal(notice.composition_id, null);
+  const text = JSON.stringify(notice.metadata);
+  assert.ok(!text.includes('Secret take name') && !text.includes(SONG_TITLE), text);
+});
+
+Given("Bart's profile name is an e-mail address and so is the song title", async function (this: object) {
+  const db = await seedDb();
+  await db.query('UPDATE public.profiles SET full_name = $2 WHERE id = $1', [await profileIdByEmail(OWNER_EMAIL), 'bart@example.org']);
+  const id = await addRecording(this);
+  await db.query(
+    `UPDATE public.compositions c SET title = 'write to bart@example.org'
+       FROM public.song_versions sv, public.user_recordings ur
+      WHERE ur.id = $1 AND sv.id = ur.song_version_id AND c.id = sv.composition_id`,
+    [id],
+  );
+});
+
+When("Bart sets Ana as the singer of that song's recording", async function (this: object) {
+  const s = getState(this);
+  await setSinger(s.recordingIds[0], s.anaId!);
+});
+
+Then('the notification to Ana contains no e-mail address', async function (this: object) {
+  const notices = await noticesFor(getState(this).anaId!);
+  assert.equal(notices.length, 1);
+  assert.ok(!JSON.stringify(notices[0].metadata).includes('@'), JSON.stringify(notices[0].metadata));
+});
