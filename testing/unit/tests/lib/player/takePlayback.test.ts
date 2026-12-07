@@ -119,3 +119,53 @@ describe('play of one’s own take', () => {
     expect(element.src).toBe('link-1');
   });
 });
+
+describe('browsers that only allow audio started by a tap (iOS Safari)', () => {
+  it('touches the new audio element inside the tap, before waiting for the check', async () => {
+    const { element, playback } = setup();
+    const outcome = playback.start();
+    expect(element.log).toEqual(['load']);
+    await outcome;
+    expect(element.log).toEqual(['load', 'src link-1', 'play']);
+  });
+
+  it('does not reload an element that already has audio', async () => {
+    const { element, playback } = setup({}, [granted('link-1'), granted('link-2')]);
+    await playback.start();
+    element.loaded();
+    playback.pause();
+    element.log = [];
+    await playback.start();
+    expect(element.log).toEqual(['play']);
+  });
+
+  it('when the browser blocks the delayed start, the next tap plays at once', async () => {
+    const { element, playback, requestLink } = setup();
+    element.blockPlay = true;
+    await expect(playback.start()).resolves.toBe('blocked');
+    element.log = [];
+    const second = playback.start();
+    expect(element.log).toEqual(['play']);
+    await expect(second).resolves.toBe('started');
+    expect(requestLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks again when that next tap comes much later', async () => {
+    const { element, playback, requestLink, clock } = setup({}, [granted('link-1'), { status: 'denied' }]);
+    element.blockPlay = true;
+    await playback.start();
+    clock.now = 30_000;
+    await expect(playback.start()).resolves.toBe('denied');
+    expect(requestLink).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a start that is overtaken', () => {
+  it('does not play when pause or another take came before the answer', async () => {
+    const { element, playback } = setup();
+    const outcome = playback.start();
+    playback.pause();
+    await expect(outcome).resolves.toBe('superseded');
+    expect(element.log).not.toContain('play');
+  });
+});
