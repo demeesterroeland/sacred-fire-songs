@@ -60,8 +60,15 @@ if (!fs.existsSync(resultsDir)) {
 
 test.describe.configure({ mode: 'parallel' });
 
+/** A budget means nothing on an almost empty database. */
+const expectSeededSongs = async (atLeast: number) => {
+  const { rows } = await withDb((db) => db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.compositions'));
+  expect(rows[0].n, 'songs in the database').toBeGreaterThanOrEqual(atLeast);
+};
+
 // Test page load time for /songs page (desktop)
-test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
+test('@performance Desktop: Time to Load /songs page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -115,7 +122,8 @@ test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
 });
 
 // Test page load time for /songs/[id] page (desktop)
-test('@performance Desktop: Time to Load /songs/[id] page', async ({ page }) => {
+test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -227,7 +235,7 @@ test('@performance Search interaction performance', { tag: '@scenario:song-searc
   await expectListed(page, () => publicSongIdsContaining('test'));
 });
 
-test('@performance Filter interaction performance', async ({ page }) => {
+test('@performance Filter interaction performance', { tag: '@scenario:song-filter-modal-offers-least-category' }, async ({ page }) => {
   await page.goto('/songs', { waitUntil: 'networkidle' });
   await expect(listedSong(page, 'Test Song')).toBeVisible();
   const { rows } = await withDb((db) => db.query<{ name: string }>("SELECT name FROM public.categories WHERE slug = 'fire'"));
@@ -250,7 +258,8 @@ test('@performance Filter interaction performance', async ({ page }) => {
 });
 
 // Test mobile performance for /songs page
-test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
+test('@performance Mobile: Time to Load /songs page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -261,6 +270,7 @@ test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
   for (let i = 1; i <= iterations; i++) {
     // Clear browser cache before each test iteration (using workaround)
     await clearBrowserCache(page);
+    await page.goto('/songs', { waitUntil: 'networkidle' });
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
@@ -304,7 +314,8 @@ test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
 });
 
 // Test mobile performance for /songs/[id] page
-test('@performance Mobile: Time to Load /songs/[id] page', async ({ page }) => {
+test('@performance Mobile: Time to Load /songs/[id] page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -324,6 +335,7 @@ test('@performance Mobile: Time to Load /songs/[id] page', async ({ page }) => {
   for (let i = 1; i <= iterations; i++) {
     // Clear browser cache before each test iteration (using workaround)
     await clearBrowserCache(page);
+    await page.goto(songId, { waitUntil: 'networkidle' });
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, songId);
@@ -382,6 +394,7 @@ test.describe('Performance Tests with Larger Datasets', () => {
     for (let i = 1; i <= iterations; i++) {
       // Clear browser cache before each test iteration (using workaround)
       await clearBrowserCache(page);
+      await page.goto('/songs', { waitUntil: 'networkidle' });
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
@@ -447,6 +460,7 @@ test.describe('Performance Tests with Larger Datasets', () => {
     for (let i = 1; i <= iterations; i++) {
       // Clear browser cache before each test iteration (using workaround)
       await clearBrowserCache(page);
+      await page.goto('/songs', { waitUntil: 'networkidle' });
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');

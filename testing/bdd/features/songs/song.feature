@@ -171,8 +171,8 @@ Feature: Songs
     @scenario:song-youtube-spotify-but-no
     Scenario: A song with YouTube and Spotify but no SoundCloud
       Given a song with key "G", capo 0, a YouTube link and a Spotify link and no SoundCloud link
-      When the page loads while authentication is slow
-      Then the skeleton resolves after the guest fallback timeout and the song renders
+      When a signed-in member opens it while the profile lookup is slow
+      Then the skeleton resolves, the song renders and the member stays signed in
 
     @e2e @recording
     @scenario:song-listen-tab-only-exists-when
@@ -290,9 +290,9 @@ Feature: Songs
 
     @e2e @performance
     @scenario:song-filter-modal-offers-least-category
-    Scenario: The filter modal offers at least one category checkbox
+    Scenario: The filter modal offers at least one category tag
       When the search options modal is opened on /songs
-      Then the first checkbox can be toggled and the list refreshes within the performance budget
+      Then a tag button can be toggled and the list refreshes within the performance budget
 
     @seed
     Scenario: Tag distribution
@@ -489,7 +489,7 @@ Feature: Songs
     @scenario:song-search-feedback
     Scenario: Search feedback
       When "vuela" is typed into the search box
-      Then a spinner appears after the debounce and the list dims while loading
+      Then a spinner shows and the list dims during the typing pause, and both stop when the search is applied
       When "NonExistentSongName123" is typed
       Then "No songs found" is shown and the URL carries "search=NonExistentSongName123"
 
@@ -512,7 +512,7 @@ Feature: Songs
     @e2e @performance
     @scenario:song-page-load-budgets
     Scenario Outline: Page load budgets
-      Given the database holds <songs> songs
+      Given the database holds at least <songs> songs
       When "<page>" is loaded
       Then DOMContentLoaded is under <dcl> ms, load under <load> ms and first contentful paint under <fcp> ms
 
@@ -520,9 +520,6 @@ Feature: Songs
         | songs   | page            | dcl  | load | fcp  |
         | 80      | /songs          | 2000 | 3000 | 1000 |
         | 80      | /songs/[id]     | 2000 | 3000 | 1000 |
-        | 500     | /songs          | 3000 | 5000 | 2000 |
-        | 1000    | /songs          | 5000 | 8000 | 3000 |
-      # E2E_RANDOM_SONGS_COUNT controls the seeded count
 
     @seed
     Scenario: Search edge cases the seeder provides

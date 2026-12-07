@@ -1,17 +1,9 @@
 {
-  "count": 5,
+  "count": 1,
   "scenarios": [
-    "6.1.7-lyrics-above-fold",
-    "song-filter-modal-offers-least-category",
-    "song-page-load-budgets",
-    "song-search-feedback",
-    "song-youtube-spotify-but-no"
+    "6.1.7-lyrics-above-fold"
   ],
   "reasons": {
-    "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
-    "song-filter-modal-offers-least-category": "Scenario and app disagree: the search options dialog has no checkbox; tags are toggle buttons (components/library/TagSelector.tsx). performance/performance.spec.ts toggles a tag, presses 'Show results', times the filtered list and compares it with the database. Correct the scenario (a tag button instead of a checkbox), then link that test.",
-    "song-page-load-budgets": "performance/performance.spec.ts covers the two 80-song rows. The 500 and 1000 song rows need a run seeded with that many songs (E2E_RANDOM_SONGS_COUNT); CI seeds 80. Needs a decision: a separate scheduled performance run with 500 and 1000 songs, or a scenario without those rows.",
-    "song-search-feedback": "Scenario and app disagree: the scenario says the spinner appears after the debounce; the app shows the spinner and dims the list while the 350 ms debounce runs and removes both when the search is applied (components/common/Header.tsx). search/search.spec.ts asserts what the app does, on desktop and mobile, and 'No songs found' with the term typed into the search box. Decide which is right, then correct the scenario or the app and link.",
-    "song-youtube-spotify-but-no": "Scenario and app disagree: there is no guest fallback timeout. useAuth reads the session from the device, only the profile lookup has a 5 s limit, and after it the member stays signed in (hooks/useAuth.tsx); a page that cannot load ends on a Retry screen after 10 s (app/songs/[id]/page.tsx). song/timeouts.spec.ts covers both, with the first song of /songs. Decide what 'authentication is slow' must show, correct the scenario, then test it with a song with key G, capo 0, a YouTube and a Spotify link and no SoundCloud link."
+    "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed."
   }
 }

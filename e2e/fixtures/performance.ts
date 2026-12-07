@@ -41,6 +41,15 @@ export const performanceUtils = {
       return { ttfb, firstContentfulPaint, domContentLoaded, load };
     });
 
+    // A missing measurement would be 0 and stay under every budget.
+    const { domContentLoaded, load, firstContentfulPaint } = timingJson;
+    if (!domContentLoaded || !load || !firstContentfulPaint) {
+      throw new Error(`No load measurement for ${pageName}: ${JSON.stringify(timingJson)}`);
+    }
+    if (new URL(page.url()).pathname !== pageName) {
+      throw new Error(`Measured ${page.url()} instead of ${pageName}`);
+    }
+
     return timingJson;
   }
 };

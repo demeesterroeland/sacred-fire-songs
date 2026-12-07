@@ -19,17 +19,19 @@ test.describe('Search Functionality E2E Tests', () => {
     await page.goto('/songs');
   });
 
-  test('Real-time: debounce spinner and search overlay visibility', async ({ page }) => {
+  test('Real-time: debounce spinner and search overlay visibility', { tag: '@scenario:song-search-feedback' }, async ({ page }) => {
     const searchInput = page.locator('#app-navbar input[aria-label="Search songs"]');
     const spinner = page.locator('nav .animate-spin');
     const overlay = page.locator('section.relative > .pointer-events-none.bg-surface\\/50');
     await expect(page.getByTestId('song-row').first()).toBeVisible();
 
-    // The spinner and the dimmed list last only as long as the 350 ms debounce: note in the page that they showed.
+    // The spinner and the dimmed list last only as long as the 350 ms debounce: note in the page that they showed
+    // before the search was applied (the address has no term yet).
     await page.evaluate(() => {
       const seen = { spinner: false, dimmed: false };
       (window as unknown as { __searchSeen: typeof seen }).__searchSeen = seen;
       new MutationObserver(() => {
+        if (location.search.includes('search=')) return;
         if (document.querySelector('nav .animate-spin')) seen.spinner = true;
         if (document.querySelector('[data-testid="song-list"]')?.classList.contains('opacity-60')) seen.dimmed = true;
       }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -40,8 +42,10 @@ test.describe('Search Functionality E2E Tests', () => {
       .poll(() => page.evaluate(() => (window as unknown as { __searchSeen: object }).__searchSeen))
       .toEqual({ spinner: true, dimmed: true });
 
+    await expect(page).toHaveURL(/search=vuela/);
     await expect(spinner).toBeHidden();
     await expect(overlay).toHaveClass(/opacity-0/);
+    await expect(page.locator('[data-testid="song-list"].opacity-60')).toHaveCount(0);
 
     await searchInput.fill('NonExistentSongName123');
     await expect(page.getByText('No songs found')).toBeVisible();

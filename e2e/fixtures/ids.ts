@@ -247,3 +247,12 @@ export const FIRST_CARD_FIXTURE_IDS = {
   song: 'eeeeeeee-3839-4000-a000-000000000001',
   version: 'eeeeeeee-3839-4000-a000-000000000002',
 } as const;
+
+/**
+ * #838: a private song of the member with key G, capo 0, a YouTube and a Spotify link and no SoundCloud link, for the
+ * slow profile lookup. Private, so that no list of public songs changes. Removed by e2e/global-teardown.ts.
+ */
+export const SLOW_PROFILE_FIXTURE_IDS = {
+  song: 'eeeeeeee-3840-4000-a000-000000000001',
+  version: 'eeeeeeee-3840-4000-a000-000000000002',
+} as const;
