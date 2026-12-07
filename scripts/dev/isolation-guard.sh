@@ -65,8 +65,11 @@ case "${1:-}" in
     # end up in this public repo:
     #  - Write/Edit/MultiEdit: the NEW text, and only for files inside the repo
     #    (removing a forbidden term must stay possible; other repos are not ours)
-    #  - Bash: only outward actions (commit, PR, issue, release, API) - files
-    #    written through the shell are caught by pre-commit and CI.
+    #  - Bash/PowerShell: only outward actions (commit, PR, issue, release, API)
+    #    and the text files they name - files written through the shell are
+    #    caught by pre-commit and CI.
+    #  - MCP tools (the settings matcher picks the GitHub and T3 Code ones): all
+    #    text in the call, except for read-only tools.
     # Any failure must exit 2: every other code lets the tool call through.
     # -X utf8: Windows would otherwise fail on characters outside its code page.
     if ! text="$(REPO_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" python3 -X utf8 -I -c '
