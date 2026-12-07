@@ -205,7 +205,10 @@ SELECT policies_are(
     'Public songs are viewable by everyone',
     'Suspended accounts cannot delete',
     'Suspended accounts cannot insert',
-    'Suspended accounts cannot update'
+    'Suspended accounts cannot update',
+    'Token sessions cannot delete songs',
+    'Token sessions insert only own songs',
+    'Token sessions update only own songs'
   ],
   'compositions: exactly these policies'
 );
@@ -223,7 +226,10 @@ SELECT policies_are(
     'Song managers can insert versions',
     'Suspended accounts cannot delete',
     'Suspended accounts cannot insert',
-    'Suspended accounts cannot update'
+    'Suspended accounts cannot update',
+    'Token sessions cannot delete versions',
+    'Token sessions insert versions only on own songs',
+    'Token sessions update only own versions'
   ],
   'song_versions: exactly these policies'
 );
