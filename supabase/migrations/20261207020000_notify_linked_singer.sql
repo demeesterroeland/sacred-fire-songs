@@ -53,41 +53,48 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  WITH linked AS (
-    SELECT ur.singer_profile_id AS singer_id,
-           ur.user_id AS owner_id,
-           count(*)::integer AS recording_count,
-           CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
-      FROM public.user_recordings ur
-      LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
-     WHERE ur.id = ANY (v_ids)
-       -- Nobody is told about their own choice.
-       AND ur.singer_profile_id <> ur.user_id
-     GROUP BY ur.singer_profile_id, ur.user_id
-  ), due AS (
-    -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
-    INSERT INTO public.singer_notice_log AS log (owner_id, singer_id)
-    SELECT l.owner_id, l.singer_id FROM linked l ORDER BY l.owner_id, l.singer_id
-    ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
-      WHERE log.notified_at <= now() - interval '24 hours'
-    RETURNING log.owner_id, log.singer_id
-  )
-  INSERT INTO public.notifications (user_id, actor_id, type, metadata)
-  SELECT l.singer_id,
-         l.owner_id,
-         'added_as_singer',
-         -- No e-mail address in any text; a missing name or title is left out.
-         jsonb_strip_nulls(jsonb_build_object(
-           'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
-           'recording_count', l.recording_count,
-           -- The song is named when all of these recordings are of one song that the singer may open.
-           'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
-         ))
-    FROM linked l
-    JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
-    JOIN public.profiles p ON p.id = l.owner_id
-    LEFT JOIN public.compositions c
-      ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
+  -- Telling the singer is a courtesy: whatever goes wrong here never blocks saving, linking or a
+  -- confirmation. The block is a subtransaction, so a failed notification does not use up the day's turn.
+  -- The WARNING carries the SQLSTATE only: an error text could contain personal data.
+  BEGIN
+    WITH linked AS (
+      SELECT ur.singer_profile_id AS singer_id,
+             ur.user_id AS owner_id,
+             count(*)::integer AS recording_count,
+             CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
+        FROM public.user_recordings ur
+        LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+       WHERE ur.id = ANY (v_ids)
+         -- Nobody is told about their own choice.
+         AND ur.singer_profile_id <> ur.user_id
+       GROUP BY ur.singer_profile_id, ur.user_id
+    ), due AS (
+      -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
+      INSERT INTO public.singer_notice_log AS log (owner_id, singer_id)
+      SELECT l.owner_id, l.singer_id FROM linked l ORDER BY l.owner_id, l.singer_id
+      ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
+        WHERE log.notified_at <= now() - interval '24 hours'
+      RETURNING log.owner_id, log.singer_id
+    )
+    INSERT INTO public.notifications (user_id, actor_id, type, metadata)
+    SELECT l.singer_id,
+           l.owner_id,
+           'added_as_singer',
+           -- No e-mail address in any text; a missing name or title is left out.
+           jsonb_strip_nulls(jsonb_build_object(
+             'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
+             'recording_count', l.recording_count,
+             -- The song is named when all of these recordings are of one song that the singer may open.
+             'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
+           ))
+      FROM linked l
+      JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
+      JOIN public.profiles p ON p.id = l.owner_id
+      LEFT JOIN public.compositions c
+        ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'fn_notify_added_as_singer failed (SQLSTATE %)', SQLSTATE;
+  END;
 
   RETURN NULL;
 END;
