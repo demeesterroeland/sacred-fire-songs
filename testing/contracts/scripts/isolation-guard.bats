@@ -69,9 +69,9 @@ hook() {
 
 # Exit 2 is the only code that blocks a tool call; the term itself stays hidden.
 blocked() {
-  [ "$status" -eq 2 ]
-  [[ "$output" == *"Blocked by isolation-guard"* ]]
-  [[ "$output" != *"forbidden-example-host"* ]]
+  [ "$status" -eq 2 ] &&
+    [[ "$output" == *"Blocked by isolation-guard"* ]] &&
+    [[ "$output" != *"forbidden-example-host"* ]]
 }
 
 @test "hook: PR text from the PowerShell tool is blocked" {
@@ -205,4 +205,26 @@ settings() {
   touch "$TMP/other/scripts/dev/isolation-guard.sh"
   hook Write "{\"file_path\":\"$TMP/other/docs/new/a.md\",\"content\":\"forbidden-example-host\"}"
   blocked
+}
+
+@test "hook: gh and git are recognised however they are called" {
+  local cmd
+  for cmd in \
+    '& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" pr create --body \"forbidden-example-host\"' \
+    'Git commit -m forbidden-example-host' \
+    'git -c user.name=\"A & B\" commit -m forbidden-example-host' \
+    'gh \\\n  pr create --body forbidden-example-host' \
+    'gh gist create -d forbidden-example-host' \
+    'gh label create forbidden-example-host' \
+    'curl https://api.github.com/repos/o/r/issues -d forbidden-example-host'; do
+    hook PowerShell "{\"command\":\"$cmd\"}"
+    blocked || { echo "not blocked: $cmd"; return 1; }
+  done
+}
+
+@test "hook: a read-only gh or git command next to a private name passes" {
+  hook Bash '{"command":"git status; curl https://forbidden-example-host/push"}'
+  [ "$status" -eq 0 ]
+  hook Bash '{"command":"gh run list && echo forbidden-example-host"}'
+  [ "$status" -eq 0 ]
 }
