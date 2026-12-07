@@ -1288,7 +1288,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Chay contraseñaqa mana kallpayuqmi. Aswan hatun contraseñata churay.",
   "errors.auth.samePassword": "Musuq contraseñaqa ñawpaq contraseñamanta huk kanan.",
   "errors.auth.rateLimited": "Achka kutita pruebarqanki. Pisi samay, kutimuspa ruway.",
-  "errors.auth.linkExpired": "Kay link icha codigo wañusqañam. Musuqta mañakuy.",
+  "errors.auth.linkExpired": "Kay link wañusqañam. Musuqta mañakuy.",
   "errors.network": "Mana conexionchu. Internetniykita qhaway, kutimuspa ruway.",
   "errors.alreadyExists": "Chayqa kachkallanñam.",
   "legal.draft": "Borrador: kay qillqaqa manaraq chaskisqachu, hukchasqapas kanman. Manam leypa yachaynichu.",

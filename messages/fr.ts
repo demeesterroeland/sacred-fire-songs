@@ -1281,7 +1281,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Ce mot de passe est trop faible. Choisissez-en un plus long.",
   "errors.auth.samePassword": "Le nouveau mot de passe doit être différent de l’ancien.",
   "errors.auth.rateLimited": "Trop de tentatives. Patientez un instant puis réessayez.",
-  "errors.auth.linkExpired": "Ce lien ou ce code a expiré. Demandez-en un nouveau.",
+  "errors.auth.linkExpired": "Ce lien a expiré. Demandez-en un nouveau.",
   "errors.network": "Pas de connexion. Vérifiez votre internet puis réessayez.",
   "errors.alreadyExists": "Cela existe déjà.",
   "legal.draft": "Brouillon : ce texte n’est pas encore approuvé et peut encore changer. Ce n’est pas un avis juridique.",

@@ -1279,7 +1279,7 @@ const en = {
   "errors.auth.weakPassword": "That password is too weak. Use a longer one.",
   "errors.auth.samePassword": "The new password must be different from the old one.",
   "errors.auth.rateLimited": "Too many attempts. Wait a moment and try again.",
-  "errors.auth.linkExpired": "This link or code has expired. Request a new one.",
+  "errors.auth.linkExpired": "This link has expired. Request a new one.",
   "errors.network": "No connection. Check your internet and try again.",
   "errors.alreadyExists": "That already exists.",
   "legal.draft": "Draft: this text has not been approved yet and can still change. It is not legal advice.",

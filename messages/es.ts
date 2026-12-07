@@ -1281,7 +1281,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Esa contraseña es demasiado débil. Usa una más larga.",
   "errors.auth.samePassword": "La nueva contraseña debe ser distinta de la anterior.",
   "errors.auth.rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-  "errors.auth.linkExpired": "Este enlace o código ha caducado. Pide uno nuevo.",
+  "errors.auth.linkExpired": "Este enlace ha caducado. Pide uno nuevo.",
   "errors.network": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
   "errors.alreadyExists": "Eso ya existe.",
   "legal.draft": "Borrador: este texto aún no está aprobado y puede cambiar. No es asesoramiento legal.",

@@ -1280,7 +1280,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
   "errors.auth.weakPassword": "Essa senha é muito fraca. Use uma mais longa.",
   "errors.auth.samePassword": "A nova senha deve ser diferente da anterior.",
   "errors.auth.rateLimited": "Muitas tentativas. Aguarde um momento e tente de novo.",
-  "errors.auth.linkExpired": "Este link ou código expirou. Peça um novo.",
+  "errors.auth.linkExpired": "Este link expirou. Peça um novo.",
   "errors.network": "Sem conexão. Verifique a internet e tente de novo.",
   "errors.alreadyExists": "Isso já existe.",
   "legal.draft": "Rascunho: este texto ainda não foi aprovado e pode mudar. Não é aconselhamento jurídico.",
