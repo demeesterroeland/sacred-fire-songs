@@ -8,7 +8,8 @@ export type NotificationType =
   | 'recording_shared'
   | 'link_suggestion_accepted'
   | 'link_suggestion_declined'
-  | 'credited_singer_linked';
+  | 'credited_singer_linked'
+  | 'added_as_singer';
 
 export interface AppNotification {
   id: string;
@@ -24,7 +25,8 @@ export interface AppNotification {
     target_title?: string;
     reviewer_name?: string;
     reason?: string;
-    /** credited_singer_linked: the name the owner typed and the number of takes that were linked. */
+    /** credited_singer_linked: the name the owner typed and the number of takes that were linked.
+     *  added_as_singer: `recording_count`, with `actor_name` and `song_title` above. */
     singer_name?: string;
     recording_count?: number;
   };

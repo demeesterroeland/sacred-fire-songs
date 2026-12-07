@@ -96,6 +96,7 @@ const it: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "Il mio profilo",
   'userMenu.settings': 'Impostazioni account',
   'userMenu.favorites': 'I tuoi preferiti',
   'userMenu.drafts': "I miei canti privati",
@@ -1439,6 +1440,10 @@ const it: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "Il tuo suggerimento per {source} è stato rifiutato: {reason}.",
   "notifications.creditedSingerLinked": "{singer} ha creato un account e il suo profilo è collegato alla tua registrazione.",
   "notifications.creditedSingerLinkedMany": "{singer} ha creato un account e il suo profilo è collegato a {count} delle tue registrazioni.",
+  "notifications.addedAsSinger": "{actor} ti ha aggiunto come cantante in una registrazione.",
+  "notifications.addedAsSingerSong": "{actor} ti ha aggiunto come cantante in una registrazione di \"{song}\".",
+  "notifications.addedAsSingerMany": "{actor} ti ha aggiunto come cantante in {count} registrazioni.",
+  "notifications.addedAsSingerManySong": "{actor} ti ha aggiunto come cantante in {count} registrazioni di \"{song}\".",
   "errors.auth.accountSuspended": "Questo account è sospeso. Contatta un amministratore se pensi che sia un errore.",
   "auth.notice.accountSuspended": "Il tuo account è sospeso. Contatta un amministratore se pensi che sia un errore.",
   "auth.notice.passwordChangeRequired": "Hai effettuato l'accesso con una password monouso. Scegli la tua password per continuare.",
@@ -1462,6 +1467,7 @@ const it: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Riattiva",
   "admin.suspend.suspended": "Account sospeso.",
   "admin.suspend.reactivated": "Account riattivato.",
+  "admin.suspend.reactivatedNotLinked": "Account riattivato, ma non è stato possibile collegare le registrazioni che riportano questo indirizzo e-mail. Per riprovare, sospendi l'account e riattivalo.",
   "admin.suspend.error.notAdmin": "Solo gli amministratori possono sospendere o riattivare gli account.",
   "admin.suspend.error.notConfigured": "La sospensione non è configurata su questo server (manca la chiave segreta del server). Non è cambiato nulla.",
   "admin.suspend.error.self": "Non puoi sospendere il tuo stesso account.",

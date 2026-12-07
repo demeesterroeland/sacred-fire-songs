@@ -1,5 +1,5 @@
 import { type AuthUser } from '@/hooks/useAuth';
-import { LogOut, ChevronDown, Heart, FileText, ListMusic, Sun, Moon, Monitor, SlidersHorizontal, Clock, Globe, ShieldCheck, Users, GitMerge } from 'lucide-react';
+import { LogOut, ChevronDown, Heart, FileText, ListMusic, Sun, Moon, Monitor, SlidersHorizontal, Clock, Globe, ShieldCheck, Users, GitMerge, UserRound } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Suspense, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -9,6 +9,7 @@ import { useLocale } from '@/context/LocaleContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { SignInLink } from '@/components/auth/SignInLink';
 import { MY_DRAFTS_HREF } from '@/lib/songs/draftsLink';
+import { ownProfileHref } from '@/lib/users/ownProfile';
 import { useNotificationsQuery } from '@/hooks/useNotificationsQuery';
 import { unreadSharedCount } from '@/lib/notifications/sharedWithMe';
 import { useOpenSuggestionCount } from '@/hooks/useOpenSuggestionCount';
@@ -187,7 +188,7 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div data-testid="user-menu" className="absolute top-full right-0 mt-2 w-72 bg-surface text-fg border border-line rounded-panel shadow-sheet overflow-hidden z-50 animate-in fade-in zoom-in duration-200 origin-top-right">
+        <div data-testid="user-menu" className="absolute top-full right-0 mt-2 w-72 max-h-[calc(100dvh-5rem)] bg-surface text-fg border border-line rounded-panel shadow-sheet overflow-x-hidden overflow-y-auto z-50 animate-in fade-in zoom-in duration-200 origin-top-right">
           {/* Account Title */}
           <div className="flex justify-between items-center px-4 py-1 border-b border-line">
             <span className="text-sm font-semibold text-fg">{t('userMenu.account')}</span>
@@ -231,6 +232,10 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
                   <span className="text-sm font-medium">{t('userMenu.adminPortal')}</span>
                 </Link>
               )}
+              <Link href={ownProfileHref(user.id)} onClick={() => setIsOpen(false)} className={MENU_ITEM}>
+                <UserRound className="w-4 h-4" aria-hidden="true" />
+                <span className="text-sm font-medium">{t('userMenu.profile')}</span>
+              </Link>
               <Link href="/account/settings" onClick={() => setIsOpen(false)} className={MENU_ITEM}>
                 <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
                 <span className="text-sm font-medium">{t('userMenu.settings')}</span>

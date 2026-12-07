@@ -85,6 +85,8 @@ function deps(world: SongBddWorld): SuspensionDeps {
     adminClient: s.noSecretKey
       ? null
       : ({
+          // Reactivation links the recordings that credit the address (Story 3.6.12).
+          rpc: async () => ({ data: 0, error: null }),
           auth: {
             admin: {
               updateUserById: async (id: string, attrs: Record<string, unknown>) => {

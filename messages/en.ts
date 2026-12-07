@@ -94,6 +94,7 @@ const en = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "My profile",
   'userMenu.settings': 'Account Settings',
   'userMenu.favorites': 'Your Favorites',
   'userMenu.drafts': "My private songs",
@@ -1437,6 +1438,10 @@ const en = {
   "notifications.linkSuggestionDeclinedReason": "Your suggestion for {source} was declined: {reason}.",
   "notifications.creditedSingerLinked": "{singer} joined and is linked to your recording.",
   "notifications.creditedSingerLinkedMany": "{singer} joined and is linked to {count} of your recordings.",
+  "notifications.addedAsSinger": "{actor} added you as singer on a recording.",
+  "notifications.addedAsSingerSong": "{actor} added you as singer on a recording of \"{song}\".",
+  "notifications.addedAsSingerMany": "{actor} added you as singer on {count} recordings.",
+  "notifications.addedAsSingerManySong": "{actor} added you as singer on {count} recordings of \"{song}\".",
   "errors.auth.accountSuspended": "This account is suspended. Contact an admin if you think this is a mistake.",
   "auth.notice.accountSuspended": "Your account is suspended. Contact an admin if you think this is a mistake.",
   "auth.notice.passwordChangeRequired": "You signed in with a one-time password. Choose your own password to continue.",
@@ -1460,6 +1465,7 @@ const en = {
   "admin.suspend.reactivateConfirm": "Reactivate",
   "admin.suspend.suspended": "Account suspended.",
   "admin.suspend.reactivated": "Account reactivated.",
+  "admin.suspend.reactivatedNotLinked": "Account reactivated, but the recordings that name this e-mail address could not be linked. To try again, suspend the account and reactivate it.",
   "admin.suspend.error.notAdmin": "Only admins can suspend or reactivate accounts.",
   "admin.suspend.error.notConfigured": "Suspending is not set up on this server (the server-side secret key is missing). Nothing was changed.",
   "admin.suspend.error.self": "You cannot suspend your own account.",
