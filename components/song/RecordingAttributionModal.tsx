@@ -156,12 +156,14 @@ export default function RecordingAttributionModal({
   const canListen = chosenCanListen ?? (isStoredSinger ? storedCanListen : true);
   // Nobody to share with: no singer yet, a name without an address, or the owner sings.
   const someoneCanListen = isUnregistered ? !!typedEmail : !!selectedUser && selectedUser.id !== recording.user_id;
+  // A private song allows no new share, but one that exists goes on until the owner stops it.
+  const canChoose = songIsPublic || (!isUnregistered && !!recording.shared_with?.some((s) => s.user_id === selectedUser?.id));
   const isPublished = !!recording.is_public && !!recording.singer_consent_confirmed;
 
   const canListenToSave = (): boolean | undefined => {
     // Not touched: a share made by hand stays one, and a share that ended since the list was loaded is not made again.
     if (isStoredSinger && chosenCanListen === null) return undefined;
-    if (someoneCanListen && songIsPublic) return canListen;
+    if (someoneCanListen && canChoose) return canListen;
     // Not asked, so a member's existing share is not changed.
     if (!isUnregistered && !songIsPublic) return undefined;
     return false;
@@ -394,7 +396,7 @@ export default function RecordingAttributionModal({
         )}
 
         {someoneCanListen &&
-          (songIsPublic ? (
+          (canChoose ? (
             <div className="flex items-start justify-between gap-3 text-left">
               <div>
                 <label htmlFor={canListenId} className="block text-sm font-semibold text-fg cursor-pointer">
