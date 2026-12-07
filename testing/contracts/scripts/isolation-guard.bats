@@ -143,11 +143,9 @@ blocked() {
   blocked
 }
 
-@test "hook: a clean or not yet existing text file passes" {
+@test "hook: a clean text file passes" {
   printf 'all good\n' > "$TMP/body.md"
   hook Bash "{\"command\":\"gh pr create --body-file $TMP/body.md\"}"
-  [ "$status" -eq 0 ]
-  hook Bash "{\"command\":\"gh pr create --body-file $TMP/missing.md\"}"
   [ "$status" -eq 0 ]
 }
 
@@ -227,4 +225,49 @@ settings() {
   [ "$status" -eq 0 ]
   hook Bash '{"command":"gh run list && echo forbidden-example-host"}'
   [ "$status" -eq 0 ]
+}
+
+@test "hook: every way to name a text file is checked" {
+  export HOME="$TMP"
+  printf 'forbidden-example-host\n' > "$TMP/my body.md"
+  cp "$TMP/my body.md" "$TMP/body.md"
+  local cmd
+  for cmd in \
+    'gh pr create --body-file ~/body.md' \
+    "gh pr create -F$TMP/body.md" \
+    "git commit -aF $TMP/body.md" \
+    "gh api repos/o/r/issues -F body=@\\\"$TMP/my body.md\\\"" \
+    "gh pr create --body-file $TMP/my\\\\ body.md" \
+    "gh pr create --body \\\"\$(cat $TMP/body.md)\\\"" \
+    "gh pr create --body (Get-Content -Raw $TMP/body.md)" \
+    "gh pr create --body (Get-Content $TMP/body.md -Raw)"; do
+    hook Bash "{\"command\":\"$cmd\"}"
+    blocked || { echo "not blocked: $cmd"; return 1; }
+  done
+}
+
+@test "hook: text the guard cannot read is blocked with a way out" {
+  local cmd
+  for cmd in \
+    'gh pr create --body-file missing.md' \
+    'gh pr create --body-file \"$env:TEMP/body.md\"' \
+    'cat body.md | gh pr create --body-file -'; do
+    hook Bash "{\"command\":\"$cmd\"}"
+    [ "$status" -eq 2 ] || { echo "not blocked: $cmd"; return 1; }
+    [[ "$output" == *"full path"* ]]
+  done
+}
+
+@test "hook: text written out in the command itself passes when clean" {
+  local cmd
+  for cmd in \
+    'gh pr create --body \"$(cat <<EOF\nuse --body-file notes.md\nEOF\n)\"' \
+    'gh pr create --body-file - <<EOF\nall good\nEOF' \
+    'cat > new.md <<EOF\nall good\nEOF\ngh pr create --body-file new.md' \
+    'gh api -X PATCH repos/o/r/issues/1 -F state=closed -F draft=true'; do
+    hook Bash "{\"command\":\"$cmd\"}"
+    [ "$status" -eq 0 ] || { echo "blocked: $cmd: $output"; return 1; }
+  done
+  hook Bash '{"command":"gh pr create --body-file - <<EOF\nforbidden-example-host\nEOF"}'
+  blocked
 }
