@@ -179,3 +179,30 @@ describe('FinishRegistrationForm: wording', () => {
     expect(screen.queryAllByText(plain)).toHaveLength(0);
   });
 });
+
+// #715 review: a name of spaces counts as no name at the next sign-in, so it must not be saved.
+describe('FinishRegistrationForm: the name', () => {
+  beforeEach(() => {
+    user = { id: 'u1', user_metadata: {} };
+  });
+  const fill = async (value: string) => {
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    fireEvent.change(document.getElementById('full-name')!, { target: { value } });
+    submit();
+  };
+
+  it('refuses a name of only spaces', async () => {
+    await fill('   ');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(dict['auth.finishRegistration.nameLabel']));
+    expect(profileUpdate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('saves the name without the spaces around it', async () => {
+    await fill('  Ann Example  ');
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+    expect(profileUpdate).toHaveBeenCalledWith({ full_name: 'Ann Example' });
+  });
+});
