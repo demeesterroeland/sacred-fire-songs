@@ -43,3 +43,24 @@ Feature: No new links to suspended accounts
     Given "Tester" is a member
     And "Tester" was suspended and is reactivated
     Then "Tester" can be added as singer again
+
+  @seed
+  Scenario: Direct request to share with a suspended account is refused
+    Given "Tester" is a member
+    And "Tester" is suspended
+    When a member sends a request that shares a recording with "Tester"
+    Then the database refuses it
+
+  @seed
+  Scenario: Existing share stays
+    Given "Tester" is a member
+    And a recording is already shared with "Tester"
+    When "Tester" is suspended
+    Then the recording is still shared with "Tester"
+    And sharing it with "Tester" again changes nothing
+
+  @seed
+  Scenario: Reactivated account can receive a share again
+    Given "Tester" is a member
+    And "Tester" was suspended and is reactivated
+    Then a recording can be shared with "Tester" again

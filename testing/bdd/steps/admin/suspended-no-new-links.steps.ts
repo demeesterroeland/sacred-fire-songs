@@ -170,3 +170,45 @@ Then('writing the whole recording again with the same singer still works', async
   );
   assert.equal((await recordingRow(id)).recording_name, 'Upserted');
 });
+
+const SHARE = 'INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES ($1, $2)';
+
+async function shareWithTester(recordingId: string) {
+  return asOwner(SHARE, [recordingId, await profileIdByEmail(TESTER_EMAIL)]);
+}
+
+async function shareCount(recordingId: string): Promise<number> {
+  const db = await seedDb();
+  const { rows } = await db.query<{ n: number }>(
+    'SELECT count(*)::int AS n FROM public.recording_shares WHERE recording_id = $1 AND shared_with_user_id = $2',
+    [recordingId, await profileIdByEmail(TESTER_EMAIL)],
+  );
+  return rows[0].n;
+}
+
+When('a member sends a request that shares a recording with "Tester"', async function (this: object) {
+  getState(this).refusals.push(await shareWithTester(await addRecording()));
+});
+
+Given('a recording is already shared with "Tester"', async function (this: object) {
+  const s = getState(this);
+  s.recordingId = await addRecording();
+  assert.equal(await shareWithTester(s.recordingId), null);
+});
+
+Then('the recording is still shared with "Tester"', async function (this: object) {
+  assert.equal(await shareCount(getState(this).recordingId!), 1);
+});
+
+// The app treats "already shared" (23505) as success; a suspension must not turn it into a refusal.
+Then('sharing it with "Tester" again changes nothing', async function (this: object) {
+  const id = getState(this).recordingId!;
+  assert.equal((await shareWithTester(id))?.code, '23505');
+  assert.equal(await shareCount(id), 1);
+});
+
+Then('a recording can be shared with "Tester" again', async function () {
+  const id = await addRecording();
+  assert.equal(await shareWithTester(id), null);
+  assert.equal(await shareCount(id), 1);
+});
