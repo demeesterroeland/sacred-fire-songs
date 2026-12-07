@@ -48,3 +48,9 @@ Feature: New members always finish their registration
     Given a new member whose address is confirmed and who has no name yet
     When they sign in with their password on the way to "/songs/abc"
     Then the name step only says that the name is missing
+
+  @unit
+  Scenario: Signing in again after a forced password change keeps the return page
+    Given a member with a name
+    When they sign in with their password on the way to "/auth/continue?next=/songs/abc"
+    Then they are not asked for their name and are on "/songs/abc"

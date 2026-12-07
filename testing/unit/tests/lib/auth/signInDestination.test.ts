@@ -40,7 +40,20 @@ describe('signInDestination', () => {
     expect(await destination(client(opts), '/songs/abc')).toBe('/songs/abc');
   });
 
-  it.each(['//evil.example', 'https://evil.example', '/\\evil.example', '/auth/continue', '/auth/continue?next=/x', null])(
+  // #715 review: a forced password change that ends signed out sends the person to sign in with the decision step
+  // as the return page; the page that step was carrying is where they meant to go.
+  it.each([
+    ['/auth/continue?next=/songs/abc', '/songs/abc'],
+    ['/auth/continue?next=%2Fauth%2Fcontinue%3Fnext%3D%252Fsongs%252Fabc', '/songs/abc'],
+    ['/auth/%63ontinue?next=/songs/abc', '/songs/abc'],
+    ['/auth/continue?next=//evil.example', '/'],
+    ['/auth/continue?next=https://evil.example', '/'],
+    ['/auth/continue?next=/auth/continue', '/'],
+  ])('keeps the page that the decision step was carrying (%s)', async (next, expected) => {
+    expect(await destination(client({ profile: { full_name: 'Ann' } }), next)).toBe(expected);
+  });
+
+  it.each(['//evil.example', 'https://evil.example', '/\\evil.example', '/auth/continue', null])(
     'never goes off-site or in a circle (next=%j)',
     async (next) => {
       expect(await destination(client({ profile: { full_name: 'Ann' } }), next)).toBe('/');
