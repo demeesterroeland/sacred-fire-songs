@@ -9,6 +9,7 @@ const PG_TAP_DIR = path.join(ROOT, 'supabase/tests/database');
 const DATABASE_CONTRACTS = [
   'artistNameNfcMigration.test.ts',
   'recordingColumnGrant.test.ts',
+  'schemaCoverage.test.ts',
   'schemaFunctionRules.test.ts',
   'schemaInterrupt.test.ts',
   'schemaReference.test.ts',
