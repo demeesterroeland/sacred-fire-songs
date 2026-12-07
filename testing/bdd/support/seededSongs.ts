@@ -11,6 +11,14 @@ import assert from 'node:assert/strict';
 import { ANCHOR_SONGS } from '../../../scripts/db/random-seeder.mjs';
 import { seedDb } from './db';
 
+/** The seeded test accounts (the Background table of song.feature). */
+export const ACCOUNTS = {
+  admin: 'admin@sfs.example',
+  musician: 'expert@sfs.example',
+  member: 'member@sfs.example',
+  gatekeeper: 'gatekeeper@sfs.example',
+} as const;
+
 export interface SeededVersion {
   id: string;
   name: string | null;

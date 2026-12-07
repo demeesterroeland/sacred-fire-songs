@@ -132,36 +132,6 @@ Then('only songs carrying both tags match', function () {
 });
 
 Then(
-  'songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner',
-  function () {
-    return 'pending';
-  }
-);
-
-Then('about {int}% of songs are private drafts', function (_n1: number) {
-  return 'pending';
-});
-
-Then(
-  'about half of the songs have {int} to {int} takes, about {int}% have exactly one and about {int}% have none',
-  function (_n1: number, _n2: number, _n3: number, _n4: number) {
-    return 'pending';
-  }
-);
-
-Then('recordings exist for the member, the admin, the musician and the gatekeeper', function () {
-  return 'pending';
-});
-
-Then('storage paths follow {string} with both extensions present', function (_s1: string) {
-  return 'pending';
-});
-
-Then('every recording has a position, a file size in bytes and a duration in seconds', function () {
-  return 'pending';
-});
-
-Then(
   /^the playlists with ids aaaaaaaa-0001 … aaaaaaaa-0007 exist with the titles "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" and "([^"]+)"$/,
   function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string, _s7: string) {
     return 'pending';
