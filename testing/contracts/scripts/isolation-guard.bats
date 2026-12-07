@@ -116,3 +116,13 @@ blocked() {
   [ "$status" -eq 2 ]
   [[ "$output" == *"python3"* ]]
 }
+
+@test "a denylist that is not a valid regex fails closed" {
+  printf 'broken(\n' > "$SFS_DENYLIST"
+  printf 'line three\n' >> notes.txt
+  git add notes.txt
+  run bash "$SCRIPT" --staged
+  [ "$status" -eq 2 ]
+  hook Bash '{"command":"git commit -m x"}'
+  [ "$status" -eq 2 ]
+}
