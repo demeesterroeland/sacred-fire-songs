@@ -139,12 +139,13 @@ function sectionHeading(lines, fragment) {
 export function addProgressBullets(text, fragments) {
   const lines = text.split('\n');
   for (const fragment of fragments.filter((f) => f.progress).sort(byStoryId)) {
-    if (lines.some((l) => bulletStoryId(l) === fragment.story)) {
-      throw new Error(`${fragment.fileName}: story ${fragment.story} already has a progress bullet; edit that line in place`);
-    }
     const heading = sectionHeading(lines, fragment);
     let end = heading + 1;
     while (end < lines.length && !HEADING_RE.test(lines[end])) end++;
+    // Only the target section counts: a story may also be described in the section of its feature (#852).
+    if (lines.slice(heading + 1, end).some((l) => bulletStoryId(l) === fragment.story)) {
+      throw new Error(`${fragment.fileName}: story ${fragment.story} already has a progress bullet in "${fragment.section}"; edit that line in place`);
+    }
     const bullets = [];
     for (let i = heading + 1; i < end; i++) if (BULLET_RE.test(lines[i])) bullets.push(i);
     // The level of the new bullet is that of the last story bullet, else that of the first bullet of the section.
