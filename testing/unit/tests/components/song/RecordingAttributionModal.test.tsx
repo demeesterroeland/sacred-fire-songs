@@ -2,7 +2,7 @@
 // Story 3.6.7 (#674): the attribution dialog saves through the server action, tells the owner when the
 // take was linked after the dialog loaded, and explains what an address is used for.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { DICTIONARIES } from '@/lib/i18n';
 import RecordingAttributionModal from '@/components/song/RecordingAttributionModal';
@@ -260,6 +260,7 @@ describe('RecordingAttributionModal: letting the singer listen', () => {
 
   it('can be switched off before saving', async () => {
     open(unlinked);
+    await act(async () => {});
     typeAddress();
     fireEvent.click(choice()!);
     expect(isOn()).toBe('false');
@@ -269,7 +270,23 @@ describe('RecordingAttributionModal: letting the singer listen', () => {
   it('is off for a singer who was linked before and cannot hear the recording', async () => {
     open(linked);
     expect(isOn()).toBe('false');
-    expect((await save()).singerCanListen).toBe(false);
+  });
+
+  it.each([
+    ['linked before', {}],
+    ['with a share made by hand', { shared_with: [{ id: 's1', user_id: 'p-nina', full_name: 'Nina' }] }],
+    ['whose share may have ended in the meantime', { singer_can_listen: true }],
+  ])('changes nothing for the same singer (%s) when the owner does not touch the switch', async (_, extra) => {
+    open({ ...linked, ...extra } as UserRecording);
+    expect((await save()).singerCanListen).toBeUndefined();
+  });
+
+  it('does not share an earlier recording when the stored address could not be loaded and is typed again', async () => {
+    rehearsal.getOwnSingerEmail.mockResolvedValue({ ok: false, email: null });
+    open({ ...unlinked, singer_can_listen: false } as UserRecording);
+    typeAddress();
+    expect(isOn()).toBe('false');
+    expect((await save()).singerCanListen).toBeUndefined();
   });
 
   it('is on when the recording is shared with the singer, also by hand', () => {
