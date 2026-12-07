@@ -109,9 +109,8 @@ elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split
       file="${line#$'\x1f'}"; file="${file%$'\r'}"
       [[ -f "$file" && -r "$file" ]] && text+=$'\n'"$(tr -d '\0' < "$file")"
     done <<< "$text"
-    if ! printf '%s\n' "$text" | report "Claude tool input" 2>/tmp/isolation-guard.msg; then
-      # exit 2 makes Claude Code block the tool call and show stderr to the model
-      cat /tmp/isolation-guard.msg >&2
+    # exit 2 makes Claude Code block the tool call and show stderr to the model
+    if ! printf '%s\n' "$text" | report "Claude tool input"; then
       echo "Blocked by isolation-guard: this repo is public; put deployment details in the private infra repo." >&2
       exit 2
     fi ;;
