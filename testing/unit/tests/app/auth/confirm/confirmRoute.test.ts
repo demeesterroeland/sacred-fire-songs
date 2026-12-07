@@ -318,3 +318,18 @@ describe('/auth/confirm for links of existing accounts', () => {
     expect(await location(query)).toBe(expected);
   });
 });
+
+// #715: Next.js answers HEAD with the GET handler unless a route has its own. A scanner or link preview that
+// only asks for headers must not use up an invitation link.
+describe('/auth/confirm HEAD', () => {
+  it('answers without verifying anything', async () => {
+    vi.clearAllMocks();
+    const route = (await import('@/app/auth/confirm/route')) as Record<string, unknown>;
+    expect(typeof route.HEAD, 'the route has its own HEAD handler').toBe('function');
+    const res = (route.HEAD as () => Response)();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(verifyOtp).not.toHaveBeenCalled();
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+});
