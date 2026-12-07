@@ -98,14 +98,14 @@ Always follow **Test-Driven Development (TDD)** and **Behavior-Driven Developmen
   - Push after a green commit (CI on a red head fails by design). Never bypass hooks with `--no-verify`.
   - Exempt: pure docs, config, CI and dependency changes, and refactors fully covered by existing tests. Say so in the PR description with a line `TDD: exempt – <reason>` (the `pr-policy` trail check looks for it, case-insensitive; the reason is required).
   - Review fixes follow the same cycle: a finding that is a bug gets a red test first.
-- **BDD Gherkin Specifications:** Feature files in `testing/bdd/features/*.feature` define user-visible behavior. Scenarios are tagged `@unit` (L2, in-memory/test-doubles via `npm run test:bdd:unit`), `@seed` (L2/L3 against local Supabase via `npm run test:bdd:seed`), or `@e2e` (L5 Playwright).
+- **BDD Gherkin Specifications:** Feature files in `testing/bdd/features/<domain>/` define user-visible behavior. Scenarios are tagged `@unit` (L2, in-memory/test-doubles via `npm run test:bdd:unit`), `@seed` (L4, against local Supabase via `npm run test:bdd:seed`), or `@e2e` (L5 Playwright).
 - **Testing Pyramid Layers:**
   1. **Layer 1 (L1) Static Quality:** TypeScript typecheck (`npx tsc --noEmit`) and ESLint (`npm run lint`).
   2. **Layer 2 (L2) Unit & Service Contract Tests:** Fast, in-memory Vitest unit tests in `testing/unit/tests/` and fast BDD steps.
   3. **Layer 3 (L3) Component Tests:** RTL / Vitest component-level interaction tests where applicable.
   4. **Layer 4 (L4) Integration & API / Contract Tests:** Subsystem contracts, migrations, server actions.
   5. **Layer 5 (L5) End-to-End (E2E):** Real-browser Playwright specs in `e2e/tests/` verifying user journeys and smoke paths.
-- Unit tests live in **one** tree: `testing/unit/tests/` (Vitest only collects that folder). Playwright specs live in `e2e/` and never run under Vitest.
+- Vitest collects two trees: unit and component tests in `testing/unit/tests/`, checks on the repo itself (workflows, docs, layout, migrations) in `testing/contracts/vitest/`. Playwright specs live in `e2e/` and never run under Vitest.
 - BDD: `npm run test:bdd:unit` (no database), `npm run test:bdd:seed` (local Supabase). Gitflow pipeline contracts: `npm run test:bdd:ci` / `test:bdd:ci-gate`, bats via `npm run test:scripts`.
 - CI (`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline` and `isolation` on every push and PR. `pr-lint.yml` (`pr-policy`) checks every PR into `develop`/`main`: Conventional Commit title and Gitflow head → base (work branches → `develop`; `develop`/`hotfix/*` → `main`). It also warns (annotation + step summary, never fails) when a PR touching `app/`, `lib/`, `components/` or `supabase/` has no `test(<scope>): red – …` commit before its first `green – …` commit and no `TDD: exempt – <reason>` line in the description (logic: `scripts/cicd/lib/tddTrail.mjs`). Branch rulesets live in `.github/rulesets/*.json`. `npm run lint` caps warnings (`--max-warnings`); never raise the cap, lower it when you remove warnings.
 

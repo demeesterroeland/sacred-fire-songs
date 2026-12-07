@@ -104,8 +104,16 @@ npm run test:bdd              # @unit and @seed
 npm run db:schema -- --check  # docs/design/db-schema.sql matches the migrations
 ```
 
-`@seed` scenarios use `DATABASE_URL`, by default the local stack. Scenarios that call the Supabase API also read the
-variables that the `db` job in `.github/workflows/ci.yml` exports.
+`@seed` scenarios use `DATABASE_URL`, by default the local stack. Some also call the Supabase API and fail without its
+address and keys. Export those of the local stack first, as the `db` job in `.github/workflows/ci.yml` does:
+
+```bash
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
+export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
+export SUPABASE_SECRET_KEY="$SECRET_KEY"
+```
 
 `npm run test:bdd:ci` runs every `@ci-contract` scenario, including work that is not built yet. CI does not run it.
 
@@ -127,17 +135,21 @@ npm run test:e2e:headed       # show the browser windows
 npm run test:e2e:ui           # interactive mode
 ```
 
-> **Warning:** the global setup empties and reseeds the database (`scripts/db/setup-test-db.mjs`).
-> Point it at a test database only. `E2E_REUSE_DB=1` skips that step.
+> **Warning:** every run first empties and reseeds the database (`scripts/db/setup-test-db.mjs`), so with the setup
+> above you lose your local development data. `E2E_REUSE_DB=1` skips that step. `E2E_BASE_URL` does **not** skip it.
 
-- Playwright builds and starts a production build on `PORT` (default 3000). Set `E2E_BASE_URL` to test a server that
-  already runs.
+- Playwright builds and starts a production build on `PORT` (default 3000). Locally, it uses a server that already
+  answers on that port instead, so stop your dev server first. Set `E2E_BASE_URL` to test a server elsewhere.
 - **Roles:** `e2e/auth.setup.ts` signs in every role of `e2e/fixtures/roles.ts`. A spec picks one with
   `test.use({ storageState: ROLES.member.storage })`. A guest spec sets no `storageState`. Sessions are saved in
   `e2e/.auth/`.
-- **Another environment:** it needs the seeded accounts. Give them private passwords (`E2E_PASSWORD_ADMIN`,
-  `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN`, `E2E_PASSWORD_MEMBER`, or one `NEXT_PUBLIC_DEV_TEST_PASSWORD`).
-  Never use the public seed password on a reachable database. Keep remote specs read-only.
+- **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties the database
+  that your database variables point at (the local one when they are not set). The clean-up after the run still deletes
+  test rows through `DATABASE_URL`. Keep remote specs read-only.
+- **Passwords there:** the environment needs the seeded accounts, with private passwords. `E2E_PASSWORD_ADMIN`,
+  `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN` and `E2E_PASSWORD_MEMBER` tell the tests which password an account
+  already has; they do not set it. A role without its own variable uses `NEXT_PUBLIC_DEV_TEST_PASSWORD`. Never use the
+  public seed password on a reachable database.
 - Specs that write rows directly use `DATABASE_URL`; with a local stack it is set for you.
 - Songs are generated: the setup seeds random ones (`E2E_RANDOM_SONGS_COUNT`, default 80). `npm run seed:generate`
   rebuilds the static seed `supabase/seeds/03_songs_random_generated.sql`.
