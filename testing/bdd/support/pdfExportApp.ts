@@ -27,7 +27,7 @@ export interface Tables {
   playlist_items: ItemRow[];
 }
 
-type AuthListener = (event: string) => void;
+type AuthListener = (event: string) => unknown;
 
 /** What the doubles read: the database, who is signed in and who listens for auth events. */
 const backend = {
@@ -57,7 +57,7 @@ function serverClient() {
   };
 }
 
-/** The browser Supabase client: like auth-js, `signOut` ends the session and tells every subscriber. */
+/** The browser Supabase client: like auth-js, `signOut` ends the session, tells every subscriber and waits for them. */
 function browserClient() {
   return {
     auth: {
@@ -68,7 +68,7 @@ function browserClient() {
       },
       signOut: async () => {
         backend.userId = null;
-        for (const listener of backend.authListeners) listener('SIGNED_OUT');
+        await Promise.all([...backend.authListeners].map((listener) => listener('SIGNED_OUT')));
         return { error: null };
       },
     },
@@ -183,7 +183,21 @@ export function startPdfExportApp(origin: string) {
   backend.userId = null;
   backend.authListeners.clear();
 
-  app ??= loadApp();
+  const restoreGlobals = () => {
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+    for (const [name, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete (globalThis as Record<string, unknown>)[name];
+    }
+    dom.window.close();
+  };
+  try {
+    app ??= loadApp();
+  } catch (error) {
+    restoreGlobals();
+    throw error;
+  }
   const { React, rtl, query, router, locale, exportHook, auth } = app;
 
   const wrapper = ({ children }: { children: import('react').ReactNode }) =>
@@ -237,7 +251,7 @@ export function startPdfExportApp(origin: string) {
       hook.unmount();
     },
     /**
-     * Signs out on this device and waits for the clean-up. `menu` is "Sign out" in the account menu;
+     * Signs out on this device. Does not wait any longer than the sign-out: the app may leave the page right after it. `menu` is "Sign out" in the account menu;
      * `elsewhere` is any other end of the session ("Sign out everywhere" in Settings), which only reaches the
      * header as the SIGNED_OUT auth event.
      */
@@ -246,20 +260,10 @@ export function startPdfExportApp(origin: string) {
       await rtl.act(async () => {
         if (how === 'menu') await hook.result.current.logout();
         else await browserClient().auth.signOut();
-        // The cache is cleared without being awaited: let its IndexedDB requests finish.
-        for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
       });
       hook.unmount();
     },
-    close() {
-      URL.createObjectURL = createObjectURL;
-      URL.revokeObjectURL = revokeObjectURL;
-      for (const [name, descriptor] of previous) {
-        if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-        else delete (globalThis as Record<string, unknown>)[name];
-      }
-      dom.window.close();
-    },
+    close: restoreGlobals,
   };
 }
 
