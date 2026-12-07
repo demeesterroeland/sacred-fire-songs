@@ -1,8 +1,7 @@
 {
-  "count": 32,
+  "count": 31,
   "scenarios": [
     "6.1.10-row-44-px-controls-does",
-    "6.1.23-rows-start-same-x-every",
     "6.1.28-search-from-home",
     "6.1.29-category-chips-narrow-song-list",
     "6.1.34-recorder-announces-what-does",
@@ -36,7 +35,6 @@
   ],
   "reasons": {
     "6.1.10-row-44-px-controls-does": "reader/tools.spec.ts checks the 44 px controls. The scenario says one row, the test title says the row wraps (the transpose stepper of #566 was added later): decide which is right first. Also missing: the ⋮ button in the title bar.",
-    "6.1.23-rows-start-same-x-every": "Quarantined: the library tabs spec is test.fixme under #813, so it proves nothing. Remove the entry when #813 is fixed and the test runs again.",
     "6.1.28-search-from-home": "home/welcome.spec.ts checks that Enter opens /songs?search=agua, not that the song list is filtered by it (the same gap keeps 6.1.29 on the list).",
     "6.1.29-category-chips-narrow-song-list": "search/suggestions.spec.ts checks the address and the chip state after a click on a category chip, not that the song list is narrowed.",
     "6.1.34-recorder-announces-what-does": "a11y/audit.spec.ts checks the recorder states it visits. Missing: the status message when a take is stopped.",

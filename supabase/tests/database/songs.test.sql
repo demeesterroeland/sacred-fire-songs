@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(66);
+SELECT plan(74);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -47,6 +47,10 @@ VALUES
   ('22222222-2222-4222-8222-222222220003', '11111111-1111-4111-8111-111111110003', 'Main', '[C]Expert private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL),
   ('22222222-2222-4222-8222-222222220004', '11111111-1111-4111-8111-111111110006', 'Catalog', '[D]Catalog source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'pgtap-export-book');
 
+-- Another member's view history, to prove below that the member neither reads nor changes it
+INSERT INTO public.song_views (user_id, song_id, viewed_at)
+VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '11111111-1111-4111-8111-111111110007', '2000-01-01T00:00:00Z');
+
 -- ── ANON (guest) ────────────────────────────────────────────────────────────────
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 SET LOCAL ROLE anon;
@@ -87,6 +91,24 @@ SELECT throws_ok(
   '42501',
   NULL,
   'fn_catalog_edits_export: anon role cannot execute'
+);
+
+-- Depending on the image anon has no privilege on song_views or no row to see (row-level security): either way
+-- a guest gets no view history.
+CREATE FUNCTION pg_temp.visible_song_views() RETURNS int LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN (SELECT count(*)::int FROM public.song_views);
+EXCEPTION WHEN insufficient_privilege THEN
+  RETURN 0;
+END $$;
+
+SELECT is(pg_temp.visible_song_views(), 0, 'song_views: anon role reads no view history');
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_views (user_id, song_id) VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '11111111-1111-4111-8111-111111110001')$$,
+  '42501',
+  NULL,
+  'song_views: anon role cannot record a view'
 );
 
 -- ── MEMBER (owner of 0001 & 0002, non-owner of 0003) ───────────────────────────
@@ -187,6 +209,55 @@ SELECT throws_ok(
   NULL,
   'song_views: member cannot record song view for another user'
 );
+
+-- #813: opening a song again upserts the row. This is the statement PostgREST makes of the upsert in
+-- app/actions/recordSongView.ts (every column of the payload is set again); it needs SELECT and UPDATE.
+SELECT lives_ok(
+  $$INSERT INTO public.song_views (user_id, song_id, viewed_at)
+    VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '11111111-1111-4111-8111-111111110001', '2001-02-03T04:05:06Z')
+    ON CONFLICT (user_id, song_id) DO UPDATE
+      SET user_id = EXCLUDED.user_id, song_id = EXCLUDED.song_id, viewed_at = EXCLUDED.viewed_at$$,
+  'song_views: member can record a view of the same song again'
+);
+
+SELECT results_eq(
+  $$SELECT viewed_at FROM public.song_views
+     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' AND song_id = '11111111-1111-4111-8111-111111110001'$$,
+  $$VALUES ('2001-02-03T04:05:06Z'::timestamptz)$$,
+  'song_views: member reads the own view, with the time of the last opening'
+);
+
+SELECT is_empty(
+  $$SELECT 1 FROM public.song_views WHERE user_id <> 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
+  'song_views: member reads no view of another member'
+);
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_views (user_id, song_id, viewed_at)
+    VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '11111111-1111-4111-8111-111111110007', now())
+    ON CONFLICT (user_id, song_id) DO UPDATE SET viewed_at = EXCLUDED.viewed_at$$,
+  '42501',
+  NULL,
+  'song_views: member cannot upsert onto the view of another member'
+);
+
+-- The two updates below have no WHERE and no RETURNING on purpose: either one makes PostgreSQL apply the SELECT policy
+-- as well, which hides the rows of others whatever the UPDATE policy says.
+SELECT throws_ok(
+  $$UPDATE public.song_views SET user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'$$,
+  '42501',
+  NULL,
+  'song_views: member cannot hand an own view to another member'
+);
+
+UPDATE public.song_views SET viewed_at = '2002-02-02T00:00:00Z';
+RESET ROLE;
+SELECT is(
+  (SELECT array_agg(DISTINCT user_id) FROM public.song_views WHERE viewed_at = '2002-02-02T00:00:00Z'),
+  ARRAY['a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'::uuid],
+  'song_views: an update without a filter changes only the own views'
+);
+SET LOCAL ROLE authenticated;
 
 SELECT lives_ok(
   $$INSERT INTO public.categories (id, name, slug, parent_id)

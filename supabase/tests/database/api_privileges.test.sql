@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(24);
 
 -- Who may call what, and who may write which table. docs/design/db-schema.sql is generated from the migrations
 -- (#821), so the contract tests that compared its text with the migrations are gone; the grants they checked are
@@ -100,6 +100,53 @@ SELECT ok(
   NOT has_table_privilege('anon', 'public.admin_audit_log', 'SELECT')
   AND NOT has_table_privilege('anon', 'public.song_link_suggestions', 'SELECT'),
   'admin_audit_log and song_link_suggestions: anon cannot read'
+);
+
+-- Recently viewed (#813): the member upserts and reads the history. Only what the migrations grant is asserted:
+-- some Supabase images give anon and authenticated SELECT, INSERT, UPDATE and DELETE on new tables by default, so
+-- who gets no row is a matter of row-level security (songs.test.sql).
+SELECT ok(
+  has_table_privilege('authenticated', 'public.song_views', 'SELECT')
+  AND has_table_privilege('authenticated', 'public.song_views', 'INSERT')
+  AND has_column_privilege('authenticated', 'public.song_views', 'user_id', 'UPDATE')
+  AND has_column_privilege('authenticated', 'public.song_views', 'song_id', 'UPDATE')
+  AND has_column_privilege('authenticated', 'public.song_views', 'viewed_at', 'UPDATE'),
+  'song_views: authenticated can select, insert and update the upserted columns'
+);
+
+-- Rights that row-level security does not guard (#813): TRUNCATE empties a table past every policy, REFERENCES and
+-- TRIGGER hang constraints and triggers on it, MAINTAIN (PostgreSQL 17+) locks and rewrites it. The app uses none of
+-- them, so anon and authenticated hold none, on any table or view of public. Checked from the catalog, so a new table
+-- is covered without a new line here.
+CREATE FUNCTION pg_temp.unguarded_privileges(relations oid[])
+RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(string_agg(format('%s %s on %s', role_name, priv, rel::regclass), ', '
+                             ORDER BY rel::regclass::text, role_name, priv), '')
+    FROM unnest(relations) AS rel
+   CROSS JOIN unnest(ARRAY['anon', 'authenticated']) AS role_name
+   CROSS JOIN unnest(ARRAY['TRUNCATE', 'REFERENCES', 'TRIGGER']
+              || CASE WHEN current_setting('server_version_num')::int >= 170000
+                      THEN ARRAY['MAINTAIN'] ELSE ARRAY[]::text[] END) AS priv
+   -- REFERENCES can also be granted per column
+   WHERE CASE WHEN priv = 'REFERENCES' THEN has_any_column_privilege(role_name, rel, priv)
+              ELSE has_table_privilege(role_name, rel, priv) END
+$$;
+
+SELECT is(
+  pg_temp.unguarded_privileges(ARRAY(
+    SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p', 'v', 'm', 'f'))),
+  '',
+  'every table and view in public: anon and authenticated have no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN'
+);
+
+-- The default privileges for what the migration role creates later (this test runs as that role)
+CREATE TABLE public.pgtap_new_table (id int);
+CREATE VIEW public.pgtap_new_view AS SELECT id FROM public.pgtap_new_table;
+
+SELECT is(
+  pg_temp.unguarded_privileges(ARRAY['public.pgtap_new_table'::regclass, 'public.pgtap_new_view'::regclass]::oid[]),
+  '',
+  'a new table or view in public does not give anon or authenticated those rights either'
 );
 
 -- 5. Rules of the data model that only a constraint or an index can hold

@@ -285,7 +285,7 @@ describe('a call that passes its body after the third argument', () => {
   });
 });
 
-// A test under `test.fixme(true, '#<issue>: …')` is a known app bug (#811, #812, #813): the test is skipped, so
+// A test under `test.fixme(true, '#<issue>: …')` is a known app bug (#811, #812): the test is skipped, so
 // it proves nothing yet. Its link stays in place, and the scenario stays on the allowlist until the quarantine goes.
 describe('a quarantined Playwright test', () => {
   const scenario = feature('  @e2e @scenario:demo-opens\n  Scenario: The demo opens\n    Then it opens');
@@ -471,7 +471,7 @@ describe('the repository: every @e2e scenario is proven by a Playwright test', (
   // is written here as well: growing the list takes a visible change to this constant, which review can refuse, and
   // the `pr-policy` job warns about it (scripts/cicd/lib/e2eAllowlistWarning.mjs). Shrinking lowers it again.
   // 25 when the list was first written; the review of #823 moved 7 scenarios whose links were false or partial to it.
-  const CEILING = 32;
+  const CEILING = 31;
 
   it('does not grow: the list is exactly as long as the ceiling above', () => {
     expect(allowlist.scenarios.length, 'the allowlist grew: write the test instead of listing the scenario').toBeLessThanOrEqual(CEILING);

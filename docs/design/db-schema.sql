@@ -18,8 +18,10 @@
 -- sequences to anon, authenticated and service_role by default, and that default differs between image
 -- versions, so it is cleared before the dump: this file shows only the grants and revokes that our
 -- migrations make. A real database can give a role more privileges than shown here (for example anon
--- INSERT, UPDATE, DELETE and TRUNCATE on a table that has a SELECT grant below). Never read a missing
+-- INSERT, UPDATE and DELETE on a table that has a SELECT grant below). Never read a missing
 -- GRANT as no access. Row-level security (the policies below) is what protects the rows, not the grants.
+-- It does not guard TRUNCATE, REFERENCES, TRIGGER and MAINTAIN: a migration revokes those from anon and
+-- authenticated, and supabase/tests/database/api_privileges.test.sql checks it on a real database.
 --
 -- SCOPE: the schema public, plus our policies and triggers on auth and storage, and the storage buckets and
 -- extensions that the migrations create. The other objects of the Supabase-managed schemas are the platform's
@@ -3598,7 +3600,7 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS R
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
-GRANT ALL ON TABLE public.recording_shares TO authenticated;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
 GRANT SELECT ON TABLE public.recording_shares TO service_role;
 
@@ -4135,7 +4137,13 @@ CREATE POLICY "Users can update own song views" ON public.song_views FOR UPDATE 
 
 CREATE POLICY "Users can upsert own song views" ON public.song_views FOR INSERT WITH CHECK ((auth.uid() = user_id));
 
-GRANT INSERT ON TABLE public.song_views TO authenticated;
+GRANT SELECT,INSERT ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(song_id) ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(user_id) ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(viewed_at) ON TABLE public.song_views TO authenticated;
 
 -- -----------------------------------------------------------------------------
 -- Table public.songbooks
@@ -4257,7 +4265,7 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,MAINTAIN,UPDATE ON TABLE public.user_recordings TO authenticated;
+GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
 GRANT SELECT("position") ON TABLE public.user_recordings TO anon;

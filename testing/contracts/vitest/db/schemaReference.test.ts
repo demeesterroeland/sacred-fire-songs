@@ -39,6 +39,13 @@ describe('formatSchema: header and run-specific lines', () => {
     expect(text).toMatch(/never read a missing GRANT as no access/i);
   });
 
+  it('does not offer TRUNCATE as a right a real database may have: a migration revokes what row-level security does not guard', () => {
+    const head = out.slice(0, out.indexOf('\n-- ----'));
+    const text = head.replace(/^-- ?/gm, '').replace(/\s+/g, ' ');
+    expect(text).not.toMatch(/DELETE and TRUNCATE/);
+    expect(text).toMatch(/TRUNCATE, REFERENCES, TRIGGER and MAINTAIN.*revoke.*anon and authenticated/i);
+  });
+
   it('says which objects the file shows in the Supabase-managed schemas and that the build fails for anything else', () => {
     const head = out.slice(0, out.indexOf('\n-- ----'));
     const text = head.replace(/^-- ?/gm, '').replace(/\s+/g, ' ');
