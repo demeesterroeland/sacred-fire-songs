@@ -82,6 +82,7 @@ test('@performance Desktop: Time to Load /songs page', { tag: '@scenario:song-pa
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: '/songs',
@@ -129,7 +130,7 @@ test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:so
   
   // Get a song id from the main songs page first
   await page.goto('/songs');
-  const firstSongLink = page.locator('a[href^="/songs/"]').first();
+  const firstSongLink = page.getByTestId('song-row').locator('> a').first();
   const songId = await firstSongLink.getAttribute('href');
   
   if (!songId) {
@@ -146,6 +147,7 @@ test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:so
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, songId);
+    await expect(page.getByTestId('lyric-line').first()).toBeVisible(); // the song, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: `/songs/[id]`,
@@ -274,6 +276,7 @@ test('@performance Mobile: Time to Load /songs page', { tag: '@scenario:song-pag
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: '/songs',
@@ -321,7 +324,7 @@ test('@performance Mobile: Time to Load /songs/[id] page', { tag: '@scenario:son
   
   // Get a song id from the main songs page first
   await page.goto('/songs');
-  const firstSongLink = page.locator('a[href^="/songs/"]').first();
+  const firstSongLink = page.getByTestId('song-row').locator('> a').first();
   const songId = await firstSongLink.getAttribute('href');
   
   if (!songId) {
@@ -339,6 +342,7 @@ test('@performance Mobile: Time to Load /songs/[id] page', { tag: '@scenario:son
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, songId);
+    await expect(page.getByTestId('lyric-line').first()).toBeVisible(); // the song, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: `/songs/[id]`,
@@ -398,6 +402,7 @@ test.describe('Performance Tests with Larger Datasets', () => {
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
       
       const result: PerformanceResult = {
         page: '/songs',
@@ -464,6 +469,7 @@ test.describe('Performance Tests with Larger Datasets', () => {
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
       
       const result: PerformanceResult = {
         page: '/songs',

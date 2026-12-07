@@ -32,8 +32,8 @@ test.describe('Song Detail Timeout & Fallbacks', () => {
         const { rows } = await db.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES.member.email]);
         expect(rows, 'the seeded member').toHaveLength(1);
         await db.query(
-          `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public)
-           VALUES ($1, $2, 'E2E', $3, false) ON CONFLICT (id) DO NOTHING`,
+          `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, created_at)
+           VALUES ($1, $2, 'E2E', $3, false, '2020-01-01') ON CONFLICT (id) DO NOTHING`,
           [SLOW.song, TITLE, rows[0].id]
         );
         await db.query(

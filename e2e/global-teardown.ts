@@ -29,7 +29,7 @@ export default async function globalTeardown(): Promise<void> {
     const ids = ADMIN_USERS_FIXTURE_IDS;
     const shared = SHARED_TAKES_FIXTURE_IDS;
     // #838: seeded takes that a killed worker left parked go back to their own song.
-    await restoreLeftoverTakes();
+    await restoreLeftoverTakes().catch((err) => console.warn('[e2e globalTeardown] parked takes not restored:', err));
     await client.query('BEGIN');
     // #490 profile playback takes (the MP3s stay at fixed paths and are overwritten on the next run).
     const noArtist = NO_ARTIST_FIXTURE_IDS;
