@@ -69,7 +69,7 @@ case "${1:-}" in
     #    written through the shell are caught by pre-commit and CI.
     # Any failure must exit 2: every other code lets the tool call through.
     # -X utf8: Windows would otherwise fail on characters outside its code page.
-    if ! text="$(REPO_ROOT="$(git rev-parse --show-toplevel)" python3 -X utf8 -I -c '
+    if ! text="$(REPO_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" python3 -X utf8 -I -c '
 import json, os, re, sys
 call = json.load(sys.stdin)
 tool, d = call.get("tool_name", ""), call.get("tool_input", {})
