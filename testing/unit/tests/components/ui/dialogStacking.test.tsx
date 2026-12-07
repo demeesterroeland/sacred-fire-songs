@@ -5,6 +5,7 @@
 // the content is a child of its overlay (a child always paints above its parent).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { BottomSheet, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DICTIONARIES } from '@/lib/i18n';
 
@@ -71,5 +72,17 @@ describe('Dialog closing still works with the content inside the overlay (#844)'
     await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('Bottom sheet stacking (#844)', () => {
+  it('renders the sheet inside its backdrop', () => {
+    render(
+      <BottomSheet open>
+        <BottomSheetContent title="Song actions">Actions</BottomSheetContent>
+      </BottomSheet>,
+    );
+    const overlay = document.querySelector('[data-sheet-overlay]')!;
+    expect(overlay.contains(screen.getByRole('dialog'))).toBe(true);
   });
 });

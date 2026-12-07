@@ -17,8 +17,9 @@ Feature: Dialogs stay usable when the page's DOM order changes
     Then its overlay wraps its content
 
     Examples:
-      | file                     |
-      | components/ui/dialog.tsx |
+      | file                           |
+      | components/ui/dialog.tsx       |
+      | components/ui/bottom-sheet.tsx |
 
   @e2e @scenario:844-content-above-overlay
   Scenario: The dialog content is above its overlay
