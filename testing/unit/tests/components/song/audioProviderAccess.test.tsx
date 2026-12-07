@@ -125,3 +125,29 @@ describe('AudioProvider access check', () => {
     expect(elements[0].paused).toBe(false);
   });
 });
+
+describe('lock screen and headset buttons', () => {
+  const handlers: Record<string, (() => void) | null> = {};
+  beforeEach(() => {
+    Object.keys(handlers).forEach((k) => delete handlers[k]);
+    Object.defineProperty(navigator, 'mediaSession', {
+      configurable: true,
+      value: { setActionHandler: (action: string, fn: (() => void) | null) => { handlers[action] = fn; } },
+    });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'mediaSession');
+  });
+
+  it('resume somebody else\u2019s take through the same check', async () => {
+    sign.mockResolvedValueOnce({ data: { signedUrl: 'fresh-link' }, error: null }).mockResolvedValueOnce(refused);
+    setup();
+    await press();
+    await act(async () => handlers.pause?.());
+    elements[0].log = [];
+    await act(async () => handlers.play?.());
+    expect(sign).toHaveBeenCalledTimes(2);
+    expect(elements[0].log).not.toContain('play');
+    expect(screen.getByTestId('gone').textContent).toBe('r1');
+  });
+});
