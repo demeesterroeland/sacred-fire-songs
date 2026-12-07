@@ -352,7 +352,7 @@ describe('mutation check on changed lines: a run', () => {
   }
 
   type Config = typeof CONFIG & { reporters: string[]; jsonReporter: { fileName: string }; allowEmpty: boolean };
-  const survivor = { status: 'Survived', replacement: '0', location: at(2, 18, 2, 19) };
+  const survivor = { status: 'Survived', replacement: '0', location: at(2, 19, 2, 20) };
 
   /** Stands in for Stryker: reads the config it is given and writes the JSON report it asks for. */
   function fakeStryker(repo: ReturnType<typeof scratchRepo>, outcomes: Array<{ code: number; mutants?: unknown[] }>) {
