@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+// Story 4.6.11 (#849): every play button goes through the shared audio provider, which checks
+// access under the viewer's own rights at the moment of play.
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AudioProvider, useAudio } from '@/components/song/AudioProvider';
+import type { UserRecording } from '@/lib/actions/rehearsal';
+import { FakeTakeElement } from '../../../../bdd/support/fakeTakeElement';
+
+const sign = vi.fn();
+const toastError = vi.fn();
+const t = (key: string) => key;
+
+vi.mock('sonner', () => ({ toast: { error: (...a: unknown[]) => toastError(...a) } }));
+vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t, locale: 'en' }) }));
+vi.mock('@/lib/actions/notifications', () => ({ sendRecordingShareEmail: vi.fn() }));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({
+    auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
+    storage: { from: () => ({ createSignedUrl: sign }) },
+  }),
+}));
+
+const elements: FakeTakeElement[] = [];
+class BrowserAudio extends FakeTakeElement {
+  constructor() {
+    super();
+    elements.push(this);
+  }
+  canPlayType() {
+    return 'maybe';
+  }
+}
+
+const take: UserRecording = {
+  id: 'r1',
+  user_id: 'owner',
+  song_version_id: 'v1',
+  recording_name: 'Take',
+  storage_path: 'owner/v1/r1.webm',
+  created_at: '2026-12-07T10:00:00Z',
+  audioUrl: 'list-link',
+  is_owner: false,
+};
+
+const refused = { data: null, error: { name: 'StorageApiError', status: 400, statusCode: '404' } };
+
+function Probe({ recording }: { recording: UserRecording }) {
+  const { handleTogglePlay, activePlaybackId, lastUnavailable } = useAudio();
+  return (
+    <>
+      <button onClick={() => void handleTogglePlay(recording, recording.audioUrl)}>play</button>
+      <p data-testid="active">{activePlaybackId ?? 'none'}</p>
+      <p data-testid="gone">{lastUnavailable?.id ?? 'none'}</p>
+    </>
+  );
+}
+
+function setup(recording: UserRecording = take) {
+  const client = new QueryClient();
+  client.setQueryData(['song-recordings', 'v1'], [take, { ...take, id: 'r2' }]);
+  render(
+    <QueryClientProvider client={client}>
+      <AudioProvider>
+        <Probe recording={recording} />
+      </AudioProvider>
+    </QueryClientProvider>,
+  );
+  return client;
+}
+
+const press = () => act(async () => { fireEvent.click(screen.getByText('play')); });
+const listed = (client: QueryClient) =>
+  client.getQueryData<UserRecording[]>(['song-recordings', 'v1'])!.map((r) => r.id);
+
+beforeEach(() => {
+  elements.length = 0;
+  sign.mockReset();
+  toastError.mockReset();
+  vi.stubGlobal('Audio', BrowserAudio);
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('AudioProvider access check', () => {
+  it('plays somebody else’s take with a fresh short link', async () => {
+    sign.mockResolvedValue({ data: { signedUrl: 'fresh-link' }, error: null });
+    setup();
+    await press();
+    expect(sign).toHaveBeenCalledWith('owner/v1/r1.webm', 300);
+    expect(elements[0].src).toBe('fresh-link');
+    expect(elements[0].paused).toBe(false);
+    expect(screen.getByTestId('active').textContent).toBe('r1');
+  });
+
+  it('a take that became private does not play, leaves the list and gets a message', async () => {
+    sign.mockResolvedValue(refused);
+    const client = setup();
+    await press();
+    expect(elements[0].log).not.toContain('play');
+    expect(screen.getByTestId('active').textContent).toBe('none');
+    expect(screen.getByTestId('gone').textContent).toBe('r1');
+    expect(listed(client)).toEqual(['r2']);
+    expect(toastError.mock.calls[0][0]).toBe('rehearsal.recording.unavailable');
+  });
+
+  it('a network error keeps the take in the list and does not call it unavailable', async () => {
+    sign.mockResolvedValue({ data: null, error: { name: 'StorageUnknownError', message: 'fetch failed' } });
+    const client = setup();
+    await press();
+    expect(listed(client)).toEqual(['r1', 'r2']);
+    expect(screen.getByTestId('gone').textContent).toBe('none');
+    expect(toastError.mock.calls[0][0]).toBe('rehearsal.recording.loadFailed');
+  });
+
+  it('plays the owner’s own take from the link of the list, without a request', async () => {
+    setup({ ...take, is_owner: true, audioUrlExpiresAt: Date.now() + 3_600_000 });
+    await press();
+    expect(sign).not.toHaveBeenCalled();
+    expect(elements[0].src).toBe('list-link');
+    expect(elements[0].paused).toBe(false);
+  });
+});
