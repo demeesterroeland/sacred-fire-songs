@@ -88,8 +88,8 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending Step Stubs for @unit (#264) and @seed (#265) scenarios
-// Keeps `strict: false` runner green while reporting unimplemented scenarios as pending
+// Pending step stubs: the @seed scenarios (#265) and three @unit scenarios that wait for an owner decision (#799).
+// The other @unit steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
 
 Given(
