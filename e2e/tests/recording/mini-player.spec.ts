@@ -34,7 +34,8 @@ async function openPractice(page: Page) {
 }
 
 test('a playing take shows the bar, never covers the last row, and does not follow to another song', { tag: ['@scenario:6.1.12-player-appears-after-play-does', '@scenario:6.1.12-playback-does-not-follow-user'] }, async ({ page }) => {
-  const [songA, songB] = await songLinks(page);
+  // Not the first song: recording.spec.ts counts the takes on that one (#838).
+  const [, songA, songB] = await songLinks(page);
   expect([songA, songB].filter(Boolean), 'seed needs two songs on /songs').toHaveLength(2);
 
   // Open song A from the list (client-side navigation keeps the global audio provider alive).

@@ -200,6 +200,36 @@ test.describe('Practice follows the chosen version', () => {
   });
 });
 
+// #838: the Listen tab and the reference media. The single-version fixture has no media link at all and no spec
+// records on it; the Simplified version of the other song has a YouTube link.
+test.describe('The Listen tab and the reference media', () => {
+  test.describe('as a member', () => {
+    test.use({ storageState: ROLES.member.storage });
+
+    test('a song without any media link or takes has no Listen tab', { tag: '@scenario:song-listen-tab-only-exists-when' }, async ({ page }) => {
+      await page.goto(`/songs/${IDS.singleSong}`);
+      await expect(page.getByText('Single verse for the variant slot')).toBeVisible();
+      await clickPractice(page);
+      await expect(page.getByTestId('practice-drawer')).toBeVisible();
+      // The recorder is there, so the missing tab is not a drawer that is still loading.
+      await expect(page.getByRole('button', { name: 'Upload File' })).toBeVisible();
+      await expect(page.getByTestId('practice-tab-listen')).toHaveCount(0);
+    });
+  });
+
+  test('a guest on a song with a media link starts on Listen', { tag: '@scenario:song-listen-tab-only-exists-when' }, async ({ page }) => {
+    await page.route(/^https:\/\/www\.youtube\.com\//, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub player</title>' })
+    );
+    await page.goto(`/songs/${IDS.song}?version=${IDS.simplified}`);
+    await expect(page.getByText('Simplified verse for the variant slot')).toBeVisible();
+    await clickPractice(page);
+    await expect(page.getByTestId('practice-drawer')).toBeVisible();
+    await expect(page.getByTestId('practice-tab-listen')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('iframe[title="YouTube video player"]')).toBeVisible();
+  });
+});
+
 test('Deep link: ?version= opens that version, unknown versions fall back to the first', { tag: '@scenario:6.1.11-version-link-opens-version-coexists' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}?version=${IDS.simplified}`);
   const control = page.getByRole('radiogroup', { name: 'Song version' });

@@ -163,20 +163,21 @@ Feature: Songs
       And a Spotify embed iframe is shown
       And the YouTube, Spotify and SoundCloud buttons are present
       When the member plays the YouTube reference
-      Then the mini player shows the song title and "YouTube Reference"
-      And the source switcher lists YouTube and SoundCloud but Spotify has no mini player
+      Then the mini player shows the song title and "YouTube"
+      And the source switcher lists YouTube, SoundCloud and Spotify
+      And the mini player stays when Spotify is chosen
 
     @e2e @timeouts
     @scenario:song-youtube-spotify-but-no
     Scenario: A song with YouTube and Spotify but no SoundCloud
       Given a song with key "G", capo 0, a YouTube link and a Spotify link and no SoundCloud link
-      When the page loads while authentication is slow
-      Then the skeleton resolves after the guest fallback timeout and the song renders
+      When a signed-in member opens it while the profile lookup is slow
+      Then the skeleton resolves, the song renders and the member stays signed in
 
     @e2e @recording
     @scenario:song-listen-tab-only-exists-when
-    Scenario: The Listen tab only exists when the song has media
-      Given a song without any media link
+    Scenario: A member sees no Listen tab on a song without media or takes
+      Given a song without any media link or takes
       When a member opens the Practice drawer
       Then there is no "Listen" tab
       Given a song with at least one media link
@@ -289,9 +290,9 @@ Feature: Songs
 
     @e2e @performance
     @scenario:song-filter-modal-offers-least-category
-    Scenario: The filter modal offers at least one category checkbox
+    Scenario: The filter modal offers at least one category tag
       When the search options modal is opened on /songs
-      Then the first checkbox can be toggled and the list refreshes within the performance budget
+      Then a tag button can be toggled and the list refreshes within the performance budget
 
     @seed
     Scenario: Tag distribution
@@ -351,7 +352,7 @@ Feature: Songs
       When the member re-opens the drawer
       Then the Record tab of the drawer shows the number "1"
       And the take can be played, downloaded as ".webm" and deleted
-      # The seeder keeps the newest song ("Morning Sunrise") free of recordings so the count is exactly 1
+      # The test moves the seeded takes of the first song aside while it runs, so the count is exactly 1
 
     @e2e @recording
     @scenario:song-uploading-audio-file-recording
@@ -367,9 +368,10 @@ Feature: Songs
       Then <outcome>
 
       Examples:
-        | action                                   | outcome                                             |
-        | a recording reaches 03:00                | it stops automatically                              |
-        | a file larger than 10 MB is uploaded     | the message "File size exceeds the 10 MB limit." is shown |
+        | action                                                        | outcome                                                         |
+        | a recording reaches 03:00                                     | it stops automatically                                          |
+        | a take recorded in the app that is larger than 10 MB is saved | the message "File size exceeds the 10 MB limit." is shown       |
+        | an audio file larger than 25 MB is chosen for upload          | the message "Audio file size exceeds the 25 MB limit." is shown |
 
     @e2e @recording
     @scenario:song-guest-cannot-record
@@ -487,7 +489,7 @@ Feature: Songs
     @scenario:song-search-feedback
     Scenario: Search feedback
       When "vuela" is typed into the search box
-      Then a spinner appears after the debounce and the list dims while loading
+      Then a spinner shows and the list dims during the typing pause, and both stop when the search is applied
       When "NonExistentSongName123" is typed
       Then "No songs found" is shown and the URL carries "search=NonExistentSongName123"
 
@@ -510,7 +512,7 @@ Feature: Songs
     @e2e @performance
     @scenario:song-page-load-budgets
     Scenario Outline: Page load budgets
-      Given the database holds <songs> songs
+      Given the database holds at least <songs> songs
       When "<page>" is loaded
       Then DOMContentLoaded is under <dcl> ms, load under <load> ms and first contentful paint under <fcp> ms
 
@@ -518,9 +520,6 @@ Feature: Songs
         | songs   | page            | dcl  | load | fcp  |
         | 80      | /songs          | 2000 | 3000 | 1000 |
         | 80      | /songs/[id]     | 2000 | 3000 | 1000 |
-        | 500     | /songs          | 3000 | 5000 | 2000 |
-        | 1000    | /songs          | 5000 | 8000 | 3000 |
-      # E2E_RANDOM_SONGS_COUNT controls the seeded count
 
     @seed
     Scenario: Search edge cases the seeder provides

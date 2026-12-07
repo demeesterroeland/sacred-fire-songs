@@ -20,6 +20,8 @@ import fs from 'fs';
 import path from 'path';
 import { performanceUtils } from '../../fixtures/performance';
 import { PerformanceResult } from '../../fixtures/performance';
+import { withDb } from '../../fixtures/database';
+import { listedSong, listedSongIds, publicSongIdsContaining, publicSongIdsWithTag } from '../../fixtures/songList';
 
 // Helper function to clear browser cache
 const clearBrowserCache = async (page: Page) => {
@@ -58,8 +60,15 @@ if (!fs.existsSync(resultsDir)) {
 
 test.describe.configure({ mode: 'parallel' });
 
+/** A budget means nothing on an almost empty database. */
+const expectSeededSongs = async (atLeast: number) => {
+  const { rows } = await withDb((db) => db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.compositions'));
+  expect(rows[0].n, 'songs in the database').toBeGreaterThanOrEqual(atLeast);
+};
+
 // Test page load time for /songs page (desktop)
-test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
+test('@performance Desktop: Time to Load /songs page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -73,6 +82,7 @@ test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: '/songs',
@@ -113,13 +123,14 @@ test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
 });
 
 // Test page load time for /songs/[id] page (desktop)
-test('@performance Desktop: Time to Load /songs/[id] page', async ({ page }) => {
+test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
   // Get a song id from the main songs page first
   await page.goto('/songs');
-  const firstSongLink = page.locator('a[href^="/songs/"]').first();
+  const firstSongLink = page.getByTestId('song-row').locator('> a').first();
   const songId = await firstSongLink.getAttribute('href');
   
   if (!songId) {
@@ -136,6 +147,7 @@ test('@performance Desktop: Time to Load /songs/[id] page', async ({ page }) => 
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, songId);
+    await expect(page.getByTestId('lyric-line').first()).toBeVisible(); // the song, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: `/songs/[id]`,
@@ -175,150 +187,81 @@ test('@performance Desktop: Time to Load /songs/[id] page', async ({ page }) => 
   console.log(`- FCP: ${avgFcp.toFixed(2)}ms`);
 });
 
-// Test search interaction performance (desktop)
-test('@performance Desktop: Search interaction performance', async ({ page }) => {
-  const startTime = Date.now();
-  const gitCommit = getGitCommit();
-  
-  // Go to songs page first
-  await page.goto('/songs');
-  
-  // Run multiple iterations
-  const iterations = 3;
-  const results: PerformanceResult[] = [];
-  
-  for (let i = 1; i <= iterations; i++) {
-    // Clear browser cache before each test iteration (using workaround)
-    await clearBrowserCache(page);
-    
-    // Perform a search
-    const searchInput = page.locator('#app-navbar input[aria-label="Search songs"]');
-    await searchInput.click();
-    await searchInput.fill('test');
-    
-    // Wait a bit for results to load
-    await page.waitForTimeout(500);
-    
-    // Measure performance after search
-    const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
-    
-    const result: PerformanceResult = {
-      page: '/songs-search',
-      viewport: 'desktop',
-      timestamp: new Date().toISOString(),
-      metrics,
-      gitCommit,
-      iteration: i
-    };
-    
-    results.push(result);
-    
-    // Add assertions
-    expect(metrics.domContentLoaded).toBeLessThan(2000); // 2 seconds
-    expect(metrics.load).toBeLessThan(3000); // 3 seconds
-    expect(metrics.firstContentfulPaint).toBeLessThan(1000); // 1 second
-  }
-  
-  // Save results to JSON file
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filename = `${timestamp}-results.json`;
-  const fullPath = path.join(resultsDir, filename);
-  
-  fs.writeFileSync(fullPath, JSON.stringify(results, null, 2));
-  
-  // Log performance report
-  console.log(`Performance results saved to ${fullPath}`);
-  
-  // Log summary
-  const avgDomContentLoaded = results.reduce((sum, r) => sum + r.metrics.domContentLoaded, 0) / results.length;
-  const avgLoad = results.reduce((sum, r) => sum + r.metrics.load, 0) / results.length;
-  const avgFcp = results.reduce((sum, r) => sum + r.metrics.firstContentfulPaint, 0) / results.length;
-  
-  console.log(`Average Performance Metrics:`);
-  console.log(`- DOM Content Loaded: ${avgDomContentLoaded.toFixed(2)}ms`);
-  console.log(`- Load: ${avgLoad.toFixed(2)}ms`);
-  console.log(`- FCP: ${avgFcp.toFixed(2)}ms`);
+/**
+ * #838: the interaction itself, from the input to the result on screen, not the page load before it. The budget is
+ * the strictest one this file has for something appearing on screen (first contentful paint of a page).
+ */
+const INTERACTION_BUDGET_MS = 1000;
+
+/** Milliseconds from the next `event` in the page until the song list is shorter than it is now and `shows` is true. */
+async function timeToNarrowedList(page: Page, event: 'input' | 'click', act: () => Promise<void>, shows?: string) {
+  const before = await page.evaluate((type) => {
+    const w = window as unknown as { __actedAt: number };
+    w.__actedAt = 0;
+    document.addEventListener(type, () => (w.__actedAt ||= performance.now()), { capture: true, once: true });
+    return document.querySelectorAll('[data-testid="song-list"] [data-testid="song-row"]').length;
+  }, event);
+  await act();
+  const elapsed = await page.waitForFunction(
+    ({ count, title }) => {
+      const rows = [...document.querySelectorAll('[data-testid="song-list"] [data-testid="song-row"]')];
+      const shown = !title || rows.some((row) => row.querySelector('h3')?.textContent?.trim() === title);
+      const w = window as unknown as { __actedAt: number };
+      return w.__actedAt && rows.length < count && shown ? performance.now() - w.__actedAt : false;
+    },
+    { count: before, title: shows },
+    { polling: 'raf' }
+  );
+  return (await elapsed.jsonValue()) as number;
+}
+
+/** The list holds exactly these songs; other specs add songs meanwhile, so ask the database again on a miss. */
+async function expectListed(page: Page, ids: () => Promise<Set<string>>) {
+  await expect(async () => {
+    const expected = [...(await ids())].sort();
+    expect((await listedSongIds(page)).sort()).toEqual(expected);
+  }).toPass({ timeout: 10_000 });
+}
+
+test('@performance Search interaction performance', { tag: '@scenario:song-search-test-returns-within-budget' }, async ({ page }) => {
+  await page.goto('/songs', { waitUntil: 'networkidle' });
+  // The seeded anchor "Test Song" guarantees a hit.
+  await expect(listedSong(page, 'Test Song')).toBeVisible();
+
+  const search = page.locator('#app-navbar input[aria-label="Search songs"]');
+  await search.click();
+  const elapsed = await timeToNarrowedList(page, 'input', () => search.fill('test'), 'Test Song');
+
+  console.log(`Search results shown after ${Math.round(elapsed)}ms`);
+  expect(elapsed).toBeLessThan(INTERACTION_BUDGET_MS);
+  await expectListed(page, () => publicSongIdsContaining('test'));
 });
 
-// Test filter interaction performance (desktop)
-test('@performance Desktop: Filter interaction performance', async ({ page }) => {
-  const startTime = Date.now();
-  const gitCommit = getGitCommit();
-  
-  // Go to songs page first
-  await page.goto('/songs');
-  
-  // Run multiple iterations
-  const iterations = 3;
-  const results: PerformanceResult[] = [];
-  
-  for (let i = 1; i <= iterations; i++) {
-    // Clear browser cache before each test iteration (using workaround)
-    await clearBrowserCache(page);
-    
-    // Open filter modal
-    const filterBtn = page.locator('button[aria-label="Search options"]');
-    await filterBtn.click();
-    
-    // Wait for modal to open
-    await page.waitForTimeout(200);
-    
-    // Apply some filter (e.g., select first category)
-    const firstCategory = page.locator('input[type="checkbox"]').first();
-    if (await firstCategory.isVisible()) {
-      await firstCategory.click();
-    }
-    
-    // Click "Show results" to apply filters
-    const submitBtn = page.locator('button:has-text("Show results")');
-    await submitBtn.click();
-    
-    // Wait for results to load
-    await page.waitForTimeout(500);
-    
-    // Measure performance after filtering
-    const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
-    
-    const result: PerformanceResult = {
-      page: '/songs-filter',
-      viewport: 'desktop',
-      timestamp: new Date().toISOString(),
-      metrics,
-      gitCommit,
-      iteration: i
-    };
-    
-    results.push(result);
-    
-    // Add assertions
-    expect(metrics.domContentLoaded).toBeLessThan(2000); // 2 seconds
-    expect(metrics.load).toBeLessThan(3000); // 3 seconds
-    expect(metrics.firstContentfulPaint).toBeLessThan(1000); // 1 second
-  }
-  
-  // Save results to JSON file
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filename = `${timestamp}-results.json`;
-  const fullPath = path.join(resultsDir, filename);
-  
-  fs.writeFileSync(fullPath, JSON.stringify(results, null, 2));
-  
-  // Log performance report
-  console.log(`Performance results saved to ${fullPath}`);
-  
-  // Log summary
-  const avgDomContentLoaded = results.reduce((sum, r) => sum + r.metrics.domContentLoaded, 0) / results.length;
-  const avgLoad = results.reduce((sum, r) => sum + r.metrics.load, 0) / results.length;
-  const avgFcp = results.reduce((sum, r) => sum + r.metrics.firstContentfulPaint, 0) / results.length;
-  
-  console.log(`Average Performance Metrics:`);
-  console.log(`- DOM Content Loaded: ${avgDomContentLoaded.toFixed(2)}ms`);
-  console.log(`- Load: ${avgLoad.toFixed(2)}ms`);
-  console.log(`- FCP: ${avgFcp.toFixed(2)}ms`);
+test('@performance Filter interaction performance', { tag: '@scenario:song-filter-modal-offers-least-category' }, async ({ page }) => {
+  await page.goto('/songs', { waitUntil: 'networkidle' });
+  await expect(listedSong(page, 'Test Song')).toBeVisible();
+  const { rows } = await withDb((db) => db.query<{ name: string }>("SELECT name FROM public.categories WHERE slug = 'fire'"));
+
+  await page.locator('button[aria-label="Search options"]').click();
+  await page.getByPlaceholder('Search tags or browse categories below...').click();
+  // The chip in the tag browser carries the number of songs; the chosen one above the field does not.
+  const chip = page.getByRole('button', { name: new RegExp(`^${rows[0].name} \\(\\d+\\)$`) });
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // A tap outside closes the tag browser, which covers the buttons below it.
+  await page.getByRole('heading', { name: 'Search options' }).click();
+  await expect(chip).toBeHidden();
+
+  const elapsed = await timeToNarrowedList(page, 'click', () => page.getByRole('button', { name: 'Show results' }).click());
+
+  console.log(`Filtered list shown after ${Math.round(elapsed)}ms`);
+  expect(elapsed).toBeLessThan(INTERACTION_BUDGET_MS);
+  await expectListed(page, () => publicSongIdsWithTag('fire'));
 });
 
 // Test mobile performance for /songs page
-test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
+test('@performance Mobile: Time to Load /songs page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -329,9 +272,11 @@ test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
   for (let i = 1; i <= iterations; i++) {
     // Clear browser cache before each test iteration (using workaround)
     await clearBrowserCache(page);
+    await page.goto('/songs', { waitUntil: 'networkidle' });
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: '/songs',
@@ -372,13 +317,14 @@ test('@performance Mobile: Time to Load /songs page', async ({ page }) => {
 });
 
 // Test mobile performance for /songs/[id] page
-test('@performance Mobile: Time to Load /songs/[id] page', async ({ page }) => {
+test('@performance Mobile: Time to Load /songs/[id] page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  await expectSeededSongs(80);
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
   // Get a song id from the main songs page first
   await page.goto('/songs');
-  const firstSongLink = page.locator('a[href^="/songs/"]').first();
+  const firstSongLink = page.getByTestId('song-row').locator('> a').first();
   const songId = await firstSongLink.getAttribute('href');
   
   if (!songId) {
@@ -392,9 +338,11 @@ test('@performance Mobile: Time to Load /songs/[id] page', async ({ page }) => {
   for (let i = 1; i <= iterations; i++) {
     // Clear browser cache before each test iteration (using workaround)
     await clearBrowserCache(page);
+    await page.goto(songId, { waitUntil: 'networkidle' });
     
     // Measure performance
     const metrics = await performanceUtils.measurePageLoadTime(page, songId);
+    await expect(page.getByTestId('lyric-line').first()).toBeVisible(); // the song, not an error or a skeleton
     
     const result: PerformanceResult = {
       page: `/songs/[id]`,
@@ -450,9 +398,11 @@ test.describe('Performance Tests with Larger Datasets', () => {
     for (let i = 1; i <= iterations; i++) {
       // Clear browser cache before each test iteration (using workaround)
       await clearBrowserCache(page);
+      await page.goto('/songs', { waitUntil: 'networkidle' });
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
       
       const result: PerformanceResult = {
         page: '/songs',
@@ -515,9 +465,11 @@ test.describe('Performance Tests with Larger Datasets', () => {
     for (let i = 1; i <= iterations; i++) {
       // Clear browser cache before each test iteration (using workaround)
       await clearBrowserCache(page);
+      await page.goto('/songs', { waitUntil: 'networkidle' });
       
       // Measure performance
       const metrics = await performanceUtils.measurePageLoadTime(page, '/songs');
+    await expect(page.getByTestId('song-row').first()).toBeVisible(); // the list, not an error or a skeleton
       
       const result: PerformanceResult = {
         page: '/songs',

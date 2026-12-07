@@ -19,9 +19,12 @@ const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 function warnings() {
   if (!existsSync(baseFile)) return { note: 'The base branch has no @e2e allowlist; nothing to compare.', raised: [] };
-  const base = new Set(readJson(baseFile).scenarios);
-  const added = readJson(headFile).scenarios.filter((id) => !base.has(id));
-  const raised = added.length > 0 ? [`e2e allowlist grew: ${added.join(', ')}. Write the Playwright test instead of listing the scenario.`] : [];
+  const before = readJson(baseFile).scenarios;
+  const after = readJson(headFile).scenarios;
+  const base = new Set(before);
+  const added = after.filter((id) => !base.has(id));
+  const counts = `unlinked scenarios: from ${before.length} to ${after.length}`;
+  const raised = added.length > 0 ? [`e2e allowlist has new entries: ${added.join(', ')} (${counts}). Write the Playwright test instead of listing the scenario.`] : [];
   return { note: 'No scenario was added to the @e2e allowlist.', raised };
 }
 

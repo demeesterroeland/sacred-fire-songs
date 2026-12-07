@@ -1,41 +1,9 @@
 {
-  "count": 17,
+  "count": 1,
   "scenarios": [
-    "6.1.7-lyrics-above-fold",
-    "song-filter-modal-offers-least-category",
-    "song-gatekeeper-curates-public-playlists-other",
-    "song-guest-sees-public-songs-only",
-    "song-listen-tab-only-exists-when",
-    "song-member-can-view-but-not",
-    "song-member-creates-playlist",
-    "song-mini-player-keeps-playing-while",
-    "song-page-load-budgets",
-    "song-recording-limits",
-    "song-recording-playing-downloading-deleting-take",
-    "song-search-feedback",
-    "song-search-test-returns-within-budget",
-    "song-searching-by-author-shown-first",
-    "song-uploading-audio-file-recording",
-    "song-youtube-spotify-but-no",
-    "song-youtube-spotify-soundcloud-references"
+    "6.1.7-lyrics-above-fold"
   ],
   "reasons": {
-    "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
-    "song-filter-modal-offers-least-category": "The link was false and is removed: performance.spec.ts clicks the first checkbox only inside `if (isVisible)`, asserts neither the toggle nor the list refresh, and its timing reads the navigation entry of an earlier goto (not the interaction).",
-    "song-gatekeeper-curates-public-playlists-other": "Scenario and app disagree: the scenario says a private playlist shows 'Song Not Found'; the app shows 'Page not found'. Decided Dec 6, 2026: 'Playlist not found'; PR #832 (#830) changes the scenario and public-curation.spec.ts. Link it after #832 merges, and check there that the song was added.",
-    "song-guest-sees-public-songs-only": "The /account/settings step is corrected (the sign-in gate shows in place, smoke ACC-01), and smoke LIB-01 shows a song link. Missing: no test asserts that a guest's list has no private songs.",
-    "song-listen-tab-only-exists-when": "song/versions.spec.ts checks the member side (no Listen tab without a reference track, a Listen tab with one). Missing: the guest's default tab 'Listen' on a song with a media link.",
-    "song-member-can-view-but-not": "The fixture empties the playlist before the test, so 'songs are listed' is not asserted.",
-    "song-member-creates-playlist": "The new playlist is not checked in the playlist list.",
-    "song-mini-player-keeps-playing-while": "The mini player test does not compare the playback position before closing the drawer and after reopening it.",
-    "song-page-load-budgets": "The link was partial and is removed: performance.spec.ts covers the 80-song rows; the 500 and 1000 song rows need another E2E_RANDOM_SONGS_COUNT and CI seeds 80.",
-    "song-recording-limits": "The scenario disagrees with the app: an uploaded file may be up to 25 MB, 10 MB is the limit of a take recorded in the app (components/song/AudioRecorder.tsx). Correct the scenario first. The tests in recording/recording.spec.ts are @headed without @smoke (no CI job runs them), and the size test mocks Blob.size of a recorded take.",
-    "song-recording-playing-downloading-deleting-take": "The scenario is corrected (a dot on the Practice button, the number on the Record tab; owner decision #586, Dec 6, 2026). The @smoke test in recording/recording.spec.ts runs on every pull request, but does not assert the number on the Record tab.",
-    "song-search-feedback": "search/search.spec.ts covers the spinner on desktop only (skipped on mobile), and 'No songs found' with search=NonExistentSongName123 in the address, reached through the search options dialog ('Show results') and not by typing into the search box.",
-    "song-search-test-returns-within-budget": "The link was false and is removed: performance.spec.ts types 'test', waits 500 ms and never looks at a result; measurePageLoadTime reads the navigation entry of the earlier goto('/songs'), so the search is not measured.",
-    "song-searching-by-author-shown-first": "The link was partial and is removed: in search/search.spec.ts the author search sits inside an `if` that is skipped for Unknown, Traditional and No artist, and it checks that the author text is visible, not that the song is found.",
-    "song-uploading-audio-file-recording": "The upload test in recording/recording.spec.ts is @headed without @smoke, so no CI job runs it. A headless test of the upload is missing.",
-    "song-youtube-spotify-but-no": "song/timeouts.spec.ts has no song with a YouTube and a Spotify link and no SoundCloud link: it opens the first song of /songs, with a stalled profile lookup (member) or a stalled song request (guest, ends in a Retry screen), and checks that the skeleton resolves.",
-    "song-youtube-spotify-soundcloud-references": "The scenario disagrees with the app: the mini player stays for every source, Spotify included (owner decision #342), and it shows 'YouTube', not 'YouTube Reference'. Correct the scenario first. recording/media-player.spec.ts and calm-player.spec.ts cover parts of the embeds, the buttons and the mini player."
+    "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed."
   }
 }

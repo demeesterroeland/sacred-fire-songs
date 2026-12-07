@@ -30,7 +30,7 @@ describe('e2eAllowlistWarning CLI', () => {
   it('warns in an annotation and the step summary for each scenario that is new on the list, without failing', () => {
     const r = run(base, allowlist('grown.json', ['first-scenario', 'second-scenario', 'third-scenario']));
 
-    expect(r.output).toContain('::warning file=testing/bdd/e2e-unlinked.json::e2e allowlist grew: third-scenario');
+    expect(r.output).toContain('::warning file=testing/bdd/e2e-unlinked.json::e2e allowlist has new entries: third-scenario');
     expect(r.summary).toContain('third-scenario');
     expect(r.status).toBe(0);
   });
@@ -38,7 +38,7 @@ describe('e2eAllowlistWarning CLI', () => {
   it('warns about a swap too: the same length with another scenario on it is a new entry', () => {
     const r = run(base, allowlist('swapped.json', ['first-scenario', 'other-scenario']));
 
-    expect(r.output).toContain('e2e allowlist grew: other-scenario');
+    expect(r.output).toContain('e2e allowlist has new entries: other-scenario');
   });
 
   it('stays quiet when the list is the same or shorter', () => {

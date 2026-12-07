@@ -1,5 +1,6 @@
 import pg from 'pg';
-import { ACTION_BAR_FIXTURE_IDS, A11Y_AUDIT_FIXTURE_IDS, NO_ARTIST_FIXTURE_IDS, PROFILE_PLAYBACK_FIXTURE_IDS, ADMIN_USERS_FIXTURE_IDS, PUBLISH_CONSENT_FIXTURE_IDS, SHARED_TAKES_FIXTURE_IDS, SHARED_WITH_ME_FIXTURE_IDS, SHARE_EXPLAIN_FIXTURE_IDS, TAKE_ACTIONS_FIXTURE_IDS, TAKE_STATUS_FIXTURE_IDS, VALIDATION_1_FIXTURE_IDS, VALIDATION_1_REVIEW_FIXTURE_IDS, VALIDATION_2_FIXTURE_IDS, VARIANT_SLOT_FIXTURE_IDS, VERSION_LABELS_FIXTURE_IDS, SUGGEST_LINK_FIXTURE_IDS, SUGGEST_LINK_TITLES, SUGGEST_BADGE_FIXTURE_IDS, SUGGEST_BADGE_TITLES } from './fixtures/ids';
+import { ACTION_BAR_FIXTURE_IDS, A11Y_AUDIT_FIXTURE_IDS, NO_ARTIST_FIXTURE_IDS, PROFILE_PLAYBACK_FIXTURE_IDS, ADMIN_USERS_FIXTURE_IDS, PUBLISH_CONSENT_FIXTURE_IDS, SHARED_TAKES_FIXTURE_IDS, SHARED_WITH_ME_FIXTURE_IDS, SHARE_EXPLAIN_FIXTURE_IDS, TAKE_ACTIONS_FIXTURE_IDS, TAKE_STATUS_FIXTURE_IDS, VALIDATION_1_FIXTURE_IDS, VALIDATION_1_REVIEW_FIXTURE_IDS, VALIDATION_2_FIXTURE_IDS, VARIANT_SLOT_FIXTURE_IDS, VERSION_LABELS_FIXTURE_IDS, SUGGEST_LINK_FIXTURE_IDS, SUGGEST_LINK_TITLES, SUGGEST_BADGE_FIXTURE_IDS, SUGGEST_BADGE_TITLES, RECORDING_FIXTURE_IDS, FIRST_CARD_FIXTURE_IDS, SLOW_PROFILE_FIXTURE_IDS } from './fixtures/ids';
+import { restoreLeftoverTakes } from './fixtures/parkedTakes';
 
 /**
  * Story 6.1.33 / G9.1 (#417): leave no test fixtures behind in the shared
@@ -27,6 +28,8 @@ export default async function globalTeardown(): Promise<void> {
   try {
     const ids = ADMIN_USERS_FIXTURE_IDS;
     const shared = SHARED_TAKES_FIXTURE_IDS;
+    // #838: seeded takes that a killed worker left parked go back to their own song.
+    await restoreLeftoverTakes().catch((err) => console.warn('[e2e globalTeardown] parked takes not restored:', err));
     await client.query('BEGIN');
     // #490 profile playback takes (the MP3s stay at fixed paths and are overwritten on the next run).
     const noArtist = NO_ARTIST_FIXTURE_IDS;
@@ -99,6 +102,15 @@ export default async function globalTeardown(): Promise<void> {
     await client.query('DELETE FROM public.song_versions WHERE id = ANY($1)', [[labels.original, labels.variantB, labels.variantC, labels.translation]]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [labels.song]);
     await client.query('DELETE FROM public.songbooks WHERE id = ANY($1)', [[labels.bookA, labels.bookB, labels.bookC]]);
+    await client.query('DELETE FROM public.song_versions WHERE id = $1', [FIRST_CARD_FIXTURE_IDS.version]);
+    await client.query('DELETE FROM public.compositions WHERE id = $1', [FIRST_CARD_FIXTURE_IDS.song]);
+    await client.query('DELETE FROM public.song_versions WHERE id = $1', [SLOW_PROFILE_FIXTURE_IDS.version]);
+    await client.query('DELETE FROM public.compositions WHERE id = $1', [SLOW_PROFILE_FIXTURE_IDS.song]);
+    // #838 recording scenarios: takes left on the upload fixture first.
+    const recording = RECORDING_FIXTURE_IDS;
+    await client.query('DELETE FROM public.user_recordings WHERE song_version_id = $1', [recording.version]);
+    await client.query('DELETE FROM public.song_versions WHERE id = $1', [recording.version]);
+    await client.query('DELETE FROM public.compositions WHERE id = $1', [recording.song]);
     await client.query('DELETE FROM public.playlists WHERE id = $1', [ids.playlist]);
     await client.query('DELETE FROM public.song_versions WHERE id = $1', [ids.version]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [ids.song]);

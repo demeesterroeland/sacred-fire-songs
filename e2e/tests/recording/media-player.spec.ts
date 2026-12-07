@@ -1,5 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { clickPractice } from '../../fixtures/songActions';
+import { ROLES } from '../../fixtures/roles';
+import { withDb } from '../../fixtures/database';
 
 test.describe('Practice Media Player E2E Tests', () => {
   let songUrl = '';
@@ -561,5 +563,106 @@ test.describe('Practice Media Player E2E Tests', () => {
     await page.waitForTimeout(500);
     const messages = await page.evaluate(() => [(window as any).lastYtMessage, (window as any).lastScMessage]);
     expect(messages.join(' ')).not.toContain('seekTo');
+  });
+});
+
+/**
+ * #838: the seeded anchor song with all three references. The providers answer with a stub page, so the tests do not
+ * need YouTube, Spotify or SoundCloud.
+ */
+const REFERENCES = {
+  title: 'Danza del Cielo Curandero',
+  author: 'Herbert Quinteros',
+  youtube: 'https://www.youtube.com/watch?v=dbbZGLR_e20',
+  spotify: 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH',
+  soundcloud: 'https://soundcloud.com/user-778401370/la-curandera',
+};
+
+/**
+ * Like the real YouTube player: it only talks to the page with `enablejsapi=1` in its address, and only after the page
+ * has said it listens and asked for the state changes. Play then posts the "playing" state.
+ */
+const YOUTUBE_STUB = `<!doctype html><title>stub player</title><button>Play</button><script>
+  const asked = new Set();
+  addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    asked.add(message.func === 'addEventListener' ? message.args[0] : message.event);
+  });
+  document.querySelector('button').onclick = () => {
+    const api = new URLSearchParams(location.search).get('enablejsapi') === '1';
+    if (api && asked.has('listening') && asked.has('onStateChange')) parent.postMessage('{"event":"onStateChange","info":1}', '*');
+  };
+</script>`;
+
+test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
+  let songId = '';
+
+  test.beforeAll(async () => {
+    const { rows } = await withDb((db) =>
+      db.query<{ id: string }>(
+        `SELECT c.id FROM public.compositions c JOIN public.song_versions v ON v.composition_id = c.id
+          WHERE c.title = $1 AND c.original_author = $2 AND v.key = 'E' AND v.capo = 3 AND v.tuning = 'Standard'
+            AND v.youtube_url = $3 AND v.spotify_url = $4 AND v.soundcloud_url = $5`,
+        [REFERENCES.title, REFERENCES.author, REFERENCES.youtube, REFERENCES.spotify, REFERENCES.soundcloud]
+      )
+    );
+    expect(rows, 'the seeded anchor song with the three references').toHaveLength(1);
+    songId = rows[0].id;
+  });
+
+  async function openListenTab(page: Page) {
+    await page.route(/^https:\/\/(open\.spotify\.com|w\.soundcloud\.com)\//, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub player</title>' })
+    );
+    await page.route(/^https:\/\/www\.youtube\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: YOUTUBE_STUB }));
+    await page.goto(`/songs/${songId}`);
+    await clickPractice(page);
+    const listen = page.getByTestId('practice-tab-listen');
+    await listen.click();
+    await expect(listen).toHaveAttribute('aria-selected', 'true');
+  }
+
+  const youtube = (page: Page) => page.locator('iframe[title="YouTube video player"]');
+
+  test('a guest sees the YouTube and Spotify embeds and the three buttons', { tag: '@scenario:song-youtube-spotify-soundcloud-references' }, async ({ page }) => {
+    await openListenTab(page);
+
+    await expect(youtube(page)).toBeVisible();
+    await expect(youtube(page)).toHaveAttribute('src', /^https:\/\/www\.youtube\.com\/embed\/dbbZGLR_e20/);
+
+    for (const provider of ['YouTube', 'Spotify', 'SoundCloud']) {
+      await expect(page.getByTestId(`reference-provider-${provider.toLowerCase()}`)).toHaveAccessibleName(provider);
+    }
+
+    await page.getByTestId('reference-provider-spotify').click();
+    await expect(page.locator('iframe[src="https://open.spotify.com/embed/track/2HZQQ8PriDD1z7tcvAU9KH"]')).toBeVisible();
+  });
+
+  test.describe('as a member', () => {
+    test.use({ storageState: ROLES.member.storage });
+
+    test('the mini player shows the YouTube reference and stays for Spotify', { tag: '@scenario:song-youtube-spotify-soundcloud-references' }, async ({ page }) => {
+      await openListenTab(page);
+      const nowPlaying = page.getByTestId('mini-now-playing');
+      // The page asks for the state changes when the player has loaded, which can be just after Play shows.
+      await expect(async () => {
+        await youtube(page).contentFrame().getByRole('button', { name: 'Play' }).click();
+        await expect(nowPlaying).toHaveText('Playing · YouTube', { timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+
+      const bar = page.getByTestId('bottom-mini-player');
+      const switcher = page.getByTestId('mini-source-switcher');
+      await expect(switcher).toContainText(REFERENCES.title);
+
+      await switcher.click();
+      const sources = page.getByTestId('mini-source-dropdown');
+      for (const provider of ['YouTube', 'SoundCloud', 'Spotify']) {
+        await expect(sources.getByRole('menuitem', { name: provider, exact: true })).toBeVisible();
+      }
+
+      await sources.getByRole('menuitem', { name: 'Spotify', exact: true }).click();
+      await expect(nowPlaying).toHaveText('Spotify');
+      await expect(bar).toBeVisible();
+    });
   });
 });
