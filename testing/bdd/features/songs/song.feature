@@ -102,6 +102,7 @@ Feature: Songs
       And tokens in parentheses and the "|" character are ignored
       When more than half of the tokens are chords
       Then the line is merged as chords into the lyric line below it
+      But a line with only "|", with one word between bars or with only half its tokens chords stays text
 
     @seed
     Scenario: Content shapes the seeder must keep producing

@@ -86,27 +86,3 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
     }
   }
 });
-
-// ---------------------------------------------------------------------------
-// Pending step stubs: one @unit scenario that waits for an owner decision (#799).
-// The other steps of song.feature are in the step files next to this one.
-// ---------------------------------------------------------------------------
-
-Given(
-  'a line whose tokens match the pattern letter A-G, optional # or b, optional m\\/min\\/maj\\/dim\\/aug\\/sus\\/add, optional number and optional slash bass',
-  function () {
-    return 'pending';
-  }
-);
-
-Given('tokens in parentheses and the {string} character are ignored', function (_s1: string) {
-  return 'pending';
-});
-
-When('more than half of the tokens are chords', function () {
-  return 'pending';
-});
-
-Then('the line is merged as chords into the lyric line below it', function () {
-  return 'pending';
-});
