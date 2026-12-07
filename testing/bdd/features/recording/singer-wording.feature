@@ -20,3 +20,8 @@ Feature: Plain wording for the singer of a recording
   @unit
   Scenario: No technical wording left
     Then no text a user can see contains the word "attribution"
+
+  @unit
+  Scenario: A linked singer is never said to have no account
+    Given a recording linked to a singer whose profile could not be read
+    Then the recording shows no singer status

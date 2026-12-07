@@ -45,3 +45,11 @@ Then('no text a user can see contains the word {string}', function (word: string
   const left = Object.entries(en).filter(([, text]) => text.toLowerCase().includes(stem));
   assert.deepEqual(left, []);
 });
+
+Given('a recording linked to a singer whose profile could not be read', function (this: World) {
+  this.take = { is_owner: true, singer_name: 'Ana', singer_profile_id: 'p1', singer_profile: null };
+});
+
+Then('the recording shows no singer status', function (this: World) {
+  assert.deepEqual(takeStatusPills(this.take), []);
+});

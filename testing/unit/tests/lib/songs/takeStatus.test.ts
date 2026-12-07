@@ -67,6 +67,10 @@ describe('takeStatusPills', () => {
     ).toEqual([]);
   });
 
+  it('never says a linked singer has no account, even when the profile could not be read (Story 4.6.9, #846)', () => {
+    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_profile_id: 'p1', singer_profile: null })).toEqual([]);
+  });
+
   it('lists visibility before the singer status', () => {
     expect(takeStatusPills({ is_owner: true, is_public: true, singer_name: 'Ana', singer_invited: true }).map((p) => p.kind)).toEqual(['public', 'pending']);
   });
