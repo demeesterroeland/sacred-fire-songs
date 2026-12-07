@@ -1,5 +1,5 @@
 // Story 6.2.27 (#632): /auth/confirm verifies a token hash on the server and only redirects to same-site paths.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const verifyOtp = vi.fn();
@@ -109,5 +109,32 @@ describe('/auth/confirm', () => {
       expect(logged(all)).not.toContain('INJECTED');
       expect(logged(all)).toContain('type=unknown');
     });
+  });
+});
+
+// #715: behind a reverse proxy `request.url` is the address the server listens on, never the address of the site.
+describe('/auth/confirm redirect base', () => {
+  const LISTEN = 'https://0.0.0.0:3000';
+  const behindProxy = (query: string, headers: Record<string, string> = {}) =>
+    GET(new NextRequest(`${LISTEN}/auth/confirm?${query}`, { headers: { 'x-forwarded-host': 'songs.example.org', ...headers } }));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired' } });
+    exchangeCodeForSession.mockResolvedValue({ error: { message: 'bad code', code: 'flow_state_expired' } });
+    vi.stubEnv('SITE_URL', 'https://songs.example.org/');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['a refused token hash', 'token_hash=old&type=recovery'],
+    ['a refused code', 'code=old'],
+    ['a link without parameters', 'type=signup'],
+  ])('shows our error page on SITE_URL for %s', async (_name, query) => {
+    const location = new URL((await behindProxy(query)).headers.get('location')!);
+    expect(location.origin).toBe('https://songs.example.org');
+    expect(location.pathname).toBe('/auth/error');
   });
 });
