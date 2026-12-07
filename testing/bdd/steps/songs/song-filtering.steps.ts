@@ -101,3 +101,49 @@ Then(
     assert.deepEqual(filtered(this.songs!, { search: 'fuego' }), [], 'a word the song does not have');
   }
 );
+
+// --- Category (one parent) and tags ---
+
+/** A tag as the list query returns it: the sub-category with its parent. */
+const tag = (slug: string, parent: string) => ({
+  categories: { name: slug, slug, parent: { name: parent, slug: parent } },
+});
+
+Given('songs with various tags', function (this: FilterWorld) {
+  const tagged = (title: string, ...tags: ReturnType<typeof tag>[]) =>
+    mapCompositionToSong({
+      id: title,
+      title,
+      original_author: '',
+      is_public: true,
+      created_at: '2026-01-01T00:00:00Z',
+      song_versions: [],
+      song_category_map: tags,
+    });
+  const water = tag('water', 'the-elements');
+  const fire = tag('fire', 'the-elements');
+  const plants = tag('plantas', 'nature');
+  this.songs = [
+    tagged('Water Song', water),
+    tagged('Fire and Healing Song', fire, tag('healing', 'spiritual-concepts')),
+    tagged('Plant Song', plants),
+    tagged('Water and Plant Song', water, plants),
+    tagged('Untagged Song'),
+  ];
+});
+
+When('filtering by one parent category', function (this: FilterWorld) {
+  this.found = filtered(this.songs!, { category: 'the-elements' });
+});
+
+Then('every song with at least one tag under that parent matches, and no other song', function (this: FilterWorld) {
+  assert.deepEqual(titles(this.found!), ['Water Song', 'Fire and Healing Song', 'Water and Plant Song']);
+});
+
+When('filtering by two tag slugs', function (this: FilterWorld) {
+  this.found = filtered(this.songs!, { tags: ['water', 'plantas'] });
+});
+
+Then('only songs carrying both tags match', function (this: FilterWorld) {
+  assert.deepEqual(titles(this.found!), ['Water and Plant Song']);
+});

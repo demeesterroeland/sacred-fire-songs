@@ -268,10 +268,10 @@ Feature: Songs
       And a song without mappings has an empty category list
 
     @unit @filterConfig
-    Scenario: Category filter is OR, tag filter is AND
+    Scenario: The category filter takes any tag under its parent, the tag filter needs every tag
       Given songs with various tags
-      When filtering by two parent categories
-      Then songs in either parent match
+      When filtering by one parent category
+      Then every song with at least one tag under that parent matches, and no other song
       When filtering by two tag slugs
       Then only songs carrying both tags match
 

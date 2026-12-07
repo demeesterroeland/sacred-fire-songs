@@ -88,7 +88,7 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending step stubs: three @unit scenarios that wait for an owner decision (#799).
+// Pending step stubs: two @unit scenarios that wait for an owner decision (#799).
 // The other steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
 
@@ -108,26 +108,6 @@ When('more than half of the tokens are chords', function () {
 });
 
 Then('the line is merged as chords into the lyric line below it', function () {
-  return 'pending';
-});
-
-Given('songs with various tags', function () {
-  return 'pending';
-});
-
-When('filtering by two parent categories', function () {
-  return 'pending';
-});
-
-Then('songs in either parent match', function () {
-  return 'pending';
-});
-
-When('filtering by two tag slugs', function () {
-  return 'pending';
-});
-
-Then('only songs carrying both tags match', function () {
   return 'pending';
 });
 
