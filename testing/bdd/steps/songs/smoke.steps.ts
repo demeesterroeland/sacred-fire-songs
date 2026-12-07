@@ -149,44 +149,6 @@ Then('a composition without any version at all', function () {
   return 'pending';
 });
 
-Given(
-  'a composition {string} by {string} that is public with has_chords true and has_melody false',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Given('its first version has content {string} and key {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-When('the composition is mapped to a song', function () {
-  return 'pending';
-});
-
-Then(
-  'the song has key {string}, content {string}, isPublic true, hasChords true and hasMelody false',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Given('a composition that has no versions', function () {
-  return 'pending';
-});
-
-Then('the song key is null and the content is an empty string', function () {
-  return 'pending';
-});
-
-Given('a composition whose is_public, has_chords and has_melody are null', function () {
-  return 'pending';
-});
-
-Then('isPublic is true, hasChords is false and hasMelody is false', function () {
-  return 'pending';
-});
-
 Given('a seeded song of shape {string}', function (_s1: string) {
   return 'pending';
 });
@@ -328,21 +290,6 @@ Then(
 );
 
 Then("the song is linked to each of its artists' subcategories", function () {
-  return 'pending';
-});
-
-Given(
-  'a song mapped to the category {string} \\(slug {string}) under parent {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then("the song's first category has parent {string}", function (_s1: string) {
-  return 'pending';
-});
-
-Then('a song without mappings has an empty category list', function () {
   return 'pending';
 });
 
