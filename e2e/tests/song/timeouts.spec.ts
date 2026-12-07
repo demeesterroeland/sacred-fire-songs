@@ -60,7 +60,7 @@ test.describe('Song Detail Timeout & Fallbacks', () => {
       // The page keeps its skeleton until the 5 s limit of the lookup, then renders the song.
       await expect(page.getByTestId('lyric-line').filter({ hasText: LYRIC })).toBeVisible({ timeout: 15000 });
       await expect(page.getByTestId('song-skeleton')).toHaveCount(0);
-      await expect(page.getByTestId('song-meta-lines')).toContainText('Key G');
+      await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
       await expect(page.locator('h2', { hasText: 'Taking too long' })).toHaveCount(0);
       expect(lookups, 'the page asked for the profile and got no answer').toBeGreaterThan(0);
 
