@@ -20,6 +20,11 @@ const migration = stripComments(
   readFileSync(join(process.cwd(), 'supabase/migrations/20261111150000_songbook_data_model.sql'), 'utf8')
 );
 
+// #822 adds restrictive token-session policies to the same tables.
+const patGuards = stripComments(
+  readFileSync(join(process.cwd(), 'supabase/migrations/20261207000000_pat_catalog_write_guard.sql'), 'utf8')
+);
+
 const policies = (sql: string) => (sql.match(/create policy[\s\S]*?;/g) ?? []).map((p) => p.trim());
 const on = (sql: string, table: string) => policies(sql).filter((p) => p.includes(`on public.${table} `));
 
@@ -60,14 +65,16 @@ describe('db-schema.sql: songbook data model (Story 6.2.1)', () => {
     expect(schema).toContain(`alter table public.${table} enable row level security`);
   });
 
-  it.each(NEW_TABLES)('%s has the same policies as the migration', (table) => {
-    expect(on(schema, table)).toEqual(on(migration, table));
+  it.each(NEW_TABLES)('%s has the same policies as the migrations', (table) => {
+    expect(on(schema, table)).toEqual([...on(migration, table), ...on(patGuards, table)]);
   });
 
   it.each(CATALOG_GUARDS)('%s guards the catalog key like the migration', (fn) => {
-    const definition = guard(schema, fn);
-    expect(definition).toMatch(/\S/);
-    expect(definition).toEqual(guard(migration, fn));
+    // The function is the one of #822 (it also refuses a token session); grants and trigger are unchanged.
+    const body = patGuards.match(new RegExp(`create or replace function public\\.${fn}\\(\\)[\\s\\S]*?end; \\$\\$;`))?.[0];
+    expect(body).toContain('perform public.fn_refuse_pat_session();');
+    const grantsAndTrigger = guard(migration, fn)!.split(/(?=revoke all on function)/)[1];
+    expect(guard(schema, fn)).toBe(`${body} ${grantsAndTrigger}`);
   });
 
   it.each([

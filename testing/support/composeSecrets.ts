@@ -1,19 +1,30 @@
 import { parse } from 'yaml';
 
-type ComposeFile = { services?: Record<string, { environment?: string[] | Record<string, unknown> }> };
+/** List (`- NAME=value`) or map (`NAME: value`) notation, as compose accepts for `environment` and `build.args`. */
+type Variables = string[] | Record<string, unknown>;
+type Service = { environment?: Variables; build?: string | { args?: Variables } };
 
-/** The environment of one compose service as [name, value] pairs (list and map notation). */
-export function serviceEnvironment(composeText: string, service: string): [string, string][] {
-  const definition = (parse(composeText, { merge: true }) as ComposeFile).services?.[service];
-  if (!definition) throw new Error(`service ${service} not found in the compose file`);
-  const environment = definition.environment ?? [];
-  if (!Array.isArray(environment)) {
-    return Object.entries(environment).map(([name, value]) => [name, String(value ?? '')]);
+const services = (composeText: string): Record<string, Service> =>
+  (parse(composeText, { merge: true }) as { services?: Record<string, Service> }).services ?? {};
+
+/** Name and value; null is a pass-through entry (`- NAME` or `NAME:`), which takes the value of the caller's shell. */
+type Variable = [name: string, value: string | null];
+
+function variables(entries: Variables | null | undefined): Variable[] {
+  if (!Array.isArray(entries)) {
+    return Object.entries(entries ?? {}).map(([name, value]) => [name, value == null ? null : String(value)]);
   }
-  return environment.map((entry) => {
+  return entries.map((entry) => {
     const at = entry.indexOf('=');
-    return at < 0 ? [entry, ''] : [entry.slice(0, at), entry.slice(at + 1)];
+    return at < 0 ? [entry, null] : [entry.slice(0, at), entry.slice(at + 1)];
   });
+}
+
+/** The environment of one compose service as [name, value] pairs. */
+export function serviceEnvironment(composeText: string, service: string): Variable[] {
+  const definition = services(composeText)[service];
+  if (!definition) throw new Error(`service ${service} not found in the compose file`);
+  return variables(definition.environment);
 }
 
 /**
@@ -27,9 +38,20 @@ export function isPureReference(value: string): boolean {
   return fallback !== undefined && (fallback === '' || isPureReference(fallback));
 }
 
-/** JWT secrets of the app service that carry (or fall back to) a literal value, as `NAME=value`. */
-export function literalAppJwtSecrets(composeText: string): string[] {
-  return serviceEnvironment(composeText, 'app')
-    .filter(([name, value]) => name.endsWith('JWT_SECRET') && !isPureReference(value))
-    .map(([name, value]) => `${name}=${value}`);
+/**
+ * Every variable whose name contains JWT_SECRET and that carries (or falls back to) a literal value, in the
+ * environment (`service: NAME=value`) or the build arguments (`service build.args: NAME=value`) of any service.
+ */
+export function literalJwtSecrets(composeText: string): string[] {
+  return Object.entries(services(composeText)).flatMap(([service, { environment, build }]) => {
+    const places: [string, Variable[]][] = [
+      [service, variables(environment)],
+      [`${service} build.args`, variables(typeof build === 'object' ? build?.args : undefined)],
+    ];
+    return places.flatMap(([place, entries]) =>
+      entries
+        .filter(([name, value]) => name.includes('JWT_SECRET') && value !== null && !isPureReference(value))
+        .map(([name, value]) => `${place}: ${name}=${value}`)
+    );
+  });
 }
