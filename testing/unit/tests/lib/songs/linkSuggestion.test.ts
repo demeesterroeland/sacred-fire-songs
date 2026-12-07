@@ -17,6 +17,7 @@ import {
   suggestionSegments,
   type LinkSuggestion,
 } from '@/lib/songs/linkSuggestion';
+import en from '@/messages/en';
 
 const row = (over: Partial<LinkSuggestion> = {}): LinkSuggestion => ({
   id: 'r1',
@@ -85,6 +86,14 @@ describe('who acts on a row', () => {
   });
 });
 
+describe('a guest looking at a row', () => {
+  it('gets no action on it', () => {
+    expect(canDecideSuggestion(null, row())).toBe(false);
+    expect(canWithdrawSuggestion(null, row())).toBe(false);
+    expect(canReopenSuggestion(null, row({ status: 'declined' }))).toBe(false);
+  });
+});
+
 describe('normalizeNote', () => {
   it('trims, turns an empty text into no note and refuses more than 280 characters', () => {
     expect(normalizeNote('  Same song  ')).toEqual({ ok: true, value: 'Same song' });
@@ -119,11 +128,17 @@ describe('suggestionError', () => {
     expect(suggestionError({ code, message })).toBe(expected);
     expect(SUGGESTION_ERROR_KEYS[expected as keyof typeof SUGGESTION_ERROR_KEYS]).toMatch(/^suggest\.error\./);
   });
+  it('reads a malformed id as an invalid request, not as a failure of the app', () => {
+    expect(suggestionError({ code: '22P02', message: 'invalid input syntax for type uuid: "abc"' })).toBe('invalid');
+  });
   it('never returns the raw message for an unknown failure', () => {
     expect(suggestionError(null)).toBe('failed');
   });
-  it('has a label key for every status', () => {
+  it('has a label with text for every status', () => {
     expect(Object.keys(SUGGESTION_STATUS_KEYS).sort()).toEqual(['accepted', 'declined', 'open', 'superseded', 'withdrawn']);
+    for (const [status, key] of Object.entries(SUGGESTION_STATUS_KEYS)) {
+      expect(en[key], status).toMatch(/\S/);
+    }
   });
 });
 
@@ -142,6 +157,57 @@ describe('suggestionHints', () => {
   it('a reopened row says it was declined before', () => {
     const reopened = row({ reopened_at: '2026-11-12T10:00:00Z', reviewed_at: '2026-11-10T10:00:00Z' });
     expect(suggestionHints(reopened, [reopened]).declinedBefore).toBe('2026-11-10T10:00:00Z');
+  });
+});
+
+describe('suggestionHints keeps to this pair and this song', () => {
+  const declined = (over: Partial<LinkSuggestion>) => row({ id: 'd', status: 'declined', reviewed_at: '2026-11-09T10:00:00Z', ...over });
+
+  it.each([
+    ['the same song with another target', { source_id: 's1', target_id: 't2' }],
+    ['the same target from another song', { source_id: 's2', target_id: 't1' }],
+    ['the target of this row suggested under a third song', { source_id: 't1', target_id: 's9' }],
+    ['a third song suggested under the source of this row', { source_id: 's9', target_id: 's1' }],
+  ])('a decline of %s is not "declined before"', (_what, pair) => {
+    expect(suggestionHints(row(), [row(), declined(pair)]).declinedBefore).toBeNull();
+  });
+
+  it.each([
+    ['source', { source_id: null }],
+    ['target', { target_id: null }],
+  ])('rows whose %s song is gone are never counted as the same pair', (_side, gone) => {
+    const open = row(gone);
+    expect(suggestionHints(open, [open, declined(gone)]).declinedBefore).toBeNull();
+  });
+
+  it('only a decline counts, not an earlier closed suggestion', () => {
+    const closed = declined({ status: 'superseded' });
+    expect(suggestionHints(row(), [row(), closed]).declinedBefore).toBeNull();
+  });
+
+  it('gives the date of the last decline, in whatever order the rows come', () => {
+    const older = declined({ id: 'old', reviewed_at: '2026-11-02T10:00:00Z' });
+    const newer = declined({ id: 'new', reviewed_at: '2026-11-15T10:00:00Z' });
+    expect(suggestionHints(row(), [older, newer]).declinedBefore).toBe('2026-11-15T10:00:00Z');
+    expect(suggestionHints(row(), [newer, older]).declinedBefore).toBe('2026-11-15T10:00:00Z');
+  });
+
+  it('a reopened row shows a later decline of the same pair rather than its own older one', () => {
+    const reopened = row({ reviewed_at: '2026-11-10T10:00:00Z', reopened_at: '2026-11-16T10:00:00Z' });
+    const later = declined({ reviewed_at: '2026-11-12T10:00:00Z' });
+    expect(suggestionHints(reopened, [reopened, later]).declinedBefore).toBe('2026-11-12T10:00:00Z');
+  });
+
+  it('does not list suggestions of other songs, or decided ones, as "also suggested"', () => {
+    const otherSong = row({ id: 'b', source_id: 's2', target_id: 't2', target_title: 'Elsewhere' });
+    const decided = row({ id: 'c', status: 'declined', target_id: 't3', target_title: 'Said no' });
+    expect(suggestionHints(row(), [row(), otherSong, decided]).alsoSuggested).toEqual([]);
+  });
+
+  it('a decided row shows no "also suggested", whatever is still open for its song', () => {
+    const done = row({ id: 'done', status: 'declined', reviewed_at: '2026-11-09T10:00:00Z' });
+    const open = row({ id: 'b', target_id: 't2', target_title: 'Other' });
+    expect(suggestionHints(done, [done, open]).alsoSuggested).toEqual([]);
   });
 });
 
@@ -185,6 +251,20 @@ describe('notifications', () => {
     expect(suggestionNotificationText('link_suggestion_declined', { source_title: 'A', reason: '  ' }).key).toBe(
       'notifications.linkSuggestionDeclined'
     );
+  });
+});
+
+describe('the bell text of a decline', () => {
+  const declinedText = (reason?: string | null) =>
+    suggestionNotificationText('link_suggestion_declined', { source_title: 'A', reason: reason as string | undefined });
+
+  it.each([undefined, null, '  '])('without a reason (%j) names the song only', (reason) => {
+    expect(declinedText(reason)).toEqual({ key: 'notifications.linkSuggestionDeclined', params: { source: 'A' } });
+  });
+
+  // The sentence around the reason ends with its own period.
+  it('drops the periods at the end of a reason and keeps the ones inside it', () => {
+    expect(declinedText('See no. 65. Another melody...').params.reason).toBe('See no. 65. Another melody');
   });
 });
 
