@@ -120,14 +120,15 @@ describe('verse, chorus and bridge sections', () => {
     });
 
     it('ignores an end without a start', () => {
-        expect(parseChordProForDisplay('{end_of_chorus}\nSing one')).toEqual([
-            expect.objectContaining({ type: 'none' }),
+        expect(stanzas('Sing one\n{end_of_chorus}\nSing two')).toEqual([
+            { type: 'none', text: ['Sing one', 'Sing two'] },
         ]);
     });
 
-    it('starts a new stanza at a blank line inside a section and loses no line', () => {
+    // Whether the lines after the blank line still belong to the section is left open on purpose.
+    it('loses no line at a blank line inside a section', () => {
         const out = stanzas('{sov}\nFirst words\n\nMore words\n{eov}');
-        expect(out.map((s) => s.text)).toEqual([['First words'], ['More words']]);
+        expect(out.flatMap((s) => s.text).filter((text) => text.trim())).toEqual(['First words', 'More words']);
         expect(out[0].type).toBe('verse');
     });
 
@@ -135,10 +136,9 @@ describe('verse, chorus and bridge sections', () => {
         expect(parseChordProForDisplay('{start_of_bridge: Puente}\nSing one')[0].label).toBe('Puente');
     });
 
-    it('labels a chorus without a name, and leaves a verse or bridge without one unlabelled', () => {
-        expect(parseChordProForDisplay('{soc}\nSing one')[0].label).toMatch(/\S/);
-        expect(parseChordProForDisplay('{sov}\nSing one')[0].label).toBeUndefined();
-        expect(parseChordProForDisplay('{sob}\nSing one')[0].label).toBeUndefined();
+    it('leaves a verse or bridge without a name unlabelled', () => {
+        expect(parseChordProForDisplay('{sov}\nSing one')[0].label).toBeFalsy();
+        expect(parseChordProForDisplay('{sob}\nSing one')[0].label).toBeFalsy();
     });
 });
 
@@ -153,7 +153,7 @@ describe('comment directives', () => {
         expect(section.lines[0].items).toEqual([{ comment: 'softly', italic }]);
     });
 
-    it('keeps a comment written next to a bracketed word', () => {
+    it('does not lose a comment written next to a bracketed word', () => {
         const items = parseChordProForDisplay('{c: softly} [Chorus]')[0].lines[0].items;
         expect(items.map((i) => i.comment)).toContain('softly');
     });

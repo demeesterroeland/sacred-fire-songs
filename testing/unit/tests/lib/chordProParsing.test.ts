@@ -127,7 +127,7 @@ describe('telling a chord line from a lyric line', () => {
     expect(convertChordsOverLyricsToChordPro('A ti\nte canto')).toBe('A ti\nte canto');
   });
 
-  it('ignores a remark in brackets behind the chords', () => {
+  it('does not count words that touch a parenthesis when it decides whether a line is chords', () => {
     expect(isChordLine('G (play twice)')).toBe(true);
   });
 

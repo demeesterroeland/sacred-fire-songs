@@ -24,7 +24,7 @@ const ALL = SONGS.map((s) => s.title);
 const listed = (state: Partial<SongFilterState>) =>
   executeFilter(SONGS, songFilterConfig, { status: 'all', ...state }).filteredItems.map((s) => s.title);
 
-/** The state of the song list before anything is chosen (`defaultState` of useSongsFilter). */
+/** The state of the song list before anything is chosen (the main fields of `defaultState` in useSongsFilter). */
 const UNTOUCHED: SongFilterState = {
   status: 'all',
   search: '',
