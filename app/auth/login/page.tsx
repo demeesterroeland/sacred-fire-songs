@@ -5,6 +5,7 @@ import { BackButton } from '@/components/common/BackButton';
 import { LoginForm } from '@/components/login-form';
 import { LOGIN_MODE_COOKIE, resolveLoginMode } from '@/lib/auth/loginMode';
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { continueHref } from '@/lib/auth/registration';
 import { authBackHref } from '@/lib/auth/authBack';
 import { AuthPage } from '@/components/auth/AuthShell';
 
@@ -16,7 +17,8 @@ export default async function Login(props: { searchParams: Promise<{ next?: stri
         supabase.auth.getUser(),
         cookies(),
     ]);
-    if (user) redirect(next);
+    // #845: also the sign-in button after a link was opened twice must not skip the name step.
+    if (user) redirect(continueHref(next));
 
     const initialMode = resolveLoginMode(cookieStore.get(LOGIN_MODE_COOKIE)?.value);
 
