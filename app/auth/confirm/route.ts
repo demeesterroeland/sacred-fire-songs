@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
 import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
+import { siteRedirect } from "@/lib/auth/siteRedirect";
 
 /** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
@@ -64,7 +65,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(getRedirectUrl(baseUrl));
         }
         console.error(`[Auth Confirm] Code exchange error: ${error.message}`);
-        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error)), request.url));
+        return siteRedirect(authErrorPath(knownAuthCode(error)), request.url);
     }
 
     // 2. Handle OTP/Token Hash Verification
@@ -80,12 +81,12 @@ export async function GET(request: NextRequest) {
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
         // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
-        return NextResponse.redirect(new URL(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null), request.url));
+        return siteRedirect(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null), request.url);
     }
 
     // 3. Fallback: No valid params found
     const availableParams = Array.from(searchParams.keys()).join(", ");
     console.error(`[Auth Confirm] Missing params. Available: ${availableParams}`);
 
-    return NextResponse.redirect(new URL(authErrorPath("missing_params"), request.url));
+    return siteRedirect(authErrorPath("missing_params"), request.url);
 }
