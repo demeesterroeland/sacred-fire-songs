@@ -1730,6 +1730,10 @@ Scenario: The owner changes the singer
   Given a singer can hear a private recording because they are its singer
   When the owner removes them as singer
   Then they can no longer hear it
+
+Scenario: Recordings from before
+  Given a private recording was linked to a singer before this change
+  Then it is still not shared with them
 ```
 
 ## Phase 5: Engineering Excellence

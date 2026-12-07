@@ -114,9 +114,9 @@ Without the tick the button stays grey and the recording stays private. **Cancel
 
 The switch is on when you add a new singer. The recording is then shared with the singer: at once when they have an account, otherwise as soon as they sign up with the e-mail address you typed and confirm it. They get a message in the app and find the recording on their profile page and under **Shared with me**. It stays private for everyone else.
 
-- **To stop it:** turn the switch off, use **Revoke** in the Share dialog, or choose another singer or no singer.
+- **To stop it:** turn the switch off, use **Revoke** in the Share dialog (on a public song), or choose another singer or no singer.
 - **Switch off on a private recording:** the singer's name is saved, but they cannot hear the recording and get no invitation e-mail.
-- **Private song:** a recording of a private song cannot be shared, so the singer cannot hear it and no invitation is sent. The dialog says so. Make the song public first, then save the singer again.
+- **Private song:** a recording of a private song cannot be shared, so the singer cannot hear it and no invitation is sent. The dialog says so. Make the song public first, then turn the switch on and save. If you make a song private later, a singer who could already hear the recording still can; turn the switch off to stop that.
 - **Public recording:** everyone can hear it already. With the switch on, the singer can still hear it if you make it private later.
 - Recordings that had a singer before this switch existed are not shared by themselves. Open **Who is singing?**, turn the switch on and save.
 
@@ -151,7 +151,7 @@ A private recording that nobody has seen has no label. A public recording shared
 
 ## Questions people will ask (FAQ seeds)
 
-- *Who can hear my recordings?* Only you, unless you share or publish them.
+- *Who can hear my recordings?* Only you, unless you share or publish them or let the singer listen.
 - *Can the person I shared with keep a copy?* Not through the app (no download button). It is "DRM-lite": it does not stop screen recording.
 - *Why can't I share a recording?* The song is private and you are not its owner.
 - *My recording stopped by itself.* The 3-minute limit.
