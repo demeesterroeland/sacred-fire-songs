@@ -151,6 +151,8 @@ export const VALIDATION_2_FIXTURE_IDS = {
   simplified: 'eeeeeeee-3620-4000-a000-000000000003',
   /** A recording of the member on the Original (review round: a recording link follows its version). */
   recording: 'eeeeeeee-3620-4000-a000-000000000004',
+  /** A public recording of the member, so the "Your recordings" card has both a public and a private count (#838). */
+  publicRecording: 'eeeeeeee-3620-4000-a000-000000000005',
 } as const;
 
 /**
@@ -214,3 +216,12 @@ export const SUGGEST_BADGE_FIXTURE_IDS = {
   ],
 } as const;
 export const SUGGEST_BADGE_TITLES = { hub: 'E2E Badge Hub', source: (i: number) => `E2E Badge Source ${i + 1}` } as const;
+
+/**
+ * Story 6.1.9 / G2.4 (#393, #838): a public song of the member, long enough that auto-scroll is offered, for the
+ * ⋮ menu of a song's owner. Removed by e2e/global-teardown.ts.
+ */
+export const ACTION_BAR_FIXTURE_IDS = {
+  song: 'eeeeeeee-3393-4000-a000-000000000001',
+  version: 'eeeeeeee-3393-4000-a000-000000000002',
+} as const;

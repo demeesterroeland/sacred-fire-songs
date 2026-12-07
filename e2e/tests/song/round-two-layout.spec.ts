@@ -1,7 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
 import pg from 'pg';
-import { ROLES } from '../../fixtures/roles';
+import { createClient } from '@supabase/supabase-js';
+import { listedSongIds } from '../../fixtures/songList';
+import { ROLES, passwordFor } from '../../fixtures/roles';
 import { VALIDATION_2_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 import { openSongMenu, songMenuButton } from '../../fixtures/songMenu';
 
@@ -44,6 +46,13 @@ test.beforeAll(async () => {
          FROM public.profiles p WHERE p.email = $3
        ON CONFLICT (id) DO NOTHING`,
       [IDS.recording, IDS.original, ROLES.member.email],
+    );
+    await client.query(
+      `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed)
+       SELECT $1::uuid, p.id, $2::uuid, 'E2E Validation 2 Public Recording', 'e2e-validation-2/' || $1::text || '.webm', true, true
+         FROM public.profiles p WHERE p.email = $3
+       ON CONFLICT (id) DO UPDATE SET is_public = true, singer_consent_confirmed = true`,
+      [IDS.publicRecording, IDS.original, ROLES.member.email],
     );
   } finally {
     await client.end();
@@ -119,13 +128,36 @@ test.describe('member', () => {
     expect(await size('/library/shared')).toBe(artists);
   });
 
-  test('9: the Your recordings card says recordings, not private songs', async ({ page }) => {
-    await page.goto('/library/smart');
+  test('9: the Your recordings card counts recordings, public and private, not songs', { tag: '@scenario:validation-2-your-recordings-card-true' }, async ({ page }) => {
+    const client = new pg.Client({ connectionString: DATABASE_URL });
+    await client.connect();
+    const counts = async () => {
+      const { rows } = await client.query<{ total: number; public: number }>(
+        `SELECT count(*)::int AS total, (count(*) FILTER (WHERE r.is_public))::int AS public
+           FROM public.user_recordings r JOIN public.profiles p ON p.id = r.user_id WHERE p.email = $1`,
+        [ROLES.member.email],
+      );
+      return rows[0];
+    };
     const card = page.getByRole('link', { name: /Your recordings/ });
-    await expect(card).toBeVisible();
-    await expect(card).not.toContainText(/\btakes?\b|private practice/i);
-    // A count of songs ("23 songs") must not be there; song titles listed on the card may contain the word.
-    await expect(card).not.toContainText(/\d+ songs?\b/i);
+    const heading = card.locator('p').first();
+    const subtitle = card.locator('span.whitespace-nowrap');
+    try {
+      // Other specs add and remove takes of the member meanwhile: reload until the card and the database agree.
+      await expect(async () => {
+        const { total, public: shown } = await counts();
+        expect(shown, 'the fixture has a public recording').toBeGreaterThan(0);
+        expect(total - shown, 'the fixture has a private recording').toBeGreaterThan(0);
+        await page.goto('/library/smart');
+        await expect(subtitle).toHaveText(`${total} recordings · ${shown} public · ${total - shown} private`, { timeout: 3_000 });
+      }).toPass({ timeout: 45_000 });
+    } finally {
+      await client.end();
+    }
+    await expect(heading).toContainText('Your recordings');
+    // The card's own words; the song titles it lists after them may contain "song".
+    for (const part of [heading, subtitle]) await expect(part).not.toContainText(/\bsongs?\b|\btakes?\b|private practice/i);
+    await expect(card).not.toContainText(/private practice|\d+ songs?\b/i);
     await expect(page.getByText(/Your takes/)).toHaveCount(0);
   });
 });
@@ -294,7 +326,7 @@ test.describe('admin', () => {
     await expect(drafts).toContainText(String(own));
   });
 
-  test('7: desktop song buttons: Practice is the one accent, Delete and Edit are neutral', async ({ browser }) => {
+  test('7: desktop song buttons: Practice is the one accent, Delete and Edit are neutral', { tag: '@scenario:validation-2-song-buttons-desktop-neutral-practice' }, async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: ROLES.admin.storage, viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(`/songs/${IDS.song}`);
@@ -315,9 +347,13 @@ test.describe('admin', () => {
         expect(v).not.toBe(danger);
       }
     }
-    // The red appears in the confirmation, not before it.
+    // The red appears in the confirmation, not before it. The song is kept.
     await del.click();
-    await expect(page.getByRole('alertdialog')).toBeVisible();
+    const confirm = page.getByRole('alertdialog');
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByRole('button', { name: 'Yes, Delete' })).toHaveCSS('background-color', danger);
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toHaveCount(0);
     await ctx.close();
   });
 });
@@ -395,31 +431,66 @@ test.describe('member', () => {
 test.describe('admin', () => {
   test.use({ storageState: ROLES.admin.storage });
 
-  test('11 (review): with every member\'s My Favorites readable, the admin\'s favourites list matches the card and the hearts', async ({ page }) => {
+  test('11 (review): with every member\'s My Favorites readable, the admin\'s favourites list matches the card and the hearts', { tag: '@scenario:validation-2-admin-sees-their-own-favourites' }, async ({ page }) => {
+    // Given: the admin can read the My Favorites lists of several members.
+    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: ROLES.admin.email, password: passwordFor('admin') });
+    if (signInError) throw signInError;
+    const { data: readable, error } = await supabase.from('playlists').select('owner_id').eq('title', 'My Favorites');
+    if (error) throw error;
+    expect(new Set((readable ?? []).map((p) => p.owner_id)).size).toBeGreaterThanOrEqual(3);
+
     const client = new pg.Client({ connectionString: DATABASE_URL });
     await client.connect();
-    const own = Number(
+    const favourites = async (mine: boolean) =>
       (
-        await client.query(
-          `SELECT count(*) AS n FROM public.playlist_items i
+        await client.query<{ id: string }>(
+          `SELECT DISTINCT v.composition_id AS id FROM public.playlist_items i
              JOIN public.playlists s ON s.id = i.playlist_id
+             JOIN public.song_versions v ON v.id = i.song_version_id
              JOIN public.profiles p ON p.id = s.owner_id
-            WHERE p.email = $1 AND s.title = 'My Favorites'`,
-          [ROLES.admin.email],
+            WHERE s.title = 'My Favorites' AND (p.email = $1) = $2`,
+          [ROLES.admin.email, mine],
         )
-      ).rows[0].n,
-    );
+      ).rows.map((r) => r.id).sort();
+    const own = await favourites(true);
+    const ofOthersOnly = (await favourites(false)).filter((id) => !own.includes(id));
     await client.end(); // read-only: nothing is written
     const seedNeeds = 'seed needs 1 to 15 own favourites for the admin (fewer than one page)';
-    expect(own, seedNeeds).toBeGreaterThan(0);
-    expect(own, seedNeeds).toBeLessThanOrEqual(15);
+    expect(own.length, seedNeeds).toBeGreaterThan(0);
+    expect(own.length, seedNeeds).toBeLessThanOrEqual(15);
+    expect(ofOthersOnly.length, 'seed needs favourites of other members that the admin does not have').toBeGreaterThan(0);
+
+    // Counts: the Home summary and the Library card.
+    await page.goto('/');
+    await expect(page.locator('[data-testid="library-stat"][data-key="favorites"] p').first()).toHaveText(String(own.length));
     await page.goto('/library/smart');
-    await expect(page.getByRole('link', { name: /Your Favorites/ })).toContainText(own === 1 ? '1 song' : `${own} songs`);
+    await expect(page.getByRole('link', { name: /Your Favorites/ })).toContainText(own.length === 1 ? '1 song' : `${own.length} songs`);
     // Follow the card's own address (a click on a card can land on a title preview inside it when the page is busy).
     const favHref = await page.getByRole('link', { name: /Your Favorites/ }).getAttribute('href');
     expect(favHref).toContain('favorites=true');
+
+    // The list: exactly the admin's own favourites, each with a filled heart.
+    const filled = page.getByTestId('song-row').getByRole('button', { name: 'Remove from favorites' });
     await page.goto(favHref!);
-    await expect(page.getByTestId('song-row')).toHaveCount(own);
+    await expect(page.getByTestId('song-row')).toHaveCount(own.length);
+    expect((await listedSongIds(page)).sort()).toEqual(own);
+    await expect(filled).toHaveCount(own.length);
+
+    // The hearts in the whole list: filled for the admin's own favourites only, not for those of other members.
+    await page.goto('/songs');
+    await expect(filled).toHaveCount(own.length);
+    const hearted = await page
+      .getByTestId('song-row')
+      .filter({ has: page.getByRole('button', { name: 'Remove from favorites' }) })
+      .locator(':scope > a')
+      .evaluateAll((links) => links.map((a) => (a.getAttribute('href') ?? '').replace('/songs/', '')));
+    expect(hearted.sort()).toEqual(own);
+    for (const id of ofOthersOnly.slice(0, 3)) {
+      const row = page.getByTestId('song-row').filter({ has: page.locator(`a[href="/songs/${id}"]`) });
+      // A private song of another member is in the admin's list too, so the row is always there.
+      await expect(row.getByRole('button', { name: 'Add to favorites' })).toHaveAttribute('aria-pressed', 'false');
+    }
   });
 
   test('4 (review): the Drafts link opens exactly the drafts it counts', { tag: '@scenario:validation-2-my-drafts-opens-drafts-counts' }, async ({ page }) => {

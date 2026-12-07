@@ -102,26 +102,49 @@ test.describe('Musician @story-6.1.10', () => {
     await expect(page.getByTestId('song-meta-lines')).toContainText('Key E');
   });
 
-  test('the toolbar keeps 44 px controls inside 390 px (it wraps, never scrolls sideways), clear of the action bar and the lyrics', async ({ page }) => {
-    await openSong(page, longSong);
-    await page.setViewportSize({ width: 390, height: 600 }); // lyrics run below the fold: ▶ is offered
-    await expect(page.getByTestId('autoscroll-toggle')).toBeVisible();
+  test('the toolbar keeps 44 px controls inside 390 px (it wraps, never scrolls sideways), clear of the action bar and the lyrics', { tag: '@scenario:6.1.10-row-44-px-controls-does' }, async ({ page }) => {
+    await openSong(page, longSong); // 390 x 844: the longest seeded song runs below the fold, so ▶ is offered
     const toolbar = page.getByTestId('reader-toolbar');
+    await expect(toolbar.getByRole('switch', { name: 'Chords' })).toBeVisible();
+    await expect(toolbar.locator('button', { hasText: 'A−' })).toBeVisible();
+    await expect(toolbar.locator('button', { hasText: 'A+' })).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: 'Auto-scroll' })).toBeVisible();
+    // The ⋮ menu is in the title bar, not in the toolbar.
+    const menu = page.getByTestId('song-phone-bar').getByRole('button', { name: 'More actions' });
+    await expect(menu).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: 'More actions' })).toHaveCount(0);
+
     const buttons = toolbar.locator('button');
-    // Chords · − · + · A− · A+ · Auto-scroll (#566: the stepper joins the row; its value is plain text at 0; the ⋮ menu is in the title bar)
-    expect(await buttons.count()).toBe(6);
-    const rects = await buttons.evaluateAll((els) =>
-      els.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { top: r.top, height: r.height, left: r.left, right: r.right };
-      }),
-    );
+    // Chords · − · + · A− · A+ · Auto-scroll (#566: the stepper joins the row; its value is plain text at 0)
+    await expect(buttons).toHaveCount(6);
+    const rects = [];
+    for (const control of [...(await buttons.all()), menu]) rects.push((await control.boundingBox())!);
     for (const r of rects) {
       expect(r.height).toBeGreaterThanOrEqual(44);
-      expect(r.left).toBeGreaterThanOrEqual(0);
-      expect(r.right).toBeLessThanOrEqual(390);
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(390);
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.y + r.height).toBeLessThanOrEqual(844);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+    // At most two lines, and the second one starts only where the first is full. The stepper wraps as one group.
+    const row = await toolbar.evaluate((el) => ({
+      right: el.getBoundingClientRect().right,
+      gap: parseFloat(getComputedStyle(el).columnGap) || 0,
+      items: [...el.querySelectorAll(':scope > button, :scope > [role="group"]')].map((item) => {
+        const r = item.getBoundingClientRect();
+        return { middle: Math.round(r.y + r.height / 2), right: r.right, width: r.width };
+      }),
+    }));
+    expect(row.items).toHaveLength(5); // Chords · stepper · A− · A+ · Auto-scroll
+    const lines = [...new Set(row.items.map((item) => item.middle))];
+    expect(lines.length).toBeLessThanOrEqual(2);
+    const wrapped = row.items.findIndex((item) => item.middle !== lines[0]);
+    if (wrapped > 0) {
+      const needed = row.items[wrapped - 1].right + row.gap + row.items[wrapped].width;
+      expect(needed, 'the first control on line 2 does not fit on line 1').toBeGreaterThan(row.right);
+    }
 
     // At rest the toolbar scrolls with the page and the lyrics start below it.
     await expect(page.getByTestId('reader-toolbar-wrap')).toHaveCSS('position', 'static');
@@ -131,14 +154,14 @@ test.describe('Musician @story-6.1.10', () => {
 
     // The last line of the song can be read above the action bar. Scrolling down hides the bar
     // (auto-hide is on by default); a short scroll up brings it back, 20 px away from the end.
+    const bar = page.getByTestId('song-action-bar');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(300); // let the scroll event register before scrolling back up
+    await expect(bar).toHaveAttribute('data-visible', 'false');
     await page.evaluate(() => window.scrollBy(0, -20));
-    await expect(page.getByTestId('song-action-bar')).toHaveAttribute('data-visible', 'true');
-    await page.waitForTimeout(400);
+    await expect(bar).toHaveAttribute('data-visible', 'true');
+    await bar.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished))); // slid back into place
     const last = (await page.getByTestId('lyric-line').last().boundingBox())!;
-    const bar = await box(page, 'song-action-bar');
-    expect(last.y + last.height - 20).toBeLessThanOrEqual(bar.y + 1);
+    expect(last.y + last.height - 20).toBeLessThanOrEqual((await box(page, 'song-action-bar')).y + 1);
   });
 
   test('Auto-scroll: starts, keeps the toolbar under the title bar, pauses on a touch', { tag: '@scenario:6.1.10-auto-scroll-keeps-toolbar-reach' }, async ({ page, hasTouch }) => {

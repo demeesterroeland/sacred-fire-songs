@@ -55,9 +55,9 @@ Feature: UX v2 reader tools
 
   @e2e
   @scenario:6.1.10-row-44-px-controls-does
-  Scenario: One row of 44 px controls that does not cover the lyrics
+  Scenario: 44 px controls that do not cover the lyrics
     Given a seeded song with chords on a 390 x 844 viewport
-    Then the toolbar shows Chords, A−, A+ and Auto-scroll in one row, and the ⋮ menu is in the title bar
+    Then the toolbar shows Chords, A−, A+ and Auto-scroll, on a second line where the first is full, and the ⋮ menu is in the title bar
     And every control is at least 44 px high and inside the viewport
     And the lyrics start below the toolbar and the last line ends above the action bar
 

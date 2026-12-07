@@ -1,10 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
 import { ROLES } from '../../fixtures/roles';
+import { ACTION_BAR_FIXTURE_IDS as OWNED } from '../../fixtures/ids';
+import { openSongMenu } from '../../fixtures/songMenu';
 
 /**
  * Story 6.1.9 / G2.4 (#393): sticky Practice · Playlist · ♥ action bar on the song page (phones).
- * Gherkin: testing/bdd/features/ux-v2-song-action-bar.feature (@e2e). Read-only: seeded public songs only.
+ * Gherkin: testing/bdd/features/ux-v2-song-action-bar.feature (@e2e). Read-only: seeded public songs, and one fixture
+ * song of the member (fixed ids, removed by e2e/global-teardown.ts).
  * The seed's anchor songs always include one public one-version song with media and one without
  * (scripts/db/random-seeder.mjs, pinned by testing/unit/tests/e2e/actionBarSpecNoVacuousSkip.test.ts). A test whose
  * song is missing fails instead of skipping, so the spec can never pass vacuously (#601, #393).
@@ -38,6 +41,21 @@ test.beforeAll(async () => {
     };
     withMedia = await pick(true);
     withoutMedia = await pick(false);
+
+    // The member's own song, long enough that auto-scroll is offered. An old date keeps it out of "Recently added".
+    await client.query(
+      `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, has_chords, has_melody, created_at)
+       SELECT $1::uuid, 'E2E Action Bar Owned Song', 'E2E Author', id, true, false, false, '2025-01-01T00:00:00Z'
+         FROM public.profiles WHERE email = $2
+       ON CONFLICT (id) DO UPDATE SET owner_id = EXCLUDED.owner_id, is_public = true`,
+      [OWNED.song, ROLES.member.email],
+    );
+    await client.query(
+      `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+       SELECT $1::uuid, $2::uuid, 'E2E Version', $3, id FROM public.profiles WHERE email = $4
+       ON CONFLICT (id) DO UPDATE SET content_chordpro = EXCLUDED.content_chordpro`,
+      [OWNED.version, OWNED.song, Array.from({ length: 40 }, (_, i) => `Fire line ${i + 1}`).join('\n'), ROLES.member.email],
+    );
   } finally {
     await client.end();
   }
@@ -90,13 +108,25 @@ test.describe('Member @story-6.1.9', () => {
     await expect(page.getByRole('button', { name: 'Upload File' })).toBeVisible();
   });
 
-  test('the ⋮ menu keeps the song actions and reading tools, but not Practice, Playlist or Favorites', async ({ page }) => {
-    await openSong(page, withoutMedia);
-    await page.getByRole('button', { name: 'More actions' }).first().click();
-    const sheet = page.getByTestId('song-menu-sheet');
-    await expect(sheet.getByRole('button', { name: 'Share Song' })).toBeVisible();
-    for (const gone of [/practice/i, /playlist/i, /liked songs/i]) {
+  test('the ⋮ menu keeps the song actions and reading tools, but not Practice, Playlist or Favorites', { tag: '@scenario:6.1.9-menu-keeps-song-actions-reading' }, async ({ page }) => {
+    await openSong(page, OWNED.song);
+    const sheet = await openSongMenu(page);
+    const share = sheet.getByRole('button', { name: 'Share Song' });
+    const edit = sheet.getByRole('link', { name: 'Edit Song' });
+    const remove = sheet.getByRole('button', { name: 'Delete Song' });
+    const scroll = sheet.getByRole('group', { name: 'Auto-scroll' });
+    const awake = sheet.getByRole('switch', { name: 'Screen stays on' });
+    // Share, Edit and Delete first, then the reading tools and the screen switch.
+    const inOrder = [share, edit, remove, scroll, awake];
+    const tops: number[] = [];
+    for (const item of inOrder) {
+      await expect(item).toBeVisible();
+      tops.push((await item.boundingBox())!.y);
+    }
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    for (const gone of [/practice/i, /playlist/i, /favou?rite/i]) {
       await expect(sheet.getByRole('button', { name: gone })).toHaveCount(0);
+      await expect(sheet.getByRole('link', { name: gone })).toHaveCount(0);
     }
   });
 
@@ -190,10 +220,16 @@ test.describe('Guest @story-6.1.9', () => {
     );
   });
 
-  test('Playlist opens the add-to-playlist gate', async ({ page }) => {
+  test('Playlist opens the add-to-playlist gate with the current path in next=', { tag: '@scenario:6.1.9-guest-taps-playlist' }, async ({ page }) => {
     await openSong(page, withoutMedia);
     await page.getByTestId('song-action-playlist').click();
-    await expect(page.locator('[data-testid="guest-gate"][data-feature="addToPlaylist"]')).toBeVisible();
+    const gate = page.locator('[data-testid="guest-gate"][data-feature="addToPlaylist"]');
+    await expect(gate).toBeVisible();
+    await expect(gate).toContainText('Sign in to add songs to playlists');
+    await expect(gate.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      new RegExp(`/auth/login\\?next=%2Fsongs%2F${withoutMedia}`),
+    );
   });
 
   test('Practice opens the drawer on Listen; Record shows the recorder gate', async ({ page }) => {

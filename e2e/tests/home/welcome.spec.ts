@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { listedSong, listedSongIds, publicSongIdsContaining } from '../../fixtures/songList';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -44,13 +45,23 @@ test.describe('guest', () => {
     await expect(page.locator('#app-navbar').getByRole('textbox')).toHaveCount(1);
   });
 
-  test('searching from Home opens the song list filtered by the term', async ({ page }) => {
+  test('searching from Home opens the song list filtered by the term', { tag: '@scenario:6.1.28-search-from-home' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(page.getByTestId('bottom-nav')).toBeVisible();
     await homeSearch(page).fill('agua');
     await homeSearch(page).press('Enter');
     await expect(page).toHaveURL(/\/songs\?search=agua/);
+
+    // The list shows only songs that contain the term, with the seeded matches and without the seeded non-matches.
+    // Seeded: "agua" in a title, "agua" only in the lyrics, and no "agua" at all.
+    await expect(listedSong(page, 'Espíritu del agua')).toHaveCount(1);
+    await expect(listedSong(page, 'Pachamama')).toHaveCount(1);
+    await expect(listedSong(page, 'Test Key Capo')).toHaveCount(0);
+    const listed = await listedSongIds(page);
+    const matching = await publicSongIdsContaining('agua');
+    expect(listed.filter((id) => !matching.has(id)), 'listed songs that do not contain "agua"').toEqual([]);
+    await expect(page.getByText(`${listed.length} results`, { exact: true })).toBeVisible();
   });
 
   test('focusing the Home search offers the category chips (G7.1 panel)', async ({ page }) => {

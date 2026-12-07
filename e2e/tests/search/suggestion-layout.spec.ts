@@ -162,13 +162,14 @@ test.describe('suggestions panel in the flow @fix-4', () => {
 
 // ── Fix 5: search options use tokens, and a category chip says its name ───────────────────────────────────
 test.describe('search options @fix-5', () => {
-  test('the category chip reads the name, the primary action is the one accent, nothing is red or amber', async ({ page }) => {
+  test('the category chip reads the name, the primary action is the one accent, nothing is red or amber', { tag: '@scenario:validation-1-search-options-use-accent' }, async ({ page }) => {
     await page.goto('/songs?category=spiritual-concepts');
     await page.getByRole('button', { name: /Search options/ }).first().click();
     const chip = page.getByRole('button', { name: /^Category: / });
     await expect(chip).toHaveText(/Category:\s*Spiritual Concepts/);
     await expect(page.getByText('spiritual-concepts')).toHaveCount(0);
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip.locator('svg.lucide-check')).toBeVisible(); // the check mark: selected is not colour alone
 
     const show = page.getByRole('button', { name: 'Show results' });
     expect(await show.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await accentRgb(page));
