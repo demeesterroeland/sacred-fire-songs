@@ -498,9 +498,12 @@ Feature: Songs
       # Anchor "Test Song" guarantees at least one hit
 
     @unit @serverQueries
-    Scenario: Default ordering and pagination
-      Then songs are ordered by created_at descending, then id descending
-      And pages contain 20 songs using a keyset cursor
+    Scenario: The whole song list is loaded, newest first
+      Given more songs than one database request returns, several of them created at the same moment
+      When the song list is loaded, for the server page and again in the browser
+      Then every song is in the list
+      And songs are ordered by created_at descending, then id descending
+      # This is the order of the loaded list; the page then sorts by title unless another sort is chosen
       # The seeder spreads created_at over 400 days, with the anchors as the newest songs
 
     @e2e @performance

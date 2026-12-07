@@ -88,7 +88,7 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending step stubs: two @unit scenarios that wait for an owner decision (#799).
+// Pending step stubs: one @unit scenario that waits for an owner decision (#799).
 // The other steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
 
@@ -108,13 +108,5 @@ When('more than half of the tokens are chords', function () {
 });
 
 Then('the line is merged as chords into the lyric line below it', function () {
-  return 'pending';
-});
-
-Then('songs are ordered by created_at descending, then id descending', function () {
-  return 'pending';
-});
-
-Then('pages contain {int} songs using a keyset cursor', function (_n1: number) {
   return 'pending';
 });

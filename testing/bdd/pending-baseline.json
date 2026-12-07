@@ -4,10 +4,9 @@
     "scenarios": []
   },
   "unit": {
-    "count": 2,
+    "count": 1,
     "scenarios": [
-      "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names",
-      "testing/bdd/features/songs/song.feature :: Default ordering and pagination"
+      "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names"
     ]
   }
 }
