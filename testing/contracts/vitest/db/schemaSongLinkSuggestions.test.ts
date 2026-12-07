@@ -83,7 +83,7 @@ describe('db-schema.sql: song link suggestions (Story 6.2.26)', () => {
   });
 
   it('carries the notification types, audit column and unique open-pair index from the migration', () => {
-    expect(schema).toContain("check (type in ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked'))");
+    expect(schema).toContain("check (type in ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked', 'added_as_singer'))");
     expect(schema).toContain('suggestion_id uuid references public.song_link_suggestions(id) on delete set null');
     expect(schema).toContain("(least(source_id, target_id), greatest(source_id, target_id)) where status = 'open'");
   });

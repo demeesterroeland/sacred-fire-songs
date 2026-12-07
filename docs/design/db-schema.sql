@@ -356,6 +356,7 @@ AS $$
 DECLARE
   v_email text;
   v_profile_name text;
+  v_status text;
   v_linked integer;
   v_owners jsonb;
 BEGIN
@@ -369,7 +370,15 @@ BEGIN
     RETURN 0;
   END IF;
 
-  SELECT nullif(btrim(p.full_name), '') INTO v_profile_name FROM public.profiles p WHERE p.id = p_user_id;
+  SELECT nullif(btrim(p.full_name), ''), p.status
+    INTO v_profile_name, v_status
+    FROM public.profiles p
+   WHERE p.id = p_user_id
+     FOR SHARE;
+
+  IF v_status = 'suspended' THEN
+    RETURN 0;
+  END IF;
 
   WITH linked AS (
     UPDATE public.user_recordings ur
@@ -452,6 +461,12 @@ BEGIN
   DELETE FROM public.notifications n
    WHERE n.actor_id = p_user_id
      AND n.type = 'credited_singer_linked';
+
+  -- The account's own "added as singer" notifications, and the record of when they were sent.
+  DELETE FROM public.notifications n
+   WHERE n.user_id = p_user_id
+     AND n.type = 'added_as_singer';
+  DELETE FROM public.singer_notice_log l WHERE l.singer_id = p_user_id;
 
   RETURN v_restored;
 END;
@@ -1142,29 +1157,7 @@ create policy "Allow owners and recipients to delete shares" on public.recording
   or public.is_recording_owner(recording_id, auth.uid())
 );
 
--- User lookup for sharing and attribution: a name, or a complete e-mail address. It never
--- returns an address.
-create or replace function public.search_users_for_sharing(search_term text)
-returns table (
-  id uuid,
-  full_name text,
-  avatar_url text,
-  is_musician boolean
-) language sql stable security definer set search_path = '' as $$
-  select p.id, p.full_name, p.avatar_url, p.role in ('musician', 'expert')
-    from public.profiles p
-   where auth.uid() is not null
-     and p.id <> auth.uid()
-     and char_length(trim(search_term)) >= 2
-     and (
-       p.full_name ilike ('%' || trim(search_term) || '%')
-       or lower(p.email) = lower(trim(search_term))
-     )
-   order by p.full_name nulls last
-   limit 10;
-$$;
-revoke all on function public.search_users_for_sharing(text) from public, anon;
-grant execute on function public.search_users_for_sharing(text) to authenticated, service_role;
+-- public.search_users_for_sharing is defined near the end of this script: it reads profiles.status.
 
 -- user_recordings.singer_email (an unregistered singer's address) is not selectable through the
 -- API: every other column is. A new user_recordings column must be added to this list.
@@ -1192,7 +1185,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   actor_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
-  type text NOT NULL CONSTRAINT notifications_type_check CHECK (type IN ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked')),
+  type text NOT NULL CONSTRAINT notifications_type_check CHECK (type IN ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked', 'added_as_singer')),
   recording_id uuid REFERENCES public.user_recordings(id) ON DELETE CASCADE,
   composition_id uuid REFERENCES public.compositions(id) ON DELETE CASCADE,
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -4551,6 +4544,7 @@ DECLARE
   v_owner_name text;
   v_member uuid;
   v_linked boolean;
+  v_suspended boolean;
   v_id uuid;
 BEGIN
   IF p_user_id IS NULL OR p_recording_id IS NULL THEN
@@ -4600,15 +4594,26 @@ BEGIN
     RETURN jsonb_build_object('outcome', 'limit');
   END IF;
 
+  -- The address of a suspended account (confirmed or not) is never linked and never mailed (Story 3.6.12).
+  -- From here on it is handled like an address that was invited already, so the owner cannot tell.
+  v_suspended := EXISTS (
+    SELECT 1 FROM auth.users u
+      JOIN public.profiles p ON p.id = u.id
+     WHERE lower(btrim(u.email)) = v_email
+       AND p.status = 'suspended'
+  );
+
   -- An address that belongs to a confirmed member links that member's profile (the same function the
   -- confirmation trigger uses) and sends nothing. The result is the same shape and wording as for any
   -- other address towards the caller; only this server-side outcome differs.
-  SELECT u.id INTO v_member
-    FROM auth.users u
-   WHERE lower(btrim(u.email)) = v_email
-     AND u.email_confirmed_at IS NOT NULL
-   ORDER BY u.created_at
-   LIMIT 1;
+  IF NOT v_suspended THEN
+    SELECT u.id INTO v_member
+      FROM auth.users u
+     WHERE lower(btrim(u.email)) = v_email
+       AND u.email_confirmed_at IS NOT NULL
+     ORDER BY u.created_at
+     LIMIT 1;
+  END IF;
 
   IF v_member IS NOT NULL THEN
     v_linked := true;
@@ -4656,6 +4661,13 @@ BEGIN
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
     VALUES (p_user_id, p_recording_id, v_email, 'skipped');
     RETURN jsonb_build_object('outcome', 'skipped');
+  END IF;
+
+  -- Where an unknown address would now be invited, a suspended account's address is only recorded.
+  IF v_suspended THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'suppressed', now());
+    RETURN jsonb_build_object('outcome', 'suppressed');
   END IF;
 
   INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
@@ -4723,3 +4735,226 @@ $$;
 
 REVOKE ALL ON FUNCTION public.own_recording_singer_invited(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.own_recording_singer_invited(uuid[]) TO authenticated;
+
+-- ── Story 3.6.12 (#847): no new singer links or shares for suspended accounts ──
+-- Everything a suspended account has stays visible, and existing singer links and shares stay; only
+-- new ones are refused.
+
+-- 1. The singer dialog and the share dialog do not offer a suspended account.
+CREATE OR REPLACE FUNCTION public.search_users_for_sharing(search_term text)
+RETURNS TABLE (
+  id uuid,
+  full_name text,
+  avatar_url text,
+  is_musician boolean
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT p.id, p.full_name, p.avatar_url, p.role IN ('musician', 'expert')
+    FROM public.profiles p
+   WHERE auth.uid() IS NOT NULL
+     AND p.id <> auth.uid()
+     AND p.status = 'active'
+     AND char_length(trim(search_term)) >= 2
+     AND (
+       p.full_name ILIKE ('%' || trim(search_term) || '%')
+       OR lower(p.email) = lower(trim(search_term))
+     )
+   ORDER BY p.full_name NULLS LAST
+   LIMIT 10;
+$$;
+
+-- 2. No new link to a suspended account, whoever writes (app, direct API call, server code).
+--
+-- Used by the guards below. The profile row is locked FOR SHARE, which conflicts with the row lock a
+-- suspension takes: a link and a suspension that happen at the same moment run one after the other. Either
+-- the link is committed first (it is then an existing link) or the suspension is, and the link is refused.
+-- The message does not say why the account cannot be added.
+CREATE OR REPLACE FUNCTION public.fn_require_active_account(p_user_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_status text;
+BEGIN
+  SELECT p.status INTO v_status FROM public.profiles p WHERE p.id = p_user_id FOR SHARE;
+  IF v_status = 'suspended' THEN
+    RAISE EXCEPTION 'This account cannot be added' USING ERRCODE = '42501', HINT = 'account_unavailable';
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_require_active_account(uuid) FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.fn_guard_singer_link()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.singer_profile_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    -- Saving the same singer again is not a new link.
+    IF NEW.singer_profile_id IS NOT DISTINCT FROM OLD.singer_profile_id THEN
+      RETURN NEW;
+    END IF;
+  ELSIF EXISTS (
+    -- An upsert runs this before it finds the existing row.
+    SELECT 1 FROM public.user_recordings ur WHERE ur.id = NEW.id AND ur.singer_profile_id = NEW.singer_profile_id
+  ) THEN
+    RETURN NEW;
+  END IF;
+  PERFORM public.fn_require_active_account(NEW.singer_profile_id);
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_singer_link() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_singer_link ON public.user_recordings;
+CREATE TRIGGER trg_guard_singer_link
+BEFORE INSERT OR UPDATE OF singer_profile_id ON public.user_recordings
+FOR EACH ROW EXECUTE FUNCTION public.fn_guard_singer_link();
+
+CREATE OR REPLACE FUNCTION public.fn_guard_recording_share()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  -- An existing share stays: writing the same pair again is left to the unique constraint.
+  IF EXISTS (
+    SELECT 1 FROM public.recording_shares rs
+     WHERE rs.recording_id = NEW.recording_id AND rs.shared_with_user_id = NEW.shared_with_user_id
+  ) THEN
+    RETURN NEW;
+  END IF;
+  PERFORM public.fn_require_active_account(NEW.shared_with_user_id);
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_recording_share() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_recording_share ON public.recording_shares;
+CREATE TRIGGER trg_guard_recording_share
+BEFORE INSERT OR UPDATE OF recording_id, shared_with_user_id ON public.recording_shares
+FOR EACH ROW EXECUTE FUNCTION public.fn_guard_recording_share();
+
+-- ── Story 4.6.10 (#848): the singer is told about linked recordings ──
+-- The limit: one such notification per owner and singer per 24 hours, so removing and adding somebody again
+-- (or adding them to many recordings one by one) cannot fill their bell. It has its own record because the
+-- singer may dismiss notifications. Private: only the trigger and the functions below read and write it.
+CREATE TABLE IF NOT EXISTS public.singer_notice_log (
+  owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  singer_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  notified_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, singer_id)
+);
+CREATE INDEX IF NOT EXISTS idx_singer_notice_log_singer ON public.singer_notice_log (singer_id);
+
+ALTER TABLE public.singer_notice_log ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.singer_notice_log FROM PUBLIC, anon, authenticated, service_role;
+SELECT public.fn_suspension_write_guard_policies('public.singer_notice_log');
+
+-- One place for every way a link comes about: an owner picks the account (app or direct API call) or the
+-- confirmation of an address links the recordings that credit it (fn_link_credited_recordings). A statement
+-- trigger, so the recordings of one owner that are linked at once give ONE notification.
+-- No recording_id and no composition_id: the notification opens the singer's own profile page, and a
+-- private recording or song is not pointed at.
+CREATE OR REPLACE FUNCTION public.fn_notify_added_as_singer()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_ids uuid[];
+BEGIN
+  -- Only rows whose singer is new. Saving the same singer again is no change.
+  IF TG_OP = 'UPDATE' THEN
+    SELECT array_agg(n.id) INTO v_ids
+      FROM new_rows n
+      JOIN old_rows o ON o.id = n.id
+     WHERE n.singer_profile_id IS NOT NULL
+       AND n.singer_profile_id IS DISTINCT FROM o.singer_profile_id;
+  ELSE
+    SELECT array_agg(n.id) INTO v_ids FROM new_rows n WHERE n.singer_profile_id IS NOT NULL;
+  END IF;
+
+  IF v_ids IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  -- Telling the singer is a courtesy: whatever goes wrong here never blocks saving, linking or a
+  -- confirmation. The block is a subtransaction, so a failed notification does not use up the day's turn.
+  -- The WARNING carries the SQLSTATE only: an error text could contain personal data.
+  BEGIN
+    WITH linked AS (
+      SELECT ur.singer_profile_id AS singer_id,
+             ur.user_id AS owner_id,
+             count(*)::integer AS recording_count,
+             CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
+        FROM public.user_recordings ur
+        LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+       WHERE ur.id = ANY (v_ids)
+         -- Nobody is told about their own choice.
+         AND ur.singer_profile_id <> ur.user_id
+         -- Nothing is sent to a suspended account (a save that keeps such a singer is no new link anyway).
+         AND EXISTS (SELECT 1 FROM public.profiles s WHERE s.id = ur.singer_profile_id AND s.status = 'active')
+       GROUP BY ur.singer_profile_id, ur.user_id
+    ), due AS (
+      -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
+      INSERT INTO public.singer_notice_log AS log (owner_id, singer_id)
+      SELECT l.owner_id, l.singer_id FROM linked l ORDER BY l.owner_id, l.singer_id
+      ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
+        WHERE log.notified_at <= now() - interval '24 hours'
+      RETURNING log.owner_id, log.singer_id
+    )
+    INSERT INTO public.notifications (user_id, actor_id, type, metadata)
+    SELECT l.singer_id,
+           l.owner_id,
+           'added_as_singer',
+           -- No e-mail address in any text; a missing name or title is left out.
+           jsonb_strip_nulls(jsonb_build_object(
+             'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
+             'recording_count', l.recording_count,
+             -- The song is named when all of these recordings are of one song that the singer may open.
+             'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
+           ))
+      FROM linked l
+      JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
+      JOIN public.profiles p ON p.id = l.owner_id
+      LEFT JOIN public.compositions c
+        ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'fn_notify_added_as_singer failed (SQLSTATE %)', SQLSTATE;
+  END;
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_notify_added_as_singer() FROM PUBLIC, anon, authenticated;
+
+-- A trigger with transition tables takes one event and no column list.
+DROP TRIGGER IF EXISTS trg_notify_added_as_singer ON public.user_recordings;
+CREATE TRIGGER trg_notify_added_as_singer
+AFTER UPDATE ON public.user_recordings
+REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows
+FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
+
+DROP TRIGGER IF EXISTS trg_notify_added_as_singer_on_insert ON public.user_recordings;
+CREATE TRIGGER trg_notify_added_as_singer_on_insert
+AFTER INSERT ON public.user_recordings
+REFERENCING NEW TABLE AS new_rows
+FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();

@@ -19,6 +19,11 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const schema = normalise(read('docs/design/db-schema.sql'));
 const migration = normalise(read('supabase/migrations/20261206220000_invite_credited_singer.sql'));
 
+// Story 3.6.12 (#847) redefined the deciding function: the script carries that newest definition.
+const redefined: Record<string, string> = {
+  fn_process_singer_invite: normalise(read('supabase/migrations/20261207010000_no_new_links_to_suspended_accounts.sql')),
+};
+
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
 describe('db-schema.sql: invite a credited singer (Story 3.6.7)', () => {
@@ -27,7 +32,7 @@ describe('db-schema.sql: invite a credited singer (Story 3.6.7)', () => {
     (name) => {
       const inSchema = fn(schema, name);
       expect(inSchema, name).toMatch(/^create or replace function/);
-      expect(inSchema).toBe(fn(migration, name));
+      expect(inSchema).toBe(fn(redefined[name] ?? migration, name));
       expect(inSchema).toContain('security definer');
       expect(inSchema).toContain("set search_path = ''");
     }

@@ -19,6 +19,12 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const schema = normalise(read('docs/design/db-schema.sql'));
 const migration = normalise(read('supabase/migrations/20261206210000_link_credited_recordings.sql'));
 
+// Later migrations that redefined a function: the script carries the newest definition.
+const redefined: Record<string, string> = {
+  fn_link_credited_recordings: normalise(read('supabase/migrations/20261207010000_no_new_links_to_suspended_accounts.sql')),
+  fn_restore_credited_recordings: normalise(read('supabase/migrations/20261207020000_notify_linked_singer.sql')),
+};
+
 const fn = (sql: string, name: string) => sql.match(new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`))?.[0];
 
 describe('db-schema.sql: link credited recordings (Story 3.6.8)', () => {
@@ -27,7 +33,7 @@ describe('db-schema.sql: link credited recordings (Story 3.6.8)', () => {
     (name) => {
       const inSchema = fn(schema, name);
       expect(inSchema, name).toMatch(/^create or replace function/);
-      expect(inSchema).toBe(fn(migration, name));
+      expect(inSchema).toBe(fn(redefined[name] ?? migration, name));
       expect(inSchema).toContain('security definer');
       expect(inSchema).toContain("set search_path = ''");
       expect(inSchema).toContain("set lock_timeout = '2s'");
@@ -62,7 +68,7 @@ describe('db-schema.sql: link credited recordings (Story 3.6.8)', () => {
     expect(schema).toContain(
       'create index if not exists idx_user_recordings_credited_email on public.user_recordings (lower(btrim(singer_email))) where singer_profile_id is null and singer_email is not null'
     );
-    expect(schema).toContain("'credited_singer_linked'))");
+    expect(schema).toContain("'credited_singer_linked', 'added_as_singer'))");
     expect(migration).toContain("'credited_singer_linked'))");
   });
 });
