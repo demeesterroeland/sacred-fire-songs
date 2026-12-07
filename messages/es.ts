@@ -60,6 +60,8 @@ const es: Partial<Record<TranslationKey, string>> = {
   'auth.error.signUpTitle': "Inicia sesión para continuar",
   'auth.error.signUpMayBeConfirmed': "Este enlace no pudo iniciar tu sesión aquí. Puede que tu dirección ya esté confirmada. Intenta iniciar sesión. Si no puedes, regístrate de nuevo para recibir otro enlace.",
   'auth.error.signUpLinkUsed': "Este enlace de registro ha caducado o ya se usó. Intenta primero iniciar sesión: puede que tu dirección ya esté confirmada. Si no puedes, regístrate de nuevo para recibir otro enlace.",
+  'auth.error.signedInAs': 'Has iniciado sesión como {email}. Con «Continuar» sigues en esa cuenta. Para usar otra cuenta, cierra sesión primero.',
+  'auth.error.continue': 'Continuar',
   'auth.error.backToLogin': 'Volver a iniciar sesión',
 
   'auth.signUpSuccess.title': 'Revisa tu correo',

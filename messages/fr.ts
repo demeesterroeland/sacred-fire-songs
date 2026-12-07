@@ -60,6 +60,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'auth.error.signUpTitle': "Connectez-vous pour continuer",
   'auth.error.signUpMayBeConfirmed': "Ce lien n'a pas pu vous connecter ici. Votre adresse est peut-être déjà confirmée. Essayez de vous connecter. Si vous n'y arrivez pas, inscrivez-vous à nouveau pour recevoir un nouveau lien.",
   'auth.error.signUpLinkUsed': "Ce lien d'inscription a expiré ou a déjà été utilisé. Essayez d'abord de vous connecter : votre adresse est peut-être déjà confirmée. Si vous n'y arrivez pas, inscrivez-vous à nouveau pour recevoir un nouveau lien.",
+  'auth.error.signedInAs': 'Vous êtes connecté en tant que {email}. « Continuer » vous laisse dans ce compte. Pour en utiliser un autre, déconnectez-vous d’abord.',
+  'auth.error.continue': 'Continuer',
   'auth.error.backToLogin': "Retour à la connexion",
 
   'auth.signUpSuccess.title': "Vérifie tes e-mails",

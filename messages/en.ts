@@ -58,6 +58,8 @@ const en = {
   'auth.error.signUpTitle': "Sign in to continue",
   'auth.error.signUpMayBeConfirmed': "This link could not sign you in here. Your address may already be confirmed. Try signing in. If you cannot sign in, sign up again to get a new link.",
   'auth.error.signUpLinkUsed': "This sign-up link has expired or was already used. Try signing in first: your address may already be confirmed. If you cannot sign in, sign up again to get a new link.",
+  'auth.error.signedInAs': 'You are signed in as {email}. “Continue” keeps you in that account. To use another account, sign out first.',
+  'auth.error.continue': 'Continue',
   'auth.error.backToLogin': 'Back to Login',
 
   'auth.signUpSuccess.title': 'Check your email',

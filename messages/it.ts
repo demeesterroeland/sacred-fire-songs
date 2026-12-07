@@ -60,6 +60,8 @@ const it: Partial<Record<TranslationKey, string>> = {
   'auth.error.signUpTitle': "Accedi per continuare",
   'auth.error.signUpMayBeConfirmed': "Questo link non ha potuto farti accedere qui. Il tuo indirizzo potrebbe essere già confermato. Prova ad accedere. Se non riesci, registrati di nuovo per ricevere un nuovo link.",
   'auth.error.signUpLinkUsed': "Questo link di registrazione è scaduto o è già stato usato. Prova prima ad accedere: il tuo indirizzo potrebbe essere già confermato. Se non riesci, registrati di nuovo per ricevere un nuovo link.",
+  'auth.error.signedInAs': 'Hai effettuato l’accesso come {email}. Con «Continua» resti in quell’account. Per usarne un altro, esci prima.',
+  'auth.error.continue': 'Continua',
   'auth.error.backToLogin': "Torna all'accesso",
 
   'auth.signUpSuccess.title': 'Controlla la tua email',
