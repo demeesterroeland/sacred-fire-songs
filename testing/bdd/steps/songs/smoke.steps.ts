@@ -111,17 +111,6 @@ Then('the line is merged as chords into the lyric line below it', function () {
   return 'pending';
 });
 
-Then(
-  'every distinct parsed artist has a subcategory under {string} with slug {string} and emoji {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then("the song is linked to each of its artists' subcategories", function () {
-  return 'pending';
-});
-
 Given('songs with various tags', function () {
   return 'pending';
 });
@@ -141,28 +130,6 @@ When('filtering by two tag slugs', function () {
 Then('only songs carrying both tags match', function () {
   return 'pending';
 });
-
-Then('every non-artist subcategory is used by at least one song', function () {
-  return 'pending';
-});
-
-Then(
-  'songs carry between {int} and {int} tags, normally distributed around {int}',
-  function (_n1: number, _n2: number, _n3: number) {
-    return 'pending';
-  }
-);
-
-Then('about one song in twenty carries no tag at all', function () {
-  return 'pending';
-});
-
-Then(
-  'language tags include Spanish, English, Portuguese, Italian and Nahuatl content',
-  function () {
-    return 'pending';
-  }
-);
 
 Then(
   'songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner',
