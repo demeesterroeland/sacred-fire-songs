@@ -20,8 +20,8 @@ Given(
 );
 
 Given('tokens in parentheses and the {string} character are ignored', function (this: ChordLineWorld, bar: string) {
-  // Two chords and one word. Counted as words, the three words in parentheses or the three bars would outnumber them.
-  this.chordLine = `${bar} ${this.chords![0]} (play very softly) ${bar} ${this.chords![1]} ${bar} slowly`;
+  // Two chords and one word. Counted as words, the two words in parentheses or the three bars would stop them being most.
+  this.chordLine = `${bar} ${this.chords![0]} (play softly) ${bar} ${this.chords![1]} ${bar} slowly`;
 });
 
 When('more than half of the tokens are chords', function (this: ChordLineWorld) {
