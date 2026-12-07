@@ -62,8 +62,12 @@ export interface UserRecording {
 export async function getUserRecordings(songVersionId: string): Promise<UserRecording[]> {
   const supabase = createClient();
   const { data: { user }, error: sessionError } = await supabase.auth.getUser();
-  // No answer from the auth server is not the same as signed out.
-  if (sessionError?.name === "AuthRetryableFetchError") throw loadError(sessionError);
+  // No answer, "too many requests" or a server failure is not the same as signed out. A rejected
+  // or missing session is: that visitor gets the public takes.
+  const status = sessionError?.status ?? 0;
+  if (sessionError && (sessionError.name === "AuthRetryableFetchError" || status === 429 || status >= 500)) {
+    throw loadError(sessionError);
+  }
 
   console.log(`[rehearsal] Fetching recordings for songVersionId=${songVersionId}, userId=${user?.id ?? "guest"}`);
 
