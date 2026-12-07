@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { changedInScope, changedLines, annotations, inScope, planRanges, summary, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
-import { readRepoJson } from '../../../support/workflowContract';
+import { changedInScope, changedLines, annotations, inScope, planRanges, runCheck, summary, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
+import { REPO_ROOT, readRepoJson } from '../../../support/workflowContract';
 
 /**
  * Warning-only mutation check of the lines a pull request changes (Story 9.1.12, #694).
@@ -323,5 +323,155 @@ describe('mutation check on changed lines: annotations', () => {
 
     expect(lines.filter((line) => line.startsWith('::warning'))).toHaveLength(10);
     expect(lines.at(-1)).toContain('15 more');
+  });
+});
+
+describe('mutation check on changed lines: a run', () => {
+  const CONFIG = {
+    testRunner: 'vitest',
+    mutate: ['lib/anchor.ts', 'lib/songs/**/*.ts', '!lib/songs/serverQueries.ts'],
+    thresholds: { high: 90, low: 80, break: 80 },
+    concurrency: 3,
+  };
+  const repos: Array<ReturnType<typeof scratchRepo>> = [];
+  afterAll(() => repos.forEach((repo) => repo.remove()));
+
+  function branch(files: Record<string, string[]>) {
+    const repo = scratchRepo();
+    repos.push(repo);
+    repo.write('stryker.config.json', [JSON.stringify(CONFIG)]);
+    repo.write('.gitignore', ['reports/', 'out/']);
+    repo.write('lib/anchor.ts', ['export const anchor = 1;']);
+    repo.write('lib/songs/a.ts', numbered('a'));
+    repo.commit('base');
+    repo.git('checkout', '-q', '-b', 'feat/x');
+    for (const [file, lines] of Object.entries(files)) repo.write(file, lines);
+    repo.write('out/.keep', []);
+    repo.commit('work');
+    return repo;
+  }
+
+  type Config = typeof CONFIG & { reporters: string[]; jsonReporter: { fileName: string }; allowEmpty: boolean };
+  const survivor = { status: 'Survived', replacement: '0', location: at(2, 18, 2, 19) };
+
+  /** Stands in for Stryker: reads the config it is given and writes the JSON report it asks for. */
+  function fakeStryker(repo: ReturnType<typeof scratchRepo>, outcomes: Array<{ code: number; mutants?: unknown[] }>) {
+    const configs: Config[] = [];
+    const runStryker = (configFile: string) => {
+      const config = JSON.parse(readFileSync(path.join(repo.dir, configFile), 'utf8')) as Config;
+      const { code, mutants } = outcomes[configs.length];
+      configs.push(config);
+      if (mutants) {
+        const files = { 'lib/songs/a.ts': { source: numbered('a').join('\n'), mutants } };
+        repo.write(config.jsonReporter.fileName, [JSON.stringify({ files })]);
+      }
+      return code;
+    };
+    return { configs, runStryker };
+  }
+
+  function check(repo: ReturnType<typeof scratchRepo>, runStryker: (configFile: string) => number) {
+    const out: string[] = [];
+    const summaryFile = path.join(repo.dir, 'out/summary.md');
+    const code = runCheck({ cwd: repo.dir, base: 'develop', runStryker, log: (line: string) => out.push(line), env: { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summaryFile } });
+    return { code, out: out.join('\n'), summary: existsSync(summaryFile) ? readFileSync(summaryFile, 'utf8') : '' };
+  }
+
+  it('does not start Stryker when no line in scope changed', () => {
+    const repo = branch({ 'docs/x.md': ['x'] });
+    const { configs, runStryker } = fakeStryker(repo, []);
+
+    const result = check(repo, runStryker);
+
+    expect(result.code).toBe(0);
+    expect(configs).toHaveLength(0);
+    expect(result.summary).toContain('nothing to mutate');
+  });
+
+  it('mutates the changed lines only, with the break value off, and passes with a survivor', () => {
+    const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    const { configs, runStryker } = fakeStryker(repo, [{ code: 0, mutants: [survivor] }]);
+
+    const result = check(repo, runStryker);
+
+    expect(result.code).toBe(0);
+    expect(configs).toHaveLength(1);
+    expect(configs[0].mutate).toEqual(['lib/songs/a.ts:2-2']);
+    expect(configs[0].thresholds).toEqual({ high: 90, low: 80, break: null });
+    expect(configs[0].testRunner).toBe('vitest');
+    expect(configs[0].reporters).toEqual(expect.arrayContaining(['html', 'json']));
+    expect(configs[0].jsonReporter.fileName).toBe('reports/mutation-pr/mutation.json');
+    expect(result.summary).toContain('**1 of 1 mutants**');
+    expect(result.out).toContain('::warning file=lib/songs/a.ts,line=2,');
+    expect(result.out).toContain('lib/songs/a.ts:2  survived  `2` -> `0`');
+  });
+
+  it('fails visibly when Stryker fails, and never calls that all caught', () => {
+    const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    // A report of an earlier run must not be read as the result of this one.
+    repo.write('reports/mutation-pr/mutation.json', [JSON.stringify({ files: {} })]);
+    const { runStryker } = fakeStryker(repo, [{ code: 1 }]);
+
+    const result = check(repo, runStryker);
+
+    expect(result.code).toBe(1);
+    expect(result.summary).toMatch(/Stryker failed/);
+    expect(result.summary).not.toMatch(/were caught|nothing to mutate/);
+  });
+
+  it('runs again with tests of an in-scope file when no test imports the changed ones', () => {
+    // Stryker stops without a report when its initial run finds no test at all.
+    const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    const { configs, runStryker } = fakeStryker(repo, [{ code: 0 }, { code: 0, mutants: [survivor] }]);
+
+    const result = check(repo, runStryker);
+
+    expect(result.code).toBe(0);
+    expect(configs).toHaveLength(2);
+    // A range of zero width: its tests join the run, but nothing in it is mutated.
+    expect(configs[1].mutate).toEqual(['lib/songs/a.ts:2-2', 'lib/anchor.ts:1:0-1:0']);
+    expect(configs[1].allowEmpty).toBe(false);
+    expect(result.summary).toContain('**1 of 1 mutants**');
+  });
+
+  it('fails when there is still no report', () => {
+    const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    const { runStryker } = fakeStryker(repo, [{ code: 0 }, { code: 0 }]);
+
+    const result = check(repo, runStryker);
+
+    expect(result.code).toBe(1);
+    expect(result.summary).toMatch(/Stryker failed/);
+  });
+
+  it('says what it mutates and what it left out before Stryker starts, so a timeout still shows it', () => {
+    const repo = branch({ 'lib/songs/big.ts': numbered('big', 400) });
+    let seen = '';
+    const result = check(repo, () => {
+      seen = readFileSync(path.join(repo.dir, 'out/summary.md'), 'utf8');
+      return 1;
+    });
+
+    expect(result.code).toBe(1);
+    expect(seen).toContain('300 changed lines');
+    expect(seen).toMatch(/Skipped.*line limit/s);
+    expect(decode(seen)).toContain('lib/songs/big.ts:301-400');
+  });
+
+  it('answers --plan from git alone, for the workflow to skip the install', () => {
+    const cli = path.join(REPO_ROOT, 'scripts/cicd/lib/mutationChanged.mjs');
+    const plan = (files: Record<string, string[]>) => {
+      const repo = branch(files);
+      const output = path.join(repo.dir, 'out/output');
+      execFileSync(process.execPath, [cli, '--plan', '--base', 'develop'], {
+        cwd: repo.dir,
+        env: { ...process.env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: path.join(repo.dir, 'out/summary.md') },
+        encoding: 'utf8',
+      });
+      return readFileSync(output, 'utf8');
+    };
+
+    expect(plan({ 'docs/x.md': ['x'] })).toBe('mutate=false\n');
+    expect(plan({ 'lib/songs/a.ts': edit(numbered('a'), 2) })).toBe('mutate=true\n');
   });
 });
