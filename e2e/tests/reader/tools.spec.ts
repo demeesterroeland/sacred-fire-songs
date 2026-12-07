@@ -128,6 +128,24 @@ test.describe('Musician @story-6.1.10', () => {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
+    // At most two lines, and the second one starts only where the first is full. The stepper wraps as one group.
+    const row = await toolbar.evaluate((el) => ({
+      right: el.getBoundingClientRect().right,
+      gap: parseFloat(getComputedStyle(el).columnGap) || 0,
+      items: [...el.querySelectorAll(':scope > button, :scope > [role="group"]')].map((item) => {
+        const r = item.getBoundingClientRect();
+        return { middle: Math.round(r.y + r.height / 2), right: r.right, width: r.width };
+      }),
+    }));
+    expect(row.items).toHaveLength(5); // Chords · stepper · A− · A+ · Auto-scroll
+    const lines = [...new Set(row.items.map((item) => item.middle))];
+    expect(lines.length).toBeLessThanOrEqual(2);
+    const wrapped = row.items.findIndex((item) => item.middle !== lines[0]);
+    if (wrapped > 0) {
+      const needed = row.items[wrapped - 1].right + row.gap + row.items[wrapped].width;
+      expect(needed, 'the first control on line 2 does not fit on line 1').toBeGreaterThan(row.right);
+    }
+
     // At rest the toolbar scrolls with the page and the lyrics start below it.
     await expect(page.getByTestId('reader-toolbar-wrap')).toHaveCSS('position', 'static');
     const t = await box(page, 'reader-toolbar');

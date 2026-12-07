@@ -48,7 +48,7 @@ test.describe('Offline navigation @offline', () => {
     await context.setOffline(true);
     // Client-side navigation, the path that fell back to the browser's error page.
     // Click a corner: the card's overlay link is covered by pills in the middle.
-    await songLink(page).click({ position: { x: 4, y: 4 } });
+    await page.locator(`a[href="${href}"]`).first().click({ position: { x: 4, y: 4 } });
 
     await expect(page.getByRole('heading', { name: en['offline.title'] })).toBeVisible();
     await expect(page).toHaveURL(href!);
@@ -78,7 +78,7 @@ test.describe('Offline navigation @offline', () => {
       expect(href).toMatch(/^\/songs\//);
 
       await context.setOffline(true);
-      await songLink(page).click({ position: { x: 4, y: 4 } });
+      await page.locator(`a[href="${href}"]`).first().click({ position: { x: 4, y: 4 } });
       await expect(page.getByRole('heading', { name: en['offline.title'] })).toBeVisible();
       // The offline page is static: no account data, no sign-in UI.
       await expect(accountMenu).toHaveCount(0);

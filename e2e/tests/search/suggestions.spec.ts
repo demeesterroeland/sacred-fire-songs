@@ -80,13 +80,19 @@ test('category chips narrow the song list and show the selected one', { tag: '@s
   await expect(page).toHaveURL(/\/songs\?.*category=nature/);
   await expect(panel(page)).toHaveCount(0);
 
-  // The list is narrowed to the category: only Nature songs, with a seeded one and without a seeded other one.
+  // The list is narrowed to the category: exactly the Nature songs, with a seeded one and without a seeded other one.
   await expect(listedSong(page, 'Morning Sunrise')).toHaveCount(1);
   await expect(listedSong(page, 'Test Song')).toHaveCount(0);
-  const listed = await listedSongIds(page);
-  const inNature = await publicSongIdsInCategory('nature');
-  expect(listed.filter((id) => !inNature.has(id)), 'listed songs outside Nature').toEqual([]);
-  await expect(page.getByText(`${listed.length} results`, { exact: true })).toBeVisible();
+  // Another spec can add or remove a song between the page load and the query: load the list again then.
+  let loaded = true;
+  await expect(async () => {
+    if (!loaded) await page.reload();
+    loaded = false;
+    await expect(listedSong(page, 'Morning Sunrise')).toHaveCount(1);
+    const listed = await listedSongIds(page);
+    expect([...listed].sort()).toEqual([...(await publicSongIdsInCategory('nature'))].sort());
+    await expect(page.getByText(`${listed.length} results`, { exact: true })).toBeVisible();
+  }).toPass({ timeout: 20_000 });
 
   await field(page).click();
   await expect(nature).toHaveAttribute('aria-pressed', 'true');

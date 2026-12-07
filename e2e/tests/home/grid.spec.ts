@@ -147,7 +147,7 @@ for (const [width, height] of [[1280, 1000], [390, 844]] as const) {
         lib.stats.forEach((stat, i) => {
           const column = g.sections[i < 3 ? 0 : 1];
           expect(stat.text.x, `count ${i + 1} starts in its column`).toBeGreaterThanOrEqual(column.x);
-          expect(stat.text.x, `count ${i + 1} ends in its column`).toBeLessThan(column.x + column.width);
+          expect(stat.text.x + stat.text.width, `count ${i + 1} ends in its column`).toBeLessThanOrEqual(column.x + column.width);
         });
       } else {
         // Two rows of three, each starting on the title inset.

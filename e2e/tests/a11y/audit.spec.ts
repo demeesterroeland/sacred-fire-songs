@@ -660,16 +660,15 @@ test.describe('keyboard and screen reader behaviour', () => {
       const status = page.getByRole('status').filter({ hasText: /Ready to record|Recording\.\.\.|Recording paused|Review your recording/ });
       // In every state, every control in the dialog has an accessible name.
       const expectNamedControls = async (state: string) => {
-        const unnamed = await drawer(page).evaluate((root) =>
-          [...root.querySelectorAll<HTMLElement>('button, [role="button"], input:not([type="file"]), select')]
-            .filter((el) => el.offsetParent !== null && !el.closest('[inert],[aria-hidden="true"]'))
-            .filter((el) => {
-              const name = (el.getAttribute('aria-label') ?? '').trim() || (el.textContent ?? '').trim() || (el.getAttribute('title') ?? '').trim() || (el as HTMLInputElement).labels?.[0]?.textContent?.trim();
-              return !name;
-            })
-            .map((el) => el.outerHTML.slice(0, 120))
-        );
-        expect(unnamed, `controls without a name: ${state}`).toEqual([]);
+        // Only controls in the accessibility tree; the browser names the parts of the audio player itself.
+        const controls = drawer(page).locator('button, [role="button"], input, select').filter({ visible: true });
+        let checked = 0;
+        for (const control of await controls.all()) {
+          if (await control.evaluate((el) => !!el.closest('[inert],[aria-hidden="true"]'))) continue;
+          await expect(control, `a control without a name: ${state}`).toHaveAccessibleName(/\S/);
+          checked++;
+        }
+        expect(checked, `controls checked: ${state}`).toBeGreaterThan(0);
       };
 
       await expect(status).toHaveText(/Ready to record/);
