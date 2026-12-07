@@ -68,7 +68,8 @@ describe('SingerInvitationsList', () => {
     reveal.mockResolvedValue({ ok: true, email: 'singer@example.org' });
     show([invitation()]);
     fireEvent.click(screen.getByRole('button', { name: /Show address/ }));
-    expect(document.activeElement).toBe(await screen.findByText('singer@example.org'));
+    const address = await screen.findByText('singer@example.org');
+    expect(document.activeElement).toBe(address);
   });
 
   it('tells two buttons with the same hidden address apart by song, date and member', () => {
