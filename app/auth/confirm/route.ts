@@ -2,10 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
-import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
+import { authErrorPath, knownAuthCode, INVITE_FLOW, SIGNUP_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 import { configuredOrigin, siteRedirect } from "@/lib/auth/siteRedirect";
-import { finishRegistrationHref } from "@/lib/auth/registration";
+import { afterRegistrationPath, finishRegistrationHref } from "@/lib/auth/registration";
 
 /** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
@@ -48,6 +48,15 @@ export async function GET(request: NextRequest) {
     // #845: a new member is asked for a name first, whatever page the link says to return to.
     const successPath = () => (type === "signup" ? finishRegistrationHref(targetPath()) : targetPath());
 
+    // A sign-up link that cannot sign this browser in (opened elsewhere, or twice) leads to sign-in and keeps the
+    // return page. An invitation link that expired gets its own wording (Story 3.6.9, #714).
+    const failure = (reason: string | null) =>
+        siteRedirect(
+            type === "signup"
+                ? authErrorPath(reason, SIGNUP_FLOW, afterRegistrationPath(targetPath()))
+                : authErrorPath(reason, type === "invite" ? INVITE_FLOW : null),
+        );
+
     // 1. Handle PKCE Code Exchange (Standard Next.js Flow)
     if (code) {
         console.debug(`[Auth Confirm] Exchanging code for session...`);
@@ -56,7 +65,7 @@ export async function GET(request: NextRequest) {
             return siteRedirect(successPath());
         }
         console.error(`[Auth Confirm] Code exchange error: ${error.message}`);
-        return siteRedirect(authErrorPath(knownAuthCode(error)));
+        return failure(knownAuthCode(error));
     }
 
     // 2. Handle OTP/Token Hash Verification
@@ -71,15 +80,14 @@ export async function GET(request: NextRequest) {
             return siteRedirect(successPath());
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
-        // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
-        return siteRedirect(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null));
+        return failure(knownAuthCode(error));
     }
 
     // 3. The auth server refused the link and says why in `error_code`: only a code this app knows is passed on.
     if (searchParams.has("error_code") || searchParams.has("error")) {
         const reason = knownAuthCode({ code: searchParams.get("error_code") });
         console.error(`[Auth Confirm] Link refused by the auth server: ${reason ?? "unknown reason"}`);
-        return siteRedirect(authErrorPath(reason));
+        return failure(reason);
     }
 
     // 4. Fallback: No valid params found

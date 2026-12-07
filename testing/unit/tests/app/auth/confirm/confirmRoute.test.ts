@@ -61,7 +61,7 @@ describe('/auth/confirm', () => {
     const res = await call(`token_hash=old&type=${type}`);
     const location = new URL(res.headers.get('location')!, 'http://localhost:3000');
     expect(location.searchParams.get('reason')).toBe('otp_expired');
-    expect(location.searchParams.has('flow')).toBe(false);
+    expect(location.searchParams.get('flow')).not.toBe('invite');
   });
 
   it('sends a request without a code or token hash to the error page', async () => {

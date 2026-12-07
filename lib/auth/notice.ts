@@ -49,14 +49,22 @@ export function knownAuthCode(error: unknown): string | null {
   return isKnownErrorCode(code) ? code : null;
 }
 
+/** A sign-up confirmation link: its error page sends the person to sign-in first (#715). */
+export const SIGNUP_FLOW = 'signup';
+
 /**
- * The address of the error page, with a known code when there is one, and the kind of link when it is an invitation.
+ * The address of the error page, with a known code when there is one, and the kind of link when it is an invitation
+ * or a sign-up. A sign-up link also keeps the (already validated) page to return to after signing in.
  * The code travels as `reason`, never as `code`: the Supabase browser client treats `?code=` on any page as an
  * authorization code, sends it to the token endpoint and deletes the stored PKCE verifier (#715).
  */
-export function authErrorPath(code: string | null, flow?: typeof INVITE_FLOW | null): string {
-  if (!code) return '/auth/error';
-  return `/auth/error?reason=${encodeURIComponent(code)}${flow === INVITE_FLOW ? `&flow=${INVITE_FLOW}` : ''}`;
+export function authErrorPath(code: string | null, flow?: typeof INVITE_FLOW | typeof SIGNUP_FLOW | null, next?: string | null): string {
+  const params = new URLSearchParams();
+  if (code) params.set('reason', code);
+  if (flow === SIGNUP_FLOW || (flow === INVITE_FLOW && code)) params.set('flow', flow);
+  if (flow === SIGNUP_FLOW && next && next !== '/') params.set('next', next);
+  const query = params.toString();
+  return query ? `/auth/error?${query}` : '/auth/error';
 }
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
