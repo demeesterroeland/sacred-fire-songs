@@ -26,3 +26,15 @@ Feature: The singer knows about linked recordings
     And Bart already set Ana as the singer of a recording
     When Bart saves the same singer again
     Then Ana gets no second notification
+
+  @seed
+  Scenario: Linked after sign-up
+    Given Bart credited "ana@example.org" on 2 recordings
+    When Ana signs up with that address and confirms it
+    Then Ana has one notification that Bart added her as singer on 2 recordings
+
+  @seed
+  Scenario: A new recording that names the singer straight away
+    Given Ana has an account
+    When Bart adds a recording with Ana as its singer
+    Then Ana has one notification that Bart added her as singer

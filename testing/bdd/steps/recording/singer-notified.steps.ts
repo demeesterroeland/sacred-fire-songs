@@ -134,3 +134,37 @@ Then('it names the song', async function (this: object) {
 Then('Ana gets no second notification', async function (this: object) {
   assert.equal((await noticesFor(getState(this).anaId!)).length, 1);
 });
+
+// Not "Bart credited {string} with the e-mail ...": that step belongs to Story 3.6.8.
+Given('Bart credited {string} on {int} recordings', async function (this: object, email: string, count: number) {
+  const db = await seedDb();
+  for (let i = 0; i < count; i++) {
+    const id = await addRecording(this);
+    await db.query(`UPDATE public.user_recordings SET singer_name = 'Ana', singer_email = $2 WHERE id = $1`, [id, email]);
+  }
+});
+
+When('Ana signs up with that address and confirms it', async function (this: object) {
+  const db = await seedDb();
+  const id = await createAuthUser(ANA_EMAIL, false);
+  getState(this).anaId = id;
+  await db.query('UPDATE auth.users SET email_confirmed_at = now() WHERE id = $1', [id]);
+});
+
+Then('Ana has one notification that Bart added her as singer on {int} recordings', async function (this: object, count: number) {
+  const notices = await noticesFor(getState(this).anaId!);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].type, 'added_as_singer');
+  assert.equal(notices[0].metadata.actor_name, await bartName());
+  assert.equal(notices[0].metadata.recording_count, count);
+});
+
+When('Bart adds a recording with Ana as its singer', async function (this: object) {
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  const id = randomUUID();
+  await asOwner(
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_profile_id)
+     VALUES ($1, $2, $3, 'Take', $4, $5)`,
+    [id, owner, await createSong(true), `${owner}/bdd-${id}.webm`, getState(this).anaId],
+  );
+});
