@@ -117,6 +117,22 @@ describe('useAutoScroll', () => {
     overlay.remove();
   });
 
+  // #844: the sheet is a child of its backdrop now. Only the backdrop itself keeps the scroll running.
+  it.each(['touchstart', 'mousedown'])('a %s inside a sheet pauses it, also when the sheet sits in its backdrop', (type) => {
+    const overlay = document.createElement('div');
+    overlay.setAttribute('data-sheet-overlay', '');
+    const btn = document.createElement('button');
+    overlay.appendChild(btn);
+    document.body.appendChild(overlay);
+    const { result } = renderHook(() => useAutoScroll(3));
+    act(() => result.current.toggle());
+    act(() => {
+      btn.dispatchEvent(new Event(type, { bubbles: true }));
+    });
+    expect(result.current.playing).toBe(false);
+    overlay.remove();
+  });
+
   it('stops at the end of the lyrics, before the bottom of the page', () => {
     const end = document.createElement('div');
     end.getBoundingClientRect = () => ({ bottom: 900 }) as DOMRect; // viewport is 800 high
