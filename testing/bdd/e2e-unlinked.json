@@ -1,8 +1,7 @@
 {
-  "count": 27,
+  "count": 26,
   "scenarios": [
     "6.1.36-members-get-same-layout-their",
-    "6.1.37-open-take-song",
     "6.1.7-lyrics-above-fold",
     "6.1.9-guest-taps-playlist",
     "6.1.9-menu-keeps-song-actions-reading",
@@ -31,7 +30,6 @@
   ],
   "reasons": {
     "6.1.36-members-get-same-layout-their": "home/grid.spec.ts covers the member grid. Missing: that 'New songs' is absent, and two rows of three on a phone.",
-    "6.1.37-open-take-song": "profile/playback.spec.ts checks the address after the click (/songs/<id>?recording=<id>), not that the take is selected on the song page.",
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
     "6.1.9-guest-taps-playlist": "The spec does not check the sign-in link's next= parameter.",
     "6.1.9-menu-keeps-song-actions-reading": "The spec checks Share Song and the absences, not every song action the scenario lists.",

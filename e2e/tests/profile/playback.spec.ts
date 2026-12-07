@@ -118,7 +118,7 @@ test('a paused recording plays again from the same button', { tag: '@scenario:6.
   await expect(pause).toBeVisible({ timeout: 10_000 });
 });
 
-test('the play button is a 44 px target and the row opens the song with that take', { tag: '@scenario:6.1.37-play-button-44-px-target' }, async ({ page }) => {
+test('the play button is a 44 px target and the row opens the song with that take', { tag: ['@scenario:6.1.37-play-button-44-px-target', '@scenario:6.1.37-open-take-song'] }, async ({ page }) => {
   await page.goto(`/users/${musicianId}`);
   const play = page.getByRole('button', { name: `Play ${FIRST}` });
   await expect(play).toBeVisible({ timeout: 15_000 });
@@ -128,4 +128,9 @@ test('the play button is a 44 px target and the row opens the song with that tak
 
   await page.getByRole('link', { name: new RegExp(FIRST) }).click();
   await expect(page).toHaveURL(new RegExp(`/songs/${IDS.song}\\?recording=${IDS.first}`), { timeout: 15_000 });
+  // The Practice panel opens with that take selected, and no other one.
+  const takes = page.getByTestId('practice-drawer').locator('[data-recording-id]');
+  await expect(takes.and(page.locator(`[data-recording-id="${IDS.first}"]`))).toBeVisible({ timeout: 15_000 });
+  await expect(takes.and(page.locator('[aria-current="true"]'))).toHaveCount(1);
+  await expect(takes.and(page.locator('[aria-current="true"]'))).toHaveAttribute('data-recording-id', IDS.first);
 });
