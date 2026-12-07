@@ -58,3 +58,55 @@ Feature: The singer can hear the recording
     And the owner makes Carla the singer of a private recording and lets Carla listen
     When the owner makes the recording public
     Then Carla has one message, that the recording was shared
+
+  # ── The owner can stop it ──
+
+  @seed
+  Scenario Outline: The singer loses access
+    Given Carla is a member
+    And the owner makes Carla the singer of a private recording and lets Carla listen
+    When <something ends it>
+    Then Carla cannot hear the recording
+    And Carla has no message about the recording
+
+    Examples:
+      | something ends it                         |
+      | the owner no longer lets the singer listen |
+      | the owner removes the singer               |
+      | the owner picks another singer             |
+
+  @seed
+  Scenario Outline: Ending the share turns the choice off
+    Given Carla is a member
+    And the owner makes Carla the singer of a private recording and lets Carla listen
+    When <somebody> ends the share with Carla
+    And the owner renames the recording
+    Then Carla cannot hear the recording
+    And the recording no longer says that the singer can listen
+    But Carla is the singer of the recording
+
+    Examples:
+      | somebody  |
+      | the owner |
+      | Carla     |
+
+  @seed
+  Scenario: A share made by hand stays when the singer is removed
+    Given Carla is a member
+    And the owner shared a private recording with Carla by hand and made Carla its singer
+    When the owner removes the singer
+    Then Carla can hear the recording
+
+  @seed
+  Scenario: An account that is removed again leaves the invitation as it was
+    Given the owner lets "carla@example.org" listen to a private recording of a public song
+    And Carla creates an account with that address and confirms it
+    When the credit is given back and Carla creates a new account
+    Then Carla can hear the recording
+
+  @seed
+  Scenario: A singer who deletes the account
+    Given Carla is a member
+    And the owner makes Carla the singer of a private recording and lets Carla listen
+    When Carla deletes the account
+    Then the recording has no singer profile and no shares

@@ -155,3 +155,63 @@ Then('Carla has one message, that the recording was shared', async function (thi
 Then('Carla has one message, that Carla was added as singer', async function (this: object) {
   assert.deepEqual(await messages(this), ['added_as_singer']);
 });
+
+// ─── The owner can stop it ───────────────────────────────────────────────────────
+
+When('the owner no longer lets the singer listen', async function (this: object) {
+  await asOwner('UPDATE public.user_recordings SET singer_can_listen = false WHERE id = $1', [getState(this).recordingId]);
+});
+
+When('the owner removes the singer', async function (this: object) {
+  await asOwner('UPDATE public.user_recordings SET singer_profile_id = NULL, singer_can_listen = false WHERE id = $1', [getState(this).recordingId]);
+});
+
+When('the owner picks another singer', async function (this: object) {
+  await asOwner('UPDATE public.user_recordings SET singer_profile_id = $2 WHERE id = $1', [getState(this).recordingId, await profileIdByEmail(OTHER_EMAIL)]);
+});
+
+Then('Carla has no message about the recording', async function (this: object) {
+  assert.deepEqual(await messages(this), []);
+});
+
+When(/^(the owner|Carla) ends the share with Carla$/, async function (this: object, who: string) {
+  const { recordingId, carlaId } = getState(this);
+  await asUser(
+    who === 'Carla' ? carlaId! : await profileIdByEmail(OWNER_EMAIL),
+    'DELETE FROM public.recording_shares WHERE recording_id = $1 AND shared_with_user_id = $2',
+    [recordingId, carlaId],
+  );
+});
+
+When('the owner renames the recording', async function (this: object) {
+  await asOwner(`UPDATE public.user_recordings SET recording_name = 'New name' WHERE id = $1`, [getState(this).recordingId]);
+});
+
+Given('the owner shared a private recording with Carla by hand and made Carla its singer', async function (this: object) {
+  await addRecording(this);
+  await asOwner('INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES ($1, $2)', [getState(this).recordingId, getState(this).carlaId]);
+  await makeCarlaTheSinger(this, false);
+});
+
+When('the credit is given back and Carla creates a new account', async function (this: object) {
+  const db = await seedDb();
+  const first = getState(this).carlaId;
+  await db.query('SELECT public.fn_restore_credited_recordings($1, $2)', [first, CARLA_EMAIL]);
+  await db.query('DELETE FROM auth.users WHERE id = $1', [first]);
+  getState(this).carlaId = await createCarla();
+});
+
+When('Carla deletes the account', async function (this: object) {
+  const db = await seedDb();
+  await db.query('DELETE FROM auth.users WHERE id = $1', [getState(this).carlaId]);
+});
+
+Then('the recording has no singer profile and no shares', async function (this: object) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ singer_profile_id: string | null; shares: number }>(
+    `SELECT ur.singer_profile_id, (SELECT count(*)::int FROM public.recording_shares rs WHERE rs.recording_id = ur.id) AS shares
+       FROM public.user_recordings ur WHERE ur.id = $1`,
+    [getState(this).recordingId],
+  );
+  assert.deepEqual(rows, [{ singer_profile_id: null, shares: 0 }]);
+});
