@@ -107,3 +107,39 @@ CREATE TRIGGER trg_notify_added_as_singer_on_insert
 AFTER INSERT ON public.user_recordings
 REFERENCING NEW TABLE AS new_rows
 FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
+
+-- Giving the credit back (the rollback of an admin-created account, 20261206210000) also takes the singer's
+-- own notifications. CREATE OR REPLACE keeps the grants (service_role only).
+CREATE OR REPLACE FUNCTION public.fn_restore_credited_recordings(p_user_id uuid, p_email text)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+SET lock_timeout = '2s'
+AS $$
+DECLARE
+  v_restored integer;
+BEGIN
+  IF p_user_id IS NULL OR nullif(btrim(p_email), '') IS NULL THEN
+    RETURN 0;
+  END IF;
+
+  UPDATE public.user_recordings ur
+     SET singer_profile_id = NULL,
+         singer_email = lower(btrim(p_email))
+   WHERE ur.singer_profile_id = p_user_id;
+  GET DIAGNOSTICS v_restored = ROW_COUNT;
+
+  DELETE FROM public.notifications n
+   WHERE n.actor_id = p_user_id
+     AND n.type = 'credited_singer_linked';
+
+  -- The account's own "added as singer" notifications, and the record of when they were sent.
+  DELETE FROM public.notifications n
+   WHERE n.user_id = p_user_id
+     AND n.type = 'added_as_singer';
+  DELETE FROM public.singer_notice_log l WHERE l.singer_id = p_user_id;
+
+  RETURN v_restored;
+END;
+$$;
