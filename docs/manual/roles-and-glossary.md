@@ -39,7 +39,7 @@
 | Link a duplicate song as a version of another song (song page → ⋮ → **Link as a version of…**; both songs public or both private) | — | — | — | ✅ own songs only (source and target) | ✅ any song |
 | Edit details & links of any song | — | — | — | planned | ✅ |
 | Flag songs, merge duplicates, feature playlists | — | — | — | planned | planned |
-| Admin portal: users overview (view only), catalog edits | — | — | — | — | ✅ |
+| Admin portal: users overview (view only), singer invitations, catalog edits | — | — | — | — | ✅ |
 | Invite, suspend, change the role of users | — | — | — | — | planned |
 
 ## Glossary

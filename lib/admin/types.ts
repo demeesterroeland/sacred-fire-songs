@@ -69,7 +69,7 @@ export const ASSIGNABLE_ROLES = ['member', 'expert', 'gatekeeper', 'admin'] as c
 /** One row of `admin_audit_log` shown on the user detail page (newest first). */
 export interface AdminAuditEntry {
   id: string;
-  /** `role_changed` (Story 3.6.4); `user_suspended` / `user_reactivated` (Story 3.6.3); `user_invited` / `user_created` (Story 3.6.2); `otp_regenerated` (Story 3.6.11); `user_invite_resent` (Story 3.6.9). */
+  /** `role_changed` (Story 3.6.4); `user_suspended` / `user_reactivated` (Story 3.6.3); `user_invited` / `user_created` (Story 3.6.2); `otp_regenerated` (Story 3.6.11); `user_invite_resent` (Story 3.6.9); `singer_invitation_address_viewed` (Story 3.6.13). */
   action: string;
   actor_id: string | null;
   /** Display name of the admin who made the change; null once that account is gone. */

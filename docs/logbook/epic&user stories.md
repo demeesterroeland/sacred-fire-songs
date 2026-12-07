@@ -975,6 +975,8 @@ Scenario: Click a row to open the user's details
 
 **Story 3.6.12: [Implemented]** (#847; follow-up of #276) As an Admin, I want nobody to add a suspended account as singer or share recordings with it, so that no new content is tied to someone who cannot see it or object to it. (Songs, recordings and playlists stay visible and existing links and shares stay; the account is not offered in the singer and share search and the database refuses a new singer link or share; crediting its address links nothing, sends nothing and looks like any other address; reactivation links the recordings that credit it and tells the admin when that fails; a member who tries to link a suspended account can tell that it cannot be added; executable spec `testing/bdd/features/admin/suspended-no-new-links.feature`.)
 
+**Story 3.6.13: [Implemented]** (#887; follow-up of #674) As an Admin, I want to see which singers members invited by e-mail and what came of it, so that I can help when an invitation does not arrive and notice misuse. (Read-only page `/admin/singer-invitations` with filter and pages; the address is partly hidden, showing one in full is recorded in the history of the member who invited; song title only, no access to the recording; the privacy text says so; executable spec `testing/bdd/features/admin/admin-singer-invitations.feature`.)
+
 ### Epic 3.7: Multi-Language Support (i18n)
 
 > **Scope:** the app interface (navigation, buttons, forms, messages) is available in English, Dutch, Spanish, Italian, Russian, Quechua (Runasimi), French and Portuguese. Song content (titles, lyrics, artist names, tags) is **not** translated. Executable scenarios: `testing/bdd/features/i18n/i18n.feature` (issue #246).
