@@ -5,7 +5,7 @@ Perform a full consistency audit of all documentation against the codebase and e
 ### Read All Documents
 - `doc/application-analysis&design.md`
 - `doc/epic&user stories.md`
-- `doc/db-schema.sql`
+- `docs/design/db-schema.sql` (generated from the migrations; never edit by hand)
 - `doc/test-cases.md`
 - `doc/user-guide.md`
 - All `doc/screens/screen*.html` files
@@ -16,7 +16,7 @@ Perform a full consistency audit of all documentation against the codebase and e
 - Every public-facing feature must be mentioned in `user-guide.md`.
 
 ### Cross-Reference Data & UI
-- All data fields shown in `screen*.html` mockups must exist in `db-schema.sql`.
+- All data fields shown in `screen*.html` mockups must exist in `db-schema.sql` (or in a migration that `npm run db:schema` has not yet been run for).
 - `db-schema.sql` must support all entities required by the User Stories.
 - Identify UI changes in the codebase not reflected in documentation or mockups.
 

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(110);
+SELECT plan(114);
 
 -- Story 3.6.7 (#674): inviting a credited singer by e-mail. The BDD scenarios
 -- (testing/bdd/features/recording/invite-credited-singer.feature) cover the behaviour in business words;
@@ -240,7 +240,9 @@ INSERT INTO m1_variants VALUES
   (12, 'victim@invite..example.org', 'an empty label in the domain'),
   (13, 'victim@-invite.example.org', 'a label that starts with a dash'),
   (14, 'victim@invite-.example.org', 'a label that ends with a dash'),
-  (15, E'vic\ttim@invite.example.org', 'a tab inside');
+  (15, E'vic\ttim@invite.example.org', 'a tab inside'),
+  (16, 'vic,tim@invite.example.org', 'a comma in the local part'),
+  (17, 'vic tim@invite.example.org', 'a space in the local part');
 SELECT pg_temp.take(('73333333-3333-4333-8333-3333333350' || lpad(n::text, 2, '0'))::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Vic', addr)
   FROM m1_variants;
 SELECT is(
@@ -703,6 +705,23 @@ SELECT throws_ok(
   '42501', NULL, 'a guest cannot finish an invitation'
 );
 RESET ROLE;
+
+-- ── The mailbox key is the address without its "+tag" ──
+-- email_key is what the 30-day rule compares (user+1@x and user+2@x are one mailbox); email_norm keeps the exact
+-- address that is mailed and looked up. A generated column, so no writer can get it wrong.
+INSERT INTO public.singer_invitations (inviter_id, email_norm, status)
+VALUES (NULL, 'key+tag@invite.example.org', 'skipped'), (NULL, 'plain@invite.example.org', 'skipped'),
+       (NULL, 'two+a+b@invite.example.org', 'skipped');
+SELECT is(
+  (SELECT string_agg(email_norm || ' => ' || email_key, ', ' ORDER BY email_norm) FROM public.singer_invitations
+    WHERE email_norm IN ('key+tag@invite.example.org', 'plain@invite.example.org', 'two+a+b@invite.example.org')),
+  'key+tag@invite.example.org => key@invite.example.org, plain@invite.example.org => plain@invite.example.org, two+a+b@invite.example.org => two@invite.example.org',
+  'email_key drops the +tag and nothing else'
+);
+SELECT ok(
+  (SELECT a.attgenerated = 's' FROM pg_attribute a WHERE a.attrelid = 'public.singer_invitations'::regclass AND a.attname = 'email_key'),
+  'email_key is a stored generated column'
+);
 
 -- ── A new table with row-level security gets the suspension guard (it has no member policy either way) ──
 SELECT ok(

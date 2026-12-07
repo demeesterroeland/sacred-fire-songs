@@ -9,18 +9,14 @@ const PG_TAP_DIR = path.join(ROOT, 'supabase/tests/database');
 const DATABASE_CONTRACTS = [
   'artistNameNfcMigration.test.ts',
   'recordingColumnGrant.test.ts',
-  'schemaAdminSetUserRole.test.ts',
-  'schemaCatalogEdits.test.ts',
-  'schemaInviteCreditedSinger.test.ts',
-  'schemaLinkCreditedRecordings.test.ts',
+  'schemaCoverage.test.ts',
+  'schemaFunctionRules.test.ts',
+  'schemaInterrupt.test.ts',
   'schemaPatCatalogWrites.test.ts',
-  'schemaSearchFilterCounts.test.ts',
-  'schemaSongLink.test.ts',
-  'schemaSongLinkSuggestions.test.ts',
-  'schemaSongPolicies.test.ts',
-  'schemaSongbookTables.test.ts',
+  'schemaReference.test.ts',
 ];
 const PG_TAP_SUITES = [
+  'api_privileges.test.sql',
   'artists.test.sql',
   'invite_credited_singer.test.sql',
   'link_credited_recordings.test.sql',
