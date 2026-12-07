@@ -324,3 +324,31 @@ describe('after a refusal', () => {
     expect(element.log.slice(-2)).toEqual(['unload', 'load']);
   });
 });
+
+describe('a take the system paused (a phone call, the lock screen)', () => {
+  async function systemPaused() {
+    const ctx = setup({}, [granted('link-1', 300_000), granted('link-2', 700_000)]);
+    await ctx.playback.start();
+    ctx.element.loaded(20);
+    ctx.element.pause(); // not through the app
+    ctx.clock.now = 400_000;
+    return ctx;
+  }
+
+  it('does not start by a jump past the loaded part', async () => {
+    const { element, playback } = await systemPaused();
+    await playback.seek(90);
+    element.loaded(20);
+    expect(element.src).toBe('link-2');
+    expect(element.currentTime).toBe(90);
+    expect(element.paused).toBe(true);
+  });
+
+  it('does not start when the expired link reports an error', async () => {
+    const { element, playback } = await systemPaused();
+    element.error = { code: 2 };
+    await playback.recover();
+    expect(element.src).toBe('link-2');
+    expect(element.paused).toBe(true);
+  });
+});
