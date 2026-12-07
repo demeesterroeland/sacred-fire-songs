@@ -70,11 +70,14 @@ BEGIN
          AND ur.singer_profile_id <> ur.user_id
          -- Nothing is sent to a suspended account (a save that keeps such a singer is no new link anyway).
          AND EXISTS (SELECT 1 FROM public.profiles s WHERE s.id = ur.singer_profile_id AND s.status = 'active')
-         -- Only what the singer can open at this moment, so what their profile page lists. This repeats the
-         -- public part of the read policy on user_recordings. It stands before the turn is taken below.
-         AND ur.is_public = true AND ur.singer_consent_confirmed = true
-         AND EXISTS (SELECT 1 FROM public.song_versions osv JOIN public.compositions oc ON oc.id = osv.composition_id
-                      WHERE osv.id = ur.song_version_id AND oc.is_public = true)
+         -- Only what the singer can open at this moment, so what their profile page lists: the read policy on
+         -- user_recordings (its owner case cannot occur here). It stands before the turn is taken below.
+         AND (
+           (ur.is_public = true AND ur.singer_consent_confirmed = true
+            AND EXISTS (SELECT 1 FROM public.song_versions osv JOIN public.compositions oc ON oc.id = osv.composition_id
+                         WHERE osv.id = ur.song_version_id AND oc.is_public = true))
+           OR public.has_recording_share(ur.id, ur.singer_profile_id)
+         )
        GROUP BY ur.singer_profile_id, ur.user_id
     ), due AS (
       -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
