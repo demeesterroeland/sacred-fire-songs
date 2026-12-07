@@ -138,3 +138,22 @@ describe('/auth/confirm redirect base', () => {
     expect(location.pathname).toBe('/auth/error');
   });
 });
+
+describe('/auth/confirm success redirect', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    verifyOtp.mockResolvedValue({ error: null });
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+    vi.stubEnv('SITE_URL', 'https://songs.example.org');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(['token_hash=abc&type=recovery', 'code=abc&next=/auth/update-password'])(
+    'stays on SITE_URL whatever x-forwarded-host says (%s)',
+    async (query) => {
+      const res = await GET(new NextRequest(`https://0.0.0.0:3000/auth/confirm?${query}`, { headers: { 'x-forwarded-host': 'evil.example' } }));
+      expect(res.headers.get('location')).toBe('https://songs.example.org/auth/update-password');
+    },
+  );
+});
