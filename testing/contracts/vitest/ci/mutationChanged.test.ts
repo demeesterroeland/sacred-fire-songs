@@ -226,14 +226,14 @@ describe('mutation check on changed lines: reading the Stryker report', () => {
         source: 'const a = 1;\nif (a > 0) {\n  go();\n}\n',
         mutants: [
           { status: 'NoCoverage', replacement: '{}', location: at(2, 12, 4, 2) },
-          { status: 'Survived', replacement: 'a >= 0', location: at(2, 5, 2, 10) },
+          { status: 'Survived', static: false, coveredBy: ['0'], replacement: 'a >= 0', location: at(2, 5, 2, 10) },
           { status: 'Killed', replacement: 'a < 0', location: at(2, 5, 2, 10) },
           { status: 'Timeout', replacement: 'true', location: at(2, 5, 2, 10) },
           { status: 'CompileError', replacement: 'x', location: at(1, 1, 1, 2) },
           { status: 'Ignored', replacement: 'x', location: at(1, 1, 1, 2) },
         ],
       },
-      'lib/songs/a.ts': { source: 'x = "é";\r\n', mutants: [{ status: 'Survived', replacement: '""', location: at(1, 5, 1, 8) }] },
+      'lib/songs/a.ts': { source: 'x = "é";\r\n', mutants: [{ status: 'Survived', static: true, replacement: '""', location: at(1, 5, 1, 8) }] },
     },
   };
 
@@ -243,6 +243,13 @@ describe('mutation check on changed lines: reading the Stryker report', () => {
       { file: 'lib/songs/b.ts', line: 2, endLine: 2, original: 'a > 0', mutated: 'a >= 0', status: 'Survived' },
       { file: 'lib/songs/b.ts', line: 2, endLine: 4, original: '{\n  go();\n}', mutated: '{}', status: 'NoCoverage' },
     ]);
+  });
+
+  it('reports a survivor whose code no test ran as without coverage, though Stryker says "Survived"', () => {
+    // Stryker 10 then has no coverage data at all: neither `coveredBy` nor `static`.
+    const unrun = { files: { 'a.ts': { source: 'x', mutants: [{ status: 'Survived', replacement: 'y', location: at(1, 1, 1, 2) }] } } };
+
+    expect(uncaughtMutants(unrun).uncaught.map((m) => m.status)).toEqual(['NoCoverage']);
   });
 
   it('counts the mutants that were tested: caught or not, not the invalid or ignored ones', () => {
@@ -369,7 +376,9 @@ describe('mutation check on changed lines: a run', () => {
   }
 
   type Config = typeof CONFIG & { reporters: string[]; jsonReporter: { fileName: string }; allowEmpty: boolean };
-  const survivor = { status: 'Survived', replacement: '0', location: at(2, 19, 2, 20) };
+  const survivor = { status: 'Survived', static: false, coveredBy: ['0'], replacement: '0', location: at(2, 19, 2, 20) };
+  /** What Stryker writes when no test ran any mutated code: no coverage data at all. */
+  const unrun = { status: 'Survived', replacement: '0', location: at(2, 19, 2, 20) };
 
   /** Stands in for Stryker: reads the config it is given and writes the JSON report it asks for. */
   function fakeStryker(repo: ReturnType<typeof scratchRepo>, outcomes: Array<{ code: number; mutants?: unknown[] }>) {
@@ -439,7 +448,7 @@ describe('mutation check on changed lines: a run', () => {
   it('runs again with tests of an in-scope file when no test imports the changed ones', () => {
     // Stryker stops without a report when its initial run finds no test at all.
     const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
-    const { configs, runStryker } = fakeStryker(repo, [{ code: 0 }, { code: 0, mutants: [survivor] }]);
+    const { configs, runStryker } = fakeStryker(repo, [{ code: 0 }, { code: 0, mutants: [unrun] }]);
 
     const result = check(repo, runStryker);
 
@@ -449,7 +458,6 @@ describe('mutation check on changed lines: a run', () => {
     expect(configs[1].mutate).toEqual(['lib/songs/a.ts:2-2', 'lib/anchor.ts:1:0-1:0']);
     expect(configs[1].allowEmpty).toBe(false);
     expect(result.summary).toContain('**1 of 1 mutants**');
-    // Stryker calls them "Survived" here, but no test imports the code: say what is true.
     expect(result.out).toContain('lib/songs/a.ts:2  no coverage');
     expect(result.summary).toContain('| no coverage |');
   });
