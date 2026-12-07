@@ -7,7 +7,8 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { exchangeCodeForSession } }),
 }));
 
-const { GET } = await import('@/app/auth/callback/route');
+const route = await import('@/app/auth/callback/route');
+const { GET } = route;
 
 const call = (query: string, headers: Record<string, string> = { 'x-forwarded-host': 'evil.example' }) =>
   GET(new Request(`https://0.0.0.0:3000/auth/callback?${query}`, { headers }));
@@ -101,5 +102,16 @@ describe('/auth/callback after a magic link', () => {
 
   it.each(['/auth/update-password', '/auth/finish-registration'])('goes straight to %s', async (next) => {
     expect(await location(`code=abc&next=${next}`)).toBe(next);
+  });
+});
+
+// #715 review: without its own HEAD handler Next.js runs GET for HEAD, which would use up the code.
+describe('/auth/callback asked for headers only', () => {
+  it('answers without exchanging the code', async () => {
+    const head = (route as Record<string, unknown>).HEAD as undefined | (() => Response);
+    expect(typeof head, 'the route has its own HEAD handler').toBe('function');
+    exchangeCodeForSession.mockClear();
+    expect(head!().status).toBe(200);
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 });
