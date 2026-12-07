@@ -111,44 +111,6 @@ Then('the line is merged as chords into the lyric line below it', function () {
   return 'pending';
 });
 
-Then(
-  'the seeded songs include content with comment directives {string} and {string} that are kept, not treated as capo',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Then('content with chorus sections delimited by {string} and {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-Then('content with a {string} directive', function (_s1: string) {
-  return 'pending';
-});
-
-Then(
-  'content with slash chords such as {string} and sharp chords such as {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then('content with blank-line stanza breaks and more than twenty stanzas', function () {
-  return 'pending';
-});
-
-Then('lyrics-only content without any chord', function () {
-  return 'pending';
-});
-
-Then('an empty content string', function () {
-  return 'pending';
-});
-
-Then('a composition without any version at all', function () {
-  return 'pending';
-});
-
 Given('a seeded song of shape {string}', function (_s1: string) {
   return 'pending';
 });
@@ -156,49 +118,6 @@ Given('a seeded song of shape {string}', function (_s1: string) {
 Then(/^has_chords is (true|false) and has_melody is (true|false)$/, function (_b1: string, _b2: string) {
   return 'pending';
 });
-
-Then(
-  'seeded songs use keys including {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string} and no key',
-  function (
-    _k1: string,
-    _k2: string,
-    _k3: string,
-    _k4: string,
-    _k5: string,
-    _k6: string,
-    _k7: string,
-    _k8: string,
-    _k9: string,
-    _k10: string,
-    _k11: string,
-    _k12: string,
-    _k13: string,
-    _k14: string
-  ) {
-    return 'pending';
-  }
-);
-
-Then(
-  'capos range from {int} to {int} and some content carries a {string} directive',
-  function (_n1: number, _n2: number, _s1: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'tunings include {string}, {string}, {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'some songs have a second version such as {string}, {string} or {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
 
 Then(
   'every distinct parsed artist has a subcategory under {string} with slug {string} and emoji {string}',
