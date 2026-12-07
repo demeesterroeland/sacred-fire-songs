@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { useLocale } from '@/context/LocaleContext';
@@ -36,7 +36,7 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
   const address = useRef<HTMLParagraphElement>(null);
 
   // The button is gone once the address is shown: the focus moves to the address instead of the top of the page.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (email) address.current?.focus();
   }, [email]);
 
