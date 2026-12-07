@@ -1,17 +1,15 @@
 // Chore 10.1.16 (#799) — testing/bdd/features/songs/song.feature
 // Rule: Playlists and favorites
-import { After, Given, When, Then } from '@cucumber/cucumber';
+import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { JSDOM } from 'jsdom';
 import { playlistDescription, playlistTitle, safeParse } from '@/lib/validation/schemas';
 import { isSmartPlaylist } from '@/lib/playlists/smartPlaylists';
-import { FAVORITES_TITLE, fetchFavoritesPlaylistId } from '@/lib/playlists/favorites';
-import { mapCompositionToSong } from '@/lib/songs/queries';
-import { useGuestFavorites } from '@/hooks/useGuestFavorites';
+import { fetchFavoriteSongIds } from '@/lib/playlists/favorites';
 import { createFakeSupabase } from '../../../support/fakeSupabase';
 import type { SongBddWorld } from '../../support/world';
 
-// --- Validation: the schemas the playlist server actions parse with ---
+// --- Validation: the schemas the playlist server actions parse with
+// (that the actions refuse: testing/unit/tests/lib/playlists/playlistActionRefusals.test.ts) ---
 
 interface PlaylistWorld extends SongBddWorld {
   playlistErrors?: string[];
@@ -24,7 +22,7 @@ const titleFrom = (cell: string) => {
 };
 
 When(
-  'a playlist is saved with title {string} and a description of {int} characters',
+  'the title {string} and a description of {int} characters are checked for a playlist',
   function (this: PlaylistWorld, title: string, length: number) {
     this.playlistErrors = [
       safeParse(playlistTitle, titleFrom(title)),
@@ -64,104 +62,25 @@ Then('{string} is not', function (title: string) {
 
 interface FavoritesWorld extends SongBddWorld {
   favoritesTitle?: string;
-  storageKey?: string;
-  guest?: Awaited<ReturnType<typeof renderGuestFavorites>>;
 }
-
-const row = (id: string) => ({
-  id,
-  title: id,
-  original_author: null,
-  is_public: true,
-  created_at: '2026-01-01T00:00:00Z',
-  song_versions: [],
-  song_category_map: [],
-});
 
 Given('the member owns a playlist titled {string}', function (this: FavoritesWorld, title: string) {
   this.favoritesTitle = title;
 });
 
-Then('songs in it are mapped with isFavorite true', async function (this: FavoritesWorld) {
-  assert.equal(this.favoritesTitle, FAVORITES_TITLE);
+Then("the songs in it, and no one else's, are the member's favorites", async function (this: FavoritesWorld) {
   // An admin can read another member's "My Favorites" too: only the member's own may count.
+  const playlist = (id: string, owner: string, title = this.favoritesTitle) => ({ id, owner_id: owner, title, created_at: '2026-01-01' });
   const { client } = createFakeSupabase({
     tables: {
-      playlists: [
-        { id: 'theirs', owner_id: 'admin', title: this.favoritesTitle, created_at: '2025-01-01' },
-        { id: 'mine', owner_id: 'member', title: this.favoritesTitle, created_at: '2026-01-01' },
+      playlists: [playlist('theirs', 'admin'), playlist('other', 'member', 'Water Ceremony'), playlist('mine', 'member')],
+      playlist_items: [
+        { id: 'i1', playlist_id: 'mine', song_version_id: 'version-a' },
+        { id: 'i2', playlist_id: 'theirs', song_version_id: 'version-b' },
+        { id: 'i3', playlist_id: 'other', song_version_id: 'version-c' },
       ],
+      song_versions: ['a', 'b', 'c'].map((x) => ({ id: `version-${x}`, composition_id: `song-${x}` })),
     },
   });
-  const playlistId = await fetchFavoritesPlaylistId(client as never, 'member');
-  assert.equal(playlistId, 'mine');
-
-  const songsInPlaylist: Record<string, string[]> = { mine: ['song-a'], theirs: ['song-b'] };
-  const favoriteIds = new Set(songsInPlaylist[playlistId!]);
-  assert.deepEqual(
-    ['song-a', 'song-b'].map((id) => mapCompositionToSong(row(id), favoriteIds).isFavorite),
-    [true, false]
-  );
-});
-
-// --- Favorites of a guest: the real hook, in a jsdom window ---
-
-const DOM_GLOBALS = ['window', 'document', 'localStorage', 'IS_REACT_ACT_ENVIRONMENT'] as const;
-let restoreGlobals: (() => void) | undefined;
-
-function openBrowser() {
-  const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
-  const before = DOM_GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
-  const values = [dom.window, dom.window.document, dom.window.localStorage, true];
-  DOM_GLOBALS.forEach((name, i) =>
-    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value: values[i] })
-  );
-  restoreGlobals = () => {
-    for (const [name, descriptor] of before) {
-      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-      else delete (globalThis as Record<string, unknown>)[name];
-    }
-    dom.window.close();
-  };
-}
-
-/** Loaded after the window exists: React looks for a DOM when it is imported. */
-async function renderGuestFavorites() {
-  const { renderHook, act, cleanup } = await import('@testing-library/react');
-  return { mount: () => renderHook(() => useGuestFavorites()), act, cleanup };
-}
-
-After({ tags: '@useGuestFavorites' }, function (this: FavoritesWorld) {
-  this.guest?.cleanup();
-  restoreGlobals?.();
-  restoreGlobals = undefined;
-});
-
-Given('a guest', async function (this: FavoritesWorld) {
-  openBrowser();
-  this.guest = await renderGuestFavorites();
-});
-
-Then('favorites are stored under the localStorage key {string}', function (this: FavoritesWorld, key: string) {
-  const { mount, act } = this.guest!;
-  const hook = mount();
-  act(() => void hook.result.current.toggle('song-a'));
-  assert.equal(localStorage.getItem(key), JSON.stringify(['song-a']));
-  // A new visit reads them back from that key.
-  assert.deepEqual(mount().result.current.getAll(), ['song-a']);
-  this.storageKey = key;
-});
-
-Then('toggling adds and removes ids, and corrupt JSON yields an empty list', function (this: FavoritesWorld) {
-  const { mount, act } = this.guest!;
-  const key = this.storageKey!;
-  const hook = mount();
-  act(() => void hook.result.current.toggle('song-b'));
-  assert.deepEqual(hook.result.current.getAll(), ['song-a', 'song-b']);
-  act(() => void hook.result.current.toggle('song-a'));
-  assert.deepEqual(hook.result.current.getAll(), ['song-b']);
-  assert.equal(localStorage.getItem(key), JSON.stringify(['song-b']));
-
-  localStorage.setItem(key, '{not json');
-  assert.deepEqual(mount().result.current.getAll(), []);
+  assert.deepEqual([...(await fetchFavoriteSongIds(client as never, 'member'))], ['song-a']);
 });

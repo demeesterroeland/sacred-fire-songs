@@ -54,6 +54,7 @@ Feature: Songs
       Then the title is "Morning Sunrise" and the author is "Shimshai"
       And the key is "C" and the capo is "2"
       And the cleaned content contains no "{key:" or "{capo:" directive
+      And the cleaned content still contains "{subtitle: Another song}"
       # Seeded as anchor "Morning Sunrise"
 
     @unit @chordProParsing
@@ -78,9 +79,11 @@ Feature: Songs
       When the content is converted to ChordPro
       Then the converted content contains "As I went [G]down in the river to pray"
       And the converted content contains "[D]Studying about that [G]good old way"
+      And the converted content contains "don’t"
+      And the final stanza still starts with that lyric line, without chords
       And the page marker "Page 1/3" is kept
       And the song counts as having chords
-      # Fixture DownToTheRiver-chordsOverLyrics.txt; seeded as anchor "Down to the River"
+      # Fixture DownToTheRiver-chordsOverLyrics.txt; a shorter version is seeded as anchor "Down to the River"
 
     @unit @chordProParsing
     Scenario: Chords above lyrics with complex chord names and accented Italian lyrics
@@ -418,7 +421,7 @@ Feature: Songs
 
     @unit @schemas @playlistActions
     Scenario Outline: Playlist validation
-      When a playlist is saved with title "<title>" and a description of <description length> characters
+      When the title "<title>" and a description of <description length> characters are checked for a playlist
       Then the result is <result>
 
       Examples:
@@ -433,13 +436,11 @@ Feature: Songs
       Then "My Favorites", "My Songs", "My Drafts" and "My Recordings" are smart playlists
       And "my favorites" is not
 
-    @unit @queries @useGuestFavorites
-    Scenario: Favorites for members and guests
+    # A guest has no favorites: the heart opens the sign-in gate (auth/guest-gate.feature)
+    @unit @favorites
+    Scenario: A member's favorites are the songs in their own "My Favorites" playlist
       Given the member owns a playlist titled "My Favorites"
-      Then songs in it are mapped with isFavorite true
-      Given a guest
-      Then favorites are stored under the localStorage key "sfs_guest_favorites"
-      And toggling adds and removes ids, and corrupt JSON yields an empty list
+      Then the songs in it, and no one else's, are the member's favorites
 
     @seed
     Scenario: Seeded playlists
@@ -452,7 +453,7 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Search, sorting, pagination and performance
 
-    @unit @songUtils
+    @unit @filterConfig
     Scenario Outline: Filtering songs by text
       Given the songs "Grandmother Earth" (Traditional, Am), "Aguita de la Vida" (Danit, Em) and "Pachamama" (Medicine Family, G)
       When the search text is "<query>"
