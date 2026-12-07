@@ -36,7 +36,7 @@ $$;
 -- Used by the guards below. The profile row is locked FOR SHARE, which conflicts with the row lock a
 -- suspension takes: a link and a suspension that happen at the same moment run one after the other. Either
 -- the link is committed first (it is then an existing link) or the suspension is, and the link is refused.
--- The message does not say why the account cannot be added.
+-- The message names no reason. Only a suspension raises it, so a member who tries the link can infer one.
 CREATE OR REPLACE FUNCTION public.fn_require_active_account(p_user_id uuid)
 RETURNS void
 LANGUAGE plpgsql

@@ -973,7 +973,7 @@ Scenario: Click a row to open the user's details
 
 **Story 3.6.11: [Implemented]** (#766; follow-up of #275) As an Admin, I want to regenerate a one-time password for an existing active user, so that someone who lost access can sign in again without deleting and re-creating their account. (Confirmation dialog on `/admin/users/[id]`, shown once with copy button, `otp_regenerated` audit log without storing the password, self and suspended guards; executable spec `docs/testing/admin-regenerate-otp.feature`.)
 
-**Story 3.6.12: [Implemented]** (#847; follow-up of #276) As an Admin, I want nobody to add a suspended account as singer or share recordings with it, so that no new content is tied to someone who cannot see it or object to it. (Songs, recordings and playlists stay visible and existing links and shares stay; the account is not offered in the singer and share search and the database refuses a new singer link or share; crediting its address links nothing, sends nothing and looks like any other address; reactivation links the recordings that credit it; executable spec `testing/bdd/features/admin/suspended-no-new-links.feature`.)
+**Story 3.6.12: [Implemented]** (#847; follow-up of #276) As an Admin, I want nobody to add a suspended account as singer or share recordings with it, so that no new content is tied to someone who cannot see it or object to it. (Songs, recordings and playlists stay visible and existing links and shares stay; the account is not offered in the singer and share search and the database refuses a new singer link or share; crediting its address links nothing, sends nothing and looks like any other address; reactivation links the recordings that credit it and tells the admin when that fails; a member who tries to link a suspended account can tell that it cannot be added; executable spec `testing/bdd/features/admin/suspended-no-new-links.feature`.)
 
 ### Epic 3.7: Multi-Language Support (i18n)
 
@@ -1677,7 +1677,7 @@ Feature: Plain wording for the singer of a recording
     Then no text a user can see contains the word "attribution"
 ```
 
-**Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking, at most one per owner per day, none for yourself; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
+**Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking or publishing, at most one per owner per day, none for yourself; only recordings you can open count, so a private one is announced when it is published, and each recording once; a later share sends only the share notification; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
 
 ## Phase 5: Engineering Excellence
 
