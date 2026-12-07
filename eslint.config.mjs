@@ -28,6 +28,7 @@ const eslintConfig = defineConfig([
     ".worktrees/**",
     "graphify-out/**",
     "reports/**",
+    ".stryker-tmp/**",
     "playwright-report/**",
     "test-results/**",
     "supabase/.temp/**",
