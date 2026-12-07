@@ -1,10 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/safeNext";
 import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
-import { siteRedirect } from "@/lib/auth/siteRedirect";
+import { configuredOrigin, siteRedirect } from "@/lib/auth/siteRedirect";
 
 /** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
@@ -28,41 +28,28 @@ export async function GET(request: NextRequest) {
 
     const supabase = await createClient();
 
-    // Helper to ensure we have a valid absolute URL for redirection
     // `next` is untrusted: only same-site paths survive (absolute same-origin URLs are reduced to their path).
-    const getRedirectUrl = (baseUrl: string) => {
+    const targetPath = () => {
         let target = next!;
         if (/^https?:\/\//i.test(target)) {
             try {
                 const abs = new URL(target);
-                if (abs.origin !== origin && abs.origin !== baseUrl) return `${baseUrl}/`;
+                if (abs.origin !== origin && abs.origin !== configuredOrigin(process.env.SITE_URL)) return "/";
                 target = abs.pathname + abs.search + abs.hash;
             } catch {
-                return `${baseUrl}/`;
+                return "/";
             }
         }
         // Ensure 'next' starts with /
-        const path = safeNextPath(target.startsWith("/") ? target : `/${target}`);
-        return `${baseUrl}${path}`;
+        return safeNextPath(target.startsWith("/") ? target : `/${target}`);
     };
-
-    const originBase = origin;
-    const forwardedHost = request.headers.get("x-forwarded-host");
-    const isLocalEnv = process.env.NODE_ENV === "development" || origin.includes("localhost");
-
-    let baseUrl = originBase;
-    if (forwardedHost && !isLocalEnv) {
-        baseUrl = `https://${forwardedHost}`;
-    } else if (forwardedHost && isLocalEnv) {
-        baseUrl = `http://${forwardedHost}`;
-    }
 
     // 1. Handle PKCE Code Exchange (Standard Next.js Flow)
     if (code) {
         console.debug(`[Auth Confirm] Exchanging code for session...`);
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (!error) {
-            return NextResponse.redirect(getRedirectUrl(baseUrl));
+            return siteRedirect(targetPath(), request.url);
         }
         console.error(`[Auth Confirm] Code exchange error: ${error.message}`);
         return siteRedirect(authErrorPath(knownAuthCode(error)), request.url);
@@ -77,7 +64,7 @@ export async function GET(request: NextRequest) {
         });
 
         if (!error) {
-            return NextResponse.redirect(getRedirectUrl(baseUrl));
+            return siteRedirect(targetPath(), request.url);
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
         // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
