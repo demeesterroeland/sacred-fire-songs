@@ -20,6 +20,11 @@
 -- migrations make. A real database can give a role more privileges than shown here (for example anon
 -- INSERT, UPDATE, DELETE and TRUNCATE on a table that has a SELECT grant below). Never read a missing
 -- GRANT as no access. Row-level security (the policies below) is what protects the rows, not the grants.
+--
+-- SCOPE: the schema public, plus our policies and triggers on auth and storage, and the storage buckets and
+-- extensions that the migrations create. The other objects of the Supabase-managed schemas are the platform's
+-- and are not shown. The build fails when a migration changes anything else there, or adds a schema, a
+-- publication or a role, so a change this file cannot show never passes the check unseen.
 -- Built with PostgreSQL 17 on the local Supabase stack.
 -- =============================================================================
 

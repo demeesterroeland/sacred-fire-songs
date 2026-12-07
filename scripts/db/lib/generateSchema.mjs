@@ -86,7 +86,7 @@ function run(command, args, { input } = {}) {
       active.delete(child);
       if (code === 0) return resolve(Buffer.concat(out).toString('utf8'));
       const how = signal ? `signal ${signal}` : `exit ${code}`;
-      reject(new Error(`${command} ${args.join(' ')} failed (${how})\n${Buffer.concat(err).toString('utf8')}`));
+      reject(new Error(`${command} ${args.join(' ')} failed (${how})\n${Buffer.concat(err).toString('utf8')}${Buffer.concat(out).toString('utf8').slice(-2000)}`));
     });
   });
 }
