@@ -18,6 +18,8 @@ Found with the pinned Stryker 10.1.1: ranges are `path:first-last`, 1-based, and
 
 Proven locally: a weak test left 4 of 13 mutants of the changed lines uncaught, all on the changed lines; a good test caught 13 of 13 (about 15 seconds each). 149 lines with 214 mutants: 2 minutes 16 seconds with two workers. A failing test gave exit code 1 and "no result". On GitHub this branch itself changes nothing in scope, so only the "nothing to mutate" path runs there.
 
+Review: a branch from before this check is skipped instead of failing on the missing script, the job no longer touches the npm cache when it installs nothing, a git setting of a developer cannot join hunks, and four safeguards that could be removed without a failing test now have one.
+
 ## Time
 
 | Date | Activity | Hours |
