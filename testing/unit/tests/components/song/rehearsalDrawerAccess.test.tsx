@@ -73,3 +73,54 @@ describe('a reference track started in its own player', () => {
     expect(audio.pauseActiveRecording).toHaveBeenCalled();
   });
 });
+
+describe('when the user changes', () => {
+  const user = { id: 'me', role: 'member' };
+
+  async function openSignedIn() {
+    auth.user = user;
+    getUserRecordings.mockResolvedValue([mine]);
+    const queries = client();
+    const view = render(ui(queries));
+    await settle();
+    expect(screen.getAllByText('My secret take').length).toBeGreaterThan(0);
+    return { queries, view };
+  }
+
+  it('the previous list goes, also when the reload fails', async () => {
+    const { queries, view } = await openSignedIn();
+    getUserRecordings.mockRejectedValue(new Error('Could not load the recordings'));
+    // Signing out clears the query cache (hooks/useAuth.tsx).
+    queries.clear();
+    auth.user = null;
+    view.rerender(ui(queries));
+    await settle();
+    // A guest's tabs do not show own takes, but the mini player still held them: the next
+    // member on this device would see whatever the drawer kept.
+    auth.user = { id: 'other', role: 'member' };
+    view.rerender(ui(queries));
+    await settle();
+    expect(screen.queryByText('My secret take')).toBeNull();
+  });
+
+  it('the list is loaded again for another member', async () => {
+    const { queries, view } = await openSignedIn();
+    getUserRecordings.mockResolvedValue([{ ...mine, id: 'r2', recording_name: 'Their take' }]);
+    auth.user = { id: 'other', role: 'member' };
+    view.rerender(ui(queries));
+    await settle();
+    expect(screen.queryByText('My secret take')).toBeNull();
+    expect(screen.getAllByText('Their take').length).toBeGreaterThan(0);
+  });
+
+  it('a list that arrives while the user is still being resolved is kept', async () => {
+    getUserRecordings.mockResolvedValue([mine]);
+    const queries = client();
+    const view = render(ui(queries));
+    await settle();
+    auth.user = user;
+    view.rerender(ui(queries));
+    await settle();
+    expect(screen.getAllByText('My secret take').length).toBeGreaterThan(0);
+  });
+});
