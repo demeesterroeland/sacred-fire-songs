@@ -29,6 +29,12 @@ if [[ -z "$PATTERN" ]]; then
   exit 2
 fi
 
+# grep exits 1 for "no match" and 2 for a pattern it cannot read.
+grep -qE -- "$PATTERN" /dev/null 2>/dev/null || [[ $? -eq 1 ]] || {
+  echo "isolation-guard: denylist is not a valid extended regex. Refusing to continue." >&2
+  exit 2
+}
+
 report() {
   # $1 = label, stdin = text to scan. Prints matches with the matched text masked.
   local label="$1" hits
