@@ -235,7 +235,7 @@ test('@performance Filter interaction performance', async ({ page }) => {
   await page.locator('button[aria-label="Search options"]').click();
   await page.getByPlaceholder('Search tags or browse categories below...').click();
   // The chip in the tag browser carries the number of songs; the chosen one above the field does not.
-  const chip = page.getByRole('button', { name: new RegExp(`^${rows[0].name} \\d`) });
+  const chip = page.getByRole('button', { name: new RegExp(`^${rows[0].name} \\(\\d+\\)$`) });
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   // A tap outside closes the tag browser, which covers the buttons below it.

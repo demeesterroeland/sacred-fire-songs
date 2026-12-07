@@ -53,6 +53,12 @@ async function startRecording(page: Page) {
   await expect(page.getByRole('status').filter({ hasText: 'Recording...' })).toBeVisible({ timeout: 10_000 });
 }
 
+/** Stop, then wait for the default name: the recorder fills it in just after the field appears. */
+async function stopRecording(page: Page) {
+  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await expect(takeName(page)).toHaveValue(/^Recording - /);
+}
+
 const savedTakes = (db: pg.Client, name: string) =>
   db.query('SELECT id FROM public.user_recordings WHERE recording_name = $1', [name]).then((r) => r.rowCount);
 
@@ -280,7 +286,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
           // When the member records a take and saves it
           await startRecording(page);
           await expect(page.getByText('00:02', { exact: true })).toBeVisible();
-          await page.getByRole('button', { name: 'Stop recording' }).click();
+          await stopRecording(page);
           await takeName(page).fill(name);
           await page.getByRole('button', { name: 'Save Recording' }).click();
           const row = takeRow(page, name);
@@ -309,7 +315,12 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
           await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0, { timeout: 10_000 });
           await expect.poll(() => savedTakes(db, name)).toBe(0);
         } finally {
-          await db.query('DELETE FROM public.user_recordings WHERE recording_name = $1', [name]);
+          // The seeded takes are parked, so what the member still has on this song is from this test.
+          await db.query(
+            `DELETE FROM public.user_recordings r USING public.song_versions v, public.profiles p
+              WHERE v.id = r.song_version_id AND p.id = r.user_id AND v.composition_id = $1 AND p.email = $2`,
+            [songId, ROLES.member.email]
+          );
           for (const take of parked) {
             await db.query('UPDATE public.user_recordings SET song_version_id = $2 WHERE id = $1', [take.id, take.version]);
           }
@@ -376,7 +387,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
           }
         };
       });
-      await page.getByRole('button', { name: 'Stop recording' }).click();
+      await stopRecording(page);
 
       const name = uniqueName('Practice');
       try {
