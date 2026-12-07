@@ -82,3 +82,24 @@ describe('/auth/callback with an error from the auth server', () => {
     expect(res.headers.get('location')).toBe('/auth/error');
   });
 });
+
+// #845: a magic link is a sign-in too (and creates the account of a new address).
+describe('/auth/callback after a magic link', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('SITE_URL', '');
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const location = async (query: string) => (await call(query)).headers.get('location');
+
+  it('passes the name check with the page to return to', async () => {
+    expect(await location(`code=abc&next=${encodeURIComponent('/songs/abc')}`)).toBe('/auth/continue?next=%2Fsongs%2Fabc');
+    expect(await location('code=abc')).toBe('/auth/continue');
+  });
+
+  it.each(['/auth/update-password', '/auth/finish-registration'])('goes straight to %s', async (next) => {
+    expect(await location(`code=abc&next=${next}`)).toBe(next);
+  });
+});
