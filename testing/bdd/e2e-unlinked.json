@@ -1,11 +1,9 @@
 {
-  "count": 11,
+  "count": 9,
   "scenarios": [
     "6.1.7-lyrics-above-fold",
     "song-filter-modal-offers-least-category",
-    "song-gatekeeper-curates-public-playlists-other",
     "song-guest-sees-public-songs-only",
-    "song-member-can-view-but-not",
     "song-member-creates-playlist",
     "song-page-load-budgets",
     "song-search-feedback",
@@ -16,9 +14,7 @@
   "reasons": {
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
     "song-filter-modal-offers-least-category": "The link was false and is removed: performance.spec.ts clicks the first checkbox only inside `if (isVisible)`, asserts neither the toggle nor the list refresh, and its timing reads the navigation entry of an earlier goto (not the interaction).",
-    "song-gatekeeper-curates-public-playlists-other": "Scenario and app disagree: the scenario says a private playlist shows 'Song Not Found'; the app shows 'Page not found'. Decided Dec 6, 2026: 'Playlist not found'; PR #832 (#830) changes the scenario and public-curation.spec.ts. Link it after #832 merges, and check there that the song was added.",
     "song-guest-sees-public-songs-only": "The /account/settings step is corrected (the sign-in gate shows in place, smoke ACC-01), and smoke LIB-01 shows a song link. Missing: no test asserts that a guest's list has no private songs.",
-    "song-member-can-view-but-not": "The fixture empties the playlist before the test, so 'songs are listed' is not asserted.",
     "song-member-creates-playlist": "The new playlist is not checked in the playlist list.",
     "song-page-load-budgets": "The link was partial and is removed: performance.spec.ts covers the 80-song rows; the 500 and 1000 song rows need another E2E_RANDOM_SONGS_COUNT and CI seeds 80.",
     "song-search-feedback": "search/search.spec.ts covers the spinner on desktop only (skipped on mobile), and 'No songs found' with search=NonExistentSongName123 in the address, reached through the search options dialog ('Show results') and not by typing into the search box.",

@@ -104,7 +104,7 @@ An id has no `@` after its first character, so a link never changes which tests 
 - the allowlist has more entries than the ceiling in the contract test, or an entry without a reason.
 
 `testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids], "reasons": { id: text } }`;
-it holds 11 scenarios today and can only shrink. The reason of an entry says what is missing (which spec exists, which
+it holds 9 scenarios today and can only shrink. The reason of an entry says what is missing (which spec exists, which
 assertion is not there), so that the next PR writes that assertion and not a spec that exists. Never add an entry for
 new work: write the Playwright test, or the scenario is not done. Link only a test that asserts the scenario's *Then*
 steps; a test that proves part of them leaves the scenario on the list.

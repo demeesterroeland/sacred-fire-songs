@@ -471,7 +471,7 @@ describe('the repository: every @e2e scenario is proven by a Playwright test', (
   // is written here as well: growing the list takes a visible change to this constant, which review can refuse, and
   // the `pr-policy` job warns about it (scripts/cicd/lib/e2eAllowlistWarning.mjs). Shrinking lowers it again.
   // 25 when the list was first written; the review of #823 moved 7 scenarios whose links were false or partial to it.
-  const CEILING = 11;
+  const CEILING = 9;
 
   it('does not grow: the list is exactly as long as the ceiling above', () => {
     expect(allowlist.scenarios.length, 'the allowlist grew: write the test instead of listing the scenario').toBeLessThanOrEqual(CEILING);
