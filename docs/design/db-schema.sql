@@ -4767,6 +4767,8 @@ AS $$
    ORDER BY p.full_name NULLS LAST
    LIMIT 10;
 $$;
+REVOKE ALL ON FUNCTION public.search_users_for_sharing(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.search_users_for_sharing(text) TO authenticated, service_role;
 
 -- 2. No new link to a suspended account, whoever writes (app, direct API call, server code).
 --
