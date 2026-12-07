@@ -68,9 +68,9 @@ const active = new Set();
  * Runs a command and resolves with its stdout. Asynchronous on purpose: a synchronous call would hold back every
  * signal until the child ends, so Ctrl-C and SIGTERM could not remove the stack in time.
  */
-function run(command, args, { input } = {}) {
+function run(command, args, { input, env } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { env, stdio: ['pipe', 'pipe', 'pipe'] });
     active.add(child);
     const out = [];
     const err = [];
@@ -95,9 +95,9 @@ function run(command, args, { input } = {}) {
  * `supabase stop` in a process group of its own: Ctrl-C in a terminal goes to the whole foreground group, and it must
  * not kill the command that removes the stack. Resolves with true when the stop succeeded.
  */
-function stopStack(bin, work) {
+function stopStack(bin, work, env) {
   return new Promise((resolve) => {
-    const child = spawn(bin, ['stop', '--no-backup', '--workdir', work], { detached: true, stdio: 'ignore' });
+    const child = spawn(bin, ['stop', '--no-backup', '--workdir', work], { detached: true, env, stdio: 'ignore' });
     child.on('error', () => resolve(false));
     child.on('close', (code) => resolve(code === 0));
   });
@@ -117,6 +117,9 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
   const bin = supabaseBin();
   const projectId = `sfs-schema-${randomBytes(4).toString('hex')}`;
   const container = `supabase_db_${projectId}`;
+  // The CLI lets SUPABASE_PROJECT_ID override the id in config.toml. Always our own id: with the id of another local stack
+  // exported in the shell, the removal at the end would delete that stack and its data.
+  const env = { ...process.env, SUPABASE_PROJECT_ID: projectId };
   const work = mkdtempSync(join(tmpdir(), 'sfs-schema-'));
   let started = false;
   let interrupted = null;
@@ -130,7 +133,7 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
   };
   const step = (command, args, options) => {
     if (interrupted) return Promise.reject(new Error(`interrupted by ${interrupted}`));
-    return run(command, args, options);
+    return run(command, args, { ...options, env });
   };
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
@@ -180,7 +183,7 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
 
   log('removing the throwaway stack');
   let removed = true;
-  if (started) removed = (await stopStack(bin, work)) || (await stopStack(bin, work));
+  if (started) removed = (await stopStack(bin, work, env)) || (await stopStack(bin, work, env));
   rmSync(work, { recursive: true, force: true });
   process.removeListener('SIGINT', onSignal);
   process.removeListener('SIGTERM', onSignal);
