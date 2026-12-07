@@ -124,7 +124,7 @@ export function hasChords(text: string): boolean {
     // 2. Check for Chords-over-Lyrics heuristic
     const lines = text.split('\n');
     // The wider rule, so that whatever the conversion turns into brackets counts before and after it. The database
-    // rule (`public.fn_has_chords`, migration 20261206180000_song_flags_rule_spellings.sql) says the same.
+    // rule (`public.fn_has_chords`, migration 20261207050000_song_flags_rule_bars.sql) says the same.
     return lines.some(line => isLineOfChords(line, BARE_LINE_CHORD));
 }
 
