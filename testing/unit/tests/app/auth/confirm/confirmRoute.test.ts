@@ -182,3 +182,32 @@ describe('/auth/confirm without SITE_URL', () => {
     expect(res.headers.get('location')).toBe('/auth/error?reason=missing_params');
   });
 });
+
+// #715: the auth server sends a link that no longer works back with `error_code` instead of a token or code.
+describe('/auth/confirm with an error from the auth server', () => {
+  const REFUSED = 'error=access_denied&error_description=Email+link+is+invalid+or+has+expired';
+  const target = async (query: string) => new URL((await call(query)).headers.get('location')!, 'http://localhost:3000');
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('shows the message of a known error_code, not missing_params', async () => {
+    const url = await target(`type=recovery&${REFUSED}&error_code=otp_expired`);
+    expect(url.pathname).toBe('/auth/error');
+    expect(url.searchParams.get('reason')).toBe('otp_expired');
+    expect(verifyOtp).not.toHaveBeenCalled();
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+
+  it.each([`${REFUSED}&error_code=made_up_code`, REFUSED, `error_code=${encodeURIComponent('<b>text</b>')}`])(
+    'passes on no unknown code or text (%s)',
+    async (query) => {
+      const url = await target(`type=recovery&${query}`);
+      expect(url.pathname).toBe('/auth/error');
+      expect(url.search).toBe('');
+    },
+  );
+});
