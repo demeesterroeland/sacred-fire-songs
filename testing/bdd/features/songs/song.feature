@@ -72,13 +72,13 @@ Feature: Songs
     @unit @chordProParsing
     Scenario: Chords written on the line above the lyrics (English)
       Given a song whose content has chord names such as "G", "D" and "C" aligned above lyric lines
-      And the content contains whitespace-only separator lines and "Page 1/2" markers
+      And the content contains whitespace-only separator lines and "Page 1/3" markers
       And a lyric line contains the curly apostrophe in "don’t"
       And the final stanza has a lyric line without a chord line above it
       When the content is converted to ChordPro
       Then the converted content contains "As I went [G]down in the river to pray"
       And the converted content contains "[D]Studying about that [G]good old way"
-      And the page marker "Page 1/2" is kept
+      And the page marker "Page 1/3" is kept
       And the song counts as having chords
       # Fixture DownToTheRiver-chordsOverLyrics.txt; seeded as anchor "Down to the River"
 
