@@ -240,13 +240,15 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
     tell('No changed line in the mutation scope (`mutate` in stryker.config.json): nothing to mutate.');
     return 0;
   }
-  if (planOnly) return 0;
+  if (planOnly && mutate) return 0; // the run that follows reports
 
-  const files = new Set(plan.mutate.map((range) => range.slice(0, range.lastIndexOf(':')))).size;
-  tell(`Mutating ${plan.lines} changed line${plan.lines === 1 ? '' : 's'} in ${files} file(s), compared with ${base}.`);
+  if (mutate) {
+    const files = new Set(plan.mutate.map((range) => range.slice(0, range.lastIndexOf(':')))).size;
+    tell(`Mutating ${plan.lines} changed line${plan.lines === 1 ? '' : 's'} in ${files} file(s), compared with ${base}.`);
+  }
   if (plan.skipped.length > 0) {
     log(`Skipped: ${plan.skipped.map((s) => `${plain(s.file)} (${s.why})`).join(', ')}`);
-    say([`**Skipped, not checked** (limit: ${MAX_LINES} lines per run):`, '', ...skippedList(plan.skipped)].join('\n'));
+    say([`**Skipped, not checked** (a run takes at most ${MAX_LINES} changed lines):`, '', ...skippedList(plan.skipped)].join('\n'));
   }
   if (!mutate) return 0;
 
