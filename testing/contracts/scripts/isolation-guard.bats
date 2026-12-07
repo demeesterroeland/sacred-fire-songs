@@ -126,3 +126,27 @@ blocked() {
   hook Bash '{"command":"git commit -m x"}'
   [ "$status" -eq 2 ]
 }
+
+@test "hook: PR text in a file outside the repo is blocked" {
+  printf 'tested on forbidden-example-host\n' > "$TMP/pr body.md"
+  hook Bash "{\"command\":\"gh pr create --title x --body-file '$TMP/pr body.md'\"}"
+  blocked
+  hook PowerShell "{\"command\":\"gh issue comment 1 -F \\\"$TMP/pr body.md\\\"\"}"
+  blocked
+}
+
+@test "hook: an API field or input read from a file is blocked" {
+  printf 'forbidden-example-host\n' > "$TMP/body.md"
+  hook Bash "{\"command\":\"gh api repos/o/r/issues -F body=@$TMP/body.md\"}"
+  blocked
+  hook Bash "{\"command\":\"gh api repos/o/r/issues --input=$TMP/body.md\"}"
+  blocked
+}
+
+@test "hook: a clean or not yet existing text file passes" {
+  printf 'all good\n' > "$TMP/body.md"
+  hook Bash "{\"command\":\"gh pr create --body-file $TMP/body.md\"}"
+  [ "$status" -eq 0 ]
+  hook Bash "{\"command\":\"gh pr create --body-file $TMP/missing.md\"}"
+  [ "$status" -eq 0 ]
+}
