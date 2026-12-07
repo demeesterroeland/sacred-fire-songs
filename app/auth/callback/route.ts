@@ -15,6 +15,9 @@ export async function GET(request: Request) {
         const { error } = await supabase.auth.exchangeCodeForSession(code)
         if (!error) return siteRedirect(next)
         errorCode = knownAuthCode(error)
+    } else {
+        // The auth server refused the link and says why: only a code this app knows is passed on.
+        errorCode = knownAuthCode({ code: searchParams.get('error_code') })
     }
 
     // return the user to an error page with instructions
