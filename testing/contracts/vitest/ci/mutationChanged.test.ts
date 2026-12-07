@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { changedInScope, changedLines, inScope, planRanges } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
+import { changedInScope, changedLines, inScope, planRanges, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
 import { readRepoJson } from '../../../support/workflowContract';
 
 /**
@@ -202,5 +202,47 @@ describe('mutation check on changed lines: what Stryker is asked to mutate', () 
       { file: 'lib/songs/a.ts', ranges: [[13, 19]], why: 'line limit' },
       { file: 'lib/songs/b.ts', ranges: [[5, 6]], why: 'line limit' },
     ]);
+  });
+});
+
+const at = (line: number, column: number, endLine: number, endColumn: number) => ({
+  start: { line, column },
+  end: { line: endLine, column: endColumn },
+});
+
+describe('mutation check on changed lines: reading the Stryker report', () => {
+  const report = {
+    files: {
+      'lib/songs/b.ts': {
+        source: 'const a = 1;\nif (a > 0) {\n  go();\n}\n',
+        mutants: [
+          { status: 'NoCoverage', replacement: '{}', location: at(2, 12, 4, 2) },
+          { status: 'Survived', replacement: 'a >= 0', location: at(2, 5, 2, 10) },
+          { status: 'Killed', replacement: 'a < 0', location: at(2, 5, 2, 10) },
+          { status: 'Timeout', replacement: 'true', location: at(2, 5, 2, 10) },
+          { status: 'CompileError', replacement: 'x', location: at(1, 1, 1, 2) },
+          { status: 'Ignored', replacement: 'x', location: at(1, 1, 1, 2) },
+        ],
+      },
+      'lib/songs/a.ts': { source: 'x = "é";\r\n', mutants: [{ status: 'Survived', replacement: '""', location: at(1, 5, 1, 8) }] },
+    },
+  };
+
+  it('keeps the mutants no test caught, with the code they replaced, in file and line order', () => {
+    expect(uncaughtMutants(report).uncaught).toEqual([
+      { file: 'lib/songs/a.ts', line: 1, endLine: 1, original: '"é"', mutated: '""', status: 'Survived' },
+      { file: 'lib/songs/b.ts', line: 2, endLine: 2, original: 'a > 0', mutated: 'a >= 0', status: 'Survived' },
+      { file: 'lib/songs/b.ts', line: 2, endLine: 4, original: '{\n  go();\n}', mutated: '{}', status: 'NoCoverage' },
+    ]);
+  });
+
+  it('counts the mutants that were tested: caught or not, not the invalid or ignored ones', () => {
+    expect(uncaughtMutants(report).tested).toBe(5);
+  });
+
+  it('refuses a report with a mutant that was never run', () => {
+    const pending = { files: { 'a.ts': { source: 'x', mutants: [{ status: 'Pending', replacement: 'y', location: at(1, 1, 1, 2) }] } } };
+
+    expect(() => uncaughtMutants(pending)).toThrow(/Pending/);
   });
 });
