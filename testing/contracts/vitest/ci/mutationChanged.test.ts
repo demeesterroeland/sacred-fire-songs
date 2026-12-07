@@ -478,6 +478,16 @@ describe('mutation check on changed lines: a run', () => {
     expect(decode(seen)).toContain('lib/songs/big.ts:301-400');
   });
 
+  it('names a file it cannot check, also when the run ends after --plan', () => {
+    const repo = branch({ 'lib/songs/{a,b}.ts': numbered('c', 2) });
+    const summaryFile = path.join(repo.dir, 'out/summary.md');
+
+    const code = runCheck({ cwd: repo.dir, base: 'develop', planOnly: true, log: () => {}, env: { GITHUB_STEP_SUMMARY: summaryFile } });
+
+    expect(code).toBe(0);
+    expect(decode(readFileSync(summaryFile, 'utf8'))).toMatch(/Skipped, not checked[\s\S]*lib\/songs\/\{a,b\}\.ts:1-2.*file name/);
+  });
+
   it('answers --plan from git alone, for the workflow to skip the install', () => {
     const cli = path.join(REPO_ROOT, 'scripts/cicd/lib/mutationChanged.mjs');
     const plan = (files: Record<string, string[]>) => {
