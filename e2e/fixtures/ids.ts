@@ -214,3 +214,12 @@ export const SUGGEST_BADGE_FIXTURE_IDS = {
   ],
 } as const;
 export const SUGGEST_BADGE_TITLES = { hub: 'E2E Badge Hub', source: (i: number) => `E2E Badge Source ${i + 1}` } as const;
+
+/**
+ * Story 6.1.9 / G2.4 (#393, #838): a public song of the member, long enough that auto-scroll is offered, for the
+ * ⋮ menu of a song's owner. Removed by e2e/global-teardown.ts.
+ */
+export const ACTION_BAR_FIXTURE_IDS = {
+  song: 'eeeeeeee-3393-4000-a000-000000000001',
+  version: 'eeeeeeee-3393-4000-a000-000000000002',
+} as const;
