@@ -328,6 +328,14 @@ describe('RecordingAttributionModal: letting the singer listen', () => {
     expect((await save()).singerCanListen).toBeUndefined();
   });
 
+  it('lets the owner stop a share that exists on a song that became private', async () => {
+    open({ ...linked, singer_can_listen: true, shared_with: [{ id: 's1', user_id: 'p-nina', full_name: 'Nina' }] } as UserRecording, { songIsPublic: false });
+    expect(screen.queryByText(en['recording.attribution.canListenPrivateSong'])).toBeNull();
+    expect(isOn()).toBe('true');
+    fireEvent.click(choice()!);
+    expect((await save()).singerCanListen).toBe(false);
+  });
+
   it('saves "no" for an address on a private song', async () => {
     open(unlinked, { songIsPublic: false });
     await act(async () => {});
