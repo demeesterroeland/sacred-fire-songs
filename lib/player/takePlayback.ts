@@ -1,5 +1,6 @@
 // Story 4.6.11 (#849): playback of one take. Somebody else's take is checked at every play
-// press; the audio element and the link request are injected so this runs without a browser.
+// press, and a link that expired is renewed at the same position. The audio element and the
+// link request are injected so this runs without a browser.
 import type { RecordingLink } from "./recordingAccess";
 
 export interface PlayableTake {
@@ -41,8 +42,11 @@ export type PlayOutcome = "started" | "denied" | "unreachable" | "blocked" | "su
 
 /** How long an answer stays good enough to play at once after the browser blocked the start. */
 const BLOCKED_RETRY_MS = 10_000;
+/** A link this close to its end is not worth starting with. */
+const EXPIRY_MARGIN_MS = 5_000;
 
 export interface TakePlayback {
+  /** The play button. */
   start(): Promise<PlayOutcome>;
   pause(): void;
   seek(seconds: number): Promise<void>;
@@ -51,8 +55,44 @@ export interface TakePlayback {
 export function createTakePlayback(take: PlayableTake, element: TakeElement, deps: TakePlaybackDeps): TakePlayback {
   /** Counts presses: an answer that arrives after a pause or a newer press is dropped. */
   let press = 0;
+  /** The singer wants to hear it: a renewed link continues playing. */
+  let wanted = false;
   /** Until when a blocked start may be repeated without asking again. */
   let retryUntil = 0;
+  /** When the link the element uses stops working. */
+  let expiresAt = 0;
+  /** Position to restore once a new link has loaded. */
+  let target: number | null = null;
+  let renewal: Promise<void> | null = null;
+
+  const expired = () => deps.now() >= expiresAt - EXPIRY_MARGIN_MS;
+
+  /** The element holds audio it can play without asking the server for anything. */
+  const hasAudio = () => !!element.src && !element.error && (element.readyState >= 2 || element.buffered.length > 0);
+
+  const isBuffered = (seconds: number) => {
+    for (let i = 0; i < element.buffered.length; i += 1) {
+      if (seconds >= element.buffered.start(i) && seconds <= element.buffered.end(i)) return true;
+    }
+    return false;
+  };
+
+  const restore = () => {
+    if (target === null) return;
+    element.currentTime = target;
+    target = null;
+  };
+
+  /** Points the element at a new link, keeping the position. */
+  const load = (url: string, until: number) => {
+    const at = target ?? (element.ended ? 0 : element.currentTime);
+    element.src = url;
+    expiresAt = until;
+    if (at > 0) {
+      target = at;
+      element.addEventListener("loadedmetadata", restore, { once: true });
+    }
+  };
 
   const play = async (): Promise<PlayOutcome> => {
     try {
@@ -66,24 +106,44 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
     return "started";
   };
 
-  /** The element holds audio it can play without asking the server for anything. */
-  const hasAudio = () => !!element.src && !element.error && (element.readyState >= 2 || element.buffered.length > 0);
+  const refuse = () => {
+    wanted = false;
+    element.pause();
+    deps.onDenied();
+  };
 
-  /** When the link the element uses stops working. */
-  let expiresAt = 0;
-  const load = (url: string, until: number) => {
-    element.src = url;
-    expiresAt = until;
+  /** A new link for audio that is loaded already, after a jump or a failure. */
+  const renew = async () => {
+    const mine = press;
+    const answer = await deps.requestLink(take.path, take.isOwner);
+    if (mine !== press) return;
+    if (answer.status === "denied") return refuse();
+    if (answer.status === "unreachable") {
+      element.pause();
+      deps.onUnreachable();
+      return;
+    }
+    const resume = wanted && !element.ended;
+    load(answer.url, answer.expiresAt);
+    if (resume) await play();
+  };
+
+  const renewOnce = () => {
+    renewal ??= renew().finally(() => {
+      renewal = null;
+    });
+    return renewal;
   };
 
   return {
     async start() {
       const mine = ++press;
+      wanted = true;
       if (element.src && deps.now() < retryUntil) return play();
       // One's own take starts inside the tap, as before: no check and no wait.
       if (take.isOwner) {
         if (!element.src && take.url && deps.now() < (take.expiresAt ?? 0)) load(take.url, take.expiresAt!);
-        if (element.src && !element.error && deps.now() < expiresAt) return play();
+        if (element.src && !element.error && !expired()) return play();
       }
       // Offline playback of what is already loaded stays as it was (nothing can be asked).
       if (!deps.isOnline() && hasAudio()) return play();
@@ -92,25 +152,38 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       const answer = await deps.requestLink(take.path, take.isOwner);
       if (mine !== press) return "superseded";
       if (answer.status === "denied") {
-        element.pause();
-        deps.onDenied();
+        refuse();
         return "denied";
       }
       if (answer.status === "unreachable") {
         if (hasAudio()) return play();
+        wanted = false;
         deps.onUnreachable();
         return "unreachable";
       }
-      if (!element.src) load(answer.url, answer.expiresAt);
+      if (!element.src || element.error || expired()) load(answer.url, answer.expiresAt);
       return play();
     },
+
     pause() {
       press += 1;
+      wanted = false;
       retryUntil = 0;
       element.pause();
     },
+
     async seek(seconds) {
-      element.currentTime = seconds;
+      // A new link is on its way: only remember where to continue.
+      if (renewal || target !== null || !element.src) {
+        target = seconds;
+        return renewal ?? undefined;
+      }
+      if (!element.error && (!expired() || isBuffered(seconds))) {
+        element.currentTime = seconds;
+        return;
+      }
+      target = seconds;
+      return renewOnce();
     },
   };
 }
