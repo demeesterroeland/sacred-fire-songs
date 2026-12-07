@@ -51,6 +51,7 @@ Feature: The singer can hear the recording
     When the owner makes the recording private
     Then Carla can hear the recording
     And another member cannot hear the recording
+    And Carla has one message, that Carla was added as singer
 
   @seed
   Scenario: Publishing a recording the singer already knows gives no second message
