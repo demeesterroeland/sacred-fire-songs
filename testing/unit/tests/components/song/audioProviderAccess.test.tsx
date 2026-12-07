@@ -17,7 +17,7 @@ vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t, locale: 'en' 
 vi.mock('@/lib/actions/notifications', () => ({ sendRecordingShareEmail: vi.fn() }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
+    auth: { getSession: async () => ({ data: { session: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
     storage: { from: () => ({ createSignedUrl: sign }) },
   }),
 }));
@@ -44,7 +44,7 @@ const take: UserRecording = {
   is_owner: false,
 };
 
-const refused = { data: null, error: { name: 'StorageApiError', status: 400, statusCode: '404' } };
+const refused = { data: null, error: { name: 'StorageApiError', status: 400, statusCode: '404', message: 'Object not found' } };
 
 function Probe({ recording }: { recording: UserRecording }) {
   const { handleTogglePlay, activePlaybackId } = useAudio();

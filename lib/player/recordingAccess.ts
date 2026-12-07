@@ -26,10 +26,13 @@ export type SignLink = (
   seconds: number,
 ) => PromiseLike<{ data: { signedUrl?: string | null } | null; error: unknown }>;
 
-/** Storage answers a refused and a missing file alike, with its own 404. */
+/**
+ * Storage answers a refused and a missing file alike, with its own "Object not found" body.
+ * A bare HTTP 404 (a proxy while the app restarts, say) says nothing about access.
+ */
 function isRefusal(error: unknown): boolean {
-  const e = error as { status?: number; statusCode?: string | number } | null;
-  return !!e && (String(e.statusCode) === "404" || e.status === 404);
+  const e = error as { statusCode?: string | number; message?: string } | null;
+  return !!e && String(e.statusCode) === "404" && /^object not found$/i.test(e.message ?? "");
 }
 
 export async function requestRecordingLink(

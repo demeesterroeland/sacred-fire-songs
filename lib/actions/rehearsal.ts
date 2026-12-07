@@ -235,8 +235,15 @@ const loadError = (cause: unknown) => new Error("Could not load the recordings",
 // A link to play one take, asked at the moment of play with the viewer's own session, so the
 // storage read policy decides (Story 4.6.11, #849).
 export async function getPlaybackLink(storagePath: string, isOwner: boolean): Promise<RecordingLink> {
-  const bucket = createClient().storage.from("rehearsals");
-  return requestRecordingLink((path, seconds) => bucket.createSignedUrl(path, seconds), storagePath, linkSeconds(isOwner));
+  const supabase = createClient();
+  const sign = async (path: string, seconds: number) => {
+    // When an expired token cannot be refreshed, the request would go out as a guest and be
+    // refused for a take the viewer may hear. A guest without a session gets no error here.
+    const { error } = await supabase.auth.getSession();
+    if (error) return { data: null, error };
+    return supabase.storage.from("rehearsals").createSignedUrl(path, seconds);
+  };
+  return requestRecordingLink(sign, storagePath, linkSeconds(isOwner));
 }
 
 // 2. Upload recording file & insert database metadata
