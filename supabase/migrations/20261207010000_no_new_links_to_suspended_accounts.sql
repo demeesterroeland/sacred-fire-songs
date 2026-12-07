@@ -113,3 +113,89 @@ DROP TRIGGER IF EXISTS trg_guard_recording_share ON public.recording_shares;
 CREATE TRIGGER trg_guard_recording_share
 BEFORE INSERT OR UPDATE OF recording_id, shared_with_user_id ON public.recording_shares
 FOR EACH ROW EXECUTE FUNCTION public.fn_guard_recording_share();
+
+-- 3. Crediting by e-mail address. The linking function (20261206210000) leaves a suspended account alone.
+-- The only changes: the account's status is read with the same FOR SHARE lock as the guards, and a
+-- suspended account returns 0. The takes keep the typed address, so they can be linked after reactivation.
+CREATE OR REPLACE FUNCTION public.fn_link_credited_recordings(p_user_id uuid)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+-- A locked take must not hold a confirmation up (the lock wait raises 55P03, which the trigger's handler catches).
+SET lock_timeout = '2s'
+AS $$
+DECLARE
+  v_email text;
+  v_profile_name text;
+  v_status text;
+  v_linked integer;
+  v_owners jsonb;
+BEGIN
+  SELECT lower(btrim(u.email))
+    INTO v_email
+    FROM auth.users u
+   WHERE u.id = p_user_id
+     AND u.email_confirmed_at IS NOT NULL;
+
+  IF v_email IS NULL OR v_email = '' THEN
+    RETURN 0;
+  END IF;
+
+  SELECT nullif(btrim(p.full_name), ''), p.status
+    INTO v_profile_name, v_status
+    FROM public.profiles p
+   WHERE p.id = p_user_id
+     FOR SHARE;
+
+  IF v_status = 'suspended' THEN
+    RETURN 0;
+  END IF;
+
+  WITH linked AS (
+    UPDATE public.user_recordings ur
+       SET singer_profile_id = p_user_id,
+           singer_email = NULL
+     WHERE ur.singer_profile_id IS NULL
+       AND ur.singer_email IS NOT NULL
+       AND lower(btrim(ur.singer_email)) = v_email
+    RETURNING ur.id, ur.user_id, ur.song_version_id, ur.singer_name, ur.created_at
+  ), per_owner AS (
+    SELECT l.user_id,
+           count(*)::integer AS recording_count,
+           (array_agg(l.id ORDER BY l.created_at, l.id))[1] AS recording_id,
+           (array_agg(sv.composition_id ORDER BY l.created_at, l.id))[1] AS composition_id,
+           (array_agg(nullif(btrim(l.singer_name), '') ORDER BY l.created_at, l.id)
+              FILTER (WHERE nullif(btrim(l.singer_name), '') IS NOT NULL AND l.singer_name NOT LIKE '%@%'))[1] AS singer_name
+      FROM linked l
+      LEFT JOIN public.song_versions sv ON sv.id = l.song_version_id
+     GROUP BY l.user_id
+  )
+  SELECT coalesce(sum(po.recording_count), 0)::integer,
+         coalesce(jsonb_agg(to_jsonb(po)), '[]'::jsonb)
+    INTO v_linked, v_owners
+    FROM per_owner po;
+
+  IF v_linked > 0 THEN
+    BEGIN
+      INSERT INTO public.notifications (user_id, actor_id, type, recording_id, composition_id, metadata)
+      SELECT o.user_id,
+             p_user_id,
+             'credited_singer_linked',
+             o.recording_id,
+             o.composition_id,
+             jsonb_build_object(
+               'singer_name', coalesce(o.singer_name, CASE WHEN v_profile_name LIKE '%@%' THEN NULL ELSE v_profile_name END, ''),
+               'recording_count', o.recording_count
+             )
+        FROM jsonb_to_recordset(v_owners)
+             AS o(user_id uuid, recording_id uuid, composition_id uuid, singer_name text, recording_count integer)
+       WHERE o.user_id <> p_user_id;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'fn_link_credited_recordings: notifying the owners failed (SQLSTATE %)', SQLSTATE;
+    END;
+  END IF;
+
+  RETURN v_linked;
+END;
+$$;
