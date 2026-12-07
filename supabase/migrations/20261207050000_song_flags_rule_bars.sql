@@ -1,8 +1,8 @@
--- Chore 10.1.16 (#799): a bar `|` is neither a chord nor a word in the song-flag chord rule.
+-- Chore 10.1.16 (#799): the signs of a bar chart are neither chords nor words in the song-flag chord rule.
 --
 -- public.fn_has_chords counted `|` as a chord, so a line with only `|`, or `| some |`, passed as a line of chords.
--- lib/chordProParsing.ts now leaves bars out, as words in parentheses, and this migration does the same: `| C | G |`
--- stays a chord line, a lone `|` is not one. The other two functions are repeated unchanged: the parity test
+-- lib/chordProParsing.ts now leaves out bars (`|`, `||`, `|:`, `:|`), `%`, `N.C.` and a beat `/`, as words in
+-- parentheses, and this migration does the same: `| C | G |` and `|: C | % :|` are chord lines, a lone `|` is not. The other two functions are repeated unchanged: the parity test
 -- testing/unit/tests/lib/songs/songFlagsParity.test.ts loads the newest migration that defines fn_has_chords on its
 -- own, so it must hold every function the test calls. CREATE OR REPLACE keeps the owner and the grants. Migration
 -- 20261207050100_song_flags_backfill_bars.sql recomputes the stored flags.
@@ -69,7 +69,7 @@ as $$
       select array(
         select tok
         from regexp_split_to_table(trimmed.line, '[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+') as t(tok)
-        where tok <> '' and tok not like '(%' and tok not like '%)' and tok <> '|'
+        where tok <> '' and tok not like '(%' and tok not like '%)' and tok !~ '^([|:]*\|[|:]*|%|N\.?C\.?|/)$'
       ) as toks
     ) as r
     where trimmed.line <> ''

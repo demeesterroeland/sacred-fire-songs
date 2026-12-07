@@ -1334,7 +1334,7 @@ CREATE FUNCTION public.fn_has_chords(content text) RETURNS boolean
       select array(
         select tok
         from regexp_split_to_table(trimmed.line, '[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+') as t(tok)
-        where tok <> '' and tok not like '(%' and tok not like '%)' and tok <> '|'
+        where tok <> '' and tok not like '(%' and tok not like '%)' and tok !~ '^([|:]*\|[|:]*|%|N\.?C\.?|/)$'
       ) as toks
     ) as r
     where trimmed.line <> ''
