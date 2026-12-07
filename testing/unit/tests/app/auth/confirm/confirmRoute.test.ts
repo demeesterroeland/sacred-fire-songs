@@ -287,3 +287,34 @@ describe('/auth/confirm for a sign-up link that fails', () => {
     expect(url.searchParams.has('next')).toBe(false);
   });
 });
+
+// #845: the other link kinds that are a sign-in pass the name check; password and e-mail change do not.
+describe('/auth/confirm for links of existing accounts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    verifyOtp.mockResolvedValue({ error: null });
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+  });
+  const location = async (query: string) => (await call(query)).headers.get('location');
+  const NEXT = encodeURIComponent('/songs/abc');
+
+  it.each(['magiclink', 'email'])('passes the name check after a %s link', async (type) => {
+    expect(await location(`token_hash=abc&type=${type}&next=${NEXT}`)).toBe('/auth/continue?next=%2Fsongs%2Fabc');
+    expect(await location(`token_hash=abc&type=${type}`)).toBe('/auth/continue');
+  });
+
+  it('passes the name check after a code without a kind', async () => {
+    expect(await location(`code=abc&next=${NEXT}`)).toBe('/auth/continue?next=%2Fsongs%2Fabc');
+  });
+
+  it.each([
+    ['token_hash=abc&type=recovery', '/auth/update-password'],
+    [`token_hash=abc&type=recovery&next=${NEXT}`, '/songs/abc'],
+    ['code=abc&next=/auth/update-password', '/auth/update-password'],
+    ['token_hash=abc&type=invite&next=/auth/finish-registration', '/auth/finish-registration'],
+    ['token_hash=abc&type=email_change', '/'],
+  ])('leaves %s as it was', async (query, expected) => {
+    expect(await location(query)).toBe(expected);
+  });
+});
