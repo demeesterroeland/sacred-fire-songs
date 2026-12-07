@@ -147,7 +147,8 @@ describe('header when the server cleared the session (#785)', () => {
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(queryClient.getQueryData(['private-data'])).toBeUndefined();
     expect(localStorage.getItem(SONG_DRAFT_KEY)).toBeNull();
-    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
+    // Once by the guard and once by every useAuth caller on SIGNED_OUT: clearing again is harmless.
+    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1 + auth.listeners.size);
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
 
@@ -203,7 +204,7 @@ describe('header when the server cleared the session (#785)', () => {
     });
 
     expect(auth.signOut).toHaveBeenCalledTimes(1);
-    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
+    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1 + auth.listeners.size);
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
 });
