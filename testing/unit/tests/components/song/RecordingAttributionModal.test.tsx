@@ -68,6 +68,7 @@ describe('RecordingAttributionModal: plain wording (Story 4.6.9, #846)', () => {
 describe('RecordingAttributionModal: saving', () => {
   it('saves a singer without an account through the server action, with the profile the dialog loaded', async () => {
     const { onClose, onAttributionUpdated } = open(unlinked);
+    await act(async () => {}); // the stored address has loaded
     fireEvent.change(screen.getByLabelText(en['recording.attribution.emailPlaceholder']), { target: { value: 'ana@example.org' } });
     fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -329,6 +330,7 @@ describe('RecordingAttributionModal: letting the singer listen', () => {
 
   it('saves "no" for an address on a private song', async () => {
     open(unlinked, { songIsPublic: false });
+    await act(async () => {});
     typeAddress();
     expect((await save()).singerCanListen).toBe(false);
   });

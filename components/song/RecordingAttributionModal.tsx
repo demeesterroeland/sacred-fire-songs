@@ -147,8 +147,9 @@ export default function RecordingAttributionModal({
 
   // Whether the singer can listen: what is stored for the singer the take has, on for any other singer.
   const typedEmail = customEmail.trim();
+  // An address that did not load cannot be compared: it counts as the stored one, so nothing is shared by accident.
   const isStoredSinger = isUnregistered
-    ? !recording.singer_profile_id && typedEmail.toLowerCase() === storedEmail.trim().toLowerCase()
+    ? !recording.singer_profile_id && !!recording.singer_name && (!emailLoaded || typedEmail.toLowerCase() === storedEmail.trim().toLowerCase())
     : !!selectedUser && selectedUser.id === recording.singer_profile_id;
   const storedCanListen =
     !!recording.singer_can_listen || !!recording.shared_with?.some((s) => s.user_id === recording.singer_profile_id);
@@ -158,9 +159,11 @@ export default function RecordingAttributionModal({
   const isPublished = !!recording.is_public && !!recording.singer_consent_confirmed;
 
   const canListenToSave = (): boolean | undefined => {
+    // Not touched: a share made by hand stays one, and a share that ended since the list was loaded is not made again.
+    if (isStoredSinger && chosenCanListen === null) return undefined;
     if (someoneCanListen && songIsPublic) return canListen;
-    // Not asked, so not changed: a member's existing share, or the choice behind an address that did not load.
-    if (isUnregistered ? !typedEmail && !emailLoaded : !songIsPublic) return undefined;
+    // Not asked, so a member's existing share is not changed.
+    if (!isUnregistered && !songIsPublic) return undefined;
     return false;
   };
 
