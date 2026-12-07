@@ -168,3 +168,12 @@ When('Bart adds a recording with Ana as its singer', async function (this: objec
     [id, owner, await createSong(true), `${owner}/bdd-${id}.webm`, getState(this).anaId],
   );
 });
+
+When('Bart sets himself as the singer of a recording', async function (this: object) {
+  await setSinger(await addRecording(this), await profileIdByEmail(OWNER_EMAIL));
+});
+
+Then('Bart gets no notification about being added', async function () {
+  const notices = await noticesFor(await profileIdByEmail(OWNER_EMAIL));
+  assert.deepEqual(notices.filter((n) => n.type === 'added_as_singer'), []);
+});

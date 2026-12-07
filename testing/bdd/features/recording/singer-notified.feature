@@ -38,3 +38,8 @@ Feature: The singer knows about linked recordings
     Given Ana has an account
     When Bart adds a recording with Ana as its singer
     Then Ana has one notification that Bart added her as singer
+
+  @seed
+  Scenario: Setting yourself as singer
+    When Bart sets himself as the singer of a recording
+    Then Bart gets no notification about being added
