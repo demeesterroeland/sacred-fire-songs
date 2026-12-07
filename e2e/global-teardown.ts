@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { ACTION_BAR_FIXTURE_IDS, A11Y_AUDIT_FIXTURE_IDS, NO_ARTIST_FIXTURE_IDS, PROFILE_PLAYBACK_FIXTURE_IDS, ADMIN_USERS_FIXTURE_IDS, PUBLISH_CONSENT_FIXTURE_IDS, SHARED_TAKES_FIXTURE_IDS, SHARED_WITH_ME_FIXTURE_IDS, SHARE_EXPLAIN_FIXTURE_IDS, TAKE_ACTIONS_FIXTURE_IDS, TAKE_STATUS_FIXTURE_IDS, VALIDATION_1_FIXTURE_IDS, VALIDATION_1_REVIEW_FIXTURE_IDS, VALIDATION_2_FIXTURE_IDS, VARIANT_SLOT_FIXTURE_IDS, VERSION_LABELS_FIXTURE_IDS, SUGGEST_LINK_FIXTURE_IDS, SUGGEST_LINK_TITLES, SUGGEST_BADGE_FIXTURE_IDS, SUGGEST_BADGE_TITLES } from './fixtures/ids';
+import { ACTION_BAR_FIXTURE_IDS, A11Y_AUDIT_FIXTURE_IDS, NO_ARTIST_FIXTURE_IDS, PROFILE_PLAYBACK_FIXTURE_IDS, ADMIN_USERS_FIXTURE_IDS, PUBLISH_CONSENT_FIXTURE_IDS, SHARED_TAKES_FIXTURE_IDS, SHARED_WITH_ME_FIXTURE_IDS, SHARE_EXPLAIN_FIXTURE_IDS, TAKE_ACTIONS_FIXTURE_IDS, TAKE_STATUS_FIXTURE_IDS, VALIDATION_1_FIXTURE_IDS, VALIDATION_1_REVIEW_FIXTURE_IDS, VALIDATION_2_FIXTURE_IDS, VARIANT_SLOT_FIXTURE_IDS, VERSION_LABELS_FIXTURE_IDS, SUGGEST_LINK_FIXTURE_IDS, SUGGEST_LINK_TITLES, SUGGEST_BADGE_FIXTURE_IDS, SUGGEST_BADGE_TITLES, RECORDING_FIXTURE_IDS } from './fixtures/ids';
 
 /**
  * Story 6.1.33 / G9.1 (#417): leave no test fixtures behind in the shared
@@ -99,6 +99,20 @@ export default async function globalTeardown(): Promise<void> {
     await client.query('DELETE FROM public.song_versions WHERE id = ANY($1)', [[labels.original, labels.variantB, labels.variantC, labels.translation]]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [labels.song]);
     await client.query('DELETE FROM public.songbooks WHERE id = ANY($1)', [[labels.bookA, labels.bookB, labels.bookC]]);
+    // #838 recording scenarios: takes left on the upload fixture first. The parking song goes only when it is empty:
+    // takes parked there belong to a seeded song and must not be lost with it.
+    const recording = RECORDING_FIXTURE_IDS;
+    await client.query('DELETE FROM public.user_recordings WHERE song_version_id = $1', [recording.version]);
+    await client.query('DELETE FROM public.song_versions WHERE id = $1', [recording.version]);
+    await client.query('DELETE FROM public.compositions WHERE id = $1', [recording.song]);
+    await client.query(
+      'DELETE FROM public.song_versions v WHERE v.id = $1 AND NOT EXISTS (SELECT 1 FROM public.user_recordings r WHERE r.song_version_id = v.id)',
+      [recording.parkingVersion]
+    );
+    await client.query(
+      'DELETE FROM public.compositions c WHERE c.id = $1 AND NOT EXISTS (SELECT 1 FROM public.song_versions v WHERE v.composition_id = c.id)',
+      [recording.parkingSong]
+    );
     await client.query('DELETE FROM public.playlists WHERE id = $1', [ids.playlist]);
     await client.query('DELETE FROM public.song_versions WHERE id = $1', [ids.version]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [ids.song]);

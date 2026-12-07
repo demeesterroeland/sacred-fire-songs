@@ -225,3 +225,16 @@ export const ACTION_BAR_FIXTURE_IDS = {
   song: 'eeeeeeee-3393-4000-a000-000000000001',
   version: 'eeeeeeee-3393-4000-a000-000000000002',
 } as const;
+
+/**
+ * #838: songs for the recording scenarios, private so that no list of public songs changes.
+ * - song/version: owned by the member, without media or takes; the member uploads takes to it.
+ * - parkingSong/parkingVersion: owned by the admin; holds the seeded takes of the first song on /songs while the
+ *   "first song has no recordings" scenario runs. Removed by e2e/global-teardown.ts.
+ */
+export const RECORDING_FIXTURE_IDS = {
+  song: 'eeeeeeee-3838-4000-a000-000000000001',
+  version: 'eeeeeeee-3838-4000-a000-000000000002',
+  parkingSong: 'eeeeeeee-3838-4000-a000-000000000003',
+  parkingVersion: 'eeeeeeee-3838-4000-a000-000000000004',
+} as const;

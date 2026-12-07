@@ -351,7 +351,7 @@ Feature: Songs
       When the member re-opens the drawer
       Then the Record tab of the drawer shows the number "1"
       And the take can be played, downloaded as ".webm" and deleted
-      # The seeder keeps the newest song ("Morning Sunrise") free of recordings so the count is exactly 1
+      # The test moves the seeded takes of the first song aside while it runs, so the count is exactly 1
 
     @e2e @recording
     @scenario:song-uploading-audio-file-recording
@@ -367,9 +367,10 @@ Feature: Songs
       Then <outcome>
 
       Examples:
-        | action                                   | outcome                                             |
-        | a recording reaches 03:00                | it stops automatically                              |
-        | a file larger than 10 MB is uploaded     | the message "File size exceeds the 10 MB limit." is shown |
+        | action                                                        | outcome                                                         |
+        | a recording reaches 03:00                                     | it stops automatically                                          |
+        | a take recorded in the app that is larger than 10 MB is saved | the message "File size exceeds the 10 MB limit." is shown       |
+        | an audio file larger than 25 MB is chosen for upload          | the message "Audio file size exceeds the 25 MB limit." is shown |
 
     @e2e @recording
     @scenario:song-guest-cannot-record

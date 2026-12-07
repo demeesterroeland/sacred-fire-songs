@@ -1,6 +1,10 @@
 import { test, expect, Page, Locator } from '@playwright/test';
+import type pg from 'pg';
 import { ROLES, passwordFor } from '../../fixtures/roles';
-import { clickPractice } from '../../fixtures/songActions';
+import { clickPractice, openPracticeRecordTab } from '../../fixtures/songActions';
+import { withDb, withDbLock } from '../../fixtures/database';
+import { clearTakeEvents, playingTakes, silentWav, takeEvents, trackTakeAudio } from '../../fixtures/takeAudio';
+import { RECORDING_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 // Set up fake media/mic devices for the chromium instances in this test file
 test.use({
@@ -18,26 +22,69 @@ async function recordingAction(page: Page, row: Locator, name: string) {
   return page.getByRole('dialog').getByRole('button', { name, exact: true });
 }
 
-test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
-  let songUrl: string;
+const closeDrawer = (page: Page) =>
+  page.getByTestId('practice-drawer').getByRole('button', { name: 'Close', exact: true }).click();
 
-  test.beforeAll(async ({ playwright }) => {
-    // Navigate to `/songs` to dynamically discover a valid song URL
-    const browser = await playwright.chromium.launch({ channel: 'chrome' });
-    const page = await browser.newPage();
-    await page.goto('/songs');
-    // Grab the href of the first song link
-    const firstSongLink = page.locator('a[href^="/songs/"]:not([href="/songs/add"])').first();
-    await expect(firstSongLink).toBeVisible();
-    const href = await firstSongLink.getAttribute('href');
-    if (!href) throw new Error('Could not find a valid song link on /songs');
-    songUrl = href;
-    await browser.close();
-    console.log(`Discovered song URL for rehearsal recording E2E: ${songUrl}`);
-  });
+const takeName = (page: Page) => page.getByRole('textbox', { name: 'Recording Name (e.g. Recording 1)' });
 
+const takeRow = (page: Page, name: string) =>
+  page.getByRole('heading', { name, exact: true }).locator('xpath=ancestor::div[contains(@class, "group")][1]');
+
+/** A name that e2e/global-teardown.ts recognises, different in each worker. */
+const uniqueName = (kind: 'Practice' | 'Uploaded File' | 'Continuity Test') =>
+  `E2E ${kind} - ${Date.now()}${test.info().parallelIndex}`;
+
+async function openRecorder(page: Page, songId: string) {
+  await page.goto(`/songs/${songId}`);
+  await openPracticeRecordTab(page);
+  await expect(page.getByRole('button', { name: 'Upload File' })).toBeVisible({ timeout: 10_000 });
+}
+
+async function chooseFile(page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) {
+  await page.getByRole('button', { name: 'Upload File' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Click to select an audio file/ }).click();
+  await (await chooser).setFiles(file);
+}
+
+/** Start the recorder (it counts in 3-2-1 first) and wait until it records. */
+async function startRecording(page: Page) {
+  await page.getByRole('button', { name: 'Start recording' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Recording...' })).toBeVisible({ timeout: 10_000 });
+}
+
+const savedTakes = (db: pg.Client, name: string) =>
+  db.query('SELECT id FROM public.user_recordings WHERE recording_name = $1', [name]).then((r) => r.rowCount);
+
+const dropTake = (name: string) =>
+  withDb((db) => db.query('DELETE FROM public.user_recordings WHERE recording_name = $1', [name]));
+
+/** The two private fixture songs of RECORDING_FIXTURE_IDS, old enough to stay off the "recent" lists. */
+async function seedRecordingSongs(db: pg.Client) {
+  for (const [song, version, title, role] of [
+    [IDS.song, IDS.version, 'E2E Recording Song', 'member'],
+    [IDS.parkingSong, IDS.parkingVersion, 'E2E Parked Takes', 'admin'],
+  ] as const) {
+    const { rows } = await db.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES[role].email]);
+    if (!rows[0]) throw new Error(`Seeded profile missing: ${ROLES[role].email}`);
+    await db.query(
+      `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, created_at)
+       VALUES ($1, $2, 'E2E Author', $3, false, '2020-01-01')
+       ON CONFLICT (id) DO NOTHING`,
+      [song, title, rows[0].id]
+    );
+    await db.query(
+      `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+       VALUES ($1, $2, 'E2E Version', '{title: E2E}', $3)
+       ON CONFLICT (id) DO NOTHING`,
+      [version, song, rows[0].id]
+    );
+  }
+}
+
+test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
   // Opt-in playback check for a private preview environment.
-  test.describe('Preview rehearsal playback', () => {
+  test.describe('Preview rehearsal playback @headed', () => {
     const previewBaseUrl = process.env.PREVIEW_URL ?? '';
 
     test.skip(!previewBaseUrl, 'PREVIEW_URL is not set');
@@ -101,7 +148,23 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
     await page.waitForTimeout(1000);
   }
 
-  test.describe('As Guest User with Reference Media', () => {
+  test.describe('As Guest User with Reference Media @headed', () => {
+    let songUrl: string;
+
+    test.beforeAll(async ({ playwright }) => {
+      // Navigate to `/songs` to dynamically discover a valid song URL
+      const browser = await playwright.chromium.launch({ channel: 'chrome' });
+      const page = await browser.newPage();
+      await page.goto('/songs');
+      // Grab the href of the first song link
+      const firstSongLink = page.locator('a[href^="/songs/"]:not([href="/songs/add"])').first();
+      await expect(firstSongLink).toBeVisible();
+      const href = await firstSongLink.getAttribute('href');
+      if (!href) throw new Error('Could not find a valid song link on /songs');
+      songUrl = href;
+      await browser.close();
+    });
+
     test('Can view reference media embeds but is prompted to login to record', { tag: '@scenario:song-guest-cannot-record' }, async ({ page }) => {
       // Mock the song query to ensure we have media URLs.
       // Supabase .single() sends Accept: application/vnd.pgrst.object+json
@@ -185,391 +248,199 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1) @headed', () => {
   test.describe('As Authenticated Member', () => {
     test.use({ storageState: ROLES.member.storage });
 
+    test.beforeAll(async () => {
+      await withDb(seedRecordingSongs);
+    });
+
     // Full record/save/play/delete flows: slower than the default 30s on mobile
     test.beforeEach(() => {
       test.slow();
     });
 
-    test('Can open record drawer, capture fake mic stream, play back, upload, and delete @smoke', async ({ page, isMobile }) => {
-      page.on('console', (msg) => {
-        console.log(`[Browser Console ${msg.type()}]: ${msg.text()}`);
-      });
-      await page.goto(songUrl);
-      await page.waitForLoadState('networkidle');
+    test('Records a take on the first song, then plays, downloads and deletes it @smoke', { tag: '@scenario:song-recording-playing-downloading-deleting-take' }, async ({ page, isMobile }) => {
+      await trackTakeAudio(page);
+      await page.goto('/songs');
+      const firstRow = page.getByTestId('song-list').getByTestId('song-row').first();
+      const songId = (await firstRow.locator('> a').getAttribute('href'))!.replace('/songs/', '');
 
-      // Open recordings drawer
-      await openRecordingsDrawer(page);
+      // Desktop and mobile record on the same song: one at a time.
+      await withDbLock('e2e-first-song-takes', async (db) => {
+        // Given: the first song has no recordings. The seeded takes wait on a private fixture song.
+        const { rows: parked } = await db.query<{ id: string; version: string }>(
+          `UPDATE public.user_recordings r SET song_version_id = $2 FROM public.song_versions v
+            WHERE v.id = r.song_version_id AND v.composition_id = $1
+            RETURNING r.id, v.id AS version`,
+          [songId, IDS.parkingVersion]
+        );
+        const name = uniqueName('Practice');
+        try {
+          await page.goto(`/songs/${songId}`);
+          await openPracticeRecordTab(page);
 
-      // Verify rehearsal drawer slides up
-      const drawerTitle = page.getByTestId('practice-drawer');
-      await expect(drawerTitle).toBeVisible({ timeout: 8000 });
-      await page.waitForTimeout(500);
+          // When the member records a take and saves it
+          await startRecording(page);
+          await expect(page.getByText('00:02', { exact: true })).toBeVisible();
+          await page.getByRole('button', { name: 'Stop recording' }).click();
+          await takeName(page).fill(name);
+          await page.getByRole('button', { name: 'Save Recording' }).click();
+          const row = takeRow(page, name);
+          await expect(row).toBeVisible({ timeout: 15_000 });
 
-      // Switch to Record tab if tabs exist (Listen is active by default in Issue 187)
-      const voiceRecorderTab = page.locator('[data-testid="practice-tab-record"]').first();
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-        const recordPrompt = page.locator('h3:has-text("Ready to record")');
-        if (!await recordPrompt.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await voiceRecorderTab.click({ force: true });
+          // Then the Practice button shows the availability dot
+          await closeDrawer(page);
+          await expect(page.getByTestId(isMobile ? 'song-action-practice-dot' : 'song-header-practice-dot')).toBeVisible();
+
+          // When the member re-opens the drawer, the Record tab shows the number "1"
+          await openPracticeRecordTab(page);
+          await expect(page.getByTestId('practice-tab-record-count')).toHaveText('1');
+
+          // And the take can be played: its audio really advances
+          await row.locator('button[title="Play"]').click();
+          await expect.poll(async () => (await playingTakes(page))[0]?.position ?? 0).toBeGreaterThan(0.2);
+
+          // downloaded as ".webm"
+          const download = page.waitForEvent('download');
+          await (await recordingAction(page, row, 'Download recording')).click();
+          expect((await download).suggestedFilename()).toMatch(/\.webm$/);
+
+          // and deleted
+          await (await recordingAction(page, row, 'Delete recording')).click();
+          await page.getByRole('button', { name: 'Yes, delete' }).click();
+          await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0, { timeout: 10_000 });
+          await expect.poll(() => savedTakes(db, name)).toBe(0);
+        } finally {
+          await db.query('DELETE FROM public.user_recordings WHERE recording_name = $1', [name]);
+          for (const take of parked) {
+            await db.query('UPDATE public.user_recordings SET song_version_id = $2 WHERE id = $1', [take.id, take.version]);
+          }
         }
-      }
-      
-      const recordPrompt = page.locator('h3:has-text("Ready to record")');
-      await expect(recordPrompt).toBeVisible({ timeout: 10000 });
-
-      // Start recording
-      const startBtn = page.locator('button[title="Start recording"]');
-      await expect(startBtn).toBeVisible();
-      await startBtn.click({ force: true });
-
-      // Verify active recording prompt appears
-      const activePrompt = page.locator('h3:has-text("Recording...")');
-      await expect(activePrompt).toBeVisible();
-
-      // Let it record for 3 seconds (fake device streams mock tone)
-      await page.waitForTimeout(3000);
-
-      // Click "Stop recording"
-      const stopBtn = page.locator('button[title="Stop recording"]');
-      await expect(stopBtn).toBeVisible();
-      await stopBtn.click();
-
-      // Verify review state
-      const reviewPrompt = page.locator('h3:has-text("Review your recording")');
-      await expect(reviewPrompt).toBeVisible();
-
-      // Verify native audio preview element is rendered
-      const audioPreview = page.locator('audio');
-      await expect(audioPreview).toBeVisible();
-
-      // Fill in a custom name
-      const nameInput = page.locator('input[placeholder="Recording Name (e.g. Recording 1)"]');
-      await expect(nameInput).toBeVisible();
-      const customName = `E2E Practice - ${Date.now()}`;
-      await nameInput.fill(customName);
-
-      // Click "Save Recording" to trigger Supabase Upload and Insert
-      const saveBtn = page.locator('button:has-text("Save Recording")');
-      await expect(saveBtn).toBeVisible();
-      await saveBtn.click();
-
-      // Verify that the take is listed in "My Saved Takes"
-      const savedTake = page.locator(`h4:has-text("${customName}")`);
-      await expect(savedTake).toBeVisible({ timeout: 10000 });
-
-      // Close the drawer to verify the Practice availability indicator updates without a reload
-      await page.locator('button[aria-label="Close"]').click(); // Better to rely on close buttons
-      const practiceDot = page.getByTestId(isMobile ? 'song-action-practice-dot' : 'song-header-practice-dot');
-      await expect(practiceDot).toBeVisible({ timeout: 10000 });
-
-      // Re-open drawer and return to Record tab if Listen tab is active by default
-      await openRecordingsDrawer(page);
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-      }
-      await expect(savedTake).toBeVisible({ timeout: 5000 });
-
-      // Play back the saved take for 2 seconds
-      const cardRow = page.locator('div.group', { has: savedTake }).first();
-      const playBtn = cardRow.locator('button[title="Play"]');
-      await expect(playBtn).toBeVisible();
-      await playBtn.click();
-
-      // Close the drawer while playing: the bottom mini-player stays visible on desktop and mobile
-      await page.locator('button[aria-label="Close"]').click();
-      await expect(page.locator('[data-testid="bottom-mini-player"]')).toBeVisible({ timeout: 5000 });
-
-      // Re-open drawer and return to Record tab if Listen tab is active by default
-      await openRecordingsDrawer(page);
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-      }
-      await expect(savedTake).toBeVisible({ timeout: 5000 });
-
-      // Verify playback started (Pause icon visible) and let it play for 2 seconds
-      await expect(cardRow.locator('svg.lucide-pause')).toBeVisible({ timeout: 5000 });
-      await page.waitForTimeout(2000);
-
-      // Verify no playback error toast appeared
-      await expect(page.locator('text="Failed to play recording audio"')).toHaveCount(0);
-      await expect(page.locator('text="Audio URL is not available"')).toHaveCount(0);
-
-      // Verify and click the download button
-      const downloadBtn = await recordingAction(page, cardRow, 'Download recording');
-      await expect(downloadBtn).toBeVisible();
-      const downloadPromise = page.waitForEvent('download');
-      await downloadBtn.click();
-      const download = await downloadPromise;
-      expect(download.suggestedFilename()).toContain('.webm');
-
-      // Clean up/Delete the created take to keep database clean
-      const deleteBtn = await recordingAction(page, cardRow, 'Delete recording');
-      await expect(deleteBtn).toBeVisible();
-      await deleteBtn.click();
-      await page.getByRole('button', { name: 'Yes, delete' }).click();
-
-      // Verify the take disappears
-      await expect(savedTake).toHaveCount(0, { timeout: 10000 });
+      });
     });
 
-    
     test('Can explicitly upload a file from disk and play it back', { tag: '@scenario:song-uploading-audio-file-recording' }, async ({ page }) => {
-      await page.goto(songUrl);
-      await page.waitForLoadState('networkidle');
+      await trackTakeAudio(page);
+      await openRecorder(page, IDS.song);
+      await chooseFile(page, 'e2e/fixtures/dummy-audio.wav');
 
-      // 1. Open the Rehearsal Drawer
-      await openRecordingsDrawer(page);
+      // Then the recording name defaults to the file name without its extension
+      await expect(takeName(page)).toHaveValue('dummy-audio');
 
-      // Verify rehearsal drawer slides up and is ready
-      const drawerTitle = page.getByTestId('practice-drawer');
-      await expect(drawerTitle).toBeVisible({ timeout: 8000 });
-      await page.waitForTimeout(500);
+      // A name of its own, so that parallel workers do not see each other's take
+      const name = uniqueName('Uploaded File');
+      try {
+        await takeName(page).fill(name);
+        await page.getByRole('button', { name: 'Save Recording' }).click();
+        const row = takeRow(page, name);
+        await expect(row).toBeVisible({ timeout: 15_000 });
 
-      // Switch to Record tab if tabs exist (Listen is active by default in Issue 187)
-      const voiceRecorderTab = page.locator('[data-testid="practice-tab-record"]').first();
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-        const recordPrompt = page.locator('h3:has-text("Ready to record")');
-        if (!await recordPrompt.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await voiceRecorderTab.click({ force: true });
-        }
+        await row.locator('button[title="Play"]').click();
+        await expect.poll(async () => (await playingTakes(page))[0]?.position ?? 0).toBeGreaterThan(0.2);
+
+        // And it downloads with the ".wav" extension
+        const download = page.waitForEvent('download');
+        await (await recordingAction(page, row, 'Download recording')).click();
+        expect((await download).suggestedFilename()).toMatch(/\.wav$/);
+
+        await (await recordingAction(page, row, 'Delete recording')).click();
+        await page.getByRole('button', { name: 'Yes, delete' }).click();
+        await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0, { timeout: 10_000 });
+      } finally {
+        await dropTake(name);
       }
-
-      const recordPrompt = page.locator('h3:has-text("Ready to record")');
-      await expect(recordPrompt).toBeVisible({ timeout: 10000 });
-
-      // 2. Switch to the "Upload File" tab
-      const uploadTab = page.getByRole('button', { name: 'Upload File' });
-      await expect(uploadTab).toBeVisible();
-      await uploadTab.click({ force: true });
-
-      // 4. Select the file
-      const fileChooserPromise = page.waitForEvent('filechooser');
-      await page.locator('text=Click to select an audio file').click();
-      const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles('e2e/fixtures/dummy-audio.wav');
-
-      // 5. Verify the file is loaded into the preview and Save
-      const nameInput = page.locator('input[placeholder="Recording Name (e.g. Recording 1)"]');
-      await expect(nameInput).toBeVisible();
-      await expect(nameInput).toHaveValue(/dummy-audio/i);
-      
-      const customName = 'E2E Uploaded File - ' + Date.now();
-      await nameInput.fill(customName);
-
-      // 6. Click Save
-      const saveBtn = page.locator('button:has-text("Save Recording")');
-      await expect(saveBtn).toBeVisible();
-      await saveBtn.click();
-
-      // 7. Wait for the upload to complete and the new item to appear in the list
-      await expect(saveBtn).toBeHidden({ timeout: 10000 });
-      const savedTake = page.locator(`h4:has-text("${customName}")`);
-      await expect(savedTake).toBeVisible({ timeout: 10000 });
-
-      // Play back the uploaded take for 2 seconds
-      const container = savedTake.locator('xpath=ancestor::div[contains(@class, "group")][1]');
-      const playBtn = container.locator('button[title="Play"]');
-      await expect(playBtn).toBeVisible();
-      await playBtn.click();
-
-      // Verify playback started (Pause icon visible) and let it play for 2 seconds
-      await expect(container.locator('svg.lucide-pause')).toBeVisible({ timeout: 5000 });
-      await page.waitForTimeout(2000);
-
-      // Verify no playback error toast appeared
-      await expect(page.locator('text="Failed to play recording audio"')).toHaveCount(0);
-      await expect(page.locator('text="Audio URL is not available"')).toHaveCount(0);
-
-      // Verify and click the download button
-      const downloadBtn = await recordingAction(page, container, 'Download recording');
-      await expect(downloadBtn).toBeVisible();
-      const downloadPromise = page.waitForEvent('download');
-      await downloadBtn.click();
-      const download = await downloadPromise;
-      expect(download.suggestedFilename()).toContain('.wav');
-
-      // 8. Delete it to clean up
-      const deleteBtn = await recordingAction(page, container, 'Delete recording');
-      await deleteBtn.click();
-      await page.getByRole('button', { name: 'Yes, delete' }).click();
-
-      // Wait for deletion
-      await expect(savedTake).toHaveCount(0, { timeout: 10000 });
     });
 
     test('Automatically stops recording at 3 minutes', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
-      await page.goto(songUrl);
-
-      // Open drawer
-      await openRecordingsDrawer(page);
-
-      // Switch to Record tab if tabs exist (Listen is active by default in Issue 187)
-      const voiceRecorderTab = page.locator('[data-testid="practice-tab-record"]').first();
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-        const recordPrompt = page.locator('h3:has-text("Ready to record")');
-        if (!await recordPrompt.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await voiceRecorderTab.click({ force: true });
-        }
-      }
-
-      const recordPrompt = page.locator('h3:has-text("Ready to record")');
-      await expect(recordPrompt).toBeVisible({ timeout: 10000 });
-
-      // Set fast timer flag in browser context
+      await openRecorder(page, IDS.song);
+      // One timer tick every 10 ms instead of every second (components/song/AudioRecorder.tsx).
       await page.evaluate(() => {
         (window as unknown as { __E2E_FAST_TIMER__: boolean }).__E2E_FAST_TIMER__ = true;
       });
+      await page.getByRole('button', { name: 'Start recording' }).click();
 
-      // Start recording
-      const startBtn = page.locator('button[title="Start recording"]');
-      await expect(startBtn).toBeVisible();
-      await startBtn.click();
-
-      // Wait for the fast timer to finish (1.8s minimum, wait 3000ms to be safe)
-      await page.waitForTimeout(3000);
-
-      // Verify that it automatically stops and shows the review UI
-      const reviewPrompt = page.locator('h3:has-text("Review your recording")');
-      await expect(reviewPrompt).toBeVisible({ timeout: 10000 });
-
-      // Verify that the duration shows 03:00
-      const durationDisplay = page.locator('text=03:00');
-      await expect(durationDisplay).toBeVisible({ timeout: 10000 });
+      // Nobody presses Stop: the recorder stops by itself at 03:00
+      await expect(page.getByRole('status').filter({ hasText: 'Review your recording' })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText('03:00', { exact: true })).toBeVisible();
+      await expect(page.getByText('Recording automatically stopped at the 3-minute limit.')).toBeVisible();
     });
 
-    test('Blocks saving when recording exceeds 10MB', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
-      await page.goto(songUrl);
+    test('Blocks saving a recorded take larger than 10 MB', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
+      await openRecorder(page, IDS.song);
+      await startRecording(page);
+      await expect(page.getByText('00:01', { exact: true })).toBeVisible();
 
-      // Open drawer
-      await openRecordingsDrawer(page);
-
-      // Switch to Record tab if tabs exist (Listen is active by default in Issue 187)
-      const voiceRecorderTab = page.locator('[data-testid="practice-tab-record"]').first();
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-        const recordPrompt = page.locator('h3:has-text("Ready to record")');
-        if (!await recordPrompt.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await voiceRecorderTab.click({ force: true });
-        }
-      }
-
-      const recordPrompt = page.locator('h3:has-text("Ready to record")');
-      await expect(recordPrompt).toBeVisible({ timeout: 10000 });
-
-      // Start recording
-      const startBtn = page.locator('button[title="Start recording"]');
-      await expect(startBtn).toBeVisible();
-      await startBtn.click({ force: true });
-
-      // Verify recording started
-      const activePrompt = page.locator('h3:has-text("Recording...")');
-      await expect(activePrompt).toBeVisible({ timeout: 5000 });
-
-      // Let it record briefly
-      await page.waitForTimeout(1000);
-
-      // Override Blob size in the browser context before stopping
+      // Recording 10 MB takes far too long: the take that Stop builds reports 11 MB.
       await page.evaluate(() => {
-        const OriginalBlob = window.Blob;
-        // Mock Blob to return a custom size larger than 10MB
-        // @ts-expect-error - overriding window.Blob for testing
-        window.Blob = class MockBlob extends OriginalBlob {
+        window.Blob = class extends window.Blob {
           get size() {
-            return 11 * 1024 * 1024; // 11 MB
+            return 11 * 1024 * 1024;
           }
         };
       });
+      await page.getByRole('button', { name: 'Stop recording' }).click();
 
-      // Stop recording to trigger Blob creation with our mocked Blob class
-      const stopBtn = page.locator('button[title="Stop recording"]');
-      await expect(stopBtn).toBeVisible({ timeout: 10000 });
-      await stopBtn.click();
-
-      // Verify review UI is visible
-      await expect(page.locator('h3:has-text("Review your recording")')).toBeVisible({ timeout: 10000 });
-
-      // Try to save the rehearsal
-      const saveBtn = page.locator('button:has-text("Save Recording")');
-      await expect(saveBtn).toBeVisible({ timeout: 10000 });
-      await saveBtn.click();
-
-      // Verify client-side error message is displayed
-      const errorMsg = page.locator('text=File size exceeds the 10 MB limit.');
-      await expect(errorMsg).toBeVisible({ timeout: 10000 });
+      const name = uniqueName('Practice');
+      try {
+        await takeName(page).fill(name);
+        await page.getByRole('button', { name: 'Save Recording' }).click();
+        await expect(page.getByRole('alert').filter({ hasText: 'File size exceeds the 10 MB limit.' })).toBeVisible();
+        expect(await withDb((db) => savedTakes(db, name))).toBe(0);
+      } finally {
+        await dropTake(name);
+      }
     });
-    test('Playback continues when drawer toggles', async ({ page }) => {
-      await page.goto(songUrl);
 
-      // Open drawer
-      await openRecordingsDrawer(page);
+    test('Refuses an audio file larger than 25 MB', { tag: '@scenario:song-recording-limits' }, async ({ page }) => {
+      await openRecorder(page, IDS.song);
+      await chooseFile(page, { name: 'e2e-too-large.wav', mimeType: 'audio/wav', buffer: Buffer.alloc(25 * 1024 * 1024 + 1) });
 
-      // Switch to Record tab if tabs exist (Listen is active by default in Issue 187)
-      const voiceRecorderTab = page.locator('[data-testid="practice-tab-record"]').first();
-      if (await voiceRecorderTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await voiceRecorderTab.click({ force: true });
-        const recordPrompt = page.locator('h3:has-text("Ready to record")');
-        if (!await recordPrompt.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await voiceRecorderTab.click({ force: true });
-        }
+      await expect(page.getByRole('alert').filter({ hasText: 'Audio file size exceeds the 25 MB limit.' })).toBeVisible();
+      // The file is not taken over: there is nothing to name or save.
+      await expect(takeName(page)).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Save Recording' })).toHaveCount(0);
+    });
+
+    test('Playback continues when drawer toggles', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
+      await trackTakeAudio(page);
+      await openRecorder(page, IDS.song);
+      await chooseFile(page, { name: 'silence.wav', mimeType: 'audio/wav', buffer: silentWav(60) });
+
+      const name = uniqueName('Continuity Test');
+      try {
+        await takeName(page).fill(name);
+        await page.getByRole('button', { name: 'Save Recording' }).click();
+        const row = takeRow(page, name);
+        await expect(row).toBeVisible({ timeout: 15_000 });
+
+        // Given a recording is playing in the mini player
+        await row.locator('button[title="Play"]').click();
+        const bar = page.getByTestId('bottom-mini-player');
+        await expect(bar).toBeVisible();
+        await expect.poll(async () => (await playingTakes(page))[0]?.position ?? 0).toBeGreaterThan(1);
+        await clearTakeEvents(page);
+        const [before] = await playingTakes(page);
+
+        // When the drawer is closed and reopened
+        await closeDrawer(page);
+        await expect(page.getByTestId('practice-drawer')).toBeHidden();
+        await expect(bar).toBeVisible();
+        await page.getByTestId('mini-expand-btn').click();
+        await expect(page.getByTestId('practice-drawer')).toBeVisible();
+        await expect(row.locator('svg.lucide-pause')).toBeVisible();
+
+        // Then playback continues from the same position: the same element, further on by no more than the time
+        // that passed, never paused, rewound or reloaded.
+        const [after] = await playingTakes(page);
+        expect(after.index).toBe(before.index);
+        expect(after.position).toBeGreaterThan(before.position);
+        expect(after.position - before.position).toBeLessThanOrEqual((after.at - before.at) / 1000 + 0.5);
+        expect(await takeEvents(page)).toEqual([]);
+
+        await (await recordingAction(page, row, 'Delete recording')).click();
+        await page.getByRole('button', { name: 'Yes, delete' }).click();
+        await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0, { timeout: 10_000 });
+      } finally {
+        await dropTake(name);
       }
-
-      const uploadTab = page.getByRole('button', { name: 'Upload File' });
-      await expect(uploadTab).toBeVisible();
-      await uploadTab.click({ force: true });
-
-      const fileChooserPromise = page.waitForEvent('filechooser');
-      await page.locator('text=Click to select an audio file').click();
-      const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles('e2e/fixtures/dummy-audio.wav');
-      
-      const customName = `E2E Continuity Test - ${Date.now()}`;
-      const nameInput = page.locator('input[placeholder="Recording Name (e.g. Recording 1)"]');
-      await nameInput.fill(customName);
-
-      const saveBtn = page.locator('button:has-text("Save Recording")');
-      await saveBtn.click();
-
-      const savedTake = page.locator(`h4:has-text("${customName}")`);
-      await expect(savedTake).toBeVisible({ timeout: 10000 });
-
-      // Play back the uploaded take
-      const container = savedTake.locator('xpath=ancestor::div[contains(@class, "group")][1]');
-      const playBtn = container.locator('button[title="Play"]');
-      await playBtn.click();
-
-      // Wait for playback to start
-      await expect(container.locator('svg.lucide-pause')).toBeVisible({ timeout: 5000 });
-      await page.waitForTimeout(1000);
-
-      // Close the drawer
-      const closeBtn = page.locator('button[aria-label="Close Rehearsal Drawer"], [data-testid="close-drawer-btn"]');
-      if (await closeBtn.isVisible().catch(() => false)) {
-        await closeBtn.click();
-      } else {
-        await page.mouse.click(10, 10); // click outside to close
-      }
-
-      await page.waitForTimeout(500);
-
-      // Mini player should be visible
-      const miniPlayer = page.locator('[data-testid="bottom-mini-player"]');
-      await expect(miniPlayer).toBeVisible({ timeout: 5000 });
-
-      // Click mini player to reopen drawer
-      await miniPlayer.click();
-      await page.waitForTimeout(500);
-
-      // Check if the pause button is still showing (still playing)
-      await expect(container.locator('svg.lucide-pause')).toBeVisible({ timeout: 5000 });
-      
-      // Clean up
-      const deleteBtn = await recordingAction(page, container, 'Delete recording');
-      await deleteBtn.click();
-      await page.getByRole('button', { name: 'Yes, delete' }).click();
-      await expect(savedTake).toHaveCount(0, { timeout: 10000 });
     });
   });
 });
