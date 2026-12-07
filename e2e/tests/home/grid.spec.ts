@@ -139,11 +139,22 @@ for (const [width, height] of [[1280, 1000], [390, 844]] as const) {
       expect(g.exploreLabel.x).toBe(g.sections[0].x);
       expect(lib.stats[0].text.x).toBe(g.titles[0].x);
       expect(g.categoryHeadings[0].x).toBe(g.titles[0].x);
+      await expect(page.locator('main')).not.toContainText(/New songs/i);
       if (width >= 768) {
         // Two groups of three, one above each column; the second group starts on the right column's inset.
         expect(lib.stats[3].text.x).toBe(g.titles[1].x);
         expect(new Set(lib.stats.map((s) => s.y)).size).toBe(1);
+        lib.stats.forEach((stat, i) => {
+          const column = g.sections[i < 3 ? 0 : 1];
+          expect(stat.text.x, `count ${i + 1} starts in its column`).toBeGreaterThanOrEqual(column.x);
+          expect(stat.text.x, `count ${i + 1} ends in its column`).toBeLessThan(column.x + column.width);
+        });
       } else {
+        // Two rows of three, each starting on the title inset.
+        const rows = [lib.stats.slice(0, 3), lib.stats.slice(3)];
+        for (const row of rows) expect(new Set(row.map((s) => s.y)).size).toBe(1);
+        expect(rows[1][0].y).toBeGreaterThan(rows[0][0].y);
+        expect(rows[1][0].text.x).toBe(g.titles[0].x);
         expect(g.scrollWidth).toBeLessThanOrEqual(g.innerWidth);
       }
     });

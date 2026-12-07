@@ -21,7 +21,7 @@
     "song-youtube-spotify-soundcloud-references"
   ],
   "reasons": {
-    "6.1.36-members-get-same-layout-their": "home/grid.spec.ts covers the member grid. Missing: that 'New songs' is absent, and two rows of three on a phone.",
+    "6.1.36-members-get-same-layout-their": "Scenario and app disagree on three names: the scenario says Drafts, My songs and My recordings, the Home summary shows 'Private', 'Your Songs' and 'Your recordings'. Decide the wording first. Everything else is asserted in home/grid.spec.ts ('signed in' tests and the 'Your recordings count' test).",
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
     "song-filter-modal-offers-least-category": "The link was false and is removed: performance.spec.ts clicks the first checkbox only inside `if (isVisible)`, asserts neither the toggle nor the list refresh, and its timing reads the navigation entry of an earlier goto (not the interaction).",
     "song-gatekeeper-curates-public-playlists-other": "Scenario and app disagree: the scenario says a private playlist shows 'Song Not Found'; the app shows 'Page not found'. Decided Dec 6, 2026: 'Playlist not found'; PR #832 (#830) changes the scenario and public-curation.spec.ts. Link it after #832 merges, and check there that the song was added.",
