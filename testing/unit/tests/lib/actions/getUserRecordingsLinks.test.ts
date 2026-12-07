@@ -70,6 +70,20 @@ describe('getUserRecordings links', () => {
     await expect(getUserRecordings('v1')).rejects.toThrow('Could not load the recordings');
   });
 
+  it.each([
+    ['the auth server limits requests', { name: 'AuthApiError', status: 429 }],
+    ['the auth server fails', { name: 'AuthApiError', status: 500 }],
+  ])('fails when %s, so my own takes are not shown as a guest\u2019s', async (_label, error) => {
+    getUser.mockResolvedValue({ data: { user: null }, error });
+    await expect(getUserRecordings('v1')).rejects.toThrow('Could not load the recordings');
+  });
+
+  it('treats a rejected session as a guest, so public takes stay visible', async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthApiError', status: 403 } });
+    rowsResult = { data: [row('c', 'other')], error: null };
+    await expect(getUserRecordings('v1')).resolves.toHaveLength(1);
+  });
+
   it('treats a visitor without a session as a guest', async () => {
     getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthSessionMissingError' } });
     rowsResult = { data: [row('c', 'other')], error: null };
