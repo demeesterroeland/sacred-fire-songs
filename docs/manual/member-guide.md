@@ -130,4 +130,4 @@ A song that comes from a printed songbook has a **Songbook details** section (ta
 
 ## Public profile
 
-Members and musicians have a profile page (`/users/…`). Singer attributions on recordings link to it. The profile lists the recordings of that singer you may hear: tap ▶ to play one right there (starting another stops the first), or tap the row to open the song with that recording. Guests are asked to sign in to see profiles.
+Members and musicians have a profile page (`/users/…`). The singer's name on a recording links to it. The profile lists the recordings of that singer you may hear: tap ▶ to play one right there (starting another stops the first), or tap the row to open the song with that recording. Guests are asked to sign in to see profiles.
