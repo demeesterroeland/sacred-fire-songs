@@ -215,3 +215,18 @@ Then('the recording has no singer profile and no shares', async function (this: 
   );
   assert.deepEqual(rows, [{ singer_profile_id: null, shares: 0 }]);
 });
+
+Given('the account of Carla is suspended', async function (this: object) {
+  const db = await seedDb();
+  await db.query(`UPDATE public.profiles SET status = 'suspended' WHERE id = $1`, [getState(this).carlaId]);
+});
+
+Then('the recording is private and not shared', async function (this: object) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ is_public: boolean; shares: number }>(
+    `SELECT ur.is_public, (SELECT count(*)::int FROM public.recording_shares rs WHERE rs.recording_id = ur.id) AS shares
+       FROM public.user_recordings ur WHERE ur.id = $1`,
+    [getState(this).recordingId],
+  );
+  assert.deepEqual(rows, [{ is_public: false, shares: 0 }]);
+});

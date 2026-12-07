@@ -110,3 +110,11 @@ Feature: The singer can hear the recording
     And the owner makes Carla the singer of a private recording and lets Carla listen
     When Carla deletes the account
     Then the recording has no singer profile and no shares
+
+  @seed
+  Scenario: A suspended singer does not stop the owner from making the recording private
+    Given Carla is a member
+    And the owner makes Carla the singer of a public recording and lets Carla listen
+    And the account of Carla is suspended
+    When the owner makes the recording private
+    Then the recording is private and not shared
