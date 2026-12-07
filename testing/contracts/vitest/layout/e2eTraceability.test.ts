@@ -513,4 +513,15 @@ describe('the acceptance scenarios run in the ci-gate profile', () => {
   it('specifies "The allowlist only shrinks"', () => {
     expect(feature()).toMatch(tagged('The allowlist only shrinks'));
   });
+
+  // Chore 10.1.17 (#838): the acceptance scenarios of the gaps found in the review of #823.
+  it.each(['A file-level quarantine proves nothing', 'A scenario with two ids fails the build'])(
+    'specifies "%s" in the ci-gate profile',
+    (name) => {
+      const profiles = readRepoJson<Record<string, { tags?: string }>>('cucumber.json');
+
+      expect(profiles['ci-gate'].tags).toContain('@story-10.1.17');
+      expect(feature()).toContain(`@story-10.1.17 @ci-contract\n  Scenario: ${name}\n`);
+    },
+  );
 });

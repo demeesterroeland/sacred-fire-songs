@@ -2,7 +2,7 @@
  * Step definitions for testing/bdd/features/cicd/e2e-traceability.feature (@ci-contract).
  * Builds a throwaway repository and runs the real traceability contract on it.
  */
-import { Given, Then } from '@cucumber/cucumber';
+import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,6 +15,8 @@ const ID = 'demo-sing-opening-song';
 interface Repo {
   root: string;
   allowlist: string[];
+  /** Set by "When the traceability contract runs". */
+  violations?: string[];
 }
 
 const repos = new WeakMap<object, Repo>();
@@ -86,4 +88,53 @@ Then('the traceability contract fails until the scenario is removed from the all
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+const QUARANTINE_ISSUE = '#811';
+
+function demoRepo(tags: string, spec: string): Repo {
+  const root = mkdtempSync(path.join(tmpdir(), 'e2e-traceability-scenario-'));
+  write(
+    root,
+    'testing/bdd/features/demo.feature',
+    ['Feature: Demo', '', `  ${tags}`, `  Scenario: ${SCENARIO}`, '    Then the song is sung', ''].join('\n'),
+  );
+  write(root, 'e2e/tests/demo.spec.ts', `import { test } from '@playwright/test';\n\n${spec}\n`);
+  return { root, allowlist: [] };
+}
+
+const linkedTest = `test('sings the opening song', { tag: '@scenario:${ID}' }, async () => {});`;
+
+Given('an {string} scenario linked only from a spec file with a file-level {string}', function (tag: string, call: string) {
+  repos.set(this, demoRepo(`${tag} @scenario:${ID}`, `${call}(true, '${QUARANTINE_ISSUE}: the whole file');\n${linkedTest}`));
+});
+
+Given('an {string} scenario with two {string} tags', function (tag: string, prefix: string) {
+  repos.set(this, demoRepo(`${tag} ${prefix}${ID} ${prefix}${ID}-again`, linkedTest));
+});
+
+When('the traceability contract runs', function () {
+  const repo = current(this);
+  try {
+    repo.violations = checkTraceability(repo.root, repo.allowlist);
+  } finally {
+    rmSync(repo.root, { recursive: true, force: true });
+  }
+});
+
+function onlyViolation(world: object): string {
+  const { violations = [] } = current(world);
+  assert.equal(violations.length, 1, violations.join('\n'));
+  assert.ok(violations[0].includes(SCENARIO), violations[0]);
+  return violations[0];
+}
+
+Then('it fails and names the scenario and the quarantine issue', function () {
+  const violation = onlyViolation(this);
+  assert.match(violation, new RegExp(`quarantined.*${QUARANTINE_ISSUE}`));
+});
+
+Then('it fails and names the scenario', function () {
+  const violation = onlyViolation(this);
+  assert.ok(violation.includes('2 @scenario tags'), violation);
 });
