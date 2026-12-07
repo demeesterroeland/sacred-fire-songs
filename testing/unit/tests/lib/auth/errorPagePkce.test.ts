@@ -4,7 +4,7 @@
 // and delete the stored PKCE verifier, so a still valid link could never sign that browser in.
 import { createBrowserClient } from '@supabase/ssr';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { authErrorPath, INVITE_FLOW } from '@/lib/auth/notice';
+import { authErrorPath, INVITE_FLOW, SIGNUP_FLOW } from '@/lib/auth/notice';
 
 const requests: string[] = [];
 const fetchStub = vi.fn(async (input: RequestInfo | URL) => {
@@ -32,6 +32,8 @@ describe('opening the error page in a browser with a pending sign-up', () => {
     authErrorPath('otp_expired'),
     authErrorPath('missing_params'),
     authErrorPath('otp_expired', INVITE_FLOW),
+    // The browser keeps the fragment of the auth server's redirect on the way to our error page.
+    `${authErrorPath('otp_expired', SIGNUP_FLOW, '/songs/abc')}#error=access_denied&error_code=otp_expired&sb=`,
   ])('keeps the verifier and calls no token endpoint (%s)', async (path) => {
     await browserClient().auth.signInWithOtp({ email: 'new@sfs.example' });
     expect(verifierStored()).toBe(true);
