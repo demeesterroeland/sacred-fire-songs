@@ -3871,7 +3871,13 @@ CREATE POLICY "Users can update own song views" ON public.song_views FOR UPDATE 
 
 CREATE POLICY "Users can upsert own song views" ON public.song_views FOR INSERT WITH CHECK ((auth.uid() = user_id));
 
-GRANT INSERT ON TABLE public.song_views TO authenticated;
+GRANT SELECT,INSERT ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(song_id) ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(user_id) ON TABLE public.song_views TO authenticated;
+
+GRANT UPDATE(viewed_at) ON TABLE public.song_views TO authenticated;
 
 -- -----------------------------------------------------------------------------
 -- Table public.songbooks
