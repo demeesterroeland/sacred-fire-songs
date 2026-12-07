@@ -18,6 +18,7 @@ import { saveSingerAttribution, type SingerAttributionDeps } from '@/lib/singers
  * What the browser gets back is `{ success }` or a short error, plus `inviteNotSent` when the owner must be
  * warned that no invitation went out (#880). It never says why: a daily limit, an address that was invited
  * before and a failed send look the same, and so do a mailed stranger and a linked member.
+ * `singerCannotListen` is the exception: it follows from the owner's own choice, not from the address (#892).
  */
 
 const asId = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 && v.length <= 64 ? v : null);
@@ -32,8 +33,10 @@ export async function updateSingerAttribution(
     singerName?: string | null;
     /** Leave out (undefined) to keep the stored address. */
     singerEmail?: string | null;
+    /** The owner lets the singer hear the take. Leave out (undefined) to keep the stored choice. */
+    singerCanListen?: boolean;
   },
-): Promise<{ success: boolean; error?: string; inviteNotSent?: true }> {
+): Promise<{ success: boolean; error?: string; inviteNotSent?: true; singerCannotListen?: true }> {
   const id = asId(recordingId);
   if (!id) return { success: false, error: 'Take not found.' };
 
@@ -54,6 +57,10 @@ export async function updateSingerAttribution(
       query = expectedProfileId === null ? query.is('singer_profile_id', null) : query.eq('singer_profile_id', expectedProfileId);
       const { data, error } = await query.select('id');
       return { updated: data?.length ?? 0, error: !!error };
+    },
+    endShare: async (rid, profileId) => {
+      const { error } = await supabase.from('recording_shares').delete().eq('recording_id', rid).eq('shared_with_user_id', profileId);
+      return !error;
     },
     takeExists: async (rid, userId) => {
       const { data } = await supabase.from('user_recordings').select('id').eq('id', rid).eq('user_id', userId).maybeSingle();
@@ -78,7 +85,9 @@ export async function updateSingerAttribution(
     singerProfileId: asId(a.singerProfileId),
     singerName: asText(a.singerName),
     singerEmail: a.singerEmail === undefined ? undefined : asText(a.singerEmail),
+    singerCanListen: typeof a.singerCanListen === 'boolean' ? a.singerCanListen : undefined,
   });
   if (!result.success) return { success: false, error: result.error };
-  return result.inviteNotSent ? { success: true, inviteNotSent: true } : { success: true };
+  if (!result.inviteNotSent) return { success: true };
+  return { success: true, inviteNotSent: true, ...(result.invite === 'private' ? { singerCannotListen: true as const } : {}) };
 }
