@@ -52,3 +52,13 @@ describe('requestRecordingLink', () => {
     expect(result).toEqual({ status: 'unreachable' });
   });
 });
+
+describe('only storage’s own "not found" is a refusal', () => {
+  it.each([
+    // What the real storage client makes of a plain-text 404, for example from a reverse proxy.
+    ['a plain 404 from a proxy', { name: 'StorageApiError', status: 404, statusCode: '404', message: 'Not Found' }],
+    ['a 404 about something else', { name: 'StorageApiError', status: 404, statusCode: '404', message: 'Bucket not found' }],
+  ])('%s is unreachable', async (_label, error) => {
+    await expect(requestRecordingLink(async () => ({ data: null, error }), 'o/a.webm', 300)).resolves.toEqual({ status: 'unreachable' });
+  });
+});
