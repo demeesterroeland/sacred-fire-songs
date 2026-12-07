@@ -11,7 +11,7 @@ export interface ParsedChordPro {
  * (m, maj, min, dim, aug, sus, add, M, +, −, °, ø, digits, #/b, brackets), then an optional /bass.
  * Section labels such as `Chorus`, `Coro` or `Coda` do not match, so they are never shifted, and a bracketed
  * label like `[Chorus]` does not make a version "have chords". The transposer, the Chords switch and the
- * database rule `public.fn_has_chords` (migration `20261206150000_song_flags_rule.sql`, which derives
+ * database rule `public.fn_has_chords` (the newest migration that defines it; it derives
  * `compositions.has_chords`, #551) all use this one grammar; keep them in step
  * (testing/unit/tests/lib/songs/songFlagsParity.test.ts compares the SQL with this file).
  */
@@ -64,8 +64,7 @@ export function splitAlternativeChords(token: string): string[] | null {
 
 /**
  * `isChordToken` plus alternative chords. The transposer and `hasChords` (which also takes `BARE_LINE_CHORD` below) use
- * this one, and so does the database rule (`public.fn_split_alternative_chords`, migration
- * `20261206150000_song_flags_rule.sql`).
+ * this one, and so does the database rule (`public.fn_split_alternative_chords`).
  */
 export function isChordOrAlternative(token: string): boolean {
     return isChordToken(token) || splitAlternativeChords(token) !== null;
@@ -79,9 +78,12 @@ const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)
  */
 const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|ma(?=\d)|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
 
+/** The signs of a bar chart around its chords: bars (`|`, `||`, `|:`, `:|`), "repeat" `%`, "no chord" `N.C.`, a beat `/`. */
+const BAR_SIGN = /^(?:[|:]*\|[|:]*|%|N\.?C\.?|\/)$/;
+
 /**
- * More than half of the tokens of the line are chords of `chordPattern`. Words in parentheses and the bar `|` are not
- * counted at all (#799): `| C | G |` is a chord line, a lone `|` or `| some |` is not.
+ * More than half of the tokens of the line are chords of `chordPattern`. Words in parentheses and bar signs are not
+ * counted at all (#799): `| C | G |` and `|: C | % :|` are chord lines, a lone `|` or `| some |` is not.
  */
 function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     const trimmed = line.trim();
@@ -90,9 +92,9 @@ function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     // Split by whitespace
     const tokens = trimmed.split(/\s+/);
 
-    // Filter out tokens that are effectively comments (in parentheses) and bars
+    // Filter out tokens that are effectively comments (in parentheses) and bar signs
     // e.g. "| G | (intro)" -> "G" is the only relevant token
-    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')') && t !== '|');
+    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')') && !BAR_SIGN.test(t));
 
     if (relevantTokens.length === 0) return false;
 
