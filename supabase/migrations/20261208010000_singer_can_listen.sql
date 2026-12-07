@@ -78,6 +78,9 @@ BEGIN
        AND n.singer_profile_id IS NOT NULL
        AND n.singer_profile_id <> n.user_id
        AND NOT (n.is_public AND n.singer_consent_confirmed)
+       -- A suspended account gets no new share. Leaving it out keeps the save itself possible, for example making
+       -- the recording private.
+       AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = n.singer_profile_id AND p.status = 'active')
        AND NOT public.has_recording_share(n.id, n.singer_profile_id)
     ON CONFLICT (recording_id, shared_with_user_id) DO NOTHING
     RETURNING recording_id, shared_with_user_id
