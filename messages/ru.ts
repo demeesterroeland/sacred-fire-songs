@@ -562,6 +562,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'playlists.newButton': 'Новый плейлист',
   'playlists.empty': 'Плейлистов пока нет',
   'playlists.emptyHint': 'Создай свой первый плейлист, чтобы упорядочить песни.',
+  'playlists.notFound.title': "Плейлист не найден",
+  'playlists.notFound.description': "Такого плейлиста нет, или он тебе недоступен.",
   'playlists.new.placeholder': 'Новый плейлист…',
   'playlists.create': 'Создать',
   'playlists.detail.addSongs': 'Добавить песни',

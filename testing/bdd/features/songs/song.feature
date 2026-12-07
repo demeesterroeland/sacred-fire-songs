@@ -149,7 +149,6 @@ Feature: Songs
         | inline chords, ABC melody notation, no links | true       | true       |
       # Anchors "Espíritu del agua", "Pachamama", "Grandmother Earth", "Wakan Tanka", "Canto Sem Fim"
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/media-player.spec.ts`, `e2e/tests/recording.spec.ts`
     @e2e @media-player @recording
     @scenario:song-youtube-spotify-soundcloud-references
     Scenario: A song with YouTube, Spotify and SoundCloud references
@@ -163,7 +162,6 @@ Feature: Songs
       Then the mini player shows the song title and "YouTube Reference"
       And the source switcher lists YouTube and SoundCloud but Spotify has no mini player
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/timeouts.spec.ts`
     @e2e @timeouts
     @scenario:song-youtube-spotify-but-no
     Scenario: A song with YouTube and Spotify but no SoundCloud
@@ -171,7 +169,6 @@ Feature: Songs
       When the page loads while authentication is slow
       Then the skeleton resolves after the guest fallback timeout and the song renders
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
     @scenario:song-listen-tab-only-exists-when
     Scenario: The Listen tab only exists when the song has media
@@ -245,7 +242,6 @@ Feature: Songs
       Given a song whose author is "First  Last"
       Then filtering by "First Last" and by "first   last" both match it
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/search.spec.ts`
     @e2e @search
     @scenario:song-searching-by-author-shown-first
     Scenario: Searching by the author shown on the first card
@@ -287,7 +283,6 @@ Feature: Songs
         | /songs?category=nature                    |
         | /songs?category=nature&tag=water,plantas  |
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
     @scenario:song-filter-modal-offers-least-category
     Scenario: The filter modal offers at least one category checkbox
@@ -304,7 +299,6 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Visibility, ownership and roles
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/smoke.spec.ts`
     @e2e @smoke
     @scenario:song-guest-sees-public-songs-only
     Scenario: A guest sees public songs only
@@ -312,7 +306,7 @@ Feature: Songs
       Then at least one song link other than /songs/add is shown
       And private songs are not listed
       When the guest opens /account/settings
-      Then they are redirected to the login page
+      Then the sign-in gate is shown in place, without a redirect, with a link that returns to /account/settings after signing in
 
     @unit @filterConfig
     Scenario: Status filter distinguishes drafts
@@ -335,7 +329,6 @@ Feature: Songs
       And the musician cannot edit it
       And the admin can edit it
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/auth-hydration.spec.ts`
     @e2e @auth-hydration
     @scenario:song-signed-member-never-sees-sign
     Scenario: A signed-in member never sees a "Sign In" flash on /songs
@@ -345,18 +338,17 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Private rehearsal recordings belong to a user and a song version
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
     @scenario:song-recording-playing-downloading-deleting-take
     Scenario: Recording, playing, downloading and deleting a take on the first song
       Given the first song on /songs has no recordings for the member
       When the member records a take and saves it
-      Then the Practice button in the header shows "1"
+      Then the Practice button shows the availability dot
       When the member re-opens the drawer
-      Then the take can be played, downloaded as ".webm" and deleted
+      Then the Record tab of the drawer shows the number "1"
+      And the take can be played, downloaded as ".webm" and deleted
       # The seeder keeps the newest song ("Morning Sunrise") free of recordings so the count is exactly 1
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
     @scenario:song-uploading-audio-file-recording
     Scenario: Uploading an audio file as a recording
@@ -364,7 +356,6 @@ Feature: Songs
       Then the recording name defaults to "dummy-audio"
       And it downloads with the ".wav" extension
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
     @scenario:song-recording-limits
     Scenario Outline: Recording limits
@@ -376,14 +367,12 @@ Feature: Songs
         | a recording reaches 03:00                | it stops automatically                              |
         | a file larger than 10 MB is uploaded     | the message "File size exceeds the 10 MB limit." is shown |
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/recording.spec.ts`
     @e2e @recording
     @scenario:song-guest-cannot-record
     Scenario: A guest cannot record
       When a guest opens the Record tab of the Practice drawer
       Then the "Sign in to record" gate covers the recorder
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/media-player.spec.ts`, `e2e/tests/recording.spec.ts`
     @e2e @media-player
     @scenario:song-mini-player-keeps-playing-while
     Scenario: The mini player keeps playing while the drawer is toggled
@@ -411,7 +400,7 @@ Feature: Songs
       Then they can edit its description and add songs through the "Add Songs" sheet
       Given the member's private playlist "My Healing Practice" with id aaaaaaaa-0003-4000-a000-000000000003
       When the gatekeeper opens it
-      Then "Song Not Found" is shown
+      Then "Playlist not found" is shown
 
     # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
@@ -421,7 +410,6 @@ Feature: Songs
       When the member opens it
       Then the songs are listed but there is no "Add Songs" button and the description is not editable
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/smoke.spec.ts`
     @e2e @smoke
     @scenario:song-member-creates-playlist
     Scenario: A member creates a playlist
@@ -491,7 +479,6 @@ Feature: Songs
       When "Espíritu" is searched
       Then "Espíritu del agua" is shown and "Pachamama" is hidden
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/search.spec.ts`
     @e2e @search
     @scenario:song-search-feedback
     Scenario: Search feedback
@@ -500,7 +487,6 @@ Feature: Songs
       When "NonExistentSongName123" is typed
       Then "No songs found" is shown and the URL carries "search=NonExistentSongName123"
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
     @scenario:song-search-test-returns-within-budget
     Scenario: Search for "test" returns within budget
@@ -514,7 +500,6 @@ Feature: Songs
       And pages contain 20 songs using a keyset cursor
       # The seeder spreads created_at over 400 days, with the anchors as the newest songs
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/performance.spec.ts`
     @e2e @performance
     @scenario:song-page-load-budgets
     Scenario Outline: Page load budgets

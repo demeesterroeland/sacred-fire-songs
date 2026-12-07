@@ -47,7 +47,7 @@ No image is ever tagged `:latest`.
    (`hotfix` branches from `origin/main` instead, see §6.)
 3. **Database Setup**:
    * **Local Supabase**: Run `npx supabase start` to spin up the local database and auth services. Your `.env.local` should point to `http://127.0.0.1:54321`. Auth e-mails (magic link, sign-up confirmation) land in the local mail catcher at `http://127.0.0.1:54324` (SMTP `54325`, section `[local_smtp]` in `supabase/config.toml`). `npx supabase migration up` applies new migrations to the running stack. The auth e-mails use the UX v3 templates in `docs/design/emails/` (wired in `supabase/config.toml`, regenerated with `npm run emails:build`; restart the stack after changing one; self-hosters: `docs/design/emails/README.md`).
-   * **Self-host stack**: `docker compose up -d` (`docker-compose.yml`) uses its own host ports (API `55321`, Postgres `55322`, Studio `55323`; override with `SFS_API_PORT`, `SFS_DB_PORT`, `SFS_STUDIO_PORT`), so it can run next to the CLI stack. Port table in the README.
+   * **Self-host stack**: `docker compose up -d` (`docker-compose.yml`) uses its own host ports (API `55321`, Postgres `55322`, Studio `55323`; override with `SFS_API_PORT`, `SFS_DB_PORT`, `SFS_STUDIO_PORT`), so it can run next to the CLI stack. Port table in the README. It needs your own `JWT_SECRET` in `.env` and stops with a message without it (README, *Self-host stack: JWT secret and API keys*).
    * **Ports**: dev server on `3<issue#>`, production build / Playwright build server on `4<issue#>` (e.g. issue #237 → `3237` / `4237`).
 4. **Develop & Commit**: test-first (TDD/BDD), in **Red → green commits** (full rules in `AGENTS.md`), one behaviour at a time:
    * `test(scope): red – <behaviour>`: one failing test, run and seen failing for the expected reason.
@@ -84,6 +84,12 @@ The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**
 3. Put the same numbers in `FLOORS` / `LIB_LINES_FLOOR` in `testing/contracts/vitest/ci/coverage.test.ts`.
 
 Thresholds only go up. If the check fails, add tests; do not lower a threshold or a floor.
+
+### Nightly mutation testing (#694)
+
+Mutation testing (Stryker) tells whether the unit tests of the pure logic in `lib/` could have failed: it mutates the code and expects a test to catch each change. It is slow (95 minutes with three workers, 49 with six on another machine), so it is **not** a PR check: `.github/workflows/mutation.yml` runs it every night on `develop` and on `workflow_dispatch`, and uploads the `mutation-report` artifact (open `mutation.html`). The run fails when the score drops below `thresholds.break` in `stryker.config.json`. To check a change locally, run one file: `npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2` (seconds to a few minutes; the HTML report is `reports/mutation/mutation.html`). A one-file run also exits with code 1 when that file scores below the break value, as some files do today; compare the file's score before and after your change.
+
+**Raise the break value** after a full run (`npm run test:mutation`, nightly artifact or local) that measured at least a point more: round the new total score down into `thresholds.break` in `stryker.config.json` (raise `thresholds.low` too, it may not be under `break`), and in `testing/contracts/vitest/ci/mutation.test.ts` set `BREAK_FLOOR` to the same number and `BASELINE` to the measured score, all together. If the nightly run fails, add or sharpen tests for the surviving mutants of the report; do not lower the value.
 
 ## 4. Promotion `develop` → `main` and Release
 

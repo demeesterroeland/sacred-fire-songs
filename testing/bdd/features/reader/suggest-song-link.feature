@@ -9,7 +9,7 @@
 #   @seed – Cucumber steps in testing/bdd/steps/reader/suggest-song-link.steps.ts running as
 #           the real database roles against the local Supabase database. Every scenario runs
 #           in a transaction that is rolled back, so nothing it creates stays.
-#   @e2e  – Playwright journey in e2e/tests/suggest-song-link.spec.ts (CI only).
+#   @e2e  – Playwright journey in e2e/tests/song/suggest-link.spec.ts (CI only).
 #
 # Run: npm run test:bdd:unit · npm run test:bdd:seed
 #
@@ -560,7 +560,7 @@ Feature: Members suggest linking a song as a version of another song
       When I choose "Suggest as a version of…" and pick "Siento la medicina"
       And I send the suggestion
       Then I see "Suggestion sent"
-      When an admin opens "Link suggestions" from the user menu
+      When an admin opens the "Link suggestions" page
       Then the admin sees the suggestion and what a link would move
       When the admin chooses "Link"
       Then the member has a notification that the songs were linked

@@ -126,9 +126,10 @@ Feature: UX v2 validation round 2, batch 2
   # 13 ─────────────────────────────────────────────────────────────────────────
   @e2e
   @scenario:validation-2-my-drafts-counts-only-my
-  Scenario: My Drafts counts only my own drafts, also for an admin
+  Scenario: The Drafts count counts only my own drafts, also for an admin
     Given an admin who owns some drafts while others own more
-    Then the card counts only the admin's own
+    Then the Drafts count on Home counts only the admin's own
+    And the smart playlists page has no "My Drafts" card
 
   # 14 ─────────────────────────────────────────────────────────────────────────
   @unit
@@ -199,9 +200,9 @@ Feature: UX v2 validation round 2, batch 2
 
   @e2e
   @scenario:validation-2-my-drafts-opens-drafts-counts
-  Scenario: My Drafts opens the drafts it counts
+  Scenario: The Drafts link opens the drafts it counts
     Given an admin who owns some drafts while others own more
-    When they open the My Drafts card
+    When they open the Drafts link on Home
     Then the list shows exactly the admin's own drafts
 
   @unit

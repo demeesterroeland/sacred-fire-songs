@@ -1069,6 +1069,10 @@ BEGIN
     sets_key := NEW.catalog_slug IS DISTINCT FROM OLD.catalog_slug;
   END IF;
 
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
   IF sets_key AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can set the catalog slug' USING ERRCODE = '42501';
   END IF;
@@ -1104,6 +1108,10 @@ BEGIN
     sets_key := NEW.catalog_source_id IS DISTINCT FROM OLD.catalog_source_id;
   END IF;
 
+  IF sets_key THEN
+    -- An admin's personal access token session does not curate the catalog (#822).
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
   IF sets_key AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can set the catalog source id' USING ERRCODE = '42501';
   END IF;
@@ -2884,6 +2892,14 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.categories AS RESTRIC
 
 CREATE POLICY "Suspended accounts cannot update" ON public.categories AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete categories" ON public.categories AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update categories" ON public.categories AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions insert only artist categories" ON public.categories AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR ((parent_id IS NULL) AND (slug = 'artists'::text) AND (name = 'Artists'::text)) OR ((slug ~~ 'artist-%'::text) AND (parent_id = ( SELECT c.id
+   FROM public.categories c
+  WHERE (c.slug = 'artists'::text))))));
+
 CREATE POLICY "Users can add artist categories" ON public.categories FOR INSERT TO authenticated WITH CHECK ((((parent_id IS NULL) AND (slug = 'artists'::text) AND (name = 'Artists'::text)) OR ((slug ~~ 'artist-%'::text) AND (parent_id = ( SELECT c.id
    FROM public.categories c
   WHERE (c.slug = 'artists'::text))))));
@@ -3012,6 +3028,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.compositions AS RESTR
 CREATE POLICY "Suspended accounts cannot insert" ON public.compositions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.compositions AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete songs" ON public.compositions AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions insert only own songs" ON public.compositions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
+
+CREATE POLICY "Token sessions update only own songs" ON public.compositions AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
 
 GRANT SELECT ON TABLE public.compositions TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO authenticated;
@@ -3446,6 +3468,14 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.song_category_map AS 
 
 CREATE POLICY "Suspended accounts cannot update" ON public.song_category_map AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions add categories only to own songs" ON public.song_category_map AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (EXISTS ( SELECT 1
+   FROM public.compositions c
+  WHERE ((c.id = song_category_map.song_id) AND (c.owner_id = ( SELECT auth.uid() AS uid)))))));
+
+CREATE POLICY "Token sessions remove categories only from own songs" ON public.song_category_map AS RESTRICTIVE FOR DELETE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (EXISTS ( SELECT 1
+   FROM public.compositions c
+  WHERE ((c.id = song_category_map.song_id) AND (c.owner_id = ( SELECT auth.uid() AS uid)))))));
+
 GRANT SELECT ON TABLE public.song_category_map TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.song_category_map TO authenticated;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.song_category_map TO service_role;
@@ -3592,6 +3622,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.song_translations AS 
 
 CREATE POLICY "Suspended accounts cannot update" ON public.song_translations AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete translations" ON public.song_translations AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert translations" ON public.song_translations AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update translations" ON public.song_translations AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 CREATE POLICY "Translations follow song privacy" ON public.song_translations FOR SELECT USING ((EXISTS ( SELECT 1
    FROM public.compositions c
   WHERE (c.id = song_translations.composition_id))));
@@ -3640,6 +3676,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.song_version_sources 
 CREATE POLICY "Suspended accounts cannot insert" ON public.song_version_sources AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.song_version_sources AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete version sources" ON public.song_version_sources AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert version sources" ON public.song_version_sources AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update version sources" ON public.song_version_sources AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 CREATE POLICY "Version sources follow version privacy" ON public.song_version_sources FOR SELECT USING ((EXISTS ( SELECT 1
    FROM public.song_versions v
@@ -3741,6 +3783,14 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.song_versions AS REST
 CREATE POLICY "Suspended accounts cannot insert" ON public.song_versions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.song_versions AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete versions" ON public.song_versions AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions insert versions only on own songs" ON public.song_versions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (EXISTS ( SELECT 1
+   FROM public.compositions c
+  WHERE ((c.id = song_versions.composition_id) AND (c.owner_id = ( SELECT auth.uid() AS uid)))))));
+
+CREATE POLICY "Token sessions update only own versions" ON public.song_versions AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (contributor_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (contributor_id = ( SELECT auth.uid() AS uid))));
 
 GRANT SELECT ON TABLE public.song_versions TO anon;
 GRANT SELECT,INSERT,DELETE ON TABLE public.song_versions TO authenticated;
@@ -3853,6 +3903,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.songbooks AS RESTRICT
 CREATE POLICY "Suspended accounts cannot insert" ON public.songbooks AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.songbooks AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete songbooks" ON public.songbooks AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert songbooks" ON public.songbooks AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update songbooks" ON public.songbooks AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 GRANT SELECT ON TABLE public.songbooks TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.songbooks TO authenticated;

@@ -26,6 +26,8 @@ export interface E2eScenario {
   name: string;
   /** The id of its `@scenario:<id>` tag; null when the scenario has none. */
   id: string | null;
+  /** Every `@scenario:<id>` tag of the scenario; more than one is a violation. */
+  ids: string[];
 }
 
 function filesUnder(root: string, dir: string, suffix: string): string[] {
@@ -59,6 +61,7 @@ function e2eScenarios(file: string, feature: Feature): E2eScenario[] {
           location: `${file}:${scenario.location.line}`,
           name: scenario.name,
           id: ids.length > 0 ? ids[0].slice(SCENARIO_TAG_PREFIX.length) : null,
+          ids: ids.map((tag) => tag.slice(SCENARIO_TAG_PREFIX.length)),
         });
       }
     }
@@ -81,6 +84,12 @@ export interface PlaywrightLink {
   location: string;
   /** The issue of a `test.fixme(true, '#<issue>: …')` that skips the test (or its describe); null when it runs. */
   quarantine: string | null;
+  /**
+   * No CI job runs the test: it, or a describe around it, has `@headed` in its title or tags and none has `@smoke`.
+   * The full-suite job runs only the headless projects (`grepInvert: /@headed/` in playwright.config.ts); the pull
+   * request job runs `--grep @smoke` in every project, the headed ones too.
+   */
+  headedOnly: boolean;
 }
 
 export interface PlaywrightLinks {
@@ -92,6 +101,8 @@ export interface PlaywrightLinks {
 }
 
 const TEST_CALL = /^test(\.(only|skip|fixme|fail))?$/;
+const HEADED = /@headed/;
+const SMOKE = /@smoke/;
 const DESCRIBE_CALL = /^test\.describe(\.(serial|parallel|only|skip|fixme))*$/;
 
 const isFunction = (node: ts.Node | undefined): node is ts.ArrowFunction | ts.FunctionExpression =>
@@ -112,8 +123,8 @@ function tagEntries(options: ts.Expression | undefined): ts.Expression[] {
 const declaredSkip = (callee: string): string | null => (/\.(skip|fixme)$/.test(callee) ? callee : null);
 
 /**
- * The issue of a `test.fixme(true, '#<issue>: …')` inside `body`, not counting the bodies of nested tests and
- * describes (they are asked for themselves).
+ * The issue of a `test.fixme(true, '#<issue>: …')` inside `body` (a test, a describe, or the whole file), not counting
+ * the bodies of nested tests and describes (they are asked for themselves).
  */
 function quarantineIn(body: ts.Node): string | null {
   let issue: string | null = null;
@@ -156,9 +167,15 @@ function linksOf(file: string, source: string): PlaywrightLinks {
       return entry.text.startsWith(SCENARIO_TAG_PREFIX) ? [entry.text.slice(SCENARIO_TAG_PREFIX.length)] : [];
     });
 
+  /** Playwright greps the titles and the tags, of the test and of the describes around it. */
+  const marked = (call: ts.CallExpression, marker: RegExp) =>
+    marker.test(call.arguments[0]?.getText() ?? '') || tagEntries(call.arguments[1]).some((entry) => marker.test(entry.getText()));
+
   interface Scope {
     ids: string[];
     quarantine: string | null;
+    headed: boolean;
+    smoke: boolean;
   }
   const visit = (node: ts.Node, scope: Scope) => {
     const body = ts.isCallExpression(node) ? node.arguments[node.arguments.length - 1] : undefined;
@@ -173,18 +190,21 @@ function linksOf(file: string, source: string): PlaywrightLinks {
         const inner = {
           ids: [...scope.ids, ...idsOf(node)],
           quarantine: scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body),
+          headed: scope.headed || marked(node, HEADED),
+          smoke: scope.smoke || marked(node, SMOKE),
         };
         ts.forEachChild(node, (child) => visit(child, inner));
         return;
       }
       if (TEST_CALL.test(callee)) {
         const quarantine = scope.quarantine ?? declaredSkip(callee) ?? quarantineIn(body);
-        for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine });
+        const headedOnly = (scope.headed || marked(node, HEADED)) && !(scope.smoke || marked(node, SMOKE));
+        for (const id of [...scope.ids, ...idsOf(node)]) result.links.push({ id, location: locationOf(node), quarantine, headedOnly });
       }
     }
     ts.forEachChild(node, (child) => visit(child, scope));
   };
-  visit(sf, { ids: [], quarantine: null });
+  visit(sf, { ids: [], quarantine: quarantineIn(sf), headed: false, smoke: false });
   return result;
 }
 
@@ -208,12 +228,19 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const scenarios = readE2eScenarios(root);
   const { links, unreadable, misplaced } = readPlaywrightLinks(root);
   const declared = new Set(scenarios.flatMap((scenario) => (scenario.id ? [scenario.id] : [])));
-  const proven = new Set(links.filter((link) => !link.quarantine).map((link) => link.id));
+  const proven = new Set(links.filter((link) => !link.quarantine && !link.headedOnly).map((link) => link.id));
   const quarantined = (id: string) => links.filter((link) => link.id === id && link.quarantine);
+  const headedOnly = (id: string) => links.filter((link) => link.id === id && link.headedOnly);
 
   const untagged = scenarios
     .filter((scenario) => !scenario.id)
     .map((scenario) => `${describeScenario(scenario)} has no ${SCENARIO_TAG_PREFIX}<id> tag`);
+  const repeated = scenarios
+    .filter((scenario) => scenario.ids.length > 1)
+    .map(
+      (scenario) =>
+        `${describeScenario(scenario)} has ${scenario.ids.length} ${SCENARIO_TAG_PREFIX.slice(0, -1)} tags (${scenario.ids.join(', ')}): keep one id`,
+    );
   const malformed = scenarios
     .filter((scenario) => scenario.id && !SCENARIO_ID.test(scenario.id))
     .map((scenario) => `${describeScenario(scenario)} has an id that is not a valid ${SCENARIO_ID}`);
@@ -221,7 +248,11 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
     .filter((scenario) => scenario.id && SCENARIO_ID.test(scenario.id) && !proven.has(scenario.id) && !listed.has(scenario.id))
     .map((scenario) => {
       const skipped = quarantined(scenario.id!);
-      if (skipped.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
+      if (skipped.length === 0) {
+        const headed = headedOnly(scenario.id!);
+        if (headed.length === 0) return `${describeScenario(scenario)} has no Playwright test that links to it`;
+        return `${describeScenario(scenario)} is only linked by @headed tests without @smoke, which no CI job runs: ${headed.map((link) => link.location).join(', ')}; link a headless test or put the scenario on the allowlist`;
+      }
       const where = skipped.map((link) => `${link.location} (${link.quarantine})`).join(', ');
       return `${describeScenario(scenario)} is only linked by quarantined tests, which prove nothing: ${where}; fix the bug or put the scenario on the allowlist`;
     });
@@ -241,5 +272,5 @@ export function checkTraceability(root: string, allowlist: readonly string[]): s
   const stale = entries
     .filter((id) => declared.has(id) && proven.has(id))
     .map((id) => `${SCENARIO_TAG_PREFIX}${id} is on the allowlist but is linked by a Playwright test now: remove it from the allowlist`);
-  return [...untagged, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable, ...misplaced];
+  return [...untagged, ...repeated, ...malformed, ...duplicates, ...unproven, ...dangling, ...stale, ...gone, ...unreadable, ...misplaced];
 }

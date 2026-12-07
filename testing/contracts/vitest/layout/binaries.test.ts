@@ -37,6 +37,8 @@ export function findLargeBinaryViolations(
 ): TrackedFileEntry[] {
   return entries.filter((entry) => {
     if (entry.path.startsWith('public/')) return false;
+    // The npm lockfile is plain text that grows with every dependency, not a binary.
+    if (entry.path === 'package-lock.json') return false;
     if (entry.isLfs) return false;
     if (GRANDFATHERED_LARGE_FILES.has(entry.path)) return false;
     return entry.sizeBytes > maxBytes;
@@ -200,6 +202,14 @@ describe('large binaries & screenshot contract (#724)', () => {
       isLfs: false,
     };
     expect(findLargeBinaryViolations([twoMbPublicAsset])).toEqual([]);
+  });
+
+  it('does not count the text lockfile as a binary, however many dependencies it locks (#694)', () => {
+    const lockfile: TrackedFileEntry = { path: 'package-lock.json', sizeBytes: 600 * 1024, isLfs: false };
+    expect(findLargeBinaryViolations([lockfile])).toEqual([]);
+
+    const nestedLookalike: TrackedFileEntry = { path: 'docs/package-lock.json', sizeBytes: 600 * 1024, isLfs: false };
+    expect(findLargeBinaryViolations([nestedLookalike])).toEqual([nestedLookalike]);
   });
 
   it('parses git check-attr filter output for LFS status', () => {

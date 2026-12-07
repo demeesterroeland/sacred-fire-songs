@@ -28,5 +28,9 @@ updates:
       # also on a major bump, or each PR fails on its own (#696).
       vitest:
         patterns: ["vitest", "@vitest/*"]
+      # The Stryker runner peers on the exact core version: both move together,
+      # majors too (#694).
+      stryker:
+        patterns: ["@stryker-mutator/*"]
       npm-minor-and-patch:
         update-types: [minor, patch]

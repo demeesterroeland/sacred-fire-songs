@@ -472,6 +472,25 @@ Each note stood as `--` comment lines in front of the statement named in its hea
 > Supabase API roles need privileges on public application tables; RLS remains
 > the authorization boundary. Sensitive tables keep their explicit revocations.
 
+### policies "Token sessions cannot ..." (#822, migration 20261207000000_pat_catalog_write_guard.sql)
+
+> Story 8.1.3 / #822 (migration 20261207000000_pat_catalog_write_guard.sql): in the catalog a token session has no
+> more rights than a plain member, and it never deletes a song or a version. Restrictive, writes only; true
+> for a session without the sfs_pat claim.
+>
+> Translations, songbooks and songbook sources: only admins write them, so a token session never does.
+>
+> Songs: a token session writes its owner's songs only (an admin's right to every song does not count), and it
+> never deletes a song: no token tool deletes (Epic 8.1), and a delete takes other members' playlist items and
+> recordings with it.
+>
+> Versions: the same. A version goes on a song of the token's owner; a contributor still changes their own version.
+>
+> Category links of a song: on the owner's songs only. There is no update policy on this table.
+>
+> Categories: admins curate them in the browser. What every member may add stays open: the group "Artists" and an
+> artist in it, the same condition as "Users can add artist categories" (a new song creates its artists).
+
 ## 3. History of the hand-kept file (versions 2.4 to 3.24)
 
 Verbatim from the header of `db-schema.sql` before it became generated. Newest first.
@@ -580,3 +599,7 @@ Issue #801: revoking a personal access token is write-once and timed by the serv
 ### `808-song-link-pat-guard-db.md` (2026-12-06)
 
 Story 8.1.3 (#808), migration 20261206200000_song_link_pat_guard.sql: `fn_link_song_as_version`, `fn_accept_song_link_suggestion`, `fn_decline_song_link_suggestion` and `fn_reopen_song_link_suggestion` call `fn_refuse_pat_session()` first, before the suspension check; owners, grants and search_path are unchanged.
+
+### `822-pat-catalog-writes-db.md` (2026-12-06)
+
+Story 8.1.3 (#822), migration 20261207000000_pat_catalog_write_guard.sql: restrictive INSERT / UPDATE / DELETE policies "Token sessions ..." on compositions, song_versions, song_category_map, categories, song_translations, songbooks and song_version_sources; `fn_guard_catalog_slug` and `fn_guard_catalog_source_id` call `fn_refuse_pat_session()` when a catalog key changes. Browser sessions and reading are unchanged.

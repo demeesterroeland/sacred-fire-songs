@@ -34,6 +34,13 @@ FC_NUM_RUNS=20000 npx vitest run property --testTimeout=0  # more cases (no per-
 Both must be integers (`FC_NUM_RUNS` at least 1). A failure prints the seed and the shrunk counterexample; rerun with
 that `FC_SEED` (and the same `FC_NUM_RUNS`) to get it again.
 
+#### Mutation tests (Stryker)
+```bash
+npm run test:mutation                                              # full scope, 50 to 95 minutes
+npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2   # one file
+```
+`stryker.config.json` mutates the pure logic of `lib/` (chord utils, ChordPro parsing, `lib/songs/**`, `lib/i18n/**`, minus the files that only wrap I/O) and runs the `unit` tests only. The report is `reports/mutation/mutation.html` (and `mutation.json`); Stryker's sandbox is `.stryker-tmp/`, both ignored by git and lint. Nightly CI (`mutation.yml`, not a PR check) uploads the report as the `mutation-report` artifact and fails below `thresholds.break` (80; baseline 80.99% on Dec 6, 2026). Lowest files at the baseline: `filterConfig.ts` 45%, `artistIndex.ts` 62%, `browseCounts.ts` 60%, `artistUtils.ts` 69%, `songDraft.ts` 68%, `chordUtils.ts` 77%. Open a surviving mutant in the HTML report: it shows the changed line and which tests ran; add the assertion that would have failed. To raise the break value see `docs/guides/development-workflow.md` §3.
+
 ### BDD (Cucumber, non-browser)
 Feature files live in `testing/bdd/features/*.feature`, steps in `testing/bdd/steps/`,
 shared fakes in `testing/support/`.
@@ -82,25 +89,52 @@ scenario and its spec are linked by one id:
 - the Playwright test that proves it repeats that string in its `tag` option:
   `test('grouped actions…', { tag: '@scenario:6.1.17-grouped-actions' }, async ({ page }) => { … })`. A list of tags,
   a tag on a `test.describe` (inherited by its tests) and a static tag inside a `for` loop (all generated tests) work too;
-- several tests may carry the same id when they prove the scenario together. One test may carry several ids.
+- several tests may carry the same id when they prove the scenario together. One test may carry several ids;
+- the call is `test(title, { tag }, body)`: the body is the 2nd or the 3rd argument. Repeating the details object
+  (`test(title, { tag }, { tag }, body)`) makes the second one the body and the real body never runs.
 
 An id has no `@` after its first character, so a link never changes which tests the `--grep @smoke` PR job, the
 `@headed` filters or the nightly run select (`npx playwright test --list` prints the same tests with and without them).
 
 `testing/contracts/vitest/layout/e2eTraceability.test.ts` (logic: `testing/support/e2eTraceability.ts`) fails when:
-- an `@e2e` scenario has no id, an id is not valid, or two scenarios share an id;
+- an `@e2e` scenario has no id, more than one `@scenario` tag, or an id that is not valid, or two scenarios share an id;
 - an `@e2e` scenario has no linked test and is not on the allowlist;
 - a test links to an id that no `@e2e` scenario carries, or its `tag` is not a string literal;
-- a `test(...)` or `test.describe(...)` call passes its body after the third argument (Playwright never runs that body);
-- an allowlisted scenario is linked now, or no longer exists (**stale entry**: delete it).
+- a `test(…)` or `test.describe(…)` call has more than `title, details, body` (4 arguments: the body never runs);
+- an allowlisted scenario is linked now, or no longer exists (**stale entry**: delete it);
+- the allowlist has more entries than the ceiling in the contract test, or an entry without a reason.
 
-`testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids] }`; it holds 27 scenarios today
-and can only shrink. Never add an entry for new work: write the Playwright test, or the scenario is not done.
-Link only a test that asserts the scenario's *Then* steps; a test that proves part of them leaves the scenario on the
-list. A test quarantined with `test.fixme(true, '#<issue>: …')`, or declared with `test.skip`/`test.fixme`, proves
-nothing: its link is recorded, the scenario stays on the allowlist, and once the test is fixed the contract asks you
-to remove the entry. The two acceptance scenarios are `testing/bdd/features/cicd/e2e-traceability.feature` (story
-10.1.15, `npm run test:bdd:ci-gate`). A hand edit can still grow the file; review it like the pending baseline.
+`testing/bdd/e2e-unlinked.json` is the allowlist, `{ "count", "scenarios": [sorted ids], "reasons": { id: text } }`;
+it holds 32 scenarios today and can only shrink. The reason of an entry says what is missing (which spec exists, which
+assertion is not there), so that the next PR writes that assertion and not a spec that exists. Never add an entry for
+new work: write the Playwright test, or the scenario is not done. Link only a test that asserts the scenario's *Then*
+steps; a test that proves part of them leaves the scenario on the list.
+
+A link proves nothing, and the scenario stays on the allowlist, when the test:
+- is quarantined with `test.fixme(true, '#<issue>: …')` (in the test, in a describe, in a `beforeEach`, or at the top
+  of the file) or declared with `test.skip`/`test.fixme`: the link is recorded, and once the test is fixed the contract
+  asks you to remove the entry;
+- is `@headed` and not `@smoke` (in its title or tags, or those of a describe around it): the full-suite job runs only
+  the two headless projects (`grepInvert: /@headed/`), so no CI job runs it. A `@headed` test that is also `@smoke`
+  counts: the pull request job runs `--grep @smoke` in every project.
+
+Growing the list: the contract test holds the length the list may not exceed (`CEILING`, 25 when the list was first
+written, 32 after the review of #823: eight scenarios with a false or partial link moved to it, one left). Lowering the
+list lowers the ceiling too. Growing it takes a visible edit of that constant, and the `pr-policy` job warns (never
+fails) when the list has an entry that the base branch does not
+(`scripts/cicd/lib/e2eAllowlistWarning.mjs`, like the pending baseline of #799).
+
+The contract reads the source, it does not run it. Cases it cannot see, which are contrived and not guarded: a
+project condition that excludes every project (`test.skip(({ isMobile }) => true)`), a test in a function that is
+never called, under `if (false)` or in a loop over an empty list, `test.fail`, and `@headed` or `@smoke` in a title
+that is held by a constant. The other way round, a `test.fixme(true, …)` under a condition in a file-level hook, or in
+a helper that is never called, counts as a quarantine of the whole file. A tag on a `test.describe` counts
+as one link for every id on it when a single test inside runs (the axe describe of `a11y/audit.spec.ts` gives 14
+tests to two ids; 13 can disappear unnoticed, and the one quarantined under #811 is only a state the scenarios do not
+list). Prefer a tag on the test that asserts the scenario.
+
+The two acceptance scenarios are `testing/bdd/features/cicd/e2e-traceability.feature` (story 10.1.15,
+`npm run test:bdd:ci-gate`).
 
 ### E2E Tests
 ```bash
@@ -141,5 +175,6 @@ Not detected automatically, so check in review: a loop of assertions over a list
 - Unit tests: `reports/vitest/`
 - Cucumber results: `reports/cucumber/`
 - Coverage: `reports/coverage/`
+- Mutation: `reports/mutation/`
 - E2E reports: `reports/playwright/{html,artifacts}`
 - Performance results: `reports/performance/`

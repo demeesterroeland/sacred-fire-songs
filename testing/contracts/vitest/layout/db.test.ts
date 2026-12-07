@@ -12,6 +12,7 @@ const DATABASE_CONTRACTS = [
   'schemaCoverage.test.ts',
   'schemaFunctionRules.test.ts',
   'schemaInterrupt.test.ts',
+  'schemaPatCatalogWrites.test.ts',
   'schemaReference.test.ts',
 ];
 const PG_TAP_SUITES = [
@@ -20,6 +21,7 @@ const PG_TAP_SUITES = [
   'invite_credited_singer.test.sql',
   'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
+  'pat_catalog_writes.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',
   'playlists.test.sql',

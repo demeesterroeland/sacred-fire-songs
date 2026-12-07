@@ -44,7 +44,7 @@ test.describe('guest', () => {
     await expect(page.locator('#app-navbar').getByRole('textbox')).toHaveCount(1);
   });
 
-  test('searching from Home opens the song list filtered by the term', { tag: '@scenario:6.1.28-search-from-home' }, async ({ page }) => {
+  test('searching from Home opens the song list filtered by the term', async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     await expect(page.getByTestId('bottom-nav')).toBeVisible();

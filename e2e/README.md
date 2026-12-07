@@ -71,7 +71,9 @@ test('the heart opens the favourites gate', { tag: '@scenario:6.1.9-guest-taps-h
 
 Link a test only when it asserts the scenario's *Then* steps. The contract
 `testing/contracts/vitest/layout/e2eTraceability.test.ts` fails for an `@e2e` scenario with no linked test, a link to
-nothing, a duplicate id and a stale allowlist entry. The allowlist `testing/bdd/e2e-unlinked.json` only shrinks.
+nothing, a duplicate id, a test call with a repeated details object (the body is the 2nd or 3rd argument) and a stale
+allowlist entry. A `@headed` test without `@smoke`, or a quarantined test, is not a link that counts. The
+allowlist `testing/bdd/e2e-unlinked.json` only shrinks and gives a reason per entry.
 Details: `testing/README.md`, section "@e2e scenario traceability".
 
 ## Roles
