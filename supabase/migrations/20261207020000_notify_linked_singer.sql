@@ -181,6 +181,7 @@ BEGIN
    WHERE n.user_id = p_user_id
      AND n.type = 'added_as_singer';
   DELETE FROM public.singer_notice_log l WHERE l.singer_id = p_user_id;
+  DELETE FROM public.singer_notice_recordings r WHERE r.singer_id = p_user_id;
 
   RETURN v_restored;
 END;
