@@ -282,3 +282,32 @@ describe('the browser fails while the take is in use', () => {
     expect(element.paused).toBe(true);
   });
 });
+
+describe('after a renewal that got no answer', () => {
+  async function failedJump() {
+    const ctx = setup({}, [granted('link-1'), { status: 'unreachable' }, granted('link-3', 900_000), granted('link-4', 900_000)]);
+    await ctx.playback.start();
+    ctx.element.loaded(20);
+    ctx.element.currentTime = 10;
+    ctx.playback.pause();
+    ctx.clock.now = 400_000;
+    await ctx.playback.seek(90);
+    return ctx;
+  }
+
+  it('a later jump still works', async () => {
+    const { element, playback } = await failedJump();
+    await playback.seek(5);
+    expect(element.currentTime).toBe(5);
+  });
+
+  it('stop forgets the position that was asked for', async () => {
+    const { element, playback } = await failedJump();
+    playback.stop();
+    await playback.start();
+    element.loaded(20);
+    expect(element.src).toBe('link-3');
+    expect(element.currentTime).toBe(0);
+    expect(element.paused).toBe(false);
+  });
+});
