@@ -78,6 +78,12 @@ BEGIN
        AND n.singer_profile_id IS NOT NULL
        AND n.singer_profile_id <> n.user_id
        AND NOT (n.is_public AND n.singer_consent_confirmed)
+       -- The song can have become private after the owner made the choice.
+       AND EXISTS (
+         SELECT 1 FROM public.song_versions sv
+           JOIN public.compositions c ON c.id = sv.composition_id
+          WHERE sv.id = n.song_version_id AND c.is_public
+       )
        -- A suspended account gets no new share. Leaving it out keeps the save itself possible, for example making
        -- the recording private.
        AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = n.singer_profile_id AND p.status = 'active')
