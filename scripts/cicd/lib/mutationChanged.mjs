@@ -133,3 +133,52 @@ export function uncaughtMutants(report) {
   uncaught.sort((a, b) => (a.file === b.file ? a.line - b.line || a.endLine - b.endLine : a.file < b.file ? -1 : 1));
   return { uncaught, tested };
 }
+
+const MAX_ROWS = 100;
+const MAX_ANNOTATIONS = 10; // GitHub shows ten warnings of a step
+const MAX_CODE = 80;
+
+/** Code on one line, short enough to read. */
+function oneLine(code) {
+  const text = code.replace(/\s+/g, ' ').trim();
+  return text.length > MAX_CODE ? `${text.slice(0, MAX_CODE - 1)}…` : text;
+}
+
+/** A table cell: every ASCII punctuation mark as an entity, so no code can act as Markdown or HTML. */
+const cell = (text) => `<code>${text.replace(/[!-/:-@[-`{-~]/g, (c) => `&#${c.charCodeAt(0)};`)}</code>`;
+
+const label = (status) => (status === 'NoCoverage' ? 'no coverage' : 'survived');
+
+/** The step summary (Markdown) of a finished run. */
+export function summary({ uncaught, tested }) {
+  if (tested === 0) return 'No mutants in the changed lines: nothing to mutate.';
+  if (uncaught.length === 0) return `✅ All ${tested} mutants in the changed lines were caught by a test.`;
+  const rows = uncaught
+    .slice(0, MAX_ROWS)
+    .map((m) => `| ${cell(oneLine(`${m.file}:${m.line}`))} | ${cell(oneLine(m.original))} | ${cell(oneLine(m.mutated))} | ${label(m.status)} |`);
+  return [
+    `⚠️ **${uncaught.length} of ${tested} mutants** in the changed lines were not caught by a test. This is a warning, not a failure.`,
+    '',
+    'Add or sharpen a test that fails when the code reads as in the "Mutated" column. An equivalent mutant (one that cannot change any behaviour) may be ignored.',
+    '',
+    '| File:line | Original | Mutated | Result |',
+    '| --- | --- | --- | --- |',
+    ...rows,
+    ...(uncaught.length > MAX_ROWS ? ['', `…and ${uncaught.length - MAX_ROWS} more: see the HTML report.`] : []),
+  ].join('\n');
+}
+
+const escapeData = (value) => value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escapeProperty = (value) => escapeData(value).replace(/:/g, '%3A').replace(/,/g, '%2C');
+
+/** Workflow commands that put a warning on the changed lines. */
+export function annotations(uncaught) {
+  const lines = uncaught.slice(0, MAX_ANNOTATIONS).map((m) => {
+    const title = m.status === 'NoCoverage' ? 'Mutant without coverage' : 'Mutant survived';
+    const message = `\`${oneLine(m.original)}\` can become \`${oneLine(m.mutated)}\` and no test fails.`;
+    return `::warning file=${escapeProperty(m.file)},line=${m.line},endLine=${m.endLine},title=${title}::${escapeData(message)}`;
+  });
+  const rest = uncaught.length - lines.length;
+  if (rest > 0) lines.push(`::notice title=Mutation check::${rest} more uncaught mutants: see the step summary of this job.`);
+  return lines;
+}
