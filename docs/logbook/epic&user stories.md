@@ -1660,11 +1660,11 @@ Feature: Library › Shared
     Then I am asked to sign in
 ```
 
+**Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking, at most one per owner per day, none for yourself; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
+
 ## Phase 5: Engineering Excellence
 
 Delivery-pipeline work. Personas: **Maintainer** (project owner) and **Contributor** (human or AI agent). GitHub master epic: #280 (phases #281–#286, Task 5.1.0 #287). Full acceptance spec: `testing/bdd/features/cicd/gitflow-cicd.feature` (tag `@story-5.1.x`). Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`.
-
-**Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking, at most one per owner per day, none for yourself; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
 
 ### Epic 5.1: Gitflow CI/CD Migration
 
