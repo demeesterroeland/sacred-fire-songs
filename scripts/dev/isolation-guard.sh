@@ -75,7 +75,7 @@ if tool in ("Write", "Edit", "MultiEdit"):
     print("\n".join(p for p in parts if p))
 elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
-    if re.search(r"\bgit\s+(commit|tag|push)\b|\bgh\s+(pr|issue|release|api|repo|secret|variable)\b", cmd):
+    if re.search(r"\bgit(\.exe)?\s([^;&|\n]*\s)?(commit|tag|push)\b|\bgh(\.exe)?\s([^;&|\n]*\s)?(pr|issue|release|api|repo|secret|variable)\b", cmd):
         print(cmd)
 elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split("__")[-1]):
     def strings(value):
