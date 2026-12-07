@@ -190,10 +190,16 @@ test.describe('Guest @story-6.1.9', () => {
     );
   });
 
-  test('Playlist opens the add-to-playlist gate', async ({ page }) => {
+  test('Playlist opens the add-to-playlist gate with the current path in next=', { tag: '@scenario:6.1.9-guest-taps-playlist' }, async ({ page }) => {
     await openSong(page, withoutMedia);
     await page.getByTestId('song-action-playlist').click();
-    await expect(page.locator('[data-testid="guest-gate"][data-feature="addToPlaylist"]')).toBeVisible();
+    const gate = page.locator('[data-testid="guest-gate"][data-feature="addToPlaylist"]');
+    await expect(gate).toBeVisible();
+    await expect(gate).toContainText('Sign in to add songs to playlists');
+    await expect(gate.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      new RegExp(`/auth/login\\?next=%2Fsongs%2F${withoutMedia}`),
+    );
   });
 
   test('Practice opens the drawer on Listen; Record shows the recorder gate', async ({ page }) => {
