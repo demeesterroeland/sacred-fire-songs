@@ -67,6 +67,12 @@ function FinishRegistrationFormContent({
     const supabase = createClient();
     setError(null);
 
+    // A name of only spaces is no name: the next sign-in would ask again.
+    const name = fullName.trim();
+    if (!name) {
+      setError(t('auth.finishRegistration.nameLabel'));
+      return;
+    }
     if (askPassword) {
       const problem = checkNewPassword(password, confirmation);
       if (problem) {
@@ -95,7 +101,7 @@ function FinishRegistrationFormContent({
 
       const { error: profileError } = await supabase
         .from("profiles")
-        .update({ full_name: fullName })
+        .update({ full_name: name })
         .eq("id", user.id);
 
       if (profileError) throw profileError;
