@@ -56,6 +56,8 @@ BEGIN
         FROM public.user_recordings ur
         LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
        WHERE ur.id = ANY (v_ids)
+         -- Nobody is told about their own choice.
+         AND ur.singer_profile_id <> ur.user_id
        GROUP BY ur.singer_profile_id, ur.user_id
     ) l
     JOIN public.profiles p ON p.id = l.owner_id
