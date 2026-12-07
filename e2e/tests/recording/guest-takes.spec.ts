@@ -113,6 +113,34 @@ test('a guest sees a public take on the Listen tab, read only, and can play it',
   await expect(gate).toContainText('Sign in to record');
 });
 
+test('a take made private while the page is open does not play and leaves the list', { tag: '@scenario:4.6.11-guest-play-after-private' }, async ({ page }) => {
+  const setPublic = async (isPublic: boolean) => {
+    const client = new pg.Client({ connectionString: DATABASE_URL });
+    await client.connect();
+    try {
+      await client.query('UPDATE public.user_recordings SET is_public = $2, singer_consent_confirmed = true WHERE id = $1', [IDS.guestTake, isPublic]);
+    } finally {
+      await client.end();
+    }
+  };
+
+  await page.goto(`/songs/${IDS.guestSong}`);
+  await clickPractice(page);
+  const row = page.getByTestId('guest-public-takes').locator('[data-recording-id]', { hasText: TAKE });
+  const play = row.locator('button[title="Play"]');
+  await expect(play).toBeEnabled({ timeout: 15_000 });
+
+  await setPublic(false);
+  try {
+    await play.click();
+    await expect(page.getByText('This recording is no longer available.')).toBeVisible({ timeout: 10_000 });
+    await expect(row).toHaveCount(0);
+    await expect(page.getByTestId('bottom-mini-player')).toBeHidden();
+  } finally {
+    await setPublic(true);
+  }
+});
+
 test('a song without public takes shows an empty state to a guest', { tag: '@scenario:6.1.21-guests-hear-public-takes-listen' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.emptySong}`);
   await clickPractice(page);

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { sendRecordingShareEmail } from "@/lib/actions/notifications";
 import { sharedByName } from "@/lib/songs/partitionTakes";
 import { SONG_NOT_PUBLIC, songIsPublicOfTake } from "@/lib/songs/publishAudience";
+import { OWNER_LINK_SECONDS, linkSeconds, requestRecordingLink, type RecordingLink } from "@/lib/player/recordingAccess";
 
 // Other people's profiles are read through the `public_profiles` view: name, avatar and the
 // musician badge only. E-mail addresses never reach another user's browser.
@@ -45,6 +46,8 @@ export interface UserRecording {
   singer_invited?: boolean;
   created_at: string;
   audioUrl?: string; // Resolved temporary signed URL or public URL
+  /** When `audioUrl` stops working (epoch ms). */
+  audioUrlExpiresAt?: number;
   is_owner?: boolean;
   is_shared?: boolean;
   can_download?: boolean;
@@ -58,7 +61,13 @@ export interface UserRecording {
 // 1. Fetch user recordings for a specific song version (own, shared, and public)
 export async function getUserRecordings(songVersionId: string): Promise<UserRecording[]> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: sessionError } = await supabase.auth.getUser();
+  // No answer, "too many requests" or a server failure is not the same as signed out. A rejected
+  // or missing session is: that visitor gets the public takes.
+  const status = sessionError?.status ?? 0;
+  if (sessionError && (sessionError.name === "AuthRetryableFetchError" || status === 429 || status >= 500)) {
+    throw loadError(sessionError);
+  }
 
   console.log(`[rehearsal] Fetching recordings for songVersionId=${songVersionId}, userId=${user?.id ?? "guest"}`);
 
@@ -76,9 +85,10 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
     .order("position", { ascending: true })
     .order("created_at", { ascending: false });
 
+  // Failing keeps the list that is on screen; an empty answer would say the takes are gone (#849).
   if (error) {
     console.error("[rehearsal] DB ERROR: Failed to fetch user_recordings:", error);
-    return [];
+    throw loadError(error);
   }
 
   const rawRecordings = (data || []) as unknown as UserRecording[];
@@ -181,87 +191,63 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
     }
   }
 
-  // Create temporary signed URLs for each recording since the rehearsals bucket is private
-  const recordingsWithUrls = await Promise.all(
-    rawRecordings.map(async (rec) => {
-      const isOwner = user ? rec.user_id === user.id : false;
-      const isShared = isSharedWithMe(rec);
+  // Temporary signed links (the bucket is private): one request for my own takes and one for
+  // the takes of others, whose links are short-lived (#849).
+  const links = new Map<string, { url: string; expiresAt: number }>();
+  const sign = async (own: boolean) => {
+    const paths = rawRecordings
+      .filter((r) => !!r.storage_path && (!!user && r.user_id === user.id) === own)
+      .map((r) => r.storage_path);
+    if (paths.length === 0) return;
+    const seconds = linkSeconds(own);
+    const expiresAt = Date.now() + seconds * 1000;
+    const { data: signed, error: signError } = await supabase.storage.from("rehearsals").createSignedUrls(paths, seconds);
+    if (signError || !signed) {
+      console.error("[rehearsal] STORAGE SIGN ERROR:", signError);
+      throw loadError(signError);
+    }
+    // A path that could not be signed is a missing file: the row says so.
+    for (const s of signed) {
+      if (s.path && s.signedUrl && !s.error) links.set(s.path, { url: s.signedUrl, expiresAt });
+    }
+  };
+  await Promise.all([sign(true), sign(false)]);
+
+  return rawRecordings.map((rec) => {
+    const isOwner = user ? rec.user_id === user.id : false;
+    const isShared = isSharedWithMe(rec);
+    const link = links.get(rec.storage_path);
+    return {
+      ...rec,
+      audioUrl: link?.url,
+      audioUrlExpiresAt: link?.expiresAt,
+      is_owner: isOwner,
+      is_shared: isShared,
       // Strict DRM-lite: only the owner can download and only the owner can share
-      const canDownload = isOwner;
-      const canShare = isOwner;
+      can_download: isOwner,
+      can_share: isOwner,
+      singer_profile: rec.singer_profile_id ? singerProfilesMap.get(rec.singer_profile_id) || null : null,
+      singer_invited: invitedIds.has(rec.id) ? true : undefined,
+      shared_with: isOwner ? sharesMap.get(rec.id) || [] : undefined,
+      shared_by_name: isShared ? ownerNames.get(rec.user_id) ?? null : undefined,
+    };
+  });
+}
 
-      const singerProfile = rec.singer_profile_id
-        ? singerProfilesMap.get(rec.singer_profile_id) || null
-        : null;
+const loadError = (cause: unknown) => new Error("Could not load the recordings", { cause });
 
-      const sharedWith = isOwner ? sharesMap.get(rec.id) || [] : undefined;
-      const singerInvited = invitedIds.has(rec.id) ? true : undefined;
-      const sharedByNameFor = isShared ? ownerNames.get(rec.user_id) ?? null : undefined;
-
-      if (!rec.storage_path) {
-        return {
-          ...rec,
-          is_owner: isOwner,
-          is_shared: isShared,
-          can_download: canDownload,
-          can_share: canShare,
-          singer_profile: singerProfile,
-          singer_invited: singerInvited,
-          shared_with: sharedWith,
-          shared_by_name: sharedByNameFor,
-        };
-      }
-
-      try {
-        const { data: signedData, error: signError } = await supabase.storage
-          .from("rehearsals")
-          .createSignedUrl(rec.storage_path, 3600); // 1 hour expiry
-
-        if (signError) {
-          console.error(`[rehearsal] STORAGE SIGN ERROR for id=${rec.id}:`, signError);
-          return {
-            ...rec,
-            is_owner: isOwner,
-            is_shared: isShared,
-            can_download: canDownload,
-            can_share: canShare,
-            singer_profile: singerProfile,
-            singer_invited: singerInvited,
-            shared_with: sharedWith,
-          shared_by_name: sharedByNameFor,
-          };
-        }
-
-        return {
-          ...rec,
-          audioUrl: signedData?.signedUrl,
-          is_owner: isOwner,
-          is_shared: isShared,
-          can_download: canDownload,
-          can_share: canShare,
-          singer_profile: singerProfile,
-          singer_invited: singerInvited,
-          shared_with: sharedWith,
-          shared_by_name: sharedByNameFor,
-        };
-      } catch (e) {
-        console.error(`[rehearsal] EXCEPTION signing URL for id=${rec.id}:`, e);
-        return {
-          ...rec,
-          is_owner: isOwner,
-          is_shared: isShared,
-          can_download: canDownload,
-          can_share: canShare,
-          singer_profile: singerProfile,
-          singer_invited: singerInvited,
-          shared_with: sharedWith,
-          shared_by_name: sharedByNameFor,
-        };
-      }
-    })
-  );
-
-  return recordingsWithUrls;
+// A link to play one take, asked at the moment of play with the viewer's own session, so the
+// storage read policy decides (Story 4.6.11, #849).
+export async function getPlaybackLink(storagePath: string, isOwner: boolean): Promise<RecordingLink> {
+  const supabase = createClient();
+  const sign = async (path: string, seconds: number) => {
+    // When an expired token cannot be refreshed, the request would go out as a guest and be
+    // refused for a take the viewer may hear. A guest without a session gets no error here.
+    const { error } = await supabase.auth.getSession();
+    if (error) return { data: null, error };
+    return supabase.storage.from("rehearsals").createSignedUrl(path, seconds);
+  };
+  return requestRecordingLink(sign, storagePath, linkSeconds(isOwner));
 }
 
 // 2. Upload recording file & insert database metadata
@@ -340,14 +326,16 @@ export async function uploadRehearsalRecording(
     return { recording: null, error: dbError.message || "Failed to save recording metadata." };
   }
 
+  const expiresAt = Date.now() + OWNER_LINK_SECONDS * 1000;
   const { data: signedData } = await supabase.storage
     .from("rehearsals")
-    .createSignedUrl(storagePath, 3600);
+    .createSignedUrl(storagePath, OWNER_LINK_SECONDS);
 
   return {
     recording: {
       ...(data as unknown as UserRecording),
       audioUrl: signedData?.signedUrl,
+      audioUrlExpiresAt: signedData?.signedUrl ? expiresAt : undefined,
       is_owner: true,
       is_shared: false,
       can_download: true,

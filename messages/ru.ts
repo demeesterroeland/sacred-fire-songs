@@ -306,6 +306,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'rehearsal.recording.drag.ariaLabel': 'Перетащи, чтобы изменить порядок',
   'rehearsal.recording.missingBadge': 'Нет файла',
   'rehearsal.recording.missingTitle': 'Аудиофайл отсутствует или повреждён',
+  'rehearsal.recording.unavailable': 'Эта запись больше недоступна.',
+  'rehearsal.recording.loadFailed': 'Не удалось загрузить запись. Проверьте подключение и попробуйте снова.',
   'rehearsal.recording.rename.save': 'Сохранить',
   'rehearsal.recording.rename.cancel': 'Отмена',
   "rehearsal.recording.delete.success": "Запись удалена.",

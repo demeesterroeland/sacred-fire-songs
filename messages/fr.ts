@@ -303,6 +303,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'rehearsal.recording.drag.ariaLabel': "Glisser pour réorganiser",
   'rehearsal.recording.missingBadge': "Fichier manquant",
   'rehearsal.recording.missingTitle': "Fichier audio manquant ou corrompu",
+  'rehearsal.recording.unavailable': 'Cet enregistrement n’est plus disponible.',
+  'rehearsal.recording.loadFailed': 'Impossible de charger l’enregistrement. Vérifiez votre connexion et réessayez.',
   'rehearsal.recording.rename.save': "Enregistrer",
   'rehearsal.recording.rename.cancel': "Annuler",
   "rehearsal.recording.delete.success": "Enregistrement supprimé.",

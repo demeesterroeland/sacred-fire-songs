@@ -303,6 +303,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'rehearsal.recording.drag.ariaLabel': 'Slepen om te sorteren',
   'rehearsal.recording.missingBadge': 'Bestand ontbreekt',
   'rehearsal.recording.missingTitle': 'Audiobestand ontbreekt of is beschadigd',
+  'rehearsal.recording.unavailable': 'Deze opname is niet meer beschikbaar.',
+  'rehearsal.recording.loadFailed': 'De opname kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.',
   'rehearsal.recording.rename.save': 'Opslaan',
   'rehearsal.recording.rename.cancel': 'Annuleren',
   "rehearsal.recording.delete.success": "Opname verwijderd.",

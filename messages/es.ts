@@ -303,6 +303,8 @@ const es: Partial<Record<TranslationKey, string>> = {
   'rehearsal.recording.drag.ariaLabel': 'Arrastra para reordenar',
   'rehearsal.recording.missingBadge': 'Archivo faltante',
   'rehearsal.recording.missingTitle': 'El archivo de audio falta o está dañado',
+  'rehearsal.recording.unavailable': 'Esta grabación ya no está disponible.',
+  'rehearsal.recording.loadFailed': 'No se pudo cargar la grabación. Revisa tu conexión e inténtalo de nuevo.',
   'rehearsal.recording.rename.save': 'Guardar',
   'rehearsal.recording.rename.cancel': 'Cancelar',
   "rehearsal.recording.delete.success": "Grabación eliminada.",

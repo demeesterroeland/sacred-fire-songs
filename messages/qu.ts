@@ -308,6 +308,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'rehearsal.recording.drag.ariaLabel': 'Ñiqichanaykipaq llust’iy',
   'rehearsal.recording.missingBadge': 'Archivo pisi',
   'rehearsal.recording.missingTitle': 'Audio archivo pisi icha waqllisqa',
+  'rehearsal.recording.unavailable': 'Kay grabacionqa manañan kanchu.',
+  'rehearsal.recording.loadFailed': 'Manan grabacionta cargayta atikunchu. Internet nisqata qhawarispa yapamanta ruway.',
   'rehearsal.recording.rename.save': 'Waqaychay',
   'rehearsal.recording.rename.cancel': 'Saqiy',
   "rehearsal.recording.delete.success": "Grabación qichusqa.",
