@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { changedInScope, changedLines, inScope, planRanges, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
+import { changedInScope, changedLines, annotations, inScope, planRanges, summary, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
 import { readRepoJson } from '../../../support/workflowContract';
 
 /**
@@ -244,5 +244,84 @@ describe('mutation check on changed lines: reading the Stryker report', () => {
     const pending = { files: { 'a.ts': { source: 'x', mutants: [{ status: 'Pending', replacement: 'y', location: at(1, 1, 1, 2) }] } } };
 
     expect(() => uncaughtMutants(pending)).toThrow(/Pending/);
+  });
+});
+
+const mutant = (over: Record<string, unknown> = {}) => ({
+  file: 'lib/songs/a.ts',
+  line: 3,
+  endLine: 3,
+  original: 'a > 0',
+  mutated: 'a >= 0',
+  status: 'Survived',
+  ...over,
+});
+
+const decode = (html: string) => html.replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+
+describe('mutation check on changed lines: the step summary', () => {
+  const text = summary({ uncaught: [mutant(), mutant({ line: 7, status: 'NoCoverage' })], tested: 9 });
+  const rows = text.split('\n').filter((line) => line.startsWith('| <code>'));
+
+  it('tables file:line, original and mutated code, and why it was not caught', () => {
+    expect(text).toContain('| File:line | Original | Mutated | Result |');
+    expect(rows.map(decode)).toEqual([
+      '| <code>lib/songs/a.ts:3</code> | <code>a > 0</code> | <code>a >= 0</code> | survived |',
+      '| <code>lib/songs/a.ts:7</code> | <code>a > 0</code> | <code>a >= 0</code> | no coverage |',
+    ]);
+  });
+
+  it('counts them, says what to do and that equivalent mutants may be ignored', () => {
+    expect(text).toContain('**2 of 9 mutants** in the changed lines were not caught');
+    expect(text).toMatch(/Add or sharpen a test/);
+    expect(text).toMatch(/equivalent mutant.*ignore/i);
+  });
+
+  it('keeps code from breaking out of its table cell or turning into Markdown or HTML', () => {
+    const hostile = summary({ uncaught: [mutant({ original: 'a || b', mutated: '`</code>` **x** [l](u) @someone\n| y |' })], tested: 1 });
+    const row = hostile.split('\n').find((line) => line.startsWith('| <code>'))!;
+    const cells = row.replace(/<\/?code>/g, '');
+
+    expect(row.split('|')).toHaveLength(6);
+    expect(cells).not.toMatch(/[`*\[\]()<>@]/);
+    expect(decode(row)).toContain('<code>`</code>` **x** [l](u) @someone | y |</code>');
+  });
+
+  it('shortens long code and a long table, and says how many rows are only in the report', () => {
+    const many = summary({ uncaught: Array.from({ length: 130 }, (_, i) => mutant({ line: i + 1, original: 'x'.repeat(500) })), tested: 130 });
+
+    expect(many.split('\n').filter((line) => line.startsWith('| <code>'))).toHaveLength(100);
+    expect(many).toContain('30 more');
+    expect(many.length).toBeLessThan(40_000);
+  });
+
+  it('says all were caught only when mutants were tested', () => {
+    expect(summary({ uncaught: [], tested: 4 })).toContain('All 4 mutants in the changed lines were caught');
+    expect(summary({ uncaught: [], tested: 0 })).toContain('nothing to mutate');
+    expect(summary({ uncaught: [], tested: 0 })).not.toMatch(/caught/);
+  });
+});
+
+describe('mutation check on changed lines: annotations', () => {
+  it('puts a warning on the line of each uncaught mutant', () => {
+    expect(annotations([mutant({ endLine: 4 })])).toEqual([
+      '::warning file=lib/songs/a.ts,line=3,endLine=4,title=Mutant survived::`a > 0` can become `a >= 0` and no test fails.',
+    ]);
+    expect(annotations([mutant({ status: 'NoCoverage' })])[0]).toContain('title=Mutant without coverage::');
+  });
+
+  it('escapes what would end a workflow command or one of its properties', () => {
+    const [line] = annotations([mutant({ file: 'lib/songs/a,b:c%\n.ts', original: '100%', mutated: 'x\n::error::y' })]);
+
+    expect(line).toContain('file=lib/songs/a%2Cb%3Ac%25%0A.ts,');
+    expect(line).toContain('`100%25` can become `x ::error::y`');
+    expect(line).not.toContain('\n');
+  });
+
+  it('stops at ten and says that the summary has the rest', () => {
+    const lines = annotations(Array.from({ length: 25 }, (_, i) => mutant({ line: i + 1 })));
+
+    expect(lines.filter((line) => line.startsWith('::warning'))).toHaveLength(10);
+    expect(lines.at(-1)).toContain('15 more');
   });
 });
