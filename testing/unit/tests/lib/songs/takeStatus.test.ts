@@ -41,7 +41,7 @@ describe('takeStatusPills', () => {
     ).toEqual([]);
   });
 
-  it('marks a singer without an account as not linked while no invitation was sent', () => {
+  it('marks a singer without an account while no invitation was sent', () => {
     expect(takeStatusPills({ is_owner: true, singer_name: 'Ana' })).toEqual([{ kind: 'unlinked' }]);
     expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_invited: false })).toEqual([{ kind: 'unlinked' }]);
   });
