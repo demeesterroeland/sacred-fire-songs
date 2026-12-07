@@ -384,7 +384,7 @@ const en = {
   'email.singerInvite.title': 'You were credited as a singer',
   'email.singerInvite.greeting': 'Hi,',
   'email.singerInvite.body': '{owner} credited you as the singer of "{song}" on Sacred Fire Songs.',
-  'email.singerInvite.how': 'Create an account with this e-mail address and confirm it. The recording is then linked to your profile.',
+  'email.singerInvite.how': 'Create an account with this e-mail address and confirm it. You can then listen to the recording on your profile page.',
   'email.singerInvite.cta': 'Create an account',
   'email.singerInvite.footer': 'You receive this e-mail because someone entered your address on Sacred Fire Songs. We did not create an account for you. If you do not know this person or do not want an account, ignore this e-mail: nothing happens.',
   'email.singerInvite.ownerFallback': 'A member',

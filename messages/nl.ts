@@ -386,7 +386,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "email.singerInvite.title": "Je bent als zanger vermeld",
   "email.singerInvite.greeting": "Hallo,",
   "email.singerInvite.body": "{owner} heeft jou vermeld als zanger van \"{song}\" op Sacred Fire Songs.",
-  "email.singerInvite.how": "Maak een account aan met dit e-mailadres en bevestig het. De opname wordt dan aan je profiel gekoppeld.",
+  "email.singerInvite.how": "Maak een account aan met dit e-mailadres en bevestig het. Daarna kun je de opname beluisteren op je profielpagina.",
   "email.singerInvite.cta": "Account aanmaken",
   "email.singerInvite.footer": "Je krijgt deze e-mail omdat iemand je e-mailadres heeft ingevuld op Sacred Fire Songs. Wij hebben geen account voor je aangemaakt. Ken je deze persoon niet of wil je geen account, negeer deze e-mail dan: er gebeurt niets.",
   "email.singerInvite.ownerFallback": "Een lid",

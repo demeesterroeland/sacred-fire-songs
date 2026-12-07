@@ -391,7 +391,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "email.singerInvite.title": "Takiq hina sutichasqa kanki",
   "email.singerInvite.greeting": "Napaykullayki,",
   "email.singerInvite.body": "{owner} \"{song}\" takipi takiq hina sutichasunki Sacred Fire Songs-pi.",
-  "email.singerInvite.how": "Kay correo direccionwan huk cuentata kichay, hinaspa takyachiy. Chaymanta grabaciónqa perfilniykiwan tinkichisqa kanqa.",
+  "email.singerInvite.how": "Kay correo direccionwan huk cuentata kichay, hinaspa takyachiy. Chaymanta grabaciónta perfilniykipi uyariyta atinki.",
   "email.singerInvite.cta": "Cuentata kichay",
   "email.singerInvite.footer": "Kay correota chaskinki, pipas Sacred Fire Songs-pi direccionnikita qillqasqanrayku. Manam cuentata ruwarqaykuchu. Mana kay runata riqsiptiki utaq cuentata mana munaptiki, kay correota ama kasuychu: mana imapas pasanqachu.",
   "email.singerInvite.ownerFallback": "Huk ayllu kaq",

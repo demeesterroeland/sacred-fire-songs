@@ -389,7 +389,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "email.singerInvite.title": "Вас указали исполнителем",
   "email.singerInvite.greeting": "Здравствуйте!",
   "email.singerInvite.body": "{owner} указал(а) вас исполнителем песни «{song}» на Sacred Fire Songs.",
-  "email.singerInvite.how": "Создайте аккаунт с этим адресом электронной почты и подтвердите его. Запись будет привязана к вашему профилю.",
+  "email.singerInvite.how": "Создайте аккаунт с этим адресом электронной почты и подтвердите его. После этого вы сможете слушать запись на странице своего профиля.",
   "email.singerInvite.cta": "Создать аккаунт",
   "email.singerInvite.footer": "Вы получили это письмо, потому что кто-то указал ваш адрес на Sacred Fire Songs. Мы не создавали для вас аккаунт. Если вы не знаете этого человека или не хотите аккаунт, просто проигнорируйте письмо: ничего не произойдёт.",
   "email.singerInvite.ownerFallback": "Участник",

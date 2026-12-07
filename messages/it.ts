@@ -386,7 +386,7 @@ const it: Partial<Record<TranslationKey, string>> = {
   "email.singerInvite.title": "Ti hanno indicato come cantante",
   "email.singerInvite.greeting": "Ciao,",
   "email.singerInvite.body": "{owner} ti ha indicato come cantante di \"{song}\" su Sacred Fire Songs.",
-  "email.singerInvite.how": "Crea un account con questo indirizzo email e confermalo. La registrazione verrà poi collegata al tuo profilo.",
+  "email.singerInvite.how": "Crea un account con questo indirizzo email e confermalo. Poi potrai ascoltare la registrazione nella pagina del tuo profilo.",
   "email.singerInvite.cta": "Crea un account",
   "email.singerInvite.footer": "Ricevi questa email perché qualcuno ha inserito il tuo indirizzo su Sacred Fire Songs. Non abbiamo creato nessun account per te. Se non conosci questa persona o non vuoi un account, ignora questa email: non succede nulla.",
   "email.singerInvite.ownerFallback": "Un membro",
