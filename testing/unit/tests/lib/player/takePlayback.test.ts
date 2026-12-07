@@ -101,3 +101,21 @@ describe('without a connection', () => {
     expect(requestLink).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('play of one’s own take', () => {
+  it('starts inside the tap, with the link from the list and no request', async () => {
+    const { element, playback, requestLink } = setup({ isOwner: true });
+    const outcome = playback.start();
+    expect(element.log).toEqual(['src list-link', 'play']);
+    await expect(outcome).resolves.toBe('started');
+    expect(requestLink).not.toHaveBeenCalled();
+  });
+
+  it('asks for a new link only when the one from the list has expired', async () => {
+    const { element, playback, requestLink, clock } = setup({ isOwner: true });
+    clock.now = 300_000;
+    await expect(playback.start()).resolves.toBe('started');
+    expect(requestLink).toHaveBeenCalledWith('o/t1.webm', true);
+    expect(element.src).toBe('link-1');
+  });
+});
