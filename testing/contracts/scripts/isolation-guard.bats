@@ -107,3 +107,12 @@ blocked() {
   hook Bash '{"command":"curl https://forbidden-example-host/"}'
   [ "$status" -eq 0 ]
 }
+
+@test "hook: a python3 that does not work blocks instead of letting the call through" {
+  mkdir "$TMP/bin"
+  printf '#!/bin/sh\nexit 49\n' > "$TMP/bin/python3"
+  chmod +x "$TMP/bin/python3"
+  PATH="$TMP/bin:$PATH" hook Bash '{"command":"git commit -m x"}'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"python3"* ]]
+}
