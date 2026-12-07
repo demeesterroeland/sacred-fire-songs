@@ -96,6 +96,9 @@ export const useAuth = (initialUser?: AuthUser | null) => {
                     clearSongDraft();
                     setUser(null);
                     setLoading(false);
+                    // Cached playlist PDFs may contain private playlists (#304). Returned, so that `signOut()`
+                    // waits for it before "Sign out everywhere" leaves the page.
+                    return clearPdfCache();
                 }
             }
         });
