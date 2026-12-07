@@ -469,8 +469,10 @@ Feature: Songs
     @unit @filterConfig
     Scenario: Search matches title, author, content, category and parent category, ignoring accents
       Given the song "Espíritu del agua"
+      And it is by "Ángel Ríos", with the lyric "Corazón del río", in the category "Sanación" under "Tradición"
       When the search text is "espiritu"
       Then the song matches
+      And the searches "angel", "corazon", "sanacion" and "tradicion" each find it
 
     @manual @test-cases
     Scenario: Accented titles render and search correctly

@@ -253,22 +253,6 @@ Then(
   }
 );
 
-Given('songs that are public and songs that are private', function () {
-  return 'pending';
-});
-
-When('the status filter is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('only songs with isPublic false are returned', function () {
-  return 'pending';
-});
-
-Then('only public songs are returned', function () {
-  return 'pending';
-});
-
 Then(
   'songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner',
   function () {
@@ -361,29 +345,6 @@ Then('the member, the admin and the musician each own a {string} playlist', func
 });
 
 Then('the member and the admin have recently viewed songs', function () {
-  return 'pending';
-});
-
-Given(
-  'the songs {string} \\(Traditional, Am), {string} \\(Danit, Em) and {string} \\(Medicine Family, G)',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-When('the search text is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('{int} songs match', function (_n1: number) {
-  return 'pending';
-});
-
-Given('the song {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the song matches', function () {
   return 'pending';
 });
 
