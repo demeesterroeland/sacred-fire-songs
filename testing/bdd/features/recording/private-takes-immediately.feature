@@ -22,6 +22,13 @@ Feature: Making a recording private takes effect immediately
     And it disappears from the list with a message that it is no longer available
 
   @unit
+  Scenario: Guest returns to the tab
+    Given a guest has a song page open with a public recording
+    And the owner makes that recording private
+    When the guest returns to the tab
+    Then the recording is no longer in the list
+
+  @unit
   Scenario: Public recording keeps playing
     Given a recording is still public
     When a guest plays, pauses and seeks

@@ -1,6 +1,8 @@
 // Story 4.6.11 (#849) — testing/bdd/features/recording/private-takes-immediately.feature
 import { Given, When, Then } from '@cucumber/cucumber';
+import { QueryClient, QueryObserver, focusManager } from '@tanstack/react-query';
 import assert from 'node:assert/strict';
+import { refetchSongRecordingsOnReturn } from '../../../../lib/player/refreshOnReturn';
 import { createTakePlayback } from '../../../../lib/player/takePlayback';
 import type { RecordingLink } from '../../../../lib/player/recordingAccess';
 import { FakeTakeElement } from '../../support/fakeTakeElement';
@@ -74,4 +76,30 @@ Then('playback works as before', function (this: object) {
   assert.equal(element.currentTime, 30);
   assert.equal(element.src, 'link');
   assert.deepEqual(list, ['Take 1']);
+});
+
+When('the guest returns to the tab', async function (this: object) {
+  const state = st(this);
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 0 } } });
+  const queryKey = ['song-recordings', 'v1'];
+  client.mount();
+  client.setQueryData(queryKey, state.list, { updatedAt: Date.now() - 10_000 });
+  const unsubscribe = new QueryObserver(client, {
+    queryKey,
+    // The list a guest gets: only takes that are public at that moment.
+    queryFn: async () => (state.isPublic ? ['Take 1'] : []),
+    refetchOnWindowFocus: refetchSongRecordingsOnReturn,
+  }).subscribe(() => {});
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  state.list = client.getQueryData<string[]>(queryKey)!;
+  unsubscribe();
+  client.unmount();
+  client.clear();
+  focusManager.setFocused(undefined);
+});
+
+Then('the recording is no longer in the list', function (this: object) {
+  assert.deepEqual(st(this).list, []);
 });
