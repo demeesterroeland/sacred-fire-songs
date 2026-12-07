@@ -283,45 +283,6 @@ Then('every recording has a position, a file size in bytes and a duration in sec
   return 'pending';
 });
 
-When(
-  'a playlist is saved with title {string} and a description of {int} characters',
-  function (_s1: string, _n1: number) {
-    return 'pending';
-  }
-);
-
-Then(/^the result is (valid|invalid \(blank title\)|invalid \(title length\)|invalid \(description\))$/, function (_s1: string) {
-  return 'pending';
-});
-
-Then('{string}, {string}, {string} and {string} are smart playlists', function (_s1: string, _s2: string, _s3: string, _s4: string) {
-  return 'pending';
-});
-
-Then('{string} is not', function (_s1: string) {
-  return 'pending';
-});
-
-Given('the member owns a playlist titled {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('songs in it are mapped with isFavorite true', function () {
-  return 'pending';
-});
-
-Given('a guest', function () {
-  return 'pending';
-});
-
-Then('favorites are stored under the localStorage key {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('toggling adds and removes ids, and corrupt JSON yields an empty list', function () {
-  return 'pending';
-});
-
 Then(
   /^the playlists with ids aaaaaaaa-0001 … aaaaaaaa-0007 exist with the titles "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" and "([^"]+)"$/,
   function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string, _s7: string) {
