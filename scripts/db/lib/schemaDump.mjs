@@ -10,6 +10,12 @@ export const GENERATE_COMMAND = 'npm run db:schema';
 const BLOCK_HEADER = /^--\n-- Name: (.*?); Type: (.*?); Schema: (.*?); Owner: .*\n--\n\n/gm;
 
 /**
+ * The session settings pg_dump writes once, in front of the first table: they end up below the block before it, which
+ * they do not belong to, and move when a function that uses a table's row type puts that table earlier in the dump.
+ */
+const TRAILING_SESSION_SETTINGS = /(?:\n+SET default_(?:tablespace|table_access_method) = [^\n]*;)+\s*$/;
+
+/**
  * Splits a plain-format pg_dump into one block per object: the "-- Name: ...; Type: ...; Schema: ..." header
  * comment pg_dump writes in front of every object, and the statements below it.
  * @returns {{ name: string, type: string, schema: string, body: string }[]}
@@ -22,6 +28,7 @@ export function parseDump(text) {
     const body = text
       .slice(start, end)
       .replace(/\n\\unrestrict .*\n[\s\S]*$/, '\n')
+      .replace(TRAILING_SESSION_SETTINGS, '')
       .trim();
     return { name: m[1], type: m[2], schema: m[3], body };
   });
