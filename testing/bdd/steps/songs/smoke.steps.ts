@@ -131,32 +131,6 @@ Then('only songs carrying both tags match', function () {
   return 'pending';
 });
 
-Then(
-  /^the playlists with ids aaaaaaaa-0001 … aaaaaaaa-0007 exist with the titles "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" and "([^"]+)"$/,
-  function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string, _s7: string) {
-    return 'pending';
-  }
-);
-
-Then('{string} is empty', function (_s1: string) {
-  return 'pending';
-});
-
-Then(
-  '{string} prefers songs tagged {string} and {string} prefers songs tagged {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
-
-Then('the member, the admin and the musician each own a {string} playlist', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the member and the admin have recently viewed songs', function () {
-  return 'pending';
-});
-
 Then('songs are ordered by created_at descending, then id descending', function () {
   return 'pending';
 });
