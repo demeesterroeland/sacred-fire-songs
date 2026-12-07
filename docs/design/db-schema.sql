@@ -1255,6 +1255,59 @@ REVOKE ALL ON FUNCTION public.fn_guard_public_take() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_guard_public_take() TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_guard_recording_share()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_recording_share() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  -- An existing share stays: writing the same pair again is left to the unique constraint.
+  IF EXISTS (
+    SELECT 1 FROM public.recording_shares rs
+     WHERE rs.recording_id = NEW.recording_id AND rs.shared_with_user_id = NEW.shared_with_user_id
+  ) THEN
+    RETURN NEW;
+  END IF;
+  PERFORM public.fn_require_active_account(NEW.shared_with_user_id);
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_recording_share() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_guard_singer_link()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_singer_link() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.singer_profile_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    -- Saving the same singer again is not a new link.
+    IF NEW.singer_profile_id IS NOT DISTINCT FROM OLD.singer_profile_id THEN
+      RETURN NEW;
+    END IF;
+  ELSIF EXISTS (
+    -- An upsert runs this before it finds the existing row.
+    SELECT 1 FROM public.user_recordings ur WHERE ur.id = NEW.id AND ur.singer_profile_id = NEW.singer_profile_id
+  ) THEN
+    RETURN NEW;
+  END IF;
+  PERFORM public.fn_require_active_account(NEW.singer_profile_id);
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_singer_link() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_has_chords(text)
 -- -----------------------------------------------------------------------------
 
@@ -1393,6 +1446,7 @@ CREATE FUNCTION public.fn_link_credited_recordings(p_user_id uuid) RETURNS integ
 DECLARE
   v_email text;
   v_profile_name text;
+  v_status text;
   v_linked integer;
   v_owners jsonb;
 BEGIN
@@ -1406,7 +1460,15 @@ BEGIN
     RETURN 0;
   END IF;
 
-  SELECT nullif(btrim(p.full_name), '') INTO v_profile_name FROM public.profiles p WHERE p.id = p_user_id;
+  SELECT nullif(btrim(p.full_name), ''), p.status
+    INTO v_profile_name, v_status
+    FROM public.profiles p
+   WHERE p.id = p_user_id
+     FOR SHARE;
+
+  IF v_status = 'suspended' THEN
+    RETURN 0;
+  END IF;
 
   WITH linked AS (
     UPDATE public.user_recordings ur
@@ -1716,6 +1778,102 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_merge_song_names(p_names text[], p_exclude text) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_notify_added_as_singer()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_notify_added_as_singer() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_ids uuid[];
+BEGIN
+  -- Only rows whose singer is new, or that are published now. Saving the same again is no change.
+  IF TG_OP = 'UPDATE' THEN
+    SELECT array_agg(n.id) INTO v_ids
+      FROM new_rows n
+      JOIN old_rows o ON o.id = n.id
+     WHERE n.singer_profile_id IS NOT NULL
+       AND (n.singer_profile_id IS DISTINCT FROM o.singer_profile_id
+            OR (n.is_public AND n.singer_consent_confirmed
+                AND (o.is_public AND o.singer_consent_confirmed) IS NOT TRUE));
+  ELSE
+    SELECT array_agg(n.id) INTO v_ids FROM new_rows n WHERE n.singer_profile_id IS NOT NULL;
+  END IF;
+
+  IF v_ids IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  -- Telling the singer is a courtesy: whatever goes wrong here never blocks saving, linking or a
+  -- confirmation. The block is a subtransaction, so a failed notification does not use up the day's turn.
+  -- The WARNING carries the SQLSTATE only: an error text could contain personal data.
+  BEGIN
+    WITH linked AS (
+      SELECT ur.singer_profile_id AS singer_id,
+             ur.user_id AS owner_id,
+             count(*)::integer AS recording_count,
+             array_agg(ur.id) AS recording_ids,
+             CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
+        FROM public.user_recordings ur
+        LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+       WHERE ur.id = ANY (v_ids)
+         -- Nobody is told about their own choice.
+         AND ur.singer_profile_id <> ur.user_id
+         -- Nothing is sent to a suspended account (a save that keeps such a singer is no new link anyway).
+         AND EXISTS (SELECT 1 FROM public.profiles s WHERE s.id = ur.singer_profile_id AND s.status = 'active')
+         -- Only what the singer can open at this moment, so what their profile page lists: the read policy on
+         -- user_recordings (its owner case cannot occur here). It stands before the turn is taken below.
+         AND (
+           (ur.is_public = true AND ur.singer_consent_confirmed = true
+            AND EXISTS (SELECT 1 FROM public.song_versions osv JOIN public.compositions oc ON oc.id = osv.composition_id
+                         WHERE osv.id = ur.song_version_id AND oc.is_public = true))
+           OR public.has_recording_share(ur.id, ur.singer_profile_id)
+         )
+         AND NOT EXISTS (SELECT 1 FROM public.singer_notice_recordings told
+                          WHERE told.recording_id = ur.id AND told.singer_id = ur.singer_profile_id)
+       GROUP BY ur.singer_profile_id, ur.user_id
+    ), due AS (
+      -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
+      INSERT INTO public.singer_notice_log AS log (owner_id, singer_id)
+      SELECT l.owner_id, l.singer_id FROM linked l ORDER BY l.owner_id, l.singer_id
+      ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
+        WHERE log.notified_at <= now() - interval '24 hours'
+      RETURNING log.owner_id, log.singer_id
+    ), told AS (
+      INSERT INTO public.singer_notice_recordings (recording_id, singer_id)
+      SELECT unnest(l.recording_ids), l.singer_id
+        FROM linked l
+        JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
+      ON CONFLICT DO NOTHING
+    )
+    INSERT INTO public.notifications (user_id, actor_id, type, metadata)
+    SELECT l.singer_id,
+           l.owner_id,
+           'added_as_singer',
+           -- No e-mail address in any text; a missing name or title is left out.
+           jsonb_strip_nulls(jsonb_build_object(
+             'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
+             'recording_count', l.recording_count,
+             -- The song is named when all of these recordings are of one song that the singer may open.
+             'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
+           ))
+      FROM linked l
+      JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
+      JOIN public.profiles p ON p.id = l.owner_id
+      LEFT JOIN public.compositions c
+        ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'fn_notify_added_as_singer failed (SQLSTATE %)', SQLSTATE;
+  END;
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_notify_added_as_singer() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_notify_recording_shared()
 -- -----------------------------------------------------------------------------
 
@@ -1891,6 +2049,7 @@ DECLARE
   v_owner_name text;
   v_member uuid;
   v_linked boolean;
+  v_suspended boolean;
   v_id uuid;
 BEGIN
   IF p_user_id IS NULL OR p_recording_id IS NULL THEN
@@ -1940,15 +2099,26 @@ BEGIN
     RETURN jsonb_build_object('outcome', 'limit');
   END IF;
 
+  -- The address of a suspended account (confirmed or not) is never linked and never mailed (Story 3.6.12).
+  -- From here on it is handled like an address that was invited already, so the owner cannot tell.
+  v_suspended := EXISTS (
+    SELECT 1 FROM auth.users u
+      JOIN public.profiles p ON p.id = u.id
+     WHERE lower(btrim(u.email)) = v_email
+       AND p.status = 'suspended'
+  );
+
   -- An address that belongs to a confirmed member links that member's profile (the same function the
   -- confirmation trigger uses) and sends nothing. The result is the same shape and wording as for any
   -- other address towards the caller; only this server-side outcome differs.
-  SELECT u.id INTO v_member
-    FROM auth.users u
-   WHERE lower(btrim(u.email)) = v_email
-     AND u.email_confirmed_at IS NOT NULL
-   ORDER BY u.created_at
-   LIMIT 1;
+  IF NOT v_suspended THEN
+    SELECT u.id INTO v_member
+      FROM auth.users u
+     WHERE lower(btrim(u.email)) = v_email
+       AND u.email_confirmed_at IS NOT NULL
+     ORDER BY u.created_at
+     LIMIT 1;
+  END IF;
 
   IF v_member IS NOT NULL THEN
     v_linked := true;
@@ -1996,6 +2166,13 @@ BEGIN
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
     VALUES (p_user_id, p_recording_id, v_email, 'skipped');
     RETURN jsonb_build_object('outcome', 'skipped');
+  END IF;
+
+  -- Where an unknown address would now be invited, a suspended account's address is only recorded.
+  IF v_suspended THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'suppressed', now());
+    RETURN jsonb_build_object('outcome', 'suppressed');
   END IF;
 
   INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status)
@@ -2154,6 +2331,26 @@ REVOKE ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) FROM PUB
 GRANT ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_require_active_account(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_require_active_account(p_user_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_status text;
+BEGIN
+  SELECT p.status INTO v_status FROM public.profiles p WHERE p.id = p_user_id FOR SHARE;
+  IF v_status = 'suspended' THEN
+    RAISE EXCEPTION 'This account cannot be added' USING ERRCODE = '42501', HINT = 'account_unavailable';
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_require_active_account(p_user_id uuid) FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_resolve_pat(text)
 -- -----------------------------------------------------------------------------
 
@@ -2230,6 +2427,13 @@ BEGIN
   DELETE FROM public.notifications n
    WHERE n.actor_id = p_user_id
      AND n.type = 'credited_singer_linked';
+
+  -- The account's own "added as singer" notifications, and the record of when they were sent.
+  DELETE FROM public.notifications n
+   WHERE n.user_id = p_user_id
+     AND n.type = 'added_as_singer';
+  DELETE FROM public.singer_notice_log l WHERE l.singer_id = p_user_id;
+  DELETE FROM public.singer_notice_recordings r WHERE r.singer_id = p_user_id;
 
   RETURN v_restored;
 END;
@@ -2804,6 +3008,7 @@ CREATE FUNCTION public.search_users_for_sharing(search_term text) RETURNS TABLE(
     FROM public.profiles p
    WHERE auth.uid() IS NOT NULL
      AND p.id <> auth.uid()
+     AND p.status = 'active'
      AND char_length(trim(search_term)) >= 2
      AND (
        p.full_name ILIKE ('%' || trim(search_term) || '%')
@@ -3059,7 +3264,7 @@ CREATE TABLE public.notifications (
     metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     read_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT notifications_type_check CHECK ((type = ANY (ARRAY['recording_shared'::text, 'link_suggestion_accepted'::text, 'link_suggestion_declined'::text, 'credited_singer_linked'::text])))
+    CONSTRAINT notifications_type_check CHECK ((type = ANY (ARRAY['recording_shared'::text, 'link_suggestion_accepted'::text, 'link_suggestion_declined'::text, 'credited_singer_linked'::text, 'added_as_singer'::text])))
 );
 
 ALTER TABLE ONLY public.notifications
@@ -3375,6 +3580,8 @@ CREATE INDEX idx_recording_shares_recording ON public.recording_shares USING btr
 
 CREATE INDEX idx_recording_shares_user ON public.recording_shares USING btree (shared_with_user_id);
 
+CREATE TRIGGER trg_guard_recording_share BEFORE INSERT OR UPDATE OF recording_id, shared_with_user_id ON public.recording_shares FOR EACH ROW EXECUTE FUNCTION public.fn_guard_recording_share();
+
 CREATE TRIGGER trg_notify_recording_shared AFTER INSERT ON public.recording_shares FOR EACH ROW EXECUTE FUNCTION public.fn_notify_recording_shared();
 
 CREATE TRIGGER trg_remove_recording_share_notification AFTER DELETE ON public.recording_shares FOR EACH ROW EXECUTE FUNCTION public.fn_remove_recording_share_notification();
@@ -3437,6 +3644,63 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.singer_invitations AS
 CREATE POLICY "Suspended accounts cannot insert" ON public.singer_invitations AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.singer_invitations AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+-- -----------------------------------------------------------------------------
+-- Table public.singer_notice_log
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.singer_notice_log (
+    owner_id uuid NOT NULL,
+    singer_id uuid NOT NULL,
+    notified_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.singer_notice_log
+    ADD CONSTRAINT singer_notice_log_pkey PRIMARY KEY (owner_id, singer_id);
+
+ALTER TABLE ONLY public.singer_notice_log
+    ADD CONSTRAINT singer_notice_log_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.singer_notice_log
+    ADD CONSTRAINT singer_notice_log_singer_id_fkey FOREIGN KEY (singer_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+CREATE INDEX idx_singer_notice_log_singer ON public.singer_notice_log USING btree (singer_id);
+
+ALTER TABLE public.singer_notice_log ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.singer_notice_log AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.singer_notice_log AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.singer_notice_log AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+-- -----------------------------------------------------------------------------
+-- Table public.singer_notice_recordings
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.singer_notice_recordings (
+    recording_id uuid NOT NULL,
+    singer_id uuid NOT NULL
+);
+
+ALTER TABLE ONLY public.singer_notice_recordings
+    ADD CONSTRAINT singer_notice_recordings_pkey PRIMARY KEY (recording_id, singer_id);
+
+ALTER TABLE ONLY public.singer_notice_recordings
+    ADD CONSTRAINT singer_notice_recordings_recording_id_fkey FOREIGN KEY (recording_id) REFERENCES public.user_recordings(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.singer_notice_recordings
+    ADD CONSTRAINT singer_notice_recordings_singer_id_fkey FOREIGN KEY (singer_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+CREATE INDEX idx_singer_notice_recordings_singer ON public.singer_notice_recordings USING btree (singer_id);
+
+ALTER TABLE public.singer_notice_recordings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.singer_notice_recordings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.singer_notice_recordings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.singer_notice_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 -- -----------------------------------------------------------------------------
 -- Table public.song_category_map
@@ -3970,6 +4234,12 @@ CREATE INDEX idx_user_recordings_public ON public.user_recordings USING btree (s
 CREATE INDEX idx_user_recordings_singer ON public.user_recordings USING btree (singer_profile_id) WHERE (singer_profile_id IS NOT NULL);
 
 CREATE TRIGGER trg_guard_public_take BEFORE INSERT OR UPDATE OF is_public, song_version_id, singer_consent_confirmed ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_public_take();
+
+CREATE TRIGGER trg_guard_singer_link BEFORE INSERT OR UPDATE OF singer_profile_id ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_singer_link();
+
+CREATE TRIGGER trg_notify_added_as_singer AFTER UPDATE ON public.user_recordings REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
+
+CREATE TRIGGER trg_notify_added_as_singer_on_insert AFTER INSERT ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
 
 ALTER TABLE public.user_recordings ENABLE ROW LEVEL SECURITY;
 

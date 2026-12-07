@@ -96,6 +96,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': "Compte",
+  'userMenu.profile': "Mon profil",
   'userMenu.settings': "Paramètres du compte",
   'userMenu.favorites': "Tes favoris",
   'userMenu.drafts': "Mes chants privés",
@@ -1439,6 +1440,10 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "Ta suggestion pour {source} a été refusée : {reason}.",
   "notifications.creditedSingerLinked": "{singer} nous a rejoints et son profil est lié à ton enregistrement.",
   "notifications.creditedSingerLinkedMany": "{singer} nous a rejoints et son profil est lié à {count} de tes enregistrements.",
+  "notifications.addedAsSinger": "{actor} t’a ajouté comme chanteur sur un enregistrement.",
+  "notifications.addedAsSingerSong": "{actor} t’a ajouté comme chanteur sur un enregistrement de « {song} ».",
+  "notifications.addedAsSingerMany": "{actor} t’a ajouté comme chanteur sur {count} enregistrements.",
+  "notifications.addedAsSingerManySong": "{actor} t’a ajouté comme chanteur sur {count} enregistrements de « {song} ».",
   "errors.auth.accountSuspended": "Ce compte est suspendu. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
   "auth.notice.accountSuspended": "Votre compte est suspendu. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
   "auth.notice.passwordChangeRequired": "Vous vous êtes connecté avec un mot de passe à usage unique. Choisissez votre propre mot de passe pour continuer.",
@@ -1462,6 +1467,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Réactiver",
   "admin.suspend.suspended": "Compte suspendu.",
   "admin.suspend.reactivated": "Compte réactivé.",
+  "admin.suspend.reactivatedNotLinked": "Compte réactivé, mais les enregistrements qui mentionnent cette adresse e-mail n'ont pas pu être liés. Pour réessayer, suspendez le compte puis réactivez-le.",
   "admin.suspend.error.notAdmin": "Seuls les administrateurs peuvent suspendre ou réactiver des comptes.",
   "admin.suspend.error.notConfigured": "La suspension n'est pas configurée sur ce serveur (la clé secrète du serveur manque). Rien n'a été modifié.",
   "admin.suspend.error.self": "Vous ne pouvez pas suspendre votre propre compte.",

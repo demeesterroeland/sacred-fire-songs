@@ -96,6 +96,7 @@ const es: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Cuenta',
+  'userMenu.profile': "Mi perfil",
   'userMenu.settings': 'Ajustes de la cuenta',
   'userMenu.favorites': 'Tus favoritas',
   'userMenu.drafts': "Mis canciones privadas",
@@ -1439,6 +1440,10 @@ const es: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "Tu sugerencia para {source} fue rechazada: {reason}.",
   "notifications.creditedSingerLinked": "{singer} se ha unido y su perfil está vinculado a tu grabación.",
   "notifications.creditedSingerLinkedMany": "{singer} se ha unido y su perfil está vinculado a {count} de tus grabaciones.",
+  "notifications.addedAsSinger": "{actor} te ha añadido como cantante en una grabación.",
+  "notifications.addedAsSingerSong": "{actor} te ha añadido como cantante en una grabación de \"{song}\".",
+  "notifications.addedAsSingerMany": "{actor} te ha añadido como cantante en {count} grabaciones.",
+  "notifications.addedAsSingerManySong": "{actor} te ha añadido como cantante en {count} grabaciones de \"{song}\".",
   "errors.auth.accountSuspended": "Esta cuenta está suspendida. Contacta con un administrador si crees que es un error.",
   "auth.notice.accountSuspended": "Tu cuenta está suspendida. Contacta con un administrador si crees que es un error.",
   "auth.notice.passwordChangeRequired": "Has iniciado sesión con una contraseña de un solo uso. Elige tu propia contraseña para continuar.",
@@ -1462,6 +1467,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Reactivar",
   "admin.suspend.suspended": "Cuenta suspendida.",
   "admin.suspend.reactivated": "Cuenta reactivada.",
+  "admin.suspend.reactivatedNotLinked": "Cuenta reactivada, pero no se pudieron vincular las grabaciones que indican este correo. Para volver a intentarlo, suspende la cuenta y reactívala.",
   "admin.suspend.error.notAdmin": "Solo los administradores pueden suspender o reactivar cuentas.",
   "admin.suspend.error.notConfigured": "La suspensión no está configurada en este servidor (falta la clave secreta del servidor). No se cambió nada.",
   "admin.suspend.error.self": "No puedes suspender tu propia cuenta.",

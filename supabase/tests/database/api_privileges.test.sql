@@ -190,8 +190,8 @@ SELECT is(
   (SELECT array_agg(m[1] ORDER BY m[1])
      FROM pg_constraint con, LATERAL regexp_matches(pg_get_constraintdef(con.oid), '''([a-z_]+)''::text', 'g') AS m
     WHERE con.conrelid = 'public.notifications'::regclass AND con.contype = 'c'),
-  ARRAY['credited_singer_linked', 'link_suggestion_accepted', 'link_suggestion_declined', 'recording_shared'],
-  'notifications: the type is exactly one of the four known kinds (a new kind needs a new line here)'
+  ARRAY['added_as_singer', 'credited_singer_linked', 'link_suggestion_accepted', 'link_suggestion_declined', 'recording_shared'],
+  'notifications: the type is exactly one of the five known kinds (a new kind needs a new line here)'
 );
 
 SELECT is(
