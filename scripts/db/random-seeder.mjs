@@ -700,7 +700,7 @@ BEGIN
 
     FOR i IN 1..random_count LOOP
         -- Like the tags below, the first random songs take fixed values, so that even a small seed holds every
-        -- key and capo, a second version and a longer title with "Pachamama" (song.feature).
+        -- key and capo, a second version, a longer title with "Pachamama" and a take of the musician (song.feature).
 
         -- title
         title := verbs[1 + floor(random() * array_length(verbs, 1))] || ' '
@@ -801,9 +801,11 @@ BEGIN
         ELSIF rand_val < 0.80 THEN rec_count := 1;
         ELSE rec_count := 0;
         END IF;
+        -- no anchor has a take of the musician, so one random song always does
+        IF i = 2 THEN rec_count := greatest(rec_count, 1); END IF;
         IF rec_count > 0 THEN
             rand_val := random();
-            rec_user := CASE WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
+            rec_user := CASE WHEN i = 2 THEN expert_id WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
             rec_ext := CASE WHEN random() < 0.85 THEN 'webm' ELSE 'wav' END;
             PERFORM pg_temp.sfs_add_recordings(version_id, rec_user,
                 rec_names[1 + floor(random() * array_length(rec_names, 1))] || CASE WHEN rec_count > 1 THEN ' (Take' ELSE '' END,
