@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { ROLES } from '../../fixtures/roles';
+import { withDbLock } from '../../fixtures/database';
+import { listedSongIds } from '../../fixtures/songList';
+import { FIRST_CARD_FIXTURE_IDS as FIRST_CARD } from '../../fixtures/ids';
 
 test.describe('Search Functionality E2E Tests', () => {
 
@@ -15,42 +19,40 @@ test.describe('Search Functionality E2E Tests', () => {
     await page.goto('/songs');
   });
 
-  test('Real-time: debounce spinner and search overlay visibility', async ({ page, isMobile }) => {
-    // Spinner animations can be flaky under mobile CPU emulation, so skip on mobile viewports
-    test.skip(!!isMobile, 'Skip animation checks under emulated mobile CPU');
-
+  test('Real-time: debounce spinner and search overlay visibility', async ({ page }) => {
     const searchInput = page.locator('#app-navbar input[aria-label="Search songs"]');
-    await searchInput.click();
-    
-    // Type query sequentially to trigger state cycles
-    await searchInput.pressSequentially('vuela', { delay: 50 });
-    
-    // Immediately after typing, the loader spinner should be visible in the search bar
     const spinner = page.locator('nav .animate-spin');
-    await expect(spinner).toBeVisible();
-
-    // The loading/searching overlay on the grid should also fade in
     const overlay = page.locator('section.relative > .pointer-events-none.bg-surface\\/50');
-    await expect(overlay).toHaveClass(/opacity-100/);
+    await expect(page.getByTestId('song-row').first()).toBeVisible();
 
-    // Wait for the 350ms debounce to settle
-    await page.waitForTimeout(500);
+    // The spinner and the dimmed list last only as long as the 350 ms debounce: note in the page that they showed.
+    await page.evaluate(() => {
+      const seen = { spinner: false, dimmed: false };
+      (window as unknown as { __searchSeen: typeof seen }).__searchSeen = seen;
+      new MutationObserver(() => {
+        if (document.querySelector('nav .animate-spin')) seen.spinner = true;
+        if (document.querySelector('[data-testid="song-list"]')?.classList.contains('opacity-60')) seen.dimmed = true;
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    });
+    await searchInput.click();
+    await searchInput.pressSequentially('vuela', { delay: 50 });
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __searchSeen: object }).__searchSeen))
+      .toEqual({ spinner: true, dimmed: true });
 
-    // After settling, spinner and overlay should be gone/hidden
-    await expect(spinner).not.toBeVisible();
+    await expect(spinner).toBeHidden();
     await expect(overlay).toHaveClass(/opacity-0/);
+
+    await searchInput.fill('NonExistentSongName123');
+    await expect(page.getByText('No songs found')).toBeVisible();
+    await expect(page).toHaveURL(/search=NonExistentSongName123/);
   });
 
   test('Real-time: accent/diacritic-insensitive matching across fields @smoke', async ({ page }) => {
-    // 1. Discover a song, author, and category name dynamically from the DOM
+    // 1. Discover a song title dynamically from the DOM
     const firstTitleElement = page.locator('h3').first();
     await expect(firstTitleElement).toBeVisible();
     const songTitle = (await firstTitleElement.innerText()).trim();
-
-    // Song rows (Story 6.1.2, #386): the grey meta line starts with the author(s): "Author · Category · Language"
-    const firstMeta = page.getByTestId('song-row-meta').first();
-    await expect(firstMeta).toBeVisible();
-    const songAuthor = (await firstMeta.innerText()).split(' · ')[0].split(', ')[0].trim();
 
     const searchInput = page.locator('#app-navbar input[aria-label="Search songs"]');
 
@@ -60,15 +62,6 @@ test.describe('Search Functionality E2E Tests', () => {
     await searchInput.pressSequentially(songTitle.toLowerCase(), { delay: 30 });
     await page.waitForTimeout(500);
     await expect(page.locator(`text=${songTitle}`).first()).toBeVisible();
-
-    // 3. Author Search: search using lowercase version of author
-    if (songAuthor && songAuthor !== 'Unknown' && songAuthor !== 'Traditional' && songAuthor !== 'No artist') {
-      await searchInput.click();
-      await searchInput.fill('');
-      await searchInput.pressSequentially(songAuthor.toLowerCase(), { delay: 30 });
-      await page.waitForTimeout(500);
-      await expect(page.locator(`text=${songAuthor}`).first()).toBeVisible();
-    }
   });
 
   test('Advanced Search Modal: deferred state commitment until "Show results" is clicked', async ({ page }) => {
@@ -141,5 +134,47 @@ test.describe('Search Functionality E2E Tests', () => {
 
     // Verify original song is still visible (draft was discarded, did not commit)
     await expect(page.locator(`text=${songTitle}`).first()).toBeVisible();
+  });
+});
+
+test.describe('Search by author', () => {
+  test.use({ storageState: ROLES.gatekeeper.storage });
+
+  test('the author shown on the first card finds the song', { tag: '@scenario:song-searching-by-author-shown-first' }, async ({ page }) => {
+    const title = '0 E2E First Card';
+    // Both projects use the same fixture song: one at a time.
+    await withDbLock('e2e-first-card', async (db) => {
+      const remove = async () => {
+        await db.query('DELETE FROM public.song_versions WHERE id = $1', [FIRST_CARD.version]);
+        await db.query('DELETE FROM public.compositions WHERE id = $1', [FIRST_CARD.song]);
+      };
+      await remove();
+      try {
+        await db.query(
+          `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, created_at)
+           SELECT $1, $2, 'Zyxwa Quillay', p.id, false, '2020-01-01' FROM public.profiles p WHERE p.email = $3`,
+          [FIRST_CARD.song, title, ROLES.gatekeeper.email]
+        );
+        await db.query(
+          `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro)
+           VALUES ($1, $2, 'E2E Version', '{title: E2E}')`,
+          [FIRST_CARD.version, FIRST_CARD.song]
+        );
+
+        await page.goto('/songs');
+        const first = page.getByTestId('song-list').getByTestId('song-row').first();
+        await expect(first.getByRole('heading')).toHaveText(title);
+        // Given the first card shows an author that is not "Unknown"
+        const meta = first.getByTestId('song-row-meta');
+        await expect(meta).toContainText('Zyxwa Quillay');
+        const author = (await meta.innerText()).split(' · ')[0].trim();
+
+        await page.locator('#app-navbar input[aria-label="Search songs"]').fill(author.toLowerCase());
+        await expect(page).toHaveURL(/search=zyxwa/);
+        await expect.poll(() => listedSongIds(page)).toEqual([FIRST_CARD.song]);
+      } finally {
+        await remove();
+      }
+    });
   });
 });

@@ -238,3 +238,12 @@ export const RECORDING_FIXTURE_IDS = {
   parkingSong: 'eeeeeeee-3838-4000-a000-000000000003',
   parkingVersion: 'eeeeeeee-3838-4000-a000-000000000004',
 } as const;
+
+/**
+ * #838: a private song of the gatekeeper that sorts first, with an author no other song has, for "search by the
+ * author on the first card". The spec removes it itself; e2e/global-teardown.ts removes a leftover.
+ */
+export const FIRST_CARD_FIXTURE_IDS = {
+  song: 'eeeeeeee-3839-4000-a000-000000000001',
+  version: 'eeeeeeee-3839-4000-a000-000000000002',
+} as const;
