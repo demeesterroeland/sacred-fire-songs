@@ -60,6 +60,13 @@ Feature: The singer can hear the recording
     When the owner makes the recording public
     Then Carla has one message, that the recording was shared
 
+  @seed
+  Scenario: Several recordings at once give one message
+    Given the owner lets "carla@example.org" listen to 3 private recordings
+    When Carla creates an account with that address and confirms it
+    Then Carla can hear 3 recordings
+    And Carla has one message, about 3 recordings
+
   # ── The owner can stop it ──
 
   @seed

@@ -157,6 +157,27 @@ Then('Carla has one message, that Carla was added as singer', async function (th
   assert.deepEqual(await messages(this), ['added_as_singer']);
 });
 
+Given('the owner lets {string} listen to {int} private recordings', async function (this: object, email: string, count: number) {
+  for (let i = 0; i < count; i++) {
+    await addRecording(this);
+    await creditAddress(this, email, true);
+  }
+});
+
+Then('Carla can hear {int} recordings', async function (this: object, count: number) {
+  const { carlaId } = getState(this);
+  assert.equal((await queryAsUser(carlaId!, 'SELECT id FROM public.user_recordings WHERE singer_profile_id = $1', [carlaId])).length, count);
+});
+
+Then('Carla has one message, about {int} recordings', async function (this: object, count: number) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ type: string; recordings: number }>(
+    `SELECT type, (metadata->>'recording_count')::int AS recordings FROM public.notifications WHERE user_id = $1`,
+    [getState(this).carlaId],
+  );
+  assert.deepEqual(rows, [{ type: 'added_as_singer', recordings: count }]);
+});
+
 // ─── The owner can stop it ───────────────────────────────────────────────────────
 
 When('the owner no longer lets the singer listen', async function (this: object) {
