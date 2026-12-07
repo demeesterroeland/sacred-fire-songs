@@ -45,12 +45,39 @@ Feature: The singer knows about linked recordings
     Then Bart gets no notification about being added
 
   @seed
-  Scenario: A private song is not named and nothing points at the recording
+  Scenario Outline: A recording the singer cannot open is not announced
     Given Ana has an account
-    When Bart sets Ana as the singer of a recording of a private song
+    When Bart sets Ana as the singer of <a recording>
+    Then Ana has no new notification
+    And what the notification counts is what Ana's profile page lists
+
+    Examples:
+      | a recording                                 |
+      | a private recording                         |
+      | a recording of a private song               |
+      | a published recording whose song is private |
+
+  @seed
+  Scenario: Only the recordings the singer can open are counted and named
+    Given Ana has an account
+    When Bart picks Ana at once for a published recording and a private one
+    Then Ana has one notification about 1 recording, naming its song
+    And what the notification counts is what Ana's profile page lists
+
+  @seed
+  Scenario: A recording the singer cannot open does not use up the day's turn
+    Given Ana has an account
+    And Bart already set Ana as the singer of a private recording
+    And Ana has no new notification
+    When Bart sets Ana as the singer of a recording
     Then Ana has one notification that Bart added her as singer
-    And it does not name the song
-    And it does not point at the recording, its name or the song
+
+  @seed
+  Scenario: Private recordings linked after sign-up are not announced
+    Given Bart credited "ana@example.org" on 2 private recordings
+    When Ana signs up with that address and confirms it
+    Then both recordings are linked to Ana
+    And Ana has no new notification
 
   @seed
   Scenario: No e-mail address in the notification

@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { profileIdByEmail, seedDb } from '../../support/db';
+import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 
 // Story 4.6.10 (#848): @seed steps. Bart is the seeded member; Ana is a new account. The owner's writes run
 // as the authenticated role, so row-level security and the triggers apply as for the app.
@@ -55,14 +55,24 @@ async function asOwner(sql: string, params: unknown[]): Promise<void> {
   await db.query('RESET ROLE');
 }
 
-async function addRecording(world: object, isPublicSong = true): Promise<string> {
+interface Visibility {
+  /** The song is public (default true). */
+  song?: boolean;
+  /** The recording is published, with consent (default: as the song). */
+  published?: boolean;
+}
+
+/** A recording of Bart's. By default one that anybody signed in can play. */
+async function addRecording(world: object, visibility: Visibility = {}): Promise<string> {
+  const song = visibility.song ?? true;
+  const published = visibility.published ?? song;
   const db = await seedDb();
   const owner = await profileIdByEmail(OWNER_EMAIL);
   const id = randomUUID();
   await db.query(
-    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path)
-     VALUES ($1, $2, $3, 'Secret take name', $4)`,
-    [id, owner, await createSong(isPublicSong), `${owner}/bdd-${id}.webm`],
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed)
+     VALUES ($1, $2, $3, 'Secret take name', $4, $5, $5)`,
+    [id, owner, await createSong(song), `${owner}/bdd-${id}.webm`, published],
   );
   getState(world).recordingIds.push(id);
   return id;
@@ -163,8 +173,8 @@ When('Bart adds a recording with Ana as its singer', async function (this: objec
   const owner = await profileIdByEmail(OWNER_EMAIL);
   const id = randomUUID();
   await asOwner(
-    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_profile_id)
-     VALUES ($1, $2, $3, 'Take', $4, $5)`,
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_profile_id, is_public, singer_consent_confirmed)
+     VALUES ($1, $2, $3, 'Take', $4, $5, true, true)`,
     [id, owner, await createSong(true), `${owner}/bdd-${id}.webm`, getState(this).anaId],
   );
 });
@@ -176,23 +186,6 @@ When('Bart sets himself as the singer of a recording', async function (this: obj
 Then('Bart gets no notification about being added', async function () {
   const notices = await noticesFor(await profileIdByEmail(OWNER_EMAIL));
   assert.deepEqual(notices.filter((n) => n.type === 'added_as_singer'), []);
-});
-
-When('Bart sets Ana as the singer of a recording of a private song', async function (this: object) {
-  await setSinger(await addRecording(this, false), getState(this).anaId!);
-});
-
-Then('it does not name the song', async function (this: object) {
-  const [notice] = await noticesFor(getState(this).anaId!);
-  assert.equal(notice.metadata.song_title, undefined);
-});
-
-Then('it does not point at the recording, its name or the song', async function (this: object) {
-  const [notice] = await noticesFor(getState(this).anaId!);
-  assert.equal(notice.recording_id, null);
-  assert.equal(notice.composition_id, null);
-  const text = JSON.stringify(notice.metadata);
-  assert.ok(!text.includes('Secret take name') && !text.includes(SONG_TITLE), text);
 });
 
 Given("Bart's profile name is an e-mail address and so is the song title", async function (this: object) {
@@ -258,4 +251,72 @@ Then('no record of that notification remains', async function (this: object) {
     getState(this).anaId,
   ]);
   assert.equal(rows[0].n, 0);
+});
+
+// ─── Only what the singer can open ───────────────────────────────────────────────
+
+When('Bart sets Ana as the singer of a private recording', async function (this: object) {
+  await setSinger(await addRecording(this, { published: false }), getState(this).anaId!);
+});
+
+When('Bart sets Ana as the singer of a recording of a private song', async function (this: object) {
+  await setSinger(await addRecording(this, { song: false }), getState(this).anaId!);
+});
+
+// Published while the song was public; the recording's version then moved to a private song.
+When('Bart sets Ana as the singer of a published recording whose song is private', async function (this: object) {
+  const db = await seedDb();
+  const id = await addRecording(this);
+  const privateVersion = await createSong(false);
+  await db.query(
+    `UPDATE public.song_versions SET composition_id = (SELECT composition_id FROM public.song_versions WHERE id = $2)
+      WHERE id = (SELECT song_version_id FROM public.user_recordings WHERE id = $1)`,
+    [id, privateVersion],
+  );
+  await setSinger(id, getState(this).anaId!);
+});
+
+When('Bart picks Ana at once for a published recording and a private one', async function (this: object) {
+  const open = await addRecording(this);
+  const hidden = await addRecording(this, { published: false });
+  await asOwner('UPDATE public.user_recordings SET singer_profile_id = $2 WHERE id = ANY($1)', [
+    [open, hidden],
+    getState(this).anaId,
+  ]);
+});
+
+Then('Ana has one notification about {int} recording, naming its song', async function (this: object, count: number) {
+  const notices = await noticesFor(getState(this).anaId!);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].metadata.recording_count, count);
+  assert.equal(notices[0].metadata.song_title, SONG_TITLE);
+});
+
+Then("what the notification counts is what Ana's profile page lists", async function (this: object) {
+  const anaId = getState(this).anaId!;
+  const listed = await queryAsUser<{ id: string }>(anaId, 'SELECT id FROM public.user_recordings WHERE singer_profile_id = $1', [anaId]);
+  const counted = (await noticesFor(anaId)).reduce((sum, n) => sum + (n.metadata.recording_count ?? 0), 0);
+  assert.equal(counted, listed.length);
+});
+
+Given('Bart already set Ana as the singer of a private recording', async function (this: object) {
+  await setSinger(await addRecording(this, { published: false }), getState(this).anaId!);
+});
+
+Given('Bart credited {string} on {int} private recordings', async function (this: object, email: string, count: number) {
+  const db = await seedDb();
+  for (let i = 0; i < count; i++) {
+    const id = await addRecording(this, { published: false });
+    await db.query(`UPDATE public.user_recordings SET singer_name = 'Ana', singer_email = $2 WHERE id = $1`, [id, email]);
+  }
+});
+
+Then('both recordings are linked to Ana', async function (this: object) {
+  const db = await seedDb();
+  const s = getState(this);
+  const { rows } = await db.query<{ n: number }>(
+    'SELECT count(*)::int AS n FROM public.user_recordings WHERE id = ANY($1) AND singer_profile_id = $2',
+    [s.recordingIds, s.anaId],
+  );
+  assert.equal(rows[0].n, 2);
 });
