@@ -1,6 +1,6 @@
 // The browser's PDF store when IndexedDB does not cooperate (#304, #799): neither an export nor a sign-out may hang on it.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserPdfStore } from '@/lib/export/pdfCache';
+import { browserPdfStore, clearPdfCache } from '@/lib/export/pdfCache';
 
 type Handler = (() => void) | null;
 
@@ -42,5 +42,15 @@ describe('browserPdfStore()', () => {
     vi.stubGlobal('indexedDB', abortingIndexedDb());
     const write = browserPdfStore().set('k', { fingerprint: 'f', blob: new Blob(['pdf']) });
     expect(await outcome(write, 60_000)).toBe('QuotaExceededError');
+  });
+});
+
+describe('clearPdfCache()', () => {
+  it('lets sign-out go on after two seconds when IndexedDB never answers', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('indexedDB', { open: () => ({}) });
+    const clear = clearPdfCache();
+    expect(await outcome(clear, 1_900)).toBe('pending');
+    expect(await outcome(clear, 200)).toBe('done');
   });
 });
