@@ -126,6 +126,17 @@ describe('AudioProvider access check', () => {
   });
 });
 
+describe('after a refusal', () => {
+  it('the next play of the same take works, with a new element touched inside the tap', async () => {
+    sign.mockResolvedValueOnce(refused).mockResolvedValue({ data: { signedUrl: 'fresh-link' }, error: null });
+    setup();
+    await press();
+    await press();
+    expect(elements).toHaveLength(2);
+    expect(elements[1].log).toEqual(['load', 'src fresh-link', 'play']);
+  });
+});
+
 describe('lock screen and headset buttons', () => {
   const handlers: Record<string, (() => void) | null> = {};
   beforeEach(() => {
