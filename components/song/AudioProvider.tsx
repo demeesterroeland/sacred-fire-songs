@@ -41,6 +41,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   const playbacksRef = useRef<Record<string, TakePlayback>>({});
   const activeIdRef = useRef<string | null>(null);
+  /** Takes of somebody else that have an audio element. */
+  const othersRef = useRef<Set<string>>(new Set());
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioElementsRef = useRef<Record<string, HTMLAudioElement>>({});
 
@@ -111,18 +113,24 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     void queryClient.invalidateQueries({ queryKey: ['song-recordings'] });
   };
 
-  // Lock screen and headset buttons would otherwise start the element directly, past the check.
+  // Lock screen and headset buttons would otherwise start an element directly, past the check.
+  // With somebody else's take active they go through it. After that player was closed, its audio
+  // stays loaded (offline replay), so the buttons get handlers that do nothing.
   useEffect(() => {
-    if (!('mediaSession' in navigator) || !activeRecording || activeRecording.is_owner === true) return;
-    const id = activeRecording.id;
+    if (!('mediaSession' in navigator)) return;
+    const othersLoaded = Object.keys(audioElements).some((id) => othersRef.current.has(id));
+    if (activeRecording ? activeRecording.is_owner === true : !othersLoaded) return;
+    const id = activeRecording?.id;
     const session = navigator.mediaSession;
-    session.setActionHandler('play', () => void playbacksRef.current[id]?.start());
-    session.setActionHandler('pause', () => playbacksRef.current[id]?.pause());
+    session.setActionHandler('play', () => void (id && playbacksRef.current[id]?.start()));
+    session.setActionHandler('pause', () => {
+      if (id) playbacksRef.current[id]?.pause();
+    });
     return () => {
       session.setActionHandler('play', null);
       session.setActionHandler('pause', null);
     };
-  }, [activeRecording]);
+  }, [activeRecording, audioElements]);
 
   const handleTogglePlay = async (recording: UserRecording, audioUrl: string | undefined): Promise<PlayOutcome | 'paused'> => {
     const recordingId = recording.id;
@@ -146,6 +154,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (!audio) {
       // No source yet: somebody else's take gets one only after the access check.
       audio = new Audio();
+      if (recording.is_owner !== true) othersRef.current.add(recordingId);
+      else othersRef.current.delete(recordingId);
       playbacksRef.current[recordingId] = createTakePlayback(
         {
           id: recordingId,
