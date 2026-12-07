@@ -6,7 +6,7 @@
 - [x] Hook checks PowerShell, GitHub MCP tools and text files named by `gh` or `git`
 - [x] Hook blocks when `python3`, the denylist or the shell does not work
 - [x] Live check in a Claude Code session on Linux
-- [ ] Live check in a Claude Code session on Windows
+- [x] Live check in a Claude Code session on Windows; its findings fixed (other checkouts, full program paths, text files the guard cannot read)
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
@@ -17,4 +17,4 @@ The isolation guard only ran for Write, Edit and Bash, and a hook that could not
 
 | Date | Activity | Hours |
 | --- | --- | --- |
-| 2026-12-07 | **Chore/Security (#863)**: isolation guard coverage, tests, live check. (estimate) | 1.0 |
+| 2026-12-07 | **Chore/Security (#863)**: isolation guard coverage, tests, live check. (estimate) | 1.5 |
