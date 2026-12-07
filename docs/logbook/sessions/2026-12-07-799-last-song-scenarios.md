@@ -7,7 +7,7 @@
 - [x] Red → green: a bar is neither a chord nor a word, in the app
 - [x] Red → green: the same rule in the database, with a recompute of the stored song flags
 - [x] Red → green: strict mode for the Cucumber profiles with nothing pending
-- [ ] CI green, owner review and merge (after the two scenario PRs this branch is stacked on)
+- [ ] CI green, owner review and merge
 
 ## Walkthrough
 
