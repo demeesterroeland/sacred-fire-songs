@@ -65,6 +65,21 @@ Feature: The singer knows about linked recordings
     And what the notification counts is what Ana's profile page lists
 
   @seed
+  Scenario: A recording already shared with the singer is announced
+    Given Ana has an account
+    When Bart sets Ana as the singer of a private recording that is shared with her
+    Then Ana has one notification about 1 recording, naming its song
+    And what the notification counts is what Ana's profile page lists
+
+  @seed
+  Scenario: A shared recording of a private song is announced without the title
+    Given Ana has an account
+    When Bart sets Ana as the singer of a recording of a private song that is shared with her
+    Then Ana has one notification that Bart added her as singer
+    And the notification does not name the song
+    And what the notification counts is what Ana's profile page lists
+
+  @seed
   Scenario: A recording the singer cannot open does not use up the day's turn
     Given Ana has an account
     And Bart already set Ana as the singer of a private recording

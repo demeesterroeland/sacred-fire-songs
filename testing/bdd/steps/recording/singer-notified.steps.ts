@@ -320,3 +320,29 @@ Then('both recordings are linked to Ana', async function (this: object) {
   );
   assert.equal(rows[0].n, 2);
 });
+
+async function shareWithAna(world: object, recordingId: string): Promise<void> {
+  await asOwner('INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES ($1, $2)', [
+    recordingId,
+    getState(world).anaId,
+  ]);
+}
+
+When('Bart sets Ana as the singer of a private recording that is shared with her', async function (this: object) {
+  const id = await addRecording(this, { published: false });
+  await shareWithAna(this, id);
+  await setSinger(id, getState(this).anaId!);
+});
+
+When('Bart sets Ana as the singer of a recording of a private song that is shared with her', async function (this: object) {
+  const id = await addRecording(this, { song: false });
+  await shareWithAna(this, id);
+  await setSinger(id, getState(this).anaId!);
+});
+
+Then('the notification does not name the song', async function (this: object) {
+  const notices = await noticesFor(getState(this).anaId!);
+  const added = notices.filter((n) => n.type === 'added_as_singer');
+  assert.equal(added.length, 1);
+  assert.equal(added[0].metadata.song_title, undefined);
+});
