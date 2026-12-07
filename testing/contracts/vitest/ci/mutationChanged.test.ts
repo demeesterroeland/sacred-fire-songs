@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { inScope } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { changedInScope, changedLines, inScope } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
 import { readRepoJson } from '../../../support/workflowContract';
 
 /**
@@ -30,5 +34,130 @@ describe('mutation check on changed lines: scope', () => {
   it('applies the patterns in order, like Stryker', () => {
     expect(inScope('lib/a.ts', ['!lib/a.ts', 'lib/*.ts'])).toBe(true);
     expect(inScope('lib/a.ts', ['lib/*.ts', '!lib/a.ts'])).toBe(false);
+  });
+});
+
+describe('mutation check on changed lines: hunks', () => {
+  it('takes the new-side lines of every hunk of a patch', () => {
+    const patch = ['@@ -3 +3 @@ x', '-a', '+b', '@@ -9,0 +10,3 @@', '+c', '+d', '+e', '@@ -20,2 +24,2 @@'].join('\n');
+
+    expect(changedLines(patch)).toEqual([[3, 3], [10, 12], [24, 25]]);
+  });
+
+  it('takes nothing from a hunk that only deletes lines', () => {
+    expect(changedLines('@@ -4,3 +3,0 @@\n-a\n-b\n-c')).toEqual([]);
+  });
+
+  it('is not fooled by changed code that looks like a hunk header', () => {
+    expect(changedLines('@@ -1 +1 @@\n-@@ -1 +50,9 @@\n+@@ -1 +90,9 @@')).toEqual([[1, 1]]);
+  });
+});
+
+/** A throwaway repository: `develop`, and a work branch that is checked out. */
+function scratchRepo() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mutation-changed-'));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], { cwd: dir, env, encoding: 'utf8' });
+  const write = (file: string, lines: string[]) => {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), lines.map((line) => `${line}\n`).join(''));
+  };
+  const commit = (message: string) => {
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+  };
+  git('init', '-q', '-b', 'develop');
+  return { dir, git, write, commit, remove: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+const numbered = (name: string, count = 12) => Array.from({ length: count }, (_, i) => `export const ${name}${i + 1} = ${i + 1};`);
+const edit = (lines: string[], ...at: number[]) => lines.map((line, i) => (at.includes(i + 1) ? `${line} // changed` : line));
+
+const SPECIAL = 'lib/songs/[id] (v2), é $HOME;.ts';
+
+describe('mutation check on changed lines: the files of a pull request', () => {
+  const repo = scratchRepo();
+  let changed: Array<{ file: string; ranges: number[][] }> = [];
+
+  beforeAll(() => {
+    for (const [file, name] of [
+      ['lib/songs/two.ts', 'two'],
+      ['lib/songs/gone.ts', 'gone'],
+      ['lib/songs/shrunk.ts', 'shrunk'],
+      ['lib/songs/old.ts', 'old'],
+      ['lib/songs/moved.ts', 'moved'],
+      ['lib/songs/develop-only.ts', 'dev'],
+      ['lib/songs/serverQueries.ts', 'server'],
+      ['lib/other/outside.ts', 'outside'],
+      [SPECIAL, 'special'],
+    ]) {
+      repo.write(file, numbered(name));
+    }
+    repo.commit('base');
+    repo.git('checkout', '-q', '-b', 'feat/x');
+
+    repo.write('lib/songs/two.ts', edit(numbered('two'), 2, 9, 10));
+    rmSync(path.join(repo.dir, 'lib/songs/gone.ts'));
+    repo.write('lib/songs/shrunk.ts', numbered('shrunk').slice(0, 8));
+    repo.git('mv', 'lib/songs/old.ts', 'lib/songs/renamed.ts');
+    repo.write('lib/songs/renamed.ts', edit(numbered('old'), 5));
+    repo.git('mv', 'lib/songs/moved.ts', 'lib/songs/moved-only.ts');
+    repo.write('lib/songs/added.ts', numbered('added', 3));
+    repo.write('lib/songs/serverQueries.ts', edit(numbered('server'), 1));
+    repo.write('lib/other/outside.ts', edit(numbered('outside'), 1));
+    repo.write(SPECIAL, edit(numbered('special'), 4));
+    repo.commit('work');
+
+    // develop moves on and the work branch merges it.
+    repo.git('checkout', '-q', 'develop');
+    repo.write('lib/songs/develop-only.ts', edit(numbered('dev'), 3));
+    repo.commit('someone else');
+    repo.git('checkout', '-q', 'feat/x');
+    repo.git('merge', '-q', '--no-edit', 'develop');
+    // develop moves on once more, not merged.
+    repo.git('checkout', '-q', 'develop');
+    repo.write('lib/songs/two.ts', edit(numbered('two'), 12));
+    repo.commit('later');
+    repo.git('checkout', '-q', 'feat/x');
+
+    // Work that is not committed yet counts too (local runs).
+    repo.write('lib/songs/untracked.ts', numbered('untracked', 2));
+
+    changed = changedInScope({ cwd: repo.dir, base: 'develop', patterns: mutate });
+  });
+  afterAll(repo.remove);
+
+  const of = (file: string) => changed.find((entry) => entry.file === file)?.ranges;
+
+  it('lists exactly the changed files in scope', () => {
+    expect(changed.map((entry) => entry.file)).toEqual([
+      SPECIAL,
+      'lib/songs/added.ts',
+      'lib/songs/renamed.ts',
+      'lib/songs/two.ts',
+      'lib/songs/untracked.ts',
+    ]);
+  });
+
+  it('gives every hunk of a file, as lines of the new file', () => {
+    expect(of('lib/songs/two.ts')).toEqual([[2, 2], [9, 10]]);
+  });
+
+  it('gives a new file as a whole', () => {
+    expect(of('lib/songs/added.ts')).toEqual([[1, 3]]);
+    expect(of('lib/songs/untracked.ts')).toEqual([[1, 2]]);
+  });
+
+  it('takes only the edited lines of a renamed file, under its new name', () => {
+    expect(of('lib/songs/renamed.ts')).toEqual([[5, 5]]);
+  });
+
+  it('handles a path with brackets, spaces, a comma, non-ASCII and shell characters', () => {
+    expect(of(SPECIAL)).toEqual([[4, 4]]);
+  });
+
+  it('fails when the base ref does not exist, instead of finding nothing', () => {
+    expect(() => changedInScope({ cwd: repo.dir, base: 'origin/nope', patterns: mutate })).toThrow(/origin\/nope/);
   });
 });
