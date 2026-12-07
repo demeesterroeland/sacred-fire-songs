@@ -30,3 +30,9 @@ Feature: New members always finish their registration
     Given a member with a name
     When they sign in with their password on the way to "/songs/abc"
     Then they are not asked for their name and are on "/songs/abc"
+
+  @unit
+  Scenario: Invited member who chose a password after a one-time password
+    Given an invited member without a name who got a one-time password
+    When they choose their own password
+    Then the name step does not ask them for a password
