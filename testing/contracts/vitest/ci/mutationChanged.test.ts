@@ -304,6 +304,14 @@ describe('mutation check on changed lines: the step summary', () => {
     expect(many.length).toBeLessThan(40_000);
   });
 
+  it('never shortens a file path: the line number is at its end', () => {
+    const file = `lib/songs/${'deep/'.repeat(20)}a.ts`;
+    const row = summary({ uncaught: [mutant({ file })], tested: 1 }).split('\n').find((line) => line.startsWith('| <code>'))!;
+
+    expect(decode(row)).toContain(`<code>${file}:3</code>`);
+    expect(annotations([mutant({ file })])[0]).toContain(`file=${file},line=3,`);
+  });
+
   it('says all were caught only when mutants were tested', () => {
     expect(summary({ uncaught: [], tested: 4 })).toContain('All 4 mutants in the changed lines were caught');
     expect(summary({ uncaught: [], tested: 0 })).toContain('nothing to mutate');
