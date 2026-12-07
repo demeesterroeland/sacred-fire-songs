@@ -11,3 +11,8 @@ Feature: Plain wording for the singer of a recording
   Scenario: Owner sets the singer
     When the owner opens the singer dialog of a recording
     Then the title is "Who is singing?" and the button is "Save singer"
+
+  @unit
+  Scenario: Singer without an account
+    Given the owner typed only a name for the singer
+    Then the recording shows "Singer has no account" and that name

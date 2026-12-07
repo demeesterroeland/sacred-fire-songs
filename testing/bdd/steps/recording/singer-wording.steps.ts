@@ -1,13 +1,15 @@
 // Story 4.6.9 (#846) — testing/bdd/features/recording/singer-wording.feature
-import { When, Then } from '@cucumber/cucumber';
+import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DICTIONARIES } from '../../../../lib/i18n';
+import { takeStatusPills, type TakeStatusInput } from '../../../../lib/songs/takeStatus';
 
 const en = DICTIONARIES.en as Record<string, string>;
 
 interface World {
   dialog: string;
+  take: TakeStatusInput;
 }
 
 /** The English text of every `t("…")` call in a component source, found by the element that shows it. */
@@ -24,4 +26,15 @@ When('the owner opens the singer dialog of a recording', function (this: World) 
 Then('the title is {string} and the button is {string}', function (this: World, title: string, button: string) {
   assert.equal(textIn(this.dialog, /<DialogTitle[\s\S]*?t\("([^"]+)"\)[\s\S]*?<\/DialogTitle>/), title);
   assert.equal(textIn(this.dialog, /variant="primary"[\s\S]*?isSubmitting &&[\s\S]*?t\("([^"]+)"\)/), button);
+});
+
+Given('the owner typed only a name for the singer', function (this: World) {
+  this.take = { is_owner: true, singer_name: 'Ana' };
+});
+
+Then('the recording shows {string} and that name', function (this: World, status: string) {
+  assert.deepEqual(takeStatusPills(this.take).map((p) => en[`recording.status.${p.kind}`]), [status]);
+  // The row's meta line names the singer: "Singer: {name}", from the profile or else the typed name.
+  const row = readFileSync('components/song/RehearsalDrawer.tsx', 'utf8');
+  assert.match(row, /singer_profile\?\.full_name \|\| rec\.singer_name/);
 });
