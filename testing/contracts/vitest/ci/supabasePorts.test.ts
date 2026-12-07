@@ -18,4 +18,12 @@ describe('Supabase ports in CI', () => {
     const before = steps.slice(0, startIndex(steps)).map((s) => s.run ?? '').join('\n');
     expect(before).toMatch(/sysctl -w "?net\.ipv4\.ip_local_reserved_ports=\S*54320-54329/);
   });
+
+  it.each(supabaseJobs)('$id lists the connections on the ports when the stack does not start', ({ steps }) => {
+    const start = startIndex(steps);
+    const trace = steps[start + 1];
+    expect(steps[start].id).toBe('supabase');
+    expect(trace?.if).toBe("failure() && steps.supabase.outcome == 'failure'");
+    expect(trace?.run).toMatch(/ss -tanp .*5432/);
+  });
 });
