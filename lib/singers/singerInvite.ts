@@ -16,7 +16,8 @@ import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
  *    loaded, so a link made in the meantime (Story 3.6.8, #675) is not undone;
  *  - the invitation step is best effort. The browser only learns whether the owner should be warned that no
  *    invitation went out (`inviteNotSent`, #880), never why: a limit, an address that was invited before, a
- *    suspended account and a failed send give the same answer, and so do a mailed stranger and a linked member;
+ *    suspended account and a failed send give the same answer, and so do a mailed stranger and a linked member.
+ *    Accepted: the warning can hint that an address was invited before or belongs to a suspended account;
  *  - the database function decides atomically (limits, member lookup, record); this code only sends the
  *    mail it reserved, and then records how that ended;
  *  - an e-mail address is never logged: failures are logged with a code only.
