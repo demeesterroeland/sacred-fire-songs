@@ -24,7 +24,7 @@ const destination = async (c: ReturnType<typeof client>, next: string | null) =>
 
 describe('signInDestination', () => {
   it.each([null, '', '   '])('asks a member without a name (%j) and keeps the page', async (full_name) => {
-    expect(await destination(client({ profile: { full_name } }), '/songs/abc')).toBe('/auth/finish-registration?next=%2Fsongs%2Fabc');
+    expect(await destination(client({ profile: { full_name } }), '/songs/abc')).toBe('/auth/finish-registration?asked=sign-in&next=%2Fsongs%2Fabc');
   });
 
   it('lets a member with a name through, also to an admin page', async () => {

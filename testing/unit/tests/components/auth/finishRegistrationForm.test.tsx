@@ -154,3 +154,28 @@ describe('FinishRegistrationForm return page', () => {
     expect(await saveName(next)).toBe('/');
   });
 });
+
+// #715 review: the name step comes back at every sign-in, so an existing member must not read the welcome of a
+// new sign-up or an invitation.
+describe('FinishRegistrationForm: wording', () => {
+  const plain = 'Your account has no name yet. Add one to continue.';
+  beforeEach(() => {
+    user = { id: 'u1', user_metadata: {} };
+  });
+
+  it('tells a member asked at sign-in only that the name is missing', () => {
+    query = 'asked=sign-in&next=%2Fsongs%2Fabc';
+    render(<FinishRegistrationForm />);
+    expect(screen.queryAllByText(plain)).toHaveLength(1);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.emailVerified'])).toHaveLength(0);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.description'])).toHaveLength(0);
+  });
+
+  it.each(['', 'next=%2Fsongs%2Fabc'])('welcomes a new sign-up or invitation as before (%s)', (arrival) => {
+    query = arrival;
+    render(<FinishRegistrationForm />);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.emailVerified'])).toHaveLength(1);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.description'])).toHaveLength(1);
+    expect(screen.queryAllByText(plain)).toHaveLength(0);
+  });
+});

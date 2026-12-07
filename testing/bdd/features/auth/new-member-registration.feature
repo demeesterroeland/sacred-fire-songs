@@ -42,3 +42,9 @@ Feature: New members always finish their registration
     Given an invited member without a name who asked for a password reset
     When they choose their own password
     Then the name step does not ask them for a password
+
+  @unit
+  Scenario: A member asked at sign-in is not welcomed as new
+    Given a new member whose address is confirmed and who has no name yet
+    When they sign in with their password on the way to "/songs/abc"
+    Then the name step only says that the name is missing

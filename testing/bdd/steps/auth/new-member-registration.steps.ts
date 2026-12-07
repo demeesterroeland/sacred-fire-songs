@@ -107,3 +107,6 @@ When('they choose their own password', async function (this: World) {
 Then('the name step does not ask them for a password', function (this: World) {
   assert.equal(needsInvitePassword(this.account), false);
 });
+Then('the name step only says that the name is missing', function (this: World) {
+  assert.equal(new URL(this.address, 'http://localhost').searchParams.get('asked'), 'sign-in');
+});
