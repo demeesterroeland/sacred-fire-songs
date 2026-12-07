@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(9);
 
 -- Story 4.6.10 (#848): the singer is told about linked recordings. The behaviour is in
 -- testing/bdd/features/recording/singer-notified.feature; this file covers the privileges, the private
@@ -31,12 +31,15 @@ SELECT ok(
   'row-level security is on'
 );
 
--- ── Fixtures: the seeded member owns two recordings; the seeded expert is the singer ──
-INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path)
+-- ── Fixtures: the seeded member owns three published recordings; the seeded expert is the singer ──
+-- Published recordings of a public song: only the case under test may keep a notification away.
+INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed)
 SELECT t.id, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', sv.id, 'Take',
-       'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-notice-' || t.id || '.webm'
-  FROM (VALUES ('75555555-5555-4555-8555-555555550001'::uuid), ('75555555-5555-4555-8555-555555550002'::uuid)) AS t(id),
-       (SELECT id FROM public.song_versions ORDER BY id LIMIT 1) AS sv;
+       'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-notice-' || t.id || '.webm', true, true
+  FROM (VALUES ('75555555-5555-4555-8555-555555550001'::uuid), ('75555555-5555-4555-8555-555555550002'::uuid),
+               ('75555555-5555-4555-8555-555555550003'::uuid)) AS t(id),
+       (SELECT v.id FROM public.song_versions v JOIN public.compositions c ON c.id = v.composition_id
+         WHERE c.is_public ORDER BY v.id LIMIT 1) AS sv;
 
 -- ── A failing notification never blocks the save ──
 CREATE FUNCTION pg_temp.boom() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -77,6 +80,18 @@ SELECT is(
     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND type = 'added_as_singer'),
   0,
   'a suspended account gets no notification'
+);
+
+-- Control: the same kind of recording does notify once nothing stands in the way.
+UPDATE public.profiles SET status = 'active' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12';
+UPDATE public.user_recordings SET singer_profile_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+ WHERE id = '75555555-5555-4555-8555-555555550003';
+
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications
+    WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND type = 'added_as_singer'),
+  1,
+  'these recordings do notify an active singer'
 );
 
 SELECT * FROM finish();
