@@ -131,6 +131,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   /** A new link for audio that is loaded already, after a jump or a failure. */
   const renew = async () => {
     const mine = press;
+    // The system can pause without the app knowing (a phone call): then it stays paused.
+    const wasPlaying = wanted && !element.paused && !element.ended;
     const answer = await deps.requestLink(take.path, take.isOwner);
     if (mine !== press) return;
     if (answer.status === "denied") return refuse();
@@ -139,9 +141,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       deps.onUnreachable();
       return;
     }
-    const resume = wanted && !element.ended;
     load(answer.url, answer.expiresAt);
-    if (resume) await play();
+    if (wasPlaying) await play();
   };
 
   const renewOnce = () => {
