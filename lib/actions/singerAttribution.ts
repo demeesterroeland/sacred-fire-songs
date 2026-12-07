@@ -61,6 +61,7 @@ export async function updateSingerAttribution(
     },
     admin: createAdminClient(),
     smtpConfigured: getSmtpConfig() !== null,
+    separateAliases: process.env.INVITE_PLUS_ALIASES_SEPARATELY === 'true',
     signUpLink: async () => {
       // The link ends up in an e-mail to a stranger: production needs SITE_URL, never the request's Host.
       const origin = resolveSiteOrigin({ siteUrl: process.env.SITE_URL, nodeEnv: process.env.NODE_ENV, headers: await headers() });

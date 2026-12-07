@@ -43,6 +43,8 @@ export interface SingerAttributionDeps {
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
   admin: AdminRpc | null;
   smtpConfigured: boolean;
+  /** A test server counts user+1@x and user+2@x as different addresses for the 30-day rule (#880). */
+  separateAliases?: boolean;
   /** Absolute link to the sign-up page; null when no site address is configured (production needs `SITE_URL`). */
   signUpLink(): Promise<string | null>;
   sendMail(mail: { to: { name: string; address: string }; subject: string; text: string; html: string }): Promise<boolean>;
@@ -169,6 +171,7 @@ async function inviteStep(deps: SingerAttributionDeps, userId: string, recording
       p_user_id: userId,
       p_recording_id: recordingId,
       p_can_send: deps.smtpConfigured && !!link,
+      ...(deps.separateAliases ? { p_separate_aliases: true } : {}),
     });
     if (decided.error) {
       log('deciding the invitation failed', codeOf(decided.error));
