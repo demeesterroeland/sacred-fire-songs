@@ -90,7 +90,7 @@ export interface SuspensionDeps {
   /** The signed-in admin's client: the database function reads `auth.uid()` from it. */
   userClient: Pick<SupabaseClient, 'rpc'>;
   /** The server-only secret-key client, or null when `SUPABASE_SECRET_KEY` is not set. */
-  adminClient: Pick<SupabaseClient, 'auth'> | null;
+  adminClient: Pick<SupabaseClient, 'auth' | 'rpc'> | null;
   targetId: string;
 }
 
@@ -154,6 +154,20 @@ async function repairBan(adminClient: NonNullable<SuspensionDeps['adminClient']>
   if (!result.ok) console.error('[userSuspension] repairing the ban failed', result.error);
 }
 
+/**
+ * While an account is suspended, a recording that credits its e-mail address keeps the address and is not
+ * linked (Story 3.6.12, #847). Reactivation links those recordings, like a confirmation does. Best effort:
+ * it never fails the reactivation, and only a code is logged.
+ */
+async function linkCreditedRecordings(adminClient: NonNullable<SuspensionDeps['adminClient']>, targetId: string) {
+  try {
+    const { error } = await adminClient.rpc('fn_link_credited_recordings', { p_user_id: targetId });
+    if (error) console.error('[userSuspension] linking credited recordings failed', error.code ?? 'error');
+  } catch {
+    console.error('[userSuspension] linking credited recordings failed', 'error');
+  }
+}
+
 export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): Promise<SuspensionResult> {
   const { userClient, adminClient, targetId } = deps;
   if (!isUuid(targetId)) return { ok: false, code: 'invalid_target' };
@@ -185,7 +199,10 @@ export async function reactivateUser(deps: SuspensionDeps): Promise<SuspensionRe
   const { data: previousSuspension, error } = await setStatus(userClient, targetId, false, null);
   if (error) {
     const code = suspensionErrorCode(error);
-    if (code === 'not_suspended') await repairBan(adminClient, targetId, false);
+    if (code === 'not_suspended') {
+      await repairBan(adminClient, targetId, false);
+      await linkCreditedRecordings(adminClient, targetId);
+    }
     return { ok: false, code };
   }
 
@@ -200,5 +217,6 @@ export async function reactivateUser(deps: SuspensionDeps): Promise<SuspensionRe
     );
     return { ok: false, code: 'failed' };
   }
+  await linkCreditedRecordings(adminClient, targetId);
   return { ok: true };
 }
