@@ -51,8 +51,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
+
       - name: Start local Supabase
+        id: supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: Show what holds the Supabase ports
+        if: failure() && steps.supabase.outcome == 'failure'
+        run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
 
       - name: Reset database and seed fixtures
         run: supabase db reset
@@ -106,8 +117,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
+
       - name: Start local Supabase
+        id: supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: Show what holds the Supabase ports
+        if: failure() && steps.supabase.outcome == 'failure'
+        run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
 
       - name: Reset database and seed fixtures
         run: supabase db reset
