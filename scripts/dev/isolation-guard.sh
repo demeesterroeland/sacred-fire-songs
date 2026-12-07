@@ -85,6 +85,13 @@ elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
     if re.search(r"\bgit(\.exe)?\s([^;&|\n]*\s)?(commit|tag|push)\b|\bgh(\.exe)?\s([^;&|\n]*\s)?(pr|issue|release|api|repo|secret|variable)\b", cmd):
         print(cmd)
+        # Text that gh or git reads from a file: one "\\x1f<path>" line per file,
+        # opened by bash because Windows Python cannot read Git Bash paths.
+        value = r"""("[^"]*"|\x27[^\x27]*\x27|[^\s;&|]+)"""
+        flag = r"(?:^|\s)(?:--body-file|--notes-file|--input|--file|--field|-F)[=\s]\s*"
+        for match in re.finditer(flag + value, cmd):
+            path = match.group(1).strip("\"\x27")
+            print("\x1f" + re.sub(r"^[^=@\s]+=@", "", path).strip("\"\x27"))
 elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split("__")[-1]):
     def strings(value):
         if isinstance(value, str):
@@ -97,6 +104,11 @@ elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split
       echo "isolation-guard: could not read the tool call; is python3 a working Python? Refusing to continue." >&2
       exit 2
     fi
+    while IFS= read -r line; do
+      [[ "$line" == $'\x1f'* ]] || continue
+      file="${line#$'\x1f'}"; file="${file%$'\r'}"
+      [[ -f "$file" && -r "$file" ]] && text+=$'\n'"$(tr -d '\0' < "$file")"
+    done <<< "$text"
     if ! printf '%s\n' "$text" | report "Claude tool input" 2>/tmp/isolation-guard.msg; then
       # exit 2 makes Claude Code block the tool call and show stderr to the model
       cat /tmp/isolation-guard.msg >&2
