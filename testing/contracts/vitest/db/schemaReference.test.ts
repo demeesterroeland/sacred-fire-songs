@@ -39,6 +39,14 @@ describe('formatSchema: header and run-specific lines', () => {
     expect(text).toMatch(/never read a missing GRANT as no access/i);
   });
 
+  it('says which objects the file shows in the Supabase-managed schemas and that the build fails for anything else', () => {
+    const head = out.slice(0, out.indexOf('\n-- ----'));
+    const text = head.replace(/^-- ?/gm, '').replace(/\s+/g, ' ');
+    expect(text).toMatch(/SCOPE: .*our policies and triggers on auth and storage/);
+    expect(text).toMatch(/storage buckets and extensions that the migrations create/);
+    expect(text).toMatch(/the build fails when a migration changes anything else there/i);
+  });
+
   it('names the PostgreSQL major version but no minor version or date', () => {
     expect(out).toContain('PostgreSQL 17');
     expect(out).not.toMatch(/17\.6/);
