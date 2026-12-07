@@ -4,8 +4,9 @@
  * progress list (#784).
  * Part of `npm run docs:release` (see docs/guides/development-workflow.md §7). Work branches never run this.
  *
- * Usage: node scripts/docs/release-stories.mjs [--check] [--root <dir>]
+ * Usage: node scripts/docs/release-stories.mjs [--check] [--dry-run] [--root <dir>]
  *   --check     write nothing; exit 1 and list the pending fragments
+ *   --dry-run   check the fragments and list them; write and delete nothing
  *   --root      repository root (default: the repository this script lives in)
  */
 import { existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -18,9 +19,10 @@ const EPICS_FILE = 'docs/logbook/epic&user stories.md';
 const DESIGN_FILE = 'docs/design/application-analysis&design.md';
 
 function parseArgs(argv) {
-  const opts = { check: false, root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
+  const opts = { check: false, dryRun: false, root: resolve(dirname(fileURLToPath(import.meta.url)), '../..') };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--check') opts.check = true;
+    else if (argv[i] === '--dry-run') opts.dryRun = true;
     else if (argv[i] === '--root') opts.root = resolve(argv[++i] ?? '');
     else throw new Error(`Unknown option: ${argv[i]}`);
   }
@@ -28,7 +30,7 @@ function parseArgs(argv) {
 }
 
 function main() {
-  const { check, root } = parseArgs(process.argv.slice(2));
+  const { check, dryRun, root } = parseArgs(process.argv.slice(2));
   const dir = join(root, FRAGMENT_DIR);
   const names = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'README.md').sort() : [];
   if (names.length === 0) {
@@ -47,6 +49,10 @@ function main() {
     if (!fragments.some(wanted)) continue;
     const path = join(root, file);
     results.push([path, fold(readFileSync(path, 'utf8'), fragments)]);
+  }
+  if (dryRun) {
+    console.log(`Would fold ${fragments.length} story fragment(s):\n${names.map((n) => `  ${FRAGMENT_DIR}/${n}`).join('\n')}`);
+    return;
   }
   for (const [path, text] of results) writeFileSync(path, text);
   for (const name of names) unlinkSync(join(dir, name));
