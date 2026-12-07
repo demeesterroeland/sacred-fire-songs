@@ -6,6 +6,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { FORCED_PASSWORD_PATH } from '@/lib/auth/forcedPasswordChange';
 import { isProtectedPath } from '@/lib/supabase/routeAccess';
 
 export const FINISH_REGISTRATION_PATH = '/auth/finish-registration';
@@ -34,6 +35,15 @@ const isRegistrationStep = (pathname: string) =>
 export function continueHref(next: string | null | undefined): string {
   const safe = safeNextPath(next);
   return safe === '/' ? CONTINUE_PATH : `${CONTINUE_PATH}?next=${encodeURIComponent(safe)}`;
+}
+
+/** Pages an e-mail link opens directly: choosing a password comes first, and the name step is itself. */
+const OPENED_DIRECTLY = [FORCED_PASSWORD_PATH, FINISH_REGISTRATION_PATH];
+
+/** Where an e-mail link that signed the person in goes: through the name check, except for the pages above. */
+export function emailSignInPath(next: string): string {
+  const pathname = new URL(next, 'http://x.invalid').pathname;
+  return OPENED_DIRECTLY.includes(pathname) ? safeNextPath(next) : continueHref(next);
 }
 
 /** Where to go once the name is saved: the page the person came from, else the home page. */

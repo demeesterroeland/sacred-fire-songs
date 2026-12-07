@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { safeNextPath } from '@/lib/auth/safeNext';
 import { authErrorPath, knownAuthCode } from '@/lib/auth/notice';
 import { siteRedirect } from '@/lib/auth/siteRedirect';
+import { emailSignInPath } from '@/lib/auth/registration';
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
@@ -13,7 +14,8 @@ export async function GET(request: Request) {
     if (code) {
         const supabase = await createClient()
         const { error } = await supabase.auth.exchangeCodeForSession(code)
-        if (!error) return siteRedirect(next)
+        // #845: a magic link is a sign-in too, so it passes the name check.
+        if (!error) return siteRedirect(emailSignInPath(next))
         errorCode = knownAuthCode(error)
     } else {
         // The auth server refused the link and says why: only a code this app knows is passed on.
