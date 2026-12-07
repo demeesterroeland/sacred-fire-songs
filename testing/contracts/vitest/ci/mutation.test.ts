@@ -199,16 +199,15 @@ describe('Story 9.1.12 (#694): nightly mutation workflow', () => {
 });
 
 /**
- * Mutation-score ratchet (Story 9.1.12, #694). Baseline measured on Dec 6, 2026 over
- * the scope of stryker.config.json: 80.99% (2,915 of 3,599 mutants killed or timed out;
- * 551 survived, 133 not covered), the sum of a full run and a later run of songs/queries.ts.
- * A full run of the whole scope the same day measured 81.20% with more timeouts, so the
- * lower value stays. `thresholds.break` sits just below it. It may only go up, after a full run that measured
- * more: raise `break` (and `low`, never under it) in stryker.config.json and BASELINE and
- * BREAK_FLOOR here together. Never lower one to make a nightly run pass.
+ * Mutation-score ratchet (Story 9.1.12, #694). Baseline measured on Dec 7, 2026 by a full run on
+ * GitHub over the scope of stryker.config.json: 86.40% (3,114 of 3,604 mutants killed or timed
+ * out; 401 survived, 89 not covered). `thresholds.break` sits about a point below it, as room for new code. It may only go up,
+ * after a full run that measured more: raise `break` (and `low`, never under it) in
+ * stryker.config.json and BASELINE and BREAK_FLOOR here together. Never lower one to make a
+ * nightly run pass.
  */
-const BASELINE = 80.99;
-const BREAK_FLOOR = 80;
+const BASELINE = 86.4;
+const BREAK_FLOOR = 85;
 
 describe('Story 9.1.12 (#694): mutation-score ratchet', () => {
   const config = repoFileExists('stryker.config.json')
@@ -216,7 +215,7 @@ describe('Story 9.1.12 (#694): mutation-score ratchet', () => {
     : {};
   const thresholds = config.thresholds;
 
-  it(`fails the run below a score of ${BREAK_FLOOR} or higher, just under the baseline of ${BASELINE}`, () => {
+  it(`fails the run below a score of ${BREAK_FLOOR} or higher, under the baseline of ${BASELINE}`, () => {
     expect(thresholds?.break).toBeGreaterThanOrEqual(BREAK_FLOOR);
     expect(thresholds?.break).toBeLessThan(BASELINE);
   });

@@ -17,6 +17,11 @@ describe('parseRepeatTimes', () => {
     [' x 2 ', 2],
     ['Chorus x2', 2],
     ['Refrain 3x', 3],
+    ['2 x', 2],
+    ['12', 12],
+    ['x12', 12],
+    ['12x', 12],
+    ['x99', 99],
   ])('reads %j as %i', (value, times) => expect(parseRepeatTimes(value)).toBe(times));
 
   it.each(['', undefined, 'twice', 'x', 'x1', 'x0', 'x100', '2x3', '-2'])('ignores %j', (value) => {
@@ -98,6 +103,13 @@ describe('repeat marks on lines', () => {
   it('puts the start bar on the first sung line, not on a label or comment', () => {
     expect(marks('{start_of_repeat}\n{c: Chorus}\nOne\nTwo\n{end_of_repeat}')).toEqual([
       null,
+      { start: true, end: false },
+      { start: false, end: true },
+    ]);
+  });
+
+  it('puts the start bar on a sung line that also carries a comment', () => {
+    expect(marks('{start_of_repeat}\nSing {c: softly}\nTwo\n{end_of_repeat}')).toEqual([
       { start: true, end: false },
       { start: false, end: true },
     ]);
