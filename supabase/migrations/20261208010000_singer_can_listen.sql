@@ -57,6 +57,8 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_shared uuid[];
 BEGIN
   -- Another singer, no singer, or the choice turned off: the previous singer's share ends. A share made by hand
   -- (the choice was never on) is the owner's own decision and stays.
@@ -89,11 +91,32 @@ BEGIN
        AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = n.singer_profile_id AND p.status = 'active')
        AND NOT public.has_recording_share(n.id, n.singer_profile_id)
     ON CONFLICT (recording_id, shared_with_user_id) DO NOTHING
-    RETURNING recording_id, shared_with_user_id
+    RETURNING recording_id
   )
-  -- The singer knows this recording now: publishing it later is no news.
+  SELECT array_agg(s.recording_id) INTO v_shared FROM shared s;
+
+  IF v_shared IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  -- The singer of a published recording that becomes private keeps what they had. When they were told about the
+  -- recording before, the message of the new share is no news.
+  IF TG_OP = 'UPDATE' THEN
+    DELETE FROM public.notifications nt
+     USING old_rows o
+      JOIN new_rows n ON n.id = o.id
+      JOIN public.singer_notice_recordings told ON told.recording_id = n.id AND told.singer_id = n.singer_profile_id
+     WHERE n.id = ANY (v_shared)
+       AND o.singer_profile_id = n.singer_profile_id
+       AND o.is_public AND o.singer_consent_confirmed
+       AND nt.type = 'recording_shared'
+       AND nt.recording_id = n.id
+       AND nt.user_id = n.singer_profile_id;
+  END IF;
+
+  -- The singer knows these recordings now: publishing them later is no news.
   INSERT INTO public.singer_notice_recordings (recording_id, singer_id)
-  SELECT s.recording_id, s.shared_with_user_id FROM shared s
+  SELECT n.id, n.singer_profile_id FROM new_rows n WHERE n.id = ANY (v_shared)
   ON CONFLICT DO NOTHING;
 
   RETURN NULL;
