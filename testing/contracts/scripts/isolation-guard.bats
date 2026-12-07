@@ -58,3 +58,23 @@ teardown() {
   run bash "$SCRIPT" --staged
   [ "$status" -eq 2 ]
 }
+
+# --- Claude Code hook (--claude-hook) ---------------------------------------
+
+# Feed a PreToolUse call to the hook: $1 = tool name, $2 = tool_input as JSON.
+hook() {
+  printf '{"tool_name":"%s","cwd":"%s","tool_input":%s}' "$1" "$PWD" "$2" > "$TMP/call.json"
+  run bash "$SCRIPT" --claude-hook < "$TMP/call.json"
+}
+
+# Exit 2 is the only code that blocks a tool call; the term itself stays hidden.
+blocked() {
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Blocked by isolation-guard"* ]]
+  [[ "$output" != *"forbidden-example-host"* ]]
+}
+
+@test "hook: PR text from the PowerShell tool is blocked" {
+  hook PowerShell '{"command":"gh pr create --title x --body \"tested on forbidden-example-host\""}'
+  blocked
+}
