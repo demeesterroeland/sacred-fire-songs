@@ -150,3 +150,13 @@ blocked() {
   hook Bash "{\"command\":\"gh pr create --body-file $TMP/missing.md\"}"
   [ "$status" -eq 0 ]
 }
+
+@test "hook: a file in the project is checked after the session moved to another folder" {
+  export CLAUDE_PROJECT_DIR="$TMP/repo"
+  mkdir "$TMP/elsewhere"
+  cd "$TMP/elsewhere"
+  hook Write "{\"file_path\":\"$TMP/repo/a.md\",\"content\":\"forbidden-example-host\"}"
+  blocked
+  hook Write "{\"file_path\":\"$TMP/elsewhere/a.md\",\"content\":\"forbidden-example-host\"}"
+  [ "$status" -eq 0 ]
+}
