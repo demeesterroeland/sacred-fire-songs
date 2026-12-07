@@ -152,3 +152,55 @@ describe('TESTING.md matches the repo (#732)', () => {
     expect(unknown).toEqual([]);
   });
 });
+
+const TEST_HOMES = ['testing/unit', 'testing/contracts', 'testing/bdd', 'testing/fixtures', 'testing/support', 'testing/performance', 'e2e', 'supabase/tests'];
+
+/** Splits at headings; a `#` line inside a code block is not a heading. */
+function sections(markdown: string): string[] {
+  const out = [''];
+  let fenced = false;
+  for (const line of markdown.split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    if (!fenced && /^#{1,6} /.test(line)) out.push('');
+    out[out.length - 1] += `${line}\n`;
+  }
+  return out;
+}
+
+/**
+ * A document describes the test layout when it draws a tree of `testing/` or `e2e/`, or when one section names most of
+ * the test folders. Naming single test files (as the design document does) is not a layout.
+ */
+function describesTestLayout(markdown: string): boolean {
+  const drawsTree = [...markdown.matchAll(FENCE)].some((m) => /^\s*(testing|e2e)\/\s*(#.*)?$/m.test(m[1]));
+  return drawsTree || sections(markdown).some((section) => {
+    const folders = namedPaths(section).filter((p) => !FILE_NAME.test(p));
+    return TEST_HOMES.filter((home) => folders.some((p) => p === home || p.startsWith(`${home}/`))).length >= 5;
+  });
+}
+
+/** History keeps what was true then. */
+const HISTORY = /^(docs\/logbook\/|docs\/plans\/|\.brain\/|CHANGELOG\.md$)|\/changelog\.d\//;
+
+describe('one source of truth for the test layout (#732)', () => {
+  it('recognises a tree and a folder list, but not a list of test files', () => {
+    expect(describesTestLayout('```\ntesting/\n├── unit/\n```')).toBe(true);
+    expect(describesTestLayout('```\ne2e/   # specs\n  tests/\n```')).toBe(true);
+    expect(describesTestLayout('`testing/unit/tests/` `testing/bdd/` `testing/fixtures/` `e2e/tests/` `supabase/tests/database/`')).toBe(true);
+    expect(describesTestLayout('`testing/unit/tests/a.test.ts` `testing/bdd/features/x/a.feature` `testing/support/a.ts` `e2e/tests/a/a.spec.ts` `supabase/tests/database/a.test.sql`')).toBe(false);
+  });
+
+  it('TESTING.md describes the layout', () => {
+    expect(describesTestLayout(read(GUIDE))).toBe(true);
+  });
+
+  it('no other markdown file describes it in full', () => {
+    const others = repoPaths.filter((p) => p.endsWith('.md') && p !== GUIDE && !HISTORY.test(p) && existsSync(path.join(ROOT, p)));
+    expect(others.length).toBeGreaterThan(20);
+    expect(others.filter((p) => describesTestLayout(read(p)))).toEqual([]);
+  });
+
+  it.each(['testing/README.md', 'e2e/README.md'])('%s points to TESTING.md', (readme) => {
+    expect(linkTargets(read(readme))).toContain('../TESTING.md');
+  });
+});
