@@ -5,7 +5,7 @@ import { safeNextPath } from "@/lib/auth/safeNext";
 import { authErrorPath, knownAuthCode, INVITE_FLOW, SIGNUP_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 import { configuredOrigin, siteRedirect } from "@/lib/auth/siteRedirect";
-import { afterRegistrationPath, finishRegistrationHref } from "@/lib/auth/registration";
+import { afterRegistrationPath, emailSignInPath, finishRegistrationHref } from "@/lib/auth/registration";
 
 /** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
@@ -45,8 +45,13 @@ export async function GET(request: NextRequest) {
         return safeNextPath(target.startsWith("/") ? target : `/${target}`);
     };
 
-    // #845: a new member is asked for a name first, whatever page the link says to return to.
-    const successPath = () => (type === "signup" ? finishRegistrationHref(targetPath()) : targetPath());
+    // #845: a new member is asked for a name first, whatever page the link says to return to. Links that only
+    // sign in pass the name check; a password reset, an invitation and an e-mail change go where they always did.
+    const successPath = () => {
+        if (type === "signup") return finishRegistrationHref(targetPath());
+        if (type === "recovery" || type === "invite" || type === "email_change") return targetPath();
+        return emailSignInPath(targetPath());
+    };
 
     // A sign-up link that cannot sign this browser in (opened elsewhere, or twice) leads to sign-in and keeps the
     // return page. An invitation link that expired gets its own wording (Story 3.6.9, #714).
