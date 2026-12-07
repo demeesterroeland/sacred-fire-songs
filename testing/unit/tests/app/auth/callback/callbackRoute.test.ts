@@ -63,3 +63,22 @@ describe('/auth/callback redirect base', () => {
     },
   );
 });
+
+describe('/auth/callback with an error from the auth server', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('SITE_URL', '');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('shows the message of a known error_code', async () => {
+    const res = await call('error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid');
+    expect(res.headers.get('location')).toBe('/auth/error?reason=otp_expired');
+    expect(exchangeCodeForSession).not.toHaveBeenCalled();
+  });
+
+  it('passes on no unknown code or text', async () => {
+    const res = await call('error=access_denied&error_code=made_up_code&error_description=Some+text');
+    expect(res.headers.get('location')).toBe('/auth/error');
+  });
+});
