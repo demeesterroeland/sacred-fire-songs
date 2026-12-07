@@ -232,12 +232,6 @@ SELECT is_empty(
   'song_views: member reads no view of another member'
 );
 
-SELECT is_empty(
-  $$UPDATE public.song_views SET viewed_at = now()
-     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' RETURNING 1$$,
-  'song_views: member changes no view of another member'
-);
-
 SELECT throws_ok(
   $$INSERT INTO public.song_views (user_id, song_id, viewed_at)
     VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '11111111-1111-4111-8111-111111110007', now())
@@ -247,13 +241,23 @@ SELECT throws_ok(
   'song_views: member cannot upsert onto the view of another member'
 );
 
+-- The two updates below have no WHERE and no RETURNING on purpose: either one makes PostgreSQL apply the SELECT policy
+-- as well, which hides the rows of others whatever the UPDATE policy says.
 SELECT throws_ok(
-  $$UPDATE public.song_views SET user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
-     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' AND song_id = '11111111-1111-4111-8111-111111110001'$$,
+  $$UPDATE public.song_views SET user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'$$,
   '42501',
   NULL,
   'song_views: member cannot hand an own view to another member'
 );
+
+UPDATE public.song_views SET viewed_at = '2002-02-02T00:00:00Z';
+RESET ROLE;
+SELECT is(
+  (SELECT array_agg(DISTINCT user_id) FROM public.song_views WHERE viewed_at = '2002-02-02T00:00:00Z'),
+  ARRAY['a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'::uuid],
+  'song_views: an update without a filter changes only the own views'
+);
+SET LOCAL ROLE authenticated;
 
 SELECT lives_ok(
   $$INSERT INTO public.categories (id, name, slug, parent_id)
