@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { loadWorkflow, readRepoJson, repoFileExists } from '../../../support/workflowContract';
+import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
 
-// Chore 10.1.16 (#799): CI runs the shrink-only pending-scenario ratchet after
-// every non-strict Cucumber profile it executes. Strict profiles (ci-gate)
-// already fail on a pending or undefined step by themselves.
+// Chore 10.1.16 (#799): the burn-down is over, so every Cucumber profile CI
+// executes is strict and its baseline is empty. The shrink-only ratchet still
+// runs after the profiles that have a baseline entry (unit, seed).
 
 interface Profile {
   format?: string[];
@@ -17,9 +17,16 @@ const steps = Object.entries(loadWorkflow('ci.yml').jobs).flatMap(([job, { steps
 const bddRuns = steps.flatMap(({ job, index, run }) =>
   [...run.matchAll(/npm run test:bdd:([\w-]+)/g)].map(([, profile]) => ({ job, index, profile })),
 );
-const ratcheted = bddRuns.filter(({ profile }) => profiles[profile]?.strict !== true);
+const baseline = readRepoJson<Record<string, { count: number; scenarios: string[] }>>(
+  'testing/bdd/pending-baseline.json',
+);
+const ratcheted = bddRuns.filter(({ profile }) => profile in baseline);
 
 describe('CI pending-scenario ratchet', () => {
+  it('runs only strict Cucumber profiles', () => {
+    expect(bddRuns.filter(({ profile }) => profiles[profile]?.strict !== true)).toEqual([]);
+  });
+
   it('covers the unit profile (bdd job) and the seed profile (db job)', () => {
     expect(ratcheted.map(({ job, profile }) => `${job}:${profile}`).sort()).toEqual(['bdd:unit', 'db:seed']);
   });
@@ -39,14 +46,8 @@ describe('CI pending-scenario ratchet', () => {
     expect(ratchet!.step.if).toBeUndefined();
   });
 
-  it.each(ratcheted)('$profile has a committed baseline entry', ({ profile }) => {
-    expect(repoFileExists('testing/bdd/pending-baseline.json')).toBe(true);
-    const entry = readRepoJson<Record<string, { count: number; scenarios: string[] }>>(
-      'testing/bdd/pending-baseline.json',
-    )[profile];
-
-    expect(entry.scenarios).toHaveLength(entry.count);
-    expect(entry.scenarios).toEqual([...entry.scenarios].sort());
+  it.each(ratcheted)('$profile has an empty committed baseline entry', ({ profile }) => {
+    expect(baseline[profile]).toEqual({ count: 0, scenarios: [] });
   });
 });
 
