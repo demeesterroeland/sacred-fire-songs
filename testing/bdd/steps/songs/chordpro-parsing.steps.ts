@@ -57,6 +57,10 @@ Then('the cleaned content contains no {string} or {string} directive', function 
   }
 });
 
+Then('the cleaned content still contains {string}', function (this: SongBddWorld, text: string) {
+  assert.ok(this.parsedMetadata?.cleanContent.includes(text), `"${text}" is gone`);
+});
+
 Then('the author is {string}', function (this: SongBddWorld, author: string) {
   assert.equal(this.parsedMetadata?.author, author);
 });
@@ -115,6 +119,11 @@ When('the content is converted to ChordPro', function (this: SongBddWorld) {
 
 Then('the converted content contains {string}', function (this: SongBddWorld, expected: string) {
   assert.ok(this.convertedContent.includes(expected), `"${expected}" is not in the converted content`);
+});
+
+Then('the final stanza still starts with that lyric line, without chords', function (this: SongBddWorld) {
+  const firstLine = (text: string) => linesOf(text.trimEnd().split(/\n(?:\s*\n)+/).at(-1) ?? '')[0];
+  assert.equal(firstLine(this.convertedContent), firstLine(this.rawContent));
 });
 
 Then('the page marker {string} is kept', function (this: SongBddWorld, marker: string) {
