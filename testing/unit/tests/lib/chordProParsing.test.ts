@@ -146,6 +146,18 @@ describe('telling a chord line from a lyric line', () => {
     expect(isChordLine('| C | G | soft |')).toBe(true);
   });
 
+  it('ignores the other signs of a bar chart: double and repeat bars, "%", "N.C." and beat slashes', () => {
+    for (const line of ['|: C | G :|', '|| C | G ||', '||: C | G :||', '| C | % |', '| C | N.C. |', '| C | NC |', '| C / | G / |']) {
+      expect(isChordLine(line), line).toBe(true);
+      expect(isBareChordLine(line), line).toBe(true);
+      expect(hasChords(`${line}\nwords`), line).toBe(true);
+    }
+    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|']) {
+      expect(isChordLine(line), line).toBe(false);
+      expect(hasChords(`${line}\nwords`), line).toBe(false);
+    }
+  });
+
   it('never reads an indented directive as chords', () => {
     expect(isBareChordLine('  {c: Am G Am G}')).toBe(false);
   });
