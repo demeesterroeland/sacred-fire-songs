@@ -1,0 +1,28 @@
+# Version: 1.0 | Date: Dec 7, 2026
+# Changelog
+# 1.0 | Dec 7, 2026 | Story 4.6.10 (#848): the singer is told about linked recordings.
+#
+# Living Gherkin specification. @seed: the real database (triggers on recordings, the linking function),
+# rolled back after every scenario. @unit: the bell and the account menu.
+# Privileges and failure paths: supabase/tests/database/singer_notifications.test.sql.
+#
+# Run: npm run test:bdd:seed, npm run test:bdd:unit
+@story-4.6.10
+Feature: The singer knows about linked recordings
+  As a singer
+  I want to be told when a recording is linked to me and to find my profile page easily
+  So that I know where my name is used
+
+  @seed
+  Scenario: Linked by the owner
+    Given Ana has an account
+    When Bart sets Ana as the singer of a recording
+    Then Ana has one notification that Bart added her as singer
+    And it names the song
+
+  @seed
+  Scenario: Saved again
+    Given Ana has an account
+    And Bart already set Ana as the singer of a recording
+    When Bart saves the same singer again
+    Then Ana gets no second notification

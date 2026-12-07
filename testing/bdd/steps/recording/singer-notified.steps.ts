@@ -1,0 +1,136 @@
+import { Given, Then, When } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { profileIdByEmail, seedDb } from '../../support/db';
+
+// Story 4.6.10 (#848): @seed steps. Bart is the seeded member; Ana is a new account. The owner's writes run
+// as the authenticated role, so row-level security and the triggers apply as for the app.
+
+const OWNER_EMAIL = 'member@sfs.example';
+const ANA_EMAIL = 'ana@example.org';
+const SONG_TITLE = 'Singer Notice Song';
+
+interface Notice {
+  type: string;
+  actor_id: string | null;
+  recording_id: string | null;
+  composition_id: string | null;
+  metadata: { actor_name?: string; song_title?: string; recording_count?: number };
+}
+
+interface State {
+  anaId?: string;
+  recordingIds: string[];
+}
+
+const state = new WeakMap<object, State>();
+function getState(world: object): State {
+  if (!state.has(world)) state.set(world, { recordingIds: [] });
+  return state.get(world)!;
+}
+
+async function createSong(isPublic: boolean, title = SONG_TITLE): Promise<string> {
+  const db = await seedDb();
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  const composition = randomUUID();
+  const version = randomUUID();
+  await db.query('INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES ($1, $2, $3, $4)', [
+    composition, title, owner, isPublic,
+  ]);
+  await db.query(
+    `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+     VALUES ($1, $2, 'Main', '[Am]La', $3)`,
+    [version, composition, owner],
+  );
+  return version;
+}
+
+/** Runs a statement as the member and keeps it. */
+async function asOwner(sql: string, params: unknown[]): Promise<void> {
+  const db = await seedDb();
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: owner, role: 'authenticated' })]);
+  await db.query('SET LOCAL ROLE authenticated');
+  await db.query(sql, params);
+  await db.query('RESET ROLE');
+}
+
+async function addRecording(world: object, isPublicSong = true): Promise<string> {
+  const db = await seedDb();
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  const id = randomUUID();
+  await db.query(
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path)
+     VALUES ($1, $2, $3, 'Secret take name', $4)`,
+    [id, owner, await createSong(isPublicSong), `${owner}/bdd-${id}.webm`],
+  );
+  getState(world).recordingIds.push(id);
+  return id;
+}
+
+async function setSinger(recordingId: string, singerId: string | null): Promise<void> {
+  await asOwner('UPDATE public.user_recordings SET singer_profile_id = $2 WHERE id = $1', [recordingId, singerId]);
+}
+
+async function noticesFor(userId: string): Promise<Notice[]> {
+  const db = await seedDb();
+  const { rows } = await db.query<Notice>(
+    `SELECT type, actor_id, recording_id, composition_id, metadata FROM public.notifications WHERE user_id = $1`,
+    [userId],
+  );
+  return rows;
+}
+
+async function bartName(): Promise<string> {
+  const db = await seedDb();
+  const { rows } = await db.query<{ full_name: string }>('SELECT full_name FROM public.profiles WHERE id = $1', [
+    await profileIdByEmail(OWNER_EMAIL),
+  ]);
+  return rows[0].full_name;
+}
+
+async function createAuthUser(email: string, confirmed: boolean): Promise<string> {
+  const db = await seedDb();
+  const id = randomUUID();
+  await db.query(
+    `INSERT INTO auth.users (id, instance_id, aud, role, email, email_confirmed_at, created_at, updated_at)
+     VALUES ($1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', $2, $3, now(), now())`,
+    [id, email, confirmed ? new Date().toISOString() : null],
+  );
+  return id;
+}
+
+Given('Ana has an account', async function (this: object) {
+  getState(this).anaId = await createAuthUser(ANA_EMAIL, true);
+});
+
+When('Bart sets Ana as the singer of a recording', async function (this: object) {
+  await setSinger(await addRecording(this), getState(this).anaId!);
+});
+
+Given('Bart already set Ana as the singer of a recording', async function (this: object) {
+  await setSinger(await addRecording(this), getState(this).anaId!);
+});
+
+When('Bart saves the same singer again', async function (this: object) {
+  const s = getState(this);
+  await setSinger(s.recordingIds[0], s.anaId!);
+});
+
+Then('Ana has one notification that Bart added her as singer', async function (this: object) {
+  const notices = await noticesFor(getState(this).anaId!);
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].type, 'added_as_singer');
+  assert.equal(notices[0].actor_id, await profileIdByEmail(OWNER_EMAIL));
+  assert.equal(notices[0].metadata.actor_name, await bartName());
+  assert.equal(notices[0].metadata.recording_count, 1);
+});
+
+Then('it names the song', async function (this: object) {
+  const [notice] = await noticesFor(getState(this).anaId!);
+  assert.equal(notice.metadata.song_title, SONG_TITLE);
+});
+
+Then('Ana gets no second notification', async function (this: object) {
+  assert.equal((await noticesFor(getState(this).anaId!)).length, 1);
+});
