@@ -10,12 +10,13 @@ const push = vi.fn();
 const updateUser = vi.fn();
 const profileUpdate = vi.fn();
 let user: Record<string, unknown> | null;
+let query = '';
 let getUser: () => Promise<{ data: { user: Record<string, unknown> | null } }>;
 
 vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t: (k: string) => dict[k] ?? k }) }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams(''),
+  useSearchParams: () => new URLSearchParams(query),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
@@ -32,6 +33,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  query = '';
 });
 
 const submit = () => fireEvent.click(screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }));
@@ -127,5 +129,28 @@ describe('FinishRegistrationForm for everyone else', () => {
     submit();
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
     expect(updateUser).not.toHaveBeenCalled();
+  });
+});
+
+// #845: the page to return to is untrusted, and a new member is never sent to an admin page.
+describe('FinishRegistrationForm return page', () => {
+  const saveName = async (next: string) => {
+    user = { id: 'u3', user_metadata: {} };
+    query = `next=${encodeURIComponent(next)}`;
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    fillName();
+    submit();
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    return push.mock.calls[0][0];
+  };
+
+  it('goes back to the song the person came from', async () => {
+    expect(await saveName('/songs/abc')).toBe('/songs/abc');
+  });
+
+  it.each(['/admin/users', '/%61dmin/users', '//evil.example', '/auth/finish-registration'])('goes home instead of %s', async (next) => {
+    expect(await saveName(next)).toBe('/');
   });
 });
