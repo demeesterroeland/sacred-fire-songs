@@ -59,3 +59,39 @@ export function changedInScope({ cwd, base, patterns }) {
   }
   return changed.sort((a, b) => (a.file < b.file ? -1 : 1));
 }
+
+/** Above this, a pull request is mutated only in part: a run costs time per mutant. */
+export const MAX_LINES = 300;
+
+/**
+ * Stryker 10 syntax: `path:firstLine-lastLine`, 1-based and inclusive. A mutant is made only when the
+ * whole piece of code it replaces lies inside the range. The path is a glob, and a range may not
+ * be combined with one, so each glob character goes into a class of its own, which matches it literally.
+ */
+const strykerPath = (file) => (/\\|\{[^{}]*(,|\.\.)[^{}]*\}/.test(file) ? null : file.replace(/[*?()[\]]/g, '[$&]'));
+
+/**
+ * @param {Array<{ file: string, ranges: number[][] }>} changed
+ * @returns the `mutate` patterns, the number of lines in them and what was left out
+ */
+export function planRanges(changed, { maxLines = MAX_LINES } = {}) {
+  const plan = { mutate: [], lines: 0, skipped: [] };
+  for (const { file, ranges } of changed) {
+    const pattern = strykerPath(file);
+    if (pattern === null) {
+      plan.skipped.push({ file, ranges, why: 'file name' });
+      continue;
+    }
+    const rest = [];
+    for (const [start, end] of ranges) {
+      const last = Math.min(end, start + (maxLines - plan.lines) - 1);
+      if (last >= start) {
+        plan.mutate.push(`${pattern}:${start}-${last}`);
+        plan.lines += last - start + 1;
+      }
+      if (last < end) rest.push([Math.max(start, last + 1), end]);
+    }
+    if (rest.length > 0) plan.skipped.push({ file, ranges: rest, why: 'line limit' });
+  }
+  return plan;
+}
