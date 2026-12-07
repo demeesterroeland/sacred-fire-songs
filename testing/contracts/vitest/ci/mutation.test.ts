@@ -14,7 +14,8 @@ import {
 /**
  * Mutation testing with Stryker (Story 9.1.12, #694). Green tests only say that
  * the assertions pass; a mutation run says whether they could have failed.
- * It is a nightly, scoped run, never a per-PR check.
+ * The full run is nightly; pull requests only get a warning-only run on their changed
+ * lines (mutationChanged.test.ts).
  */
 interface StrykerConfig {
   testRunner?: string;

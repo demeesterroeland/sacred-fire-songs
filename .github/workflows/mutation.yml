@@ -4,7 +4,8 @@ name: Mutation Testing (Stryker)
 # changes the code one small step at a time and checks that a test fails; a
 # mutant that survives marks an assertion that could not have caught the defect.
 #
-# Slow by design, so it is NOT a per-PR check and not a required status check:
+# Slow by design, so the full run is NOT a per-PR check (mutation-pr.yml mutates only the
+# changed lines of a pull request, warning only) and not a required status check:
 # it runs on a schedule (GitHub runs schedules only from the default branch,
 # develop) and by hand. The run fails when the score drops below
 # `thresholds.break` in stryker.config.json (the ratchet; see testing/README.md).
