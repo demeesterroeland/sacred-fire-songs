@@ -587,6 +587,16 @@ describe('mutation check on changed lines: npm script and workflow', () => {
     expect(steps.find((step) => step.run === 'npm run test:mutation:changed')?.if).toBe(guard);
   });
 
+  it('touches the npm cache only when it installs: a run without npm ci would save an empty one', () => {
+    const setups = steps.filter((step) => step.uses?.startsWith('actions/setup-node@'));
+
+    expect(setups.map((step) => step.with)).toEqual([
+      { 'node-version': 22, 'package-manager-cache': false },
+      { 'node-version': 22, cache: 'npm' },
+    ]);
+    expect(setups.map((step) => step.if)).toEqual([undefined, "steps.plan.outputs.mutate == 'true'"]);
+  });
+
   it('skips a branch from before this check: its head does not have the script yet', () => {
     expect(steps.find((step) => step.id === 'plan')?.if).toBe("hashFiles('scripts/cicd/lib/mutationChanged.mjs') != ''");
   });
