@@ -39,6 +39,8 @@ jobs:
       # Needs git and Node only, so a pull request with nothing to mutate ends here.
       - name: Find the changed lines in the mutation scope
         id: plan
+        # The workflow comes from the merge commit, the script from the head: an older branch has no script yet.
+        if: hashFiles('scripts/cicd/lib/mutationChanged.mjs') != ''
         env:
           MUTATION_BASE: origin/${{ github.base_ref }}
         run: node scripts/cicd/lib/mutationChanged.mjs --plan
