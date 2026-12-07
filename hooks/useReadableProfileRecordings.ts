@@ -12,7 +12,11 @@ export function useReadableProfileRecordings(profileId: string, recordings: Prof
   const { data } = useQuery({
     queryKey: ['profile-recording-ids', profileId],
     queryFn: async () => {
-      const { data: rows, error } = await createClient().from('user_recordings').select('id').eq('singer_profile_id', profileId);
+      const supabase = createClient();
+      // A session that cannot be refreshed would ask as a guest and hide shared takes.
+      const { error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw new Error('Could not load the recordings', { cause: sessionError });
+      const { data: rows, error } = await supabase.from('user_recordings').select('id').eq('singer_profile_id', profileId);
       if (error || !rows) throw new Error('Could not load the recordings', { cause: error });
       return rows.map((r) => r.id as string);
     },
