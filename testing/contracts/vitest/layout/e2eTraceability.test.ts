@@ -515,7 +515,11 @@ describe('the acceptance scenarios run in the ci-gate profile', () => {
   });
 
   // Chore 10.1.17 (#838): the acceptance scenarios of the gaps found in the review of #823.
-  it.each(['A file-level quarantine proves nothing', 'A scenario with two ids fails the build'])(
+  it.each([
+    'A file-level quarantine proves nothing',
+    'A scenario with two ids fails the build',
+    'A pull request that grows the allowlist is reported',
+  ])(
     'specifies "%s" in the ci-gate profile',
     (name) => {
       const profiles = readRepoJson<Record<string, { tags?: string }>>('cucumber.json');

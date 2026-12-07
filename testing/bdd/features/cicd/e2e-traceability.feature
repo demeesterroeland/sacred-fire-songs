@@ -28,3 +28,9 @@ Feature: Every @e2e scenario is proven by a Playwright test
     Given an "@e2e" scenario with two "@scenario:" tags
     When the traceability contract runs
     Then it fails and names the scenario
+
+  @story-10.1.17 @ci-contract
+  Scenario: A pull request that grows the allowlist is reported
+    Given a pull request that raises the count of unlinked scenarios
+    When the pull request policy runs
+    Then it reports the old and the new count
