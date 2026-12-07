@@ -158,14 +158,18 @@ SELECT is(
 );
 
 -- A SECURITY DEFINER function runs with its owner's rights, so a caller must not be able to put their own schema
--- first on its search_path. Every such function of ours pins the path.
+-- first on its search_path. Every such function of ours pins the path to nothing (''). The six older ones listed here
+-- pin it to public; a new function does not join them.
 SELECT is(
   (SELECT coalesce(string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text), '')
      FROM pg_proc p
     WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
-      AND NOT coalesce((SELECT bool_or(c LIKE 'search_path=%') FROM unnest(p.proconfig) AS c), false)),
+      AND NOT coalesce('search_path=""' = ANY (p.proconfig), false)
+      AND NOT (p.proname IN ('fn_check_song_manage_access', 'fn_is_admin', 'fn_notify_recording_shared',
+                             'fn_remove_recording_share_notification', 'has_recording_share', 'is_recording_owner')
+               AND coalesce('search_path=public' = ANY (p.proconfig), false))),
   '',
-  'every SECURITY DEFINER function in public pins its search_path'
+  'every SECURITY DEFINER function in public pins an empty search_path (six older ones: public)'
 );
 
 -- 6. Songs and versions: no policy is open to everyone
@@ -186,9 +190,9 @@ SELECT is(
        'public.fn_track_catalog_edit()',
        'public.fn_merge_song_names(text[], text)'
      ]) AS sig
-    WHERE NOT coalesce((SELECT bool_or(c LIKE 'search_path=%') FROM unnest((SELECT proconfig FROM pg_proc WHERE oid = sig::regprocedure)) AS c), false)),
+    WHERE NOT coalesce('search_path=""' = ANY ((SELECT proconfig FROM pg_proc WHERE oid = sig::regprocedure)::text[]), false)),
   '',
-  'fn_guard_profile_fields, fn_track_catalog_edit and fn_merge_song_names pin search_path'
+  'fn_guard_profile_fields, fn_track_catalog_edit and fn_merge_song_names pin an empty search_path'
 );
 
 -- The complete list of who may do what with songs and versions. A policy that disappears (for example the one that lets
