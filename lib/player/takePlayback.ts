@@ -54,8 +54,20 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   /** The element holds audio it can play without asking the server for anything. */
   const hasAudio = () => !!element.src && !element.error && (element.readyState >= 2 || element.buffered.length > 0);
 
+  /** When the link the element uses stops working. */
+  let expiresAt = 0;
+  const load = (url: string, until: number) => {
+    element.src = url;
+    expiresAt = until;
+  };
+
   return {
     async start() {
+      // One's own take starts inside the tap, as before: no check and no wait.
+      if (take.isOwner) {
+        if (!element.src && take.url && deps.now() < (take.expiresAt ?? 0)) load(take.url, take.expiresAt!);
+        if (element.src && !element.error && deps.now() < expiresAt) return play();
+      }
       // Offline playback of what is already loaded stays as it was (nothing can be asked).
       if (!deps.isOnline() && hasAudio()) return play();
       const answer = await deps.requestLink(take.path, take.isOwner);
@@ -69,7 +81,7 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
         deps.onUnreachable();
         return "unreachable";
       }
-      if (!element.src) element.src = answer.url;
+      if (!element.src) load(answer.url, answer.expiresAt);
       return play();
     },
     pause() {
