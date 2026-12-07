@@ -4,7 +4,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { changedInScope, changedLines, annotations, inScope, planRanges, runCheck, summary, uncaughtMutants } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
-import { REPO_ROOT, readRepoJson } from '../../../support/workflowContract';
+import {
+  REPO_ROOT,
+  actionRefs,
+  isPinnedToSha,
+  loadWorkflow,
+  readRepoFile,
+  readRepoJson,
+  triggerBranches,
+  workflowExists,
+} from '../../../support/workflowContract';
 
 /**
  * Warning-only mutation check of the lines a pull request changes (Story 9.1.12, #694).
@@ -473,5 +482,79 @@ describe('mutation check on changed lines: a run', () => {
 
     expect(plan({ 'docs/x.md': ['x'] })).toBe('mutate=false\n');
     expect(plan({ 'lib/songs/a.ts': edit(numbered('a'), 2) })).toBe('mutate=true\n');
+  });
+});
+
+describe('mutation check on changed lines: npm script and workflow', () => {
+  const exists = workflowExists('mutation-pr.yml');
+  const wf = exists ? loadWorkflow('mutation-pr.yml') : undefined;
+  const job = Object.values(wf?.jobs ?? {})[0];
+  const steps = job?.steps ?? [];
+  const runs = steps.map((step) => step.run ?? '').filter(Boolean);
+
+  it('offers npm run test:mutation:changed, against origin/develop by default', () => {
+    const { scripts } = readRepoJson<{ scripts: Record<string, string> }>('package.json');
+
+    expect(scripts['test:mutation:changed']).toBe('node scripts/cicd/lib/mutationChanged.mjs');
+    expect(readRepoFile('scripts/cicd/lib/mutationChanged.mjs')).toContain("'origin/develop'");
+  });
+
+  it('runs on pull requests into develop only, never with pull_request_target', () => {
+    expect(Object.keys(wf?.on ?? {})).toEqual(['pull_request']);
+    expect(triggerBranches(wf!, 'pull_request')).toEqual(['develop']);
+    // The scope lives in stryker.config.json alone: no paths filter that would drift from it.
+    expect(wf?.on.pull_request).not.toHaveProperty('paths');
+  });
+
+  it('reads the repository only: no secret, no token in a script, no ${{ }} inside run', () => {
+    expect(wf?.permissions).toEqual({ contents: 'read' });
+    expect(Object.values(wf!.jobs).every((j) => j.permissions === undefined && j.environment === undefined)).toBe(true);
+    expect(wf?.raw).not.toMatch(/secrets\.|github\.token/);
+    for (const run of runs) expect(run).not.toContain('${{');
+  });
+
+  it('pins every action to a full commit SHA', () => {
+    const refs = wf ? actionRefs(wf) : [];
+
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of refs) expect(isPinnedToSha(ref), ref).toBe(true);
+  });
+
+  it('is bounded: a timeout, and a newer push cancels the run of the same pull request', () => {
+    expect((job as { 'timeout-minutes'?: number } | undefined)?.['timeout-minutes']).toBeLessThanOrEqual(30);
+    expect(wf?.raw).toMatch(/group: mutation-pr-\$\{\{ github\.event\.pull_request\.number \}\}\n\s*cancel-in-progress: true/);
+  });
+
+  it('compares the head of the pull request with the current base branch, with full history', () => {
+    const checkout = steps.find((step) => step.uses?.startsWith('actions/checkout@'));
+
+    expect(checkout?.with).toMatchObject({ ref: '${{ github.event.pull_request.head.sha }}', 'fetch-depth': 0, 'persist-credentials': false });
+    const env = steps.filter((step) => step.run?.includes('mutation')).map((step) => step.env?.MUTATION_BASE);
+    expect(env).toEqual(['origin/${{ github.base_ref }}', 'origin/${{ github.base_ref }}']);
+  });
+
+  it('plans first, and installs and runs only when there is something to mutate', () => {
+    expect(runs).toEqual(['node scripts/cicd/lib/mutationChanged.mjs --plan', 'npm ci', 'npm run test:mutation:changed']);
+    const guard = "steps.plan.outputs.mutate == 'true'";
+    expect(steps.find((step) => step.run?.includes('--plan'))?.id).toBe('plan');
+    expect(steps.find((step) => step.run === 'npm ci')?.if).toBe(guard);
+    expect(steps.find((step) => step.run === 'npm run test:mutation:changed')?.if).toBe(guard);
+  });
+
+  it('lets a real failure show: no step swallows it', () => {
+    expect(wf?.raw).not.toMatch(/continue-on-error|\|\| true/);
+  });
+
+  it('uploads the HTML report, also after a failure', () => {
+    const upload = steps.find((step) => step.uses?.startsWith('actions/upload-artifact@'));
+
+    expect(upload?.with).toMatchObject({ path: 'reports/mutation-pr/', 'retention-days': 14 });
+    expect(upload?.if).toBe("always() && steps.plan.outputs.mutate == 'true'");
+  });
+
+  it('is not a required status check', () => {
+    for (const ruleset of ['develop', 'main']) {
+      for (const name of Object.keys(wf?.jobs ?? { missing: 0 })) expect(readRepoFile(`.github/rulesets/${ruleset}.json`)).not.toContain(name);
+    }
   });
 });
