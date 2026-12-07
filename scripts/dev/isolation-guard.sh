@@ -113,6 +113,9 @@ elif tool in ("Bash", "PowerShell"):
             r"(?i:\bGet-Content)\s+(?:-(?:Raw|Path|LiteralPath)\s+)*" + value,
         ]
         for match in (m for source in sources for m in re.finditer(source, bare)):
+            before = re.split(r"[;&|\n(]", bare[: match.start()])[-1]
+            if re.match(r"\s*(?:git\s+grep|[gm]?awk|[ef]?grep|rg|tail|ls)\b", before):
+                continue  # their -F has another meaning
             path = re.sub(r"""["\x27]""", "", match.group(1)).replace("\\ ", " ")
             field = re.match(r"[\w\[\].-]+=(@?)", path)
             if field and not field.group(1):
