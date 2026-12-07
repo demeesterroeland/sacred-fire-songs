@@ -58,3 +58,19 @@ Feature: The singer knows about linked recordings
     And Bart's profile name is an e-mail address and so is the song title
     When Bart sets Ana as the singer of that song's recording
     Then the notification to Ana contains no e-mail address
+
+  @seed
+  Scenario: Removing and setting the same singer again cannot be used to spam
+    Given Ana has an account
+    And Bart already set Ana as the singer of a recording
+    And Ana dismisses her notification
+    When Bart removes Ana and sets her again 3 times
+    Then Ana has no new notification
+
+  @seed
+  Scenario: A day later the same owner can be heard again
+    Given Ana has an account
+    And Bart already set Ana as the singer of a recording
+    And more than a day has passed
+    When Bart sets Ana as the singer of a recording
+    Then Ana has 2 notifications

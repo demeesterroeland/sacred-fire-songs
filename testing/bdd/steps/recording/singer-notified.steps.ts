@@ -217,3 +217,32 @@ Then('the notification to Ana contains no e-mail address', async function (this:
   assert.equal(notices.length, 1);
   assert.ok(!JSON.stringify(notices[0].metadata).includes('@'), JSON.stringify(notices[0].metadata));
 });
+
+Given('Ana dismisses her notification', async function (this: object) {
+  const db = await seedDb();
+  await db.query('DELETE FROM public.notifications WHERE user_id = $1', [getState(this).anaId]);
+});
+
+When('Bart removes Ana and sets her again {int} times', async function (this: object, times: number) {
+  const s = getState(this);
+  for (let i = 0; i < times; i++) {
+    await setSinger(s.recordingIds[0], null);
+    await setSinger(s.recordingIds[0], s.anaId!);
+  }
+});
+
+Then('Ana has no new notification', async function (this: object) {
+  assert.deepEqual(await noticesFor(getState(this).anaId!), []);
+});
+
+// The scenario runs in one transaction, so "a day later" moves what was recorded into the past.
+Given('more than a day has passed', async function (this: object) {
+  const db = await seedDb();
+  await db.query(`UPDATE public.singer_notice_log SET notified_at = notified_at - interval '25 hours' WHERE singer_id = $1`, [
+    getState(this).anaId,
+  ]);
+});
+
+Then('Ana has {int} notifications', async function (this: object, count: number) {
+  assert.equal((await noticesFor(getState(this).anaId!)).length, count);
+});
