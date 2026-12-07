@@ -138,6 +138,7 @@ export function uncaughtMutants(report) {
 const MAX_ROWS = 100;
 const MAX_ANNOTATIONS = 10; // GitHub shows ten warnings of a step
 const MAX_CODE = 80;
+const MAX_SKIPPED = 50;
 
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 
@@ -208,8 +209,10 @@ function mutationRun(cwd, config, runStryker) {
   return { report: JSON.parse(readFileSync(path.join(cwd, JSON_REPORT), 'utf8')) };
 }
 
-const skippedList = (skipped) =>
-  skipped.flatMap(({ file, ranges, why }) => ranges.map(([start, end]) => `- ${cell(oneLine(`${file}:${start}-${end}`))} (${why})`));
+function skippedList(skipped) {
+  const all = skipped.flatMap(({ file, ranges, why }) => ranges.map(([start, end]) => `- ${cell(oneLine(`${file}:${start}-${end}`))} (${why})`));
+  return all.length > MAX_SKIPPED ? [...all.slice(0, MAX_SKIPPED), `- …and ${all.length - MAX_SKIPPED} more`] : all;
+}
 
 /** Plain text for a terminal or a job log: no control characters from a file or its code. */
 const plain = (text) => oneLine(text).replace(/\p{Cc}/gu, '?');
