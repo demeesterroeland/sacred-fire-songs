@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -463,14 +463,15 @@ describe('mutation check on changed lines: a run', () => {
     expect(configs).toHaveLength(2);
     // A range of zero width: its tests join the run, but nothing in it is mutated.
     expect(configs[1].mutate).toEqual(['lib/songs/a.ts:2-2', 'lib/anchor.ts:1:0-1:0']);
-    expect(configs[1].allowEmpty).toBe(false);
+    expect(configs.map((config) => config.allowEmpty)).toEqual([true, false]);
     expect(result.summary).toContain('**1 of 1 mutants**');
     expect(result.out).toContain('lib/songs/a.ts:2  no coverage');
     expect(result.summary).toContain('| no coverage |');
   });
 
-  it('fails when there is still no report', () => {
+  it('fails when there is still no report, and does not read the one of an earlier run', () => {
     const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    repo.write('reports/mutation-pr/mutation.json', [JSON.stringify({ files: {} })]);
     const { runStryker } = fakeStryker(repo, [{ code: 0 }, { code: 0 }]);
 
     const result = check(repo, runStryker);
@@ -513,17 +514,42 @@ describe('mutation check on changed lines: a run', () => {
     expect(decode(readFileSync(summaryFile, 'utf8'))).toMatch(/Skipped, not checked[\s\S]*lib\/songs\/\{a,b\}\.ts:1-2.*file name/);
   });
 
+  /** The command as the workflow runs it. */
+  function cli(repo: ReturnType<typeof scratchRepo>, ...args: string[]) {
+    const summaryFile = path.join(repo.dir, 'out/summary.md');
+    const { status } = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts/cicd/lib/mutationChanged.mjs'), ...args], {
+      cwd: repo.dir,
+      env: { ...process.env, GITHUB_OUTPUT: path.join(repo.dir, 'out/output'), GITHUB_STEP_SUMMARY: summaryFile },
+    });
+    return { status, summary: existsSync(summaryFile) ? readFileSync(summaryFile, 'utf8') : '' };
+  }
+
+  it('exits with 1 when the base branch is missing', () => {
+    const result = cli(branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) }), '--plan', '--base', 'origin/nope');
+
+    expect(result.status).toBe(1);
+    expect(result.summary).toContain('could not run');
+  });
+
+  it('exits with 1 when Stryker is killed and has no exit code', () => {
+    const repo = branch({ 'lib/songs/a.ts': edit(numbered('a'), 2) });
+    const report = JSON.stringify(JSON.stringify({ files: {} }));
+    repo.write('node_modules/@stryker-mutator/core/bin/stryker.js', [
+      `require('node:fs').writeFileSync('reports/mutation-pr/mutation.json', ${report});`,
+      "process.kill(process.pid, 'SIGKILL');",
+    ]);
+
+    const result = cli(repo, '--base', 'develop');
+
+    expect(result.status).toBe(1);
+    expect(result.summary).toMatch(/Stryker failed/);
+  });
+
   it('answers --plan from git alone, for the workflow to skip the install', () => {
-    const cli = path.join(REPO_ROOT, 'scripts/cicd/lib/mutationChanged.mjs');
     const plan = (files: Record<string, string[]>) => {
       const repo = branch(files);
-      const output = path.join(repo.dir, 'out/output');
-      execFileSync(process.execPath, [cli, '--plan', '--base', 'develop'], {
-        cwd: repo.dir,
-        env: { ...process.env, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: path.join(repo.dir, 'out/summary.md') },
-        encoding: 'utf8',
-      });
-      return readFileSync(output, 'utf8');
+      expect(cli(repo, '--plan', '--base', 'develop').status).toBe(0);
+      return readFileSync(path.join(repo.dir, 'out/output'), 'utf8');
     };
 
     expect(plan({ 'docs/x.md': ['x'] })).toBe('mutate=false\n');
