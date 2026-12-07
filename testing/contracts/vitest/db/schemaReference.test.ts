@@ -47,6 +47,16 @@ describe('formatSchema: header and run-specific lines', () => {
     expect(text).toMatch(/the build fails when a migration changes anything else there/i);
   });
 
+  it('names what the check does not see, and promises no more than it does', () => {
+    const head = out.slice(0, out.indexOf('\n-- ----'));
+    const text = head.replace(/^-- ?/gm, '').replace(/\s+/g, ' ');
+    expect(text).not.toMatch(/never passes the check unseen/);
+    expect(text).toMatch(/NOT CHECKED: .*role memberships and role settings/);
+    expect(text).toMatch(/NOT CHECKED: .*revoked default privileges/);
+    expect(text).toMatch(/NOT CHECKED: .*dropped schema, publication or role/);
+    expect(text).toMatch(/NOT CHECKED: .*objects in other existing schemas/);
+  });
+
   it('names the PostgreSQL major version but no minor version or date', () => {
     expect(out).toContain('PostgreSQL 17');
     expect(out).not.toMatch(/17\.6/);
