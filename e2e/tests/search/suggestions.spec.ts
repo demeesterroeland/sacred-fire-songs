@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { listedSongIds, publicSongIdsInCategory } from '../../fixtures/songList';
 
 /**
  * Story 6.1.29 / G7.1 (#413): recent searches and category chips when the search field is focused.
@@ -60,7 +61,7 @@ test('lists at most 5, clears one at a time and all at once', async ({ page }) =
   await expect(panel(page).getByRole('region', { name: 'Categories' })).toBeVisible();
 });
 
-test('category chips narrow the song list and show the selected one', async ({ page }) => {
+test('category chips narrow the song list and show the selected one', { tag: '@scenario:6.1.29-category-chips-narrow-song-list' }, async ({ page }) => {
   await pinEnglish(page);
   await page.goto('/songs');
   await field(page).click();
@@ -74,15 +75,24 @@ test('category chips narrow the song list and show the selected one', async ({ p
     expect(size).toBeGreaterThanOrEqual(12);
   }
 
-  const name = (await chips.first().textContent())!.trim();
-  await chips.first().click();
-  await expect(page).toHaveURL(/\/songs\?.*category=/);
+  const nature = panel(page).getByRole('region', { name: 'Categories' }).getByRole('button', { name: 'Nature', exact: true });
+  await nature.click();
+  await expect(page).toHaveURL(/\/songs\?.*category=nature/);
   await expect(panel(page)).toHaveCount(0);
 
+  // The list is narrowed to the category: only Nature songs, with a seeded one and without a seeded other one.
+  const list = page.getByTestId('song-list');
+  await expect(list.getByTestId('song-row').filter({ hasText: 'Morning Sunrise' })).toHaveCount(1);
+  await expect(list.getByTestId('song-row').filter({ hasText: 'Test Song' })).toHaveCount(0);
+  const listed = await listedSongIds(page);
+  const inNature = await publicSongIdsInCategory('nature');
+  expect(listed.filter((id) => !inNature.has(id)), 'listed songs outside Nature').toEqual([]);
+  await expect(page.getByText(`${listed.length} results`, { exact: true })).toBeVisible();
+
   await field(page).click();
-  await expect(chips.filter({ hasText: name }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(nature).toHaveAttribute('aria-pressed', 'true');
   // A second tap removes the filter again.
-  await chips.filter({ hasText: name }).first().click();
+  await nature.click();
   await expect(page).not.toHaveURL(/category=/);
 });
 

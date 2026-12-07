@@ -1,8 +1,6 @@
 {
-  "count": 30,
+  "count": 28,
   "scenarios": [
-    "6.1.28-search-from-home",
-    "6.1.29-category-chips-narrow-song-list",
     "6.1.34-recorder-announces-what-does",
     "6.1.36-members-get-same-layout-their",
     "6.1.37-open-take-song",
@@ -33,8 +31,6 @@
     "validation-2-your-recordings-card-true"
   ],
   "reasons": {
-    "6.1.28-search-from-home": "home/welcome.spec.ts checks that Enter opens /songs?search=agua, not that the song list is filtered by it (the same gap keeps 6.1.29 on the list).",
-    "6.1.29-category-chips-narrow-song-list": "search/suggestions.spec.ts checks the address and the chip state after a click on a category chip, not that the song list is narrowed.",
     "6.1.34-recorder-announces-what-does": "a11y/audit.spec.ts checks the recorder states it visits. Missing: the status message when a take is stopped.",
     "6.1.36-members-get-same-layout-their": "home/grid.spec.ts covers the member grid. Missing: that 'New songs' is absent, and two rows of three on a phone.",
     "6.1.37-open-take-song": "profile/playback.spec.ts checks the address after the click (/songs/<id>?recording=<id>), not that the take is selected on the song page.",
