@@ -56,6 +56,61 @@ CREATE TYPE public.user_role AS ENUM (
 );
 
 -- -----------------------------------------------------------------------------
+-- Function public.admin_list_singer_invitations(text, integer, integer)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.admin_list_singer_invitations(p_filter text DEFAULT 'all'::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0) RETURNS TABLE(id uuid, created_at timestamp with time zone, inviter_id uuid, inviter_name text, masked_email text, song_title text, status text, joined boolean)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_filter text := coalesce(p_filter, 'all');
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can see singer invitations' USING ERRCODE = '42501';
+  END IF;
+  IF v_filter NOT IN ('all', 'sent', 'failed', 'blocked') THEN
+    RAISE EXCEPTION 'Unknown filter' USING ERRCODE = '22023';
+  END IF;
+
+  RETURN QUERY
+  SELECT i.id,
+         i.created_at,
+         i.inviter_id,
+         coalesce(nullif(btrim(p.full_name), ''), p.email),
+         -- At most two characters and never the whole name: "singer+choir@x" is "si…@x", "abc@x" is "a…@x".
+         left(a.name, CASE WHEN length(a.name) > 3 THEN 2 WHEN length(a.name) > 1 THEN 1 ELSE 0 END)
+           || '…@' || split_part(i.email_norm, '@', 2),
+         c.title,
+         i.status,
+         EXISTS (
+           SELECT 1 FROM auth.users u
+            WHERE lower(btrim(u.email)) = i.email_norm
+              AND u.email_confirmed_at >= i.created_at
+         )
+    FROM public.singer_invitations i
+   CROSS JOIN LATERAL (SELECT split_part(split_part(i.email_norm, '@', 1), '+', 1) AS name) a
+    LEFT JOIN public.profiles p ON p.id = i.inviter_id
+    LEFT JOIN public.user_recordings ur ON ur.id = i.recording_id
+    LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+    LEFT JOIN public.compositions c ON c.id = sv.composition_id
+   WHERE CASE v_filter
+           WHEN 'sent' THEN i.status = 'sent'
+           WHEN 'failed' THEN i.status IN ('failed', 'reserved', 'skipped')
+           WHEN 'blocked' THEN i.status = 'suppressed'
+           ELSE i.status <> 'linked'
+         END
+   ORDER BY i.created_at DESC, i.id DESC
+   LIMIT least(greatest(coalesce(p_limit, 50), 0), 200)
+  OFFSET greatest(coalesce(p_offset, 0), 0);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_list_singer_invitations(p_filter text, p_limit integer, p_offset integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.admin_list_singer_invitations(p_filter text, p_limit integer, p_offset integer) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.admin_set_user_role(uuid, public.user_role)
 -- -----------------------------------------------------------------------------
 
