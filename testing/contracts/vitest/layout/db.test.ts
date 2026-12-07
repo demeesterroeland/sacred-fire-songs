@@ -15,6 +15,7 @@ const DATABASE_CONTRACTS = [
   'schemaLinkCreditedRecordings.test.ts',
   'schemaPatCatalogWrites.test.ts',
   'schemaSearchFilterCounts.test.ts',
+  'schemaSingerLinks.test.ts',
   'schemaSongLink.test.ts',
   'schemaSongLinkSuggestions.test.ts',
   'schemaSongPolicies.test.ts',
@@ -31,8 +32,10 @@ const PG_TAP_SUITES = [
   'playlists.test.sql',
   'profiles.test.sql',
   'recordings.test.sql',
+  'singer_notifications.test.sql',
   'songbooks.test.sql',
   'songs.test.sql',
+  'suspended_singer_links.test.sql',
   'tokens.test.sql',
 ];
 
