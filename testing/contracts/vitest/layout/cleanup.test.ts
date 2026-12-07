@@ -158,7 +158,10 @@ describe('Chore 10.1.1 (#721): npm test scripts are distinct and resolve', () =>
 
   it('does not leave stale references in live docs or ignore rules', () => {
     const liveFiles = [
+      'TESTING.md',
       'testing/README.md',
+      'testing/test-rules.md',
+      'e2e/README.md',
       'testing/bdd/features/offline/offline.feature',
       'testing/bdd/features/i18n/i18n.feature',
       '.gitignore',
