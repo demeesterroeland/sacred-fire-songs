@@ -493,6 +493,12 @@ const es: Partial<Record<TranslationKey, string>> = {
   "recording.attribution.changedMeanwhile": "Mientras tanto, esta grabación se vinculó a un cantante, así que tus cambios no se guardaron. Abre de nuevo «¿Quién canta?» para revisarlo.",
   "recording.attribution.tooLong": "El nombre o el correo del cantante es demasiado largo.",
   "recording.attribution.emailHint": "Si esta dirección aún no tiene una cuenta, enviamos una invitación por correo con tu nombre y el título de la canción. Nadie más ve la dirección.",
+  'recording.attribution.canListen': "Permitir que el cantante escuche esta grabación",
+  'recording.attribution.canListenHintMember': "La grabación se comparte con el cantante y sigue siendo privada para los demás. Puedes dejar de compartirla en cualquier momento.",
+  'recording.attribution.canListenHintInvite': "Cuando el cantante tenga una cuenta con esta dirección, podrá escuchar la grabación. Sigue siendo privada para los demás. Si está desactivado, no se envía ninguna invitación.",
+  'recording.attribution.canListenHintPublic': "Ahora todos pueden escuchar esta grabación. Si está activado, el cantante podrá seguir escuchándola aunque la hagas privada.",
+  'recording.attribution.canListenPrivateSong': "Esta canción es privada, así que la grabación no se puede compartir con el cantante y no se envía ninguna invitación. Primero haz pública la canción.",
+  'recording.attribution.inviteNotSentPrivate': "Cantante guardado. El cantante no puede escuchar esta grabación, así que no se envió ninguna invitación por correo.",
   'recording.attribution.viewProfile': 'Ver perfil',
   'recording.attribution.clearSinger': 'Elegir otro cantante',
 

@@ -491,6 +491,12 @@ const en = {
   'recording.attribution.changedMeanwhile': 'This recording was linked to a singer in the meantime, so your changes were not saved. Open "Who is singing?" again to check it.',
   'recording.attribution.tooLong': 'The singer name or e-mail address is too long.',
   'recording.attribution.emailHint': 'If this address has no account yet, we send one invitation e-mail with your name and the song title. Nobody else sees the address.',
+  'recording.attribution.canListen': "Let the singer listen to this recording",
+  'recording.attribution.canListenHintMember': "The recording is shared with the singer and stays private for everyone else. You can stop this at any time.",
+  'recording.attribution.canListenHintInvite': "Once the singer has an account with this address, they can hear the recording. It stays private for everyone else. When this is off, no invitation is sent.",
+  'recording.attribution.canListenHintPublic': "Everyone can hear this recording now. With this on, the singer can still hear it if you make it private.",
+  'recording.attribution.canListenPrivateSong': "This song is private, so the recording cannot be shared with the singer and no invitation is sent. Make the song public first.",
+  'recording.attribution.inviteNotSentPrivate': "Singer saved. The singer cannot hear this recording, so no invitation e-mail was sent.",
   'recording.attribution.viewProfile': 'View profile',
   'recording.attribution.clearSinger': 'Choose another singer',
 

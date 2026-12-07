@@ -498,6 +498,12 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "recording.attribution.changedMeanwhile": "Kay grabaciónqa chaykamam huk takiqwan tinkichisqa karqan, chayraykum tikrasqaykikuna mana waqaychasqachu. «Pitaq takichkan?» nisqata musuqmanta kichay qhawanaykipaq.",
   "recording.attribution.tooLong": "Takiq sutin utaq correonqa nisqa hatunmi.",
   "recording.attribution.emailHint": "Kay direccionpa manaraq cuentan kaptinqa, huk invitación correota kachasaqku sutiykiwan takip sutinwan. Mana pipas direccionta rikunchu.",
+  'recording.attribution.canListen': "Takiq kay grabaciónta uyarichun",
+  'recording.attribution.canListenHintMember': "Grabaciónqa takiqwan rakisqa kanqa, hukkunapaqqa pakasqallam. Mayna pachapas sayachiyta atinki.",
+  'recording.attribution.canListenHintInvite': "Takiq kay direcciónwan cuentayuq kaspaqa, grabaciónta uyariyta atinqa. Hukkunapaqqa pakasqallam. Kay mana hap'isqa kaptinqa, mana invitación kachasqachu.",
+  'recording.attribution.canListenHintPublic': "Kunanqa llapa runa kay grabaciónta uyariyta atin. Kay hap'isqa kaptinqa, pakaptiykipas takiqqa uyariyta atinqaraqmi.",
+  'recording.attribution.canListenPrivateSong': "Kay takiqa pakallam, chayrayku grabaciónqa mana takiqwan rakiyta atikunchu, mana invitación kachasqachu. Ñawpaqta takita llapapaq churay.",
+  'recording.attribution.inviteNotSentPrivate': "Takiq hallchasqa. Takiqqa mana kay grabaciónta uyariyta atinchu, chayrayku mana invitación correota kachasqachu.",
   'recording.attribution.viewProfile': 'Qawariy',
   'recording.attribution.clearSinger': 'Huk takiqta akllay',
 

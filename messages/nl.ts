@@ -493,6 +493,12 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "recording.attribution.changedMeanwhile": "Deze opname is intussen aan een zanger gekoppeld, daarom zijn je wijzigingen niet opgeslagen. Open ‘Wie zingt er?’ opnieuw om het te controleren.",
   "recording.attribution.tooLong": "De naam of het e-mailadres van de zanger is te lang.",
   "recording.attribution.emailHint": "Heeft dit adres nog geen account, dan sturen we één uitnodiging per e-mail met jouw naam en de titel van het lied. Niemand anders ziet het adres.",
+  'recording.attribution.canListen': "Laat de zanger deze opname beluisteren",
+  'recording.attribution.canListenHintMember': "De opname wordt met de zanger gedeeld en blijft privé voor alle anderen. Je kunt dit op elk moment stoppen.",
+  'recording.attribution.canListenHintInvite': "Zodra de zanger een account met dit adres heeft, kan die de opname horen. Ze blijft privé voor alle anderen. Als dit uit staat, wordt er geen uitnodiging verstuurd.",
+  'recording.attribution.canListenHintPublic': "Iedereen kan deze opname nu horen. Als dit aan staat, kan de zanger ze ook nog horen als je ze privé maakt.",
+  'recording.attribution.canListenPrivateSong': "Dit lied is privé. Daarom kan de opname niet met de zanger worden gedeeld en wordt er geen uitnodiging verstuurd. Maak eerst het lied openbaar.",
+  'recording.attribution.inviteNotSentPrivate': "Zanger opgeslagen. De zanger kan deze opname niet horen, daarom is er geen uitnodiging per e-mail verstuurd.",
   'recording.attribution.viewProfile': 'Bekijk profiel',
   'recording.attribution.clearSinger': 'Andere zanger kiezen',
 

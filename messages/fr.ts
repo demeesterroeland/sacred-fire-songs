@@ -493,6 +493,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "recording.attribution.changedMeanwhile": "Cet enregistrement a été lié à un chanteur entre-temps ; vos modifications n’ont donc pas été sauvegardées. Rouvrez « Qui chante ? » pour vérifier.",
   "recording.attribution.tooLong": "Le nom ou l’adresse e-mail du chanteur est trop long.",
   "recording.attribution.emailHint": "Si cette adresse n’a pas encore de compte, nous envoyons une seule invitation par e-mail avec votre nom et le titre du morceau. Personne d’autre ne voit l’adresse.",
+  'recording.attribution.canListen': "Permettre au chanteur d’écouter cet enregistrement",
+  'recording.attribution.canListenHintMember': "L’enregistrement est partagé avec le chanteur et reste privé pour tous les autres. Vous pouvez arrêter à tout moment.",
+  'recording.attribution.canListenHintInvite': "Dès que le chanteur a un compte avec cette adresse, il peut écouter l’enregistrement. Il reste privé pour tous les autres. Si cette option est désactivée, aucune invitation n’est envoyée.",
+  'recording.attribution.canListenHintPublic': "Tout le monde peut écouter cet enregistrement actuellement. Si cette option est activée, le chanteur pourra encore l’écouter si vous le rendez privé.",
+  'recording.attribution.canListenPrivateSong': "Ce chant est privé : l’enregistrement ne peut pas être partagé avec le chanteur et aucune invitation n’est envoyée. Rendez d’abord le chant public.",
+  'recording.attribution.inviteNotSentPrivate': "Chanteur sauvegardé. Le chanteur ne peut pas écouter cet enregistrement, donc aucune invitation n’a été envoyée par e-mail.",
   'recording.attribution.viewProfile': 'Voir le profil',
   'recording.attribution.clearSinger': 'Choisir un autre chanteur',
 
