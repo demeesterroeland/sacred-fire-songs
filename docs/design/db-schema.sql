@@ -3391,7 +3391,7 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS R
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
-GRANT ALL ON TABLE public.recording_shares TO authenticated;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
 GRANT SELECT ON TABLE public.recording_shares TO service_role;
 
@@ -3993,7 +3993,7 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,MAINTAIN,UPDATE ON TABLE public.user_recordings TO authenticated;
+GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
 GRANT SELECT("position") ON TABLE public.user_recordings TO anon;
