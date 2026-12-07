@@ -16,3 +16,7 @@ Feature: Plain wording for the singer of a recording
   Scenario: Singer without an account
     Given the owner typed only a name for the singer
     Then the recording shows "Singer has no account" and that name
+
+  @unit
+  Scenario: No technical wording left
+    Then no text a user can see contains the word "attribution"

@@ -38,3 +38,10 @@ Then('the recording shows {string} and that name', function (this: World, status
   const row = readFileSync('components/song/RehearsalDrawer.tsx', 'utf8');
   assert.match(row, /singer_profile\?\.full_name \|\| rec\.singer_name/);
 });
+
+Then('no text a user can see contains the word {string}', function (word: string) {
+  // Every visible text goes through the dictionaries; keys and code names keep the old word on purpose.
+  const stem = word.replace(/ion$/, '');
+  const left = Object.entries(en).filter(([, text]) => text.toLowerCase().includes(stem));
+  assert.deepEqual(left, []);
+});
