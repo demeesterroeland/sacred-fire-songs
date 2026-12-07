@@ -11,10 +11,12 @@ Feature: A small seed keeps every listed song shape
     And capos range from 0 to 5 and some content carries a "{capo:}" directive
     And some songs have a second version such as "Temazcal version", "Live version" or "Capo version"
     And titles containing "Pachamama" both alone and inside longer titles
+    And recordings exist for the member, the admin, the musician and the gatekeeper
 
     Examples:
-      | seed  | a shape this draw used to miss          |
-      | 0.002 | one of the keys                         |
-      | 0.011 | "Pachamama" inside a longer title       |
-      | 0.086 | a second version besides the anchor one |
-      | 0.114 | the highest capo                        |
+      | seed   | a shape this draw used to miss          |
+      | 0.002  | one of the keys                         |
+      | 0.011  | "Pachamama" inside a longer title       |
+      | 0.086  | a second version besides the anchor one |
+      | 0.114  | the highest capo                        |
+      | 0.7622 | a recording of the musician             |
