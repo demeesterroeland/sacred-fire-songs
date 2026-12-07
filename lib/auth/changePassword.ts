@@ -63,7 +63,7 @@ export interface ChangePasswordDeps {
   getUser: () => Promise<{ id: string; email?: string | null; app_metadata?: Record<string, unknown> | null } | null>;
   /** The person's own client (session cookies). */
   userAuth: {
-    updateUser: (attrs: { password: string }) => Promise<{ error: AuthError }>;
+    updateUser: (attrs: { password: string; data: Record<string, unknown> }) => Promise<{ error: AuthError }>;
     signInWithPassword: (credentials: { email: string; password: string }) => Promise<{ error: AuthError }>;
   };
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
@@ -86,7 +86,7 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
   const password = input;
 
   if (!mustChangePassword(user)) {
-    const { error } = await deps.userAuth.updateUser({ password });
+    const { error } = await deps.userAuth.updateUser({ password, data: { [PASSWORD_SET_FLAG]: true } });
     if (error) return { ok: false, error: fromAuthCode(error.code, 'failed') };
     return { ok: true, forced: false, signedIn: true };
   }
