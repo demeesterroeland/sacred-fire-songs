@@ -82,3 +82,10 @@ Feature: The singer knows about linked recordings
     When the server gives the credit back because the account is removed again
     Then Ana has no new notification
     And no record of that notification remains
+
+  @unit
+  Scenario: The notification leads to the singer's own profile page
+    Given a notification that Bart added Ana as singer on 2 recordings
+    When Ana opens it
+    Then it reads that Bart added her as singer on 2 recordings
+    And it leads to her own profile page
