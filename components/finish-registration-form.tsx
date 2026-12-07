@@ -11,7 +11,7 @@ import { useState, useEffect, Suspense } from "react";
 import { Flame, User, Compass, Lock } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { errorMessage } from "@/lib/errors/errorCode";
-import { safeNextPath } from '@/lib/auth/safeNext';
+import { afterRegistrationPath } from '@/lib/auth/registration';
 import { PASSWORD_SET_FLAG, checkNewPassword, needsInvitePassword } from '@/lib/auth/invitePassword';
 
 export function FinishRegistrationForm(props: React.ComponentPropsWithoutRef<"div">) {
@@ -100,7 +100,7 @@ function FinishRegistrationFormContent({
       // Notify other components like Sidebar to refresh auth state
       window.dispatchEvent(new Event("auth-role-change"));
 
-      router.push(safeNextPath(next, "/"));
+      router.push(afterRegistrationPath(next));
     } catch (error: unknown) {
       setError(errorMessage(error, t, 'auth.error.default'));
     } finally {
