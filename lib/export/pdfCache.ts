@@ -124,7 +124,8 @@ function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => IDBRequ
           db.close();
           resolve(request.result as T);
         };
-        tx.onerror = () => {
+        // A failed request also aborts the transaction; a full disk at commit only aborts it.
+        tx.onabort = () => {
           db.close();
           reject(tx.error);
         };
