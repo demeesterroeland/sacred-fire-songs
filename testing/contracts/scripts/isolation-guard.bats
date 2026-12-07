@@ -160,3 +160,39 @@ blocked() {
   hook Write "{\"file_path\":\"$TMP/elsewhere/a.md\",\"content\":\"forbidden-example-host\"}"
   [ "$status" -eq 0 ]
 }
+
+# --- Wiring in .claude/settings.json ----------------------------------------
+
+# Print the settings entry of this hook; $1 = JavaScript expression on
+# `group` (matcher + hooks) and `hook` (the command entry).
+settings() {
+  node -e '
+    const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const group = s.hooks.PreToolUse.find((g) => g.hooks.some((h) => h.command.includes("isolation-guard.sh")));
+    const hook = group.hooks.find((h) => h.command.includes("isolation-guard.sh"));
+    // A matcher with only these characters is a list of exact names, otherwise an unanchored regex.
+    const matches = (tool) => /^[\w\-\s,|]*$/.test(group.matcher)
+      ? group.matcher.split(/[|,]/).includes(tool) : new RegExp(group.matcher).test(tool);
+    console.log(eval(process.argv[2]));
+  ' "$BATS_TEST_DIRNAME/../../../.claude/settings.json" "$1"
+}
+
+@test "settings: the hook runs for every tool that can publish text" {
+  local tool
+  for tool in Write Edit Bash PowerShell mcp__github__create_issue \
+    mcp__plugin_github_github__add_issue_comment mcp__t3-code__pull_request_create \
+    mcp__t3-code__pull_request_update mcp__t3-code__pull_request_respond \
+    mcp__t3-code__pull_request_review mcp__t3-code__pull_request_merge \
+    mcp__t3-code__create_issue mcp__t3-code__comment_on_issue; do
+    [ "$(settings "matches('$tool')")" = true ] || { echo "not matched: $tool"; return 1; }
+  done
+  for tool in Read TodoWrite mcp__t3-code__t3_thread_send mcp__t3-code__link_pull_request; do
+    [ "$(settings "matches('$tool')")" = false ] || { echo "matched: $tool"; return 1; }
+  done
+}
+
+@test "settings: a hook that cannot run blocks, and it never falls back to PowerShell" {
+  [ "$(settings 'hook.onFailure')" = block ]
+  [ "$(settings 'hook.shell')" = bash ]
+  [[ "$(settings 'hook.command')" == *'CLAUDE_PROJECT_DIR'* ]]
+}
