@@ -17,6 +17,7 @@ let children: ChildProcess[] = [];
 
 const FAKE_SUPABASE = `#!/bin/sh
 echo "$@" >> "$FAKE_DIR/log"
+echo "$1 $SUPABASE_PROJECT_ID" >> "$FAKE_DIR/projects"
 case "$1" in
   start)
     touch "$FAKE_DIR/started"
@@ -115,6 +116,13 @@ describe('npm run db:schema: interrupts', { timeout: 20000 }, () => {
     expect(result.code).not.toBe(0);
     expect(lines().filter((l) => l.startsWith('stop'))).toHaveLength(2);
     expect(result.stderr).toMatch(/could not remove the throwaway stack sfs-schema-[0-9a-f]{8}/i);
+  });
+
+  it('starts and removes only its own stack when SUPABASE_PROJECT_ID names another one', async () => {
+    // The CLI lets this variable override the project id in config.toml, so `stop --no-backup` would delete that stack.
+    await run({ FAKE_START_FAILS: '1', SUPABASE_PROJECT_ID: 'my-own-stack' }).done;
+    const projects = readFileSync(join(dir, 'projects'), 'utf8').trim().split('\n');
+    expect(projects).toEqual([expect.stringMatching(/^start sfs-schema-[0-9a-f]{8}$/), expect.stringMatching(/^stop sfs-schema-[0-9a-f]{8}$/)]);
   });
 
   it('removes nothing when the stack was never started', async () => {
