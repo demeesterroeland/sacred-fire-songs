@@ -54,7 +54,12 @@ describe('changePassword: person who must change a one-time password', () => {
     const s = setup();
     expect(await changePassword(s.deps, GOOD)).toEqual({ ok: true, forced: true, signedIn: true });
     expect(s.updateUserById).toHaveBeenCalledTimes(1);
-    expect(s.updateUserById).toHaveBeenCalledWith('u1', { password: GOOD, app_metadata: { must_change_password: null } });
+    // `password_set` travels in the same call: an invited person is not asked for a password again (#715 review).
+    expect(s.updateUserById).toHaveBeenCalledWith('u1', {
+      password: GOOD,
+      app_metadata: { must_change_password: null },
+      user_metadata: { password_set: true },
+    });
     expect(s.signInWithPassword).toHaveBeenCalledWith({ email: 'mia@sfs.example', password: GOOD });
     expect(s.updateUser).not.toHaveBeenCalled();
   });
@@ -110,10 +115,10 @@ describe('changePassword: person who must change a one-time password', () => {
 });
 
 describe('changePassword: person without the flag (reset by e-mail, normal use)', () => {
-  it('changes the password as the signed-in person, without the secret key and without touching metadata', async () => {
+  it('changes the password as the signed-in person, without the secret key, and records `password_set` in the same call', async () => {
     const s = setup({ user: FREE, admin: false });
     expect(await changePassword(s.deps, GOOD)).toEqual({ ok: true, forced: false, signedIn: true });
-    expect(s.updateUser).toHaveBeenCalledWith({ password: GOOD });
+    expect(s.updateUser).toHaveBeenCalledWith({ password: GOOD, data: { password_set: true } });
     expect(s.updateUserById).not.toHaveBeenCalled();
   });
 

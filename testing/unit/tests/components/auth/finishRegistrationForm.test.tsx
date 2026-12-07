@@ -10,12 +10,13 @@ const push = vi.fn();
 const updateUser = vi.fn();
 const profileUpdate = vi.fn();
 let user: Record<string, unknown> | null;
+let query = '';
 let getUser: () => Promise<{ data: { user: Record<string, unknown> | null } }>;
 
 vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ t: (k: string) => dict[k] ?? k }) }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  useSearchParams: () => new URLSearchParams(''),
+  useSearchParams: () => new URLSearchParams(query),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
@@ -32,6 +33,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  query = '';
 });
 
 const submit = () => fireEvent.click(screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }));
@@ -127,5 +129,80 @@ describe('FinishRegistrationForm for everyone else', () => {
     submit();
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
     expect(updateUser).not.toHaveBeenCalled();
+  });
+});
+
+// #845: the page to return to is untrusted, and a new member is never sent to an admin page.
+describe('FinishRegistrationForm return page', () => {
+  const saveName = async (next: string) => {
+    user = { id: 'u3', user_metadata: {} };
+    query = `next=${encodeURIComponent(next)}`;
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    fillName();
+    submit();
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    return push.mock.calls[0][0];
+  };
+
+  it('goes back to the song the person came from', async () => {
+    expect(await saveName('/songs/abc')).toBe('/songs/abc');
+  });
+
+  it.each(['/admin/users', '/%61dmin/users', '//evil.example', '/auth/finish-registration'])('goes home instead of %s', async (next) => {
+    expect(await saveName(next)).toBe('/');
+  });
+});
+
+// #715 review: the name step comes back at every sign-in, so an existing member must not read the welcome of a
+// new sign-up or an invitation.
+describe('FinishRegistrationForm: wording', () => {
+  const plain = 'Your account has no name yet. Add one to continue.';
+  beforeEach(() => {
+    user = { id: 'u1', user_metadata: {} };
+  });
+
+  it('tells a member asked at sign-in only that the name is missing', () => {
+    query = 'asked=sign-in&next=%2Fsongs%2Fabc';
+    render(<FinishRegistrationForm />);
+    expect(screen.queryAllByText(plain)).toHaveLength(1);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.emailVerified'])).toHaveLength(0);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.description'])).toHaveLength(0);
+  });
+
+  it.each(['', 'next=%2Fsongs%2Fabc'])('welcomes a new sign-up or invitation as before (%s)', (arrival) => {
+    query = arrival;
+    render(<FinishRegistrationForm />);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.emailVerified'])).toHaveLength(1);
+    expect(screen.queryAllByText(dict['auth.finishRegistration.description'])).toHaveLength(1);
+    expect(screen.queryAllByText(plain)).toHaveLength(0);
+  });
+});
+
+// #715 review: a name of spaces counts as no name at the next sign-in, so it must not be saved.
+describe('FinishRegistrationForm: the name', () => {
+  beforeEach(() => {
+    user = { id: 'u1', user_metadata: {} };
+  });
+  const fill = async (value: string) => {
+    render(<FinishRegistrationForm />);
+    const button = screen.getByRole('button', { name: new RegExp(dict['auth.finishRegistration.submit']) }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    fireEvent.change(document.getElementById('full-name')!, { target: { value } });
+    submit();
+  };
+
+  it('refuses a name of only spaces', async () => {
+    await fill('   ');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(dict['auth.finishRegistration.nameLabel']));
+    expect(profileUpdate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('saves the name without the spaces around it', async () => {
+    await fill('  Ann Example  ');
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+    expect(profileUpdate).toHaveBeenCalledWith({ full_name: 'Ann Example' });
   });
 });

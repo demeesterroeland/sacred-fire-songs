@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MUST_CHANGE_PASSWORD_KEY, mustChangePassword } from '@/lib/auth/forcedPasswordChange';
+import { PASSWORD_SET_FLAG } from '@/lib/auth/invitePassword';
 
 /**
  * The person chooses a new password (Story 3.6.10, #719). Behind `POST /auth/update-password/submit`,
@@ -20,6 +21,8 @@ import { MUST_CHANGE_PASSWORD_KEY, mustChangePassword } from '@/lib/auth/forcedP
  *   password through `userAuth` (which sets the session cookies). If that step fails the change is still
  *   done and the person signs in with the new password: `signedIn: false`.
  * - Everybody else changes the password with their own `updateUser`, as before.
+ * - The same call records `password_set` (`user_metadata`, merged by the auth server), so the name step does
+ *   not ask an invited person for a password again. One call: a refused password records nothing.
  */
 export type ChangePasswordError =
   | 'unauthenticated'
@@ -60,7 +63,7 @@ export interface ChangePasswordDeps {
   getUser: () => Promise<{ id: string; email?: string | null; app_metadata?: Record<string, unknown> | null } | null>;
   /** The person's own client (session cookies). */
   userAuth: {
-    updateUser: (attrs: { password: string }) => Promise<{ error: AuthError }>;
+    updateUser: (attrs: { password: string; data: Record<string, unknown> }) => Promise<{ error: AuthError }>;
     signInWithPassword: (credentials: { email: string; password: string }) => Promise<{ error: AuthError }>;
   };
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
@@ -83,7 +86,7 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
   const password = input;
 
   if (!mustChangePassword(user)) {
-    const { error } = await deps.userAuth.updateUser({ password });
+    const { error } = await deps.userAuth.updateUser({ password, data: { [PASSWORD_SET_FLAG]: true } });
     if (error) return { ok: false, error: fromAuthCode(error.code, 'failed') };
     return { ok: true, forced: false, signedIn: true };
   }
@@ -110,7 +113,11 @@ export async function changePassword(deps: ChangePasswordDeps, input: unknown): 
 
   try {
     // `null` removes the key (the auth server merges `app_metadata` and drops keys set to null).
-    const { error } = await admin.auth.admin.updateUserById(user.id, { password, app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: null } });
+    const { error } = await admin.auth.admin.updateUserById(user.id, {
+      password,
+      app_metadata: { [MUST_CHANGE_PASSWORD_KEY]: null },
+      user_metadata: { [PASSWORD_SET_FLAG]: true },
+    });
     if (error) {
       const mapped = fromAuthCode(error.code, 'failed');
       if (mapped === 'failed') console.error('[changePassword] admin password change failed', error);

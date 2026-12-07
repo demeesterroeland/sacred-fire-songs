@@ -56,7 +56,11 @@ describe('POST /auth/update-password/submit', () => {
     const response = await POST(post({ password: 'My-own#Pass-2026' }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true, forced: true, signedIn: true });
-    expect(updateUserById).toHaveBeenCalledWith('u1', { password: 'My-own#Pass-2026', app_metadata: { must_change_password: null } });
+    expect(updateUserById).toHaveBeenCalledWith('u1', {
+      password: 'My-own#Pass-2026',
+      app_metadata: { must_change_password: null },
+      user_metadata: { password_set: true },
+    });
   });
 
   it('answers 422 samePassword when the new password is the one-time password, and ends the probe session', async () => {
