@@ -64,6 +64,20 @@ describe('SingerInvitationsList', () => {
     expect(rows()[1].textContent).toContain('an…@example.org');
   });
 
+  it('keeps the place of a keyboard user: the focus goes to the address that is shown', async () => {
+    reveal.mockResolvedValue({ ok: true, email: 'singer@example.org' });
+    show([invitation()]);
+    fireEvent.click(screen.getByRole('button', { name: /Show address/ }));
+    expect(document.activeElement).toBe(await screen.findByText('singer@example.org'));
+  });
+
+  it('tells two buttons with the same hidden address apart by song, date and member', () => {
+    show([invitation(), invitation({ id: 'i2', song_title: 'Fuego', inviter_name: 'Ben' })]);
+    const described = screen.getAllByRole('button').map((button) =>
+      (button.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join(' '));
+    expect(described).toEqual(['Agua · Dec 7, 2026 Invited by Mia', 'Fuego · Dec 7, 2026 Invited by Ben']);
+  });
+
   it.each([
     ['the invitation is gone', () => reveal.mockResolvedValue({ ok: false, reason: 'gone' }), 'This invitation no longer exists.'],
     ['the database fails', () => reveal.mockResolvedValue({ ok: false, reason: 'error' }), 'The address could not be shown. Try again.'],
