@@ -1705,6 +1705,33 @@ Scenario: Public recording keeps playing
   Then playback works as before
 ```
 
+**Story 4.6.12: [Implemented]** (#892) As a singer who was added to a recording, I want to hear that recording, so that creating an account after an invitation is worth it and I know what carries my name.
+
+> Owner decision, Dec 8, 2026: adding a singer also shares the recording with them, unless the owner turns that off. Recordings credited or linked before are not shared. Executable spec: `testing/bdd/features/recording/singer-can-listen.feature`.
+
+```gherkin
+Scenario: An invited singer signs up
+  Given an owner added a singer by e-mail to a private recording of a public song and lets the singer listen
+  When the singer creates an account and confirms that address
+  Then the singer can hear the recording and gets one message about it
+  And other members cannot hear it
+
+Scenario: The owner does not let the singer listen
+  Given an owner adds a singer by e-mail to a private recording with the switch off
+  Then the singer is saved and no invitation is sent
+  And an account that confirms the address is linked but cannot hear the recording
+
+Scenario: The song is private
+  Given the recording belongs to a private song
+  When the owner adds a singer by e-mail
+  Then no invitation is sent and the dialog says why
+
+Scenario: The owner changes the singer
+  Given a singer can hear a private recording because they are its singer
+  When the owner removes them as singer
+  Then they can no longer hear it
+```
+
 ## Phase 5: Engineering Excellence
 
 Delivery-pipeline work. Personas: **Maintainer** (project owner) and **Contributor** (human or AI agent). GitHub master epic: #280 (phases #281–#286, Task 5.1.0 #287). Full acceptance spec: `testing/bdd/features/cicd/gitflow-cicd.feature` (tag `@story-5.1.x`). Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`.
