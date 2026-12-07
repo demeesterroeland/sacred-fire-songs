@@ -1,5 +1,5 @@
 {
-  "count": 13,
+  "count": 12,
   "scenarios": [
     "6.1.7-lyrics-above-fold",
     "song-filter-modal-offers-least-category",
@@ -12,8 +12,7 @@
     "song-search-feedback",
     "song-search-test-returns-within-budget",
     "song-searching-by-author-shown-first",
-    "song-youtube-spotify-but-no",
-    "song-youtube-spotify-soundcloud-references"
+    "song-youtube-spotify-but-no"
   ],
   "reasons": {
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
@@ -27,7 +26,6 @@
     "song-search-feedback": "search/search.spec.ts covers the spinner on desktop only (skipped on mobile), and 'No songs found' with search=NonExistentSongName123 in the address, reached through the search options dialog ('Show results') and not by typing into the search box.",
     "song-search-test-returns-within-budget": "The link was false and is removed: performance.spec.ts types 'test', waits 500 ms and never looks at a result; measurePageLoadTime reads the navigation entry of the earlier goto('/songs'), so the search is not measured.",
     "song-searching-by-author-shown-first": "The link was partial and is removed: in search/search.spec.ts the author search sits inside an `if` that is skipped for Unknown, Traditional and No artist, and it checks that the author text is visible, not that the song is found.",
-    "song-youtube-spotify-but-no": "song/timeouts.spec.ts has no song with a YouTube and a Spotify link and no SoundCloud link: it opens the first song of /songs, with a stalled profile lookup (member) or a stalled song request (guest, ends in a Retry screen), and checks that the skeleton resolves.",
-    "song-youtube-spotify-soundcloud-references": "The scenario disagrees with the app: the mini player stays for every source, Spotify included (owner decision #342), and it shows 'YouTube', not 'YouTube Reference'. Correct the scenario first. recording/media-player.spec.ts and calm-player.spec.ts cover parts of the embeds, the buttons and the mini player."
+    "song-youtube-spotify-but-no": "song/timeouts.spec.ts has no song with a YouTube and a Spotify link and no SoundCloud link: it opens the first song of /songs, with a stalled profile lookup (member) or a stalled song request (guest, ends in a Retry screen), and checks that the skeleton resolves."
   }
 }

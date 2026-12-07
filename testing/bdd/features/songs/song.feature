@@ -163,8 +163,9 @@ Feature: Songs
       And a Spotify embed iframe is shown
       And the YouTube, Spotify and SoundCloud buttons are present
       When the member plays the YouTube reference
-      Then the mini player shows the song title and "YouTube Reference"
-      And the source switcher lists YouTube and SoundCloud but Spotify has no mini player
+      Then the mini player shows the song title and "YouTube"
+      And the source switcher lists YouTube, SoundCloud and Spotify
+      And the mini player stays when Spotify is chosen
 
     @e2e @timeouts
     @scenario:song-youtube-spotify-but-no
