@@ -587,6 +587,10 @@ describe('mutation check on changed lines: npm script and workflow', () => {
     expect(steps.find((step) => step.run === 'npm run test:mutation:changed')?.if).toBe(guard);
   });
 
+  it('skips a branch from before this check: its head does not have the script yet', () => {
+    expect(steps.find((step) => step.id === 'plan')?.if).toBe("hashFiles('scripts/cicd/lib/mutationChanged.mjs') != ''");
+  });
+
   it('lets a real failure show: no step swallows it', () => {
     expect(wf?.raw).not.toMatch(/continue-on-error|\|\| true/);
   });
