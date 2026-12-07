@@ -226,3 +226,59 @@ describe('a link that expired', () => {
     expect(deps.onDenied).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('the browser fails while the take is in use', () => {
+  const two = [granted('link-1', 300_000), granted('link-2', 700_000)];
+
+  async function playing(answers: RecordingLink[] = two) {
+    const ctx = setup({}, answers);
+    await ctx.playback.start();
+    ctx.element.loaded(20);
+    ctx.element.currentTime = 20;
+    return ctx;
+  }
+
+  it('recovers by itself from an expired link and continues at the same position', async () => {
+    const { element, playback, clock } = await playing();
+    clock.now = 400_000;
+    element.error = { code: 2 };
+    await playback.recover();
+    expect(element.src).toBe('link-2');
+    element.loaded(40);
+    expect(element.currentTime).toBe(20);
+    expect(element.paused).toBe(false);
+  });
+
+  it('tries only once at one position, so a broken file does not loop', async () => {
+    const { element, playback, requestLink } = await playing([...two, granted('link-3')]);
+    element.error = { code: 4 };
+    await playback.recover();
+    element.error = { code: 4 };
+    await playback.recover();
+    expect(requestLink).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a file the browser cannot decode alone', async () => {
+    const { element, playback, requestLink } = await playing();
+    element.error = { code: 3 };
+    await playback.recover();
+    expect(requestLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('renews when playback waits for data on an expired link, and not on a link that is still good', async () => {
+    const { element, playback, requestLink, clock } = await playing();
+    await playback.recover();
+    expect(requestLink).toHaveBeenCalledTimes(1);
+    clock.now = 400_000;
+    await playback.recover();
+    expect(element.src).toBe('link-2');
+  });
+
+  it('stops and says so when the take became private meanwhile', async () => {
+    const { element, playback, deps } = await playing([granted('link-1'), { status: 'denied' }]);
+    element.error = { code: 2 };
+    await playback.recover();
+    expect(deps.onDenied).toHaveBeenCalledTimes(1);
+    expect(element.paused).toBe(true);
+  });
+});
