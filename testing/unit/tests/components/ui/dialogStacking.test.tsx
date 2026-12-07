@@ -4,7 +4,7 @@
 // behind the overlay. jsdom does no layout, so these tests check the rule that makes it impossible:
 // the content is a child of its overlay (a child always paints above its parent).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DICTIONARIES } from '@/lib/i18n';
 
@@ -25,5 +25,51 @@ describe('Dialog stacking (#844)', () => {
     );
     const overlay = document.querySelector('[data-slot="dialog-overlay"]')!;
     expect(overlay.contains(screen.getByRole('dialog'))).toBe(true);
+  });
+});
+
+describe('Dialog closing still works with the content inside the overlay (#844)', () => {
+  function openDialog() {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Invite user</DialogTitle>
+          <input aria-label="E-mail address" />
+        </DialogContent>
+      </Dialog>,
+    );
+    return { onOpenChange, overlay: document.querySelector('[data-slot="dialog-overlay"]')! };
+  }
+  /** Radix starts listening for outside presses one tick after the dialog mounts. */
+  const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const press = (target: Element) => {
+    fireEvent.pointerDown(target, { button: 0 });
+    fireEvent.mouseDown(target, { button: 0 });
+    fireEvent.pointerUp(target, { button: 0 });
+    fireEvent.mouseUp(target, { button: 0 });
+    fireEvent.click(target, { button: 0 });
+  };
+
+  it('a press on the overlay closes it', async () => {
+    const { onOpenChange, overlay } = openDialog();
+    await nextTick();
+    press(overlay);
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it('a press inside the content does not close it', async () => {
+    const { onOpenChange } = openDialog();
+    await nextTick();
+    press(screen.getByLabelText('E-mail address'));
+    await nextTick();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('Escape closes it and focus starts inside', async () => {
+    const { onOpenChange } = openDialog();
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
