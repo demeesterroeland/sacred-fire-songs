@@ -79,7 +79,10 @@ const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)
  */
 const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|ma(?=\d)|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
 
-/** More than half of the tokens of the line are chords of `chordPattern` (or `|`). */
+/**
+ * More than half of the tokens of the line are chords of `chordPattern`. Words in parentheses and the bar `|` are not
+ * counted at all (#799): `| C | G |` is a chord line, a lone `|` or `| some |` is not.
+ */
 function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     const trimmed = line.trim();
     if (trimmed.length === 0) return false;
@@ -87,17 +90,16 @@ function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     // Split by whitespace
     const tokens = trimmed.split(/\s+/);
 
-    // Filter out tokens that are effectively comments (in parentheses)
-    // e.g. "G (intro)" -> "G" is the only relevant token
-    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')'));
+    // Filter out tokens that are effectively comments (in parentheses) and bars
+    // e.g. "| G | (intro)" -> "G" is the only relevant token
+    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')') && t !== '|');
 
     if (relevantTokens.length === 0) return false;
 
     // If more than 50% of *relevant* tokens look like chords, treat as chord line
-    // Also allow common separators like "|"
     // An alternative (A7/C7) counts when every part is a real chord of the narrow pattern: AM/FM alone is not a chord line.
     const isAlternative = (t: string) => splitAlternativeChords(t)?.every(p => chordPattern.test(p)) ?? false;
-    const validChords = relevantTokens.filter(t => chordPattern.test(t) || t === '|' || isAlternative(t)).length;
+    const validChords = relevantTokens.filter(t => chordPattern.test(t) || isAlternative(t)).length;
 
     return validChords > relevantTokens.length * 0.5;
 }

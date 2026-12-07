@@ -4,9 +4,7 @@
     "scenarios": []
   },
   "unit": {
-    "count": 1,
-    "scenarios": [
-      "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names"
-    ]
+    "count": 0,
+    "scenarios": []
   }
 }
