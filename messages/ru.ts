@@ -1138,6 +1138,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'admin.audit.roleChanged': "{actor} изменил(а) роль с «{from}» на «{to}»",
   'admin.audit.otpRegenerated': "{actor} создал новый одноразовый пароль",
   'admin.audit.inviteResent': "{actor} повторно отправил приглашение",
+  'admin.audit.singerAddressViewed': "{actor}: просмотр адреса электронной почты певца, которого пригласил этот участник",
   'admin.audit.other': "{actor} внёс изменение",
   'admin.audit.unknownRole': "неизвестная роль",
   'admin.audit.unknownActor': "неизвестный администратор",

@@ -1143,6 +1143,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'admin.audit.roleChanged': "{actor} rolta {from} nisqamanta {to} nisqaman tikrarqan",
   'admin.audit.otpRegenerated': "{actor} musuq huk kuti yaykuna simita rurarqa",
   'admin.audit.inviteResent': "{actor} invitacionta huk kuti kachamurqa",
+  'admin.audit.singerAddressViewed': "{actor} kay miembropa invitasqan takiqpa e-mailninta qhawarqa",
   'admin.audit.other': "{actor} huk tikrayta ruwarqa",
   'admin.audit.unknownRole': "mana riqsisqa ruray",
   'admin.audit.unknownActor': "mana riqsisqa kamachiq",

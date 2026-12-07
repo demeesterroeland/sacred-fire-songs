@@ -1134,6 +1134,7 @@ const en = {
   'admin.audit.roleChanged': "{actor} changed the role from {from} to {to}",
   'admin.audit.otpRegenerated': "{actor} generated a new one-time password",
   'admin.audit.inviteResent': "{actor} resent the invitation",
+  'admin.audit.singerAddressViewed': "{actor} viewed the e-mail address of a singer this member invited",
   'admin.audit.other': "{actor} made a change",
   'admin.audit.unknownRole': "an unknown role",
   'admin.audit.unknownActor': "an unknown admin",

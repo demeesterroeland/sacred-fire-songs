@@ -1136,6 +1136,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'admin.audit.roleChanged': "{actor} cambió el rol de {from} a {to}",
   'admin.audit.otpRegenerated': "{actor} generó una nueva contraseña de un solo uso",
   'admin.audit.inviteResent': "{actor} reenvió la invitación",
+  'admin.audit.singerAddressViewed': "{actor} consultó el correo de un cantante invitado por este miembro",
   'admin.audit.other': "{actor} hizo un cambio",
   'admin.audit.unknownRole': "un rol desconocido",
   'admin.audit.unknownActor': "un administrador desconocido",

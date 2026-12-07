@@ -1135,6 +1135,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'admin.audit.roleChanged': "{actor} wijzigde de rol van {from} naar {to}",
   'admin.audit.otpRegenerated': "{actor} heeft een nieuw eenmalig wachtwoord gegenereerd",
   'admin.audit.inviteResent': "{actor} heeft de uitnodiging opnieuw verstuurd",
+  'admin.audit.singerAddressViewed': "{actor} heeft het e-mailadres bekeken van een zanger die dit lid uitnodigde",
   'admin.audit.other': "{actor} heeft iets gewijzigd",
   'admin.audit.unknownRole': "een onbekende rol",
   'admin.audit.unknownActor': "een onbekende beheerder",
