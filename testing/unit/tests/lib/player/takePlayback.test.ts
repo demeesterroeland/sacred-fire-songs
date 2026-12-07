@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createTakePlayback, type PlayableTake, type TakePlaybackDeps } from '@/lib/player/takePlayback';
 import type { RecordingLink } from '@/lib/player/recordingAccess';
-import { FakeTakeElement } from '../../../bdd/support/fakeTakeElement';
+import { FakeTakeElement } from '../../../../bdd/support/fakeTakeElement';
 
 // Story 4.6.11 (#849): making a recording private takes effect immediately.
 
