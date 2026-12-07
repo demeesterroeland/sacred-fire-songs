@@ -983,9 +983,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'songForm.artists.addNew': 'Añadir artista nuevo "{name}"',
   'songForm.artists.remove': 'Quitar a {name}',
   'settings.prefs.notSupported': 'No es compatible con tu navegador',
-  'auth.signUpSuccess.verify': 'Verificar y continuar',
   'auth.signUpSuccess.returnToLogin': 'Volver a iniciar sesión',
-  'auth.signUpSuccess.orEnterCode': 'O introduce el código',
   'library.matchAny': 'Coincide con cualquiera',
 
   // ─── Playlist PDF export (#220) ──────────────────────────────────────────
@@ -1284,7 +1282,6 @@ const es: Partial<Record<TranslationKey, string>> = {
   "errors.auth.samePassword": "La nueva contraseña debe ser distinta de la anterior.",
   "errors.auth.rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
   "errors.auth.linkExpired": "Este enlace o código ha caducado. Pide uno nuevo.",
-  "errors.auth.signUpAgain": "No se encontró el correo. Regístrate de nuevo.",
   "errors.network": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
   "errors.alreadyExists": "Eso ya existe.",
   "legal.draft": "Borrador: este texto aún no está aprobado y puede cambiar. No es asesoramiento legal.",

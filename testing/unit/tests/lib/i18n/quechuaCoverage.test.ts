@@ -11,7 +11,7 @@ const TRANSLATED = [
   'viewer.awake.description', 'song.menu.actions', 'auth.notice.loginRequired',
   'errors.auth.invalidCredentials', 'errors.auth.emailNotConfirmed', 'errors.auth.userExists', 'errors.auth.weakPassword',
   'errors.auth.samePassword', 'errors.auth.rateLimited', 'errors.auth.linkExpired', 'errors.auth.linkInvalid',
-  'errors.auth.signUpAgain', 'errors.network', 'errors.alreadyExists',
+  'errors.network', 'errors.alreadyExists',
   'legal.draft', 'legal.account.title', 'legal.operator.title', 'legal.operator.nameLine', 'legal.operator.contactLine',
   'legal.operator.none', 'legal.operator.noEmail',
 ];

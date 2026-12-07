@@ -38,9 +38,4 @@ describe('sober auth and feedback pages (#485)', () => {
     expect(src).not.toMatch(/#[0-9a-fA-F]{6}/);
     expect(src).toContain('var(--accent)');
   });
-
-  it('error messages are announced and labelled by text, in the danger token', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'app/auth/sign-up-success/page.tsx'), 'utf8');
-    expect(src).toContain('AuthNotice');
-  });
 });
