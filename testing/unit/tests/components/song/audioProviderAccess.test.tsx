@@ -47,10 +47,11 @@ const take: UserRecording = {
 const refused = { data: null, error: { name: 'StorageApiError', status: 400, statusCode: '404', message: 'Object not found' } };
 
 function Probe({ recording }: { recording: UserRecording }) {
-  const { handleTogglePlay, activePlaybackId } = useAudio();
+  const { handleTogglePlay, stopActiveRecording, activePlaybackId } = useAudio();
   return (
     <>
       <button onClick={() => void handleTogglePlay(recording, recording.audioUrl)}>play</button>
+      <button onClick={stopActiveRecording}>close</button>
       <p data-testid="active">{activePlaybackId ?? 'none'}</p>
     </>
   );
@@ -136,6 +137,30 @@ describe('lock screen and headset buttons', () => {
   });
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'mediaSession');
+  });
+
+  const close = () => act(async () => { fireEvent.click(screen.getByText('close')); });
+
+  it('cannot start somebody else\u2019s take after the player was closed, and the app still can', async () => {
+    sign.mockResolvedValue({ data: { signedUrl: 'fresh-link' }, error: null });
+    setup();
+    await press();
+    await close();
+    elements[0].log = [];
+    // Without a handler a browser would resume the loaded element by itself.
+    expect(typeof handlers.play).toBe('function');
+    await act(async () => handlers.play?.());
+    expect(elements[0].log).toEqual([]);
+    await press();
+    expect(elements[0].paused).toBe(false);
+    expect(sign).toHaveBeenCalledTimes(2);
+  });
+
+  it('are left to the browser when only my own take was closed', async () => {
+    setup({ ...take, is_owner: true, audioUrlExpiresAt: Date.now() + 3_600_000 });
+    await press();
+    await close();
+    expect(handlers.play ?? null).toBeNull();
   });
 
   it('resume somebody else\u2019s take through the same check', async () => {
