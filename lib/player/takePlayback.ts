@@ -51,8 +51,13 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
     return "started";
   };
 
+  /** The element holds audio it can play without asking the server for anything. */
+  const hasAudio = () => !!element.src && !element.error && (element.readyState >= 2 || element.buffered.length > 0);
+
   return {
     async start() {
+      // Offline playback of what is already loaded stays as it was (nothing can be asked).
+      if (!deps.isOnline() && hasAudio()) return play();
       const answer = await deps.requestLink(take.path, take.isOwner);
       if (answer.status === "denied") {
         element.pause();
@@ -60,6 +65,7 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
         return "denied";
       }
       if (answer.status === "unreachable") {
+        if (hasAudio()) return play();
         deps.onUnreachable();
         return "unreachable";
       }
