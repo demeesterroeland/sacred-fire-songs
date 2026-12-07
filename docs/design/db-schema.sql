@@ -111,6 +111,43 @@ REVOKE ALL ON FUNCTION public.admin_list_singer_invitations(p_filter text, p_lim
 GRANT ALL ON FUNCTION public.admin_list_singer_invitations(p_filter text, p_limit integer, p_offset integer) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.admin_reveal_singer_invitation(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.admin_reveal_singer_invitation(p_invitation_id uuid) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_email text;
+  v_inviter uuid;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
+  IF NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can see singer invitations' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT i.email_norm, i.inviter_id INTO v_email, v_inviter
+    FROM public.singer_invitations i
+   WHERE i.id = p_invitation_id AND i.status <> 'linked';
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details)
+  VALUES (auth.uid(), v_inviter, 'singer_invitation_address_viewed', jsonb_build_object('invitation_id', p_invitation_id));
+
+  RETURN v_email;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_reveal_singer_invitation(p_invitation_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.admin_reveal_singer_invitation(p_invitation_id uuid) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.admin_set_user_role(uuid, public.user_role)
 -- -----------------------------------------------------------------------------
 

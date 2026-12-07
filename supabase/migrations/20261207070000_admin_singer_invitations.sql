@@ -73,3 +73,41 @@ $$;
 
 REVOKE ALL ON FUNCTION public.admin_list_singer_invitations(text, integer, integer) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.admin_list_singer_invitations(text, integer, integer) TO authenticated;
+
+-- The full address of ONE listed invitation. The history entry is written in the same transaction, so no address
+-- is shown without one. It belongs to the member who invited and holds the id of the invitation, not the address
+-- (the history is kept when the invitation is deleted). Returns null when the invitation is gone.
+CREATE OR REPLACE FUNCTION public.admin_reveal_singer_invitation(p_invitation_id uuid)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_email text;
+  v_inviter uuid;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF public.fn_is_suspended() THEN
+    RAISE EXCEPTION 'This account is suspended' USING ERRCODE = '42501', HINT = 'account_suspended';
+  END IF;
+  IF NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can see singer invitations' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT i.email_norm, i.inviter_id INTO v_email, v_inviter
+    FROM public.singer_invitations i
+   WHERE i.id = p_invitation_id AND i.status <> 'linked';
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details)
+  VALUES (auth.uid(), v_inviter, 'singer_invitation_address_viewed', jsonb_build_object('invitation_id', p_invitation_id));
+
+  RETURN v_email;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_reveal_singer_invitation(uuid) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.admin_reveal_singer_invitation(uuid) TO authenticated;
