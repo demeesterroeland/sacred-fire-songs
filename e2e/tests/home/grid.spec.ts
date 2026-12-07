@@ -120,16 +120,19 @@ test.describe('390 px phone', () => {
 });
 
 const LIBRARY_KEYS = ['favorites', 'drafts', 'mySongs', 'recordings', 'sharedWithMe', 'sharedByMe'];
+const LIBRARY_NAMES = ['Favorites', 'Private', 'Your Songs', 'Your recordings', 'Shared with me', 'Shared by me'];
 
-for (const [width, height] of [[1280, 1000], [390, 844]] as const) {
+for (const [width, height] of [[1280, 1000], [768, 1000], [390, 844]] as const) {
   test.describe(`signed in, ${width} px`, () => {
     test.use({ viewport: { width, height }, storageState: ROLES.member.storage });
 
-    test('Your library on top, then Recently added and the categories, in the guest grid', { tag: '@scenario:6.1.28-members-keep-your-library' }, async ({ page }) => {
+    test('Your library on top, then Recently added and the categories, in the guest grid', { tag: ['@scenario:6.1.28-members-keep-your-library', '@scenario:6.1.36-members-get-same-layout-their'] }, async ({ page }) => {
       const g = await homeGeometry(page);
       expect(g.library).not.toBeNull();
       const lib = g.library!;
       expect(lib.stats.map((s) => s.key)).toEqual(LIBRARY_KEYS);
+      await expect(page.locator('#library-summary-heading')).toHaveText('Your library');
+      await expect(page.getByTestId('library-stat').locator('p:last-child')).toHaveText(LIBRARY_NAMES);
       expect(lib.y).toBeLessThan(g.recentY);
       expect(g.recentY).toBeLessThan(g.gridY);
       expect(g.rows).toHaveLength(width >= 768 ? 10 : 5);
@@ -215,7 +218,7 @@ test.describe('Shared by me', () => {
   });
 
   // Owner review: "Your recordings" counts the songs the list it opens shows, not the takes.
-  test('the Your recordings count matches the songs on /songs?myRecordings=true', async ({ page }) => {
+  test('the Your recordings count matches the songs on /songs?myRecordings=true', { tag: '@scenario:6.1.36-members-get-same-layout-their' }, async ({ page }) => {
     await pinEnglish(page);
     await page.goto('/');
     const stat = page.locator('[data-testid="library-stat"][data-key="recordings"]');
