@@ -4,6 +4,11 @@ import { authErrorPath, knownAuthCode } from '@/lib/auth/notice';
 import { siteRedirect } from '@/lib/auth/siteRedirect';
 import { emailSignInPath } from '@/lib/auth/registration';
 
+// #715: without this Next.js answers HEAD by running GET, which would exchange (and so use up) the code.
+export function HEAD() {
+    return new Response(null, { status: 200 })
+}
+
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const code = searchParams.get('code')
