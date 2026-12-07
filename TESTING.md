@@ -138,6 +138,12 @@ npm run test:e2e:ui           # interactive mode
 - **Another environment:** it needs the seeded accounts. Give them private passwords (`E2E_PASSWORD_ADMIN`,
   `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN`, `E2E_PASSWORD_MEMBER`, or one `NEXT_PUBLIC_DEV_TEST_PASSWORD`).
   Never use the public seed password on a reachable database. Keep remote specs read-only.
+- Specs that write rows directly use `DATABASE_URL`; with a local stack it is set for you.
+- Songs are generated: the setup seeds random ones (`E2E_RANDOM_SONGS_COUNT`, default 80). `npm run seed:generate`
+  rebuilds the static seed `supabase/seeds/03_songs_random_generated.sql`.
+- Test the integrated journey; do not repeat what a unit test already covers.
+- A failure in the full CI run: fix the test, or quarantine it with `test.fixme(true, '#<issue>: …')`. Never leave
+  the job red.
 - `@headed` tests: `E2E_FORCE_HEADLESS=1` runs them headless, as CI does.
 - Error `Executable doesn't exist ... ffmpeg-linux`: run `npx playwright install ffmpeg`.
 
