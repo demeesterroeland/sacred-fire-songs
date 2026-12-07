@@ -97,7 +97,7 @@ BEGIN
                WHEN 'sent' THEN s.status = 'sent'
                WHEN 'failed' THEN s.status IN ('failed', 'reserved', 'skipped')
                WHEN 'blocked' THEN s.status = 'suppressed'
-               ELSE s.status <> 'linked'
+               ELSE s.status NOT IN ('linked', 'private')
              END
        ORDER BY s.created_at DESC, s.id DESC
        LIMIT least(greatest(coalesce(p_limit, 50), 0), 200)
@@ -137,7 +137,7 @@ BEGIN
 
   SELECT i.email_norm, i.inviter_id INTO v_email, v_inviter
     FROM public.singer_invitations i
-   WHERE i.id = p_invitation_id AND i.status <> 'linked';
+   WHERE i.id = p_invitation_id AND i.status NOT IN ('linked', 'private');
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;
@@ -2171,6 +2171,7 @@ DECLARE
   v_member uuid;
   v_linked boolean;
   v_suspended boolean;
+  v_can_hear boolean;
   v_id uuid;
 BEGIN
   IF p_user_id IS NULL OR p_recording_id IS NULL THEN
@@ -2190,8 +2191,9 @@ BEGIN
   -- An address is not kept for ever: the 30-day rule needs a month, so a record older than a year goes.
   DELETE FROM public.singer_invitations WHERE created_at < now() - interval '1 year';
 
-  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
-    INTO v_email, v_profile, v_composition_title
+  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title,
+         coalesce(c.is_public, false) AND (ur.singer_can_listen OR (ur.is_public AND ur.singer_consent_confirmed))
+    INTO v_email, v_profile, v_composition_title, v_can_hear
     FROM public.user_recordings ur
     LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
     LEFT JOIN public.compositions c ON c.id = sv.composition_id
@@ -2252,7 +2254,16 @@ BEGIN
     END;
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
     VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
-    RETURN jsonb_build_object('outcome', 'linked');
+    -- A recording the singer cannot hear gives one answer for every address, so the owner learns nothing.
+    RETURN jsonb_build_object('outcome', CASE WHEN v_can_hear THEN 'linked' ELSE 'private' END);
+  END IF;
+
+  -- Nobody is asked to sign up for a recording they could not hear afterwards (Story 4.6.12, #892). The attempt
+  -- counts for the day and does not block the address: once the singer may listen, the invitation goes out.
+  IF NOT v_can_hear THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'private', now());
+    RETURN jsonb_build_object('outcome', 'private');
   END IF;
 
   -- The same owner, take and address are not invited again while the first invitation stands. This comes AFTER
@@ -3809,7 +3820,7 @@ CREATE TABLE public.singer_invitations (
     status text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     finished_at timestamp with time zone,
-    CONSTRAINT singer_invitations_status_check CHECK ((status = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text, 'linked'::text, 'suppressed'::text, 'skipped'::text])))
+    CONSTRAINT singer_invitations_status_check CHECK ((status = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text, 'linked'::text, 'suppressed'::text, 'skipped'::text, 'private'::text])))
 );
 
 ALTER TABLE ONLY public.singer_invitations
