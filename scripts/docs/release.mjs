@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * The docs release step, `npm run docs:release` (see docs/guides/development-workflow.md §7): folds in the story
- * fragments, releases the changelog fragments and rebuilds the logbook masters. Every changelog fragment is checked
- * before the first step writes. Work branches never run this without --dry-run.
+ * fragments, releases the changelog fragments and rebuilds the logbook masters. Every step is checked with a dry run
+ * before the first one writes. Work branches never run this without --dry-run.
  *
  * One script instead of a chain of commands in package.json: npm appends the options after `--` to the end of the
  * line, so in a chain `--dry-run` reached only the last command and the others really released.
@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const STEPS = ['release-stories.mjs', 'release-changelogs.mjs', 'build-logbook.mjs'];
 
 /** Runs one step; a failing step ends the release with its exit code. */
 function step(script, args = [], stdout = 'inherit') {
@@ -33,9 +34,9 @@ if (unknown !== undefined) {
 const dryRun = args.includes('--dry-run') || process.env.npm_config_dry_run === 'true';
 
 if (dryRun) {
-  for (const script of ['release-stories.mjs', 'release-changelogs.mjs', 'build-logbook.mjs']) step(script, ['--dry-run']);
+  for (const script of STEPS) step(script, ['--dry-run']);
   console.log('Dry run: nothing was written.');
 } else {
-  step('release-changelogs.mjs', ['--dry-run'], 'ignore');
-  for (const script of ['release-stories.mjs', 'release-changelogs.mjs', 'build-logbook.mjs']) step(script);
+  for (const script of STEPS) step(script, ['--dry-run'], 'ignore');
+  for (const script of STEPS) step(script);
 }
