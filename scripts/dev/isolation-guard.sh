@@ -73,7 +73,7 @@ if tool in ("Write", "Edit", "MultiEdit"):
     parts = [d.get("content", ""), d.get("new_string", "")]
     parts += [e.get("new_string", "") for e in d.get("edits", []) or []]
     print("\n".join(p for p in parts if p))
-elif tool == "Bash":
+elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
     if re.search(r"\bgit\s+(commit|tag|push)\b|\bgh\s+(pr|issue|release|api|repo|secret|variable)\b", cmd):
         print(cmd)
