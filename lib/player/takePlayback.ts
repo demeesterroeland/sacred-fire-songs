@@ -49,6 +49,8 @@ export interface TakePlayback {
   /** The play button. */
   start(): Promise<PlayOutcome>;
   pause(): void;
+  /** Pause and go back to the beginning. */
+  stop(): void;
   seek(seconds: number): Promise<void>;
   /** The element reported an error, or is waiting for data. */
   recover(): Promise<void>;
@@ -65,6 +67,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   let expiresAt = 0;
   /** Position to restore once a new link has loaded. */
   let target: number | null = null;
+  /** A new link is loading; the position is applied when its metadata arrives. */
+  let restoring = false;
   let renewal: Promise<void> | null = null;
   /** Where the last automatic renewal happened, so one broken spot is not retried forever. */
   let recoveredAt: number | null = null;
@@ -82,6 +86,7 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   };
 
   const restore = () => {
+    restoring = false;
     if (target === null) return;
     element.currentTime = target;
     target = null;
@@ -92,6 +97,7 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
     const at = target ?? (element.ended ? 0 : element.currentTime);
     element.src = url;
     expiresAt = until;
+    restoring = at > 0;
     if (at > 0) {
       target = at;
       element.addEventListener("loadedmetadata", restore, { once: true });
@@ -99,6 +105,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
   };
 
   const play = async (): Promise<PlayOutcome> => {
+    // A position left over from a renewal that failed no longer applies.
+    if (!restoring) target = null;
     try {
       await element.play();
     } catch (error) {
@@ -143,6 +151,7 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
     async start() {
       const mine = ++press;
       wanted = true;
+      recoveredAt = null;
       if (element.src && deps.now() < retryUntil) return play();
       // One's own take starts inside the tap, as before: no check and no wait.
       if (take.isOwner) {
@@ -176,6 +185,13 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       element.pause();
     },
 
+    stop() {
+      this.pause();
+      target = null;
+      restoring = false;
+      if (element.src) element.currentTime = 0;
+    },
+
     async recover() {
       // Code 3 is a decode error: a new link cannot help. Without an error, only an expired link can.
       const code = element.error?.code;
@@ -188,11 +204,12 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
 
     async seek(seconds) {
       // A new link is on its way: only remember where to continue.
-      if (renewal || target !== null || !element.src) {
+      if (renewal || restoring || !element.src) {
         target = seconds;
         return renewal ?? undefined;
       }
       if (!element.error && (!expired() || isBuffered(seconds))) {
+        target = null;
         element.currentTime = seconds;
         return;
       }

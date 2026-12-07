@@ -138,12 +138,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
     // Stop current active playing audio if it's different
     if (activePlaybackId && activePlaybackId !== recordingId) {
-      const activeAudio = audioElements[activePlaybackId];
-      if (activeAudio) {
-        playbacksRef.current[activePlaybackId]?.pause();
-        // eslint-disable-next-line react-hooks/immutability -- HTMLAudioElement instances held in state are mutated on purpose to stop playback
-        activeAudio.currentTime = 0;
-      }
+      playbacksRef.current[activePlaybackId]?.stop();
     }
 
     let audio = audioElements[recordingId];
@@ -253,8 +248,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   const stopActiveRecording = () => {
     if (activeAudioRef.current) {
-      activePlayback()?.pause();
-      activeAudioRef.current.currentTime = 0;
+      activePlayback()?.stop();
       setActive(null);
     }
   };
