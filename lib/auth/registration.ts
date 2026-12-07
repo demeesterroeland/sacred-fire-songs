@@ -4,6 +4,7 @@
  * `next` is untrusted input everywhere here: only a same-site path survives (`safeNextPath`), and a person
  * who has just registered is never sent on to an admin page.
  */
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { safeNextPath } from '@/lib/auth/safeNext';
 import { isProtectedPath } from '@/lib/supabase/routeAccess';
 
@@ -41,4 +42,32 @@ export function afterRegistrationPath(next: string | null | undefined): string {
 export function finishRegistrationHref(next: string | null | undefined): string {
   const after = afterRegistrationPath(next);
   return after === '/' ? FINISH_REGISTRATION_PATH : `${FINISH_REGISTRATION_PATH}?next=${encodeURIComponent(after)}`;
+}
+
+/**
+ * The page a sign-in is heading for: same-site only, and never the decision step itself (a circle).
+ * Admin pages stay: an admin signing in goes where they were going.
+ */
+function signInNextPath(next: string | null | undefined): string {
+  const safe = safeNextPath(next);
+  const pathname = resolvedPathname(safe);
+  return pathname === CONTINUE_PATH || pathname.startsWith(`${CONTINUE_PATH}/`) ? '/' : safe;
+}
+
+/**
+ * Where a person goes right after signing in (#845): a member without a name is asked for it, everyone else goes
+ * on. This is a one-time hop, not a gate: whatever cannot be established (no session, no profile, an error) lets
+ * the person through, so nobody can be locked out or caught in a loop.
+ */
+export async function signInDestination(supabase: Pick<SupabaseClient, 'auth' | 'from'>, next: string | null | undefined): Promise<string> {
+  const target = signInNextPath(next);
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return target;
+    const { data: profile, error } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+    if (error || !profile || profile.full_name?.trim()) return target;
+    return finishRegistrationHref(target);
+  } catch {
+    return target;
+  }
 }
