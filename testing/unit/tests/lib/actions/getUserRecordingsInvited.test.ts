@@ -65,7 +65,7 @@ describe('getUserRecordings: invited singers', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('shows no invitation when the question fails: "Singer not linked" is the safe answer', async () => {
+  it('shows no invitation when the question fails: "Singer has no account" is the safe answer', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const rows = await getUserRecordings('v1');

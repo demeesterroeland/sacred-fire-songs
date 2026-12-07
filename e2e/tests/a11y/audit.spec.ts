@@ -12,7 +12,7 @@ import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  *
  * Part 1: axe-core (WCAG 2.0/2.1/2.2 A + AA + best practice) on the song page, the Practice panel
  * (Listen and Record tab) and every sheet or dialog opened from the song page or the Practice panel
- * (take actions, Make public, Share, Singer Attribution, playlist, reading tools, song menu, recorder states
+ * (take actions, Make public, Share, Who is singing?, playlist, reading tools, song menu, recorder states
  * and the delete confirmation), as guest and as member, light and dark, 390 px. Zero serious or critical violations; nothing is excluded.
  * Part 2: keyboard journeys: dialogs hold focus and give it back, controls have names, state
  * changes are announced.
@@ -324,8 +324,8 @@ for (const theme of THEMES) {
 
         await takeRow(page, PRIVATE_TAKE).locator('button[aria-label="More actions"]').click();
         sheet = page.getByRole('dialog', { name: PRIVATE_TAKE });
-        await sheet.getByRole('button', { name: 'Singer Attribution' }).click();
-        const singer = page.getByRole('dialog').filter({ hasText: 'Singer Attribution' });
+        await sheet.getByRole('button', { name: 'Who is singing?' }).click();
+        const singer = page.getByRole('dialog').filter({ hasText: 'Who is singing?' });
         await expect(singer).toBeVisible({ timeout: 10_000 });
         await audit(page, `singer dialog / member / ${theme}`);
       });
@@ -636,8 +636,8 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(trigger).toBeFocused();
 
       await trigger.click();
-      await page.getByRole('dialog', { name: PRIVATE_TAKE }).getByRole('button', { name: 'Singer Attribution' }).click();
-      const singer = page.getByRole('dialog').filter({ hasText: 'Singer Attribution' });
+      await page.getByRole('dialog', { name: PRIVATE_TAKE }).getByRole('button', { name: 'Who is singing?' }).click();
+      const singer = page.getByRole('dialog').filter({ hasText: 'Who is singing?' });
       await expect(singer).toBeVisible({ timeout: 10_000 });
       await page.keyboard.press('Escape');
       await expect(singer).toHaveCount(0);

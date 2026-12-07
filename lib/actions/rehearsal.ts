@@ -167,7 +167,7 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
 
   // "Pending invite" only for an invitation that was really sent (Story 3.6.7, #674): ask the owner-only
   // database function about the owner's own takes that name a singer who has no profile. It never says
-  // anything about invitations of other owners; if the question fails, the take shows "Singer not linked".
+  // anything about invitations of other owners; if the question fails, the take shows "Singer has no account".
   const invitedIds = new Set<string>();
   const askIds = user
     ? rawRecordings.filter((r) => r.user_id === user.id && !r.singer_profile_id && !!r.singer_name).map((r) => r.id)

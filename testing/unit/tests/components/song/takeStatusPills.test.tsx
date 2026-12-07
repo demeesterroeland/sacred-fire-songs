@@ -34,9 +34,9 @@ describe('TakeStatusPills', () => {
     expect(screen.getByText('Verified musician')).toBeTruthy();
   });
 
-  it('shows "Singer not linked" as text', () => {
+  it('shows "Singer has no account" as text', () => {
     render(<TakeStatusPills pills={[{ kind: 'unlinked' }]} />);
-    expect(screen.getByText('Singer not linked')).toBeTruthy();
+    expect(screen.getByText('Singer has no account').textContent).toBe('Singer has no account');
   });
 
   it('has no title-only semantics: no title attribute, icons are decorative', () => {

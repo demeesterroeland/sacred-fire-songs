@@ -20,7 +20,7 @@ Raw material for a future end-user manual for **guests** and **members**. Writte
 | :--- | :--- |
 | [guest-guide.md](guest-guide.md) | Visitors without an account. |
 | [member-guide.md](member-guide.md) | Signed-in members: favourites, playlists, adding songs, settings. |
-| [practice-and-recordings.md](practice-and-recordings.md) | Reference tracks, making recordings, sharing, publishing, singer attribution. |
+| [practice-and-recordings.md](practice-and-recordings.md) | Reference tracks, making recordings, sharing, publishing, who is singing. |
 | [roles-and-glossary.md](roles-and-glossary.md) | Who can do what, and the words the app uses. |
 | `screenshots/` | Final manual screenshots go here (to be selected). |
 

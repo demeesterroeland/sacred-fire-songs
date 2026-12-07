@@ -1,5 +1,6 @@
-# Version: 1.1 | Date: Nov 7, 2026
+# Version: 1.2 | Date: Dec 7, 2026
 # Changelog
+# 1.2 | Dec 7, 2026 | Story 4.6.9 (#846): the singer action is "Who is singing?".
 # 1.1 | Nov 7, 2026 | Validation round 2, item 8: Edit recording name, Download recording, Delete recording.
 # 1.0 | Nov 5, 2026 | Story 6.1.17 / G4.4 (#401): take actions in a grouped bottom action sheet.
 @story-6.1.17
@@ -12,7 +13,7 @@ Feature: Take actions in a grouped bottom sheet
   Scenario: My own take groups its actions with Delete alone at the bottom
     Given a take that I own
     When I list the actions of the take
-    Then the action groups are "Play, Edit recording name, Download recording", "Share, Singer Attribution, Make Public, Copy link" and "Delete recording"
+    Then the action groups are "Play, Edit recording name, Download recording", "Share, Who is singing?, Make Public, Copy link" and "Delete recording"
 
   @unit
   Scenario: Delete is never in the same group as Share
