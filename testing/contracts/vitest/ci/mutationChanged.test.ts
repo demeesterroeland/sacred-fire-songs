@@ -478,6 +478,16 @@ describe('mutation check on changed lines: a run', () => {
     expect(decode(seen)).toContain('lib/songs/big.ts:301-400');
   });
 
+  it('keeps the list of skipped lines short enough for a step summary', () => {
+    const many = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [`lib/songs/{a,b}${i}.ts`, ['x']]));
+    const repo = branch(many);
+
+    const result = check(repo, () => 1);
+
+    expect(result.summary.split('\n').filter((line) => line.startsWith('- <code>'))).toHaveLength(50);
+    expect(result.summary).toContain('and 20 more');
+  });
+
   it('names a file it cannot check, also when the run ends after --plan', () => {
     const repo = branch({ 'lib/songs/{a,b}.ts': numbered('c', 2) });
     const summaryFile = path.join(repo.dir, 'out/summary.md');
