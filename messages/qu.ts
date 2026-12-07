@@ -48,6 +48,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'auth.finishRegistration.emailVerified': 'Correo allinta qhawasqa!',
   'auth.finishRegistration.description': 'Qusñi chinkarqan, invitacionniykiqa allinña. Muyu suyasunki. Willaway imayna sutichasqayki, ninapa kantunpi kuska kanaykipaq.',
   'auth.finishRegistration.invitedDescription': 'Waqyasqa kanki. Qatiq yaykunaykipaq rimata akllay.',
+  'auth.finishRegistration.missingName': 'Cuentaykiqa manaraqmi sutiyuqchu. Qatipanaykipaq sutiykita churay.',
   'auth.finishRegistration.nameLabel': 'Imata sutichasqayki?',
   'auth.finishRegistration.submit': 'Tukuy hinaspa Maskay',
   'auth.finishRegistration.submitting': 'Tukuchashan…',

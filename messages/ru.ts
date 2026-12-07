@@ -47,6 +47,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'auth.finishRegistration.emailVerified': 'Почта успешно подтверждена!',
   'auth.finishRegistration.description': 'Дым рассеялся, и твоё приглашение теперь в силе. Круг ждёт тебя — скажи, как нам звать тебя, когда ты присоединишься к нам у огня.',
   'auth.finishRegistration.invitedDescription': 'Вас пригласили. Выберите пароль для следующего входа.',
+  'auth.finishRegistration.missingName': 'У вашей учётной записи пока нет имени. Укажите его, чтобы продолжить.',
   'auth.finishRegistration.nameLabel': 'Как нам тебя звать?',
   'auth.finishRegistration.submit': 'Завершить и исследовать',
   'auth.finishRegistration.submitting': 'Завершаем…',

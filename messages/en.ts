@@ -42,6 +42,7 @@ const en = {
   'auth.finishRegistration.emailVerified': 'Email successfully verified!',
   'auth.finishRegistration.description': 'The smoke has cleared, and your invitation is now official. The circle awaits—tell us how we shall call you as you join us by the fire.',
   'auth.finishRegistration.invitedDescription': 'You were invited. Choose a password to sign in with next time.',
+  'auth.finishRegistration.missingName': 'Your account has no name yet. Add one to continue.',
   'auth.finishRegistration.nameLabel': 'What should we call you?',
   'auth.finishRegistration.submit': 'Finish Setup & Explore',
   'auth.finishRegistration.submitting': 'Finishing…',

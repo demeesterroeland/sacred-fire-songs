@@ -54,10 +54,21 @@ export function afterRegistrationPath(next: string | null | undefined): string {
   return isProtectedPath(pathname) || isRegistrationStep(pathname) ? '/' : safe;
 }
 
+/**
+ * `?asked=sign-in` marks the name step reached by signing in, as opposed to a sign-up or invitation link. The
+ * step then only says that the name is missing: an existing member has just verified nothing. Wording only.
+ */
+export const ASKED_PARAM = 'asked';
+export const ASKED_AT_SIGN_IN = 'sign-in';
+
 /** The address of the name step, carrying the page to return to when it is not the home page. */
-export function finishRegistrationHref(next: string | null | undefined): string {
+export function finishRegistrationHref(next: string | null | undefined, asked?: typeof ASKED_AT_SIGN_IN): string {
   const after = afterRegistrationPath(next);
-  return after === '/' ? FINISH_REGISTRATION_PATH : `${FINISH_REGISTRATION_PATH}?next=${encodeURIComponent(after)}`;
+  const query = [
+    asked ? `${ASKED_PARAM}=${asked}` : null,
+    after === '/' ? null : `next=${encodeURIComponent(after)}`,
+  ].filter(Boolean);
+  return query.length ? `${FINISH_REGISTRATION_PATH}?${query.join('&')}` : FINISH_REGISTRATION_PATH;
 }
 
 /**
@@ -82,7 +93,7 @@ export async function signInDestination(supabase: Pick<SupabaseClient, 'auth' | 
     if (!user) return target;
     const { data: profile, error } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
     if (error || !profile || profile.full_name?.trim()) return target;
-    return finishRegistrationHref(target);
+    return finishRegistrationHref(target, ASKED_AT_SIGN_IN);
   } catch {
     return target;
   }

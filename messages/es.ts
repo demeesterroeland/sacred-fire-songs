@@ -44,6 +44,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'auth.finishRegistration.emailVerified': '¡Correo verificado con éxito!',
   'auth.finishRegistration.description': 'El humo se ha disipado y tu invitación ya es oficial. El círculo te espera: dinos cómo te llamaremos al unirte a nosotros junto al fuego.',
   'auth.finishRegistration.invitedDescription': 'Te han invitado. Elige una contraseña para iniciar sesión la próxima vez.',
+  'auth.finishRegistration.missingName': 'Tu cuenta todavía no tiene nombre. Añade uno para continuar.',
   'auth.finishRegistration.nameLabel': '¿Cómo te llamamos?',
   'auth.finishRegistration.submit': 'Terminar y explorar',
   'auth.finishRegistration.submitting': 'Terminando…',

@@ -12,7 +12,7 @@ import { Flame, User, Compass, Lock } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
-import { afterRegistrationPath } from '@/lib/auth/registration';
+import { ASKED_AT_SIGN_IN, ASKED_PARAM, afterRegistrationPath } from '@/lib/auth/registration';
 import { PASSWORD_SET_FLAG, checkNewPassword, needsInvitePassword } from '@/lib/auth/invitePassword';
 
 export function FinishRegistrationForm(props: React.ComponentPropsWithoutRef<"div">) {
@@ -41,6 +41,8 @@ function FinishRegistrationFormContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
+  // Reached by signing in (an existing member without a name), not by a sign-up or invitation link.
+  const askedAtSignIn = searchParams.get(ASKED_PARAM) === ASKED_AT_SIGN_IN;
 
   useEffect(() => {
     let cancelled = false;
@@ -150,15 +152,21 @@ function FinishRegistrationFormContent({
 
         {/* Finish Registration Form */}
         <form onSubmit={handleFinishRegistration} className="space-y-6 md:space-y-8">
-          <div className="bg-surface-2 border border-line-strong p-4 rounded-control text-fg text-body font-medium text-center mb-6">
-            {t('auth.finishRegistration.emailVerified')}
-          </div>
+          {askedAtSignIn ? (
+            <p className="text-fg-muted text-sm text-center leading-relaxed">{t('auth.finishRegistration.missingName')}</p>
+          ) : (
+            <>
+              <div className="bg-surface-2 border border-line-strong p-4 rounded-control text-fg text-body font-medium text-center mb-6">
+                {t('auth.finishRegistration.emailVerified')}
+              </div>
 
-          <div className="space-y-4">
-            <p className="text-fg-muted text-sm text-center leading-relaxed">
-              {t('auth.finishRegistration.description')}
-            </p>
-          </div>
+              <div className="space-y-4">
+                <p className="text-fg-muted text-sm text-center leading-relaxed">
+                  {t('auth.finishRegistration.description')}
+                </p>
+              </div>
+            </>
+          )}
 
           <div className="space-y-1">
             <Label htmlFor="full-name" className="text-meta font-semibold text-fg-muted ml-1">{t('auth.finishRegistration.nameLabel')}</Label>

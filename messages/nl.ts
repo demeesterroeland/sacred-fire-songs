@@ -44,6 +44,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'auth.finishRegistration.emailVerified': 'E-mailadres succesvol bevestigd!',
   'auth.finishRegistration.description': 'De rook is opgetrokken en je uitnodiging is officieel. De cirkel wacht — vertel ons hoe wij jou mogen noemen terwijl je bij het vuur aanschuift.',
   'auth.finishRegistration.invitedDescription': 'Je bent uitgenodigd. Kies een wachtwoord om de volgende keer mee in te loggen.',
+  'auth.finishRegistration.missingName': 'Je account heeft nog geen naam. Vul er een in om verder te gaan.',
   'auth.finishRegistration.nameLabel': 'Hoe mogen wij je noemen?',
   'auth.finishRegistration.submit': 'Instelling voltooien & verkennen',
   'auth.finishRegistration.submitting': 'Voltooien…',
