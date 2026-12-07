@@ -56,4 +56,4 @@ Still add a changelog fragment (`/update-doc-changelog`) for each of the two doc
 - a blank line separates a new bullet from its neighbour, so later status changes of two stories are never on adjacent lines;
 - the fragments are deleted. This README stays.
 
-A fragment that cannot be applied (unknown epic, column or section, a story that already has its row or bullet) stops the release with the file name and changes nothing. `node scripts/docs/release-stories.mjs --check` lists the pending fragments; `scripts/cicd/develop2main.sh` does not promote while one is pending.
+A fragment that cannot be applied (unknown epic, column or section, a story that already has its row, or a bullet in the same section) stops the release with the file name and changes nothing. `node scripts/docs/release-stories.mjs --check` lists the pending fragments; `scripts/cicd/develop2main.sh` does not promote while one is pending.
