@@ -18,17 +18,9 @@
     ]
   },
   "unit": {
-    "count": 47,
+    "count": 39,
     "scenarios": [
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [263c0957]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [4434e3d8]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [4ed39732]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [619c34fb]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [9174672d]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: A changed playlist generates a new PDF [e97245e2]",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: An unchanged playlist reuses the previous PDF",
       "testing/bdd/features/playlists/playlist-pdf-export.feature :: Cached PDFs stay private",
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: Footer shows only the site URL and a QR code to the song",
       "testing/bdd/features/songs/song.feature :: A composition is mapped to a song with its first version",
       "testing/bdd/features/songs/song.feature :: A composition without versions maps to an empty song body",
       "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names",
