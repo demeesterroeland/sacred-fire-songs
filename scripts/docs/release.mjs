@@ -23,8 +23,14 @@ function step(script, args = [], stdout = 'inherit') {
   if (status !== 0) process.exit(status ?? 1);
 }
 
+const args = process.argv.slice(2);
+const unknown = args.find((arg) => arg !== '--dry-run');
+if (unknown !== undefined) {
+  console.error(`Unknown option: ${unknown}`);
+  process.exit(1);
+}
 // `npm run docs:release --dry-run`, without the `--`: npm takes the option itself and still runs the script.
-const dryRun = process.argv.slice(2).includes('--dry-run') || process.env.npm_config_dry_run === 'true';
+const dryRun = args.includes('--dry-run') || process.env.npm_config_dry_run === 'true';
 
 if (dryRun) {
   for (const script of ['release-stories.mjs', 'release-changelogs.mjs', 'build-logbook.mjs']) step(script, ['--dry-run']);
