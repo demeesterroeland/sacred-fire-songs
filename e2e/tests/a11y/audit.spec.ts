@@ -651,34 +651,43 @@ test.describe('keyboard and screen reader behaviour', () => {
       await expect(heart).toHaveAttribute('aria-pressed', /true|false/);
     });
 
-    test('the recorder announces its state and every control has a name', async ({ page }) => {
+    test('the recorder announces its state and every control has a name', { tag: '@scenario:6.1.34-recorder-announces-what-does' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.song}`);
       await openPractice(page, 'record');
       await expect(page.getByText('Ready to record')).toBeVisible({ timeout: 15_000 });
       await page.getByRole('switch', { name: 'Count in 3-2-1 before recording' }).uncheck();
 
       const status = page.getByRole('status').filter({ hasText: /Ready to record|Recording\.\.\.|Recording paused|Review your recording/ });
+      // In every state, every control in the dialog has an accessible name.
+      const expectNamedControls = async (state: string) => {
+        const unnamed = await drawer(page).evaluate((root) =>
+          [...root.querySelectorAll<HTMLElement>('button, [role="button"], input:not([type="file"]), select')]
+            .filter((el) => el.offsetParent !== null && !el.closest('[inert],[aria-hidden="true"]'))
+            .filter((el) => {
+              const name = (el.getAttribute('aria-label') ?? '').trim() || (el.textContent ?? '').trim() || (el.getAttribute('title') ?? '').trim() || (el as HTMLInputElement).labels?.[0]?.textContent?.trim();
+              return !name;
+            })
+            .map((el) => el.outerHTML.slice(0, 120))
+        );
+        expect(unnamed, `controls without a name: ${state}`).toEqual([]);
+      };
+
       await expect(status).toHaveText(/Ready to record/);
+      await expectNamedControls('ready');
       await page.locator('button[title="Start recording"]').click();
       await expect(status).toHaveText(/Recording\.\.\./, { timeout: 5_000 });
+      await expectNamedControls('recording');
       await page.getByRole('button', { name: 'Pause recording' }).click();
       await expect(status).toHaveText(/Recording paused/);
+      await expectNamedControls('paused');
       await page.getByRole('button', { name: 'Resume recording' }).click();
       await expect(status).toHaveText(/Recording\.\.\./);
+      await page.getByRole('button', { name: 'Stop recording' }).click();
+      await expect(status).toHaveText(/Review your recording/);
+      await expectNamedControls('stopped');
 
-      // While recording, every button in the dialog has an accessible name.
-      const unnamed = await drawer(page).evaluate((root) =>
-        [...root.querySelectorAll<HTMLElement>('button, [role="button"], input, select')]
-          .filter((el) => el.offsetParent !== null && !el.closest('[inert],[aria-hidden="true"]'))
-          .filter((el) => {
-            const name = (el.getAttribute('aria-label') ?? '').trim() || (el.textContent ?? '').trim() || (el.getAttribute('title') ?? '').trim() || (el as HTMLInputElement).labels?.[0]?.textContent?.trim();
-            return !name;
-          })
-          .map((el) => el.outerHTML.slice(0, 120))
-      );
-      expect(unnamed).toEqual([]);
-
-      await page.locator('button[title="Cancel and discard"]').click();
+      // The take is not saved.
+      await drawer(page).getByRole('button', { name: 'Discard', exact: true }).click();
       await expect(status).toHaveText(/Ready to record/);
     });
 

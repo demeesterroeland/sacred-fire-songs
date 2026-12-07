@@ -1,7 +1,6 @@
 {
-  "count": 28,
+  "count": 27,
   "scenarios": [
-    "6.1.34-recorder-announces-what-does",
     "6.1.36-members-get-same-layout-their",
     "6.1.37-open-take-song",
     "6.1.7-lyrics-above-fold",
@@ -31,7 +30,6 @@
     "validation-2-your-recordings-card-true"
   ],
   "reasons": {
-    "6.1.34-recorder-announces-what-does": "a11y/audit.spec.ts checks the recorder states it visits. Missing: the status message when a take is stopped.",
     "6.1.36-members-get-same-layout-their": "home/grid.spec.ts covers the member grid. Missing: that 'New songs' is absent, and two rows of three on a phone.",
     "6.1.37-open-take-song": "profile/playback.spec.ts checks the address after the click (/songs/<id>?recording=<id>), not that the take is selected on the song page.",
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
