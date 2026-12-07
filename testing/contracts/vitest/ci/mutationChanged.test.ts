@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { changedInScope, changedLines, inScope } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
+import { changedInScope, changedLines, inScope, planRanges } from '../../../../scripts/cicd/lib/mutationChanged.mjs';
 import { readRepoJson } from '../../../support/workflowContract';
 
 /**
@@ -159,5 +159,48 @@ describe('mutation check on changed lines: the files of a pull request', () => {
 
   it('fails when the base ref does not exist, instead of finding nothing', () => {
     expect(() => changedInScope({ cwd: repo.dir, base: 'origin/nope', patterns: mutate })).toThrow(/origin\/nope/);
+  });
+});
+
+describe('mutation check on changed lines: what Stryker is asked to mutate', () => {
+  it('writes one `path:start-end` range per hunk', () => {
+    const plan = planRanges([
+      { file: 'lib/songs/a.ts', ranges: [[2, 2], [9, 10]] },
+      { file: 'lib/songs/b.ts', ranges: [[1, 3]] },
+    ]);
+
+    expect(plan.mutate).toEqual(['lib/songs/a.ts:2-2', 'lib/songs/a.ts:9-10', 'lib/songs/b.ts:1-3']);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.lines).toBe(6);
+  });
+
+  it('escapes the characters Stryker would read as a glob', () => {
+    expect(planRanges([{ file: 'lib/songs/[...slug] (a)*?.ts', ranges: [[1, 1]] }]).mutate).toEqual([
+      'lib/songs/[[]...slug[]] [(]a[)][*][?].ts:1-1',
+    ]);
+  });
+
+  it('says so when a file name cannot be written as a Stryker range', () => {
+    const plan = planRanges([{ file: 'lib/songs/{a,b}.ts', ranges: [[1, 2]] }]);
+
+    expect(plan.mutate).toEqual([]);
+    expect(plan.skipped).toEqual([{ file: 'lib/songs/{a,b}.ts', ranges: [[1, 2]], why: 'file name' }]);
+  });
+
+  it('stops at the line limit of a very large pull request and lists what it left out', () => {
+    const plan = planRanges(
+      [
+        { file: 'lib/songs/a.ts', ranges: [[1, 4], [10, 19]] },
+        { file: 'lib/songs/b.ts', ranges: [[5, 6]] },
+      ],
+      { maxLines: 7 },
+    );
+
+    expect(plan.mutate).toEqual(['lib/songs/a.ts:1-4', 'lib/songs/a.ts:10-12']);
+    expect(plan.lines).toBe(7);
+    expect(plan.skipped).toEqual([
+      { file: 'lib/songs/a.ts', ranges: [[13, 19]], why: 'line limit' },
+      { file: 'lib/songs/b.ts', ranges: [[5, 6]], why: 'line limit' },
+    ]);
   });
 });
