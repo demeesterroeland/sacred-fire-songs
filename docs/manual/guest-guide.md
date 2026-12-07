@@ -104,7 +104,7 @@ The sign-in and sign-up pages have a **Back** link at the top left. It recording
 
 1. Tap **Sign In** → **Join the Circle** (or go to *Create Account*).
 2. Enter e-mail and a password (twice) → **Create Account**.
-3. Check your e-mail and click the link.
+3. Check your e-mail and open the link in the same browser. Opened it on another device? Sign in there with your e-mail and password.
 4. On *Welcome at the Fire* enter the name others will see → **Finish Setup & Explore**.
 
 ## Signing in
