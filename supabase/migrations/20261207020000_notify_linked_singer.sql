@@ -9,6 +9,21 @@ ALTER TABLE public.notifications
   CHECK (type IN ('recording_shared', 'link_suggestion_accepted', 'link_suggestion_declined', 'credited_singer_linked', 'added_as_singer')) NOT VALID;
 ALTER TABLE public.notifications VALIDATE CONSTRAINT notifications_type_check;
 
+-- The limit: one such notification per owner and singer per 24 hours, so removing and adding somebody again
+-- (or adding them to many recordings one by one) cannot fill their bell. It has its own record because the
+-- singer may dismiss notifications. Private: only the trigger and the functions below read and write it.
+CREATE TABLE IF NOT EXISTS public.singer_notice_log (
+  owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  singer_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  notified_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, singer_id)
+);
+CREATE INDEX IF NOT EXISTS idx_singer_notice_log_singer ON public.singer_notice_log (singer_id);
+
+ALTER TABLE public.singer_notice_log ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.singer_notice_log FROM PUBLIC, anon, authenticated, service_role;
+SELECT public.fn_suspension_write_guard_policies('public.singer_notice_log');
+
 -- One place for every way a link comes about: an owner picks the account (app or direct API call) or the
 -- confirmation of an address links the recordings that credit it (fn_link_credited_recordings). A statement
 -- trigger, so the recordings of one owner that are linked at once give ONE notification.
@@ -38,6 +53,25 @@ BEGIN
     RETURN NULL;
   END IF;
 
+  WITH linked AS (
+    SELECT ur.singer_profile_id AS singer_id,
+           ur.user_id AS owner_id,
+           count(*)::integer AS recording_count,
+           CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
+      FROM public.user_recordings ur
+      LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
+     WHERE ur.id = ANY (v_ids)
+       -- Nobody is told about their own choice.
+       AND ur.singer_profile_id <> ur.user_id
+     GROUP BY ur.singer_profile_id, ur.user_id
+  ), due AS (
+    -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
+    INSERT INTO public.singer_notice_log AS log (owner_id, singer_id)
+    SELECT l.owner_id, l.singer_id FROM linked l ORDER BY l.owner_id, l.singer_id
+    ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
+      WHERE log.notified_at <= now() - interval '24 hours'
+    RETURNING log.owner_id, log.singer_id
+  )
   INSERT INTO public.notifications (user_id, actor_id, type, metadata)
   SELECT l.singer_id,
          l.owner_id,
@@ -49,18 +83,8 @@ BEGIN
            -- The song is named when all of these recordings are of one song that the singer may open.
            'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
          ))
-    FROM (
-      SELECT ur.singer_profile_id AS singer_id,
-             ur.user_id AS owner_id,
-             count(*)::integer AS recording_count,
-             CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
-        FROM public.user_recordings ur
-        LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
-       WHERE ur.id = ANY (v_ids)
-         -- Nobody is told about their own choice.
-         AND ur.singer_profile_id <> ur.user_id
-       GROUP BY ur.singer_profile_id, ur.user_id
-    ) l
+    FROM linked l
+    JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
     JOIN public.profiles p ON p.id = l.owner_id
     LEFT JOIN public.compositions c
       ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
