@@ -34,9 +34,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
-  AND has_function_privilege('service_role', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE'),
   'fn_process_singer_invite: only the server role can execute it'
 );
 
@@ -57,7 +57,7 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM pg_proc p, LATERAL aclexplode(p.proacl) a
-    WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+    WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean, boolean)'::regprocedure,
                     'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
                     'public.own_recording_singer_invited(uuid[])'::regprocedure)
       AND a.grantee = 0
@@ -68,7 +68,7 @@ SELECT ok(
 SELECT ok(
   (SELECT bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=""'])
    FROM pg_proc p
-   WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+   WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean, boolean)'::regprocedure,
                    'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
                    'public.own_recording_singer_invited(uuid[])'::regprocedure)),
   'all three functions are SECURITY DEFINER with an empty search_path'

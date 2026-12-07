@@ -36,6 +36,8 @@ services:
       - SMTP_USER=${SMTP_USER:-}
       - SMTP_PASS=${SMTP_PASS:-}
       - SMTP_FROM=${SMTP_FROM:-}
+      # true only on a test server: + aliases of one mailbox each get a singer invitation (#880).
+      - INVITE_PLUS_ALIASES_SEPARATELY=${INVITE_PLUS_ALIASES_SEPARATELY:-false}
       - OPERATOR_NAME=${OPERATOR_NAME:-}
       - OPERATOR_CONTACT_EMAIL=${OPERATOR_CONTACT_EMAIL:-}
       - MCP_ENABLED=${MCP_ENABLED:-}

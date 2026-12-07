@@ -487,6 +487,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Invitación pendiente',
   'recording.attribution.by': 'Cantante: {name}',
   'recording.attribution.success': 'Cantante guardado.',
+  'recording.attribution.inviteNotSent': "Cantante guardado, pero no se envió ninguna invitación por correo. Esto puede pasar si la dirección ya fue invitada en los últimos 30 días. El cantante puede registrarse igualmente con esta dirección; entonces la grabación se vincula a su cuenta.",
   'recording.attribution.removeSuccess': 'Cantante quitado.',
   'recording.attribution.error': 'No se pudo guardar el cantante.',
   "recording.attribution.changedMeanwhile": "Mientras tanto, esta grabación se vinculó a un cantante, así que tus cambios no se guardaron. Abre de nuevo «¿Quién canta?» para revisarlo.",

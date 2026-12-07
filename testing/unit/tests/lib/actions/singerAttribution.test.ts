@@ -46,6 +46,7 @@ beforeEach(() => {
   process.env = { ...env, NODE_ENV: 'test' };
   delete process.env.SMTP_HOST;
   delete process.env.SITE_URL;
+  delete process.env.INVITE_PLUS_ALIASES_SEPARATELY;
   user = { id: OWNER };
   suspended = false;
   updateResult = { data: [{ id: TAKE }], error: null };
@@ -74,7 +75,7 @@ const save = (over: Record<string, unknown> = {}) =>
 
 describe('updateSingerAttribution (server action)', () => {
   it('updates only the caller\'s own take, and only while it still has the singer profile the dialog loaded', async () => {
-    expect(await save()).toEqual({ success: true });
+    expect(await save()).toMatchObject({ success: true });
     expect(updateChain.calls).toEqual([
       ['update', [{ singer_profile_id: null, singer_name: 'Ana', singer_email: 'ana@example.org' }]],
       ['eq', ['id', TAKE]],
@@ -95,17 +96,31 @@ describe('updateSingerAttribution (server action)', () => {
     expect(call[1]).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
   });
 
-  it('answers exactly the same for a stranger, a member and an over-limit save', async () => {
+  it('answers exactly the same for a stranger who was mailed and a member who was linked', async () => {
     process.env.SMTP_HOST = 'localhost';
     process.env.SITE_URL = 'https://songs.example.org';
     const answers: unknown[] = [];
-    for (const outcome of [RESERVED, { outcome: 'linked' }, { outcome: 'limit' }, { outcome: 'suppressed' }]) {
+    for (const outcome of [RESERVED, { outcome: 'linked' }]) {
       processResult = outcome;
       updateChain = undefined as unknown as ReturnType<typeof chain>;
       answers.push(await save());
     }
-    expect(answers).toEqual([{ success: true }, { success: true }, { success: true }, { success: true }]);
+    expect(answers).toEqual([{ success: true }, { success: true }]);
     expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  // #880: the owner is told that no mail went out, never why.
+  it('says that no invitation was sent, in the same words for every cause', async () => {
+    process.env.SMTP_HOST = 'localhost';
+    process.env.SITE_URL = 'https://songs.example.org';
+    const answers: unknown[] = [];
+    for (const outcome of ['limit', 'suppressed', 'skipped', 'none']) {
+      processResult = { outcome };
+      updateChain = undefined as unknown as ReturnType<typeof chain>;
+      answers.push(await save());
+    }
+    expect(answers).toEqual(Array(4).fill({ success: true, inviteNotSent: true }));
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
   it('sends the invitation with the sign-up link of the configured site, to the reserved address', async () => {
@@ -122,7 +137,7 @@ describe('updateSingerAttribution (server action)', () => {
   it('records no invitation when no mail server is configured', async () => {
     process.env.SITE_URL = 'https://songs.example.org';
     processResult = { outcome: 'skipped' };
-    expect(await save()).toEqual({ success: true });
+    expect(await save()).toEqual({ success: true, inviteNotSent: true });
     expect(adminRpc).toHaveBeenCalledWith('fn_process_singer_invite', { p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
     expect(sendMail).not.toHaveBeenCalled();
   });
@@ -134,6 +149,22 @@ describe('updateSingerAttribution (server action)', () => {
     await save();
     expect(adminRpc).toHaveBeenCalledWith('fn_process_singer_invite', { p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  // #880: a test server may count user+1@x and user+2@x as different addresses.
+  it('counts + aliases separately only when the server is set to exactly "true"', async () => {
+    const args = async (value?: string) => {
+      adminRpc.mockClear();
+      updateChain = undefined as unknown as ReturnType<typeof chain>;
+      if (value === undefined) delete process.env.INVITE_PLUS_ALIASES_SEPARATELY;
+      else process.env.INVITE_PLUS_ALIASES_SEPARATELY = value;
+      await save({ separateAliases: true, p_separate_aliases: true });
+      return adminRpc.mock.calls.find(([fn]) => fn === 'fn_process_singer_invite')![1];
+    };
+    expect(await args('true')).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false, p_separate_aliases: true });
+    for (const value of [undefined, '', 'false', '1']) {
+      expect(await args(value)).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
+    }
   });
 
   it('refuses a request without a session', async () => {

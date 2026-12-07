@@ -13,7 +13,7 @@ const en = DICTIONARIES.en as Record<string, string>;
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({ t: (k: string) => en[k] ?? k }),
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 
 const rehearsal = vi.hoisted(() => ({
   searchUsersForSharing: vi.fn(),
@@ -124,6 +124,37 @@ describe('RecordingAttributionModal: saving', () => {
     open(unlinked);
     fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(en['errors.auth.accountSuspended']));
+  });
+});
+
+// #880: the owner is warned when no invitation went out.
+describe('RecordingAttributionModal: no invitation was sent', () => {
+  const saveWithAddress = () => {
+    fireEvent.change(screen.getByLabelText(en['recording.attribution.emailPlaceholder']), { target: { value: 'ana@example.org' } });
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
+  };
+
+  it('warns instead of only saying "Singer saved", leaves time to read it, and closes the dialog', async () => {
+    singer.updateSingerAttribution.mockResolvedValue({ success: true, inviteNotSent: true });
+    const { onClose, onAttributionUpdated } = open(unlinked);
+    saveWithAddress();
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith(en['recording.attribution.inviteNotSent'], { duration: 12_000 }));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(onAttributionUpdated).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('says that the singer is saved, that no e-mail was sent, and what the singer can do', () => {
+    expect(en['recording.attribution.inviteNotSent']).toMatch(/singer saved/i);
+    expect(en['recording.attribution.inviteNotSent']).toMatch(/no invitation/i);
+    expect(en['recording.attribution.inviteNotSent']).toMatch(/sign up/i);
+  });
+
+  it('does not warn after a normal save', async () => {
+    open(unlinked);
+    saveWithAddress();
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 });
 

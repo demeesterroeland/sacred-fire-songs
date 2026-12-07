@@ -487,6 +487,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Uitnodiging in behandeling',
   'recording.attribution.by': 'Zanger: {name}',
   'recording.attribution.success': 'Zanger opgeslagen.',
+  'recording.attribution.inviteNotSent': "Zanger opgeslagen, maar er is geen uitnodiging per e-mail verstuurd. Dat kan gebeuren als het adres de afgelopen 30 dagen al is uitgenodigd. De zanger kan zich nog steeds met dit adres registreren; de opname wordt dan gekoppeld.",
   'recording.attribution.removeSuccess': 'Zanger verwijderd.',
   'recording.attribution.error': 'Opslaan van de zanger mislukt.',
   "recording.attribution.changedMeanwhile": "Deze opname is intussen aan een zanger gekoppeld, daarom zijn je wijzigingen niet opgeslagen. Open ‘Wie zingt er?’ opnieuw om het te controleren.",

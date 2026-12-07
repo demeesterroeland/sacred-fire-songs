@@ -113,8 +113,10 @@ Without the tick the button stays grey and the recording stays private. **Cancel
 
 If you type an e-mail address and nobody has an account with it, the app sends that address **one** e-mail that invites the person to sign up, with a link to the normal sign-up page. The e-mail names you (by your name, if you have set one) and the song. It never contains an e-mail address or the recording, and it says why it was sent and that it can be ignored. No account is created for the person. The singer is always saved, whatever happens to the e-mail.
 
+If no e-mail goes out, you see a warning after saving. It does not say why; the reasons are below. Tell the singer yourself: when they sign up with this address, the recording is linked to them all the same.
+
 - You can send at most **5 invitations a day**. A lookup of an address of someone who already has an account counts as one too.
-- An address is invited **once in 30 days**, whoever credits it. A tag such as `+choir` does not make it a new address. Another member may have invited the address already: then no second e-mail goes out, and the recording looks the same to you as if it had.
+- An address is invited **once in 30 days**, whoever credits it. A tag such as `+choir` does not make it a new address. Another member may have invited the address already: then no second e-mail goes out, you see the warning, and the recording shows *Pending invite*.
 - If the address already belongs to a member, the recording is linked to them at once and no e-mail is sent. If the mail server is not set up, nothing is sent, and the recording shows *Singer has no account*.
 - Only a name or title with letters is used in the e-mail. A name that looks like a link, an e-mail address or a long number, and a name written like `St.Germain` or `J.Smith` (no space after the dot), is replaced by neutral wording ("A member", "a song"). Write `St. Germain` or `J. Smith` with a space to keep the name.
 - Only one plain address is used. A value such as `<a@b.org>` or two addresses separated by a comma is saved as typed, but nobody is invited.

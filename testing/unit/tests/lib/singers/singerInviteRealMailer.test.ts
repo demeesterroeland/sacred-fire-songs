@@ -81,7 +81,7 @@ describe('the invitation against a real mailer and a fake SMTP server', () => {
     'leaves the record reserved when the connection %ss after the whole message was received',
     async (mode) => {
       const { result, finishCalls } = await inviteVia(mode);
-      expect(result).toEqual({ success: true, invite: 'send_unclear' });
+      expect(result).toEqual({ success: true, invite: 'send_unclear', inviteNotSent: true });
       expect(finishCalls).toEqual([]);
     },
     30_000,
@@ -89,19 +89,19 @@ describe('the invitation against a real mailer and a fake SMTP server', () => {
 
   it('leaves the record reserved when the server never greets (a connect or greeting timeout cannot be told from a later one)', async () => {
     const { result, finishCalls } = await inviteVia('nogreeting');
-    expect(result).toEqual({ success: true, invite: 'send_unclear' });
+    expect(result).toEqual({ success: true, invite: 'send_unclear', inviteNotSent: true });
     expect(finishCalls).toEqual([]);
   }, 30_000);
 
   it.each(['refused', 'rcpt5xx', 'data5xx', 'data4xx'] as const)('records the invitation as failed when %s (the server did not take the mail)', async (mode) => {
     const { result, finishCalls } = await inviteVia(mode);
-    expect(result).toEqual({ success: true, invite: 'send_failed' });
+    expect(result).toEqual({ success: true, invite: 'send_failed', inviteNotSent: true });
     expect(finishCalls).toEqual([{ fn: 'fn_finish_singer_invite', args: { p_invitation_id: RESERVED.invitation_id, p_sent: false } }]);
   }, 30_000);
 
   it('records the invitation as sent when the server accepts it', async () => {
     const { result, finishCalls } = await inviteVia('accept');
-    expect(result).toEqual({ success: true, invite: 'sent' });
+    expect(result).toEqual({ success: true, invite: 'sent', inviteNotSent: false });
     expect(finishCalls).toEqual([{ fn: 'fn_finish_singer_invite', args: { p_invitation_id: RESERVED.invitation_id, p_sent: true } }]);
   }, 30_000);
 });
