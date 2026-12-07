@@ -93,3 +93,17 @@ blocked() {
   hook mcp__github__search_code '{"q":"forbidden-example-host"}'
   [ "$status" -eq 0 ]
 }
+
+@test "hook: options between gh or git and the subcommand do not hide it" {
+  hook Bash '{"command":"gh -R owner/repo pr comment 1 --body forbidden-example-host"}'
+  blocked
+  hook Bash '{"command":"git -C some/worktree tag -a v1 -m forbidden-example-host"}'
+  blocked
+  hook PowerShell '{"command":"& gh.exe issue create --body forbidden-example-host"}'
+  blocked
+}
+
+@test "hook: commands that publish nothing pass" {
+  hook Bash '{"command":"curl https://forbidden-example-host/"}'
+  [ "$status" -eq 0 ]
+}
