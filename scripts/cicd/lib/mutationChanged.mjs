@@ -95,3 +95,41 @@ export function planRanges(changed, { maxLines = MAX_LINES } = {}) {
   }
   return plan;
 }
+
+const UNCAUGHT = ['Survived', 'NoCoverage'];
+const CAUGHT = ['Killed', 'Timeout'];
+const NOT_TESTABLE = ['CompileError', 'RuntimeError', 'Ignored'];
+
+/** The code of a report location (1-based lines and columns, end column exclusive). */
+function slice(lines, { start, end }) {
+  const part = lines.slice(start.line - 1, end.line);
+  part[part.length - 1] = part.at(-1).slice(0, end.column - 1);
+  part[0] = part[0].slice(start.column - 1);
+  return part.join('\n');
+}
+
+/** From a Stryker JSON report: the mutants no test caught, and how many were tested at all. */
+export function uncaughtMutants(report) {
+  const uncaught = [];
+  let tested = 0;
+  for (const [file, { source, mutants }] of Object.entries(report.files)) {
+    const lines = source.split(/\r?\n/);
+    for (const { status, replacement, location } of mutants) {
+      // Anything else (Pending, or a status of a newer version) would pass for "caught".
+      if (![...UNCAUGHT, ...CAUGHT, ...NOT_TESTABLE].includes(status)) throw new Error(`The report has a mutant with status ${status}`);
+      if (NOT_TESTABLE.includes(status)) continue;
+      tested += 1;
+      if (!UNCAUGHT.includes(status)) continue;
+      uncaught.push({
+        file,
+        line: location.start.line,
+        endLine: location.end.line,
+        original: slice(lines, location),
+        mutated: replacement ?? '',
+        status,
+      });
+    }
+  }
+  uncaught.sort((a, b) => (a.file === b.file ? a.line - b.line || a.endLine - b.endLine : a.file < b.file ? -1 : 1));
+  return { uncaught, tested };
+}
