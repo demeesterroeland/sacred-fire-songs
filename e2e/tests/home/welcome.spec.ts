@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { listedSongIds, publicSongIdsContaining } from '../../fixtures/songList';
+import { listedSong, listedSongIds, publicSongIdsContaining } from '../../fixtures/songList';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -54,10 +54,10 @@ test.describe('guest', () => {
     await expect(page).toHaveURL(/\/songs\?search=agua/);
 
     // The list shows only songs that contain the term, with the seeded matches and without the seeded non-matches.
-    const list = page.getByTestId('song-list');
-    await expect(list.getByTestId('song-row').filter({ hasText: 'Aguita de la Vida' })).toHaveCount(1);
-    await expect(list.getByTestId('song-row').filter({ hasText: 'Agüita que Vienes' })).toHaveCount(1);
-    await expect(list.getByTestId('song-row').filter({ hasText: 'Test Key Capo' })).toHaveCount(0);
+    // Seeded: "agua" in a title, "agua" only in the lyrics, and no "agua" at all.
+    await expect(listedSong(page, 'Espíritu del agua')).toHaveCount(1);
+    await expect(listedSong(page, 'Pachamama')).toHaveCount(1);
+    await expect(listedSong(page, 'Test Key Capo')).toHaveCount(0);
     const listed = await listedSongIds(page);
     const matching = await publicSongIdsContaining('agua');
     expect(listed.filter((id) => !matching.has(id)), 'listed songs that do not contain "agua"').toEqual([]);

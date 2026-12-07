@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import pg from 'pg';
 
 /**
@@ -6,6 +6,13 @@ import pg from 'pg';
  * (#838). The oracle is a database query, not the app's own search code.
  */
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+
+/** The rows of the song list with exactly this title. */
+export const listedSong = (page: Page, title: string): Locator =>
+  page
+    .getByTestId('song-list')
+    .getByTestId('song-row')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 /** The ids of the songs in the list, from the link of each row. */
 export async function listedSongIds(page: Page): Promise<string[]> {

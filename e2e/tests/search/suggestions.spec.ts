@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { listedSongIds, publicSongIdsInCategory } from '../../fixtures/songList';
+import { listedSong, listedSongIds, publicSongIdsInCategory } from '../../fixtures/songList';
 
 /**
  * Story 6.1.29 / G7.1 (#413): recent searches and category chips when the search field is focused.
@@ -81,9 +81,8 @@ test('category chips narrow the song list and show the selected one', { tag: '@s
   await expect(panel(page)).toHaveCount(0);
 
   // The list is narrowed to the category: only Nature songs, with a seeded one and without a seeded other one.
-  const list = page.getByTestId('song-list');
-  await expect(list.getByTestId('song-row').filter({ hasText: 'Morning Sunrise' })).toHaveCount(1);
-  await expect(list.getByTestId('song-row').filter({ hasText: 'Test Song' })).toHaveCount(0);
+  await expect(listedSong(page, 'Morning Sunrise')).toHaveCount(1);
+  await expect(listedSong(page, 'Test Song')).toHaveCount(0);
   const listed = await listedSongIds(page);
   const inNature = await publicSongIdsInCategory('nature');
   expect(listed.filter((id) => !inNature.has(id)), 'listed songs outside Nature').toEqual([]);
