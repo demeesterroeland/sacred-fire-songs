@@ -14,8 +14,9 @@ import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
  *  - the attribution is saved first and always stays saved: a limit, a missing mail server or a failed
  *    send never undoes it. The save only happens while the take still has the singer profile the dialog
  *    loaded, so a link made in the meantime (Story 3.6.8, #675) is not undone;
- *  - the invitation step is best effort and answers the browser nothing about its outcome: the response is
- *    the same for a stranger, a member (linked, no mail), a limit and a failed send;
+ *  - the invitation step is best effort. The browser only learns whether the owner should be warned that no
+ *    invitation went out (`inviteNotSent`, #880), never why: a limit, an address that was invited before, a
+ *    suspended account and a failed send give the same answer, and so do a mailed stranger and a linked member;
  *  - the database function decides atomically (limits, member lookup, record); this code only sends the
  *    mail it reserved, and then records how that ended;
  *  - an e-mail address is never logged: failures are logged with a code only.
@@ -62,12 +63,18 @@ export interface SingerAttributionInput {
 }
 
 export type SingerAttributionResult =
-  | { success: true; invite: string }
+  | { success: true; invite: string; inviteNotSent: boolean }
   | { success: false; error: string };
 
 export const NAME_MAX = 200;
 export const EMAIL_MAX = 254;
 const DEFAULT_SEND_TIMEOUT_MS = 20_000;
+
+/**
+ * Outcomes that need no warning: the mail went out, the singer is a member (linked), or this singer was already
+ * invited for this recording. Everything else, also an outcome added later, warns.
+ */
+const NO_WARNING = new Set(['sent', 'linked', 'unchanged']);
 
 const defaultLog = (message: string, detail?: string) => console.error('[singerInvite]', message, detail ?? '');
 
@@ -142,8 +149,9 @@ export async function saveSingerAttribution(deps: SingerAttributionDeps, input: 
       : { success: false, error: 'Take not found.' };
   }
 
-  if (!email || profileId) return { success: true, invite: 'none' };
-  return { success: true, invite: await inviteStep(deps, user.id, input.recordingId) };
+  if (!email || profileId) return { success: true, invite: 'none', inviteNotSent: false };
+  const invite = await inviteStep(deps, user.id, input.recordingId);
+  return { success: true, invite, inviteNotSent: !NO_WARNING.has(invite) };
 }
 
 async function inviteStep(deps: SingerAttributionDeps, userId: string, recordingId: string): Promise<string> {

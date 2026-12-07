@@ -15,8 +15,9 @@ import { saveSingerAttribution, type SingerAttributionDeps } from '@/lib/singers
  * the invitation needs the secret-key client and must be decided on the server. The rules live in
  * `lib/singers/singerInvite.ts`; this file only builds the services (session, secret-key client, mailer).
  *
- * What the browser gets back is `{ success }` or a short error, never what became of the invitation: a
- * stranger, a member (linked, no mail), a daily limit and a failed send all look the same.
+ * What the browser gets back is `{ success }` or a short error, plus `inviteNotSent` when the owner must be
+ * warned that no invitation went out (#880). It never says why: a daily limit, an address that was invited
+ * before and a failed send look the same, and so do a mailed stranger and a linked member.
  */
 
 const asId = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 && v.length <= 64 ? v : null);
@@ -32,7 +33,7 @@ export async function updateSingerAttribution(
     /** Leave out (undefined) to keep the stored address. */
     singerEmail?: string | null;
   },
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; inviteNotSent?: true }> {
   const id = asId(recordingId);
   if (!id) return { success: false, error: 'Take not found.' };
 
@@ -77,5 +78,6 @@ export async function updateSingerAttribution(
     singerName: asText(a.singerName),
     singerEmail: a.singerEmail === undefined ? undefined : asText(a.singerEmail),
   });
-  return result.success ? { success: true } : { success: false, error: result.error };
+  if (!result.success) return { success: false, error: result.error };
+  return result.inviteNotSent ? { success: true, inviteNotSent: true } : { success: true };
 }
