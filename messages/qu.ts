@@ -60,6 +60,9 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'auth.error.title': 'Imapas pantarqan',
   'auth.error.default': 'Yaykuyninchispi pantasqa tarikurqan. Ama hina kaspa, musuqmanta ruway.',
   'auth.error.inviteExpired': "Kay invitacion link wañusqañam, icha ñam llamkachisqañam. Huk kamachiqmanta musuq invitacionta mañakuy. Yaykuna simiykita akllarqankiña chayqa, yaykuy.",
+  'auth.error.signUpTitle': "Qatipanaykipaq yaykuy",
+  'auth.error.signUpMayBeConfirmed': "Kay t'inkiqa manam kaypi yaykuchisunkichu. Ichapas correo direccionniykiqa takyachisqaña. Yaykuyta munaykachay. Mana atispaqa, musuq t'inkita chaskinaykipaq musuqmanta qillqakuy.",
+  'auth.error.signUpLinkUsed': "Kay qillqakuy t'inkiqa tukusqaña utaq llamk'achisqaña. Ñawpaqta yaykuyta munaykachay: ichapas correo direccionniykiqa takyachisqaña. Mana atispaqa, musuq t'inkita chaskinaykipaq musuqmanta qillqakuy.",
   'auth.error.backToLogin': 'Yaykuyman kutiy',
 
   'auth.signUpSuccess.title': 'Correoykita qhaway',

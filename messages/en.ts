@@ -54,6 +54,9 @@ const en = {
   'auth.error.title': 'Something went wrong',
   'auth.error.default': 'We encountered an error during authentication. Please try again.',
   'auth.error.inviteExpired': "This invitation link has expired or was already used. Ask an administrator to send you a new invitation. If you already chose a password, sign in instead.",
+  'auth.error.signUpTitle': "Sign in to continue",
+  'auth.error.signUpMayBeConfirmed': "This link could not sign you in here. Your address may already be confirmed. Try signing in. If you cannot sign in, sign up again to get a new link.",
+  'auth.error.signUpLinkUsed': "This sign-up link has expired or was already used. Try signing in first: your address may already be confirmed. If you cannot sign in, sign up again to get a new link.",
   'auth.error.backToLogin': 'Back to Login',
 
   'auth.signUpSuccess.title': 'Check your email',

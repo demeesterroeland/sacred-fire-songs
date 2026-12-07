@@ -56,6 +56,9 @@ const it: Partial<Record<TranslationKey, string>> = {
   'auth.error.title': 'Qualcosa è andato storto',
   'auth.error.default': "Si è verificato un errore durante l'autenticazione. Riprova.",
   'auth.error.inviteExpired': "Questo link di invito è scaduto o è già stato usato. Chiedi a un amministratore di inviarti un nuovo invito. Se hai già scelto una password, accedi.",
+  'auth.error.signUpTitle': "Accedi per continuare",
+  'auth.error.signUpMayBeConfirmed': "Questo link non ha potuto farti accedere qui. Il tuo indirizzo potrebbe essere già confermato. Prova ad accedere. Se non riesci, registrati di nuovo per ricevere un nuovo link.",
+  'auth.error.signUpLinkUsed': "Questo link di registrazione è scaduto o è già stato usato. Prova prima ad accedere: il tuo indirizzo potrebbe essere già confermato. Se non riesci, registrati di nuovo per ricevere un nuovo link.",
   'auth.error.backToLogin': "Torna all'accesso",
 
   'auth.signUpSuccess.title': 'Controlla la tua email',

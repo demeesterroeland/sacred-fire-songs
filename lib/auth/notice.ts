@@ -36,9 +36,22 @@ export { errorKeyForCode };
  */
 export const INVITE_FLOW = 'invite';
 
-/** The sentence for an error page address: a known code, worded for the invitation when that link expired. */
+/** A sign-up confirmation link: its error page sends the person to sign-in first (#715). */
+export const SIGNUP_FLOW = 'signup';
+
+/** Failures of a sign-up link that say something else than "try signing in": their own sentence stays. */
+const SIGNUP_OWN_SENTENCE: ReadonlySet<string> = new Set(['over_request_rate_limit', 'over_email_send_rate_limit', 'user_banned']);
+
+/**
+ * The sentence for an error page address: a known code, worded for the invitation when that link expired, and
+ * for a sign-up link always with the way out (sign in first). A sign-up link that could not be exchanged says
+ * the address *may* be confirmed: from a code alone the app cannot know.
+ */
 export function errorKeyForRedirect(code: unknown, flow: unknown): TranslationKey {
   if (code === 'otp_expired' && flow === INVITE_FLOW) return 'auth.error.inviteExpired';
+  if (flow === SIGNUP_FLOW && !(typeof code === 'string' && SIGNUP_OWN_SENTENCE.has(code))) {
+    return code === 'otp_expired' || code === 'flow_state_expired' ? 'auth.error.signUpLinkUsed' : 'auth.error.signUpMayBeConfirmed';
+  }
   return errorKeyForCode(code);
 }
 
@@ -48,9 +61,6 @@ export function knownAuthCode(error: unknown): string | null {
   const code = (error as { code?: unknown }).code;
   return isKnownErrorCode(code) ? code : null;
 }
-
-/** A sign-up confirmation link: its error page sends the person to sign-in first (#715). */
-export const SIGNUP_FLOW = 'signup';
 
 /**
  * The address of the error page, with a known code when there is one, and the kind of link when it is an invitation

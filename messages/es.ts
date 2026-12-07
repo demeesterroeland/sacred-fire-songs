@@ -56,6 +56,9 @@ const es: Partial<Record<TranslationKey, string>> = {
   'auth.error.title': 'Algo salió mal',
   'auth.error.default': 'Encontramos un error durante la autenticación. Inténtalo de nuevo.',
   'auth.error.inviteExpired': "Este enlace de invitación ha caducado o ya se usó. Pide a un administrador que te envíe una nueva invitación. Si ya elegiste una contraseña, inicia sesión.",
+  'auth.error.signUpTitle': "Inicia sesión para continuar",
+  'auth.error.signUpMayBeConfirmed': "Este enlace no pudo iniciar tu sesión aquí. Puede que tu dirección ya esté confirmada. Intenta iniciar sesión. Si no puedes, regístrate de nuevo para recibir otro enlace.",
+  'auth.error.signUpLinkUsed': "Este enlace de registro ha caducado o ya se usó. Intenta primero iniciar sesión: puede que tu dirección ya esté confirmada. Si no puedes, regístrate de nuevo para recibir otro enlace.",
   'auth.error.backToLogin': 'Volver a iniciar sesión',
 
   'auth.signUpSuccess.title': 'Revisa tu correo',
