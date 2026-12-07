@@ -47,12 +47,11 @@ const take: UserRecording = {
 const refused = { data: null, error: { name: 'StorageApiError', status: 400, statusCode: '404' } };
 
 function Probe({ recording }: { recording: UserRecording }) {
-  const { handleTogglePlay, activePlaybackId, lastUnavailable } = useAudio();
+  const { handleTogglePlay, activePlaybackId } = useAudio();
   return (
     <>
       <button onClick={() => void handleTogglePlay(recording, recording.audioUrl)}>play</button>
       <p data-testid="active">{activePlaybackId ?? 'none'}</p>
-      <p data-testid="gone">{lastUnavailable?.id ?? 'none'}</p>
     </>
   );
 }
@@ -60,6 +59,7 @@ function Probe({ recording }: { recording: UserRecording }) {
 function setup(recording: UserRecording = take) {
   const client = new QueryClient();
   client.setQueryData(['song-recordings', 'v1'], [take, { ...take, id: 'r2' }]);
+  client.setQueryData(['profile-recording-ids', 'singer'], ['r1', 'r2']);
   render(
     <QueryClientProvider client={client}>
       <AudioProvider>
@@ -103,8 +103,8 @@ describe('AudioProvider access check', () => {
     await press();
     expect(elements[0].log).not.toContain('play');
     expect(screen.getByTestId('active').textContent).toBe('none');
-    expect(screen.getByTestId('gone').textContent).toBe('r1');
     expect(listed(client)).toEqual(['r2']);
+    expect(client.getQueryData(['profile-recording-ids', 'singer'])).toEqual(['r2']);
     expect(toastError.mock.calls[0][0]).toBe('rehearsal.recording.unavailable');
   });
 
@@ -113,7 +113,6 @@ describe('AudioProvider access check', () => {
     const client = setup();
     await press();
     expect(listed(client)).toEqual(['r1', 'r2']);
-    expect(screen.getByTestId('gone').textContent).toBe('none');
     expect(toastError.mock.calls[0][0]).toBe('rehearsal.recording.loadFailed');
   });
 
@@ -148,6 +147,6 @@ describe('lock screen and headset buttons', () => {
     await act(async () => handlers.play?.());
     expect(sign).toHaveBeenCalledTimes(2);
     expect(elements[0].log).not.toContain('play');
-    expect(screen.getByTestId('gone').textContent).toBe('r1');
+    expect(screen.getByTestId('active').textContent).toBe('none');
   });
 });
