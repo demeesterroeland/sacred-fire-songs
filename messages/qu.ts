@@ -100,6 +100,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Cuenta',
+  'userMenu.profile': "Ñuqap profilniy",
   'userMenu.settings': 'Cuenta configuración',
   'userMenu.favorites': 'Munasqaykikuna',
   'userMenu.drafts': "Pakasqa takiykikuna",
@@ -1446,6 +1447,10 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "{source}paq willasqayki mana chaskisqa karqan: {reason}.",
   "notifications.creditedSingerLinked": "{singer} yaykurqan, profilninqa grabaciónniykiwan tinkisqa.",
   "notifications.creditedSingerLinkedMany": "{singer} yaykurqan, profilninqa {count} grabaciónniykikunawan tinkisqa.",
+  "notifications.addedAsSinger": "{actor} huk grabacionpi takiq hina yapasunki.",
+  "notifications.addedAsSingerSong": "{actor} \"{song}\" takipa grabacionninpi takiq hina yapasunki.",
+  "notifications.addedAsSingerMany": "{actor} {count} grabacionkunapi takiq hina yapasunki.",
+  "notifications.addedAsSingerManySong": "{actor} \"{song}\" takipa {count} grabacionninkunapi takiq hina yapasunki.",
   "errors.auth.accountSuspended": "Kay yanapakuq huñu harkasqa kachkan. Pantasqa kasqanta yuyaspaykiqa, kamachiqwan rimay.",
   "auth.notice.accountSuspended": "Yanapakuq huñuyki harkasqa kachkan. Pantasqa kasqanta yuyaspaykiqa, kamachiqwan rimay.",
   "auth.notice.passwordChangeRequired": "Huk kutilla llamk'achiy contraseñawan yaykurqanki. Puriyta munaspaqa, qanpa contraseñaykita akllay.",
@@ -1469,6 +1474,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Kutichiy",
   "admin.suspend.suspended": "Huñu harkasqa.",
   "admin.suspend.reactivated": "Huñu kutichisqa.",
+  "admin.suspend.reactivatedNotLinked": "Huñu kutichisqa, ichaqa kay correoyuq grabacionkunata mana tinkuchiyta atikurqanchu. Huktawan atipanapaq, huñuta harkaspa kutichiy.",
   "admin.suspend.error.notAdmin": "Kamachiqkunallam huñuta harkayta icha kutichiyta atinku.",
   "admin.suspend.error.notConfigured": "Kay servidorpi harkayqa manaraq churasqachu (servidorpa pakasqa llavenqa pisin). Mana imapas tikrasqachu.",
   "admin.suspend.error.self": "Quqpa huñuykita mana harkayta atinkichu.",

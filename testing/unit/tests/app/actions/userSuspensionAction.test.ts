@@ -17,13 +17,15 @@ const MEMBER = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13';
 
 let rpc: ReturnType<typeof vi.fn>;
 let updateUserById: ReturnType<typeof vi.fn>;
+let adminRpc: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
   rpc = vi.fn(async () => ({ data: null, error: null }));
   updateUserById = vi.fn(async () => ({ error: null }));
+  adminRpc = vi.fn(async () => ({ data: null, error: null }));
   createClient.mockResolvedValue({ rpc });
-  createAdminClient.mockReturnValue({ auth: { admin: { updateUserById } } });
+  createAdminClient.mockReturnValue({ auth: { admin: { updateUserById } }, rpc: adminRpc });
   checkAdminAccess.mockResolvedValue({ authorized: true, user: { id: ADMIN }, profile: null });
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -58,6 +60,12 @@ describe('suspendUserAction / reactivateUserAction', () => {
   it('reactivates as an admin', async () => {
     expect(await reactivateUserAction(MEMBER)).toEqual({ ok: true });
     expect(updateUserById).toHaveBeenCalledWith(MEMBER, { ban_duration: 'none' });
+    expect(adminRpc).toHaveBeenCalledWith('fn_link_credited_recordings', { p_user_id: MEMBER });
+  });
+
+  it('passes on that the recordings could not be linked', async () => {
+    adminRpc.mockResolvedValue({ data: null, error: { code: '55P03', message: 'x' } });
+    expect(await reactivateUserAction(MEMBER)).toEqual({ ok: true, recordingsNotLinked: true });
   });
 
   it("refuses the admin's own account (the database says self) and does not ban", async () => {

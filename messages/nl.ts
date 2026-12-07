@@ -96,6 +96,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Account',
+  'userMenu.profile': "Mijn profiel",
   'userMenu.settings': 'Accountinstellingen',
   'userMenu.favorites': 'Jouw favorieten',
   'userMenu.drafts': "Mijn privéliederen",
@@ -1438,6 +1439,10 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "Je voorstel voor {source} is afgewezen: {reason}.",
   "notifications.creditedSingerLinked": "{singer} is lid geworden en gekoppeld aan je opname.",
   "notifications.creditedSingerLinkedMany": "{singer} is lid geworden en gekoppeld aan {count} van je opnames.",
+  "notifications.addedAsSinger": "{actor} heeft je als zanger toegevoegd bij een opname.",
+  "notifications.addedAsSingerSong": "{actor} heeft je als zanger toegevoegd bij een opname van \"{song}\".",
+  "notifications.addedAsSingerMany": "{actor} heeft je als zanger toegevoegd bij {count} opnames.",
+  "notifications.addedAsSingerManySong": "{actor} heeft je als zanger toegevoegd bij {count} opnames van \"{song}\".",
   "errors.auth.accountSuspended": "Dit account is geschorst. Neem contact op met een beheerder als je denkt dat dit een vergissing is.",
   "auth.notice.accountSuspended": "Je account is geschorst. Neem contact op met een beheerder als je denkt dat dit een vergissing is.",
   "auth.notice.passwordChangeRequired": "Je hebt je aangemeld met een eenmalig wachtwoord. Kies je eigen wachtwoord om verder te gaan.",
@@ -1461,6 +1466,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Heractiveren",
   "admin.suspend.suspended": "Account geschorst.",
   "admin.suspend.reactivated": "Account heractiveerd.",
+  "admin.suspend.reactivatedNotLinked": "Account heractiveerd, maar de opnames met dit e-mailadres konden niet worden gekoppeld. Schors het account en heractiveer het om het opnieuw te proberen.",
   "admin.suspend.error.notAdmin": "Alleen beheerders kunnen accounts schorsen of heractiveren.",
   "admin.suspend.error.notConfigured": "Schorsen is op deze server niet ingesteld (de geheime serversleutel ontbreekt). Er is niets gewijzigd.",
   "admin.suspend.error.self": "Je kunt je eigen account niet schorsen.",

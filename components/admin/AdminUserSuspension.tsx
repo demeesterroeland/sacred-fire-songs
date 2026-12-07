@@ -68,7 +68,8 @@ export default function AdminUserSuspension({
         : await suspendUserAction(userId, reason);
       if (result.ok) {
         setOpen(false);
-        setDone(t(suspended ? 'admin.suspend.reactivated' : 'admin.suspend.suspended'));
+        if (!suspended) setDone(t('admin.suspend.suspended'));
+        else setDone(t(result.recordingsNotLinked ? 'admin.suspend.reactivatedNotLinked' : 'admin.suspend.reactivated'));
         router.refresh();
       } else {
         setError(t(suspensionErrorKey(result.code)));

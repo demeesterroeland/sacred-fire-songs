@@ -99,6 +99,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
 
   // ─── User Menu ────────────────────────────────────────────────────────────
   'userMenu.account': 'Аккаунт',
+  'userMenu.profile': "Мой профиль",
   'userMenu.settings': 'Настройки аккаунта',
   'userMenu.favorites': 'Твоё избранное',
   'userMenu.drafts': "Мои личные песни",
@@ -1441,6 +1442,10 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "notifications.linkSuggestionDeclinedReason": "Ваше предложение для «{source}» отклонено: {reason}.",
   "notifications.creditedSingerLinked": "У {singer} теперь есть аккаунт, профиль привязан к вашей записи.",
   "notifications.creditedSingerLinkedMany": "У {singer} теперь есть аккаунт, профиль привязан к {count} вашим записям.",
+  "notifications.addedAsSinger": "{actor} указал(-а) вас исполнителем записи.",
+  "notifications.addedAsSingerSong": "{actor} указал(-а) вас исполнителем записи песни «{song}».",
+  "notifications.addedAsSingerMany": "{actor} указал(-а) вас исполнителем записей: {count}.",
+  "notifications.addedAsSingerManySong": "{actor} указал(-а) вас исполнителем записей песни «{song}»: {count}.",
   "errors.auth.accountSuspended": "Эта учётная запись заблокирована. Если это ошибка, обратитесь к администратору.",
   "auth.notice.accountSuspended": "Ваша учётная запись заблокирована. Если это ошибка, обратитесь к администратору.",
   "auth.notice.passwordChangeRequired": "Вы вошли с одноразовым паролем. Выберите собственный пароль, чтобы продолжить.",
@@ -1464,6 +1469,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Разблокировать",
   "admin.suspend.suspended": "Учётная запись заблокирована.",
   "admin.suspend.reactivated": "Учётная запись разблокирована.",
+  "admin.suspend.reactivatedNotLinked": "Учётная запись разблокирована, но записи с этим адресом электронной почты не удалось связать с ней. Чтобы повторить, заблокируйте учётную запись и разблокируйте снова.",
   "admin.suspend.error.notAdmin": "Блокировать и разблокировать учётные записи могут только администраторы.",
   "admin.suspend.error.notConfigured": "Блокировка не настроена на этом сервере (нет серверного секретного ключа). Ничего не изменено.",
   "admin.suspend.error.self": "Нельзя заблокировать собственную учётную запись.",

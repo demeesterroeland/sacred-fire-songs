@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { Bell, GitMerge, Users } from 'lucide-react';
+import { Bell, GitMerge, Mic, Users } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +20,8 @@ import {
 import { recordingPermalink } from '@/lib/songs/recordingLink';
 import { isSuggestionNotification, suggestionNotificationText } from '@/lib/songs/linkSuggestion';
 import { CREDITED_SINGER_LINKED, creditedSingerNotificationText } from '@/lib/notifications/creditedSinger';
+import { ADDED_AS_SINGER, addedAsSingerNotificationText } from '@/lib/notifications/addedAsSinger';
+import { ownProfileHref } from '@/lib/users/ownProfile';
 
 function relativeTime(iso: string, localeTag: string): string {
   const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
@@ -62,13 +64,19 @@ export function NotificationBell({ userId }: { userId: string }) {
 
   const openNotification = (n: AppNotification) => {
     void markRead(n.read_at ? [] : [n.id]);
-    if (n.recording_id) router.push(recordingPermalink(n.recording_id));
+    // Your own profile lists what you may see of the recordings; a private one is not linked to.
+    if (n.type === ADDED_AS_SINGER) router.push(ownProfileHref(userId));
+    else if (n.recording_id) router.push(recordingPermalink(n.recording_id));
     else if (n.composition_id) router.push(`/songs/${n.composition_id}`);
   };
 
   const notificationText = (n: AppNotification): string => {
     if (n.type === CREDITED_SINGER_LINKED) {
       const text = creditedSingerNotificationText(n.metadata, t('user.unnamed'));
+      return t(text.key, text.params);
+    }
+    if (n.type === ADDED_AS_SINGER) {
+      const text = addedAsSingerNotificationText(n.metadata, t('user.unnamed'));
       return t(text.key, text.params);
     }
     if (isSuggestionNotification(n.type)) {
@@ -130,6 +138,8 @@ export function NotificationBell({ userId }: { userId: string }) {
                 <span className="mt-0.5 p-1.5 rounded-full bg-surface-2 text-fg-muted shrink-0">
                   {isSuggestionNotification(n.type) ? (
                     <GitMerge className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : n.type === ADDED_AS_SINGER ? (
+                    <Mic className="w-3.5 h-3.5" aria-hidden="true" />
                   ) : (
                     <Users className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
