@@ -223,3 +223,43 @@ describe('saveSingerAttribution: telling the owner that no invitation was sent',
     expect(await saveSingerAttribution(makeWorld().deps, { ...credit, singerProfileId: 'profile-bo' })).toMatchObject({ success: true, inviteNotSent: false });
   });
 });
+
+// Story 4.6.12 (#892): the owner decides whether the singer can hear the recording.
+describe('saveSingerAttribution: letting the singer listen', () => {
+  it.each([true, false])('saves the choice (%s) together with the singer', async (singerCanListen) => {
+    const { world, deps } = makeWorld({ processResult: { outcome: 'linked' } });
+    await saveSingerAttribution(deps, { ...credit, singerCanListen });
+    expect(world.updates).toHaveLength(1);
+    expect(world.updates[0]).toMatchObject({ singer_name: 'Ana', singer_can_listen: singerCanListen });
+  });
+
+  it('leaves the stored choice alone when none was given', async () => {
+    const { world, deps } = makeWorld();
+    await saveSingerAttribution(deps, credit);
+    expect(world.updates[0]).not.toHaveProperty('singer_can_listen');
+    expect(world.endedShares).toEqual([]);
+  });
+
+  it('ends a share with the picked member when they may not listen, also one made by hand', async () => {
+    const { world, deps } = makeWorld();
+    expect(await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: false })).toMatchObject({ success: true });
+    expect(world.endedShares).toEqual([{ recordingId: TAKE_ID, profileId: 'profile-bo' }]);
+  });
+
+  it('ends no share when the member may listen', async () => {
+    const { world, deps } = makeWorld();
+    await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: true });
+    expect(world.endedShares).toEqual([]);
+  });
+
+  it('does not say "saved" when the share could not be ended', async () => {
+    const { deps } = makeWorld({ endShareFails: true });
+    expect(await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: false })).toMatchObject({ success: false });
+  });
+
+  it('says that no invitation was sent because the singer cannot hear the recording', async () => {
+    const { world, deps } = makeWorld({ processResult: { outcome: 'private' } });
+    expect(await saveSingerAttribution(deps, { ...credit, singerCanListen: false })).toMatchObject({ success: true, inviteNotSent: true, invite: 'private' });
+    expect(world.sent).toEqual([]);
+  });
+});

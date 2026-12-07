@@ -38,6 +38,8 @@ export interface WorldOptions {
   /** The first N calls of fn_finish_singer_invite fail (the status update is lost). */
   finishFailures?: number;
   sendTimeoutMs?: number;
+  /** Ending the share with the singer fails (Story 4.6.12, #892). */
+  endShareFails?: boolean;
 }
 
 export function makeWorld(options: WorldOptions = {}) {
@@ -58,6 +60,7 @@ export function makeWorld(options: WorldOptions = {}) {
     rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
     updates: [] as Array<Record<string, unknown>>,
     logs: [] as string[],
+    endedShares: [] as Array<{ recordingId: string; profileId: string }>,
   };
 
   let finishCalls = 0;
@@ -72,6 +75,11 @@ export function makeWorld(options: WorldOptions = {}) {
       take.singer_name = patch.singer_name;
       if (patch.singer_email !== undefined) take.singer_email = patch.singer_email;
       return { updated: 1, error: false };
+    },
+    endShare: async (recordingId, profileId) => {
+      if (o.endShareFails) return false;
+      world.endedShares.push({ recordingId, profileId });
+      return true;
     },
     takeExists: async (recordingId, userId) => recordingId === take.id && userId === take.user_id,
     admin: o.noAdminClient
