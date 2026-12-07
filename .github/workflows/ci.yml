@@ -37,6 +37,11 @@ jobs:
         with:
           version: 2.113.0
       - run: npm ci
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
       - name: Start local Supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Reset database and seed fixtures
