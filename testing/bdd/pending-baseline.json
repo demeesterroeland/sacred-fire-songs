@@ -1,21 +1,7 @@
 {
   "seed": {
-    "count": 13,
-    "scenarios": [
-      "testing/bdd/features/songs/song.feature :: Artist categories mirror the stored authors",
-      "testing/bdd/features/songs/song.feature :: Content shapes the seeder must keep producing",
-      "testing/bdd/features/songs/song.feature :: Keys, capos and tunings",
-      "testing/bdd/features/songs/song.feature :: Ownership spread",
-      "testing/bdd/features/songs/song.feature :: Recording distribution",
-      "testing/bdd/features/songs/song.feature :: Search edge cases the seeder provides",
-      "testing/bdd/features/songs/song.feature :: Seeded playlists",
-      "testing/bdd/features/songs/song.feature :: Tag distribution",
-      "testing/bdd/features/songs/song.feature :: has_chords and has_melody are consistent with the content and media [36fbafef]",
-      "testing/bdd/features/songs/song.feature :: has_chords and has_melody are consistent with the content and media [9a1469b0]",
-      "testing/bdd/features/songs/song.feature :: has_chords and has_melody are consistent with the content and media [c9bbbcd1]",
-      "testing/bdd/features/songs/song.feature :: has_chords and has_melody are consistent with the content and media [e28f477c]",
-      "testing/bdd/features/songs/song.feature :: has_chords and has_melody are consistent with the content and media [f83fbae7]"
-    ]
+    "count": 0,
+    "scenarios": []
   },
   "unit": {
     "count": 3,

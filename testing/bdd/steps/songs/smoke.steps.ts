@@ -88,8 +88,8 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending step stubs: the @seed scenarios (#265) and three @unit scenarios that wait for an owner decision (#799).
-// The other @unit steps of song.feature are in the step files next to this one.
+// Pending step stubs: three @unit scenarios that wait for an owner decision (#799).
+// The other steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
 
 Given(
@@ -108,106 +108,6 @@ When('more than half of the tokens are chords', function () {
 });
 
 Then('the line is merged as chords into the lyric line below it', function () {
-  return 'pending';
-});
-
-Then(
-  'the seeded songs include content with comment directives {string} and {string} that are kept, not treated as capo',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Then('content with chorus sections delimited by {string} and {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-Then('content with a {string} directive', function (_s1: string) {
-  return 'pending';
-});
-
-Then(
-  'content with slash chords such as {string} and sharp chords such as {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then('content with blank-line stanza breaks and more than twenty stanzas', function () {
-  return 'pending';
-});
-
-Then('lyrics-only content without any chord', function () {
-  return 'pending';
-});
-
-Then('an empty content string', function () {
-  return 'pending';
-});
-
-Then('a composition without any version at all', function () {
-  return 'pending';
-});
-
-Given('a seeded song of shape {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then(/^has_chords is (true|false) and has_melody is (true|false)$/, function (_b1: string, _b2: string) {
-  return 'pending';
-});
-
-Then(
-  'seeded songs use keys including {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string}, {string} and no key',
-  function (
-    _k1: string,
-    _k2: string,
-    _k3: string,
-    _k4: string,
-    _k5: string,
-    _k6: string,
-    _k7: string,
-    _k8: string,
-    _k9: string,
-    _k10: string,
-    _k11: string,
-    _k12: string,
-    _k13: string,
-    _k14: string
-  ) {
-    return 'pending';
-  }
-);
-
-Then(
-  'capos range from {int} to {int} and some content carries a {string} directive',
-  function (_n1: number, _n2: number, _s1: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'tunings include {string}, {string}, {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'some songs have a second version such as {string}, {string} or {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'every distinct parsed artist has a subcategory under {string} with slug {string} and emoji {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then("the song is linked to each of its artists' subcategories", function () {
   return 'pending';
 });
 
@@ -231,110 +131,10 @@ Then('only songs carrying both tags match', function () {
   return 'pending';
 });
 
-Then('every non-artist subcategory is used by at least one song', function () {
-  return 'pending';
-});
-
-Then(
-  'songs carry between {int} and {int} tags, normally distributed around {int}',
-  function (_n1: number, _n2: number, _n3: number) {
-    return 'pending';
-  }
-);
-
-Then('about one song in twenty carries no tag at all', function () {
-  return 'pending';
-});
-
-Then(
-  'language tags include Spanish, English, Portuguese, Italian and Nahuatl content',
-  function () {
-    return 'pending';
-  }
-);
-
-Then(
-  'songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner',
-  function () {
-    return 'pending';
-  }
-);
-
-Then('about {int}% of songs are private drafts', function (_n1: number) {
-  return 'pending';
-});
-
-Then(
-  'about half of the songs have {int} to {int} takes, about {int}% have exactly one and about {int}% have none',
-  function (_n1: number, _n2: number, _n3: number, _n4: number) {
-    return 'pending';
-  }
-);
-
-Then('recordings exist for the member, the admin, the musician and the gatekeeper', function () {
-  return 'pending';
-});
-
-Then('storage paths follow {string} with both extensions present', function (_s1: string) {
-  return 'pending';
-});
-
-Then('every recording has a position, a file size in bytes and a duration in seconds', function () {
-  return 'pending';
-});
-
-Then(
-  /^the playlists with ids aaaaaaaa-0001 … aaaaaaaa-0007 exist with the titles "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" and "([^"]+)"$/,
-  function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string, _s7: string) {
-    return 'pending';
-  }
-);
-
-Then('{string} is empty', function (_s1: string) {
-  return 'pending';
-});
-
-Then(
-  '{string} prefers songs tagged {string} and {string} prefers songs tagged {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
-
-Then('the member, the admin and the musician each own a {string} playlist', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the member and the admin have recently viewed songs', function () {
-  return 'pending';
-});
-
 Then('songs are ordered by created_at descending, then id descending', function () {
   return 'pending';
 });
 
 Then('pages contain {int} songs using a keyset cursor', function (_n1: number) {
-  return 'pending';
-});
-
-Then(
-  'there are titles that differ only by an accent \\({string} vs {string})',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'a title longer than {int} characters containing an apostrophe and an emoji',
-  function (_n1: number) {
-    return 'pending';
-  }
-);
-
-Then('titles containing {string} both alone and inside longer titles', function (_s1: string) {
-  return 'pending';
-});
-
-Then('content in Spanish, English, Portuguese, Italian, Nahuatl and Lakota', function () {
   return 'pending';
 });

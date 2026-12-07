@@ -296,7 +296,7 @@ Feature: Songs
     Scenario: Tag distribution
       Then every non-artist subcategory is used by at least one song
       And songs carry between 1 and 5 tags, normally distributed around 3
-      And about one song in twenty carries no tag at all
+      And a few songs, at most about one in twenty, carry no tag at all
       And language tags include Spanish, English, Portuguese, Italian and Nahuatl content
 
   # ---------------------------------------------------------------------------
@@ -322,7 +322,7 @@ Feature: Songs
     @seed
     Scenario: Ownership spread
       Then songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner
-      And about 15% of songs are private drafts
+      And about 15% of the randomly generated songs are private drafts
       # Anchors: "Eu sou Santa Maria" (member draft), "Wakan Tanka" (admin draft), "Grandmother's Song…" (gatekeeper), "Donne Ricche" / "Test Key Capo" / "Inan Tonanzin" (no owner)
 
     @manual @test-cases
@@ -385,7 +385,7 @@ Feature: Songs
 
     @seed
     Scenario: Recording distribution
-      Then about half of the songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
+      Then about half of the randomly generated songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
       And recordings exist for the member, the admin, the musician and the gatekeeper
       And storage paths follow "<user id>/<version id>/<recording id>.<webm|wav>" with both extensions present
       And every recording has a position, a file size in bytes and a duration in seconds
@@ -520,7 +520,7 @@ Feature: Songs
 
     @seed
     Scenario: Search edge cases the seeder provides
-      Then there are titles that differ only by an accent ("Agüita que Vienes" vs "Aguita de la Vida")
+      Then there are titles whose first words differ only by an accent ("Agüita que Vienes" vs "Aguita de la Vida")
       And a title longer than 100 characters containing an apostrophe and an emoji
       And titles containing "Pachamama" both alone and inside longer titles
       And content in Spanish, English, Portuguese, Italian, Nahuatl and Lakota

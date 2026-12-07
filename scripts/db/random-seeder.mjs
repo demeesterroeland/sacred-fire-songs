@@ -290,10 +290,10 @@ Grandmother Earth, I am never alone`,
   },
   {
     // Long title with emoji and apostrophe, four artists with every separator, gatekeeper owner, long body.
-    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊",
+    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊",
     author: 'Ayla Nereo, Danit / Shimshai and Cari El', is_public: true, owner: 'gatekeeper', minutes_ago: 15,
     key: 'D', capo: 1, tuning: 'DADGAD', ...DANZA_MEDIA, has_chords: true,
-    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊}
+    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊}
 {artist: Ayla Nereo, Danit / Shimshai and Cari El}
 {key: D}
 {capo: 1}
@@ -699,8 +699,12 @@ BEGIN
     SELECT sum((value->>'weight')::int) INTO total_weight FROM jsonb_array_elements(templates);
 
     FOR i IN 1..random_count LOOP
+        -- Like the tags below, the first random songs take fixed values, so that even a small seed holds every
+        -- key and capo, a second version, a longer title with "Pachamama" and a take of the musician (song.feature).
+
         -- title
-        title := verbs[1 + floor(random() * array_length(verbs, 1))] || ' ' || nouns[1 + floor(random() * array_length(nouns, 1))];
+        title := verbs[1 + floor(random() * array_length(verbs, 1))] || ' '
+              || CASE WHEN i = 1 THEN 'Pachamama' ELSE nouns[1 + floor(random() * array_length(nouns, 1))] END;
         IF random() > 0.4 THEN
             title := title || ' ' || adjs[1 + floor(random() * array_length(adjs, 1))];
         END IF;
@@ -758,8 +762,8 @@ BEGIN
         END LOOP;
 
         -- metadata
-        song_key := keys[1 + floor(random() * array_length(keys, 1))];
-        capo := CASE WHEN random() < 0.6 THEN 0 ELSE 1 + floor(random() * 5)::int END;
+        song_key := keys[CASE WHEN i <= array_length(keys, 1) THEN i ELSE 1 + floor(random() * array_length(keys, 1))::int END];
+        capo := CASE WHEN i <= 5 THEN i WHEN random() < 0.6 THEN 0 ELSE 1 + floor(random() * 5)::int END;
         tuning := tunings[1 + floor(random() * array_length(tunings, 1))];
         youtube_url := CASE WHEN random() < 0.40 THEN youtube_urls[1 + floor(random() * array_length(youtube_urls, 1))] END;
         spotify_url := CASE WHEN random() < 0.20 THEN spotify_urls[1 + floor(random() * array_length(spotify_urls, 1))] END;
@@ -784,7 +788,7 @@ BEGIN
         RETURNING id INTO version_id;
 
         -- second version for ~8% of songs
-        IF random() < 0.08 THEN
+        IF i = 1 OR random() < 0.08 THEN
             INSERT INTO public.song_versions (composition_id, version_name, content_chordpro, key, capo, tuning, contributor_id, created_at)
             VALUES (comp_id, CASE WHEN random() < 0.5 THEN 'Live version' ELSE 'Capo version' END,
                     replace(content, '{title: ' || title || '}', '{title: ' || title || '}' || chr(10) || '{ci: alternative version}'),
@@ -797,9 +801,11 @@ BEGIN
         ELSIF rand_val < 0.80 THEN rec_count := 1;
         ELSE rec_count := 0;
         END IF;
+        -- no anchor has a take of the musician, so one random song always does
+        IF i = 2 THEN rec_count := greatest(rec_count, 1); END IF;
         IF rec_count > 0 THEN
             rand_val := random();
-            rec_user := CASE WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
+            rec_user := CASE WHEN i = 2 THEN expert_id WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
             rec_ext := CASE WHEN random() < 0.85 THEN 'webm' ELSE 'wav' END;
             PERFORM pg_temp.sfs_add_recordings(version_id, rec_user,
                 rec_names[1 + floor(random() * array_length(rec_names, 1))] || CASE WHEN rec_count > 1 THEN ' (Take' ELSE '' END,
