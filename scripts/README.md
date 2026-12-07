@@ -39,8 +39,9 @@ Work branches write **fragments** (one new file each) and never edit the generat
 
 | Script | Purpose | Usage |
 | --- | --- | --- |
-| `docs/build-logbook.mjs` | Rebuilds `master-tasks.md`, `master-walkthrough.md` and `master-timetracking.md` (everything below the marker line) from `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` in date order, with the computed time total. Deterministic; the history above the marker is frozen. `--check` writes nothing and exits 1 when a master is out of date. | `npm run docs:logbook` (`-- --check`) |
-| `docs/release-stories.mjs` | Folds every `docs/logbook/stories.d/<issue>-<slug>.md` fragment into the story table of its epic and the progress list of the design document, in story-id order, and deletes the fragments. A bad fragment changes nothing. `--check` lists pending fragments (exit 1). | `npm run docs:release` (`node scripts/docs/release-stories.mjs --check`) |
+| `docs/build-logbook.mjs` | Rebuilds `master-tasks.md`, `master-walkthrough.md` and `master-timetracking.md` (everything below the marker line) from `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` in date order, with the computed time total. Deterministic; the history above the marker is frozen. `--check` writes nothing and exits 1 when a master is out of date; `--dry-run` names the masters that would change. | `npm run docs:logbook` (`-- --check`, `-- --dry-run`) |
+| `docs/release.mjs` | The release step as a whole: checks every changelog fragment, then runs `release-stories.mjs`, `release-changelogs.mjs` and `build-logbook.mjs`. `--dry-run` shows what each step would do and writes nothing; any other option is refused. | `npm run docs:release` (`-- --dry-run`) |
+| `docs/release-stories.mjs` | Folds every `docs/logbook/stories.d/<issue>-<slug>.md` fragment into the story table of its epic and the progress list of the design document, in story-id order, and deletes the fragments. A bad fragment changes nothing. `--check` lists pending fragments (exit 1), `--dry-run` checks and lists them. | `npm run docs:release` (`node scripts/docs/release-stories.mjs --check`) |
 | `docs/release-changelogs.mjs` | Gives every `docs/**/changelog.d/*.md` fragment the next version of its target file, writes the changelog rows (or the SQL header entries) and the `**Version:**` / `**Date:**` header once, and deletes the fragments. `--check` lists pending fragments (exit 1), `--dry-run` prints the versions. | `npm run docs:release-changelogs` (`-- --check`, `-- --dry-run`) |
 | `docs/check-docs-guard.mjs` | Warning-only guard for pull requests (run by `.github/workflows/pr-lint.yml`): a generated master or a version header edited on a work branch, a fragment with a version, a versioned docs file without a changelog fragment. `DOCS_GUARD_STRICT=1` makes it fail. | `PR_HEAD=… PR_NUMBER=… GITHUB_REPOSITORY=… GH_TOKEN=… node scripts/docs/check-docs-guard.mjs` |
 | `docs/lib/logbook.mjs` | Fragment parser and master builder used by `build-logbook.mjs` (tested by `testing/unit/tests/docs/logbook*.test.ts`). | Imported, not run directly |
@@ -48,7 +49,7 @@ Work branches write **fragments** (one new file each) and never edit the generat
 | `docs/lib/stories.mjs` | Story fragment parser and the row and bullet writers (tested by `testing/contracts/vitest/docs/releaseStoriesCli.test.ts`). | Imported, not run directly |
 | `docs/lib/docsGuard.mjs` | The guard rules as a pure function (tested by `testing/unit/tests/docs/docsGuard.test.ts`). | Imported, not run directly |
 
-The release step is `npm run docs:release` (= `release-stories.mjs` + `docs:release-changelogs` + `docs:logbook`), run on a `chore/docs-release-<date>` branch and merged into `develop` before `scripts/cicd/develop2main.sh` promotes it.
+The release step is `npm run docs:release` (`release.mjs` = `release-stories.mjs` + `docs:release-changelogs` + `docs:logbook`), run on a `chore/docs-release-<date>` branch and merged into `develop` before `scripts/cicd/develop2main.sh` promotes it.
 
 ## `scripts/db/`: database and seed data
 
