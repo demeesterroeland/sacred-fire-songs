@@ -18,8 +18,6 @@ interface AudioContextType {
   recordingDuration: number;
   /** The play/pause button of a take, wherever it is. Others' takes are checked first (#849). */
   handleTogglePlay: (recording: UserRecording, audioUrl: string | undefined) => Promise<PlayOutcome | 'paused'>;
-  /** The take that turned out to be no longer playable, for lists to refresh. */
-  lastUnavailable: { id: string } | null;
   pauseActiveRecording: () => void;
   stopActiveRecording: () => void;
   seekActiveRecording: (time: number) => void;
@@ -39,7 +37,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [recordingCurrentTime, setRecordingCurrentTime] = useState(0);
   const [recordingDuration, setRecordingDuration] = useState(1);
 
-  const [lastUnavailable, setLastUnavailable] = useState<{ id: string } | null>(null);
   const queryClient = useQueryClient();
 
   const playbacksRef = useRef<Record<string, TakePlayback>>({});
@@ -109,8 +106,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       activeAudioRef.current = null;
       setIsRecordingPlaying(false);
     }
-    setLastUnavailable({ id });
     queryClient.setQueriesData<UserRecording[]>({ queryKey: ['song-recordings'] }, (list) => list?.filter((r) => r.id !== id));
+    queryClient.setQueriesData<string[]>({ queryKey: ['profile-recording-ids'] }, (ids) => ids?.filter((x) => x !== id));
     void queryClient.invalidateQueries({ queryKey: ['song-recordings'] });
   };
 
@@ -287,7 +284,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       recordingCurrentTime,
       recordingDuration,
       handleTogglePlay,
-      lastUnavailable,
       pauseActiveRecording,
       stopActiveRecording,
       seekActiveRecording,
