@@ -28,6 +28,7 @@ const PG_TAP_SUITES = [
   'playlists.test.sql',
   'profiles.test.sql',
   'recordings.test.sql',
+  'singer_can_listen.test.sql',
   'singer_notifications.test.sql',
   'songbooks.test.sql',
   'songs.test.sql',
