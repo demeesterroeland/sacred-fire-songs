@@ -709,6 +709,31 @@ REVOKE ALL ON FUNCTION public.fn_catalog_edits_export() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_catalog_edits_export() TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_check_singer_can_listen()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_check_singer_can_listen() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.singer_can_listen
+     AND NEW.singer_profile_id IS NOT NULL
+     AND NOT EXISTS (
+       SELECT 1 FROM public.song_versions sv
+         JOIN public.compositions c ON c.id = sv.composition_id
+        WHERE sv.id = NEW.song_version_id AND c.is_public
+     )
+     AND NOT public.has_recording_share(NEW.id, NEW.singer_profile_id) THEN
+    NEW.singer_can_listen := false;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_check_singer_can_listen() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_check_song_manage_access(uuid)
 -- -----------------------------------------------------------------------------
 
@@ -2585,6 +2610,38 @@ GRANT ALL ON FUNCTION public.fn_search_filter_counts() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_search_filter_counts() TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_share_with_singer()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_share_with_singer() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  WITH shared AS (
+    INSERT INTO public.recording_shares (recording_id, shared_with_user_id)
+    SELECT n.id, n.singer_profile_id
+      FROM new_rows n
+     WHERE n.singer_can_listen
+       AND n.singer_profile_id IS NOT NULL
+       AND n.singer_profile_id <> n.user_id
+       AND NOT (n.is_public AND n.singer_consent_confirmed)
+       AND NOT public.has_recording_share(n.id, n.singer_profile_id)
+    ON CONFLICT (recording_id, shared_with_user_id) DO NOTHING
+    RETURNING recording_id, shared_with_user_id
+  )
+  -- The singer knows this recording now: publishing it later is no news.
+  INSERT INTO public.singer_notice_recordings (recording_id, singer_id)
+  SELECT s.recording_id, s.shared_with_user_id FROM shared s
+  ON CONFLICT DO NOTHING;
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_share_with_singer() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_song_flags(uuid)
 -- -----------------------------------------------------------------------------
 
@@ -4307,6 +4364,7 @@ CREATE TABLE public.user_recordings (
     singer_profile_id uuid,
     singer_name text,
     singer_email text,
+    singer_can_listen boolean DEFAULT false NOT NULL,
     CONSTRAINT user_recordings_public_requires_consent CHECK (((NOT is_public) OR singer_consent_confirmed))
 );
 
@@ -4331,6 +4389,8 @@ CREATE INDEX idx_user_recordings_public ON public.user_recordings USING btree (s
 
 CREATE INDEX idx_user_recordings_singer ON public.user_recordings USING btree (singer_profile_id) WHERE (singer_profile_id IS NOT NULL);
 
+CREATE TRIGGER trg_check_singer_can_listen BEFORE INSERT OR UPDATE OF singer_profile_id, singer_can_listen, is_public ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_check_singer_can_listen();
+
 CREATE TRIGGER trg_guard_public_take BEFORE INSERT OR UPDATE OF is_public, song_version_id, singer_consent_confirmed ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_public_take();
 
 CREATE TRIGGER trg_guard_singer_link BEFORE INSERT OR UPDATE OF singer_profile_id ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_singer_link();
@@ -4338,6 +4398,10 @@ CREATE TRIGGER trg_guard_singer_link BEFORE INSERT OR UPDATE OF singer_profile_i
 CREATE TRIGGER trg_notify_added_as_singer AFTER UPDATE ON public.user_recordings REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
 
 CREATE TRIGGER trg_notify_added_as_singer_on_insert AFTER INSERT ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
+
+CREATE TRIGGER trg_share_with_singer AFTER UPDATE ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
+
+CREATE TRIGGER trg_share_with_singer_on_insert AFTER INSERT ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
 
 ALTER TABLE public.user_recordings ENABLE ROW LEVEL SECURITY;
 
@@ -4387,6 +4451,9 @@ GRANT SELECT(is_public) ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT(recording_name) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(recording_name) ON TABLE public.user_recordings TO authenticated;
 
+GRANT SELECT(singer_can_listen) ON TABLE public.user_recordings TO anon;
+GRANT SELECT(singer_can_listen) ON TABLE public.user_recordings TO authenticated;
+
 GRANT SELECT(singer_consent_confirmed) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(singer_consent_confirmed) ON TABLE public.user_recordings TO authenticated;
 
@@ -4404,6 +4471,8 @@ GRANT SELECT(storage_path) ON TABLE public.user_recordings TO authenticated;
 
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO authenticated;
+
+COMMENT ON COLUMN public.user_recordings.singer_can_listen IS 'The owner lets the singer listen: the recording is shared with singer_profile_id as soon as there is one (#892).';
 
 -- -----------------------------------------------------------------------------
 -- View public.category_details
