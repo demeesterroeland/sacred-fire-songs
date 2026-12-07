@@ -105,9 +105,9 @@ for (const theme of THEMES) {
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Add Songs' }).click();
-    const sheet = page.locator('.fixed.bottom-0.z-50');
+    const sheet = page.getByRole('dialog');
     await expect(sheet.getByRole('heading', { name: 'Add Songs to Playlist' })).toBeVisible();
-    await expectContrast(page, '.fixed.bottom-0.z-50', `Add Songs sheet (${theme})`);
+    await expectContrast(page, '[role="dialog"]', `Add Songs sheet (${theme})`);
 
     const guestContext = await browser.newContext({
       storageState: { cookies: [], origins: [] },
