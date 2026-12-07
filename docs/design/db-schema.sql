@@ -2032,10 +2032,10 @@ REVOKE ALL ON FUNCTION public.fn_preview_song_link_suggestion(p_id uuid, p_swap 
 GRANT ALL ON FUNCTION public.fn_preview_song_link_suggestion(p_id uuid, p_swap boolean) TO authenticated;
 
 -- -----------------------------------------------------------------------------
--- Function public.fn_process_singer_invite(uuid, uuid, boolean)
+-- Function public.fn_process_singer_invite(uuid, uuid, boolean, boolean)
 -- -----------------------------------------------------------------------------
 
-CREATE FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) RETURNS jsonb
+CREATE FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean, p_separate_aliases boolean DEFAULT false) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $_$
@@ -2150,10 +2150,12 @@ BEGIN
   -- reserved one however old it is: nobody recorded how its send ended, so the mail may well have gone out,
   -- and one mail too few is better than a second one to a stranger. Only a send that definitely failed
   -- (recorded as failed) frees the address. The attribution is saved either way, and the caller cannot tell
-  -- this from any other outcome.
+  -- this from any other outcome that sends nothing. With p_separate_aliases (a test server) the exact address
+  -- counts instead of the mailbox.
   IF EXISTS (
     SELECT 1 FROM public.singer_invitations i
      WHERE i.email_key = v_key
+       AND (p_separate_aliases IS NOT TRUE OR i.email_norm = v_email)
        AND i.created_at > now() - c_retry_window
        AND i.status IN ('sent', 'reserved')
   ) THEN
@@ -2191,8 +2193,8 @@ BEGIN
 END;
 $_$;
 
-REVOKE ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean) TO service_role;
+REVOKE ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean, p_separate_aliases boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_process_singer_invite(p_user_id uuid, p_recording_id uuid, p_can_send boolean, p_separate_aliases boolean) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_recompute_song_flags(uuid)
