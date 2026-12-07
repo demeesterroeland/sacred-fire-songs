@@ -1,19 +1,17 @@
 {
-  "count": 6,
+  "count": 5,
   "scenarios": [
     "6.1.7-lyrics-above-fold",
     "song-filter-modal-offers-least-category",
     "song-page-load-budgets",
     "song-search-feedback",
-    "song-search-test-returns-within-budget",
     "song-youtube-spotify-but-no"
   ],
   "reasons": {
     "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed.",
-    "song-filter-modal-offers-least-category": "The link was false and is removed: performance.spec.ts clicks the first checkbox only inside `if (isVisible)`, asserts neither the toggle nor the list refresh, and its timing reads the navigation entry of an earlier goto (not the interaction).",
+    "song-filter-modal-offers-least-category": "Scenario and app disagree: the search options dialog has no checkbox; tags are toggle buttons (components/library/TagSelector.tsx). performance/performance.spec.ts toggles a tag, presses 'Show results', times the filtered list and compares it with the database. Correct the scenario (a tag button instead of a checkbox), then link that test.",
     "song-page-load-budgets": "The link was partial and is removed: performance.spec.ts covers the 80-song rows; the 500 and 1000 song rows need another E2E_RANDOM_SONGS_COUNT and CI seeds 80.",
     "song-search-feedback": "Scenario and app disagree: the scenario says the spinner appears after the debounce; the app shows the spinner and dims the list while the 350 ms debounce runs and removes both when the search is applied (components/common/Header.tsx). search/search.spec.ts asserts what the app does, on desktop and mobile, and 'No songs found' with the term typed into the search box. Decide which is right, then correct the scenario or the app and link.",
-    "song-search-test-returns-within-budget": "The link was false and is removed: performance.spec.ts types 'test', waits 500 ms and never looks at a result; measurePageLoadTime reads the navigation entry of the earlier goto('/songs'), so the search is not measured.",
     "song-youtube-spotify-but-no": "song/timeouts.spec.ts has no song with a YouTube and a Spotify link and no SoundCloud link: it opens the first song of /songs, with a stalled profile lookup (member) or a stalled song request (guest, ends in a Retry screen), and checks that the skeleton resolves."
   }
 }

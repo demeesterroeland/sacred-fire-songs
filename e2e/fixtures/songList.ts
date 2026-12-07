@@ -61,6 +61,17 @@ export function songIds(visibility: 'public' | 'private'): Promise<Set<string>> 
   return ids('SELECT id FROM public.compositions WHERE coalesce(is_public, false) = $1', [visibility === 'public']);
 }
 
+/** Public songs with this tag. */
+export function publicSongIdsWithTag(slug: string): Promise<Set<string>> {
+  return ids(
+    `SELECT DISTINCT c.id FROM public.compositions c
+       JOIN public.song_category_map m ON m.song_id = c.id
+       JOIN public.categories cat ON cat.id = m.category_id
+      WHERE c.is_public AND cat.slug = $1`,
+    [slug],
+  );
+}
+
 /** Public songs with a tag under the top-level category. */
 export function publicSongIdsInCategory(parentSlug: string): Promise<Set<string>> {
   return ids(
