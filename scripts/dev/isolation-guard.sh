@@ -103,11 +103,24 @@ elif tool in ("Bash", "PowerShell"):
         print(cmd)
         # Text that gh or git reads from a file: one "\\x1f<path>" line per file,
         # opened by bash because Windows Python cannot read Git Bash paths.
-        value = r"""("[^"]*"|\x27[^\x27]*\x27|[^\s;&|]+)"""
-        flag = r"(?:^|\s)(?:--body-file|--notes-file|--input|--file|--field|-F)[=\s]\s*"
-        for match in re.finditer(flag + value, cmd):
-            path = match.group(1).strip("\"\x27")
-            print("\x1f" + re.sub(r"^[^=@\s]+=@", "", path).strip("\"\x27"))
+        # Heredocs and here-strings are text, not options: drop them first.
+        bare = re.sub(r"""(<<-?\s*["\x27]?(\w+)["\x27]?[^\n]*)\n.*?^\s*\2\b""", r"\1", cmd, flags=re.S | re.M)
+        bare = re.sub(r"""@(["\x27])\r?\n.*?\n\1@""", "", bare, flags=re.S)
+        value = r"""((?:"[^"]*"|\x27[^\x27]*\x27|\\[ ]|[^\s;&|"\x27)])+)"""
+        sources = [
+            r"(?:^|\s)(?:--body-file|--notes-file|--input|--file|--field|-[a-z]*F)[=\s]*" + value,
+            r"\$\(\s*(?:cat\s+|<\s*)(?!<)" + value,
+            r"(?i:\bGet-Content)\s+(?:-(?:Raw|Path|LiteralPath)\s+)*" + value,
+        ]
+        for match in (m for source in sources for m in re.finditer(source, bare)):
+            path = re.sub(r"""["\x27]""", "", match.group(1)).replace("\\ ", " ")
+            field = re.match(r"[\w\[\].-]+=(@?)", path)
+            if field and not field.group(1):
+                continue  # gh api -F key=value: the text is in the command
+            path = path[field.end():] if field else path
+            written_here = "<<" in bare and (path == "-" or re.search(r">\s*[\"\x27]?" + re.escape(path), bare))
+            if not written_here:
+                print("\x1f" + re.sub(r"^~(?=/)", lambda _: os.environ.get("HOME", "~"), path))
 elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split("__")[-1]):
     def strings(value):
         if isinstance(value, str):
@@ -123,7 +136,11 @@ elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split
     while IFS= read -r line; do
       [[ "$line" == $'\x1f'* ]] || continue
       file="${line#$'\x1f'}"; file="${file%$'\r'}"
-      [[ -f "$file" && -r "$file" ]] && text+=$'\n'"$(tr -d '\0' < "$file")"
+      if [[ ! -f "$file" || ! -r "$file" ]]; then
+        echo "isolation-guard: cannot read the text file this command publishes. Write the file first, then pass its full path (no variables, no pipe)." >&2
+        exit 2
+      fi
+      text+=$'\n'"$(tr -d '\0' < "$file")"
     done <<< "$text"
     # exit 2 makes Claude Code block the tool call and show stderr to the model
     if ! printf '%s\n' "$text" | report "Claude tool input"; then
