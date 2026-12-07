@@ -111,14 +111,6 @@ Then('the line is merged as chords into the lyric line below it', function () {
   return 'pending';
 });
 
-Given('a seeded song of shape {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then(/^has_chords is (true|false) and has_melody is (true|false)$/, function (_b1: string, _b2: string) {
-  return 'pending';
-});
-
 Then(
   'every distinct parsed artist has a subcategory under {string} with slug {string} and emoji {string}',
   function (_s1: string, _s2: string, _s3: string) {
