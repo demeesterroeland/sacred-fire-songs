@@ -71,7 +71,14 @@ export async function GET(request: NextRequest) {
         return siteRedirect(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null));
     }
 
-    // 3. Fallback: No valid params found
+    // 3. The auth server refused the link and says why in `error_code`: only a code this app knows is passed on.
+    if (searchParams.has("error_code") || searchParams.has("error")) {
+        const reason = knownAuthCode({ code: searchParams.get("error_code") });
+        console.error(`[Auth Confirm] Link refused by the auth server: ${reason ?? "unknown reason"}`);
+        return siteRedirect(authErrorPath(reason));
+    }
+
+    // 4. Fallback: No valid params found
     const availableParams = Array.from(searchParams.keys()).join(", ");
     console.error(`[Auth Confirm] Missing params. Available: ${availableParams}`);
 
