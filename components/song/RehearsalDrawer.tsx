@@ -912,10 +912,9 @@ export default function RehearsalDrawer({
 
     if (mediaJustStarted) {
       setActiveDomain('media');
-      if (isRecordingPlaying) {
-        // Iframe media just started → pause any active recording
-        pauseActiveRecording();
-      }
+      // Iframe media just started → pause any active recording. Also one that is still being
+      // checked and not playing yet, which would otherwise start over it (#849).
+      pauseActiveRecording();
     }
 
     prevIsRecordingPlaying.current = isRecordingPlaying;
