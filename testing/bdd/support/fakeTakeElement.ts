@@ -35,7 +35,7 @@ export class FakeTakeElement implements TakeElement {
   load() {
     this.log.push('load');
   }
-  removeAttribute(_name: 'src') {
+  removeAttribute() {
     this.log.push('unload');
     this.source = '';
     this.currentTime = 0;

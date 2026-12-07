@@ -470,6 +470,18 @@ export default function RehearsalDrawer({
 
   const { data: fetchedRecordings, isLoading } = useSongRecordings(songVersionId);
   const [recordings, setRecordings] = useState<UserRecording[]>([]);
+  // Another user (or none) after a member: their list goes at once and is loaded again. A reload
+  // that fails then leaves it empty, not the previous member's rows (#849).
+  const queryClient = useQueryClient();
+  const userId = user?.id ?? null;
+  const previousUserId = React.useRef(userId);
+  useEffect(() => {
+    const previous = previousUserId.current;
+    previousUserId.current = userId;
+    if (!previous || previous === userId) return;
+    setRecordings([]);
+    void queryClient.resetQueries({ queryKey: ["song-recordings", songVersionId] });
+  }, [userId, songVersionId, queryClient]);
   // The Make public dialog asks for the visibility of the song each time it opens, so a song made
   // private in the meantime is never offered for publishing. Unknown = null (dialog waits).
   const songVisibility = useQuery({
@@ -1029,8 +1041,6 @@ export default function RehearsalDrawer({
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [activePlaybackId, audioElements]);
-
-  const queryClient = useQueryClient();
 
   // Handle new recording saved
   const handleRecordingSaved = (newRecording: UserRecording) => {
