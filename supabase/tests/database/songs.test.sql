@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(66);
+SELECT plan(72);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -46,6 +46,10 @@ VALUES
   ('22222222-2222-4222-8222-222222220002', '11111111-1111-4111-8111-111111110002', 'Main', '[Em]Private lyrics', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL),
   ('22222222-2222-4222-8222-222222220003', '11111111-1111-4111-8111-111111110003', 'Main', '[C]Expert private', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL),
   ('22222222-2222-4222-8222-222222220004', '11111111-1111-4111-8111-111111110006', 'Catalog', '[D]Catalog source', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'pgtap-export-book');
+
+-- Another member's view history, to prove below that the member neither reads nor changes it
+INSERT INTO public.song_views (user_id, song_id, viewed_at)
+VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '11111111-1111-4111-8111-111111110007', '2000-01-01T00:00:00Z');
 
 -- ── ANON (guest) ────────────────────────────────────────────────────────────────
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -186,6 +190,51 @@ SELECT throws_ok(
   '42501',
   NULL,
   'song_views: member cannot record song view for another user'
+);
+
+-- #813: opening a song again upserts the row. This is the statement PostgREST makes of the upsert in
+-- app/actions/recordSongView.ts (every column of the payload is set again); it needs SELECT and UPDATE.
+SELECT lives_ok(
+  $$INSERT INTO public.song_views (user_id, song_id, viewed_at)
+    VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '11111111-1111-4111-8111-111111110001', '2001-02-03T04:05:06Z')
+    ON CONFLICT (user_id, song_id) DO UPDATE
+      SET user_id = EXCLUDED.user_id, song_id = EXCLUDED.song_id, viewed_at = EXCLUDED.viewed_at$$,
+  'song_views: member can record a view of the same song again'
+);
+
+SELECT results_eq(
+  $$SELECT viewed_at FROM public.song_views
+     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' AND song_id = '11111111-1111-4111-8111-111111110001'$$,
+  $$VALUES ('2001-02-03T04:05:06Z'::timestamptz)$$,
+  'song_views: member reads the own view, with the time of the last opening'
+);
+
+SELECT is_empty(
+  $$SELECT 1 FROM public.song_views WHERE user_id <> 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
+  'song_views: member reads no view of another member'
+);
+
+SELECT is_empty(
+  $$UPDATE public.song_views SET viewed_at = now()
+     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' RETURNING 1$$,
+  'song_views: member changes no view of another member'
+);
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_views (user_id, song_id, viewed_at)
+    VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '11111111-1111-4111-8111-111111110007', now())
+    ON CONFLICT (user_id, song_id) DO UPDATE SET viewed_at = EXCLUDED.viewed_at$$,
+  '42501',
+  NULL,
+  'song_views: member cannot upsert onto the view of another member'
+);
+
+SELECT throws_ok(
+  $$UPDATE public.song_views SET user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'
+     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' AND song_id = '11111111-1111-4111-8111-111111110001'$$,
+  '42501',
+  NULL,
+  'song_views: member cannot hand an own view to another member'
 );
 
 SELECT lives_ok(
