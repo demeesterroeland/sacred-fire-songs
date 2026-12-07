@@ -18,7 +18,7 @@ Then(
   }
 );
 
-Then('about {int}% of songs are private drafts', async function (percent: number) {
+Then('about {int}% of the randomly generated songs are private drafts', async function (percent: number) {
   const songs = (await generatedSongs()).map((s) =>
     mapCompositionToSong({
       id: s.id,

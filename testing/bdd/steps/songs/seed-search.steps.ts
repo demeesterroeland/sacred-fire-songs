@@ -7,7 +7,7 @@ import { anchorSong, hasLyricsIn, seededSongs } from '../../support/seededSongs'
 
 const titles = async () => (await seededSongs()).map((s) => s.title);
 
-Then('there are titles that differ only by an accent \\({string} vs {string})', async function (first: string, second: string) {
+Then('there are titles whose first words differ only by an accent \\({string} vs {string})', async function (first: string, second: string) {
   const songs = await seededSongs();
   const words = [first, second].map((title) => anchorSong(songs, title).title.split(' ')[0]);
   assert.notEqual(words[0], words[1], 'both words are spelled the same');

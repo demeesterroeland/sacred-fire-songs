@@ -88,8 +88,8 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending step stubs: the @seed scenarios (#265) and three @unit scenarios that wait for an owner decision (#799).
-// The other @unit steps of song.feature are in the step files next to this one.
+// Pending step stubs: three @unit scenarios that wait for an owner decision (#799).
+// The other steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
 
 Given(

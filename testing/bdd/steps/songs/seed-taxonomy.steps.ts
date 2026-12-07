@@ -33,10 +33,9 @@ Then("the song is linked to each of its artists' subcategories", async function 
   const songs = await seededSongs();
   assert.ok(songs.some((s) => parseArtists(s.author).length > 1), 'no seeded song with several artists');
   for (const song of songs) {
-    const linked = new Set(song.categories.filter((c) => c.parentSlug === 'artists').map((c) => c.slug));
-    for (const artist of parseArtists(song.author)) {
-      assert.ok(linked.has(`artist-${slugifyArtist(artist)}`), `"${song.title}" is not linked to "${artist}"`);
-    }
+    const linked = song.categories.filter((c) => c.parentSlug === 'artists').map((c) => c.slug);
+    const expected = new Set(parseArtists(song.author).map((artist) => `artist-${slugifyArtist(artist)}`));
+    assert.deepEqual(linked.sort(), [...expected].sort(), `artists linked to "${song.title}"`);
   }
 });
 
@@ -71,10 +70,16 @@ Then(
     // A bell, not flat and not a single value: the middle beats both ends, and its neighbours exist.
     assert.ok(songsWith(middle) > songsWith(fewest) && songsWith(middle) > songsWith(most), `${middle} is not the peak`);
     assert.ok(songsWith(middle - 1) > 0 && songsWith(middle + 1) > 0, `no spread around ${middle}`);
+    // Only a large sample can tell a real spread from nearly every song having the middle number.
+    if (counts.length >= 500) {
+      for (const n of [middle - 1, middle + 1]) {
+        assert.ok(songsWith(n) / counts.length >= 0.1, `only ${songsWith(n)} of ${counts.length} songs carry ${n} tags`);
+      }
+    }
   }
 );
 
-Then('about one song in twenty carries no tag at all', async function () {
+Then('a few songs, at most about one in twenty, carry no tag at all', async function () {
   assert.ok((await seededSongs()).some((s) => tagsOf(s).length === 0), 'every seeded song has a tag');
 
   const generated = await generatedSongs();

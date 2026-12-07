@@ -4,6 +4,7 @@ import { Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { FAVORITES_TITLE } from '@/lib/playlists/favorites';
 import { isSmartPlaylist } from '@/lib/playlists/smartPlaylists';
+import { PLAYLISTS } from '../../../../scripts/db/random-seeder.mjs';
 import { seedDb } from '../../support/db';
 import { ACCOUNTS } from '../../support/seededSongs';
 
@@ -45,7 +46,9 @@ Then('{string} is empty', async function (title: string) {
 /** A playlist prefers a tag when it holds every song with that tag it may hold, up to its size. */
 async function assertPrefers(title: string, tag: string): Promise<void> {
   const playlist = await fixedPlaylist(title);
-  assert.ok(playlist.items > 0, `"${title}" is empty`);
+  const size = PLAYLISTS.find((p) => p.title === title)?.count;
+  assert.ok(size, `the seeder fills no playlist "${title}"`);
+  assert.equal(playlist.items, size, `songs in "${title}"`);
   const db = await seedDb();
   const { rows } = await db.query<{ inside: number; available: number }>(
     `WITH tagged AS (

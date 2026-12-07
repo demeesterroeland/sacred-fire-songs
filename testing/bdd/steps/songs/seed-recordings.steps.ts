@@ -31,7 +31,7 @@ async function takes(): Promise<TakeRow[]> {
 }
 
 Then(
-  'about half of the songs have {int} to {int} takes, about {int}% have exactly one and about {int}% have none',
+  'about half of the randomly generated songs have {int} to {int} takes, about {int}% have exactly one and about {int}% have none',
   async function (fewest: number, most: number, onePercent: number, nonePercent: number) {
     const perSong = new Map<string, number>();
     for (const take of await takes()) perSong.set(take.song_id, (perSong.get(take.song_id) ?? 0) + 1);

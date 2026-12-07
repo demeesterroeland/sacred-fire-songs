@@ -20,3 +20,18 @@ Feature: A small seed keeps every listed song shape
       | 0.086  | a second version besides the anchor one |
       | 0.114  | the highest capo                        |
       | 0.7622 | a recording of the musician             |
+
+  # The shares of song.feature, on a sample large enough to notice a wrong probability: at 80 or 200 songs the
+  # tolerance is too wide to tell 5% drafts from 15%.
+  @seed @story-10.1.16
+  Scenario Outline: A large seed follows the intended shares
+    Given the songs are seeded again with 1000 songs from random seed <seed>
+    Then about 15% of the randomly generated songs are private drafts
+    And about half of the randomly generated songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
+    And songs carry between 1 and 5 tags, normally distributed around 3
+    And a few songs, at most about one in twenty, carry no tag at all
+
+    Examples:
+      | seed |
+      | 0.1  |
+      | 0.5  |
