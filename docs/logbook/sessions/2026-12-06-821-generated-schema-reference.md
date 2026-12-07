@@ -8,6 +8,7 @@
 - [x] Text contract tests of `testing/contracts/vitest/db/` kept, moved to pgTAP (`api_privileges.test.sql`) or dropped with a coverage table in the PR
 - [x] Docs fragment flow skips the generated file; pending fragments kept as notes in `docs/design/db-schema-notes.md`
 - [x] AGENTS.md, `/update-schema`, `.agent/`, guides and `scripts/README.md` updated
+- [x] Review of PR #839: `develop` merged and the file regenerated; the two credited-singer schema tests moved to pgTAP and `schemaFunctionRules.test.ts`; the privilege test fixed for CLI 3.5.0; header names the left-out default grants and the scope; interrupts remove the stack and exit non-zero; the rules of the deleted tests restored (mutation-checked); a migration the file cannot show fails the build
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
@@ -16,6 +17,8 @@
 
 Tests that compared the text of the old file with the migrations are replaced: grants are checked against the real database by pgTAP, two source-order rules stay as small contract tests, tautological "matches the migration" checks are dropped. The file leaves the version/changelog flow; the explanatory comments and the old header history live in `docs/design/db-schema-notes.md`. A later migration with `COMMENT ON` could carry the comments into the schema itself (not done here).
 
+Review round: the file's header now says that the platform's default grants are left out (a real database can grant more; row-level security is the boundary) and what the file covers. The build compares the stack before and after the migrations and fails when a migration changes something the file cannot show; extensions and storage buckets are listed in the file. Ctrl-C and SIGTERM remove the stack that the run started, also during the removal, and end with a non-zero exit code. The rules that the deleted text tests checked and nothing else did (admins deleting any song, the exact policies of songs and versions, the foreign key actions, the notification kinds, the pinned search paths, `edited_in_app`) are pgTAP tests, each shown to fail under a mutation.
+
 Open for the owner: the parallel PRs that edit the file by hand must regenerate it after merging `develop` instead of resolving conflicts.
 
 ## Time
@@ -23,3 +26,4 @@ Open for the owner: the parallel PRs that edit the file by hand must regenerate 
 | Date | Activity | Hours |
 | --- | --- | --- |
 | 2026-12-06 | **Chore/Database (Chore 9.1, #821)**: generator, CI check, test migration, docs. (estimate) | 6.0 |
+| 2026-12-07 | **Chore/Database (Chore 9.1, #821)**: review fixes of PR #839. (estimate) | 4.0 |
