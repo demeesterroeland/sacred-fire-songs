@@ -2,7 +2,9 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { type UserRecording } from "@/lib/actions/rehearsal";
+import { useQueryClient } from '@tanstack/react-query';
+import { getPlaybackLink, type UserRecording } from "@/lib/actions/rehearsal";
+import { createTakePlayback, type PlayOutcome, type TakeElement, type TakePlayback } from '@/lib/player/takePlayback';
 
 import { useLocale } from '@/context/LocaleContext';
 import { createClient } from '@/lib/supabase/client';
@@ -14,7 +16,10 @@ interface AudioContextType {
   isRecordingPlaying: boolean;
   recordingCurrentTime: number;
   recordingDuration: number;
-  handleTogglePlay: (recording: UserRecording, audioUrl: string | undefined) => void;
+  /** The play/pause button of a take, wherever it is. Others' takes are checked first (#849). */
+  handleTogglePlay: (recording: UserRecording, audioUrl: string | undefined) => Promise<PlayOutcome | 'paused'>;
+  /** The take that turned out to be no longer playable, for lists to refresh. */
+  lastUnavailable: { id: string } | null;
   pauseActiveRecording: () => void;
   stopActiveRecording: () => void;
   seekActiveRecording: (time: number) => void;
@@ -34,10 +39,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [recordingCurrentTime, setRecordingCurrentTime] = useState(0);
   const [recordingDuration, setRecordingDuration] = useState(1);
 
+  const [lastUnavailable, setLastUnavailable] = useState<{ id: string } | null>(null);
+  const queryClient = useQueryClient();
+
+  const playbacksRef = useRef<Record<string, TakePlayback>>({});
+  const activeIdRef = useRef<string | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const audioElementsRef = useRef<Record<string, HTMLAudioElement>>({});
 
   const clearAudioElements = () => {
+    // Drop pending checks first, so nothing starts or recovers afterwards.
+    Object.values(playbacksRef.current).forEach((playback) => playback.pause());
+    playbacksRef.current = {};
+    activeIdRef.current = null;
     Object.values(audioElementsRef.current).forEach(audio => {
       try {
         audio.pause();
@@ -78,24 +92,45 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const handleTogglePlay = (recording: UserRecording, audioUrl: string | undefined) => {
+  const setActive = (recording: UserRecording | null) => {
+    activeIdRef.current = recording?.id ?? null;
+    setActivePlaybackId(recording?.id ?? null);
+    setActiveRecording(recording);
+  };
+
+  /** The viewer may no longer play this take: forget it and take it off the lists. */
+  const dropTake = (id: string) => {
+    toast.error(t('rehearsal.recording.unavailable'), { id: `unavailable-${id}` });
+    delete playbacksRef.current[id];
+    delete audioElementsRef.current[id];
+    setAudioElements((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== id)));
+    if (activeIdRef.current === id) {
+      setActive(null);
+      activeAudioRef.current = null;
+      setIsRecordingPlaying(false);
+    }
+    setLastUnavailable({ id });
+    queryClient.setQueriesData<UserRecording[]>({ queryKey: ['song-recordings'] }, (list) => list?.filter((r) => r.id !== id));
+    void queryClient.invalidateQueries({ queryKey: ['song-recordings'] });
+  };
+
+  const handleTogglePlay = async (recording: UserRecording, audioUrl: string | undefined): Promise<PlayOutcome | 'paused'> => {
     const recordingId = recording.id;
     console.log("[AudioProvider] handleTogglePlay invoked:", {
       recordingId,
-      audioUrl,
       recordingName: recording.recording_name,
     });
 
     if (!audioUrl) {
       toast.error(t('recorder.audio.noUrl'));
-      return;
+      return 'unreachable';
     }
 
     // Stop current active playing audio if it's different
     if (activePlaybackId && activePlaybackId !== recordingId) {
       const activeAudio = audioElements[activePlaybackId];
       if (activeAudio) {
-        activeAudio.pause();
+        playbacksRef.current[activePlaybackId]?.pause();
         // eslint-disable-next-line react-hooks/immutability -- HTMLAudioElement instances held in state are mutated on purpose to stop playback
         activeAudio.currentTime = 0;
       }
@@ -104,7 +139,25 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     let audio = audioElements[recordingId];
     
     if (!audio) {
-      audio = new Audio(audioUrl);
+      // No source yet: somebody else's take gets one only after the access check.
+      audio = new Audio();
+      playbacksRef.current[recordingId] = createTakePlayback(
+        {
+          id: recordingId,
+          isOwner: recording.is_owner === true,
+          path: recording.storage_path,
+          url: audioUrl,
+          expiresAt: recording.audioUrlExpiresAt,
+        },
+        audio as TakeElement,
+        {
+          requestLink: getPlaybackLink,
+          isOnline: () => navigator.onLine,
+          now: Date.now,
+          onDenied: () => dropTake(recordingId),
+          onUnreachable: () => toast.error(t('rehearsal.recording.loadFailed')),
+        },
+      );
 
       const rawExt = recording.storage_path ? recording.storage_path.split('.').pop()?.toLowerCase() : 'unknown';
       let mimeCheck = 'audio/webm';
@@ -129,8 +182,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         setIsRecordingPlaying(false);
       };
 
+      const element = audio;
+      /** False once the element was cleared or dropped. */
+      const inUse = () => audioElementsRef.current[recordingId] === element;
+
       audio.onended = () => {
         setIsRecordingPlaying(false);
+      };
+
+      // An expired link shows as an error, or as waiting for data that never comes.
+      audio.onwaiting = () => {
+        if (inUse()) void playbacksRef.current[recordingId]?.recover();
       };
 
       audio.ontimeupdate = () => {
@@ -153,50 +215,44 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           event: e,
           errorCode: mediaError?.code,
           errorReason,
-          src: audio.src,
         });
+        if (inUse()) void playbacksRef.current[recordingId]?.recover();
       };
 
       audioElementsRef.current[recordingId] = audio;
       setAudioElements(prev => ({ ...prev, [recordingId]: audio }));
     }
 
-    setActiveRecording(recording);
-
-    if (activePlaybackId === recordingId) {
-      if (audio.paused) {
-        audio.play().catch(console.error);
-        setActivePlaybackId(recordingId);
-        activeAudioRef.current = audio;
-      } else {
-        audio.pause();
-        // We do NOT clear activePlaybackId here so the MiniPlayer stays on the recording
-      }
-    } else {
-      audio.play().catch(console.error);
-      setActivePlaybackId(recordingId);
-      activeAudioRef.current = audio;
+    const playback = playbacksRef.current[recordingId];
+    if (activePlaybackId === recordingId && !audio.paused) {
+      setActiveRecording(recording);
+      // The active id stays, so the MiniPlayer stays on the recording.
+      playback.pause();
+      return 'paused';
     }
+    setActive(recording);
+    activeAudioRef.current = audio;
+    return playback.start();
   };
 
+  const activePlayback = () => (activeIdRef.current ? playbacksRef.current[activeIdRef.current] : undefined);
+
   const pauseActiveRecording = () => {
-    if (activeAudioRef.current) {
-      activeAudioRef.current.pause();
-    }
+    activePlayback()?.pause();
   };
 
   const stopActiveRecording = () => {
     if (activeAudioRef.current) {
-      activeAudioRef.current.pause();
+      activePlayback()?.pause();
       activeAudioRef.current.currentTime = 0;
-      setActivePlaybackId(null);
-      setActiveRecording(null);
+      setActive(null);
     }
   };
 
   const seekActiveRecording = (time: number) => {
-    if (activeAudioRef.current) {
-      activeAudioRef.current.currentTime = time;
+    const playback = activePlayback();
+    if (playback) {
+      void playback.seek(time);
       setRecordingCurrentTime(time);
     }
   };
@@ -205,8 +261,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (activeAudioRef.current) {
       let target = activeAudioRef.current.currentTime + seconds;
       target = Math.max(0, Math.min(recordingDuration, target));
-      activeAudioRef.current.currentTime = target;
-      setRecordingCurrentTime(target);
+      seekActiveRecording(target);
     }
   };
 
@@ -219,6 +274,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       recordingCurrentTime,
       recordingDuration,
       handleTogglePlay,
+      lastUnavailable,
       pauseActiveRecording,
       stopActiveRecording,
       seekActiveRecording,

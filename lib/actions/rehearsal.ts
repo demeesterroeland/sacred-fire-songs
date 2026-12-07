@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 import { sendRecordingShareEmail } from "@/lib/actions/notifications";
 import { sharedByName } from "@/lib/songs/partitionTakes";
 import { SONG_NOT_PUBLIC, songIsPublicOfTake } from "@/lib/songs/publishAudience";
+import { linkSeconds, requestRecordingLink, type RecordingLink } from "@/lib/player/recordingAccess";
 
 // Other people's profiles are read through the `public_profiles` view: name, avatar and the
 // musician badge only. E-mail addresses never reach another user's browser.
@@ -45,6 +46,8 @@ export interface UserRecording {
   singer_invited?: boolean;
   created_at: string;
   audioUrl?: string; // Resolved temporary signed URL or public URL
+  /** When `audioUrl` stops working (epoch ms). */
+  audioUrlExpiresAt?: number;
   is_owner?: boolean;
   is_shared?: boolean;
   can_download?: boolean;
@@ -262,6 +265,13 @@ export async function getUserRecordings(songVersionId: string): Promise<UserReco
   );
 
   return recordingsWithUrls;
+}
+
+// A link to play one take, asked at the moment of play with the viewer's own session, so the
+// storage read policy decides (Story 4.6.11, #849).
+export async function getPlaybackLink(storagePath: string, isOwner: boolean): Promise<RecordingLink> {
+  const bucket = createClient().storage.from("rehearsals");
+  return requestRecordingLink((path, seconds) => bucket.createSignedUrl(path, seconds), storagePath, linkSeconds(isOwner));
 }
 
 // 2. Upload recording file & insert database metadata
