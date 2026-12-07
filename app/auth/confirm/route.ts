@@ -11,6 +11,12 @@ import { afterRegistrationPath, emailSignInPath, finishRegistrationHref } from "
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
 const loggableType = (type: string | null) => (type === null ? 'none' : (LOGGABLE_TYPES as readonly string[]).includes(type) ? type : 'unknown');
 
+// #715: without this Next.js answers HEAD by running GET, so a request that only asks for the headers (mail
+// scanner, link preview) would use up the one-time token of an invitation link.
+export function HEAD() {
+    return new Response(null, { status: 200 });
+}
+
 export async function GET(request: NextRequest) {
     const { searchParams, origin, pathname } = new URL(request.url);
 
