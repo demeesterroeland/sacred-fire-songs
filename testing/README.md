@@ -39,7 +39,14 @@ that `FC_SEED` (and the same `FC_NUM_RUNS`) to get it again.
 npm run test:mutation                                              # full scope, 50 to 95 minutes
 npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2   # one file
 ```
-`stryker.config.json` mutates the pure logic of `lib/` (chord utils, ChordPro parsing, `lib/songs/**`, `lib/i18n/**`, minus the files that only wrap I/O) and runs the `unit` tests only. The report is `reports/mutation/mutation.html` (and `mutation.json`); Stryker's sandbox is `.stryker-tmp/`, both ignored by git and lint. Nightly CI (`mutation.yml`, not a PR check) uploads the report as the `mutation-report` artifact and fails below `thresholds.break` (85; baseline 86.40% on Dec 7, 2026). Lowest files at the baseline: `browseCounts.ts` 60%, `artistIndex.ts` 62%, `songDraft.ts` 68%, `artistUtils.ts` 69%, `queries.ts` 72%, `i18n/persistence.ts` 73%. Open a surviving mutant in the HTML report: it shows the changed line and which tests ran; add the assertion that would have failed. To raise the break value see `docs/guides/development-workflow.md` §3.
+`stryker.config.json` mutates the pure logic of `lib/` (chord utils, ChordPro parsing, `lib/songs/**`, `lib/i18n/**`, minus the files that only wrap I/O) and runs the `unit` tests only. The report is `reports/mutation/mutation.html` (and `mutation.json`); Stryker's sandbox is `.stryker-tmp/`, both ignored by git and lint. Nightly CI (`mutation.yml`, the full run) uploads the report as the `mutation-report` artifact and fails below `thresholds.break` (85; baseline 86.40% on Dec 7, 2026). Lowest files at the baseline: `browseCounts.ts` 60%, `artistIndex.ts` 62%, `songDraft.ts` 68%, `artistUtils.ts` 69%, `queries.ts` 72%, `i18n/persistence.ts` 73%. Open a surviving mutant in the HTML report: it shows the changed line and which tests ran; add the assertion that would have failed. To raise the break value see `docs/guides/development-workflow.md` §3.
+
+Only the lines you changed:
+```bash
+npm run test:mutation:changed                          # against origin/develop
+npm run test:mutation:changed -- --concurrency 2       # options of `stryker run` pass through
+```
+The same check runs on every PR into `develop` (`mutation-pr.yml`) and only warns: it lists the mutants of the added and changed lines that no test caught (report: `reports/mutation-pr/mutation.html`). The scope is `mutate` in `stryker.config.json`, as for the full run. Limits and measured times: `docs/guides/development-workflow.md` §3.
 
 ### BDD (Cucumber, non-browser)
 Feature files live in `testing/bdd/features/*.feature`, steps in `testing/bdd/steps/`,

@@ -87,9 +87,21 @@ Thresholds only go up. If the check fails, add tests; do not lower a threshold o
 
 ### Nightly mutation testing (#694)
 
-Mutation testing (Stryker) tells whether the unit tests of the pure logic in `lib/` could have failed: it mutates the code and expects a test to catch each change. It is slow (95 minutes with three workers, 49 with six on another machine), so it is **not** a PR check: `.github/workflows/mutation.yml` runs it every night on `develop` and on `workflow_dispatch`, and uploads the `mutation-report` artifact (open `mutation.html`). The run fails when the score drops below `thresholds.break` in `stryker.config.json`. To check a change locally, run one file: `npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2` (seconds to a few minutes; the HTML report is `reports/mutation/mutation.html`). A one-file run also exits with code 1 when that file scores below the break value, as some files do today; compare the file's score before and after your change.
+Mutation testing (Stryker) tells whether the unit tests of the pure logic in `lib/` could have failed: it mutates the code and expects a test to catch each change. It is slow (95 minutes with three workers, 49 with six on another machine), so the **full** run is not a PR check: `.github/workflows/mutation.yml` runs it every night on `develop` and on `workflow_dispatch`, and uploads the `mutation-report` artifact (open `mutation.html`). The run fails when the score drops below `thresholds.break` in `stryker.config.json`. To check a change locally, run one file: `npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2` (seconds to a few minutes; the HTML report is `reports/mutation/mutation.html`). A one-file run also exits with code 1 when that file scores below the break value, as some files do today; compare the file's score before and after your change.
 
 **Raise the break value** after a full run (`npm run test:mutation`, nightly artifact or local) that measured at least two points above it: take one point off the new total score as room for new code, round down (86.40% gives 85) and put that into `thresholds.break` in `stryker.config.json` (raise `thresholds.low` too, it may not be under `break`), and in `testing/contracts/vitest/ci/mutation.test.ts` set `BREAK_FLOOR` to the same number and `BASELINE` to the measured score, all together. If the nightly run fails, add or sharpen tests for the surviving mutants of the report; do not lower the value.
+
+### Mutation check on pull requests (#694)
+
+Every PR into `develop` also gets a small, **warning-only** run (`.github/workflows/mutation-pr.yml`): Stryker mutates only the lines the PR adds or changes, in the files of `mutate` in `stryker.config.json`, and lists the mutants no test caught while the code is still fresh. The list is in the job's step summary (file and line, original → mutated code, survived or no coverage), the first ten are `::warning` annotations on the diff, and the HTML report is the `mutation-pr-report` artifact. Add or sharpen the test that would have failed; an equivalent mutant (one that cannot change any behaviour) may be ignored. Survivors never fail the job and it is not a required check. A **red** job means there is no result (Stryker crashed or a test failed in its initial run), not that mutants survived.
+
+Run the same check before pushing: `npm run test:mutation:changed` (against `origin/develop`, so fetch first; `-- --base <ref>` for another base; other options go to `stryker run`, for example `-- --concurrency 2`). Uncommitted and new files count too. The report is `reports/mutation-pr/mutation.html`.
+
+How long: measured on a laptop with two workers while another mutation run was busy, 6 changed lines (13 mutants) took 15 seconds and 149 changed lines (214 mutants) 2 minutes 16 seconds; code that no test imports takes about a minute. A PR without a changed line in scope ends before `npm ci`. Limits:
+
+- Stryker makes a mutant only when the whole piece of code it replaces lies inside the changed lines. Changing one line of a condition that spans three lines does not mutate that condition as a whole, and changing a line inside a function does not empty the function. The nightly run covers those.
+- At most 300 changed lines per run; the summary lists what was skipped. The job stops after 30 minutes.
+- Only code lines count: a PR that changes only tests (also one that weakens them) is not checked, and neither is a deletion.
 
 ## 4. Promotion `develop` → `main` and Release
 

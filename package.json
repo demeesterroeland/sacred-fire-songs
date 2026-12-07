@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
+    "test:mutation:changed": "node scripts/cicd/lib/mutationChanged.mjs",
     "test:db": "supabase test db",
     "db:schema": "node scripts/db/generate-schema.mjs",
     "seed:generate": "node scripts/db/export-random-seed.mjs 200",
