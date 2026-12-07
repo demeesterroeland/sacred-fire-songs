@@ -18,3 +18,14 @@ Given('the source of {string}', function (this: object, file: string) {
 Then('its overlay wraps its content', function (this: object) {
   assert.match(source.get(this)!, WRAPPING_OVERLAY, 'the content is a sibling of the overlay, not its child');
 });
+
+Then('every Radix dialog in {string} and {string} wraps its content in its overlay', function (first: string, second: string) {
+  const modals = [first, second]
+    .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir), { recursive: true, encoding: 'utf8' }).map((f) => path.join(dir, f)))
+    .filter((file) => file.endsWith('.tsx'))
+    .map((file) => ({ file, src: fs.readFileSync(path.join(ROOT, file), 'utf8') }))
+    .filter(({ src }) => src.includes('<DialogPrimitive.Content'));
+  assert.ok(modals.length >= 3, `expected the dialog, the sheet and the delete confirmation, found ${modals.length}`);
+  const beside = modals.filter(({ src }) => !WRAPPING_OVERLAY.test(src)).map(({ file }) => file);
+  assert.deepEqual(beside, [], 'these render the content as a sibling of the overlay');
+});

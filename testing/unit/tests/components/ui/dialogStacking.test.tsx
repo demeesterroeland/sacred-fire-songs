@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BottomSheet, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import DeleteConfirmationModal from '@/components/common/DeleteConfirmationModal';
 import { DICTIONARIES } from '@/lib/i18n';
 
 vi.mock('@/context/LocaleContext', () => ({
@@ -84,5 +85,29 @@ describe('Bottom sheet stacking (#844)', () => {
     );
     const overlay = document.querySelector('[data-sheet-overlay]')!;
     expect(overlay.contains(screen.getByRole('dialog'))).toBe(true);
+  });
+});
+
+describe('Delete confirmation stacking (#844)', () => {
+  it('renders the confirmation inside its overlay', () => {
+    render(<DeleteConfirmationModal isOpen onClose={vi.fn()} onConfirm={vi.fn()} title="Delete take?" message="Remove Take 1?" />);
+    const overlay = screen.getByTestId('delete-confirmation-overlay');
+    expect(overlay.contains(screen.getByRole('alertdialog'))).toBe(true);
+  });
+
+  it('on top of a sheet it is a later, higher layer of its own, not a part of the sheet', () => {
+    render(
+      <>
+        <BottomSheet open>
+          <BottomSheetContent title="Take actions">Actions</BottomSheetContent>
+        </BottomSheet>
+        <DeleteConfirmationModal isOpen onClose={vi.fn()} onConfirm={vi.fn()} title="Delete take?" message="Remove Take 1?" />
+      </>,
+    );
+    const sheet = document.querySelector('[data-sheet-overlay]')!;
+    const confirmation = screen.getByTestId('delete-confirmation-overlay');
+    expect(sheet.contains(confirmation)).toBe(false);
+    expect(confirmation.className).toContain('z-[70]');
+    expect(sheet.className).toContain('z-50');
   });
 });

@@ -21,6 +21,10 @@ Feature: Dialogs stay usable when the page's DOM order changes
       | components/ui/dialog.tsx       |
       | components/ui/bottom-sheet.tsx |
 
+  @unit
+  Scenario: No component renders a modal overlay beside its content
+    Then every Radix dialog in "app" and "components" wraps its content in its overlay
+
   @e2e @scenario:844-content-above-overlay
   Scenario: The dialog content is above its overlay
     Given the "Invite user" dialog is open
