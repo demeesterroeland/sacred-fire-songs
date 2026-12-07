@@ -1,11 +1,10 @@
 {
-  "count": 12,
+  "count": 11,
   "scenarios": [
     "6.1.7-lyrics-above-fold",
     "song-filter-modal-offers-least-category",
     "song-gatekeeper-curates-public-playlists-other",
     "song-guest-sees-public-songs-only",
-    "song-listen-tab-only-exists-when",
     "song-member-can-view-but-not",
     "song-member-creates-playlist",
     "song-page-load-budgets",
@@ -19,7 +18,6 @@
     "song-filter-modal-offers-least-category": "The link was false and is removed: performance.spec.ts clicks the first checkbox only inside `if (isVisible)`, asserts neither the toggle nor the list refresh, and its timing reads the navigation entry of an earlier goto (not the interaction).",
     "song-gatekeeper-curates-public-playlists-other": "Scenario and app disagree: the scenario says a private playlist shows 'Song Not Found'; the app shows 'Page not found'. Decided Dec 6, 2026: 'Playlist not found'; PR #832 (#830) changes the scenario and public-curation.spec.ts. Link it after #832 merges, and check there that the song was added.",
     "song-guest-sees-public-songs-only": "The /account/settings step is corrected (the sign-in gate shows in place, smoke ACC-01), and smoke LIB-01 shows a song link. Missing: no test asserts that a guest's list has no private songs.",
-    "song-listen-tab-only-exists-when": "song/versions.spec.ts checks the member side (no Listen tab without a reference track, a Listen tab with one). Missing: the guest's default tab 'Listen' on a song with a media link.",
     "song-member-can-view-but-not": "The fixture empties the playlist before the test, so 'songs are listed' is not asserted.",
     "song-member-creates-playlist": "The new playlist is not checked in the playlist list.",
     "song-page-load-budgets": "The link was partial and is removed: performance.spec.ts covers the 80-song rows; the 500 and 1000 song rows need another E2E_RANDOM_SONGS_COUNT and CI seeds 80.",
