@@ -38,7 +38,9 @@ export type SuspensionErrorCode =
   | 'invalid_target'
   | 'failed';
 
-export type SuspensionResult = { ok: true } | { ok: false; code: SuspensionErrorCode };
+export type SuspensionResult =
+  /** `recordingsNotLinked`: reactivated, but the recordings that credit the address could not be linked. */
+  { ok: true; recordingsNotLinked?: true } | { ok: false; code: SuspensionErrorCode };
 
 /** Stable codes the database function sends in the error `hint`. */
 const DB_HINTS: ReadonlySet<string> = new Set([
@@ -156,16 +158,26 @@ async function repairBan(adminClient: NonNullable<SuspensionDeps['adminClient']>
 
 /**
  * While an account is suspended, a recording that credits its e-mail address keeps the address and is not
- * linked (Story 3.6.12, #847). Reactivation links those recordings, like a confirmation does. Best effort:
- * it never fails the reactivation, and only a code is logged.
+ * linked (Story 3.6.12, #847). Reactivation links those recordings, like a confirmation does. It never
+ * fails the reactivation: it tries twice (a recording that is being saved is locked for a moment) and
+ * answers false when both fail. Only a code is logged.
  */
-async function linkCreditedRecordings(adminClient: NonNullable<SuspensionDeps['adminClient']>, targetId: string) {
-  try {
-    const { error } = await adminClient.rpc('fn_link_credited_recordings', { p_user_id: targetId });
-    if (error) console.error('[userSuspension] linking credited recordings failed', error.code ?? 'error');
-  } catch {
-    console.error('[userSuspension] linking credited recordings failed', 'error');
+async function linkCreditedRecordings(
+  adminClient: NonNullable<SuspensionDeps['adminClient']>,
+  targetId: string,
+): Promise<boolean> {
+  let code = 'error';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { error } = await adminClient.rpc('fn_link_credited_recordings', { p_user_id: targetId });
+      if (!error) return true;
+      code = error.code ?? 'error';
+    } catch {
+      code = 'error';
+    }
   }
+  console.error('[userSuspension] linking credited recordings failed', code);
+  return false;
 }
 
 export async function suspendUser(deps: SuspensionDeps & { reason: unknown }): Promise<SuspensionResult> {
@@ -217,6 +229,6 @@ export async function reactivateUser(deps: SuspensionDeps): Promise<SuspensionRe
     );
     return { ok: false, code: 'failed' };
   }
-  await linkCreditedRecordings(adminClient, targetId);
-  return { ok: true };
+  const linked = await linkCreditedRecordings(adminClient, targetId);
+  return linked ? { ok: true } : { ok: true, recordingsNotLinked: true };
 }

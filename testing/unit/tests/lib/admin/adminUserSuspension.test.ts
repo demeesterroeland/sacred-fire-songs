@@ -36,7 +36,7 @@ function makeDeps(opts: {
     userClient: { rpc } as unknown as SuspensionDeps['userClient'],
     adminClient: (opts.adminClient === null
       ? null
-      : { auth: { admin: { updateUserById } } }) as unknown as SuspensionDeps['adminClient'],
+      : { auth: { admin: { updateUserById } }, rpc: async () => ({ error: null }) }) as unknown as SuspensionDeps['adminClient'],
     targetId: TARGET,
   };
   return { deps, rpc, updateUserById };
