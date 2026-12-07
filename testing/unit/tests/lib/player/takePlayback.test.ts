@@ -311,3 +311,16 @@ describe('after a renewal that got no answer', () => {
     expect(element.paused).toBe(false);
   });
 });
+
+describe('after a refusal', () => {
+  it('the audio is unloaded, so nothing is left that a button could resume', async () => {
+    const { element, playback } = setup({}, [granted('link-1'), { status: 'denied' }]);
+    await playback.start();
+    element.loaded();
+    playback.pause();
+    await playback.start();
+    expect(element.src).toBe('');
+    expect(element.buffered.length).toBe(0);
+    expect(element.log.slice(-2)).toEqual(['unload', 'load']);
+  });
+});

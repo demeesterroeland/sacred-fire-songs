@@ -35,6 +35,14 @@ export class FakeTakeElement implements TakeElement {
   load() {
     this.log.push('load');
   }
+  removeAttribute(_name: 'src') {
+    this.log.push('unload');
+    this.source = '';
+    this.currentTime = 0;
+    this.readyState = 0;
+    this.error = null;
+    this.ranges = [];
+  }
   play() {
     this.log.push('play');
     if (this.blockPlay) {
