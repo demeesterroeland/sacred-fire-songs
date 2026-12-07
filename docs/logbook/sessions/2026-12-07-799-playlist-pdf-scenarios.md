@@ -6,6 +6,7 @@
 - [x] Real steps for all 9, pending baseline of the `unit` profile 47 → 38
 - [x] Red → green: signing out everywhere clears the cached playlist PDFs
 - [x] Design §6.5 and changelog fragment
+- [x] Independent review; findings fixed, two of them red → green
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
@@ -14,7 +15,9 @@ The app already had everything, covered by Vitest; only the Cucumber steps were 
 
 One app bug: the PDF cache was only emptied by "Sign out" in the account menu and by the server-cleared session guard. "Sign out everywhere" in Settings only raises `SIGNED_OUT`, so PDFs of private playlists stayed on the device. The `SIGNED_OUT` handler in `useAuth` now clears them. Other users were never served those files, the cache is keyed per user.
 
-Left as is: a session that expires while the app is closed raises no sign-out event, so its PDFs stay until the next sign-out.
+The review showed that sign-out now depends on the cache: a write or clear that the browser aborts never ended, and a database that never answers would keep "Sign out everywhere" waiting. An aborted transaction is now an error, and sign-out waits at most two seconds. The test double for sign-out waits for its subscribers like the real client, so a clear that is not awaited fails the scenario.
+
+Left as is: a session that ends while the app is closed, or that the proxy clears on a full page load, raises no sign-out event, so its PDFs stay until the next sign-out.
 
 ## Time
 
