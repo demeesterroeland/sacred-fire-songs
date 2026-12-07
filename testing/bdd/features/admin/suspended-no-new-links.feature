@@ -2,8 +2,9 @@
 # Changelog
 # 1.0 | Dec 7, 2026 | Story 3.6.12 (#847): no new singer links or shares for a suspended account.
 #
-# Living Gherkin specification, all scenarios @seed: the real database (search function, guards on
-# recordings and shares, the linking and invitation functions). Every scenario is rolled back.
+# Living Gherkin specification. @seed: the real database (search function, guards on recordings and
+# shares, the linking and invitation functions), rolled back after every scenario. @unit: the
+# reactivation (lib/admin/userSuspension.ts) with in-memory doubles.
 # Privileges and further paths: supabase/tests/database/suspended_singer_links.test.sql.
 #
 # Run: npm run test:bdd:seed
@@ -95,3 +96,9 @@ Feature: No new links to suspended accounts
     When a member credits both addresses while no mail can be sent
     Then no invitation is to be sent to Tester's address
     And the owner sees both recordings in the same way
+
+  @unit
+  Scenario: Recordings that credit the address are linked at reactivation
+    Given a suspended account that recordings credit by e-mail address
+    When an admin reactivates that account
+    Then the recordings that credit the address are linked to it

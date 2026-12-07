@@ -264,3 +264,50 @@ describe('suspended account notices', () => {
     expect(errorKey({ code: 'user_banned', message: 'User is banned' })).toBe('errors.auth.accountSuspended');
   });
 });
+
+describe('reactivateUser: recordings that credit the address (Story 3.6.12, #847)', () => {
+  function withLinking(opts: Parameters<typeof makeDeps>[0] = {}, link: () => Promise<unknown> = async () => ({ error: null })) {
+    const made = makeDeps(opts);
+    const adminRpc = vi.fn(link);
+    if (made.deps.adminClient) Object.assign(made.deps.adminClient, { rpc: adminRpc });
+    return { ...made, adminRpc };
+  }
+
+  it('links them once the sign-in ban is lifted', async () => {
+    const { deps, adminRpc, updateUserById } = withLinking();
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: true });
+    expect(adminRpc).toHaveBeenCalledExactlyOnceWith('fn_link_credited_recordings', { p_user_id: TARGET });
+    expect(updateUserById.mock.invocationCallOrder[0]).toBeLessThan(adminRpc.mock.invocationCallOrder[0]);
+  });
+
+  it('links nothing when the ban could not be lifted', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { deps, adminRpc } = withLinking({ ban: [{ error: { message: 'no' } }] });
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: false, code: 'failed' });
+    expect(adminRpc).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('links them when a retry repairs a half-done reactivation', async () => {
+    const { deps, adminRpc } = withLinking({ rpc: [dbError('not_suspended', 'P0001')] });
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: false, code: 'not_suspended' });
+    expect(adminRpc).toHaveBeenCalledExactlyOnceWith('fn_link_credited_recordings', { p_user_id: TARGET });
+  });
+
+  it.each([
+    ['answers with an error', async () => ({ error: { code: '55P03' } })],
+    ['throws', async () => { throw new Error('down'); }],
+  ])('still succeeds when linking %s, and logs a code only', async (_label, link) => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { deps } = withLinking({}, link);
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: true });
+    expect(logged).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it('does not link when suspending', async () => {
+    const { deps, adminRpc } = withLinking();
+    await suspendUser({ ...deps, reason: 'Spam' });
+    expect(adminRpc).not.toHaveBeenCalled();
+  });
+});
