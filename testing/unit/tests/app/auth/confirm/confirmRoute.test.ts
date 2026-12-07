@@ -248,3 +248,42 @@ describe('/auth/confirm for a sign-up link', () => {
     expect(await location(`type=signup&code=abc&next=${encodeURIComponent(next)}`)).toBe('/auth/finish-registration');
   });
 });
+
+// #715/#845: a sign-up link that cannot sign this browser in leads to sign-in, not to a dead end. The address
+// is often confirmed already (opened in another browser, or opened twice).
+describe('/auth/confirm for a sign-up link that fails', () => {
+  const NEXT = encodeURIComponent('/songs/abc');
+  const target = async (query: string) => new URL((await call(query)).headers.get('location')!, 'http://localhost:3000');
+  const noVerifier = { name: 'AuthPKCECodeVerifierMissingError', code: 'pkce_code_verifier_not_found', message: 'PKCE code verifier not found' };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    exchangeCodeForSession.mockResolvedValue({ error: noVerifier });
+    verifyOtp.mockResolvedValue({ error: { code: 'otp_expired', message: 'expired' } });
+  });
+
+  it.each([
+    ['a browser without the sign-up cookies', 'code=abc'],
+    ['a link that was used or expired', 'error=access_denied&error_code=otp_expired'],
+    ['a refused token hash', 'token_hash=old'],
+  ])('is marked as a sign-up link and keeps the page for after sign-in: %s', async (_name, proof) => {
+    const url = await target(`type=signup&next=${NEXT}&${proof}`);
+    expect(url.pathname).toBe('/auth/error');
+    expect(url.searchParams.get('flow')).toBe('signup');
+    expect(url.searchParams.get('next')).toBe('/songs/abc');
+  });
+
+  it.each(['/admin/users', '//evil.example', 'https://evil.example/x'])('does not keep %s', async (next) => {
+    const url = await target(`type=signup&code=abc&next=${encodeURIComponent(next)}`);
+    expect(url.searchParams.get('flow')).toBe('signup');
+    expect(url.searchParams.has('next')).toBe(false);
+  });
+
+  it('leaves other kinds of links as they were', async () => {
+    const url = await target(`type=recovery&next=${NEXT}&code=abc`);
+    expect(url.searchParams.has('flow')).toBe(false);
+    expect(url.searchParams.has('next')).toBe(false);
+  });
+});
