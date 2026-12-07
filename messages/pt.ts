@@ -487,6 +487,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Convite pendente',
   'recording.attribution.by': 'Cantor: {name}',
   'recording.attribution.success': 'Cantor salvo.',
+  'recording.attribution.inviteNotSent': "Cantor salvo, mas nenhum convite foi enviado por e-mail. Isso pode acontecer se o endereço já foi convidado nos últimos 30 dias. O cantor ainda pode se cadastrar com este endereço; a gravação será então vinculada à conta dele.",
   'recording.attribution.removeSuccess': 'Cantor removido.',
   'recording.attribution.error': 'Falha ao salvar o cantor.',
   "recording.attribution.changedMeanwhile": "Esta gravação foi vinculada a um cantor enquanto isso, por isso suas alterações não foram salvas. Abra “Quem está cantando?” novamente para conferir.",

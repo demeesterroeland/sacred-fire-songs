@@ -485,6 +485,7 @@ const en = {
   'recording.attribution.badgePending': 'Pending Invite',
   'recording.attribution.by': 'Singer: {name}',
   'recording.attribution.success': 'Singer saved.',
+  'recording.attribution.inviteNotSent': "Singer saved, but no invitation e-mail was sent. This can happen when the address was already invited in the last 30 days. The singer can still sign up with this address; the recording is then linked to them.",
   'recording.attribution.removeSuccess': 'Singer removed.',
   'recording.attribution.error': 'Failed to save the singer.',
   'recording.attribution.changedMeanwhile': 'This recording was linked to a singer in the meantime, so your changes were not saved. Open "Who is singing?" again to check it.',

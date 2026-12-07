@@ -492,6 +492,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Suyachkaq',
   'recording.attribution.by': 'Takiq: {name}',
   'recording.attribution.success': 'Takiq hallchasqa.',
+  'recording.attribution.inviteNotSent': "Takiq hallchasqa, ichaqa mana invitación correota kachasqachu. Kayqa kanman kay direcciónman 30 punchaw ukhupi ñawpaqta invitación kachasqa kaptin. Takiqqa kay direcciónwan cuentanta kichayta atinmi; chaymantam grabación paywan tinkichisqa kanqa.",
   'recording.attribution.removeSuccess': 'Takiq qichusqa.',
   'recording.attribution.error': 'Takiqta hallchay pantasqa.',
   "recording.attribution.changedMeanwhile": "Kay grabaciónqa chaykamam huk takiqwan tinkichisqa karqan, chayraykum tikrasqaykikuna mana waqaychasqachu. «Pitaq takichkan?» nisqata musuqmanta kichay qhawanaykipaq.",

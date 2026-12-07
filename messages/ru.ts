@@ -490,6 +490,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Ожидает регистрации',
   'recording.attribution.by': 'Исполнитель: {name}',
   'recording.attribution.success': 'Исполнитель сохранён.',
+  'recording.attribution.inviteNotSent': "Исполнитель сохранён, но приглашение по почте не отправлено. Так бывает, если этот адрес уже приглашали за последние 30 дней. Исполнитель всё равно может зарегистрироваться с этим адресом, и тогда запись будет привязана к его аккаунту.",
   'recording.attribution.removeSuccess': 'Исполнитель убран.',
   'recording.attribution.error': 'Не удалось сохранить исполнителя.',
   "recording.attribution.changedMeanwhile": "Пока вы редактировали, эта запись была привязана к исполнителю, поэтому ваши изменения не сохранены. Откройте «Кто поёт?» снова, чтобы проверить.",

@@ -164,7 +164,12 @@ export default function RecordingAttributionModal({
       });
 
       if (res.success) {
-        toast.success(t("recording.attribution.success"));
+        if (res.inviteNotSent) {
+          // Longer than the default: the text says what the singer can do instead (#880).
+          toast.warning(t("recording.attribution.inviteNotSent"), { duration: 12_000 });
+        } else {
+          toast.success(t("recording.attribution.success"));
+        }
         onAttributionUpdated?.();
         closeUnlessStale(startedFor);
       } else {

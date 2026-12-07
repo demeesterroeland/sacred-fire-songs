@@ -487,6 +487,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'recording.attribution.badgePending': 'Invitation en attente',
   'recording.attribution.by': 'Chanteur : {name}',
   'recording.attribution.success': 'Chanteur sauvegardé.',
+  'recording.attribution.inviteNotSent': "Chanteur sauvegardé, mais aucune invitation n’a été envoyée par e-mail. Cela peut arriver si l’adresse a déjà été invitée au cours des 30 derniers jours. Le chanteur peut quand même s’inscrire avec cette adresse ; l’enregistrement sera alors lié à son compte.",
   'recording.attribution.removeSuccess': 'Chanteur retiré.',
   'recording.attribution.error': "Impossible de sauvegarder le chanteur.",
   "recording.attribution.changedMeanwhile": "Cet enregistrement a été lié à un chanteur entre-temps ; vos modifications n’ont donc pas été sauvegardées. Rouvrez « Qui chante ? » pour vérifier.",
