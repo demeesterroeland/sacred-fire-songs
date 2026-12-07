@@ -119,6 +119,17 @@ Feature: The singer can hear the recording
     When the owner makes the recording private
     Then the recording is private and not shared
 
+  @seed
+  Scenario: A recording of a song that became private is not shared later
+    Given Carla is a member
+    And the owner makes Carla the singer of a public recording and lets Carla listen
+    And the account of Carla is suspended
+    And the owner makes the recording private
+    And the owner makes the song private
+    And the account of Carla is active again
+    When the owner renames the recording
+    Then the recording is private and not shared
+
   # ── No invitation for a recording the singer could not hear ──
 
   @seed

@@ -232,6 +232,20 @@ Then('the recording is private and not shared', async function (this: object) {
   assert.deepEqual(rows, [{ is_public: false, shares: 0 }]);
 });
 
+Given('the account of Carla is active again', async function (this: object) {
+  const db = await seedDb();
+  await db.query(`UPDATE public.profiles SET status = 'active' WHERE id = $1`, [getState(this).carlaId]);
+});
+
+Given('the owner makes the song private', async function (this: object) {
+  const db = await seedDb();
+  await db.query(
+    `UPDATE public.compositions SET is_public = false
+      WHERE id = (SELECT sv.composition_id FROM public.user_recordings ur JOIN public.song_versions sv ON sv.id = ur.song_version_id WHERE ur.id = $1)`,
+    [getState(this).recordingId],
+  );
+});
+
 // ─── No invitation for a recording the singer could not hear ─────────────────────
 
 Given('the owner credits {string} on a recording of a private song', async function (this: object, email: string) {
