@@ -13,6 +13,9 @@ interface State {
   results?: { id: string }[];
   recordingId?: string;
   linked?: number;
+  strangerRecordingId?: string;
+  /** What the invitation function decided for Tester's address (server side only). */
+  decision?: string;
   /** What the refused request raised (null = it went through). */
   refusals: ({ code?: string; hint?: string } | null)[];
 }
@@ -237,4 +240,76 @@ Then('nothing is linked and nothing fails', async function (this: object) {
   const s = getState(this);
   assert.equal(s.linked, 0);
   assert.equal((await recordingRow(s.recordingId!)).singer_profile_id, null);
+});
+
+Given("Tester's address is {word}", async function (word: string) {
+  assert.equal(word, 'confirmed');
+  const db = await seedDb();
+  await db.query('UPDATE auth.users SET email_confirmed_at = coalesce(email_confirmed_at, now()) WHERE id = $1', [
+    await profileIdByEmail(TESTER_EMAIL),
+  ]);
+});
+
+Given("Tester's address is not confirmed", async function () {
+  const db = await seedDb();
+  await db.query('UPDATE auth.users SET email_confirmed_at = NULL WHERE id = $1', [await profileIdByEmail(TESTER_EMAIL)]);
+});
+
+/** What the attribution action does after saving the typed address: the trusted server asks what to do. */
+async function invite(recordingId: string, canSend: boolean): Promise<string> {
+  const db = await seedDb();
+  const { rows } = await db.query<{ r: { outcome: string } }>('SELECT public.fn_process_singer_invite($1, $2, $3) AS r', [
+    await profileIdByEmail(OWNER_EMAIL),
+    recordingId,
+    canSend,
+  ]);
+  return rows[0].r.outcome;
+}
+
+async function creditBoth(world: object, canSend: boolean): Promise<void> {
+  const s = getState(world);
+  s.recordingId = await addRecording();
+  s.strangerRecordingId = await addRecording();
+  await creditTester(s.recordingId);
+  const db = await seedDb();
+  await db.query(`UPDATE public.user_recordings SET singer_name = 'T', singer_email = $2 WHERE id = $1`, [
+    s.strangerRecordingId,
+    `nobody-${randomUUID()}@sfs.example`,
+  ]);
+  s.decision = await invite(s.recordingId, canSend);
+  const stranger = await invite(s.strangerRecordingId, canSend);
+  // The control: an address nobody uses is invited (or skipped without a mail server).
+  assert.equal(stranger, canSend ? 'reserved' : 'skipped');
+  if (canSend) {
+    await db.query(`UPDATE public.singer_invitations SET status = 'sent' WHERE recording_id = $1`, [s.strangerRecordingId]);
+  }
+}
+
+When("a member credits Tester's address and, on another recording, an address nobody uses", async function (this: object) {
+  await creditBoth(this, true);
+});
+
+When('a member credits both addresses while no mail can be sent', async function (this: object) {
+  await creditBoth(this, false);
+});
+
+Then("no invitation is to be sent to Tester's address", async function (this: object) {
+  assert.notEqual(getState(this).decision, 'reserved');
+});
+
+Then("Tester's recording is not linked", async function (this: object) {
+  assert.equal((await recordingRow(getState(this).recordingId!)).singer_profile_id, null);
+});
+
+Then('the owner sees both recordings in the same way', async function (this: object) {
+  const s = getState(this);
+  const ids = [s.recordingId!, s.strangerRecordingId!];
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  const invited = await queryAsUser<{ recording_id: string }>(
+    owner,
+    'SELECT recording_id FROM public.own_recording_singer_invited($1)',
+    [ids],
+  );
+  const shown = invited.map((r) => r.recording_id);
+  assert.equal(shown.includes(ids[0]), shown.includes(ids[1]), 'one shows "Pending invite" and the other does not');
 });

@@ -72,3 +72,26 @@ Feature: No new links to suspended accounts
     And "Tester" is suspended
     When the server links the recordings that credit Tester's address
     Then nothing is linked and nothing fails
+
+  @seed
+  Scenario Outline: Crediting the address of a suspended member looks like any other address
+    Given "Tester" is a member
+    And Tester's address is <confirmed>
+    And "Tester" is suspended
+    When a member credits Tester's address and, on another recording, an address nobody uses
+    Then no invitation is to be sent to Tester's address
+    And Tester's recording is not linked
+    And the owner sees both recordings in the same way
+
+    Examples:
+      | confirmed     |
+      | confirmed     |
+      | not confirmed |
+
+  @seed
+  Scenario: Without a mail server the two addresses also look the same
+    Given "Tester" is a member
+    And "Tester" is suspended
+    When a member credits both addresses while no mail can be sent
+    Then no invitation is to be sent to Tester's address
+    And the owner sees both recordings in the same way
