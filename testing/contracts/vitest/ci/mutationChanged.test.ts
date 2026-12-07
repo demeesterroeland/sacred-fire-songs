@@ -166,6 +166,13 @@ describe('mutation check on changed lines: the files of a pull request', () => {
     expect(of(SPECIAL)).toEqual([[4, 4]]);
   });
 
+  it('does not join hunks when the git settings of a developer ask for it', () => {
+    repo.git('config', 'diff.interHunkContext', '20');
+    const entries = changedInScope({ cwd: repo.dir, base: 'develop', patterns: mutate });
+
+    expect(entries.find((entry) => entry.file === 'lib/songs/two.ts')?.ranges).toEqual([[2, 2], [9, 10]]);
+  });
+
   it('fails when the base ref does not exist, instead of finding nothing', () => {
     expect(() => changedInScope({ cwd: repo.dir, base: 'origin/nope', patterns: mutate })).toThrow(/origin\/nope/);
   });
