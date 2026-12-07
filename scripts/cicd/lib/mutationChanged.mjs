@@ -260,7 +260,8 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
     allowEmpty: true,
   };
   let result = mutationRun(cwd, config, run);
-  if (result.report === null) {
+  const untested = result.report === null;
+  if (untested) {
     // No test imports the changed files, so Stryker found no test and stopped without a report.
     // Add the tests of the files `mutate` names, with a range of zero width: nothing there is mutated.
     const anchors = settings.mutate.filter((p) => !/^!|[*?{[]/.test(p) && existsSync(path.join(cwd, p))).map((p) => `${p}:1:0-1:0`);
@@ -272,6 +273,8 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
   }
 
   const outcome = uncaughtMutants(result.report);
+  // Stryker has no coverage data at all in such a run and would call them "Survived".
+  if (untested) for (const m of outcome.uncaught) m.status = 'NoCoverage';
   say(summary(outcome));
   if (outcome.uncaught.length === 0) log(summary(outcome));
   else {
