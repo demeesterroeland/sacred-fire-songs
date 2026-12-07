@@ -58,6 +58,18 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
+  -- Another singer, no singer, or the choice turned off: the previous singer's share ends. A share made by hand
+  -- (the choice was never on) is the owner's own decision and stays.
+  IF TG_OP = 'UPDATE' THEN
+    DELETE FROM public.recording_shares rs
+     USING old_rows o JOIN new_rows n ON n.id = o.id
+     WHERE o.singer_can_listen
+       AND o.singer_profile_id IS NOT NULL
+       AND (n.singer_profile_id IS DISTINCT FROM o.singer_profile_id OR NOT n.singer_can_listen)
+       AND rs.recording_id = o.id
+       AND rs.shared_with_user_id = o.singer_profile_id;
+  END IF;
+
   WITH shared AS (
     INSERT INTO public.recording_shares (recording_id, shared_with_user_id)
     SELECT n.id, n.singer_profile_id
@@ -83,10 +95,35 @@ REVOKE ALL ON FUNCTION public.fn_share_with_singer() FROM PUBLIC, anon, authenti
 
 CREATE TRIGGER trg_share_with_singer
 AFTER UPDATE ON public.user_recordings
-REFERENCING NEW TABLE AS new_rows
+REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows
 FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
 
 CREATE TRIGGER trg_share_with_singer_on_insert
 AFTER INSERT ON public.user_recordings
 REFERENCING NEW TABLE AS new_rows
 FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
+
+-- ── Ending the share turns the choice off ──
+-- The owner stops sharing or the singer removes the recording from their list: without this, the next change to the
+-- recording would share it again. When the singer was changed first, the row no longer names them and nothing happens.
+CREATE FUNCTION public.fn_singer_share_ended()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  UPDATE public.user_recordings ur
+     SET singer_can_listen = false
+   WHERE ur.id = OLD.recording_id
+     AND ur.singer_profile_id = OLD.shared_with_user_id
+     AND ur.singer_can_listen;
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_singer_share_ended() FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE TRIGGER trg_singer_share_ended
+AFTER DELETE ON public.recording_shares
+FOR EACH ROW EXECUTE FUNCTION public.fn_singer_share_ended();
