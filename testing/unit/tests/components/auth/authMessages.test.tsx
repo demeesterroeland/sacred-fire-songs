@@ -247,6 +247,30 @@ describe('redirect routes carry a known code only', () => {
   });
 });
 
+describe('the error page of a sign-up link', () => {
+  const signInLink = () => screen.getByRole('link', { name: dict['auth.signInLink'] });
+
+  it('offers sign-in and keeps the page to return to', () => {
+    query = `flow=signup&next=${encodeURIComponent('/songs/abc?v=2')}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByRole('heading', { name: dict['auth.error.signUpTitle'] }).tagName).toBe('H1');
+    expect(screen.getByText(dict['auth.error.signUpMayBeConfirmed']).tagName).toBe('P');
+    expect(signInLink().getAttribute('href')).toBe('/auth/login?next=%2Fsongs%2Fabc%3Fv%3D2');
+  });
+
+  it.each(['', '//evil.example', 'https://evil.example', '/admin/users'])('signs in towards home for next="%s"', (next) => {
+    query = `flow=signup&reason=otp_expired&next=${encodeURIComponent(next)}`;
+    render(<AuthErrorPage />);
+    expect(signInLink().getAttribute('href')).toBe('/auth/login');
+  });
+
+  it('keeps the plain page for every other link', () => {
+    query = `reason=otp_expired&next=${encodeURIComponent('/songs/abc')}`;
+    render(<AuthErrorPage />);
+    expect(screen.getByRole('link', { name: dict['auth.error.backToLogin'] }).getAttribute('href')).toBe('/auth/login');
+  });
+});
+
 describe('sources', () => {
   it.each([
     'app/auth/error/page.tsx',
