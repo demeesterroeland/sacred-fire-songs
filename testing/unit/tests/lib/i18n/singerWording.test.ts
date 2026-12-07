@@ -18,3 +18,25 @@ describe('singer wording (English)', () => {
     expect(texts['recording.attribution.changedMeanwhile']).toContain('Open "Who is singing?" again');
   });
 });
+
+// The technical noun (or its verb) each language used before. Only the singer's own screens are checked:
+// elsewhere "attribué" or "atribuída" can be a normal word, for example for assigning a role.
+const OLD_WORDS = {
+  nl: /vermelding|toegeschreven/i,
+  es: /atribu/i,
+  it: /attribu/i,
+  fr: /attribu/i,
+  pt: /atribu/i,
+  ru: /указани/i,
+  qu: /riqsichi/i,
+} as const;
+
+describe('singer wording (other languages)', () => {
+  it.each(Object.entries(OLD_WORDS))('%s says it in plain words', (locale, word) => {
+    const dictionary = DICTIONARIES[locale as keyof typeof OLD_WORDS] as Record<string, string>;
+    const left = Object.entries(dictionary).filter(
+      ([key, text]) => (key.startsWith('recording.') || key.startsWith('user.profile.')) && word.test(text),
+    );
+    expect(left).toEqual([]);
+  });
+});
