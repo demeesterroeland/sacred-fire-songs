@@ -110,7 +110,7 @@ describe('applyFragments on a markdown table that lists versions newest first', 
 
 describe('applyFragments on a SQL header comment', () => {
   it('writes the entry above the newest one, updates version, date and the "up to" date', () => {
-    const { text, versions } = applyFragments(SQL, 'docs/design/db-schema.sql', [frag('a.md', '2026-12-08', 'New column.')]);
+    const { text, versions } = applyFragments(SQL, 'docs/design/example.sql', [frag('a.md', '2026-12-08', 'New column.')]);
     expect(versions).toEqual(['3.24']);
     expect(text).toContain(' **Version:** 3.24\n');
     expect(text).toContain(' **Date:** December 8, 2026\n');
@@ -120,7 +120,7 @@ describe('applyFragments on a SQL header comment', () => {
   });
 
   it('refuses a description that would close the SQL comment', () => {
-    expect(() => applyFragments(SQL, 'docs/design/db-schema.sql', [frag('a.md', '2026-12-08', 'bad */ text')])).toThrow(/\*\//);
+    expect(() => applyFragments(SQL, 'docs/design/example.sql', [frag('a.md', '2026-12-08', 'bad */ text')])).toThrow(/\*\//);
   });
 });
 

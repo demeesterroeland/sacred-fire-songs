@@ -39,8 +39,32 @@ describe('checkDocsGuard', () => {
 
   it('fails a version header edit in the header comment of a SQL file', () => {
     const patch = '@@ -1,3 +1,3 @@\n /*\n- **Version:** 3.23\n+ **Version:** 3.24\n';
-    const r = checkDocsGuard({ head: 'fix/1-y', files: [{ filename: 'docs/design/db-schema.sql', status: 'modified', patch, versioned: true }] });
+    const r = checkDocsGuard({ head: 'fix/1-y', files: [{ filename: 'docs/design/example.sql', status: 'modified', patch, versioned: true }] });
     expect(r.ok).toBe(false);
+  });
+
+  // #821: docs/design/db-schema.sql is generated from the migrations (npm run db:schema), so it has no version
+  // header and needs no fragment. A fragment that still names it (a branch started before) is only a warning.
+  it('warns, without failing, about a fragment for the generated db-schema.sql and names the command', () => {
+    const r = checkDocsGuard({
+      head: 'feat/300-x',
+      files: [
+        { filename: 'docs/design/changelog.d/300-x.md', status: 'added', patch: '@@ -0,0 +1,5 @@\n+---\n+file: docs/design/db-schema.sql\n+date: 2026-12-06\n+---\n+New column.\n' },
+      ],
+    });
+    expect(r.ok).toBe(true);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]).toContain('docs/design/db-schema.sql is generated');
+    expect(r.warnings[0]).toContain('npm run db:schema');
+  });
+
+  it('does not ask for a fragment when the generated db-schema.sql changes', () => {
+    const r = checkDocsGuard({
+      head: 'feat/300-x',
+      files: [{ filename: 'docs/design/db-schema.sql', status: 'modified', patch: '@@ -1 +1,2 @@\n a\n+b\n', versioned: true }],
+    });
+    expect(r).toEqual({ ok: true, errors: [], warnings: [] });
   });
 
   it('accepts a new docs file with its first version header', () => {
@@ -87,7 +111,7 @@ describe('checkDocsGuard', () => {
       head: 'feat/300-x',
       files: [
         { filename: 'docs/guides/user-guide.md', status: 'modified', patch: '@@ -1 +1,2 @@\n a\n+b\n', versioned: true },
-        { filename: 'docs/design/changelog.d/300-x.md', status: 'added', patch: '@@ -0,0 +1,4 @@\n+---\n+file: docs/design/db-schema.sql\n+date: 2026-12-06\n+---\n' },
+        { filename: 'docs/design/changelog.d/300-x.md', status: 'added', patch: '@@ -0,0 +1,4 @@\n+---\n+file: docs/design/application-analysis&design.md\n+date: 2026-12-06\n+---\n' },
       ],
     });
     expect(r.ok).toBe(true);
@@ -110,7 +134,7 @@ describe('checkDocsGuard', () => {
   it('fails a fragment that carries a version number', () => {
     const r = checkDocsGuard({
       head: 'feat/300-x',
-      files: [{ filename: 'docs/design/changelog.d/300-x.md', status: 'added', patch: '@@ -0,0 +1,5 @@\n+---\n+file: docs/design/db-schema.sql\n+version: 3.24\n+date: 2026-12-06\n+---\n' }],
+      files: [{ filename: 'docs/design/changelog.d/300-x.md', status: 'added', patch: '@@ -0,0 +1,5 @@\n+---\n+file: docs/design/application-analysis&design.md\n+version: 3.24\n+date: 2026-12-06\n+---\n' }],
     });
     expect(r.ok).toBe(false);
     expect(r.errors[0]).toContain('changelog.d/300-x.md');

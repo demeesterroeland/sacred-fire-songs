@@ -10,6 +10,7 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
     "test:db": "supabase test db",
+    "db:schema": "node scripts/db/generate-schema.mjs",
     "seed:generate": "node scripts/db/export-random-seed.mjs 200",
     "seed:audio": "node scripts/db/upload-sample-recordings.mjs",
     "seed:rename-accounts": "node scripts/db/rename-seed-accounts.mjs",

@@ -139,7 +139,7 @@ git commit -m "feat(admin): add server queries for user contributions"
 Before each meaningful commit:
 * Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/adminQueries.test.ts`).
 * Keep docs in sync (see `CLAUDE.md`):
-  * new `supabase/migrations/*.sql` → update `docs/design/db-schema.sql` (`/update-schema`),
+  * new `supabase/migrations/*.sql` → regenerate `docs/design/db-schema.sql` with `npm run db:schema` (`/update-schema`); the file is generated, never edited by hand and without a changelog fragment,
   * changed versioned `docs/**` files → add a changelog fragment, no version bump (`/update-doc-changelog`); the logbook goes into one new `docs/logbook/sessions/…` file (`/sync-artifacts`); see `docs/guides/development-workflow.md` §7,
   * code changes → reflect them in `docs/design/application-analysis&design.md`.
 
@@ -257,7 +257,7 @@ Never create version tags or edit `CHANGELOG.md` by hand; Release Please owns bo
 ## 6. Pre-Merge Checklist
 
 - [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass — the same as the required `ci.yml` checks (`lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`).
-- [ ] **Database**: every new migration is mirrored in `docs/design/db-schema.sql`.
+- [ ] **Database**: `docs/design/db-schema.sql` is regenerated (`npm run db:schema`) with every new migration; the `db` job fails on any difference.
 - [ ] **Docs in sync**: acceptance criteria in `docs/logbook/epic&user stories.md` verified; `application-analysis&design.md` updated; touched docs have a bumped version + changelog entry.
 - [ ] **Logbook committed**: `/sync-artifacts` ran and `docs/logbook/` changes are committed on the branch.
 - [ ] **Verified on preview** against the staging Supabase project.

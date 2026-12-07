@@ -59,8 +59,8 @@ Implementation plans live in `docs/plans/YYYY-MM-DD-<feature>.md`.
 3. A brand-new docs file starts with `**Version:** 1.0` and a first changelog row (no fragment needed).
 
 ### When modifying `supabase/migrations/*.sql`
-1. Update `docs/design/db-schema.sql` to reflect the changes.
-2. Keep `docs/design/db-schema.sql` valid as a single-file fresh-install setup script, and add a changelog fragment for it (`docs/design/changelog.d/<issue>-<slug>.md`, `file: docs/design/db-schema.sql`).
+1. Regenerate `docs/design/db-schema.sql` with `npm run db:schema` (needs Docker, about a minute) and commit the result. The file is **generated** from the migrations: never edit it by hand, never give it a changelog fragment, a version or a date. CI regenerates it in the `db` job and fails on any difference.
+2. The migrations stay the only way to install or upgrade a database; the file is a reference to read. When a merge conflicts in it, take either side, merge the migrations, then run `npm run db:schema` again; never resolve it by hand.
 3. A new table with row-level security also gets the suspension write guard: `SELECT public.fn_suspension_write_guard_policies('public.<table>');` (a `@seed` scenario fails without it).
 
 ## Local Server Ports
@@ -90,7 +90,7 @@ Always follow **Test-Driven Development (TDD)** and **Behavior-Driven Developmen
   2. **Green:** write the smallest change that makes it pass. Run the test plus the affected suites (`npx tsc --noEmit`, `npm run lint`, related Vitest / `test:bdd:*`). Commit only when green: `feat|fix(<scope>): green – <behaviour>`.
   3. **Refactor (optional):** clean up with everything still green: `refactor(<scope>): …`.
   4. Repeat for the next behaviour. Do not batch several behaviours into one red or one green commit.
-  - A migration follows the same cycle: the `@seed` scenario or schema test is the red commit, the migration plus `db-schema.sql` the green one.
+  - A migration follows the same cycle: the `@seed` scenario or schema test is the red commit, the migration plus the regenerated `db-schema.sql` the green one.
   - Docs, logbook and i18n-only updates go in their own commits (`docs(…)`, `chore(…)`), after the green they belong to.
   - Never collapse the cycle: no local squash, amend or force-push that merges a red commit into its green one. The PR keeps the trail; the squash merge into `develop` is fine.
   - Push after a green commit (CI on a red head fails by design). Never bypass hooks with `--no-verify`.

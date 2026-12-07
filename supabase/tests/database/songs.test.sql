@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(64);
+SELECT plan(66);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -260,6 +260,8 @@ SELECT is(
 
 -- ── ADMIN ────────────────────────────────────────────────────────────────────────
 RESET ROLE;
+INSERT INTO public.compositions (id, title, owner_id, is_public)
+VALUES ('11111111-1111-4111-8111-111111110008', 'pgTAP Admin Delete Target', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false);
 SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
 
@@ -290,6 +292,17 @@ SELECT is(
   (SELECT title FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110002'),
   'Admin Updated',
   'compositions: admin title update persisted'
+);
+
+SELECT lives_ok(
+  $$DELETE FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110008'$$,
+  'compositions: admin can delete a song of someone else'
+);
+
+SELECT is(
+  (SELECT count(*)::int FROM public.compositions WHERE id = '11111111-1111-4111-8111-111111110008'),
+  0,
+  'compositions: the song of someone else is gone after the admin deleted it'
 );
 
 SELECT lives_ok(

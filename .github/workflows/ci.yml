@@ -26,7 +26,7 @@ env:
 jobs:
   db:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -51,6 +51,8 @@ jobs:
           export SUPABASE_SECRET_KEY="$SECRET_KEY"
           export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
           export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
+          # The schema reference scenarios build their own throwaway stack (#821); reuse the pulled images.
+          export SUPABASE_BIN=supabase
           npm run test:bdd:seed
       # Pending/undefined scenarios may only go down (#799)
       - name: Pending-scenario ratchet (seed)
@@ -62,48 +64,13 @@ jobs:
           name: cucumber-seed-reports
           path: reports/cucumber/
           retention-days: 14
-      - name: Verify fresh-install db-schema.sql
+      # docs/design/db-schema.sql is generated from the migrations (#821). This builds it again in a throwaway
+      # Supabase stack (own project id and ports, removed afterwards) and fails on any difference, showing the diff
+      # and naming the command to run: npm run db:schema. SUPABASE_BIN reuses the images the stack above pulled.
+      - name: Check db-schema.sql matches the migrations
         env:
-          PGPASSWORD: postgres
-        run: |
-          export PGDATABASE=sfs_schema_check
-          psql postgresql://postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 \
-            -c 'DROP DATABASE IF EXISTS sfs_schema_check WITH (FORCE);' \
-            -c 'CREATE DATABASE sfs_schema_check;'
-          psql postgresql://postgres@127.0.0.1:54322/sfs_schema_check -v ON_ERROR_STOP=1 <<'SQL'
-          create schema if not exists auth;
-          create schema if not exists storage;
-          create table auth.users (
-            id uuid primary key,
-            instance_id uuid,
-            aud varchar,
-            role varchar,
-            email varchar,
-            encrypted_password varchar,
-            email_confirmed_at timestamptz,
-            created_at timestamptz,
-            updated_at timestamptz
-          );
-          create or replace function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
-          create or replace function auth.role() returns text language sql stable as $$ select 'anon'::text $$;
-          create or replace function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
-          create table storage.buckets (
-            id text primary key,
-            name text not null,
-            public boolean default false
-          );
-          create table storage.objects (
-            id uuid primary key,
-            bucket_id text,
-            name text,
-            owner uuid
-          );
-          create or replace function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;
-          SQL
-          psql postgresql://postgres@127.0.0.1:54322/sfs_schema_check -v ON_ERROR_STOP=1 \
-            -f docs/design/db-schema.sql
-          psql postgresql://postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 \
-            -c 'DROP DATABASE IF EXISTS sfs_schema_check WITH (FORCE);'
+          SUPABASE_BIN: supabase
+        run: npm run db:schema -- --check
 
   lint:
     runs-on: ubuntu-latest

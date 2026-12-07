@@ -33,6 +33,38 @@ beforeEach(() => {
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+describe('release-changelogs.mjs and a generated file (#821)', () => {
+  beforeEach(() => {
+    write('docs/design/db-schema.sql', '-- GENERATED FILE. DO NOT EDIT BY HAND.\nCREATE TABLE t ();\n');
+    write('docs/design/changelog.d/20-schema-only.md', fragment('docs/design/db-schema.sql', '2026-12-05', 'Column added.'));
+    write(
+      'docs/design/changelog.d/21-both.md',
+      `---\nfile: docs/design/a.md\nfile: docs/design/db-schema.sql\ndate: 2026-12-05\n---\nBoth files.\n`,
+    );
+  });
+
+  it('consumes a fragment for a generated file without an error and leaves the file alone', () => {
+    const r = run();
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('docs/design/db-schema.sql: generated, not versioned');
+    expect(read('docs/design/db-schema.sql')).toBe('-- GENERATED FILE. DO NOT EDIT BY HAND.\nCREATE TABLE t ();\n');
+    expect(existsSync(join(root, 'docs/design/changelog.d/20-schema-only.md'))).toBe(false);
+  });
+
+  it('still releases the other target of a fragment that names both', () => {
+    run();
+    expect(read('docs/design/a.md')).toContain('Both files.');
+    expect(existsSync(join(root, 'docs/design/changelog.d/21-both.md'))).toBe(false);
+  });
+
+  it('--dry-run reports the generated file and writes nothing', () => {
+    const r = run('--dry-run');
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('docs/design/db-schema.sql: generated, not versioned');
+    expect(existsSync(join(root, 'docs/design/changelog.d/20-schema-only.md'))).toBe(true);
+  });
+});
+
 describe('release-changelogs.mjs', () => {
   it('assigns one version per fragment of each file, in date order, and writes header and rows once', () => {
     const r = run();
