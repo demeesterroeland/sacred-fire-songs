@@ -7,6 +7,7 @@
 - [x] A sign-up link that cannot sign in leads to sign-in and keeps the return page, 8 locales (#715)
 - [x] Name step first after sign-up, once at sign-in for members without a name; no admin target (#845)
 - [x] Real flow with a production build, a throwaway stack with a mail catcher and a local reverse proxy
+- [x] Review fixes: chosen password recorded on every path, `.env.example` without `SITE_URL` and README upgrade note, plain name-step text at sign-in (8 locales), signed-in account named on the sign-up error page, return page kept, small points
 - [ ] CI green, owner review and merge
 
 ## Walkthrough
@@ -17,8 +18,11 @@ Checked against a local auth server: the address is confirmed on the first click
 
 The name check is a hop at sign-in (`/auth/continue`), not a gate in the proxy, so it cannot loop or lock anyone out. To confirm: a member without a name is asked at every sign-in until a name is saved, and there is no skip button on the step.
 
+Review round: the flag `password_set` was only set by the name step itself, so an invited person who had just chosen a password elsewhere was asked again. It now travels in the same call as the password; checked against a local auth server that a refused password records nothing and that other metadata stays. The Russian, Quechua and Portuguese wording of the new sentences needs a native check.
+
 ## Time
 
 | Date | Activity | Hours |
 | --- | --- | --- |
 | 2026-12-07 | **Fix/Auth (#715, #845)**: analysis, red/green cycles, real-flow checks, docs. (estimate) | 3.5 |
+| 2026-12-07 | **Fix/Auth (#715, #845)**: review fixes. (estimate) | 2 |
