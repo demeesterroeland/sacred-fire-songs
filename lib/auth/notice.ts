@@ -2,7 +2,7 @@ import type { TranslationKey } from '@/messages/en';
 import { errorKeyForCode, isKnownErrorCode } from '@/lib/errors/errorCode';
 
 /**
- * What the auth pages show for a value that came with the address (`?message=`, `?code=`) or from a provider error.
+ * What the auth pages show for a value that came with the address (`?message=`, `?reason=`) or from a provider error.
  * Only codes this app knows map to a translated sentence; every other value gives the default text. The text of an
  * address or of a provider answer is never printed.
  */
@@ -49,10 +49,14 @@ export function knownAuthCode(error: unknown): string | null {
   return isKnownErrorCode(code) ? code : null;
 }
 
-/** The address of the error page, with a known code when there is one, and the kind of link when it is an invitation. */
+/**
+ * The address of the error page, with a known code when there is one, and the kind of link when it is an invitation.
+ * The code travels as `reason`, never as `code`: the Supabase browser client treats `?code=` on any page as an
+ * authorization code, sends it to the token endpoint and deletes the stored PKCE verifier (#715).
+ */
 export function authErrorPath(code: string | null, flow?: typeof INVITE_FLOW | null): string {
   if (!code) return '/auth/error';
-  return `/auth/error?code=${encodeURIComponent(code)}${flow === INVITE_FLOW ? `&flow=${INVITE_FLOW}` : ''}`;
+  return `/auth/error?reason=${encodeURIComponent(code)}${flow === INVITE_FLOW ? `&flow=${INVITE_FLOW}` : ''}`;
 }
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;

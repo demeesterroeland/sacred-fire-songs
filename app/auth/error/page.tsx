@@ -11,7 +11,7 @@ function ErrorContent() {
     const searchParams = useSearchParams();
     // A code from the redirect, never text: unknown values give the default sentence. `flow=invite` words an
     // expired invitation link ("ask an administrator"); every other value is ignored.
-    const text = t(errorKeyForRedirect(searchParams.get('code'), searchParams.get('flow')));
+    const text = t(errorKeyForRedirect(searchParams.get('reason'), searchParams.get('flow')));
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center min-h-[80vh] px-4 text-center">

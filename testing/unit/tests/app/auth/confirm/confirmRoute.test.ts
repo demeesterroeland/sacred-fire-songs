@@ -52,7 +52,7 @@ describe('/auth/confirm', () => {
     const res = await call('token_hash=old&type=invite&next=/auth/finish-registration');
     const location = new URL(res.headers.get('location')!, 'http://localhost:3000');
     expect(location.pathname).toBe('/auth/error');
-    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.get('reason')).toBe('otp_expired');
     expect(location.searchParams.get('flow')).toBe('invite');
   });
 
@@ -60,7 +60,7 @@ describe('/auth/confirm', () => {
     verifyOtp.mockResolvedValue({ error: { message: 'Email link is invalid or has expired', code: 'otp_expired', status: 403 } });
     const res = await call(`token_hash=old&type=${type}`);
     const location = new URL(res.headers.get('location')!, 'http://localhost:3000');
-    expect(location.searchParams.get('code')).toBe('otp_expired');
+    expect(location.searchParams.get('reason')).toBe('otp_expired');
     expect(location.searchParams.has('flow')).toBe(false);
   });
 
@@ -179,6 +179,6 @@ describe('/auth/confirm without SITE_URL', () => {
 
   it('redirects a failed link to a relative path', async () => {
     const res = await behindProxy('type=signup');
-    expect(res.headers.get('location')).toBe('/auth/error?code=missing_params');
+    expect(res.headers.get('location')).toBe('/auth/error?reason=missing_params');
   });
 });

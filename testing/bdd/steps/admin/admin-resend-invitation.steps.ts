@@ -215,14 +215,14 @@ When('the invitee opens it', function (this: object) {
 Then('the app explains the link expired and to ask an admin for a new invitation', function (this: object) {
   const url = new URL(get(this).expiredPath!, 'http://localhost');
   assert.equal(url.pathname, '/auth/error');
-  const key = errorKeyForRedirect(url.searchParams.get('code'), url.searchParams.get('flow'));
+  const key = errorKeyForRedirect(url.searchParams.get('reason'), url.searchParams.get('flow'));
   assert.equal(key, 'auth.error.inviteExpired');
   assert.match(en[key], /expired/);
   assert.match(en[key], /Ask an administrator to send you a new invitation/);
 });
 Then('an expired link of another kind keeps the general sentence', function (this: object) {
   const url = new URL(authErrorPath('otp_expired', null), 'http://localhost');
-  assert.equal(errorKeyForRedirect(url.searchParams.get('code'), url.searchParams.get('flow')), 'errors.auth.linkExpired');
+  assert.equal(errorKeyForRedirect(url.searchParams.get('reason'), url.searchParams.get('flow')), 'errors.auth.linkExpired');
 });
 
 // ---- @seed ----------------------------------------------------------------
