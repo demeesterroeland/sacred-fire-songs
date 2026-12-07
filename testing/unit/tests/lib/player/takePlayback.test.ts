@@ -169,3 +169,60 @@ describe('a start that is overtaken', () => {
     expect(element.log).not.toContain('play');
   });
 });
+
+describe('a link that expired', () => {
+  const two = [granted('link-1', 300_000), granted('link-2', 700_000)];
+
+  async function paused(answers: RecordingLink[] = two) {
+    const ctx = setup({}, answers);
+    await ctx.playback.start();
+    ctx.element.loaded(20);
+    ctx.element.currentTime = 15;
+    ctx.playback.pause();
+    ctx.clock.now = 400_000;
+    return ctx;
+  }
+
+  it('is replaced when play is pressed after a long pause, and playback continues at the same position', async () => {
+    const { element, playback } = await paused();
+    await expect(playback.start()).resolves.toBe('started');
+    expect(element.src).toBe('link-2');
+    element.loaded(20);
+    expect(element.currentTime).toBe(15);
+  });
+
+  it('is replaced when a paused take is moved past what is loaded, without starting to play', async () => {
+    const { element, playback } = await paused();
+    await playback.seek(90);
+    expect(element.src).toBe('link-2');
+    element.loaded(20);
+    expect(element.currentTime).toBe(90);
+    expect(element.paused).toBe(true);
+  });
+
+  it('is kept for a jump inside the loaded part', async () => {
+    const { element, playback, requestLink } = await paused();
+    await playback.seek(5);
+    expect(element.currentTime).toBe(5);
+    expect(requestLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('is renewed once while a playing take is moved several times, ending at the last position', async () => {
+    const { element, playback, requestLink, clock } = setup({}, two);
+    await playback.start();
+    element.loaded(20);
+    clock.now = 400_000;
+    await Promise.all([playback.seek(60), playback.seek(90)]);
+    element.loaded(20);
+    expect(requestLink).toHaveBeenCalledTimes(2);
+    expect(element.currentTime).toBe(90);
+    expect(element.paused).toBe(false);
+  });
+
+  it('is not replaced when the take became private meanwhile: it stops and says so', async () => {
+    const { element, playback, deps } = await paused([granted('link-1'), { status: 'denied' }]);
+    await playback.seek(90);
+    expect(element.src).toBe('link-1');
+    expect(deps.onDenied).toHaveBeenCalledTimes(1);
+  });
+});
