@@ -3,8 +3,10 @@
  *
  * The file shows the schema `public`, our policies and triggers on the Supabase-managed schemas `auth` and `storage`,
  * the extensions and the storage buckets the migrations create. The generator takes a snapshot of the throwaway stack
- * before and after the migrations; this compares the two. Whatever changed and is neither shown nor reported here would
- * leave the file unchanged, so the check "the file matches the migrations" would stay green. The build fails instead.
+ * before and after the migrations; this compares the two, and the build fails on what it finds: otherwise the file would
+ * not change and the check "the file matches the migrations" would stay green. Not compared, and named in the header of
+ * the file: role memberships and settings, revoked default privileges, dropped schemas, publications and roles, and
+ * objects in other existing schemas.
  * Pure functions: tested by testing/contracts/vitest/db/schemaCoverage.test.ts.
  */
 import { isNoise, parseDump } from './schemaDump.mjs';

@@ -24,7 +24,11 @@
 -- SCOPE: the schema public, plus our policies and triggers on auth and storage, and the storage buckets and
 -- extensions that the migrations create. The other objects of the Supabase-managed schemas are the platform's
 -- and are not shown. The build fails when a migration changes anything else there, or adds a schema, a
--- publication or a role, so a change this file cannot show never passes the check unseen.
+-- publication or a role.
+--
+-- NOT CHECKED: role memberships and role settings, revoked default privileges, a dropped schema, publication or
+-- role, and objects in other existing schemas (for example extensions). Review a migration that touches these
+-- by reading it: this file does not change.
 -- Built with PostgreSQL 17 on the local Supabase stack.
 -- =============================================================================
 
