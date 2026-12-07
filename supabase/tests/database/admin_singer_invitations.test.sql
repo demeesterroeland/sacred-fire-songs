@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(19);
 
 -- Story 3.6.13 (#887): admins see the singers that members invited. The BDD scenarios
 -- (testing/bdd/features/admin/admin-singer-invitations.feature) cover who may ask and what the list says;
@@ -128,6 +128,20 @@ RESET ROLE;
 SELECT is_empty(
   $$ SELECT 1 FROM public.admin_audit_log WHERE action = 'singer_invitation_address_viewed' AND created_at = now() $$,
   'no address shown, nothing in the history'
+);
+
+-- ── A later page: only its own rows are looked up in the accounts, not every row before it ──
+INSERT INTO public.singer_invitations (inviter_id, email_norm, status, created_at)
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'many' || n || '@example.org', 'sent', now() - interval '20 days' - n * interval '1 minute'
+  FROM generate_series(1, 2000) n;
+INSERT INTO auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+SELECT '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'account' || n || '@example.org', now(), '{}', '{}', now(), now()
+  FROM generate_series(1, 3000) n;
+
+SELECT performs_ok(
+  $$ SELECT * FROM public.admin_list_singer_invitations('all', 51, 1950) $$,
+  2000,
+  'a later page does not get slower with every page before it'
 );
 
 SELECT * FROM finish();
