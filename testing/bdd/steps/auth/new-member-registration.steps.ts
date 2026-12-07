@@ -94,6 +94,9 @@ Then('they are not asked for their name and are on {string}', function (this: Wo
 Given('an invited member without a name who got a one-time password', function (this: World) {
   this.account = invited({ must_change_password: true });
 });
+Given('an invited member without a name who asked for a password reset', function (this: World) {
+  this.account = invited({});
+});
 When('they choose their own password', async function (this: World) {
   const result = await changePassword(
     authDoubleFor(this.account) as unknown as Parameters<typeof changePassword>[0],

@@ -36,3 +36,9 @@ Feature: New members always finish their registration
     Given an invited member without a name who got a one-time password
     When they choose their own password
     Then the name step does not ask them for a password
+
+  @unit
+  Scenario: Invited member who chose a password with "Forgot password"
+    Given an invited member without a name who asked for a password reset
+    When they choose their own password
+    Then the name step does not ask them for a password
