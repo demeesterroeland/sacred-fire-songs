@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-
 import { toPlayableRecording, type ProfileRecording } from '@/lib/users/profileRecordings';
 
 const readable = vi.fn();
+const getSession = vi.fn();
 const createSignedUrls = vi.fn();
 const getUser = vi.fn();
 let rows: unknown[] = [];
@@ -15,7 +16,7 @@ vi.mock('@/components/song/AudioProvider', () => ({
 }));
 vi.mock('@/context/LocaleContext', () => ({ useLocale: () => ({ locale: 'en', t: (k: string, v?: { name?: string }) => `${k} ${v?.name ?? ''}`.trim() }) }));
 vi.mock('@/lib/supabase/client', () => ({
-  createClient: () => ({ from: () => ({ select: () => ({ eq: readable }) }) }),
+  createClient: () => ({ auth: { getSession }, from: () => ({ select: () => ({ eq: readable }) }) }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -62,6 +63,8 @@ const comeBack = () =>
 beforeEach(() => {
   vi.useFakeTimers();
   readable.mockReset();
+  getSession.mockReset();
+  getSession.mockResolvedValue({ data: { session: null }, error: null });
 });
 afterEach(() => {
   cleanup();
@@ -86,6 +89,16 @@ describe('singer profile', () => {
     await comeBack();
     expect(readable).toHaveBeenCalled();
     expect(screen.getAllByTestId('profile-recording')).toHaveLength(2);
+  });
+
+  it('keeps shared rows when the session cannot be refreshed', async () => {
+    // The request would go out as a guest, who does not see a take shared with the viewer.
+    getSession.mockResolvedValue({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } });
+    readable.mockResolvedValue({ data: [{ id: 'kept' }], error: null });
+    open();
+    await comeBack();
+    expect(screen.getAllByTestId('profile-recording')).toHaveLength(2);
+    expect(readable).not.toHaveBeenCalled();
   });
 
   it('signs other people’s takes for five minutes and my own for an hour, and says which are mine', async () => {
