@@ -441,6 +441,9 @@ describe('mutation check on changed lines: a run', () => {
     expect(configs[1].mutate).toEqual(['lib/songs/a.ts:2-2', 'lib/anchor.ts:1:0-1:0']);
     expect(configs[1].allowEmpty).toBe(false);
     expect(result.summary).toContain('**1 of 1 mutants**');
+    // Stryker calls them "Survived" here, but no test imports the code: say what is true.
+    expect(result.out).toContain('lib/songs/a.ts:2  no coverage');
+    expect(result.summary).toContain('| no coverage |');
   });
 
   it('fails when there is still no report', () => {
