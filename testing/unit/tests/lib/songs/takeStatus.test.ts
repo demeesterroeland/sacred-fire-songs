@@ -41,7 +41,7 @@ describe('takeStatusPills', () => {
     ).toEqual([]);
   });
 
-  it('marks a singer without an account as not linked while no invitation was sent', () => {
+  it('marks a singer without an account while no invitation was sent', () => {
     expect(takeStatusPills({ is_owner: true, singer_name: 'Ana' })).toEqual([{ kind: 'unlinked' }]);
     expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_invited: false })).toEqual([{ kind: 'unlinked' }]);
   });
@@ -65,6 +65,10 @@ describe('takeStatusPills', () => {
         singer_profile: { id: 'p1', email: '', full_name: 'Ana', avatar_url: null, is_musician: false },
       })
     ).toEqual([]);
+  });
+
+  it('never says a linked singer has no account, even when the profile could not be read (Story 4.6.9, #846)', () => {
+    expect(takeStatusPills({ is_owner: true, singer_name: 'Ana', singer_profile_id: 'p1', singer_profile: null })).toEqual([]);
   });
 
   it('lists visibility before the singer status', () => {

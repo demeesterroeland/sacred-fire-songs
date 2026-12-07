@@ -1,5 +1,6 @@
-# Version: 1.0 | Date: Dec 6, 2026
+# Version: 1.1 | Date: Dec 7, 2026
 # Changelog
+# 1.1 | Dec 7, 2026 | Story 4.6.9 (#846): "Singer not linked" is now "Singer has no account".
 # 1.0 | Dec 6, 2026 | Story 3.6.8 (#675): recordings that credit a singer by e-mail are linked to the profile once that address is confirmed.
 #
 # Living Gherkin specification, all scenarios @seed: the real database (trigger on auth.users, the
@@ -41,7 +42,7 @@ Feature: Link credited recordings at sign-up
   Scenario: Take status after linking
     Given a recording credits "Ana" with the e-mail "ana@example.org" and shows "Pending invite" to its owner
     When the recording is linked to Ana's profile
-    Then the owner no longer sees "Pending invite" or "Singer not linked" on that take
+    Then the owner no longer sees "Pending invite" or "Singer has no account" on that take
 
   @seed
   Scenario: Spaces and capitals in the stored address do not prevent the match

@@ -963,7 +963,7 @@ Scenario: Click a row to open the user's details
   And Enter on the focused row, middle-click and Ctrl/Cmd-click work as for a link
 ```
 
-**Story 3.6.7: [Implemented]** (#674; #275 and #632 are merged) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording. Decided: any member who owns the take may invite, at most 5 lookups per member per day and one invitation per address per 30 days across all owners; the app sends its own e-mail (no account is created); an address of a confirmed member links that member instead and sends nothing, also when the same address is credited again later; the 30-day rule ignores a `+tag`; "Pending invite" only when an invitation went to that address (also when another member invited it first, so the status never reveals who invited whom), otherwise "Singer not linked"; a send whose outcome is unknown blocks the address for 30 days; the records go with the accounts and after a year. Scenarios: `testing/bdd/features/recording/invite-credited-singer.feature`.
+**Story 3.6.7: [Implemented]** (#674; #275 and #632 are merged) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording. Decided: any member who owns the take may invite, at most 5 lookups per member per day and one invitation per address per 30 days across all owners; the app sends its own e-mail (no account is created); an address of a confirmed member links that member instead and sends nothing, also when the same address is credited again later; the 30-day rule ignores a `+tag`; "Pending invite" only when an invitation went to that address (also when another member invited it first, so the status never reveals who invited whom), otherwise "Singer has no account" (#846); a send whose outcome is unknown blocks the address for 30 days; the records go with the accounts and after a year. Scenarios: `testing/bdd/features/recording/invite-credited-singer.feature`.
 
 **Story 3.6.8: [Implemented]** (#675; works without #674: a singer who signs up on their own is linked too) As a singer who was credited on recordings by e-mail, I want those recordings linked to my new account when I sign up with that address, so that I appear as the singer without the owner doing it by hand.
 
@@ -1656,6 +1656,23 @@ Feature: Library › Shared
     Given I am not signed in
     When I open Library › Shared
     Then I am asked to sign in
+```
+
+**Story 4.6.9: [Implemented]** (#846) As a recording owner, I want plain words when I say who sings on a recording, so that I understand it without technical terms.
+
+```gherkin
+Feature: Plain wording for the singer of a recording
+
+  Scenario: Owner sets the singer
+    When the owner opens the singer dialog of a recording
+    Then the title is "Who is singing?" and the button is "Save singer"
+
+  Scenario: Singer without an account
+    Given the owner typed only a name for the singer
+    Then the recording shows "Singer has no account" and that name
+
+  Scenario: No technical wording left
+    Then no text a user can see contains the word "attribution"
 ```
 
 **Story 4.6.11: [Implemented]** (#849) As a recording owner, I want a recording I make private to stop playing for others right away, so that "private" means private.

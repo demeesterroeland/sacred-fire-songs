@@ -67,7 +67,7 @@ describe('TakeActionsSheet', () => {
       'Edit recording name',
       'Download recording',
       'Share',
-      'Singer Attribution',
+      'Who is singing?',
       'Make Public',
       'Copy link',
       'Delete recording',

@@ -56,7 +56,7 @@
 | Recording | An audio file you recorded or uploaded for a song. Private by default. |
 | Shared with me | The list of recordings other members shared with you, under My recordings in Practice → Record. Each row says who shared it. Listen only. |
 | Public (recording) | Recording everyone can hear, published with singer consent. |
-| Singer Attribution | Who sings on a recording; links to their profile when registered. |
+| Who is singing? | The dialog that sets the singer of a recording; the name links to their profile when they have an account. |
 | Smart playlist | Automatic list (Favorites, Your Songs, Private, Your recordings). |
 | Private song | A song that is not public; it is visible to its owner and admins. The app labels its visibility **Private**, not Draft. |
 | No artist | The localized label shown when a song has no author; **Traditional** is shown only when it was entered as an author. |
