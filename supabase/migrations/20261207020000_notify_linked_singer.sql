@@ -42,12 +42,13 @@ BEGIN
   SELECT l.singer_id,
          l.owner_id,
          'added_as_singer',
-         jsonb_build_object(
-           'actor_name', p.full_name,
+         -- No e-mail address in any text; a missing name or title is left out.
+         jsonb_strip_nulls(jsonb_build_object(
+           'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
            'recording_count', l.recording_count,
-           -- The song is named when all of these recordings are of one song.
-           'song_title', c.title
-         )
+           -- The song is named when all of these recordings are of one song that the singer may open.
+           'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
+         ))
     FROM (
       SELECT ur.singer_profile_id AS singer_id,
              ur.user_id AS owner_id,
@@ -61,7 +62,8 @@ BEGIN
        GROUP BY ur.singer_profile_id, ur.user_id
     ) l
     JOIN public.profiles p ON p.id = l.owner_id
-    LEFT JOIN public.compositions c ON c.id = l.composition_id;
+    LEFT JOIN public.compositions c
+      ON c.id = l.composition_id AND (c.is_public IS TRUE OR c.owner_id = l.singer_id);
 
   RETURN NULL;
 END;
