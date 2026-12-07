@@ -1461,6 +1461,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Разблокировать",
   "admin.suspend.suspended": "Учётная запись заблокирована.",
   "admin.suspend.reactivated": "Учётная запись разблокирована.",
+  "admin.suspend.reactivatedNotLinked": "Учётная запись разблокирована, но записи с этим адресом электронной почты не удалось связать с ней. Чтобы повторить, заблокируйте учётную запись и разблокируйте снова.",
   "admin.suspend.error.notAdmin": "Блокировать и разблокировать учётные записи могут только администраторы.",
   "admin.suspend.error.notConfigured": "Блокировка не настроена на этом сервере (нет серверного секретного ключа). Ничего не изменено.",
   "admin.suspend.error.self": "Нельзя заблокировать собственную учётную запись.",

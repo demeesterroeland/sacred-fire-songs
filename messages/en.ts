@@ -1457,6 +1457,7 @@ const en = {
   "admin.suspend.reactivateConfirm": "Reactivate",
   "admin.suspend.suspended": "Account suspended.",
   "admin.suspend.reactivated": "Account reactivated.",
+  "admin.suspend.reactivatedNotLinked": "Account reactivated, but the recordings that name this e-mail address could not be linked. To try again, suspend the account and reactivate it.",
   "admin.suspend.error.notAdmin": "Only admins can suspend or reactivate accounts.",
   "admin.suspend.error.notConfigured": "Suspending is not set up on this server (the server-side secret key is missing). Nothing was changed.",
   "admin.suspend.error.self": "You cannot suspend your own account.",

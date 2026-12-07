@@ -1466,6 +1466,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Kutichiy",
   "admin.suspend.suspended": "Huñu harkasqa.",
   "admin.suspend.reactivated": "Huñu kutichisqa.",
+  "admin.suspend.reactivatedNotLinked": "Huñu kutichisqa, ichaqa kay correoyuq grabacionkunata mana tinkuchiyta atikurqanchu. Huktawan atipanapaq, huñuta harkaspa kutichiy.",
   "admin.suspend.error.notAdmin": "Kamachiqkunallam huñuta harkayta icha kutichiyta atinku.",
   "admin.suspend.error.notConfigured": "Kay servidorpi harkayqa manaraq churasqachu (servidorpa pakasqa llavenqa pisin). Mana imapas tikrasqachu.",
   "admin.suspend.error.self": "Quqpa huñuykita mana harkayta atinkichu.",

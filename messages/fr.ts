@@ -1459,6 +1459,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Réactiver",
   "admin.suspend.suspended": "Compte suspendu.",
   "admin.suspend.reactivated": "Compte réactivé.",
+  "admin.suspend.reactivatedNotLinked": "Compte réactivé, mais les enregistrements qui mentionnent cette adresse e-mail n'ont pas pu être liés. Pour réessayer, suspendez le compte puis réactivez-le.",
   "admin.suspend.error.notAdmin": "Seuls les administrateurs peuvent suspendre ou réactiver des comptes.",
   "admin.suspend.error.notConfigured": "La suspension n'est pas configurée sur ce serveur (la clé secrète du serveur manque). Rien n'a été modifié.",
   "admin.suspend.error.self": "Vous ne pouvez pas suspendre votre propre compte.",

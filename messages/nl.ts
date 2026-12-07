@@ -1458,6 +1458,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "admin.suspend.reactivateConfirm": "Heractiveren",
   "admin.suspend.suspended": "Account geschorst.",
   "admin.suspend.reactivated": "Account heractiveerd.",
+  "admin.suspend.reactivatedNotLinked": "Account heractiveerd, maar de opnames met dit e-mailadres konden niet worden gekoppeld. Schors het account en heractiveer het om het opnieuw te proberen.",
   "admin.suspend.error.notAdmin": "Alleen beheerders kunnen accounts schorsen of heractiveren.",
   "admin.suspend.error.notConfigured": "Schorsen is op deze server niet ingesteld (de geheime serversleutel ontbreekt). Er is niets gewijzigd.",
   "admin.suspend.error.self": "Je kunt je eigen account niet schorsen.",
