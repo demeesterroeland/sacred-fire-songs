@@ -37,7 +37,10 @@ export interface TakePlaybackDeps {
   onUnreachable(): void;
 }
 
-export type PlayOutcome = "started" | "denied" | "unreachable";
+export type PlayOutcome = "started" | "denied" | "unreachable" | "blocked" | "superseded";
+
+/** How long an answer stays good enough to play at once after the browser blocked the start. */
+const BLOCKED_RETRY_MS = 10_000;
 
 export interface TakePlayback {
   start(): Promise<PlayOutcome>;
@@ -46,8 +49,20 @@ export interface TakePlayback {
 }
 
 export function createTakePlayback(take: PlayableTake, element: TakeElement, deps: TakePlaybackDeps): TakePlayback {
+  /** Counts presses: an answer that arrives after a pause or a newer press is dropped. */
+  let press = 0;
+  /** Until when a blocked start may be repeated without asking again. */
+  let retryUntil = 0;
+
   const play = async (): Promise<PlayOutcome> => {
-    await element.play();
+    try {
+      await element.play();
+    } catch (error) {
+      if ((error as { name?: string })?.name !== "NotAllowedError") return "superseded";
+      retryUntil = deps.now() + BLOCKED_RETRY_MS;
+      return "blocked";
+    }
+    retryUntil = 0;
     return "started";
   };
 
@@ -63,6 +78,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
 
   return {
     async start() {
+      const mine = ++press;
+      if (element.src && deps.now() < retryUntil) return play();
       // One's own take starts inside the tap, as before: no check and no wait.
       if (take.isOwner) {
         if (!element.src && take.url && deps.now() < (take.expiresAt ?? 0)) load(take.url, take.expiresAt!);
@@ -70,7 +87,10 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       }
       // Offline playback of what is already loaded stays as it was (nothing can be asked).
       if (!deps.isOnline() && hasAudio()) return play();
+      // iOS Safari lets audio start later only on an element that was touched inside a tap.
+      if (!element.src) element.load();
       const answer = await deps.requestLink(take.path, take.isOwner);
+      if (mine !== press) return "superseded";
       if (answer.status === "denied") {
         element.pause();
         deps.onDenied();
@@ -85,6 +105,8 @@ export function createTakePlayback(take: PlayableTake, element: TakeElement, dep
       return play();
     },
     pause() {
+      press += 1;
+      retryUntil = 0;
       element.pause();
     },
     async seek(seconds) {
