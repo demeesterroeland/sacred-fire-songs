@@ -294,14 +294,22 @@ describe('reactivateUser: recordings that credit the address (Story 3.6.12, #847
     expect(adminRpc).toHaveBeenCalledExactlyOnceWith('fn_link_credited_recordings', { p_user_id: TARGET });
   });
 
+  it('tries once more when linking fails, and then succeeds fully', async () => {
+    const answers = [{ error: { code: '55P03' } }, { error: null }];
+    const { deps, adminRpc } = withLinking({}, async () => answers.shift());
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: true });
+    expect(adminRpc).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     ['answers with an error', async () => ({ error: { code: '55P03' } })],
     ['throws', async () => { throw new Error('down'); }],
-  ])('still succeeds when linking %s, and logs a code only', async (_label, link) => {
+  ])('reactivates but says so when linking %s twice, and logs a code only', async (_label, link) => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { deps } = withLinking({}, link);
-    await expect(reactivateUser(deps)).resolves.toEqual({ ok: true });
-    expect(logged).toHaveBeenCalledTimes(1);
+    const { deps, adminRpc } = withLinking({}, link);
+    await expect(reactivateUser(deps)).resolves.toEqual({ ok: true, recordingsNotLinked: true });
+    expect(adminRpc).toHaveBeenCalledTimes(2);
+    expect(logged.mock.calls).toEqual([['[userSuspension] linking credited recordings failed', expect.stringMatching(/^(55P03|error)$/)]]);
     vi.restoreAllMocks();
   });
 
