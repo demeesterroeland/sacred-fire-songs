@@ -220,7 +220,7 @@ When("the recording is linked to Ana's profile", async function (this: object) {
 });
 
 Then('the owner no longer sees {string} or {string} on that take', async function (this: object, a: string, b: string) {
-  assert.deepEqual([a, b], ['Pending invite', 'Singer not linked']);
+  assert.deepEqual([a, b], ['Pending invite', 'Singer has no account']);
   const pills = await ownerPills(getState(this).recordingIds[0]);
   assert.equal(pills.some((p) => p.kind === 'pending'), false);
   const rows = await readRecordings(getState(this).recordingIds);

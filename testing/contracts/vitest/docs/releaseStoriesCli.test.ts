@@ -147,6 +147,20 @@ describe('release-stories.mjs: design progress list', () => {
   });
 });
 
+describe('release-stories.mjs: a story described in another section', () => {
+  // #852: stories 3.6.7 and 3.6.9 were described in their feature section, which blocked their first status line.
+  it('still gets its bullet in the target section, and the description stays as it is', () => {
+    const description = '* **Inviting the singer (Story 3.6.7, #674):** an e-mail.\n';
+    write(DESIGN, `${DESIGN_DOC}\n### 6.14 Recordings\n${description}`);
+    story('674-x.md', ['story: 3.6.7', 'issue: 674', 'section: Phase 3 & 4', 'progress: **[x]** Story 3.6.7 invite a singer']);
+    const r = run();
+    expect(r.status, r.stderr).toBe(0);
+    const [progress, rest] = read(DESIGN).split('## 5. Domain');
+    expect(progress).toContain('  * **[x]** Story 3.6.6 open a user from the whole row\n\n  * **[x]** Story 3.6.7 invite a singer\n\n  * **[x]** Story 3.6.11');
+    expect(rest).toContain(description);
+  });
+});
+
 describe('release-stories.mjs: a bad fragment', () => {
   const ROW = ['story: 6.1.43', 'issue: 770', 'epic: 6.1', 'status: Implemented', 'title: T'];
   const BULLET = ['section: 6.12', 'progress: **New (Story 6.1.43, #770):** text.'];
