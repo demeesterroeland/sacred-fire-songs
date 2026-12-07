@@ -246,3 +246,16 @@ Given('more than a day has passed', async function (this: object) {
 Then('Ana has {int} notifications', async function (this: object, count: number) {
   assert.equal((await noticesFor(getState(this).anaId!)).length, count);
 });
+
+When('the server gives the credit back because the account is removed again', async function (this: object) {
+  const db = await seedDb();
+  await db.query('SELECT public.fn_restore_credited_recordings($1, $2)', [getState(this).anaId, ANA_EMAIL]);
+});
+
+Then('no record of that notification remains', async function (this: object) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.singer_notice_log WHERE singer_id = $1', [
+    getState(this).anaId,
+  ]);
+  assert.equal(rows[0].n, 0);
+});

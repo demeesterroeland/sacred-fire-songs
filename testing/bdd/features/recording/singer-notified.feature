@@ -74,3 +74,11 @@ Feature: The singer knows about linked recordings
     And more than a day has passed
     When Bart sets Ana as the singer of a recording
     Then Ana has 2 notifications
+
+  @seed
+  Scenario: A rolled back account leaves no notification behind
+    Given Bart credited "ana@example.org" on 2 recordings
+    And Ana signs up with that address and confirms it
+    When the server gives the credit back because the account is removed again
+    Then Ana has no new notification
+    And no record of that notification remains
