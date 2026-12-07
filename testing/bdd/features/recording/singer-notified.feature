@@ -87,6 +87,47 @@ Feature: The singer knows about linked recordings
     Then Ana has one notification that Bart added her as singer
 
   @seed
+  Scenario: Publishing a recording tells its singer
+    Given Ana has an account
+    And Bart already set Ana as the singer of a private recording
+    When Bart publishes that recording
+    Then Ana has one notification about 1 recording, naming its song
+    And what the notification counts is what Ana's profile page lists
+
+  @seed
+  Scenario: Setting the singer and publishing in one save
+    Given Ana has an account
+    When Bart sets Ana as the singer of a private recording and publishes it in one save
+    Then Ana has one notification about 1 recording, naming its song
+
+  @seed
+  Scenario: Several recordings published at once
+    Given Ana has an account
+    And Bart already set Ana as the singer of 2 private recordings
+    When Bart publishes those recordings at once
+    Then Ana has one notification that Bart added her as singer on 2 recordings
+
+  @seed
+  Scenario Outline: Private and public again is not announced again, also a day later
+    Given Ana has an account
+    And <the singer was told>
+    And more than a day has passed
+    When Bart makes that recording private and publishes it again
+    Then Ana gets no second notification
+
+    Examples:
+      | the singer was told                                                |
+      | Bart already set Ana as the singer of a recording                  |
+      | Bart published a private recording of which Ana is the singer      |
+
+  @seed
+  Scenario: Sharing a private recording later sends only the share notification
+    Given Ana has an account
+    And Bart already set Ana as the singer of a private recording
+    When Bart shares that recording with Ana
+    Then Ana has only the notification about the share
+
+  @seed
   Scenario: Private recordings linked after sign-up are not announced
     Given Bart credited "ana@example.org" on 2 private recordings
     When Ana signs up with that address and confirms it

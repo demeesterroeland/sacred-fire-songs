@@ -350,3 +350,57 @@ Then('the notification does not name the song', async function (this: object) {
   assert.equal(added.length, 1);
   assert.equal(added[0].metadata.song_title, undefined);
 });
+
+// ─── Publishing ──────────────────────────────────────────────────────────────────
+
+async function publish(recordingIds: string[]): Promise<void> {
+  await asOwner(
+    'UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true WHERE id = ANY($1)',
+    [recordingIds],
+  );
+}
+
+async function linkPrivate(world: object): Promise<string> {
+  const id = await addRecording(world, { published: false });
+  await setSinger(id, getState(world).anaId!);
+  return id;
+}
+
+Given('Bart already set Ana as the singer of {int} private recordings', async function (this: object, count: number) {
+  for (let i = 0; i < count; i++) await linkPrivate(this);
+});
+
+Given('Bart published a private recording of which Ana is the singer', async function (this: object) {
+  await publish([await linkPrivate(this)]);
+});
+
+When('Bart publishes that recording', async function (this: object) {
+  await publish([getState(this).recordingIds[0]]);
+});
+
+When('Bart publishes those recordings at once', async function (this: object) {
+  await publish(getState(this).recordingIds);
+});
+
+When('Bart sets Ana as the singer of a private recording and publishes it in one save', async function (this: object) {
+  const id = await addRecording(this, { published: false });
+  await asOwner(
+    'UPDATE public.user_recordings SET singer_profile_id = $2, is_public = true, singer_consent_confirmed = true WHERE id = $1',
+    [id, getState(this).anaId],
+  );
+});
+
+When('Bart makes that recording private and publishes it again', async function (this: object) {
+  const id = getState(this).recordingIds[0];
+  await asOwner('UPDATE public.user_recordings SET is_public = false WHERE id = $1', [id]);
+  await publish([id]);
+});
+
+When('Bart shares that recording with Ana', async function (this: object) {
+  await shareWithAna(this, getState(this).recordingIds[0]);
+});
+
+Then('Ana has only the notification about the share', async function (this: object) {
+  const notices = await noticesFor(getState(this).anaId!);
+  assert.deepEqual(notices.map((n) => n.type), ['recording_shared']);
+});
