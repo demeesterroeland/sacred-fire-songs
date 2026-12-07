@@ -137,9 +137,16 @@ describe.skipIf(process.env.CI === 'true')('recompute_song_flags migration', () 
         has_melody: false,
       });
 
-      // Second run: nothing differs, nothing is written.
-      const second = await client!.query(SQL);
-      expect(Array.isArray(second) ? second.at(-1)?.rowCount : second.rowCount).toBe(0);
+      // Second run: nothing differs, so none of these songs is written again (a written row gets a new ctid). Other
+      // songs in the local database may differ: the rule has changed since this migration (#799).
+      const rowsOnDisk = async () =>
+        (await client!.query('select id, ctid::text from public.compositions where id = any($1) order by id', [
+          [wrong, stale, notation, right, empty],
+        ])).rows;
+      const before = await rowsOnDisk();
+      expect(before).toHaveLength(5);
+      await client!.query(SQL);
+      expect(await rowsOnDisk()).toEqual(before);
     } finally {
       await client.query('rollback');
     }

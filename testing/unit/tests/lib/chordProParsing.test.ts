@@ -135,6 +135,29 @@ describe('telling a chord line from a lyric line', () => {
     expect(isChordLine('Am/FM')).toBe(false);
   });
 
+  // #799: a bar line is neither a chord nor a word, as the words in parentheses.
+  it('ignores "|": bars alone, or around a word or half the tokens, do not make a chord line', () => {
+    for (const line of ['|', '| |', '| some |', '| C | soft |']) {
+      expect(isChordLine(line), line).toBe(false);
+      expect(isBareChordLine(line), line).toBe(false);
+      expect(hasChords(`${line}\nwords`), line).toBe(false);
+    }
+    expect(isChordLine('| C | G |')).toBe(true);
+    expect(isChordLine('| C | G | soft |')).toBe(true);
+  });
+
+  it('ignores the other signs of a bar chart: double and repeat bars, "%", "N.C." and beat slashes', () => {
+    for (const line of ['|: C | G :|', '|| C | G ||', '||: C | G :||', '| C | % |', '| C | N.C. |', '| C | NC |', '| C / | G / |', '|: C']) {
+      expect(isChordLine(line), line).toBe(true);
+      expect(isBareChordLine(line), line).toBe(true);
+      expect(hasChords(`${line}\nwords`), line).toBe(true);
+    }
+    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|', 'C |soft', 'C soft|']) {
+      expect(isChordLine(line), line).toBe(false);
+      expect(hasChords(`${line}\nwords`), line).toBe(false);
+    }
+  });
+
   it('never reads an indented directive as chords', () => {
     expect(isBareChordLine('  {c: Am G Am G}')).toBe(false);
   });

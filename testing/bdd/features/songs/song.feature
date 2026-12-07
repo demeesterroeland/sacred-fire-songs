@@ -102,6 +102,7 @@ Feature: Songs
       And tokens in parentheses and the "|" character are ignored
       When more than half of the tokens are chords
       Then the line is merged as chords into the lyric line below it
+      But a line with only "|", with one word between bars or with only half its tokens chords stays text
 
     @seed
     Scenario: Content shapes the seeder must keep producing
@@ -268,10 +269,10 @@ Feature: Songs
       And a song without mappings has an empty category list
 
     @unit @filterConfig
-    Scenario: Category filter is OR, tag filter is AND
+    Scenario: The category filter takes any tag under its parent, the tag filter needs every tag
       Given songs with various tags
-      When filtering by two parent categories
-      Then songs in either parent match
+      When filtering by one parent category
+      Then every song with at least one tag under that parent matches, and no other song
       When filtering by two tag slugs
       Then only songs carrying both tags match
 
@@ -498,9 +499,12 @@ Feature: Songs
       # Anchor "Test Song" guarantees at least one hit
 
     @unit @serverQueries
-    Scenario: Default ordering and pagination
-      Then songs are ordered by created_at descending, then id descending
-      And pages contain 20 songs using a keyset cursor
+    Scenario: The whole song list is loaded, newest first
+      Given more songs than one database request returns, several of them created at the same moment
+      When the song list is loaded, for the server page and again in the browser
+      Then every song is in the list
+      And songs are ordered by created_at descending, then id descending
+      # This is the order of the loaded list; the page then sorts by title unless another sort is chosen
       # The seeder spreads created_at over 400 days, with the anchors as the newest songs
 
     @e2e @performance
