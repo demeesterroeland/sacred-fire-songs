@@ -211,3 +211,40 @@ describe('/auth/confirm with an error from the auth server', () => {
     },
   );
 });
+
+// #845: a new member is asked for a name first; the page they came from is kept for afterwards.
+describe('/auth/confirm for a sign-up link', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'debug').mockImplementation(() => {});
+    verifyOtp.mockResolvedValue({ error: null });
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+  });
+  const location = async (query: string) => (await call(query)).headers.get('location');
+
+  it.each(['code=abc', 'token_hash=abc'])('opens finish-registration first and keeps the page (%s)', async (proof) => {
+    expect(await location(`type=signup&next=${encodeURIComponent('/songs/abc?v=2')}&${proof}`)).toBe(
+      '/auth/finish-registration?next=%2Fsongs%2Fabc%3Fv%3D2',
+    );
+  });
+
+  it('opens finish-registration without a return page', async () => {
+    expect(await location('type=signup&code=abc')).toBe('/auth/finish-registration');
+  });
+
+  it.each([
+    '/admin',
+    '/admin/users',
+    '/%61dmin/users',
+    '/%2561dmin/users',
+    '/songs/../admin/users',
+    '/songs/%2e%2e/admin/users',
+    'https://evil.example/',
+    '//evil.example',
+    '/%2F%2Fevil.example',
+    '/auth/finish-registration',
+    '/auth/continue?next=/admin',
+  ])('never carries %s as the page to return to', async (next) => {
+    expect(await location(`type=signup&code=abc&next=${encodeURIComponent(next)}`)).toBe('/auth/finish-registration');
+  });
+});
