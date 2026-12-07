@@ -4058,3 +4058,10 @@ CREATE POLICY "Suspended accounts cannot delete" ON storage.objects AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+-- -----------------------------------------------------------------------------
+-- Storage buckets created by the migrations (rows of storage.buckets)
+-- -----------------------------------------------------------------------------
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES ('avatars', 'avatars', true, NULL, NULL);
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES ('rehearsals', 'rehearsals', false, 26214400, '{audio/webm,audio/mp4,audio/mpeg,audio/mp3,audio/ogg,audio/wav,audio/x-m4a,audio/m4a,audio/aac,audio/flac,audio/opus}');

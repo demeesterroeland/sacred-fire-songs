@@ -73,7 +73,7 @@ function isOurManagedObject(block) {
 }
 
 /** Blocks that describe the platform or this dump run, not our schema. */
-function isNoise(block) {
+export function isNoise(block) {
   if (block.type === 'SCHEMA' || block.type === 'DEFAULT ACL') return true;
   if (block.type === 'COMMENT' && /^SCHEMA /.test(block.name)) return true;
   if (block.type === 'ACL' && block.schema === '-') return block.name !== 'SCHEMA public';
@@ -156,11 +156,41 @@ function ownerOf(block) {
 
 const TITLE = { table: 'Table', view: 'View', type: 'Type', function: 'Function', schema: 'Schema', managed: 'Managed table' };
 
+const sqlValue = (value) => {
+  if (value === null || value === undefined) return 'NULL';
+  if (typeof value === 'boolean' || typeof value === 'number') return String(value);
+  const text = Array.isArray(value) ? `{${value.join(',')}}` : String(value);
+  return `'${text.replace(/'/g, "''")}'`;
+};
+
+/** The sections for what the migrations create outside of pg_dump's reach: extensions and storage buckets. */
+function extrasSections({ extensions = [], buckets = [] }) {
+  const sections = [];
+  if (extensions.length > 0) {
+    const lines = [...extensions]
+      .sort((a, b) => byText(a.name, b.name))
+      .map((e) => `CREATE EXTENSION IF NOT EXISTS ${/^[a-z_][a-z0-9_]*$/.test(e.name) ? e.name : `"${e.name}"`} WITH SCHEMA ${e.schema};`);
+    sections.push(`${heading('Extensions created by the migrations')}\n\n${lines.join('\n')}`);
+  }
+  if (buckets.length > 0) {
+    const lines = [...buckets]
+      .sort((a, b) => byText(a.id, b.id))
+      .map((b) => {
+        const values = [b.id, b.name, b.public, b.file_size_limit, b.allowed_mime_types].map(sqlValue).join(', ');
+        return `INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES (${values});`;
+      });
+    sections.push(`${heading('Storage buckets created by the migrations (rows of storage.buckets)')}\n\n${lines.join('\n')}`);
+  }
+  return sections;
+}
+
 /**
  * @param {string} dumpText `pg_dump --schema-only --no-owner` output
+ * @param {{ extensions?: { name: string, schema: string }[], buckets?: object[] }} [extras] what the migrations create
+ *   that a schema dump does not contain (see schemaCoverage.mjs)
  * @returns {string} the contents of docs/design/db-schema.sql
  */
-export function formatSchema(dumpText) {
+export function formatSchema(dumpText, extras = {}) {
   const blocks = parseDump(dumpText).filter((block) => !isNoise(block));
 
   /** @type {Map<string, { kind: string, title: string, slots: Map<string, { name: string, rank: number, text: string }[]> }>} */
@@ -219,6 +249,7 @@ export function formatSchema(dumpText) {
     ...(other.length > 0
       ? [`${heading('Other objects')}\n\n${other.sort((a, b) => byText(a.name, b.name)).map((item) => item.text).join('\n\n')}`]
       : []),
+    ...extrasSections(extras),
   ];
   return `${header(dumpMajorVersion(dumpText))}\n\n${sections.join('\n\n')}\n`;
 }

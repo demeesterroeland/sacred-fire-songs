@@ -13,6 +13,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CATALOG_QUERY, findUnreportedChanges, reportedExtras } from './schemaCoverage.mjs';
 import { formatSchema } from './schemaDump.mjs';
 import { pickFreePorts, rewriteStackConfig } from './throwawayStack.mjs';
 
@@ -39,6 +40,18 @@ BEGIN
   END LOOP;
 END $$;
 `;
+
+/** The failure when a migration changes something the file cannot show. */
+function unreportedMessage(changes) {
+  return [
+    'The migrations change objects that docs/design/db-schema.sql cannot show, so the file would not notice them:',
+    ...changes.map((change) => `  - ${change}`),
+    '',
+    'The file shows the schema public, our policies and triggers on auth and storage, and the extensions and storage',
+    'buckets the migrations create. Teach scripts/db/lib/schemaDump.mjs to show the new kind of object, or keep the',
+    'migration to what the file covers.',
+  ].join('\n');
+}
 
 function supabaseBin() {
   if (process.env.SUPABASE_BIN) return process.env.SUPABASE_BIN;
@@ -139,18 +152,27 @@ export async function generateSchemaTexts({ dumps = 1 } = {}) {
       input: CLEAR_DEFAULT_PRIVILEGES,
     });
 
+    // What the stack has before our migrations: the baseline for "what do the migrations change that the file cannot show".
+    const dumpSchemas = () =>
+      step('docker', ['exec', container, 'pg_dump', '-U', 'postgres', '--schema-only', '--no-owner', '--schema=public', '--schema=auth', '--schema=storage']);
+    const catalog = async () => JSON.parse(await step('docker', ['exec', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-At', '-c', CATALOG_QUERY]));
+    const baselineDump = await dumpSchemas();
+    const before = await catalog();
+
     log('applying supabase/migrations/');
     cpSync(join(ROOT, 'supabase/migrations'), join(work, 'supabase/migrations'), { recursive: true });
     await step(bin, ['migration', 'up', '--workdir', work]);
 
     log('dumping the schema');
+    const after = await catalog();
     texts = [];
     for (let i = 0; i < dumps; i++) {
-      const dump = await step('docker', [
-        'exec', container, 'pg_dump', '-U', 'postgres', '--schema-only', '--no-owner',
-        '--schema=public', '--schema=auth', '--schema=storage',
-      ]);
-      texts.push(formatSchema(dump));
+      const dump = await dumpSchemas();
+      if (i === 0) {
+        const unreported = findUnreportedChanges({ baselineDump, finalDump: dump, before, after });
+        if (unreported.length > 0) throw new Error(unreportedMessage(unreported));
+      }
+      texts.push(formatSchema(dump, reportedExtras(before, after)));
     }
   } catch (error) {
     failure = error;
