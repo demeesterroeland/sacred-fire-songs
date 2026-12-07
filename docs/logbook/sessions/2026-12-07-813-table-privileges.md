@@ -16,6 +16,8 @@ The second migration removes the rights that row-level security does not guard. 
 
 What a fresh database grants by default differs between Supabase images, so the tests assert only what the migrations guarantee. Checked on PostgreSQL 17 with both CLI versions in use, on PostgreSQL 15 and, for the migrator script, on the database image of the self-host stack.
 
+The review showed that the pgTAP tests of the `song_views` UPDATE passed with a policy open to everyone: their `WHERE` made PostgreSQL apply the SELECT policy as well. They now update without a filter. It also found that a dump and restore can bring the revoked rights back; the design document says what to do then.
+
 Found and not fixed: `npm run seed:audio` updates `user_recordings` with the service role, which has only SELECT on it on a database built from the migrations without further default grants.
 
 ## Time
