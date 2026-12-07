@@ -48,6 +48,17 @@ function linkTargets(markdown: string): string[] {
     .filter((target) => target && !target.includes(':'));
 }
 
+/** The `#anchor` GitHub gives each heading. */
+const headingAnchors = (markdown: string) =>
+  [...markdown.replace(FENCE, '').matchAll(/^#{1,6} (.+)$/gm)].map((m) => m[1].trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-'));
+
+/** Links to a heading that is not there, in this document or in another one. */
+function brokenAnchors(markdown: string, readTarget: (target: string) => string): string[] {
+  return [...markdown.replace(FENCE, '').matchAll(/\]\(([^)\s:#]*)#([^)\s]+)\)/g)]
+    .filter(([, target, anchor]) => !headingAnchors(target ? readTarget(target) : markdown).includes(anchor))
+    .map(([, target, anchor]) => `${target}#${anchor}`);
+}
+
 function namedScripts(markdown: string): string[] {
   const found = new Set<string>();
   for (const code of codeOf(markdown)) {
@@ -105,6 +116,11 @@ describe('the checks of the test guide can fail', () => {
     expect(missingScripts(stale)).toEqual(['test:unit']);
   });
 
+  it('reports a link to a heading that does not exist', () => {
+    const linked = '## Run `it`, now\n[a](#run-it-now) [b](#gone) [c](other.md#there) [d](other.md#gone)';
+    expect(brokenAnchors(linked, () => '# There')).toEqual(['#gone', 'other.md#gone']);
+  });
+
   it('accepts real paths, globs, placeholders and ignored output', () => {
     const real = '`testing/unit/tests/**/*.test.{ts,tsx,mjs}` `testing/bdd/features/<domain>/` `*.property.test.ts` `reports/coverage/` `e2e/.auth/` `npm test`';
     expect(namedPaths(real)).toHaveLength(5);
@@ -129,6 +145,7 @@ describe('TESTING.md matches the repo (#732)', () => {
     expect(missingPaths(read(doc))).toEqual([]);
     const broken = linkTargets(read(doc)).filter((target) => !existsSync(path.join(ROOT, path.dirname(doc), target)));
     expect(broken).toEqual([]);
+    expect(brokenAnchors(read(doc), (target) => read(path.posix.join(path.posix.dirname(doc), target)))).toEqual([]);
   });
 
   it.each([GUIDE, RULES])('%s names only npm scripts that exist', (doc) => {
@@ -172,7 +189,7 @@ function sections(markdown: string): string[] {
  * the test folders. Naming single test files (as the design document does) is not a layout.
  */
 function describesTestLayout(markdown: string): boolean {
-  const drawsTree = [...markdown.matchAll(FENCE)].some((m) => /^\s*(testing|e2e)\/\s*(#.*)?$/m.test(m[1]));
+  const drawsTree = [...markdown.matchAll(FENCE)].some((m) => /^[\s│├└─]*(testing|e2e)\/\s*(#.*)?$/m.test(m[1]));
   return drawsTree || sections(markdown).some((section) => {
     const folders = namedPaths(section).filter((p) => !FILE_NAME.test(p));
     return TEST_HOMES.filter((home) => folders.some((p) => p === home || p.startsWith(`${home}/`))).length >= 5;
@@ -185,6 +202,7 @@ const HISTORY = /^(docs\/logbook\/|docs\/plans\/|\.brain\/|CHANGELOG\.md$)|\/cha
 describe('one source of truth for the test layout (#732)', () => {
   it('recognises a tree and a folder list, but not a list of test files', () => {
     expect(describesTestLayout('```\ntesting/\n├── unit/\n```')).toBe(true);
+    expect(describesTestLayout('```\n.\n├── testing/\n│   ├── unit/\n```')).toBe(true);
     expect(describesTestLayout('```\ne2e/   # specs\n  tests/\n```')).toBe(true);
     expect(describesTestLayout('`testing/unit/tests/` `testing/bdd/` `testing/fixtures/` `e2e/tests/` `supabase/tests/database/`')).toBe(true);
     expect(describesTestLayout('`testing/unit/tests/a.test.ts` `testing/bdd/features/x/a.feature` `testing/support/a.ts` `e2e/tests/a/a.spec.ts` `supabase/tests/database/a.test.sql`')).toBe(false);
