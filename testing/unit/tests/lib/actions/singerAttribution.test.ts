@@ -46,6 +46,7 @@ beforeEach(() => {
   process.env = { ...env, NODE_ENV: 'test' };
   delete process.env.SMTP_HOST;
   delete process.env.SITE_URL;
+  delete process.env.INVITE_PLUS_ALIASES_SEPARATELY;
   user = { id: OWNER };
   suspended = false;
   updateResult = { data: [{ id: TAKE }], error: null };
@@ -148,6 +149,22 @@ describe('updateSingerAttribution (server action)', () => {
     await save();
     expect(adminRpc).toHaveBeenCalledWith('fn_process_singer_invite', { p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  // #880: a test server may count user+1@x and user+2@x as different addresses.
+  it('counts + aliases separately only when the server is set to exactly "true"', async () => {
+    const args = async (value?: string) => {
+      adminRpc.mockClear();
+      updateChain = undefined as unknown as ReturnType<typeof chain>;
+      if (value === undefined) delete process.env.INVITE_PLUS_ALIASES_SEPARATELY;
+      else process.env.INVITE_PLUS_ALIASES_SEPARATELY = value;
+      await save({ separateAliases: true, p_separate_aliases: true });
+      return adminRpc.mock.calls.find(([fn]) => fn === 'fn_process_singer_invite')![1];
+    };
+    expect(await args('true')).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false, p_separate_aliases: true });
+    for (const value of [undefined, '', 'false', '1']) {
+      expect(await args(value)).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
+    }
   });
 
   it('refuses a request without a session', async () => {
