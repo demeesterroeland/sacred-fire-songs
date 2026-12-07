@@ -1,8 +1,9 @@
 -- Story 4.6.10 (#848): the singer is told in the app when a recording is linked to them.
 -- Date: 2026-12-07
 
--- The new type. One statement, so the table is never without the rule, and the old rows are checked
--- without blocking readers. An app version that does not know the type still renders the bell.
+-- The new type. One statement replaces the rule, so the table is never without one. Every existing row
+-- already satisfies the wider rule; the table is small. An app version that does not know the type still
+-- renders the bell.
 ALTER TABLE public.notifications
   DROP CONSTRAINT IF EXISTS notifications_type_check,
   ADD CONSTRAINT notifications_type_check
