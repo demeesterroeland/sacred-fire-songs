@@ -232,3 +232,14 @@ Then('the take is still linked to that profile', function (this: object) {
 Then('the take has no singer profile any more', function (this: object) {
   assert.equal(getState(this).world!.take.singer_profile_id, null);
 });
+
+// #880: one answer for every cause.
+Then('I am told that no invitation was sent', function (this: object) {
+  const r = getState(this).result;
+  assert.ok(r?.success && r.inviteNotSent === true);
+});
+
+Then('I am not told anything about an invitation', function (this: object) {
+  const r = getState(this).result;
+  assert.ok(r?.success && r.inviteNotSent === false);
+});

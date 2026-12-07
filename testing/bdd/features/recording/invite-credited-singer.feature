@@ -53,6 +53,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "member@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am not told anything about an invitation
     And the answer is the same as for an address that has no account
 
   @unit
@@ -61,6 +62,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am told that no invitation was sent
 
   @unit
   Scenario: Daily limit
@@ -68,6 +70,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am told that no invitation was sent
 
   @unit
   Scenario: The mail server fails
@@ -75,6 +78,7 @@ Feature: Invite a credited singer by e-mail
     And the mail server fails
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then my attribution is saved
+    And I am told that no invitation was sent
     And the invitation is recorded as failed
     And no log line contains an e-mail address
 
