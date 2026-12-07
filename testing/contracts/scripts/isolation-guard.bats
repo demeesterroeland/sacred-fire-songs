@@ -196,3 +196,13 @@ settings() {
   [ "$(settings 'hook.shell')" = bash ]
   [[ "$(settings 'hook.command')" == *'CLAUDE_PROJECT_DIR'* ]]
 }
+
+# --- Follow-up of the live test on Windows ----------------------------------
+
+@test "hook: a file in another checkout of this project is checked" {
+  export CLAUDE_PROJECT_DIR="$TMP/repo"
+  mkdir -p "$TMP/other/scripts/dev"
+  touch "$TMP/other/scripts/dev/isolation-guard.sh"
+  hook Write "{\"file_path\":\"$TMP/other/docs/new/a.md\",\"content\":\"forbidden-example-host\"}"
+  blocked
+}
