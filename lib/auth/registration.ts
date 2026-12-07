@@ -30,6 +30,12 @@ function resolvedPathname(path: string): string {
 const isRegistrationStep = (pathname: string) =>
   [FINISH_REGISTRATION_PATH, CONTINUE_PATH].some((step) => pathname === step || pathname.startsWith(`${step}/`));
 
+/** The address a sign-in passes on its way to `next` (`app/auth/continue/page.tsx`). */
+export function continueHref(next: string | null | undefined): string {
+  const safe = safeNextPath(next);
+  return safe === '/' ? CONTINUE_PATH : `${CONTINUE_PATH}?next=${encodeURIComponent(safe)}`;
+}
+
 /** Where to go once the name is saved: the page the person came from, else the home page. */
 export function afterRegistrationPath(next: string | null | undefined): string {
   const safe = safeNextPath(next);
