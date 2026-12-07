@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(15);
 
 -- Story 4.6.10 (#848): the singer is told about linked recordings. The behaviour is in
 -- testing/bdd/features/recording/singer-notified.feature; this file covers the privileges, the private
@@ -29,6 +29,14 @@ SELECT ok(
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.singer_notice_log'::regclass),
   'row-level security is on'
+);
+
+SELECT ok(
+  (SELECT bool_and(NOT has_table_privilege(r.role, 'public.singer_notice_recordings', p.priv))
+     FROM (VALUES ('anon'), ('authenticated'), ('service_role')) AS r(role),
+          (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) AS p(priv))
+  AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.singer_notice_recordings'::regclass),
+  'which recordings were announced is private too'
 );
 
 -- ── Fixtures: the seeded member owns three published recordings; the seeded expert is the singer ──
@@ -92,6 +100,63 @@ SELECT is(
     WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND type = 'added_as_singer'),
   1,
   'these recordings do notify an active singer'
+);
+
+-- ── Publishing ──
+-- Two private recordings that name a singer: the expert, and the owner themselves. Nothing is sent yet.
+DELETE FROM public.notifications WHERE type = 'added_as_singer';
+DELETE FROM public.singer_notice_log;
+INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_profile_id)
+SELECT t.id, ur.user_id, ur.song_version_id, 'Take',
+       ur.user_id::text || '/pgtap-notice-' || t.id || '.webm', t.singer
+  FROM public.user_recordings ur,
+       (VALUES ('75555555-5555-4555-8555-555555550004'::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12'::uuid),
+               ('75555555-5555-4555-8555-555555550005'::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'::uuid)) AS t(id, singer)
+ WHERE ur.id = '75555555-5555-4555-8555-555555550001';
+
+CREATE TRIGGER pgtap_block_notice BEFORE INSERT ON public.notifications
+FOR EACH ROW EXECUTE FUNCTION pg_temp.boom();
+
+SELECT lives_ok(
+  $$UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true
+     WHERE id = '75555555-5555-4555-8555-555555550004'$$,
+  'a failing notification does not block publishing'
+);
+
+SELECT ok(
+  (SELECT is_public FROM public.user_recordings WHERE id = '75555555-5555-4555-8555-555555550004'),
+  'the recording is published'
+);
+
+SELECT is(
+  (SELECT count(*)::int FROM public.singer_notice_recordings WHERE recording_id = '75555555-5555-4555-8555-555555550004'),
+  0,
+  'a failed notification does not count as announced'
+);
+
+DROP TRIGGER pgtap_block_notice ON public.notifications;
+
+UPDATE public.user_recordings SET is_public = false WHERE id = '75555555-5555-4555-8555-555555550004';
+UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12';
+UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true
+ WHERE id IN ('75555555-5555-4555-8555-555555550004', '75555555-5555-4555-8555-555555550005');
+
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications WHERE type = 'added_as_singer'),
+  0,
+  'publishing notifies neither a suspended singer nor the owner themselves'
+);
+
+-- Control: the same publication does notify an active singer.
+UPDATE public.user_recordings SET is_public = false WHERE id = '75555555-5555-4555-8555-555555550004';
+UPDATE public.profiles SET status = 'active' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12';
+UPDATE public.user_recordings SET is_public = true WHERE id = '75555555-5555-4555-8555-555555550004';
+
+SELECT is(
+  (SELECT count(*)::int FROM public.notifications
+    WHERE user_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12' AND type = 'added_as_singer'),
+  1,
+  'publishing does notify an active singer'
 );
 
 SELECT * FROM finish();

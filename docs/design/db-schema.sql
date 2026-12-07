@@ -4866,6 +4866,19 @@ ALTER TABLE public.singer_notice_log ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.singer_notice_log FROM PUBLIC, anon, authenticated, service_role;
 SELECT public.fn_suspension_write_guard_policies('public.singer_notice_log');
 
+-- Which recordings a singer has already been told about. A recording is announced to the same singer once:
+-- making it private and public again, or removing and setting the singer again, stays quiet. Private.
+CREATE TABLE IF NOT EXISTS public.singer_notice_recordings (
+  recording_id uuid NOT NULL REFERENCES public.user_recordings(id) ON DELETE CASCADE,
+  singer_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  PRIMARY KEY (recording_id, singer_id)
+);
+CREATE INDEX IF NOT EXISTS idx_singer_notice_recordings_singer ON public.singer_notice_recordings (singer_id);
+
+ALTER TABLE public.singer_notice_recordings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.singer_notice_recordings FROM PUBLIC, anon, authenticated, service_role;
+SELECT public.fn_suspension_write_guard_policies('public.singer_notice_recordings');
+
 -- One place for every way a link comes about: an owner picks the account (app or direct API call) or the
 -- confirmation of an address links the recordings that credit it (fn_link_credited_recordings). A statement
 -- trigger, so the recordings of one owner that are linked at once give ONE notification.
@@ -4880,13 +4893,15 @@ AS $$
 DECLARE
   v_ids uuid[];
 BEGIN
-  -- Only rows whose singer is new. Saving the same singer again is no change.
+  -- Only rows whose singer is new, or that are published now. Saving the same again is no change.
   IF TG_OP = 'UPDATE' THEN
     SELECT array_agg(n.id) INTO v_ids
       FROM new_rows n
       JOIN old_rows o ON o.id = n.id
      WHERE n.singer_profile_id IS NOT NULL
-       AND n.singer_profile_id IS DISTINCT FROM o.singer_profile_id;
+       AND (n.singer_profile_id IS DISTINCT FROM o.singer_profile_id
+            OR (n.is_public AND n.singer_consent_confirmed
+                AND (o.is_public AND o.singer_consent_confirmed) IS NOT TRUE));
   ELSE
     SELECT array_agg(n.id) INTO v_ids FROM new_rows n WHERE n.singer_profile_id IS NOT NULL;
   END IF;
@@ -4903,6 +4918,7 @@ BEGIN
       SELECT ur.singer_profile_id AS singer_id,
              ur.user_id AS owner_id,
              count(*)::integer AS recording_count,
+             array_agg(ur.id) AS recording_ids,
              CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
         FROM public.user_recordings ur
         LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
@@ -4919,6 +4935,8 @@ BEGIN
                          WHERE osv.id = ur.song_version_id AND oc.is_public = true))
            OR public.has_recording_share(ur.id, ur.singer_profile_id)
          )
+         AND NOT EXISTS (SELECT 1 FROM public.singer_notice_recordings told
+                          WHERE told.recording_id = ur.id AND told.singer_id = ur.singer_profile_id)
        GROUP BY ur.singer_profile_id, ur.user_id
     ), due AS (
       -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
@@ -4927,6 +4945,12 @@ BEGIN
       ON CONFLICT (owner_id, singer_id) DO UPDATE SET notified_at = now()
         WHERE log.notified_at <= now() - interval '24 hours'
       RETURNING log.owner_id, log.singer_id
+    ), told AS (
+      INSERT INTO public.singer_notice_recordings (recording_id, singer_id)
+      SELECT unnest(l.recording_ids), l.singer_id
+        FROM linked l
+        JOIN due d ON d.owner_id = l.owner_id AND d.singer_id = l.singer_id
+      ON CONFLICT DO NOTHING
     )
     INSERT INTO public.notifications (user_id, actor_id, type, metadata)
     SELECT l.singer_id,
