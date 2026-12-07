@@ -29,6 +29,15 @@ describe('findUnreportedChanges: the dump (auth, storage and public)', () => {
     expect(findUnreportedChanges({ ...base, finalDump: after, after: base.before })).toEqual([]);
   });
 
+  it('finds nothing when the session SET lines of pg_dump move: it writes them once, before the first table', () => {
+    // A public function that returns the rows of a table puts that table, and the SET lines, earlier in the dump.
+    const session = "SET default_tablespace = '';\n\nSET default_table_access_method = heap;\n\n";
+    const fn = (name: string) => block(`${name}()`, 'FUNCTION', 'storage', `CREATE FUNCTION storage.${name}() RETURNS integer LANGUAGE sql AS $$ select 1 $$;`);
+    const before = dumpOf(fn('first'), fn('second'), session, usersTable());
+    const after = dumpOf(fn('first'), session, publicTable, fn('second'), usersTable());
+    expect(findUnreportedChanges({ ...base, baselineDump: before, finalDump: after, after: base.before })).toEqual([]);
+  });
+
   it('names a column that a migration adds to a table of the platform', () => {
     const after = dumpOf(usersTable(',\n    nickname text'), objectsTable, platformTrigger);
     const found = findUnreportedChanges({ ...base, finalDump: after, after: base.before });
