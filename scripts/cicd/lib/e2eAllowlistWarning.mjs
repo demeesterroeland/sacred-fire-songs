@@ -24,7 +24,7 @@ function warnings() {
   const base = new Set(before);
   const added = after.filter((id) => !base.has(id));
   const counts = `unlinked scenarios: from ${before.length} to ${after.length}`;
-  const raised = added.length > 0 ? [`e2e allowlist grew: ${added.join(', ')} (${counts}). Write the Playwright test instead of listing the scenario.`] : [];
+  const raised = added.length > 0 ? [`e2e allowlist has new entries: ${added.join(', ')} (${counts}). Write the Playwright test instead of listing the scenario.`] : [];
   return { note: 'No scenario was added to the @e2e allowlist.', raised };
 }
 
