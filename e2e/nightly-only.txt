@@ -4,7 +4,6 @@
 # spec file has at least one @smoke test or is listed here, so the PR smoke
 # set never shrinks by accident. Add a file here only on purpose; remove it
 # when it gains a @smoke test. One repo-relative path per line, sorted.
-e2e/tests/admin/invite-flow.spec.ts
 e2e/tests/admin/suspend-users.spec.ts
 e2e/tests/admin/user-roles.spec.ts
 e2e/tests/admin/users.spec.ts
