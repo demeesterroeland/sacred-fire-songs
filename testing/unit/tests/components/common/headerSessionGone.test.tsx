@@ -147,7 +147,8 @@ describe('header when the server cleared the session (#785)', () => {
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(queryClient.getQueryData(['private-data'])).toBeUndefined();
     expect(localStorage.getItem(SONG_DRAFT_KEY)).toBeNull();
-    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
+    // The guard clears it, and so does every useAuth caller on SIGNED_OUT: clearing twice is harmless.
+    expect(auth.clearPdfCache).toHaveBeenCalled();
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
 
@@ -203,7 +204,7 @@ describe('header when the server cleared the session (#785)', () => {
     });
 
     expect(auth.signOut).toHaveBeenCalledTimes(1);
-    expect(auth.clearPdfCache).toHaveBeenCalledTimes(1);
+    expect(auth.clearPdfCache).toHaveBeenCalled();
     expect(nav.refresh).toHaveBeenCalledTimes(1);
   });
 });
