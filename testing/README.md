@@ -132,7 +132,7 @@ as one link for every id on it when a single test inside runs (the axe describe 
 tests to two ids; 13 can disappear unnoticed, and the one quarantined under #811 is only a state the scenarios do not
 list). Prefer a tag on the test that asserts the scenario.
 
-The two acceptance scenarios are `testing/bdd/features/cicd/e2e-traceability.feature` (story 10.1.15,
+The acceptance scenarios are `testing/bdd/features/cicd/e2e-traceability.feature` (stories 10.1.15 and 10.1.17,
 `npm run test:bdd:ci-gate`).
 
 ### E2E Tests
