@@ -19,3 +19,27 @@ Feature: No new links to suspended accounts
     And "Tester" is suspended
     When a member searches for "Tester" in the singer or the share dialog
     Then "Tester" is not in the results
+
+  @seed
+  Scenario: Direct request to set a suspended singer is refused
+    Given "Tester" is a member
+    And "Tester" is suspended
+    When a member sends a request that sets "Tester" as singer
+    Then the database refuses it
+
+  @seed
+  Scenario: Existing singer link stays
+    Given "Tester" is a member
+    And a recording already has "Tester" as singer
+    When "Tester" is suspended
+    Then the recording still shows "Tester" as singer
+    And the owner can still rename the recording
+    And saving "Tester" as singer of that recording again still works
+    And writing the whole recording again with the same singer still works
+    And the owner can still remove the singer
+
+  @seed
+  Scenario: Reactivated account
+    Given "Tester" is a member
+    And "Tester" was suspended and is reactivated
+    Then "Tester" can be added as singer again

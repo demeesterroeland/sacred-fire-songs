@@ -1,5 +1,6 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 
 // Story 3.6.12 (#847): @seed steps. "Tester" is the seeded expert, renamed for the scenario; the
@@ -10,11 +11,14 @@ const TESTER_EMAIL = 'expert@sfs.example';
 
 interface State {
   results?: { id: string }[];
+  recordingId?: string;
+  /** What the refused request raised (null = it went through). */
+  refusals: ({ code?: string; hint?: string } | null)[];
 }
 
 const state = new WeakMap<object, State>();
 function getState(world: object): State {
-  if (!state.has(world)) state.set(world, {});
+  if (!state.has(world)) state.set(world, { refusals: [] });
   return state.get(world)!;
 }
 
@@ -41,4 +45,128 @@ When('a member searches for "Tester" in the singer or the share dialog', async f
 
 Then('"Tester" is not in the results', async function (this: object) {
   assert.deepEqual(getState(this).results, []);
+});
+
+/** A recording of the member, without a singer. */
+async function addRecording(): Promise<string> {
+  const db = await seedDb();
+  const id = randomUUID();
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  await db.query(
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path)
+     VALUES ($1, $2, $3, 'Take', $4)`,
+    [id, owner, rows[0].id, `${owner}/bdd-${id}.webm`],
+  );
+  return id;
+}
+
+/** Runs a statement as the member (RLS and guards apply) and keeps it; returns what it raised. */
+async function asOwner(sql: string, params: unknown[]): Promise<{ code?: string; hint?: string } | null> {
+  const db = await seedDb();
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  await db.query('SAVEPOINT as_owner');
+  try {
+    await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: owner, role: 'authenticated' })]);
+    await db.query('SET LOCAL ROLE authenticated');
+    await db.query(sql, params);
+    await db.query('RESET ROLE');
+    await db.query('RELEASE SAVEPOINT as_owner');
+    return null;
+  } catch (error) {
+    await db.query('ROLLBACK TO SAVEPOINT as_owner');
+    await db.query('RELEASE SAVEPOINT as_owner');
+    return error as { code?: string; hint?: string };
+  }
+}
+
+const SET_SINGER = 'UPDATE public.user_recordings SET singer_profile_id = $2 WHERE id = $1';
+
+async function setTesterAsSinger(recordingId: string) {
+  return asOwner(SET_SINGER, [recordingId, await profileIdByEmail(TESTER_EMAIL)]);
+}
+
+async function recordingRow(id: string) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ singer_profile_id: string | null; recording_name: string }>(
+    'SELECT singer_profile_id, recording_name FROM public.user_recordings WHERE id = $1',
+    [id],
+  );
+  return rows[0];
+}
+
+When('a member sends a request that sets "Tester" as singer', async function (this: object) {
+  const s = getState(this);
+  s.recordingId = await addRecording();
+  s.refusals.push(await setTesterAsSinger(s.recordingId));
+  // A new recording that names the singer straight away is a new link too.
+  const owner = await profileIdByEmail(OWNER_EMAIL);
+  s.refusals.push(
+    await asOwner(
+      `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path, singer_profile_id)
+       SELECT $1, sv.id, 'Take', $1::uuid::text || '/bdd-insert.webm', $2 FROM public.song_versions sv ORDER BY sv.id LIMIT 1`,
+      [owner, await profileIdByEmail(TESTER_EMAIL)],
+    ),
+  );
+});
+
+Then('the database refuses it', async function (this: object) {
+  const { refusals } = getState(this);
+  assert.ok(refusals.length > 0, 'no request was sent');
+  for (const refusal of refusals) {
+    assert.equal(refusal?.code, '42501');
+    assert.equal(refusal?.hint, 'account_unavailable');
+  }
+});
+
+Given('a recording already has "Tester" as singer', async function (this: object) {
+  const s = getState(this);
+  s.recordingId = await addRecording();
+  assert.equal(await setTesterAsSinger(s.recordingId), null);
+});
+
+Then('the recording still shows "Tester" as singer', async function (this: object) {
+  assert.equal((await recordingRow(getState(this).recordingId!)).singer_profile_id, await profileIdByEmail(TESTER_EMAIL));
+});
+
+Then('the owner can still rename the recording', async function (this: object) {
+  const id = getState(this).recordingId!;
+  assert.equal(await asOwner(`UPDATE public.user_recordings SET recording_name = 'Renamed' WHERE id = $1`, [id]), null);
+  assert.equal((await recordingRow(id)).recording_name, 'Renamed');
+});
+
+Then('saving "Tester" as singer of that recording again still works', async function (this: object) {
+  assert.equal(await setTesterAsSinger(getState(this).recordingId!), null);
+});
+
+Then('the owner can still remove the singer', async function (this: object) {
+  const id = getState(this).recordingId!;
+  assert.equal(await asOwner(SET_SINGER, [id, null]), null);
+  assert.equal((await recordingRow(id)).singer_profile_id, null);
+});
+
+Given('"Tester" was suspended and is reactivated', async function () {
+  await setStatus('suspended');
+  await setStatus('active');
+});
+
+Then('"Tester" can be added as singer again', async function (this: object) {
+  const id = await addRecording();
+  assert.equal(await setTesterAsSinger(id), null);
+  assert.equal((await recordingRow(id)).singer_profile_id, await profileIdByEmail(TESTER_EMAIL));
+});
+
+// An upsert runs the insert guard before it finds the existing row: it must not count as a new link.
+Then('writing the whole recording again with the same singer still works', async function (this: object) {
+  const id = getState(this).recordingId!;
+  assert.equal(
+    await asOwner(
+      `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_profile_id)
+       SELECT $1, $2, sv.id, 'Upserted', $2::uuid::text || '/bdd-upsert.webm', $3 FROM public.song_versions sv ORDER BY sv.id LIMIT 1
+       ON CONFLICT (id) DO UPDATE SET recording_name = excluded.recording_name, singer_profile_id = excluded.singer_profile_id`,
+      [id, await profileIdByEmail(OWNER_EMAIL), await profileIdByEmail(TESTER_EMAIL)],
+    ),
+    null,
+  );
+  assert.equal((await recordingRow(id)).recording_name, 'Upserted');
 });
