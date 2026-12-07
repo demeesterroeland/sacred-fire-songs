@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import pg from 'pg';
 import en from '../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 
@@ -10,6 +11,22 @@ import { ROLES } from '../../fixtures/roles';
  */
 
 const songLink = (page: Page) => page.locator('a[href^="/songs/"]:not([href="/songs/add"])').first();
+
+const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+
+/** What identifies the account: none of it may appear on the offline page. */
+async function accountData(email: string): Promise<string[]> {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ id: string; full_name: string }>('SELECT id, full_name FROM public.profiles WHERE email = $1', [email]);
+    expect(rows, `seeded profile ${email}`).toHaveLength(1);
+    expect(rows[0].full_name, 'the seeded member has a name').toMatch(/\S/);
+    return [email, rows[0].id, rows[0].full_name];
+  } finally {
+    await client.end();
+  }
+}
 
 /** The offline fallback needs an active service worker that has stored the page. */
 async function waitForServiceWorker(page: Page) {
@@ -51,20 +68,29 @@ test.describe('Offline navigation @offline', () => {
   test.describe('signed in', () => {
     test.use({ storageState: ROLES.member.storage });
 
-    test('the session survives the offline page: still signed in after reconnecting', async ({ page, context }) => {
+    test('the session survives the offline page: still signed in after reconnecting', { tag: '@scenario:offline-signed-session-survives-offline-page' }, async ({ page, context }) => {
+      const account = await accountData(ROLES.member.email);
       await page.goto('/songs');
       const accountMenu = page.getByRole('button', { name: en['userMenu.trigger'] });
       await expect(accountMenu).toBeVisible();
       await waitForServiceWorker(page);
+      const href = await songLink(page).getAttribute('href');
+      expect(href).toMatch(/^\/songs\//);
 
       await context.setOffline(true);
       await songLink(page).click({ position: { x: 4, y: 4 } });
       await expect(page.getByRole('heading', { name: en['offline.title'] })).toBeVisible();
       // The offline page is static: no account data, no sign-in UI.
-      await expect(page.getByRole('link', { name: en['auth.login.submit'] })).toHaveCount(0);
+      await expect(accountMenu).toHaveCount(0);
+      await expect(page.getByRole('link')).toHaveCount(0);
+      const html = (await page.content()).toLowerCase();
+      for (const value of account) expect(html).not.toContain(value.toLowerCase());
 
       await context.setOffline(false);
-      await expect(page.locator('h1').first()).not.toBeEmpty();
+      // The song loads: its own address, no offline message any more.
+      await expect(page.getByRole('heading', { name: en['offline.title'] })).toHaveCount(0);
+      await expect(page).toHaveURL(href!);
+      await expect(page.getByTestId('lyric-line').or(page.getByTestId('song-meta-lines')).first()).toBeVisible();
       await expect(accountMenu).toBeVisible();
       await expect(page.getByRole('link', { name: en['auth.login.submit'] })).toHaveCount(0);
     });
