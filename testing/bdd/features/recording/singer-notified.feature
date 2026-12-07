@@ -75,8 +75,7 @@ Feature: The singer knows about linked recordings
   Scenario: A shared recording of a private song is announced without the title
     Given Ana has an account
     When Bart sets Ana as the singer of a recording of a private song that is shared with her
-    Then Ana has one notification that Bart added her as singer
-    And the notification does not name the song
+    Then the notification does not name the song
     And what the notification counts is what Ana's profile page lists
 
   @seed

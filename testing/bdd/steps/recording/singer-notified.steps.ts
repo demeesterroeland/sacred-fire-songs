@@ -285,8 +285,13 @@ When('Bart picks Ana at once for a published recording and a private one', async
   ]);
 });
 
+// A share sends its own notification; these steps look at the one about being the singer.
+async function singerNoticesFor(userId: string): Promise<Notice[]> {
+  return (await noticesFor(userId)).filter((n) => n.type === 'added_as_singer');
+}
+
 Then('Ana has one notification about {int} recording, naming its song', async function (this: object, count: number) {
-  const notices = await noticesFor(getState(this).anaId!);
+  const notices = await singerNoticesFor(getState(this).anaId!);
   assert.equal(notices.length, 1);
   assert.equal(notices[0].metadata.recording_count, count);
   assert.equal(notices[0].metadata.song_title, SONG_TITLE);
@@ -341,8 +346,7 @@ When('Bart sets Ana as the singer of a recording of a private song that is share
 });
 
 Then('the notification does not name the song', async function (this: object) {
-  const notices = await noticesFor(getState(this).anaId!);
-  const added = notices.filter((n) => n.type === 'added_as_singer');
+  const added = await singerNoticesFor(getState(this).anaId!);
   assert.equal(added.length, 1);
   assert.equal(added[0].metadata.song_title, undefined);
 });
