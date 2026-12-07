@@ -87,3 +87,29 @@ DROP TRIGGER IF EXISTS trg_guard_singer_link ON public.user_recordings;
 CREATE TRIGGER trg_guard_singer_link
 BEFORE INSERT OR UPDATE OF singer_profile_id ON public.user_recordings
 FOR EACH ROW EXECUTE FUNCTION public.fn_guard_singer_link();
+
+CREATE OR REPLACE FUNCTION public.fn_guard_recording_share()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  -- An existing share stays: writing the same pair again is left to the unique constraint.
+  IF EXISTS (
+    SELECT 1 FROM public.recording_shares rs
+     WHERE rs.recording_id = NEW.recording_id AND rs.shared_with_user_id = NEW.shared_with_user_id
+  ) THEN
+    RETURN NEW;
+  END IF;
+  PERFORM public.fn_require_active_account(NEW.shared_with_user_id);
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_recording_share() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_guard_recording_share ON public.recording_shares;
+CREATE TRIGGER trg_guard_recording_share
+BEFORE INSERT OR UPDATE OF recording_id, shared_with_user_id ON public.recording_shares
+FOR EACH ROW EXECUTE FUNCTION public.fn_guard_recording_share();
