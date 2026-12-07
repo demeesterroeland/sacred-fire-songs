@@ -92,7 +92,14 @@ if tool in ("Write", "Edit", "MultiEdit"):
     print("\n".join(p for p in parts if p))
 elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
-    if re.search(r"\bgit(\.exe)?\s([^;&|\n]*\s)?(commit|tag|push)\b|\bgh(\.exe)?\s([^;&|\n]*\s)?(pr|issue|release|api|repo|secret|variable)\b", cmd):
+    # Options between the program and its subcommand; stops at a separator outside quotes.
+    options = r"""(?:\.exe)?["\x27]?\s(?:"[^"]*"|\x27[^\x27]*\x27|[\\`]\r?\n|[^;&|\n"\x27])*?"""
+    outward = [
+        r"\bgit" + options + r"\b(?:commit|tag|push)\b",
+        r"\bgh" + options + r"\b(?:pr|issue|release|api|repo|secret|variable|gist|label|project)\b",
+        r"\bapi\.github\.com\b",
+    ]
+    if any(re.search(p, cmd, re.I) for p in outward):
         print(cmd)
         # Text that gh or git reads from a file: one "\\x1f<path>" line per file,
         # opened by bash because Windows Python cannot read Git Bash paths.
