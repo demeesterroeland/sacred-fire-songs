@@ -81,4 +81,13 @@ describe('npm run docs:release', () => {
     expect(run.status).toBe(1);
     expect(run.stderr).toContain(`Unknown option: ${option}`);
   });
+
+  it('writes nothing when a session file is invalid: every step is checked before the first one writes', () => {
+    write('docs/logbook/sessions/2026-12-06-103-bad.md', 'no title\n');
+    const before = docs();
+    const run = release();
+    expect(docs()).toEqual(before);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('2026-12-06-103-bad.md');
+  });
 });
