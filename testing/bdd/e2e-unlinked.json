@@ -1,5 +1,5 @@
 {
-  "count": 22,
+  "count": 21,
   "scenarios": [
     "6.1.36-members-get-same-layout-their",
     "6.1.7-lyrics-above-fold",
@@ -19,7 +19,6 @@
     "song-uploading-audio-file-recording",
     "song-youtube-spotify-but-no",
     "song-youtube-spotify-soundcloud-references",
-    "validation-1-search-options-use-accent",
     "validation-2-admin-sees-their-own-favourites",
     "validation-2-song-buttons-desktop-neutral-practice",
     "validation-2-your-recordings-card-true"
@@ -43,7 +42,6 @@
     "song-uploading-audio-file-recording": "The upload test in recording/recording.spec.ts is @headed without @smoke, so no CI job runs it. A headless test of the upload is missing.",
     "song-youtube-spotify-but-no": "song/timeouts.spec.ts has no song with a YouTube and a Spotify link and no SoundCloud link: it opens the first song of /songs, with a stalled profile lookup (member) or a stalled song request (guest, ends in a Retry screen), and checks that the skeleton resolves.",
     "song-youtube-spotify-soundcloud-references": "The scenario disagrees with the app: the mini player stays for every source, Spotify included (owner decision #342), and it shows 'YouTube', not 'YouTube Reference'. Correct the scenario first. recording/media-player.spec.ts and calm-player.spec.ts cover parts of the embeds, the buttons and the mini player.",
-    "validation-1-search-options-use-accent": "search/suggestion-layout.spec.ts checks the accent. Missing: the check mark.",
     "validation-2-admin-sees-their-own-favourites": "song/round-two-layout.spec.ts checks the favourites count and list. Missing: the hearts.",
     "validation-2-song-buttons-desktop-neutral-practice": "song/round-two-layout.spec.ts checks the neutral buttons. Missing: the danger colour in the confirmation.",
     "validation-2-your-recordings-card-true": "song/round-two-layout.spec.ts checks the card text. Missing: the count with public and private recordings."
