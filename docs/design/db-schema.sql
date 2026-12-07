@@ -89,21 +89,26 @@ BEGIN
             WHERE lower(btrim(u.email)) = i.email_norm
               AND u.email_confirmed_at >= i.created_at
          )
-    FROM public.singer_invitations i
+    -- The page is cut first: what follows runs for its rows only, not for every row before it.
+    FROM (
+      SELECT s.*
+        FROM public.singer_invitations s
+       WHERE CASE v_filter
+               WHEN 'sent' THEN s.status = 'sent'
+               WHEN 'failed' THEN s.status IN ('failed', 'reserved', 'skipped')
+               WHEN 'blocked' THEN s.status = 'suppressed'
+               ELSE s.status <> 'linked'
+             END
+       ORDER BY s.created_at DESC, s.id DESC
+       LIMIT least(greatest(coalesce(p_limit, 50), 0), 200)
+      OFFSET greatest(coalesce(p_offset, 0), 0)
+    ) i
    CROSS JOIN LATERAL (SELECT split_part(split_part(i.email_norm, '@', 1), '+', 1) AS name) a
     LEFT JOIN public.profiles p ON p.id = i.inviter_id
     LEFT JOIN public.user_recordings ur ON ur.id = i.recording_id
     LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
     LEFT JOIN public.compositions c ON c.id = sv.composition_id
-   WHERE CASE v_filter
-           WHEN 'sent' THEN i.status = 'sent'
-           WHEN 'failed' THEN i.status IN ('failed', 'reserved', 'skipped')
-           WHEN 'blocked' THEN i.status = 'suppressed'
-           ELSE i.status <> 'linked'
-         END
-   ORDER BY i.created_at DESC, i.id DESC
-   LIMIT least(greatest(coalesce(p_limit, 50), 0), 200)
-  OFFSET greatest(coalesce(p_offset, 0), 0);
+   ORDER BY i.created_at DESC, i.id DESC;
 END;
 $$;
 
