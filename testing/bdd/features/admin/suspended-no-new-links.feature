@@ -64,3 +64,11 @@ Feature: No new links to suspended accounts
     Given "Tester" is a member
     And "Tester" was suspended and is reactivated
     Then a recording can be shared with "Tester" again
+
+  @seed
+  Scenario: Linking the credited address of a suspended account does nothing
+    Given "Tester" is a member
+    And a recording credits Tester's e-mail address
+    And "Tester" is suspended
+    When the server links the recordings that credit Tester's address
+    Then nothing is linked and nothing fails

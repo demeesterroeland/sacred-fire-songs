@@ -12,6 +12,7 @@ const TESTER_EMAIL = 'expert@sfs.example';
 interface State {
   results?: { id: string }[];
   recordingId?: string;
+  linked?: number;
   /** What the refused request raised (null = it went through). */
   refusals: ({ code?: string; hint?: string } | null)[];
 }
@@ -211,4 +212,29 @@ Then('a recording can be shared with "Tester" again', async function () {
   const id = await addRecording();
   assert.equal(await shareWithTester(id), null);
   assert.equal(await shareCount(id), 1);
+});
+
+async function creditTester(recordingId: string): Promise<void> {
+  const db = await seedDb();
+  await db.query(`UPDATE public.user_recordings SET singer_name = 'T', singer_email = $2 WHERE id = $1`, [recordingId, TESTER_EMAIL]);
+}
+
+Given("a recording credits Tester's e-mail address", async function (this: object) {
+  const s = getState(this);
+  s.recordingId = await addRecording();
+  await creditTester(s.recordingId);
+});
+
+When("the server links the recordings that credit Tester's address", async function (this: object) {
+  const db = await seedDb();
+  const { rows } = await db.query<{ n: number }>('SELECT public.fn_link_credited_recordings($1) AS n', [
+    await profileIdByEmail(TESTER_EMAIL),
+  ]);
+  getState(this).linked = rows[0].n;
+});
+
+Then('nothing is linked and nothing fails', async function (this: object) {
+  const s = getState(this);
+  assert.equal(s.linked, 0);
+  assert.equal((await recordingRow(s.recordingId!)).singer_profile_id, null);
 });
