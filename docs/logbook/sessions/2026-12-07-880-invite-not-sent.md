@@ -4,7 +4,7 @@
 
 - [x] The save tells the dialog that no invitation went out, without the cause
 - [x] Warning in the dialog, texts in 8 languages
-- [x] `INVITE_PLUS_ALIASES_SEPARATELY` for test servers, off by default (migration `20261207050000_singer_invite_separate_aliases.sql`)
+- [x] `INVITE_PLUS_ALIASES_SEPARATELY` for test servers, off by default (migration `20261207060000_singer_invite_separate_aliases.sql`)
 - [x] Vitest, BDD, pgTAP, design doc, manual
 - [ ] Review, owner check and merge
 - [ ] Switch the setting on for the test server
