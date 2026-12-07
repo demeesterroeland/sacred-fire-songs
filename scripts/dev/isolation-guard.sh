@@ -77,6 +77,14 @@ elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
     if re.search(r"\bgit\s+(commit|tag|push)\b|\bgh\s+(pr|issue|release|api|repo|secret|variable)\b", cmd):
         print(cmd)
+elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split("__")[-1]):
+    def strings(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, (list, dict)):
+            for item in value.values() if isinstance(value, dict) else value:
+                yield from strings(item)
+    print("\n".join(strings(d)))
 ')"
     if ! printf '%s\n' "$text" | report "Claude tool input" 2>/tmp/isolation-guard.msg; then
       # exit 2 makes Claude Code block the tool call and show stderr to the model
