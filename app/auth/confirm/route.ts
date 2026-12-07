@@ -5,6 +5,7 @@ import { safeNextPath } from "@/lib/auth/safeNext";
 import { authErrorPath, knownAuthCode, INVITE_FLOW } from "@/lib/auth/notice";
 import { defaultNextForOtpType } from "@/lib/auth/confirmNext";
 import { configuredOrigin, siteRedirect } from "@/lib/auth/siteRedirect";
+import { finishRegistrationHref } from "@/lib/auth/registration";
 
 /** The link kinds the app sends. Only these are printed in a log; any other value is shown as `unknown`. */
 const LOGGABLE_TYPES = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'] as const;
@@ -44,12 +45,15 @@ export async function GET(request: NextRequest) {
         return safeNextPath(target.startsWith("/") ? target : `/${target}`);
     };
 
+    // #845: a new member is asked for a name first, whatever page the link says to return to.
+    const successPath = () => (type === "signup" ? finishRegistrationHref(targetPath()) : targetPath());
+
     // 1. Handle PKCE Code Exchange (Standard Next.js Flow)
     if (code) {
         console.debug(`[Auth Confirm] Exchanging code for session...`);
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (!error) {
-            return siteRedirect(targetPath());
+            return siteRedirect(successPath());
         }
         console.error(`[Auth Confirm] Code exchange error: ${error.message}`);
         return siteRedirect(authErrorPath(knownAuthCode(error)));
@@ -64,7 +68,7 @@ export async function GET(request: NextRequest) {
         });
 
         if (!error) {
-            return siteRedirect(targetPath());
+            return siteRedirect(successPath());
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
         // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
