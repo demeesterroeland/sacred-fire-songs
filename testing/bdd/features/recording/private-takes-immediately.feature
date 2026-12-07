@@ -26,3 +26,18 @@ Feature: Making a recording private takes effect immediately
     Given a recording is still public
     When a guest plays, pauses and seeks
     Then playback works as before
+
+  @seed
+  Scenario: Storage refuses a take that became private
+    Given a public take with its audio file in storage
+    And a guest may read that audio file
+    When the owner makes the take private in the database
+    Then the guest may no longer read the audio file
+    And the owner may still read it
+
+  @seed
+  Scenario: Storage refuses a take whose share was withdrawn
+    Given a private take with its audio file in storage, shared with a member
+    And that member may read the audio file
+    When the owner withdraws the share
+    Then that member may no longer read the audio file
