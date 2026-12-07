@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { useLocale } from '@/context/LocaleContext';
@@ -32,6 +32,14 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
   const [email, setEmail] = useState<string | null>(null);
   const [failure, setFailure] = useState<'gone' | 'error' | null>(null);
 
+  const id = useId();
+  const address = useRef<HTMLParagraphElement>(null);
+
+  // The button is gone once the address is shown: the focus moves to the address instead of the top of the page.
+  useEffect(() => {
+    if (email) address.current?.focus();
+  }, [email]);
+
   const reveal = async () => {
     setPending(true);
     setFailure(null);
@@ -49,15 +57,14 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
   return (
     <li data-testid="singer-invitation-row" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-1">
-        {/* A live region: the button that asked for the address is gone once it is shown. */}
-        <p role="status" className="text-body font-medium text-fg break-all">
+        <p ref={address} tabIndex={email ? -1 : undefined} className="text-body font-medium text-fg break-all">
           {email ?? invitation.masked_email}
         </p>
         <p className="text-meta text-fg break-words">
           {t(`admin.singerInvitations.status.${invitation.status}`)}
           {invitation.joined ? ` · ${t('admin.singerInvitations.joined')}` : ''}
         </p>
-        <p className="text-meta text-fg-muted break-words">
+        <p id={`${id}-song`} className="text-meta text-fg-muted break-words">
           {invitation.song_title ?? t('admin.singerInvitations.noSong')}
           {' · '}
           <time dateTime={invitation.created_at}>
@@ -65,7 +72,7 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
           </time>
         </p>
         {invitation.inviter_id && (
-          <p className="text-meta text-fg-muted break-words">
+          <p id={`${id}-inviter`} className="text-meta text-fg-muted break-words">
             <Link href={`/admin/users/${invitation.inviter_id}`} className="underline underline-offset-2 hover:text-fg">
               {t('admin.singerInvitations.invitedBy', { name: invitation.inviter_name ?? '' })}
             </Link>
@@ -83,6 +90,7 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
           onClick={reveal}
           disabled={pending}
           aria-label={`${t('admin.singerInvitations.show')}: ${invitation.masked_email}`}
+          aria-describedby={invitation.inviter_id ? `${id}-song ${id}-inviter` : `${id}-song`}
           className={buttonClass}
         >
           {t('admin.singerInvitations.show')}
