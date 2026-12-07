@@ -56,6 +56,7 @@ export const TABLE_COLUMNS: Record<string, string[]> = {
     'created_at',
   ],
   playlists: ['id', 'owner_id', 'title', 'description', 'is_public', 'created_at'],
+  playlist_items: ['id', 'playlist_id', 'song_version_id', 'order_index', 'transposition_override', 'created_at'],
   user_recordings: [
     'id',
     'user_id',
@@ -84,6 +85,7 @@ export const TABLE_COLUMNS: Record<string, string[]> = {
 /** Embedded relations supported in select strings: `<embed>(cols)` on `<table>` via `<fk>`. */
 const EMBEDS: Record<string, Record<string, { table: string; fk: string }>> = {
   song_versions: { compositions: { table: 'compositions', fk: 'composition_id' } },
+  playlist_items: { song_versions: { table: 'song_versions', fk: 'song_version_id' } },
 };
 
 type Row = Record<string, unknown>;

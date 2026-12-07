@@ -21,3 +21,17 @@ export async function fetchFavoritesPlaylistId(supabase: SupabaseClient, userId:
     .maybeSingle();
   return data?.id ?? null;
 }
+
+/** The ids of the songs in the user's own "My Favorites" playlist: the filled hearts. */
+export async function fetchFavoriteSongIds(supabase: SupabaseClient, userId: string): Promise<Set<string>> {
+  const playlistId = await fetchFavoritesPlaylistId(supabase, userId);
+  if (!playlistId) return new Set();
+  const { data: items } = await supabase
+    .from('playlist_items')
+    .select('song_versions(composition_id)')
+    .eq('playlist_id', playlistId);
+  return new Set<string>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (items ?? []).map((item: any) => item.song_versions?.composition_id).filter(Boolean)
+  );
+}

@@ -88,7 +88,7 @@ describe('with several "My Favorites" playlists visible', () => {
 describe('no title-only lookup of a smart playlist is left', () => {
   it.each(['hooks/useFavoritesQuery.ts', 'hooks/useGlobalFilterCounts.ts', 'app/songs/[id]/page.tsx'])('%s uses the owner-filtered helper', (file) => {
     const src = readFileSync(file, 'utf8');
-    expect(src).toContain('fetchFavoritesPlaylistId');
+    expect(src).toMatch(/fetchFavoritesPlaylistId|fetchFavoriteSongIds/);
     expect(src).not.toMatch(/\.eq\(\s*'title',\s*'My Favorites'\s*\)/);
   });
 });
