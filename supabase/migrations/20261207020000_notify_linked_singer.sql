@@ -67,6 +67,8 @@ BEGIN
        WHERE ur.id = ANY (v_ids)
          -- Nobody is told about their own choice.
          AND ur.singer_profile_id <> ur.user_id
+         -- Nothing is sent to a suspended account (a save that keeps such a singer is no new link anyway).
+         AND EXISTS (SELECT 1 FROM public.profiles s WHERE s.id = ur.singer_profile_id AND s.status = 'active')
        GROUP BY ur.singer_profile_id, ur.user_id
     ), due AS (
       -- Takes the turn and checks the limit in one step, so two saves at once give one notification.
