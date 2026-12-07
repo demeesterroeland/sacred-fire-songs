@@ -28,7 +28,8 @@ const OLD_WORDS = {
   fr: /attribu/i,
   pt: /atribu/i,
   ru: /указани/i,
-  qu: /riqsichi/i,
+  // "riqsichiy" alone also means "publish" in this dictionary, so match the old singer phrase.
+  qu: /takiqta riqsichi/i,
 } as const;
 
 describe('singer wording (other languages)', () => {
