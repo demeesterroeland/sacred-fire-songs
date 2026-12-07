@@ -138,25 +138,3 @@ Then('songs are ordered by created_at descending, then id descending', function 
 Then('pages contain {int} songs using a keyset cursor', function (_n1: number) {
   return 'pending';
 });
-
-Then(
-  'there are titles that differ only by an accent \\({string} vs {string})',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Then(
-  'a title longer than {int} characters containing an apostrophe and an emoji',
-  function (_n1: number) {
-    return 'pending';
-  }
-);
-
-Then('titles containing {string} both alone and inside longer titles', function (_s1: string) {
-  return 'pending';
-});
-
-Then('content in Spanish, English, Portuguese, Italian, Nahuatl and Lakota', function () {
-  return 'pending';
-});
