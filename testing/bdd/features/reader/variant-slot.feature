@@ -134,7 +134,7 @@ Feature: UX v2 variant slot under the song title
     Given a seeded song with versions "Original" and "Simplified"
     When I open the song with the version link of "Simplified"
     Then "Simplified" is selected
-    And tapping "Original" shows its lyrics without changing the address
+    And tapping "Original" shows its lyrics and removes the version from the address
     And an unknown version in the link shows "Original"
     And a take link next to the version link still shows "Simplified"
 

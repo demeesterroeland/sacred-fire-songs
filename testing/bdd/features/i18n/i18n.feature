@@ -7,7 +7,7 @@
 #   @unit   – Cucumber steps in testing/bdd/steps/i18n/i18n.steps.ts (npm run test:bdd)
 #             mirrored by vitest in testing/unit/tests/i18n.test.ts and
 #             testing/unit/tests/localePersistence.test.ts (npm test)
-#   @e2e    – Playwright spec e2e/tests/i18n.spec.ts (npm run test:e2e -- i18n)
+#   @e2e    – Playwright spec e2e/tests/i18n/i18n.spec.ts (npm run test:e2e -- i18n)
 #   @static – enforced by the TypeScript compiler (npx tsc --noEmit)
 # There are no @seed scenarios: the language choice lives in the browser
 # (localStorage + cookie), not in the database.
@@ -248,31 +248,31 @@ Feature: Interface language
     Scenario: I18N-01 An unsupported browser language shows English
       Given a guest whose browser language is "de-DE" and who never chose a language
       When the guest opens "/songs"
-      Then the sidebar shows "Recently Viewed"
+      Then the sidebar shows "History"
       And the html lang attribute is "en"
-      # e2e/tests/i18n.spec.ts
+      # e2e/tests/i18n/i18n.spec.ts
 
     @e2e @i18n
     @scenario:i18n-02-dutch-browser-gets
     Scenario: I18N-02 A Dutch browser gets Dutch from the first server render
       Given a guest whose browser language is "nl-BE" and who never chose a language
       When the guest requests "/songs"
-      Then the server HTML has lang "nl" and contains "Recent bekeken"
+      Then the server HTML has lang "nl" and contains "Geschiedenis"
 
     @e2e @i18n
     @scenario:i18n-03-guest-switches-dutch
     Scenario: I18N-03 A guest switches to Dutch from the sidebar
       Given a guest whose browser language is "en-US"
-      When the guest opens "/songs" and presses "NL" in the sidebar language switcher
-      Then the sidebar shows "Recent bekeken" without a full page reload
+      When the guest opens "/songs" and chooses "Nederlands" in the sidebar language switcher
+      Then the sidebar shows "Geschiedenis" without a full page reload
       And the html lang attribute is "nl"
-      And "NL" is marked as pressed
+      And "Nederlands" is marked as selected in the language list
 
     @e2e @i18n
     @scenario:i18n-04-choice-survives-reload
     Scenario: I18N-04 The choice survives a reload and navigation
       Given a guest who switched to Dutch
-      When the guest reloads the page and opens "/library/playlists"
+      When the guest reloads the page and opens "/library/smart"
       Then the interface is still Dutch
 
     @e2e @i18n

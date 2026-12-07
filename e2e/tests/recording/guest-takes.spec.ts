@@ -86,7 +86,7 @@ test.beforeEach(async ({}, testInfo) => {
   test.skip(!/mobile/.test(testInfo.project.name), 'phone project only');
 });
 
-test('a guest sees a public take on the Listen tab, read only, and can play it', { tag: '@scenario:6.1.21-guests-hear-public-takes-listen' }, async ({ page }) => {
+test('a guest sees a public take on the Listen tab, read only, and can play it', { tag: ['@scenario:6.1.21-guests-hear-public-takes-listen', '@scenario:song-guest-cannot-record'] }, async ({ page }) => {
   await page.goto(`/songs/${IDS.guestSong}`);
   await clickPractice(page);
   await expect(page.getByTestId('practice-drawer')).toBeVisible({ timeout: 10_000 });
@@ -108,7 +108,9 @@ test('a guest sees a public take on the Listen tab, read only, and can play it',
 
   // The Record tab stays behind the sign-in gate.
   await page.getByTestId('practice-tab-record').click({ force: true });
-  await expect(page.getByTestId('guest-gate').first()).toBeVisible();
+  const gate = page.locator('[data-testid="guest-gate"][data-feature="recorder"]').first();
+  await expect(gate).toBeVisible();
+  await expect(gate).toContainText('Sign in to record');
 });
 
 test('a song without public takes shows an empty state to a guest', { tag: '@scenario:6.1.21-guests-hear-public-takes-listen' }, async ({ page }) => {

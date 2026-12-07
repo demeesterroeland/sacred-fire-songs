@@ -200,7 +200,7 @@ test.describe('Practice follows the chosen version', () => {
   });
 });
 
-test('Deep link: ?version= opens that version, unknown versions fall back to the first', async ({ page }) => {
+test('Deep link: ?version= opens that version, unknown versions fall back to the first', { tag: '@scenario:6.1.11-version-link-opens-version-coexists' }, async ({ page }) => {
   await page.goto(`/songs/${IDS.song}?version=${IDS.simplified}`);
   const control = page.getByRole('radiogroup', { name: 'Song version' });
   await expect(control.getByRole('radio', { name: 'Simplified' })).toBeChecked();
@@ -217,7 +217,7 @@ test('Deep link: ?version= opens that version, unknown versions fall back to the
   await expect(page.getByText('Original verse for the variant slot')).toBeVisible();
 });
 
-test('Deep link: ?version= coexists with ?recording=', async ({ page }) => {
+test('Deep link: ?version= coexists with ?recording=', { tag: '@scenario:6.1.11-version-link-opens-version-coexists' }, async ({ page }) => {
   // A guest following a take link sees the sign-in prompt of the Recordings tab; the linked version stays.
   await page.goto(`/songs/${IDS.song}?version=${IDS.simplified}&recording=00000000-0000-4000-a000-0000000000aa`);
   await expect(page.getByRole('radiogroup', { name: 'Song version' }).getByRole('radio', { name: 'Simplified' })).toBeChecked();

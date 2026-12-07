@@ -59,7 +59,7 @@ if (!fs.existsSync(resultsDir)) {
 test.describe.configure({ mode: 'parallel' });
 
 // Test page load time for /songs page (desktop)
-test('@performance Desktop: Time to Load /songs page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+test('@performance Desktop: Time to Load /songs page', async ({ page }) => {
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -113,7 +113,7 @@ test('@performance Desktop: Time to Load /songs page', { tag: '@scenario:song-pa
 });
 
 // Test page load time for /songs/[id] page (desktop)
-test('@performance Desktop: Time to Load /songs/[id] page', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+test('@performance Desktop: Time to Load /songs/[id] page', async ({ page }) => {
   const startTime = Date.now();
   const gitCommit = getGitCommit();
   
@@ -496,7 +496,7 @@ test.describe('Performance Tests with Larger Datasets', () => {
   });
 
   // Performance test with custom dataset size
-  test('@performance Custom Dataset: Random songs count', { tag: '@scenario:song-page-load-budgets' }, async ({ page }) => {
+  test('@performance Custom Dataset: Random songs count', async ({ page }) => {
     const startTime = Date.now();
     const gitCommit = getGitCommit();
     
