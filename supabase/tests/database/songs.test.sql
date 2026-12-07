@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(72);
+SELECT plan(74);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for songs domain
 SELECT ok(
@@ -91,6 +91,24 @@ SELECT throws_ok(
   '42501',
   NULL,
   'fn_catalog_edits_export: anon role cannot execute'
+);
+
+-- Depending on the image anon has no privilege on song_views or no row to see (row-level security): either way
+-- a guest gets no view history.
+CREATE FUNCTION pg_temp.visible_song_views() RETURNS int LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN (SELECT count(*)::int FROM public.song_views);
+EXCEPTION WHEN insufficient_privilege THEN
+  RETURN 0;
+END $$;
+
+SELECT is(pg_temp.visible_song_views(), 0, 'song_views: anon role reads no view history');
+
+SELECT throws_ok(
+  $$INSERT INTO public.song_views (user_id, song_id) VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '11111111-1111-4111-8111-111111110001')$$,
+  '42501',
+  NULL,
+  'song_views: anon role cannot record a view'
 );
 
 -- ── MEMBER (owner of 0001 & 0002, non-owner of 0003) ───────────────────────────

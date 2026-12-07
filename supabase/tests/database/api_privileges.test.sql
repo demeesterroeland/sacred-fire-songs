@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(25);
+SELECT plan(24);
 
 -- Who may call what, and who may write which table. docs/design/db-schema.sql is generated from the migrations
 -- (#821), so the contract tests that compared its text with the migrations are gone; the grants they checked are
@@ -102,23 +102,16 @@ SELECT ok(
   'admin_audit_log and song_link_suggestions: anon cannot read'
 );
 
--- Recently viewed (#813): the member upserts and reads the history, a guest has no part in it. Row-level security
--- limits both to the own rows (songs.test.sql).
+-- Recently viewed (#813): the member upserts and reads the history. Only what the migrations grant is asserted:
+-- some Supabase images give anon and authenticated SELECT, INSERT, UPDATE and DELETE on new tables by default, so
+-- who gets no row is a matter of row-level security (songs.test.sql).
 SELECT ok(
   has_table_privilege('authenticated', 'public.song_views', 'SELECT')
   AND has_table_privilege('authenticated', 'public.song_views', 'INSERT')
   AND has_column_privilege('authenticated', 'public.song_views', 'user_id', 'UPDATE')
   AND has_column_privilege('authenticated', 'public.song_views', 'song_id', 'UPDATE')
-  AND has_column_privilege('authenticated', 'public.song_views', 'viewed_at', 'UPDATE')
-  AND NOT has_column_privilege('authenticated', 'public.song_views', 'id', 'UPDATE')
-  AND NOT has_table_privilege('authenticated', 'public.song_views', 'DELETE'),
-  'song_views: authenticated has what the app needs (select, insert, update of the upserted columns), no more'
-);
-
-SELECT ok(
-  NOT has_any_column_privilege('anon', 'public.song_views', 'SELECT, INSERT, UPDATE')
-  AND NOT has_table_privilege('anon', 'public.song_views', 'DELETE'),
-  'song_views: anon cannot read or write'
+  AND has_column_privilege('authenticated', 'public.song_views', 'viewed_at', 'UPDATE'),
+  'song_views: authenticated can select, insert and update the upserted columns'
 );
 
 -- Rights that row-level security does not guard (#813): TRUNCATE empties a table past every policy, REFERENCES and
