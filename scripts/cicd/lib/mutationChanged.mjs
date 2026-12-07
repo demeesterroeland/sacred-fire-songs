@@ -115,7 +115,7 @@ export function uncaughtMutants(report) {
   let tested = 0;
   for (const [file, { source, mutants }] of Object.entries(report.files)) {
     const lines = source.split(/\r?\n/);
-    for (const { status, replacement, location } of mutants) {
+    for (const { status, replacement, location, coveredBy, static: isStatic } of mutants) {
       // Anything else (Pending, or a status of a newer version) would pass for "caught".
       if (![...UNCAUGHT, ...CAUGHT, ...NOT_TESTABLE].includes(status)) throw new Error(`The report has a mutant with status ${status}`);
       if (NOT_TESTABLE.includes(status)) continue;
@@ -127,7 +127,8 @@ export function uncaughtMutants(report) {
         endLine: location.end.line,
         original: slice(lines, location),
         mutated: replacement ?? '',
-        status,
+        // When no test ran any mutated code Stryker has no coverage data and says "Survived".
+        status: coveredBy === undefined && isStatic === undefined ? 'NoCoverage' : status,
       });
     }
   }
@@ -267,8 +268,7 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
     allowEmpty: true,
   };
   let result = mutationRun(cwd, config, run);
-  const untested = result.report === null;
-  if (untested) {
+  if (result.report === null) {
     // No test imports the changed files, so Stryker found no test and stopped without a report.
     // Add the tests of the files `mutate` names, with a range of zero width: nothing there is mutated.
     const anchors = settings.mutate.filter((p) => !/^!|[*?{[]/.test(p) && existsSync(path.join(cwd, p))).map((p) => `${p}:1:0-1:0`);
@@ -280,8 +280,6 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
   }
 
   const outcome = uncaughtMutants(result.report);
-  // Stryker has no coverage data at all in such a run and would call them "Survived".
-  if (untested) for (const m of outcome.uncaught) m.status = 'NoCoverage';
   say(summary(outcome));
   if (outcome.uncaught.length === 0) log(summary(outcome));
   else {
