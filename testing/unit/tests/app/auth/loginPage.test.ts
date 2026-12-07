@@ -13,8 +13,10 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/components/login-form', () => ({ LoginForm: () => null }));
 vi.mock('@/components/common/BackButton', () => ({ BackButton: () => null }));
+vi.mock('@/components/sign-up-form', () => ({ SignUpForm: () => null }));
 
 const { default: Login } = await import('@/app/auth/login/page');
+const { default: SignUp } = await import('@/app/auth/sign-up/page');
 
 describe('/auth/login for a signed-in person', () => {
   it.each([
@@ -24,6 +26,17 @@ describe('/auth/login for a signed-in person', () => {
   ])('goes on through the name check (next=%s)', async (next, expected) => {
     redirect.mockClear();
     await expect(Login({ searchParams: Promise.resolve({ next }) })).rejects.toThrow('redirect:');
+    expect(redirect.mock.calls[0][0]).toBe(expected);
+  });
+});
+
+describe('/auth/sign-up for a signed-in person', () => {
+  it.each([
+    ['/songs/abc', '/auth/continue?next=%2Fsongs%2Fabc'],
+    [undefined, '/auth/continue'],
+  ])('goes on through the name check too (next=%s)', async (next, expected) => {
+    redirect.mockClear();
+    await expect(SignUp({ searchParams: Promise.resolve({ next }) })).rejects.toThrow('redirect:');
     expect(redirect.mock.calls[0][0]).toBe(expected);
   });
 });
