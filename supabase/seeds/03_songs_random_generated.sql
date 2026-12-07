@@ -29,7 +29,7 @@ INSERT INTO public.compositions (id, title, original_author, is_public, owner_id
   ('6f06959c-c905-4afb-a53e-810b8b1892eb', 'Eu sou Santa Maria', 'traditional', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '720 seconds'),
   ('49c9d8e2-9c14-4a02-87bb-c82ac8cb6c64', 'Luz Divina', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, false, now() - interval '780 seconds'),
   ('22c8c970-c28c-4631-bf0c-db00a5af2a61', 'Silent Prayer', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '840 seconds'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊', 'Ayla Nereo, Danit / Shimshai and Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '900 seconds'),
+  ('379b6737-e754-4778-94a7-d8e719c42a25', 'Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊', 'Ayla Nereo, Danit / Shimshai and Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '900 seconds'),
   ('67d245f7-6115-4abd-a3d5-00a251e41406', 'Inan Tonanzin', 'Traditional (Nahuatl)', true, NULL, true, false, now() - interval '960 seconds'),
   ('5de03246-cbfc-454e-ab0e-24cc3bea5366', 'Wakan Tanka', 'Herbert  Quinteros', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '1020 seconds'),
   ('37951bb6-96cc-4907-a6a8-516ba082c510', 'Mother I Feel You', 'shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '1080 seconds'),
@@ -357,7 +357,7 @@ G2 B2 d2 B2 | A2 c2 e2 c2 | G4 z4 |]', 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-b
 [D]Eu sou Santa [A]Maria
 [G]Eu sou a [D]luz do dia', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '720 seconds'),
   ('ce71abfb-39cc-4d69-8e5c-4771c0bd4a59', '22c8c970-c28c-4631-bf0c-db00a5af2a61', 'Standard', '', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '840 seconds'),
-  ('b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', '379b6737-e754-4778-94a7-d8e719c42a25', 'Standard', '{title: Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊}
+  ('b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', '379b6737-e754-4778-94a7-d8e719c42a25', 'Standard', '{title: Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊}
 {artist: Ayla Nereo, Danit / Shimshai and Cari El}
 {key: D}
 {capo: 1}

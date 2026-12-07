@@ -290,10 +290,10 @@ Grandmother Earth, I am never alone`,
   },
   {
     // Long title with emoji and apostrophe, four artists with every separator, gatekeeper owner, long body.
-    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊",
+    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊",
     author: 'Ayla Nereo, Danit / Shimshai and Cari El', is_public: true, owner: 'gatekeeper', minutes_ago: 15,
     key: 'D', capo: 1, tuning: 'DADGAD', ...DANZA_MEDIA, has_chords: true,
-    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊}
+    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊}
 {artist: Ayla Nereo, Danit / Shimshai and Cari El}
 {key: D}
 {capo: 1}
