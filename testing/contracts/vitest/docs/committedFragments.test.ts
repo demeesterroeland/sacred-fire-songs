@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FRAGMENT_DIR, isChangelogFragmentName, parseChangelogFragment } from '../../../../scripts/docs/lib/changelog.mjs';
-import { parseStoryFragment } from '../../../../scripts/docs/lib/stories.mjs';
+import { addProgressBullets, addStoryRows, parseStoryFragment } from '../../../../scripts/docs/lib/stories.mjs';
 
 // #791: a malformed fragment must fail CI on the PR that adds it, not `npm run docs:release` weeks later.
 
@@ -40,5 +40,13 @@ describe('committed docs fragments', () => {
 
   it('every story fragment under docs/logbook/stories.d parses', () => {
     expect(parseErrors(fragmentsIn('stories.d'), parseStoryFragment)).toEqual([]);
+  });
+
+  // #852: a fragment can parse and still not fit the documents, which only showed at the release.
+  it('every story fragment can be folded into the story tables and the design document', () => {
+    const fragments = fragmentsIn('stories.d').map((rel) => parseStoryFragment(readFileSync(join(ROOT, rel), 'utf8'), rel));
+    const doc = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
+    expect(() => addStoryRows(doc('docs/logbook/epic&user stories.md'), fragments)).not.toThrow();
+    expect(() => addProgressBullets(doc('docs/design/application-analysis&design.md'), fragments)).not.toThrow();
   });
 });
