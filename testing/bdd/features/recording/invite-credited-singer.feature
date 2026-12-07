@@ -1,5 +1,6 @@
-# Version: 1.0 | Date: Dec 6, 2026
+# Version: 1.1 | Date: Dec 7, 2026
 # Changelog
+# 1.1 | Dec 7, 2026 | Story 4.6.9 (#846): "Singer not linked" is now "Singer has no account".
 # 1.0 | Dec 6, 2026 | Story 3.6.7 (#674): a credited singer without an account gets one invitation e-mail.
 #
 # Living Gherkin specification. @seed scenarios run against the real database (the functions, the private
@@ -128,17 +129,17 @@ Feature: Invite a credited singer by e-mail
     Then my take shows "Pending invite"
 
   @seed
-  Scenario: Until the mail has gone out the take shows "Singer not linked"
+  Scenario: Until the mail has gone out the take shows "Singer has no account"
     Given I own a recording credited to "Ana" with the e-mail "ana@example.org"
     When the invitation for that address is reserved
-    Then my take shows "Singer not linked"
+    Then my take shows "Singer has no account"
 
   @seed
   Scenario: Name without an address in the database
     Given I own a recording credited to "Ana" without an e-mail address
     When the app decides about an invitation for that take
     Then no invitation is recorded
-    And my take shows "Singer not linked"
+    And my take shows "Singer has no account"
 
   @seed
   Scenario: Address already belongs to a member in the database
@@ -239,7 +240,7 @@ Feature: Invite a credited singer by e-mail
     And the invitation for that address is reserved and the outcome is never recorded
     When another owner credits "ana@example.org" and the app decides about an invitation
     Then no invitation is reserved for that other owner
-    And my take shows "Singer not linked"
+    And my take shows "Singer has no account"
 
   @seed
   Scenario: Deleting the account of an invited person removes the record about their address

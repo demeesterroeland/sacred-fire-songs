@@ -24,16 +24,18 @@ export type TakeStatusInput = Pick<
  * never shows a share count (its row already says "Shared by …").
  * An attribution to a singer who has no linked profile yet is the owner's to-do, so only the
  * owner sees it: "Pending invite" once an invitation was really sent to the take's address
- * (`singer_invited`, Story 3.6.7, #674), otherwise "Singer not linked" (a name only, an address
- * nobody was invited at, or an invitation that was not sent).
+ * (`singer_invited`, Story 3.6.7, #674), otherwise "Singer has no account" (a name only, an address
+ * nobody was invited at, or an invitation that was not sent). A take with a `singer_profile_id` is
+ * linked to an account and never gets that label, also when the profile itself could not be read
+ * (Story 4.6.9, #846).
  */
 export function takeStatusPills(rec: TakeStatusInput): TakeStatusPill[] {
   const pills: TakeStatusPill[] = [];
   if (rec.is_public) pills.push({ kind: "public" });
   const shareCount = rec.is_owner === false ? 0 : (rec.shared_with?.length ?? 0);
   if (shareCount > 0) pills.push({ kind: "shared", count: shareCount });
-  if (rec.singer_profile_id && rec.singer_profile) {
-    if (rec.singer_profile.is_musician) pills.push({ kind: "verified" });
+  if (rec.singer_profile_id) {
+    if (rec.singer_profile?.is_musician) pills.push({ kind: "verified" });
   } else if (rec.singer_name && rec.is_owner !== false) {
     pills.push({ kind: rec.singer_invited ? "pending" : "unlinked" });
   }

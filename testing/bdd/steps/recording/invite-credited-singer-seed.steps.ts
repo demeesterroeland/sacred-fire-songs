@@ -215,7 +215,7 @@ When('that member opens the take', function (this: object) {
 
 Then('my take shows {string}', async function (this: object, text: string) {
   const pills = await ownerPills(getState(this).takes[0]);
-  const expected = { 'Pending invite': 'pending', 'Singer not linked': 'unlinked' }[text];
+  const expected = { 'Pending invite': 'pending', 'Singer has no account': 'unlinked' }[text];
   assert.ok(expected, `unknown status ${text}`);
   assert.deepEqual(pills.map((p) => p.kind), [expected]);
 });

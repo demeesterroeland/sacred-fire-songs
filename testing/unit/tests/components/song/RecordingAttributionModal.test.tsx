@@ -56,6 +56,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('RecordingAttributionModal: plain wording (Story 4.6.9, #846)', () => {
+  it('asks "Who is singing?" and offers "Save singer" and "Remove singer"', () => {
+    open(unlinked);
+    expect(screen.getByRole('dialog', { name: 'Who is singing?' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Save singer' }).textContent).toBe('Save singer');
+    expect(screen.getByRole('button', { name: 'Remove singer' }).textContent).toBe('Remove singer');
+  });
+});
+
 describe('RecordingAttributionModal: saving', () => {
   it('saves a singer without an account through the server action, with the profile the dialog loaded', async () => {
     const { onClose, onAttributionUpdated } = open(unlinked);
