@@ -147,12 +147,12 @@ describe('telling a chord line from a lyric line', () => {
   });
 
   it('ignores the other signs of a bar chart: double and repeat bars, "%", "N.C." and beat slashes', () => {
-    for (const line of ['|: C | G :|', '|| C | G ||', '||: C | G :||', '| C | % |', '| C | N.C. |', '| C | NC |', '| C / | G / |']) {
+    for (const line of ['|: C | G :|', '|| C | G ||', '||: C | G :||', '| C | % |', '| C | N.C. |', '| C | NC |', '| C / | G / |', '|: C']) {
       expect(isChordLine(line), line).toBe(true);
       expect(isBareChordLine(line), line).toBe(true);
       expect(hasChords(`${line}\nwords`), line).toBe(true);
     }
-    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|']) {
+    for (const line of ['||', '|: :|', '| % |', '| N.C. |', '/ / /', ':', '|: soft :|', 'C |soft']) {
       expect(isChordLine(line), line).toBe(false);
       expect(hasChords(`${line}\nwords`), line).toBe(false);
     }

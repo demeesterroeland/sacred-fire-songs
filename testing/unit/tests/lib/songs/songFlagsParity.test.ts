@@ -118,6 +118,8 @@ const CHORD_SAMPLES = [
   '/ / /\nwords',
   ': C\nwords',
   '|: soft :|\nwords',
+  '|: C\nwords',
+  'C |soft\nwords',
   'Dsus4 Cadd9\nwords',
   'Just words about a Chord and an A song',
   'A\nB',
