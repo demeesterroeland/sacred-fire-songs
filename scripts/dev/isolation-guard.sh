@@ -61,7 +61,9 @@ case "${1:-}" in
     #    (removing a forbidden term must stay possible; other repos are not ours)
     #  - Bash: only outward actions (commit, PR, issue, release, API) - files
     #    written through the shell are caught by pre-commit and CI.
-    text="$(REPO_ROOT="$(git rev-parse --show-toplevel)" python3 -I -c '
+    # Any failure must exit 2: every other code lets the tool call through.
+    # -X utf8: Windows would otherwise fail on characters outside its code page.
+    if ! text="$(REPO_ROOT="$(git rev-parse --show-toplevel)" python3 -X utf8 -I -c '
 import json, os, re, sys
 call = json.load(sys.stdin)
 tool, d = call.get("tool_name", ""), call.get("tool_input", {})
@@ -85,7 +87,10 @@ elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split
             for item in value.values() if isinstance(value, dict) else value:
                 yield from strings(item)
     print("\n".join(strings(d)))
-')"
+')"; then
+      echo "isolation-guard: could not read the tool call; is python3 a working Python? Refusing to continue." >&2
+      exit 2
+    fi
     if ! printf '%s\n' "$text" | report "Claude tool input" 2>/tmp/isolation-guard.msg; then
       # exit 2 makes Claude Code block the tool call and show stderr to the model
       cat /tmp/isolation-guard.msg >&2
