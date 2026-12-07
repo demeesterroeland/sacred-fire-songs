@@ -78,3 +78,18 @@ blocked() {
   hook PowerShell '{"command":"gh pr create --title x --body \"tested on forbidden-example-host\""}'
   blocked
 }
+
+@test "hook: text sent through a GitHub MCP tool is blocked" {
+  hook mcp__github__create_issue '{"title":"x","labels":["a"],"body":"see forbidden-example-host"}'
+  blocked
+}
+
+@test "hook: file contents pushed through a GitHub MCP tool are blocked" {
+  hook mcp__plugin_github_github__push_files '{"message":"x","files":[{"path":"a.md","content":"forbidden-example-host"}]}'
+  blocked
+}
+
+@test "hook: read-only GitHub MCP tools pass" {
+  hook mcp__github__search_code '{"q":"forbidden-example-host"}'
+  [ "$status" -eq 0 ]
+}
