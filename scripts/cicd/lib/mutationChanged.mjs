@@ -49,7 +49,7 @@ export function changedInScope({ cwd, base, patterns }) {
     const paths = status.slice(i, (i += kind === 'R' || kind === 'C' ? 2 : 1));
     const file = paths.at(-1);
     if (kind === 'D' || !inScope(file, patterns)) continue;
-    const ranges = changedLines(diff('--unified=0', mergeBase, '--', ...paths));
+    const ranges = changedLines(diff('--unified=0', '--inter-hunk-context=0', mergeBase, '--', ...paths));
     if (ranges.length > 0) changed.push({ file, ranges });
   }
   for (const file of fields(git('ls-files', '--others', '--exclude-standard', '-z'))) {
