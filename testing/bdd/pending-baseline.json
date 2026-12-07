@@ -18,9 +18,8 @@
     ]
   },
   "unit": {
-    "count": 39,
+    "count": 38,
     "scenarios": [
-      "testing/bdd/features/playlists/playlist-pdf-export.feature :: Cached PDFs stay private",
       "testing/bdd/features/songs/song.feature :: A composition is mapped to a song with its first version",
       "testing/bdd/features/songs/song.feature :: A composition without versions maps to an empty song body",
       "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names",

@@ -12,6 +12,12 @@ import { readPdf, type PdfImage, type PdfPage } from '../../support/pdfReader';
 const PLAYLIST_ID = '11111111-1111-4111-8111-111111111111';
 const USER_A = 'user-a';
 
+interface Export {
+  user: string;
+  playlistId: string;
+  bytes: Buffer;
+}
+
 interface State {
   title: string;
   origin: string;
@@ -21,12 +27,13 @@ interface State {
   first?: Buffer;
   again: Buffer[];
   pages?: PdfPage[];
+  exports: Export[];
 }
 
 const states = new WeakMap<object, State>();
 const state = (world: object): State => {
   let s = states.get(world);
-  if (!s) states.set(world, (s = { title: '', origin: 'https://songbook.example.org', changes: [], again: [] }));
+  if (!s) states.set(world, (s = { title: '', origin: 'https://songbook.example.org', changes: [], again: [], exports: [] }));
   return s;
 };
 
@@ -148,16 +155,47 @@ Then('a new PDF is generated', function (this: object) {
 
 // ─── Cached PDFs stay private (Story 4.2.4, #304) ────────────────────────────
 
-Given('two users export playlists on the same device', function () {
-  return 'pending';
+const USER_B = 'user-b';
+const OWN_A = PLAYLIST_ID;
+const OWN_B = '22222222-2222-4222-8222-222222222222';
+const SHARED = '33333333-3333-4333-8333-333333333333';
+const VISITS: Array<[string, string]> = [
+  [USER_A, OWN_A],
+  [USER_A, SHARED],
+  [USER_B, OWN_B],
+  [USER_B, SHARED],
+];
+
+async function exportAs(world: object, user: string, playlistId: string): Promise<Export> {
+  app(world).signIn(user);
+  return { user, playlistId, bytes: await bytesOf(await app(world).exportPlaylist(playlistId)) };
+}
+
+Given('two users export playlists on the same device', async function (this: object) {
+  const browser = app(this);
+  browser.tables.playlists.push(playlist(OWN_B, 'Private circle of B', USER_B), playlist(SHARED, 'Shared circle', USER_A, true));
+  browser.tables.playlist_items.push(item(OWN_B, 0, 'Aire'), item(SHARED, 0, 'Tierra'));
+  for (const [user, playlistId] of VISITS) state(this).exports.push(await exportAs(this, user, playlistId));
 });
 
-Then('each user only ever receives their own cached PDF', function () {
-  return 'pending';
+Then('each user only ever receives their own cached PDF', async function (this: object) {
+  const { exports } = state(this);
+  for (const own of exports) {
+    const later = await exportAs(this, own.user, own.playlistId);
+    assert.ok(later.bytes.equals(own.bytes), `${own.user} gets their own cached PDF of ${own.playlistId} again`);
+    for (const other of exports.filter((e) => e.user !== own.user)) {
+      assert.ok(!later.bytes.equals(other.bytes), `${own.user} never gets a PDF made for ${other.user}`);
+    }
+  }
 });
 
-Then('signing out clears every cached PDF', function () {
-  return 'pending';
+Then('signing out clears every cached PDF', async function (this: object) {
+  for (const how of ['menu', 'elsewhere'] as const) {
+    for (const [user, playlistId] of VISITS) await exportAs(this, user, playlistId);
+    assert.equal(app(this).cachedPdfs(), VISITS.length, 'both users have PDFs on the device before signing out');
+    await app(this).signOut(how);
+    assert.equal(app(this).cachedPdfs(), 0, `PDFs left on the device after signing out (${how})`);
+  }
 });
 
 // ─── Footer: site URL and QR code (Story 4.2.3, #303) ────────────────────────
