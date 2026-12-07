@@ -114,6 +114,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     void queryClient.invalidateQueries({ queryKey: ['song-recordings'] });
   };
 
+  // Lock screen and headset buttons would otherwise start the element directly, past the check.
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !activeRecording || activeRecording.is_owner === true) return;
+    const id = activeRecording.id;
+    const session = navigator.mediaSession;
+    session.setActionHandler('play', () => void playbacksRef.current[id]?.start());
+    session.setActionHandler('pause', () => playbacksRef.current[id]?.pause());
+    return () => {
+      session.setActionHandler('play', null);
+      session.setActionHandler('pause', null);
+    };
+  }, [activeRecording]);
+
   const handleTogglePlay = async (recording: UserRecording, audioUrl: string | undefined): Promise<PlayOutcome | 'paused'> => {
     const recordingId = recording.id;
     console.log("[AudioProvider] handleTogglePlay invoked:", {
