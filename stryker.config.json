@@ -19,5 +19,5 @@
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": { "fileName": "reports/mutation/mutation.html" },
   "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
-  "thresholds": { "high": 90, "low": 80, "break": 80 }
+  "thresholds": { "high": 90, "low": 86, "break": 86 }
 }
