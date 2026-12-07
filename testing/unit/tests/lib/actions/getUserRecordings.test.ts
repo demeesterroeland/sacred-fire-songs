@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     auth: { getUser },
     from,
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: 'https://audio.test/x' }, error: null }) }) },
+    storage: { from: () => ({ createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: 'https://audio.test/x', error: null })), error: null }) }) },
   }),
 }));
 
