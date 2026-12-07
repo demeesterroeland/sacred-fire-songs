@@ -80,7 +80,6 @@ test('the hidden Albums route renders the not-found page', async ({ page }) => {
 // #488 owner review: every Library tab starts its rows at the same x (Playlists and Smart had a leading icon),
 // with the 16 px inset of the song rows on /songs and Home.
 test('the first row title starts at the same x on all five Library tabs, 16 px in', { tag: '@scenario:6.1.23-rows-start-same-x-every' }, async ({ page }) => {
-  test.fixme(true, '#813: on a fresh database the History tab has no row (song_views grants)');
   await pinLocale(page, 'en');
   // Recently viewed needs a row too; a freshly reset database has none for the member.
   await viewFirstSong(page);

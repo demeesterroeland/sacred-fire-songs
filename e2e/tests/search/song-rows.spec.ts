@@ -99,7 +99,6 @@ test.describe('as a member', () => {
   });
 
   test('recently viewed uses the same row with one grey meta line', async ({ page }) => {
-    test.fixme(true, '#813: on a fresh database the history stays empty (song_views grants)');
     // Open one song so the history is not empty.
     const title = await viewFirstSong(page);
 
