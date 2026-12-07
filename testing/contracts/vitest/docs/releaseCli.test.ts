@@ -73,4 +73,12 @@ describe('npm run docs:release', () => {
     expect(docs()).toEqual(before);
     expect(run.stdout).toContain('Dry run: nothing was written.');
   });
+
+  it.each(['--check', '--dryrun'])('refuses the unknown option %s before anything is written', (option) => {
+    const before = docs();
+    const run = release('--', option);
+    expect(docs()).toEqual(before);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain(`Unknown option: ${option}`);
+  });
 });
