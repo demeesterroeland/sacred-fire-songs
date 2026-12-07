@@ -49,10 +49,10 @@ export async function GET(request: NextRequest) {
         console.debug(`[Auth Confirm] Exchanging code for session...`);
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (!error) {
-            return siteRedirect(targetPath(), request.url);
+            return siteRedirect(targetPath());
         }
         console.error(`[Auth Confirm] Code exchange error: ${error.message}`);
-        return siteRedirect(authErrorPath(knownAuthCode(error)), request.url);
+        return siteRedirect(authErrorPath(knownAuthCode(error)));
     }
 
     // 2. Handle OTP/Token Hash Verification
@@ -64,16 +64,16 @@ export async function GET(request: NextRequest) {
         });
 
         if (!error) {
-            return siteRedirect(targetPath(), request.url);
+            return siteRedirect(targetPath());
         }
         console.error(`[Auth Confirm] OTP verification error: ${error.message}`);
         // An invitation link that expired gets its own wording on the error page (Story 3.6.9, #714).
-        return siteRedirect(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null), request.url);
+        return siteRedirect(authErrorPath(knownAuthCode(error), type === 'invite' ? INVITE_FLOW : null));
     }
 
     // 3. Fallback: No valid params found
     const availableParams = Array.from(searchParams.keys()).join(", ");
     console.error(`[Auth Confirm] Missing params. Available: ${availableParams}`);
 
-    return siteRedirect(authErrorPath("missing_params"), request.url);
+    return siteRedirect(authErrorPath("missing_params"));
 }

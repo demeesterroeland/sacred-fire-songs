@@ -6,6 +6,7 @@
  * `x-forwarded-host` is never used: a request that reaches the app directly can set it to any host.
  */
 import { NextResponse } from 'next/server';
+import { safeNextPath } from '@/lib/auth/safeNext';
 
 /** The origin of `SITE_URL`, or null when it is unset or not an absolute http(s) address. */
 export function configuredOrigin(siteUrl: string | undefined): string | null {
@@ -18,8 +19,12 @@ export function configuredOrigin(siteUrl: string | undefined): string | null {
   }
 }
 
-/** Redirect to a path of this site. */
-export function siteRedirect(path: string, requestUrl: string): NextResponse {
-  const base = configuredOrigin(process.env.SITE_URL) ?? new URL(requestUrl).origin;
-  return NextResponse.redirect(`${base}${path}`);
+/**
+ * Redirect to a path of this site. Without `SITE_URL` the `Location` stays relative: the browser resolves it
+ * against the address it asked for itself, which is right behind any proxy and on localhost.
+ * Cookies set through `cookies()` during the request are added to this response by Next.js.
+ */
+export function siteRedirect(path: string): NextResponse {
+  const base = configuredOrigin(process.env.SITE_URL) ?? '';
+  return new NextResponse(null, { status: 307, headers: { location: `${base}${safeNextPath(path)}` } });
 }
