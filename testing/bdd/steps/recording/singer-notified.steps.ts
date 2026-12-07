@@ -247,9 +247,11 @@ When('the server gives the credit back because the account is removed again', as
 
 Then('no record of that notification remains', async function (this: object) {
   const db = await seedDb();
-  const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM public.singer_notice_log WHERE singer_id = $1', [
-    getState(this).anaId,
-  ]);
+  const { rows } = await db.query<{ n: number }>(
+    `SELECT (SELECT count(*) FROM public.singer_notice_log WHERE singer_id = $1)::int
+          + (SELECT count(*) FROM public.singer_notice_recordings WHERE singer_id = $1)::int AS n`,
+    [getState(this).anaId],
+  );
   assert.equal(rows[0].n, 0);
 });
 
