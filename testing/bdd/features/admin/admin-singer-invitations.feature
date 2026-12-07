@@ -53,3 +53,26 @@ Feature: Admin sees the singers that members invited
       | a gatekeeper                          |
       | a suspended admin                     |
       | an admin with a personal access token |
+
+  @seed
+  Scenario: Showing a full address is recorded in the history of the member who invited
+    Given a member invited "singer@example.org" for a song
+    When an admin asks for the full address of that invitation
+    Then the admin gets "singer@example.org"
+    And the history of the member who invited says that this admin looked at the address
+    And the history does not contain the address
+
+  @seed
+  Scenario Outline: Nobody else gets a full address
+    Given a member invited "singer@example.org" for a song
+    When <who> asks for the full address of that invitation
+    Then the request for singer invitations is refused
+    And nothing is added to the history
+
+    Examples:
+      | who                                   |
+      | a guest                               |
+      | a member                              |
+      | a gatekeeper                          |
+      | a suspended admin                     |
+      | an admin with a personal access token |

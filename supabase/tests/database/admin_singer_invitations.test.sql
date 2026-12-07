@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(13);
+SELECT plan(18);
 
 -- Story 3.6.13 (#887): admins see the singers that members invited. The BDD scenarios
 -- (testing/bdd/features/admin/admin-singer-invitations.feature) cover who may ask and what the list says;
@@ -20,6 +20,19 @@ SELECT ok(
 );
 
 SELECT ok(
+  has_function_privilege('authenticated', 'public.admin_reveal_singer_invitation(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.admin_reveal_singer_invitation(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'public.admin_reveal_singer_invitation(uuid)', 'EXECUTE'),
+  'admin_reveal_singer_invitation: signed-in sessions only (the function itself asks for an admin)'
+);
+
+SELECT ok(
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""'] FROM pg_proc p
+    WHERE p.oid = 'public.admin_reveal_singer_invitation(uuid)'::regprocedure),
+  'admin_reveal_singer_invitation is SECURITY DEFINER with an empty search_path'
+);
+
+SELECT ok(
   NOT has_table_privilege('authenticated', 'public.singer_invitations', 'SELECT'),
   'the table itself stays closed'
 );
@@ -31,6 +44,7 @@ INSERT INTO public.singer_invitations (id, inviter_id, email_norm, status, creat
   ('88700000-0000-4000-8000-000000000002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'abc@example.org',           'sent', now() - interval '4 days'),
   ('88700000-0000-4000-8000-000000000003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'abcd+choir@example.org',    'sent', now() - interval '3 days'),
   ('88700000-0000-4000-8000-000000000004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'early@example.org',         'suppressed', now() - interval '2 days'),
+  ('88700000-0000-4000-8000-000000000009', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'member@example.org',        'linked', now() - interval '6 days'),
   ('88700000-0000-4000-8000-000000000005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'unconfirmed@example.org',   'sent', now() - interval '1 day');
 
 INSERT INTO auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at) VALUES
@@ -97,7 +111,24 @@ SELECT throws_ok(
   'an admin cannot read the table directly'
 );
 
+SELECT is(
+  public.admin_reveal_singer_invitation('88700000-0000-4000-8000-0000000000ff'),
+  NULL,
+  'an invitation that is gone: no address and no error'
+);
+
+SELECT is(
+  public.admin_reveal_singer_invitation('88700000-0000-4000-8000-000000000009'),
+  NULL,
+  'an address that is not in the list (it belonged to a member) cannot be shown either'
+);
+
 RESET ROLE;
+
+SELECT is_empty(
+  $$ SELECT 1 FROM public.admin_audit_log WHERE action = 'singer_invitation_address_viewed' AND created_at = now() $$,
+  'no address shown, nothing in the history'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

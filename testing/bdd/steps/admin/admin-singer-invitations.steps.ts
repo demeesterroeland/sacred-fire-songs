@@ -22,6 +22,7 @@ interface State {
   invitationId?: string;
   list?: ListRow[];
   refusal?: { code?: string } | null;
+  revealed?: string | null;
 }
 
 const state = new WeakMap<object, State>();
@@ -157,4 +158,46 @@ Then('the list only has the results {string}', function (this: object, statuses:
 
 Then('the request for singer invitations is refused', function (this: object) {
   assert.equal(getState(this).refusal?.code, '42501');
+});
+
+When(
+  /^(an admin|a guest|a member|a gatekeeper|a suspended admin|an admin with a personal access token) asks for the full address of that invitation$/,
+  async function (this: object, who: Who) {
+    const s = getState(this);
+    const result = await runAs<{ email: string | null }>(who, 'SELECT public.admin_reveal_singer_invitation($1) AS email', [s.invitationId]);
+    if ('error' in result && who === 'an admin') throw result.error;
+    s.refusal = 'error' in result ? result.error : null;
+    s.revealed = 'rows' in result ? result.rows[0].email : undefined;
+  },
+);
+
+/** History entries about looking at an address, made in this scenario. */
+async function history() {
+  const { rows } = await (await seedDb()).query<{ actor_id: string; target_user_id: string; details: Record<string, unknown> }>(
+    `SELECT actor_id, target_user_id, details FROM public.admin_audit_log
+      WHERE action = 'singer_invitation_address_viewed' AND created_at = now()`,
+  );
+  return rows;
+}
+
+Then('the admin gets {string}', function (this: object, email: string) {
+  assert.equal(getState(this).revealed, email);
+});
+
+Then('the history of the member who invited says that this admin looked at the address', async function (this: object) {
+  assert.deepEqual(await history(), [
+    {
+      actor_id: await profileIdByEmail(ADMIN_EMAIL),
+      target_user_id: await profileIdByEmail(INVITER_EMAIL),
+      details: { invitation_id: getState(this).invitationId },
+    },
+  ]);
+});
+
+Then('the history does not contain the address', async function () {
+  assert.ok(!JSON.stringify(await history()).includes('example.org'));
+});
+
+Then('nothing is added to the history', async function () {
+  assert.deepEqual(await history(), []);
 });
