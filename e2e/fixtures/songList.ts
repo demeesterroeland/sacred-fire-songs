@@ -56,6 +56,11 @@ export function publicSongIdsContaining(term: string): Promise<Set<string>> {
   );
 }
 
+/** Every song of one visibility. */
+export function songIds(visibility: 'public' | 'private'): Promise<Set<string>> {
+  return ids('SELECT id FROM public.compositions WHERE coalesce(is_public, false) = $1', [visibility === 'public']);
+}
+
 /** Public songs with a tag under the top-level category. */
 export function publicSongIdsInCategory(parentSlug: string): Promise<Set<string>> {
   return ids(
