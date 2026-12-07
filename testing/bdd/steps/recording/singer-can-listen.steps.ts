@@ -13,6 +13,7 @@ const CARLA_EMAIL = 'carla@example.org';
 interface State {
   recordingId?: string;
   carlaId?: string;
+  decision?: string;
 }
 
 const state = new WeakMap<object, State>();
@@ -229,4 +230,45 @@ Then('the recording is private and not shared', async function (this: object) {
     [getState(this).recordingId],
   );
   assert.deepEqual(rows, [{ is_public: false, shares: 0 }]);
+});
+
+// ─── No invitation for a recording the singer could not hear ─────────────────────
+
+Given('the owner credits {string} on a recording of a private song', async function (this: object, email: string) {
+  await addRecording(this, { song: false });
+  await creditAddress(this, email, true);
+});
+
+Given('the owner credits {string} on a published recording without letting them listen', async function (this: object, email: string) {
+  await addRecording(this, { published: true });
+  await creditAddress(this, email, false);
+});
+
+Given('the owner credits {string} on a private recording and lets them listen', async function (this: object, email: string) {
+  await addRecording(this);
+  await creditAddress(this, email, true);
+});
+
+Given('the owner lets the singer listen after all', async function (this: object) {
+  await asOwner('UPDATE public.user_recordings SET singer_can_listen = true WHERE id = $1', [getState(this).recordingId]);
+});
+
+async function decide(world: object): Promise<void> {
+  const db = await seedDb();
+  const { rows } = await db.query<{ r: { outcome: string } }>('SELECT public.fn_process_singer_invite($1, $2, true) AS r', [
+    await profileIdByEmail(OWNER_EMAIL), getState(world).recordingId,
+  ]);
+  getState(world).decision = rows[0].r.outcome;
+}
+
+When('the app decides about inviting Carla', async function (this: object) {
+  await decide(this);
+});
+
+When('the app decides about inviting Carla {int} times', async function (this: object, times: number) {
+  for (let i = 0; i < times; i++) await decide(this);
+});
+
+Then('the decision is {string}', function (this: object, decision: string) {
+  assert.equal(getState(this).decision, decision);
 });

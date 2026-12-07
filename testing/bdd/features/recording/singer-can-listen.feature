@@ -118,3 +118,41 @@ Feature: The singer can hear the recording
     And the account of Carla is suspended
     When the owner makes the recording private
     Then the recording is private and not shared
+
+  # ── No invitation for a recording the singer could not hear ──
+
+  @seed
+  Scenario Outline: Who is invited
+    Given the owner credits "carla@example.org" on <a recording>
+    When the app decides about inviting Carla
+    Then the decision is "<decision>"
+
+    Examples:
+      | a recording                                       | decision |
+      | a private recording without letting them listen   | private  |
+      | a recording of a private song                     | private  |
+      | a published recording without letting them listen | reserved |
+      | a private recording and lets them listen          | reserved |
+
+  @seed
+  Scenario: A member's address gets the same answer as an unknown one
+    Given Carla is a member
+    And the owner credits "carla@example.org" on a private recording without letting them listen
+    When the app decides about inviting Carla
+    Then the decision is "private"
+    And Carla is the singer of the recording
+    But Carla cannot hear the recording
+
+  @seed
+  Scenario: Addresses that are not invited count for the daily limit
+    Given the owner credits "carla@example.org" on a private recording without letting them listen
+    When the app decides about inviting Carla 6 times
+    Then the decision is "limit"
+
+  @seed
+  Scenario: Letting the singer listen afterwards sends the invitation
+    Given the owner credits "carla@example.org" on a private recording without letting them listen
+    And the app decides about inviting Carla
+    And the owner lets the singer listen after all
+    When the app decides about inviting Carla
+    Then the decision is "reserved"

@@ -34,7 +34,9 @@ function pool(world: object): pg.Pool {
 }
 
 async function songVersionId(p: pg.Pool): Promise<string> {
-  const { rows } = await p.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  const { rows } = await p.query<{ id: string }>(
+    'SELECT sv.id FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id WHERE c.is_public ORDER BY sv.id LIMIT 1',
+  );
   if (!rows[0]) throw new Error('No seeded song version. Run: npx supabase db reset');
   return rows[0].id;
 }
@@ -52,8 +54,8 @@ async function createOwner(p: pg.Pool, email: string): Promise<string> {
 async function createTake(p: pg.Pool, owner: string, email: string): Promise<string> {
   const id = randomUUID();
   await p.query(
-    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
-     VALUES ($1, $2, $3, 'Take', $4, 'Ana', $5)`,
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email, singer_can_listen)
+     VALUES ($1, $2, $3, 'Take', $4, 'Ana', $5, true)`,
     [id, owner, await songVersionId(p), `${owner}/bdd-${id}.webm`, email],
   );
   return id;
