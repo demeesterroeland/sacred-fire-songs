@@ -72,13 +72,19 @@ export function finishRegistrationHref(next: string | null | undefined, asked?: 
 }
 
 /**
- * The page a sign-in is heading for: same-site only, and never the decision step itself (a circle).
- * Admin pages stay: an admin signing in goes where they were going.
+ * The page a sign-in is heading for: same-site only, and never the decision step itself (a circle). When the
+ * step is named as the return page (a forced password change that ended signed out), the page it carried is
+ * taken, validated like any other. Admin pages stay: an admin signing in goes where they were going.
  */
 function signInNextPath(next: string | null | undefined): string {
-  const safe = safeNextPath(next);
-  const pathname = resolvedPathname(safe);
-  return pathname === CONTINUE_PATH || pathname.startsWith(`${CONTINUE_PATH}/`) ? '/' : safe;
+  let target = safeNextPath(next);
+  // Bounded: a step nested deeper than the app ever builds it goes home.
+  for (let depth = 0; depth < 3; depth += 1) {
+    const pathname = resolvedPathname(target);
+    if (pathname !== CONTINUE_PATH && !pathname.startsWith(`${CONTINUE_PATH}/`)) return target;
+    target = safeNextPath(new URL(target, 'http://localhost').searchParams.get('next'));
+  }
+  return '/';
 }
 
 /**
