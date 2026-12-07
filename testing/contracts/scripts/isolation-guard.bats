@@ -271,3 +271,15 @@ settings() {
   hook Bash '{"command":"gh pr create --body-file - <<EOF\nforbidden-example-host\nEOF"}'
   blocked
 }
+
+@test "hook: -F of another program in the same command is not a text file" {
+  local cmd
+  for cmd in \
+    "gh pr list | awk -F'\\\\t' '{print \$1}'" \
+    'git push && tail -F server.log' \
+    'gh pr view 1 | grep -vF draft' \
+    'gh issue list; git grep -F draft'; do
+    hook Bash "{\"command\":\"$cmd\"}"
+    [ "$status" -eq 0 ] || { echo "blocked: $cmd: $output"; return 1; }
+  done
+}
