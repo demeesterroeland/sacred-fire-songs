@@ -68,3 +68,36 @@ describe('play of somebody else’s take', () => {
     expect(element.paused).toBe(false);
   });
 });
+
+describe('without a connection', () => {
+  it('a network error is not a refusal: nothing is removed and the singer is told it could not load', async () => {
+    const { element, playback, deps } = setup({}, [{ status: 'unreachable' }]);
+    await expect(playback.start()).resolves.toBe('unreachable');
+    expect(deps.onDenied).not.toHaveBeenCalled();
+    expect(deps.onUnreachable).toHaveBeenCalledTimes(1);
+    expect(element.log).not.toContain('play');
+  });
+
+  it('still plays audio that is already loaded when the check gets no answer', async () => {
+    const { element, playback, deps } = setup({}, [granted('link-1'), { status: 'unreachable' }]);
+    await playback.start();
+    element.loaded();
+    playback.pause();
+    await expect(playback.start()).resolves.toBe('started');
+    expect(element.paused).toBe(false);
+    expect(deps.onUnreachable).not.toHaveBeenCalled();
+  });
+
+  it('plays loaded audio at once when the browser says it is offline', async () => {
+    const { element, playback, requestLink, clock } = setup();
+    await playback.start();
+    element.loaded();
+    playback.pause();
+    clock.online = false;
+    element.log = [];
+    const outcome = playback.start();
+    expect(element.log).toEqual(['play']);
+    await expect(outcome).resolves.toBe('started');
+    expect(requestLink).toHaveBeenCalledTimes(1);
+  });
+});
