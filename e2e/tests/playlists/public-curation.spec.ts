@@ -6,13 +6,14 @@ const testPlaylistId = 'aaaaaaaa-0001-4000-a000-000000000001';
 const privatePlaylistId = 'aaaaaaaa-0003-4000-a000-000000000003';
 const adminPlaylistId = 'aaaaaaaa-0002-4000-a000-000000000002';
 
+// Descriptions as in scripts/db/random-seeder.mjs, so the demo data is the same after a run.
 test.beforeAll(async () => {
   await withDb(async (client) => {
     // The member's public and private playlist. The seeded songs stay, and an existing description stays: the
     // desktop and mobile projects run at the same time.
     for (const [id, title, description, isPublic] of [
-      [testPlaylistId, 'Water Ceremony', 'Songs for water blessings.', true],
-      [privatePlaylistId, 'My Healing Practice', 'Personal private healing songs.', false],
+      [testPlaylistId, 'Water Ceremony', 'Songs for water blessings and river ceremonies.', true],
+      [privatePlaylistId, 'My Healing Practice', 'Private practice list.', false],
     ] as const) {
       await client.query(
         `INSERT INTO public.playlists (id, owner_id, title, description, is_public, created_at)
@@ -38,7 +39,7 @@ test.describe('Public Playlist Curation (Story 3.4.6)', () => {
     test.use({ storageState: ROLES.gatekeeper.storage });
 
     test('can edit another user\'s public playlist details', { tag: '@scenario:song-gatekeeper-curates-public-playlists-other' }, async ({ page }) => {
-      const before = 'Songs for water blessings.';
+      const before = 'Songs for water blessings and river ceremonies.';
       const updated = `Updated water blessing songs curated. ${Date.now()}`;
       const setDescription = 'UPDATE public.playlists SET description = $2 WHERE id = $1';
       const description = () =>
@@ -126,25 +127,16 @@ test.describe('Public Playlist Curation (Story 3.4.6)', () => {
     test.use({ storageState: ROLES.member.storage });
 
     test('cannot edit or curate a public playlist they do not own', { tag: '@scenario:song-member-can-view-but-not' }, async ({ page }) => {
-      const description = 'Admin public playlist.';
-      // A public playlist of the admin with at least one song of our choosing (the seed puts others in it too).
-      await withDbLock('e2e-admin-fire-circle', async (db) => {
-        await db.query(
-          `INSERT INTO public.playlists (id, owner_id, title, description, is_public, created_at)
-           VALUES ($1, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Admin Fire Circle', $2, true, now())
-           ON CONFLICT (id) DO UPDATE SET owner_id = EXCLUDED.owner_id, title = EXCLUDED.title,
-             description = EXCLUDED.description, is_public = EXCLUDED.is_public`,
+      // The seeded playlist; the description is set again because earlier versions of this test changed it.
+      const description = 'Public playlist curated by the admin.';
+      const { rowCount } = await withDb((db) =>
+        db.query(
+          `UPDATE public.playlists SET description = $2
+            WHERE id = $1 AND title = 'Admin Fire Circle' AND is_public AND owner_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'`,
           [adminPlaylistId, description]
-        );
-        await db.query(
-          `INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
-           SELECT $1, v.id, 0 FROM public.song_versions v JOIN public.compositions c ON c.id = v.composition_id
-            WHERE c.title = 'Test Song' AND c.is_public
-              AND NOT EXISTS (SELECT 1 FROM public.playlist_items i WHERE i.playlist_id = $1 AND i.song_version_id = v.id)
-            ORDER BY v.created_at LIMIT 1`,
-          [adminPlaylistId]
-        );
-      });
+        )
+      );
+      expect(rowCount, 'the seeded playlist "Admin Fire Circle"').toBe(1);
       const { rows } = await withDb((db) =>
         db.query<{ id: string }>(
           `SELECT v.composition_id AS id FROM public.playlist_items i

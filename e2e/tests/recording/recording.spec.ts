@@ -2,7 +2,8 @@ import { test, expect, Page, Locator } from '@playwright/test';
 import type pg from 'pg';
 import { ROLES, passwordFor } from '../../fixtures/roles';
 import { clickPractice, openPracticeRecordTab } from '../../fixtures/songActions';
-import { withDb, withDbLock } from '../../fixtures/database';
+import { withDb } from '../../fixtures/database';
+import { withoutTakes } from '../../fixtures/parkedTakes';
 import { clearTakeEvents, playingTakes, silentWav, takeEvents, trackTakeAudio } from '../../fixtures/takeAudio';
 import { RECORDING_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
@@ -65,27 +66,22 @@ const savedTakes = (db: pg.Client, name: string) =>
 const dropTake = (name: string) =>
   withDb((db) => db.query('DELETE FROM public.user_recordings WHERE recording_name = $1', [name]));
 
-/** The two private fixture songs of RECORDING_FIXTURE_IDS, old enough to stay off the "recent" lists. */
-async function seedRecordingSongs(db: pg.Client) {
-  for (const [song, version, title, role] of [
-    [IDS.song, IDS.version, 'E2E Recording Song', 'member'],
-    [IDS.parkingSong, IDS.parkingVersion, 'E2E Parked Takes', 'admin'],
-  ] as const) {
-    const { rows } = await db.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES[role].email]);
-    if (!rows[0]) throw new Error(`Seeded profile missing: ${ROLES[role].email}`);
-    await db.query(
-      `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, created_at)
-       VALUES ($1, $2, 'E2E Author', $3, false, '2020-01-01')
-       ON CONFLICT (id) DO NOTHING`,
-      [song, title, rows[0].id]
-    );
-    await db.query(
-      `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
-       VALUES ($1, $2, 'E2E Version', '{title: E2E}', $3)
-       ON CONFLICT (id) DO NOTHING`,
-      [version, song, rows[0].id]
-    );
-  }
+/** The private song of RECORDING_FIXTURE_IDS, old enough to stay off the "recent" lists. */
+async function seedRecordingSong(db: pg.Client) {
+  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES.member.email]);
+  if (!rows[0]) throw new Error(`Seeded profile missing: ${ROLES.member.email}`);
+  await db.query(
+    `INSERT INTO public.compositions (id, title, original_author, owner_id, is_public, created_at)
+     VALUES ($1, 'E2E Recording Song', 'E2E Author', $2, false, '2020-01-01')
+     ON CONFLICT (id) DO NOTHING`,
+    [IDS.song, rows[0].id]
+  );
+  await db.query(
+    `INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, contributor_id)
+     VALUES ($1, $2, 'E2E Version', '{title: E2E}', $3)
+     ON CONFLICT (id) DO NOTHING`,
+    [IDS.version, IDS.song, rows[0].id]
+  );
 }
 
 test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
@@ -255,7 +251,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
     test.use({ storageState: ROLES.member.storage });
 
     test.beforeAll(async () => {
-      await withDb(seedRecordingSongs);
+      await withDb(seedRecordingSong);
     });
 
     // Full record/save/play/delete flows: slower than the default 30s on mobile
@@ -269,15 +265,8 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       const firstRow = page.getByTestId('song-list').getByTestId('song-row').first();
       const songId = (await firstRow.locator('> a').getAttribute('href'))!.replace('/songs/', '');
 
-      // Desktop and mobile record on the same song: one at a time.
-      await withDbLock('e2e-first-song-takes', async (db) => {
-        // Given: the first song has no recordings. The seeded takes wait on a private fixture song.
-        const { rows: parked } = await db.query<{ id: string; version: string }>(
-          `UPDATE public.user_recordings r SET song_version_id = $2 FROM public.song_versions v
-            WHERE v.id = r.song_version_id AND v.composition_id = $1
-            RETURNING r.id, v.id AS version`,
-          [songId, IDS.parkingVersion]
-        );
+      // Given: the first song has no recordings
+      await withoutTakes(songId, async (db) => {
         const name = uniqueName('Practice');
         try {
           await page.goto(`/songs/${songId}`);
@@ -315,15 +304,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
           await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0, { timeout: 10_000 });
           await expect.poll(() => savedTakes(db, name)).toBe(0);
         } finally {
-          // The seeded takes are parked, so what the member still has on this song is from this test.
-          await db.query(
-            `DELETE FROM public.user_recordings r USING public.song_versions v, public.profiles p
-              WHERE v.id = r.song_version_id AND p.id = r.user_id AND v.composition_id = $1 AND p.email = $2`,
-            [songId, ROLES.member.email]
-          );
-          for (const take of parked) {
-            await db.query('UPDATE public.user_recordings SET song_version_id = $2 WHERE id = $1', [take.id, take.version]);
-          }
+          await dropTake(name);
         }
       });
     });
@@ -410,7 +391,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       await expect(page.getByRole('button', { name: 'Save Recording' })).toHaveCount(0);
     });
 
-    test('Playback continues when drawer toggles', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
+    test('Playback continues when drawer toggles @smoke', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
       await trackTakeAudio(page);
       await openRecorder(page, IDS.song);
       await chooseFile(page, { name: 'silence.wav', mimeType: 'audio/wav', buffer: silentWav(60) });

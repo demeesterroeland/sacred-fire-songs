@@ -567,8 +567,8 @@ test.describe('Practice Media Player E2E Tests', () => {
 });
 
 /**
- * #838: the seeded anchor song with all three references. The providers answer with an empty stub page, so the
- * tests do not need YouTube, Spotify or SoundCloud; "playing" is the state message the YouTube player posts.
+ * #838: the seeded anchor song with all three references. The providers answer with a stub page, so the tests do not
+ * need YouTube, Spotify or SoundCloud.
  */
 const REFERENCES = {
   title: 'Danza del Cielo Curandero',
@@ -577,6 +577,22 @@ const REFERENCES = {
   spotify: 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH',
   soundcloud: 'https://soundcloud.com/user-778401370/la-curandera',
 };
+
+/**
+ * Like the real YouTube player: it only talks to the page with `enablejsapi=1` in its address, and only after the page
+ * has said it listens and asked for the state changes. Play then posts the "playing" state.
+ */
+const YOUTUBE_STUB = `<!doctype html><title>stub player</title><button>Play</button><script>
+  const asked = new Set();
+  addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    asked.add(message.func === 'addEventListener' ? message.args[0] : message.event);
+  });
+  document.querySelector('button').onclick = () => {
+    const api = new URLSearchParams(location.search).get('enablejsapi') === '1';
+    if (api && asked.has('listening') && asked.has('onStateChange')) parent.postMessage('{"event":"onStateChange","info":1}', '*');
+  };
+</script>`;
 
 test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
   let songId = '';
@@ -595,9 +611,10 @@ test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
   });
 
   async function openListenTab(page: Page) {
-    await page.route(/^https:\/\/(www\.youtube\.com|open\.spotify\.com|w\.soundcloud\.com)\//, (route) =>
+    await page.route(/^https:\/\/(open\.spotify\.com|w\.soundcloud\.com)\//, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub player</title>' })
     );
+    await page.route(/^https:\/\/www\.youtube\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: YOUTUBE_STUB }));
     await page.goto(`/songs/${songId}`);
     await clickPractice(page);
     const listen = page.getByTestId('practice-tab-listen');
@@ -626,13 +643,16 @@ test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
 
     test('the mini player shows the YouTube reference and stays for Spotify', { tag: '@scenario:song-youtube-spotify-soundcloud-references' }, async ({ page }) => {
       await openListenTab(page);
-      await expect(youtube(page)).toBeVisible();
-      await page.evaluate(() => window.postMessage('{"event":"onStateChange","info":1}', '*'));
+      const nowPlaying = page.getByTestId('mini-now-playing');
+      // The page asks for the state changes when the player has loaded, which can be just after Play shows.
+      await expect(async () => {
+        await youtube(page).contentFrame().getByRole('button', { name: 'Play' }).click();
+        await expect(nowPlaying).toHaveText('Playing · YouTube', { timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
 
       const bar = page.getByTestId('bottom-mini-player');
       const switcher = page.getByTestId('mini-source-switcher');
       await expect(switcher).toContainText(REFERENCES.title);
-      await expect(page.getByTestId('mini-now-playing')).toHaveText('Playing · YouTube');
 
       await switcher.click();
       const sources = page.getByTestId('mini-source-dropdown');
@@ -641,7 +661,7 @@ test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
       }
 
       await sources.getByRole('menuitem', { name: 'Spotify', exact: true }).click();
-      await expect(page.getByTestId('mini-now-playing')).toHaveText('Spotify');
+      await expect(nowPlaying).toHaveText('Spotify');
       await expect(bar).toBeVisible();
     });
   });

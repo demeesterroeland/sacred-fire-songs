@@ -176,8 +176,8 @@ Feature: Songs
 
     @e2e @recording
     @scenario:song-listen-tab-only-exists-when
-    Scenario: The Listen tab only exists when the song has media
-      Given a song without any media link
+    Scenario: A member sees no Listen tab on a song without media or takes
+      Given a song without any media link or takes
       When a member opens the Practice drawer
       Then there is no "Listen" tab
       Given a song with at least one media link

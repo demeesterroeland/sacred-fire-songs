@@ -206,7 +206,7 @@ test.describe('The Listen tab and the reference media', () => {
   test.describe('as a member', () => {
     test.use({ storageState: ROLES.member.storage });
 
-    test('a song without any media link has no Listen tab', { tag: '@scenario:song-listen-tab-only-exists-when' }, async ({ page }) => {
+    test('a song without any media link or takes has no Listen tab', { tag: '@scenario:song-listen-tab-only-exists-when' }, async ({ page }) => {
       await page.goto(`/songs/${IDS.singleSong}`);
       await expect(page.getByText('Single verse for the variant slot')).toBeVisible();
       await clickPractice(page);
