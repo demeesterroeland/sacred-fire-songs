@@ -74,7 +74,7 @@ export default async function globalTeardown(): Promise<void> {
     await client.query('DELETE FROM public.song_versions WHERE id = $1', [ACTION_BAR_FIXTURE_IDS.version]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [ACTION_BAR_FIXTURE_IDS.song]);
     const v2 = VALIDATION_2_FIXTURE_IDS;
-    await client.query('DELETE FROM public.user_recordings WHERE id = $1', [v2.recording]);
+    await client.query('DELETE FROM public.user_recordings WHERE id = ANY($1)', [[v2.recording, v2.publicRecording]]);
     await client.query('DELETE FROM public.song_versions WHERE id = ANY($1)', [[v2.original, v2.simplified]]);
     await client.query('DELETE FROM public.compositions WHERE id = $1', [v2.song]);
     // #598 link suggestions: the suggestion rows and notifications first, then the audit rows, versions and songs

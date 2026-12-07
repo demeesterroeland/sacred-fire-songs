@@ -151,6 +151,8 @@ export const VALIDATION_2_FIXTURE_IDS = {
   simplified: 'eeeeeeee-3620-4000-a000-000000000003',
   /** A recording of the member on the Original (review round: a recording link follows its version). */
   recording: 'eeeeeeee-3620-4000-a000-000000000004',
+  /** A public recording of the member, so the "Your recordings" card has both a public and a private count (#838). */
+  publicRecording: 'eeeeeeee-3620-4000-a000-000000000005',
 } as const;
 
 /**
