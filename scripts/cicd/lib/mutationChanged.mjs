@@ -139,9 +139,11 @@ const MAX_ROWS = 100;
 const MAX_ANNOTATIONS = 10; // GitHub shows ten warnings of a step
 const MAX_CODE = 80;
 
-/** Code on one line, short enough to read. */
-function oneLine(code) {
-  const text = code.replace(/\s+/g, ' ').trim();
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+/** Code on one line, short enough to read. Never for a path: its end is what matters. */
+function shortCode(code) {
+  const text = oneLine(code);
   return text.length > MAX_CODE ? `${text.slice(0, MAX_CODE - 1)}…` : text;
 }
 
@@ -156,7 +158,7 @@ export function summary({ uncaught, tested }) {
   if (uncaught.length === 0) return `✅ All ${tested} mutants in the changed lines were caught by a test.`;
   const rows = uncaught
     .slice(0, MAX_ROWS)
-    .map((m) => `| ${cell(oneLine(`${m.file}:${m.line}`))} | ${cell(oneLine(m.original))} | ${cell(oneLine(m.mutated))} | ${label(m.status)} |`);
+    .map((m) => `| ${cell(oneLine(`${m.file}:${m.line}`))} | ${cell(shortCode(m.original))} | ${cell(shortCode(m.mutated))} | ${label(m.status)} |`);
   return [
     `⚠️ **${uncaught.length} of ${tested} mutants** in the changed lines were not caught by a test. This is a warning, not a failure.`,
     '',
@@ -176,7 +178,7 @@ const escapeProperty = (value) => escapeData(value).replace(/:/g, '%3A').replace
 export function annotations(uncaught) {
   const lines = uncaught.slice(0, MAX_ANNOTATIONS).map((m) => {
     const title = m.status === 'NoCoverage' ? 'Mutant without coverage' : 'Mutant survived';
-    const message = `\`${oneLine(m.original)}\` can become \`${oneLine(m.mutated)}\` and no test fails.`;
+    const message = `\`${shortCode(m.original)}\` can become \`${shortCode(m.mutated)}\` and no test fails.`;
     return `::warning file=${escapeProperty(m.file)},line=${m.line},endLine=${m.endLine},title=${title}::${escapeData(message)}`;
   });
   const rest = uncaught.length - lines.length;
@@ -280,7 +282,7 @@ export function runCheck({ cwd = process.cwd(), base, planOnly = false, strykerA
   else {
     log(`${outcome.uncaught.length} of ${outcome.tested} mutants in the changed lines were not caught:`);
     for (const m of outcome.uncaught) {
-      log(`  ${plain(`${m.file}:${m.line}`)}  ${label(m.status)}  \`${plain(m.original)}\` -> \`${plain(m.mutated)}\``);
+      log(`  ${plain(`${m.file}:${m.line}`)}  ${label(m.status)}  \`${plain(shortCode(m.original))}\` -> \`${plain(shortCode(m.mutated))}\``);
     }
     if (env.GITHUB_ACTIONS) for (const line of annotations(outcome.uncaught)) log(line);
   }
