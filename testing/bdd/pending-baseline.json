@@ -18,46 +18,11 @@
     ]
   },
   "unit": {
-    "count": 38,
+    "count": 3,
     "scenarios": [
-      "testing/bdd/features/songs/song.feature :: A composition is mapped to a song with its first version",
-      "testing/bdd/features/songs/song.feature :: A composition without versions maps to an empty song body",
       "testing/bdd/features/songs/song.feature :: A line is treated as a chord line when most of its tokens are chord names",
-      "testing/bdd/features/songs/song.feature :: Artist filter ignores case and spacing",
-      "testing/bdd/features/songs/song.feature :: Artist suggestions are sorted by song count, then name",
-      "testing/bdd/features/songs/song.feature :: Author directive aliases [26f7221c]",
-      "testing/bdd/features/songs/song.feature :: Author directive aliases [4ef2afa8]",
-      "testing/bdd/features/songs/song.feature :: Author directive aliases [9853c36b]",
       "testing/bdd/features/songs/song.feature :: Category filter is OR, tag filter is AND",
-      "testing/bdd/features/songs/song.feature :: Category mapping keeps the parent name",
-      "testing/bdd/features/songs/song.feature :: Chords above lyrics with complex chord names and accented Italian lyrics",
-      "testing/bdd/features/songs/song.feature :: Chords written on the line above the lyrics (English)",
-      "testing/bdd/features/songs/song.feature :: Default ordering and pagination",
-      "testing/bdd/features/songs/song.feature :: Favorites for members and guests",
-      "testing/bdd/features/songs/song.feature :: Filtering songs by text [452d1aec]",
-      "testing/bdd/features/songs/song.feature :: Filtering songs by text [7cf313ac]",
-      "testing/bdd/features/songs/song.feature :: Filtering songs by text [8f1b008d]",
-      "testing/bdd/features/songs/song.feature :: Filtering songs by text [cce96721]",
-      "testing/bdd/features/songs/song.feature :: Formatting artists for storage",
-      "testing/bdd/features/songs/song.feature :: Metadata directives are read and stripped, case-insensitively",
-      "testing/bdd/features/songs/song.feature :: Missing booleans fall back to defaults",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [04d3a463]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [62663104]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [6ddbf40e]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [85cb9ba1]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [94074d37]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [a50fdef3]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [b37d52ff]",
-      "testing/bdd/features/songs/song.feature :: Parsing an author string into artists [cf6e01fb]",
-      "testing/bdd/features/songs/song.feature :: Playlist validation [099b57ea]",
-      "testing/bdd/features/songs/song.feature :: Playlist validation [177d6283]",
-      "testing/bdd/features/songs/song.feature :: Playlist validation [403c3d60]",
-      "testing/bdd/features/songs/song.feature :: Playlist validation [605b8bd7]",
-      "testing/bdd/features/songs/song.feature :: Search matches title, author, content, category and parent category, ignoring accents",
-      "testing/bdd/features/songs/song.feature :: Smart playlists are recognised by exact title",
-      "testing/bdd/features/songs/song.feature :: Songs without an author are grouped as \"No Artist\" and listed last",
-      "testing/bdd/features/songs/song.feature :: Status filter distinguishes drafts",
-      "testing/bdd/features/songs/song.feature :: The same artist written in different ways counts once"
+      "testing/bdd/features/songs/song.feature :: Default ordering and pagination"
     ]
   }
 }

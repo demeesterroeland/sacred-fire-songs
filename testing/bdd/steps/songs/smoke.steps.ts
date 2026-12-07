@@ -88,97 +88,9 @@ Then('the {string} directive does not render as a line', function (this: SongBdd
 });
 
 // ---------------------------------------------------------------------------
-// Pending Step Stubs for @unit (#264) and @seed (#265) scenarios
-// Keeps `strict: false` runner green while reporting unimplemented scenarios as pending
+// Pending step stubs: the @seed scenarios (#265) and three @unit scenarios that wait for an owner decision (#799).
+// The other @unit steps of song.feature are in the step files next to this one.
 // ---------------------------------------------------------------------------
-
-Given(
-  'a song whose content starts with {string}, {string}, {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
-
-Given('the content ends with a blank line and {string}', function (_s1: string) {
-  return 'pending';
-});
-
-When('the content is parsed', function () {
-  return 'pending';
-});
-
-Then('the title is {string} and the author is {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-Then('the key is {string} and the capo is {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-Then('the cleaned content contains no {string} or {string} directive', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-Given('a song whose content declares the author with {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the author is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Given(
-  'a song whose content has chord names such as {string}, {string} and {string} aligned above lyric lines',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Given('the content contains whitespace-only separator lines and {string} markers', function (_s1: string) {
-  return 'pending';
-});
-
-Given('a lyric line contains the curly apostrophe in {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Given('the final stanza has a lyric line without a chord line above it', function () {
-  return 'pending';
-});
-
-When('the content is converted to ChordPro', function () {
-  return 'pending';
-});
-
-Then('the converted content contains {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the page marker {string} is kept', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the song counts as having chords', function () {
-  return 'pending';
-});
-
-Given(
-  'a song whose chord lines contain {string}, {string}, {string}, {string}, {string} and {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string) {
-    return 'pending';
-  }
-);
-
-Given('a chord line holds several chords such as {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Given(
-  'the lyrics contain accented words such as {string}, {string} and {string} and hyphenated syllables such as {string}',
-  function (_s1: string, _s2: string, _s3: string, _s4: string) {
-    return 'pending';
-  }
-);
 
 Given(
   'a line whose tokens match the pattern letter A-G, optional # or b, optional m\\/min\\/maj\\/dim\\/aug\\/sus\\/add, optional number and optional slash bass',
@@ -237,44 +149,6 @@ Then('a composition without any version at all', function () {
   return 'pending';
 });
 
-Given(
-  'a composition {string} by {string} that is public with has_chords true and has_melody false',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Given('its first version has content {string} and key {string}', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
-When('the composition is mapped to a song', function () {
-  return 'pending';
-});
-
-Then(
-  'the song has key {string}, content {string}, isPublic true, hasChords true and hasMelody false',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Given('a composition that has no versions', function () {
-  return 'pending';
-});
-
-Then('the song key is null and the content is an empty string', function () {
-  return 'pending';
-});
-
-Given('a composition whose is_public, has_chords and has_melody are null', function () {
-  return 'pending';
-});
-
-Then('isPublic is true, hasChords is false and hasMelody is false', function () {
-  return 'pending';
-});
-
 Given('a seeded song of shape {string}', function (_s1: string) {
   return 'pending';
 });
@@ -326,88 +200,6 @@ Then(
   }
 );
 
-Given('the author string {string}', function (_s1: string) {
-  return 'pending';
-});
-
-When('the artists are parsed', function () {
-  return 'pending';
-});
-
-Then(/^the result is (\[.*\])$/, function (_s1: string) {
-  return 'pending';
-});
-
-Given(/^the artists (\[.*\])$/, function (_s1: string) {
-  return 'pending';
-});
-
-When('they are formatted', function () {
-  return 'pending';
-});
-
-Then('the stored author is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Given(
-  'artists Cari El \\({int} songs), Danit \\({int}), Herbert Quinteros \\({int}) and Ayla Nereo \\({int})',
-  function (_n1: number, _n2: number, _n3: number, _n4: number) {
-    return 'pending';
-  }
-);
-
-When('the suggestions are sorted', function () {
-  return 'pending';
-});
-
-Then('the order is Danit, Cari El, Herbert Quinteros, Ayla Nereo', function () {
-  return 'pending';
-});
-
-Given('songs by {string}, {string}, {string} and {string}', function (_s1: string, _s2: string, _s3: string, _s4: string) {
-  return 'pending';
-});
-
-When('the artist list is built', function () {
-  return 'pending';
-});
-
-Then('there is one artist with {int} songs', function (_n1: number) {
-  return 'pending';
-});
-
-Then('the canonical spelling is the one with more capital letters', function () {
-  return 'pending';
-});
-
-Given('songs by {string}, null, {string} and {string}', function (_s1: string, _s2: string, _s3: string) {
-  return 'pending';
-});
-
-Then('the order is Danit, Traditional, No Artist', function () {
-  return 'pending';
-});
-
-Then('{string} has {int} songs', function (_s1: string, _n1: number) {
-  return 'pending';
-});
-
-Then(
-  'the filter values {string} and {string} match songs with an empty or missing author',
-  function (_s1: string, _s2: string) {
-    return 'pending';
-  }
-);
-
-Given('a song whose author is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('filtering by {string} and by {string} both match it', function (_s1: string, _s2: string) {
-  return 'pending';
-});
-
 Then(
   'every distinct parsed artist has a subcategory under {string} with slug {string} and emoji {string}',
   function (_s1: string, _s2: string, _s3: string) {
@@ -416,21 +208,6 @@ Then(
 );
 
 Then("the song is linked to each of its artists' subcategories", function () {
-  return 'pending';
-});
-
-Given(
-  'a song mapped to the category {string} \\(slug {string}) under parent {string}',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-Then("the song's first category has parent {string}", function (_s1: string) {
-  return 'pending';
-});
-
-Then('a song without mappings has an empty category list', function () {
   return 'pending';
 });
 
@@ -476,22 +253,6 @@ Then(
   }
 );
 
-Given('songs that are public and songs that are private', function () {
-  return 'pending';
-});
-
-When('the status filter is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('only songs with isPublic false are returned', function () {
-  return 'pending';
-});
-
-Then('only public songs are returned', function () {
-  return 'pending';
-});
-
 Then(
   'songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner',
   function () {
@@ -522,45 +283,6 @@ Then('every recording has a position, a file size in bytes and a duration in sec
   return 'pending';
 });
 
-When(
-  'a playlist is saved with title {string} and a description of {int} characters',
-  function (_s1: string, _n1: number) {
-    return 'pending';
-  }
-);
-
-Then(/^the result is (valid|invalid \(blank title\)|invalid \(title length\)|invalid \(description\))$/, function (_s1: string) {
-  return 'pending';
-});
-
-Then('{string}, {string}, {string} and {string} are smart playlists', function (_s1: string, _s2: string, _s3: string, _s4: string) {
-  return 'pending';
-});
-
-Then('{string} is not', function (_s1: string) {
-  return 'pending';
-});
-
-Given('the member owns a playlist titled {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('songs in it are mapped with isFavorite true', function () {
-  return 'pending';
-});
-
-Given('a guest', function () {
-  return 'pending';
-});
-
-Then('favorites are stored under the localStorage key {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('toggling adds and removes ids, and corrupt JSON yields an empty list', function () {
-  return 'pending';
-});
-
 Then(
   /^the playlists with ids aaaaaaaa-0001 … aaaaaaaa-0007 exist with the titles "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)" and "([^"]+)"$/,
   function (_s1: string, _s2: string, _s3: string, _s4: string, _s5: string, _s6: string, _s7: string) {
@@ -584,29 +306,6 @@ Then('the member, the admin and the musician each own a {string} playlist', func
 });
 
 Then('the member and the admin have recently viewed songs', function () {
-  return 'pending';
-});
-
-Given(
-  'the songs {string} \\(Traditional, Am), {string} \\(Danit, Em) and {string} \\(Medicine Family, G)',
-  function (_s1: string, _s2: string, _s3: string) {
-    return 'pending';
-  }
-);
-
-When('the search text is {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('{int} songs match', function (_n1: number) {
-  return 'pending';
-});
-
-Given('the song {string}', function (_s1: string) {
-  return 'pending';
-});
-
-Then('the song matches', function () {
   return 'pending';
 });
 
