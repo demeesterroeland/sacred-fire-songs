@@ -134,3 +134,16 @@ Feature: An AI assistant reads and builds my playlists and favourites
     When the client unmarks "Agua" as a favourite
     And the client lists the favourites
     Then the favourites are "Fuego"
+
+  @seed @mcp-library
+  Scenario Outline: A client reads what I viewed recently, and nobody else's history
+    Given a library <role> whose client has the scopes "library:read"
+    And I viewed "Agua" and later "Fuego"
+    And another member viewed "Tierra"
+    When the client asks what I viewed recently
+    Then it gets the songs "Fuego, Agua" in that order
+
+    Examples:
+      | role   |
+      | member |
+      | admin  |

@@ -354,3 +354,27 @@ Then('the answer links to my favourites', async function (this: object) {
   const { url } = data<OpenPlaylist>(s).playlist;
   assert.ok(url.endsWith(`/library/playlists/${rows[0].id}`), url);
 });
+
+// ---- recently_viewed ------------------------------------------------------------------------------------------------
+
+async function view(s: LibraryState, userId: string, title: string, minutesAgo: number): Promise<void> {
+  await db(
+    `INSERT INTO public.song_views (user_id, song_id, viewed_at) VALUES ($1, $2, now() - make_interval(mins => $3))`,
+    [userId, await song(s, title), minutesAgo]
+  );
+}
+
+Given('I viewed {string} and later {string}', async function (this: object, first: string, later: string) {
+  const s = st(this);
+  await view(s, s.me!, first, 20);
+  await view(s, s.me!, later, 10);
+});
+
+Given('another member viewed {string}', async function (this: object, title: string) {
+  const s = st(this);
+  await view(s, await otherMember(s), title, 1);
+});
+
+When('the client asks what I viewed recently', async function (this: object) {
+  await call(st(this), 'recently_viewed');
+});
