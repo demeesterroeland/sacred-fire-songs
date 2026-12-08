@@ -121,7 +121,7 @@ A member can delete their own account, and an admin can delete any account. The 
    curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://songs.example.org/api/cron/account-deletions
    ```
 
-When a mail server is set (`SMTP_HOST`), the person gets an e-mail with the date and how to stop the deletion. Set `OPERATOR_CONTACT_EMAIL` so that it says whom to contact.
+When a mail server is set (`SMTP_HOST`), the person gets an e-mail with the date and how to stop the deletion. Somebody who asked for it themselves gets a button to keep the account; that needs `SITE_URL`. Set `OPERATOR_CONTACT_EMAIL` so that the e-mail says whom to contact. If you change `CRON_SECRET`, the buttons in e-mails sent before stop working; an admin can still undo those deletions.
 
 The answer of the daily call has only numbers, for example `{"deleted":1,"failed":0}`. It is an error (status 500) when an account could not be deleted; that account stays blocked and the next call tries again. Calling it more often does no harm.
 
