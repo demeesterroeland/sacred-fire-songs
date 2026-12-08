@@ -48,3 +48,24 @@ export async function paginate<Row, Position>(
   const position = source.next(items[size - 1], size, after);
   return { items, nextCursor: Buffer.from(JSON.stringify(position)).toString('base64url') };
 }
+
+/**
+ * One page of a list that `load` builds whole (a search or an index the app filters in memory), with the
+ * size of the whole list. The cursor is an offset.
+ */
+export async function paginateList<Row>(
+  input: { limit?: number; cursor?: string },
+  load: () => Promise<readonly Row[]>
+): Promise<Page<Row> & { total: number }> {
+  let total = 0;
+  const page = await paginate<Row, number>(input, {
+    position: z.number().int().min(0),
+    fetch: async (count, offset = 0) => {
+      const rows = await load();
+      total = rows.length;
+      return rows.slice(offset, offset + count);
+    },
+    next: (_last, size, offset = 0) => offset + size,
+  });
+  return { total, ...page };
+}
