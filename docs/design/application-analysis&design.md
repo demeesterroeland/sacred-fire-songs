@@ -775,7 +775,7 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 
 * **Status (Story 8.1.3 / G1.3, #709):** Token → session bridge implemented; the `/api/mcp` endpoint uses it.
 
-* **Status (Story 8.1.4 / G2.1, #710):** Endpoint `/api/mcp` implemented, off unless the server has `MCP_ENABLED=true`. It has one tool, `get_song`; the other tools follow in Stories 8.1.5–8.1.7.
+* **Status (Story 8.1.4 / G2.1, #710):** Endpoint `/api/mcp` implemented, off unless the server has `MCP_ENABLED=true`. Its first tool is `get_song`; Stories 8.1.5–8.1.7 add the rest.
 
 * **Switch:** `effectiveFeatures()` (`lib/mcp/enabled.ts`) turns MCP on only when `FEATURES.mcp` (`lib/features.ts`, `true` since #710) is on **and** the server env has `MCP_ENABLED=true`, so an install without MCP configuration has it off. Off means: `/api/mcp` answers 404, no *Access tokens* tab, `?tab=tokens` opens Profile, no token is read, and the create action refuses. This hides the UI; `fn_create_pat` itself stays callable by a signed-in member through the data API.
 * **Settings tab (`/account/settings?tab=tokens`, `components/account/settings/AccessTokensSettings.tsx`):** every active member, self-service. Create: name (1–100 characters), permission checkboxes `songs:read` (preselected), `library:read`, `library:write` (`songs:write` comes with release 2), expiry 30 / 90 (default) / 365 days. The Server Action `createAccessTokenAction` (`app/actions/accessTokens.ts`) re-checks switch, session and input, then calls `fn_create_pat`. The plain token is shown once in a dialog with a warning and a copy button, held only in component state and dropped on close; a tap beside the dialog does not close it.
