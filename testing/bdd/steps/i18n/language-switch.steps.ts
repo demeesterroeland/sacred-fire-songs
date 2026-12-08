@@ -247,7 +247,7 @@ async function addTake(f: Fixture, versionId: string, name: string, position: nu
   const { rows } = await db.query<{ id: string }>(
     `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path, position, created_at)
      VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [f.ownerId, versionId, name, `bdd/${versionId}/${name}.webm`, position, createdAt]
+    [f.ownerId, versionId, name, `${f.ownerId}/${versionId}/${name}.webm`, position, createdAt]
   );
   return rows[0].id;
 }
@@ -261,7 +261,7 @@ async function addUsage(f: Fixture) {
   const rec = await db.query<{ id: string }>(
     `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path)
      VALUES ($1, $2, 'BDD take', $3) RETURNING id`,
-    [f.ownerId, f.translationId, `bdd/${f.translationId}.webm`]
+    [f.ownerId, f.translationId, `${f.ownerId}/bdd-${f.translationId}.webm`]
   );
   const list = await db.query<{ id: string }>(
     `INSERT INTO public.playlists (owner_id, title) VALUES ($1, 'BDD list') RETURNING id`,

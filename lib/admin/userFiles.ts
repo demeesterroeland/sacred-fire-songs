@@ -4,7 +4,7 @@ import { isUuid } from '@/lib/validation/uuid';
 /**
  * Remove all files of one user (Story 3.6.14, #912). Files live in `<user id>/…` of each bucket and only that user
  * can upload there (storage policies), so everything in the folder is theirs. Paths stored in the database are not
- * used: the client chooses them, so they could point at somebody else's file.
+ * used: the folder also holds files that no recording names any more (#753).
  */
 
 export type StorageClient = Pick<SupabaseClient['storage'], 'from'>;

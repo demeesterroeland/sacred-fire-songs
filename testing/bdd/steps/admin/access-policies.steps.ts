@@ -213,7 +213,7 @@ Given("the member's take credits an unregistered singer with an address", async 
   const { rows } = await db.query<{ id: string }>(
     `INSERT INTO public.user_recordings
        (user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed, singer_name, singer_email)
-     VALUES ($1, $2, 'BDD take', 'bdd/take.webm', true, true, 'Guest Singer', $3) RETURNING id`,
+     VALUES ($1, $2, 'BDD take', ($1::uuid)::text || '/bdd-take.webm', true, true, 'Guest Singer', $3) RETURNING id`,
     [memberId, songs(this)["the member's"].versionId, SINGER_ADDRESS]
   );
   access(this).recordingId = rows[0].id;
