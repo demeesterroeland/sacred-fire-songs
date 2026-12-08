@@ -86,3 +86,67 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_request_account_deletion(uuid, text) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.fn_request_account_deletion(uuid, text) TO authenticated;
+
+-- Undo a deletion that has not started yet. Admins only: the member cannot sign in.
+CREATE FUNCTION public.fn_cancel_account_deletion(p_target uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_deletion public.account_deletions%ROWTYPE;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_deletion FROM public.account_deletions d WHERE d.user_id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'This account is not being deleted' USING ERRCODE = 'P0002', HINT = 'not_requested';
+  END IF;
+  IF v_deletion.started_at IS NOT NULL THEN
+    RAISE EXCEPTION 'The deletion has already started' USING ERRCODE = 'P0001', HINT = 'started';
+  END IF;
+
+  -- First the row: trg_guard_deletion_pending refuses to activate an account that has one.
+  DELETE FROM public.account_deletions WHERE user_id = p_target;
+  IF NOT v_deletion.was_suspended THEN
+    UPDATE public.profiles
+       SET status = 'active', suspended_at = NULL, suspended_by = NULL, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (auth.uid(), p_target, 'account_deletion_cancelled');
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(uuid) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.fn_cancel_account_deletion(uuid) TO authenticated;
+
+-- An account that is being deleted stays blocked: the undo above is the only way back.
+CREATE FUNCTION public.fn_guard_deletion_pending()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = NEW.id) THEN
+    RAISE EXCEPTION 'This account is being deleted' USING ERRCODE = 'P0001', HINT = 'deletion_pending';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_deletion_pending() FROM PUBLIC, anon, authenticated;
+
+CREATE TRIGGER trg_guard_deletion_pending
+  BEFORE UPDATE OF status ON public.profiles
+  FOR EACH ROW
+  WHEN (OLD.status = 'suspended' AND NEW.status <> 'suspended')
+  EXECUTE FUNCTION public.fn_guard_deletion_pending();

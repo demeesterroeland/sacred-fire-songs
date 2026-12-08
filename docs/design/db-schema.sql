@@ -654,6 +654,48 @@ GRANT ALL ON FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) TO authent
 GRANT ALL ON FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_cancel_account_deletion(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_cancel_account_deletion(p_target uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_deletion public.account_deletions%ROWTYPE;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_deletion FROM public.account_deletions d WHERE d.user_id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'This account is not being deleted' USING ERRCODE = 'P0002', HINT = 'not_requested';
+  END IF;
+  IF v_deletion.started_at IS NOT NULL THEN
+    RAISE EXCEPTION 'The deletion has already started' USING ERRCODE = 'P0001', HINT = 'started';
+  END IF;
+
+  -- First the row: trg_guard_deletion_pending refuses to activate an account that has one.
+  DELETE FROM public.account_deletions WHERE user_id = p_target;
+  IF NOT v_deletion.was_suspended THEN
+    UPDATE public.profiles
+       SET status = 'active', suspended_at = NULL, suspended_by = NULL, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (auth.uid(), p_target, 'account_deletion_cancelled');
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_catalog_edits_export()
 -- -----------------------------------------------------------------------------
 
@@ -1249,6 +1291,24 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.fn_guard_catalog_source_id() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_guard_deletion_pending()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_deletion_pending() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = NEW.id) THEN
+    RAISE EXCEPTION 'This account is being deleted' USING ERRCODE = 'P0001', HINT = 'deletion_pending';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_deletion_pending() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_guard_last_active_admin()
@@ -3878,6 +3938,8 @@ ALTER TABLE ONLY public.profiles
     ADD CONSTRAINT profiles_suspended_by_fkey FOREIGN KEY (suspended_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
 
 CREATE TRIGGER trg_forget_singer_invitations AFTER DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_forget_singer_invitations();
+
+CREATE TRIGGER trg_guard_deletion_pending BEFORE UPDATE OF status ON public.profiles FOR EACH ROW WHEN (((old.status = 'suspended'::text) AND (new.status <> 'suspended'::text))) EXECUTE FUNCTION public.fn_guard_deletion_pending();
 
 CREATE TRIGGER trg_guard_last_active_admin BEFORE UPDATE OF role, status ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_guard_last_active_admin();
 
