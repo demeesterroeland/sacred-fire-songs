@@ -1800,6 +1800,7 @@ export default function RehearsalDrawer({
           isOpen={!!attributionRecording}
           onClose={() => setAttributionRecording(null)}
           recording={attributionRecording}
+          songIsPublic={isSongPublic}
           onAttributionUpdated={() => {
             queryClient.invalidateQueries({ queryKey: ["song-recordings", songVersionId] });
           }}

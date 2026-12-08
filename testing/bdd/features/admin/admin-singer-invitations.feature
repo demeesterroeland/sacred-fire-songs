@@ -29,7 +29,7 @@ Feature: Admin sees the singers that members invited
 
   @seed
   Scenario Outline: Filter by result
-    Given the invitations of a member ended as "sent, failed, skipped, reserved, suppressed, linked"
+    Given the invitations of a member ended as "sent, failed, skipped, reserved, suppressed, linked, private"
     When an admin asks for the singer invitations with the filter "<filter>"
     Then the list only has the results "<results>"
 

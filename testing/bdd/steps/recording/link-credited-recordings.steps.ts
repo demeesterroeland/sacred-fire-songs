@@ -35,7 +35,9 @@ function getState(world: object): LinkState {
 
 async function anySongVersionId(): Promise<string> {
   const db = await seedDb();
-  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  const { rows } = await db.query<{ id: string }>(
+    'SELECT sv.id FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id WHERE c.is_public ORDER BY sv.id LIMIT 1',
+  );
   if (!rows[0]) throw new Error('No seeded song version. Run: npx supabase db reset');
   return rows[0].id;
 }
@@ -202,6 +204,8 @@ Given('a recording credits {string} with the e-mail {string} and shows {string} 
   s.recordingIds.push(await addRecording(await profileIdByEmail(OWNER_EMAIL), name, email));
   // The invitation went out (Story 3.6.7, #674): only then does the take show "Pending invite".
   const db = await seedDb();
+  // Only a singer who can hear the recording is invited (Story 4.6.12, #892).
+  await db.query('UPDATE public.user_recordings SET singer_can_listen = true WHERE id = $1', [s.recordingIds[0]]);
   const { rows: sent } = await db.query<{ res: { invitation_id: string } }>(
     'SELECT public.fn_process_singer_invite($1, $2, true) AS res',
     [await profileIdByEmail(OWNER_EMAIL), s.recordingIds[0]],

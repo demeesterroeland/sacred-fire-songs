@@ -22,7 +22,7 @@ const RESERVED = { outcome: 'reserved', invitation_id: '22222222-2222-4222-8222-
 function chain(result: { data: unknown; error: unknown }) {
   const calls: Array<[string, unknown[]]> = [];
   const b: Record<string, unknown> = {};
-  for (const m of ['update', 'select', 'eq', 'is', 'maybeSingle']) {
+  for (const m of ['update', 'delete', 'select', 'eq', 'is', 'maybeSingle']) {
     b[m] = (...args: unknown[]) => {
       calls.push([m, args]);
       return b;
@@ -35,6 +35,7 @@ function chain(result: { data: unknown; error: unknown }) {
 let user: { id: string } | null;
 let suspended: boolean;
 let updateResult: { data: unknown; error: unknown };
+let shareChain: ReturnType<typeof chain>;
 let takeResult: { data: unknown; error: unknown };
 let adminRpc: ReturnType<typeof vi.fn>;
 let processResult: unknown;
@@ -52,6 +53,7 @@ beforeEach(() => {
   updateResult = { data: [{ id: TAKE }], error: null };
   takeResult = { data: { id: TAKE }, error: null };
   processResult = RESERVED;
+  shareChain = chain({ data: null, error: null });
   adminRpc = vi.fn(async (fn: string) => (fn === 'fn_process_singer_invite' ? { data: processResult, error: null } : { data: null, error: null }));
   createAdminClient.mockReturnValue({ rpc: adminRpc });
   headersGet.mockReturnValue(null);
@@ -60,7 +62,8 @@ beforeEach(() => {
   createClient.mockImplementation(async () => ({
     auth: { getUser: async () => ({ data: { user } }) },
     rpc: async (fn: string) => (fn === 'fn_is_suspended' ? { data: suspended, error: null } : { data: null, error: null }),
-    from: () => {
+    from: (table: string) => {
+      if (table === 'recording_shares') return shareChain.b;
       // First the conditional update; the second use is the "does the take exist" check.
       if (!updateChain) updateChain = chain(updateResult);
       const used = updateChain.calls.length > 0;
@@ -165,6 +168,28 @@ describe('updateSingerAttribution (server action)', () => {
     for (const value of [undefined, '', 'false', '1']) {
       expect(await args(value)).toEqual({ p_user_id: OWNER, p_recording_id: TAKE, p_can_send: false });
     }
+  });
+
+  // Story 4.6.12 (#892)
+  it('saves whether the singer can listen, and ignores a value that is not a yes or a no', async () => {
+    const stored = async (singerCanListen: unknown) => {
+      updateChain = undefined as unknown as ReturnType<typeof chain>;
+      await save({ singerCanListen });
+      return (updateChain.calls[0][1][0] as Record<string, unknown>).singer_can_listen;
+    };
+    expect(await stored(true)).toBe(true);
+    expect(await stored(false)).toBe(false);
+    expect(await stored('yes')).toBeUndefined();
+  });
+
+  it('ends the share of this recording with this singer only', async () => {
+    expect(await save({ singerProfileId: 'p-1', singerCanListen: false })).toEqual({ success: true });
+    expect(shareChain.calls).toEqual([['delete', []], ['eq', ['recording_id', TAKE]], ['eq', ['shared_with_user_id', 'p-1']]]);
+  });
+
+  it('tells the owner when the singer is not invited because they cannot listen', async () => {
+    processResult = { outcome: 'private' };
+    expect(await save({ singerCanListen: false })).toEqual({ success: true, inviteNotSent: true, singerCannotListen: true });
   });
 
   it('refuses a request without a session', async () => {

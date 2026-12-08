@@ -97,7 +97,7 @@ BEGIN
                WHEN 'sent' THEN s.status = 'sent'
                WHEN 'failed' THEN s.status IN ('failed', 'reserved', 'skipped')
                WHEN 'blocked' THEN s.status = 'suppressed'
-               ELSE s.status <> 'linked'
+               ELSE s.status NOT IN ('linked', 'private')
              END
        ORDER BY s.created_at DESC, s.id DESC
        LIMIT least(greatest(coalesce(p_limit, 50), 0), 200)
@@ -137,7 +137,7 @@ BEGIN
 
   SELECT i.email_norm, i.inviter_id INTO v_email, v_inviter
     FROM public.singer_invitations i
-   WHERE i.id = p_invitation_id AND i.status <> 'linked';
+   WHERE i.id = p_invitation_id AND i.status NOT IN ('linked', 'private');
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;
@@ -707,6 +707,31 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_catalog_edits_export() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_catalog_edits_export() TO authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_check_singer_can_listen()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_check_singer_can_listen() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.singer_can_listen
+     AND NEW.singer_profile_id IS NOT NULL
+     AND NOT EXISTS (
+       SELECT 1 FROM public.song_versions sv
+         JOIN public.compositions c ON c.id = sv.composition_id
+        WHERE sv.id = NEW.song_version_id AND c.is_public
+     )
+     AND NOT public.has_recording_share(NEW.id, NEW.singer_profile_id) THEN
+    NEW.singer_can_listen := false;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_check_singer_can_listen() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_check_song_manage_access(uuid)
@@ -2146,6 +2171,7 @@ DECLARE
   v_member uuid;
   v_linked boolean;
   v_suspended boolean;
+  v_can_hear boolean;
   v_id uuid;
 BEGIN
   IF p_user_id IS NULL OR p_recording_id IS NULL THEN
@@ -2165,8 +2191,9 @@ BEGIN
   -- An address is not kept for ever: the 30-day rule needs a month, so a record older than a year goes.
   DELETE FROM public.singer_invitations WHERE created_at < now() - interval '1 year';
 
-  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title
-    INTO v_email, v_profile, v_composition_title
+  SELECT nullif(lower(btrim(ur.singer_email)), ''), ur.singer_profile_id, c.title,
+         coalesce(c.is_public, false) AND (ur.singer_can_listen OR (ur.is_public AND ur.singer_consent_confirmed))
+    INTO v_email, v_profile, v_composition_title, v_can_hear
     FROM public.user_recordings ur
     LEFT JOIN public.song_versions sv ON sv.id = ur.song_version_id
     LEFT JOIN public.compositions c ON c.id = sv.composition_id
@@ -2227,7 +2254,16 @@ BEGIN
     END;
     INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
     VALUES (p_user_id, p_recording_id, v_email, CASE WHEN v_linked THEN 'linked' ELSE 'failed' END, now());
-    RETURN jsonb_build_object('outcome', 'linked');
+    -- A recording the singer cannot hear gives one answer for every address, so the owner learns nothing.
+    RETURN jsonb_build_object('outcome', CASE WHEN v_can_hear THEN 'linked' ELSE 'private' END);
+  END IF;
+
+  -- Nobody is asked to sign up for a recording they could not hear afterwards (Story 4.6.12, #892). The attempt
+  -- counts for the day and does not block the address: once the singer may listen, the invitation goes out.
+  IF NOT v_can_hear THEN
+    INSERT INTO public.singer_invitations (inviter_id, recording_id, email_norm, status, finished_at)
+    VALUES (p_user_id, p_recording_id, v_email, 'private', now());
+    RETURN jsonb_build_object('outcome', 'private');
   END IF;
 
   -- The same owner, take and address are not invited again while the first invitation stands. This comes AFTER
@@ -2583,6 +2619,136 @@ REVOKE ALL ON FUNCTION public.fn_search_filter_counts() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_search_filter_counts() TO anon;
 GRANT ALL ON FUNCTION public.fn_search_filter_counts() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_search_filter_counts() TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_share_with_singer()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_share_with_singer() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_shared uuid[];
+BEGIN
+  -- Another singer, no singer, or the choice turned off: the previous singer's share ends. A share made by hand
+  -- (the choice was never on) is the owner's own decision and stays.
+  IF TG_OP = 'UPDATE' THEN
+    DELETE FROM public.recording_shares rs
+     USING old_rows o JOIN new_rows n ON n.id = o.id
+     WHERE o.singer_can_listen
+       AND o.singer_profile_id IS NOT NULL
+       AND (n.singer_profile_id IS DISTINCT FROM o.singer_profile_id OR NOT n.singer_can_listen)
+       AND rs.recording_id = o.id
+       AND rs.shared_with_user_id = o.singer_profile_id;
+  END IF;
+
+  WITH shared AS (
+    INSERT INTO public.recording_shares (recording_id, shared_with_user_id)
+    SELECT n.id, n.singer_profile_id
+      FROM new_rows n
+     WHERE n.singer_can_listen
+       AND n.singer_profile_id IS NOT NULL
+       AND n.singer_profile_id <> n.user_id
+       AND NOT (n.is_public AND n.singer_consent_confirmed)
+       -- The song can have become private after the owner made the choice.
+       AND EXISTS (
+         SELECT 1 FROM public.song_versions sv
+           JOIN public.compositions c ON c.id = sv.composition_id
+          WHERE sv.id = n.song_version_id AND c.is_public
+       )
+       -- A suspended account gets no new share. Leaving it out keeps the save itself possible, for example making
+       -- the recording private.
+       AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = n.singer_profile_id AND p.status = 'active')
+       AND NOT public.has_recording_share(n.id, n.singer_profile_id)
+    ON CONFLICT (recording_id, shared_with_user_id) DO NOTHING
+    RETURNING recording_id
+  )
+  SELECT array_agg(s.recording_id) INTO v_shared FROM shared s;
+
+  IF v_shared IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  -- The singer of a published recording that becomes private keeps what they had. When they were told about the
+  -- recording before, the message of the new share is no news.
+  IF TG_OP = 'UPDATE' THEN
+    DELETE FROM public.notifications nt
+     USING old_rows o
+      JOIN new_rows n ON n.id = o.id
+      JOIN public.singer_notice_recordings told ON told.recording_id = n.id AND told.singer_id = n.singer_profile_id
+     WHERE n.id = ANY (v_shared)
+       AND o.singer_profile_id = n.singer_profile_id
+       AND o.is_public AND o.singer_consent_confirmed
+       AND nt.type = 'recording_shared'
+       AND nt.recording_id = n.id
+       AND nt.user_id = n.singer_profile_id;
+  END IF;
+
+  -- Several recordings of one owner at once (an address that is confirmed): one message with the number, which opens
+  -- the singer's profile page, instead of one message for each. A message never blocks the save or a confirmation.
+  BEGIN
+    WITH several AS (
+      SELECT n.user_id AS owner_id, n.singer_profile_id AS singer_id, array_agg(n.id) AS recording_ids,
+             CASE WHEN count(DISTINCT sv.composition_id) = 1 THEN (array_agg(sv.composition_id))[1] END AS composition_id
+        FROM new_rows n
+        JOIN public.song_versions sv ON sv.id = n.song_version_id
+       WHERE n.id = ANY (v_shared)
+         AND EXISTS (SELECT 1 FROM public.notifications nt
+                      WHERE nt.type = 'recording_shared' AND nt.recording_id = n.id AND nt.user_id = n.singer_profile_id)
+       GROUP BY n.user_id, n.singer_profile_id
+      HAVING count(*) > 1
+    ), replaced AS (
+      DELETE FROM public.notifications nt
+       USING several s
+       WHERE nt.type = 'recording_shared'
+         AND nt.user_id = s.singer_id
+         AND nt.recording_id = ANY (s.recording_ids)
+    )
+    INSERT INTO public.notifications (user_id, actor_id, type, metadata)
+    SELECT s.singer_id, s.owner_id, 'added_as_singer',
+           jsonb_strip_nulls(jsonb_build_object(
+             'actor_name', CASE WHEN p.full_name NOT LIKE '%@%' THEN nullif(btrim(p.full_name), '') END,
+             'recording_count', cardinality(s.recording_ids),
+             'song_title', CASE WHEN c.title NOT LIKE '%@%' THEN c.title END
+           ))
+      FROM several s
+      JOIN public.profiles p ON p.id = s.owner_id
+      LEFT JOIN public.compositions c ON c.id = s.composition_id;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'fn_share_with_singer: grouping the messages failed (SQLSTATE %)', SQLSTATE;
+  END;
+
+  -- The singer knows these recordings now: publishing them later is no news.
+  INSERT INTO public.singer_notice_recordings (recording_id, singer_id)
+  SELECT n.id, n.singer_profile_id FROM new_rows n WHERE n.id = ANY (v_shared)
+  ON CONFLICT DO NOTHING;
+
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_share_with_singer() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_singer_share_ended()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_singer_share_ended() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  UPDATE public.user_recordings ur
+     SET singer_can_listen = false
+   WHERE ur.id = OLD.recording_id
+     AND ur.singer_profile_id = OLD.shared_with_user_id
+     AND ur.singer_can_listen;
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_singer_share_ended() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_song_flags(uuid)
@@ -3684,6 +3850,8 @@ CREATE TRIGGER trg_notify_recording_shared AFTER INSERT ON public.recording_shar
 
 CREATE TRIGGER trg_remove_recording_share_notification AFTER DELETE ON public.recording_shares FOR EACH ROW EXECUTE FUNCTION public.fn_remove_recording_share_notification();
 
+CREATE TRIGGER trg_singer_share_ended AFTER DELETE ON public.recording_shares FOR EACH ROW EXECUTE FUNCTION public.fn_singer_share_ended();
+
 ALTER TABLE public.recording_shares ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Allow owners and recipients to delete shares" ON public.recording_shares FOR DELETE TO authenticated USING (((shared_with_user_id = auth.uid()) OR public.is_recording_owner(recording_id, auth.uid())));
@@ -3715,7 +3883,7 @@ CREATE TABLE public.singer_invitations (
     status text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     finished_at timestamp with time zone,
-    CONSTRAINT singer_invitations_status_check CHECK ((status = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text, 'linked'::text, 'suppressed'::text, 'skipped'::text])))
+    CONSTRAINT singer_invitations_status_check CHECK ((status = ANY (ARRAY['reserved'::text, 'sent'::text, 'failed'::text, 'linked'::text, 'suppressed'::text, 'skipped'::text, 'private'::text])))
 );
 
 ALTER TABLE ONLY public.singer_invitations
@@ -4307,6 +4475,7 @@ CREATE TABLE public.user_recordings (
     singer_profile_id uuid,
     singer_name text,
     singer_email text,
+    singer_can_listen boolean DEFAULT false NOT NULL,
     CONSTRAINT user_recordings_public_requires_consent CHECK (((NOT is_public) OR singer_consent_confirmed))
 );
 
@@ -4331,6 +4500,8 @@ CREATE INDEX idx_user_recordings_public ON public.user_recordings USING btree (s
 
 CREATE INDEX idx_user_recordings_singer ON public.user_recordings USING btree (singer_profile_id) WHERE (singer_profile_id IS NOT NULL);
 
+CREATE TRIGGER trg_check_singer_can_listen BEFORE INSERT OR UPDATE OF singer_profile_id, singer_can_listen, is_public ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_check_singer_can_listen();
+
 CREATE TRIGGER trg_guard_public_take BEFORE INSERT OR UPDATE OF is_public, song_version_id, singer_consent_confirmed ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_public_take();
 
 CREATE TRIGGER trg_guard_singer_link BEFORE INSERT OR UPDATE OF singer_profile_id ON public.user_recordings FOR EACH ROW EXECUTE FUNCTION public.fn_guard_singer_link();
@@ -4338,6 +4509,10 @@ CREATE TRIGGER trg_guard_singer_link BEFORE INSERT OR UPDATE OF singer_profile_i
 CREATE TRIGGER trg_notify_added_as_singer AFTER UPDATE ON public.user_recordings REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
 
 CREATE TRIGGER trg_notify_added_as_singer_on_insert AFTER INSERT ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_notify_added_as_singer();
+
+CREATE TRIGGER trg_share_with_singer AFTER UPDATE ON public.user_recordings REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
+
+CREATE TRIGGER trg_share_with_singer_on_insert AFTER INSERT ON public.user_recordings REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.fn_share_with_singer();
 
 ALTER TABLE public.user_recordings ENABLE ROW LEVEL SECURITY;
 
@@ -4387,6 +4562,9 @@ GRANT SELECT(is_public) ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT(recording_name) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(recording_name) ON TABLE public.user_recordings TO authenticated;
 
+GRANT SELECT(singer_can_listen) ON TABLE public.user_recordings TO anon;
+GRANT SELECT(singer_can_listen) ON TABLE public.user_recordings TO authenticated;
+
 GRANT SELECT(singer_consent_confirmed) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(singer_consent_confirmed) ON TABLE public.user_recordings TO authenticated;
 
@@ -4404,6 +4582,8 @@ GRANT SELECT(storage_path) ON TABLE public.user_recordings TO authenticated;
 
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO authenticated;
+
+COMMENT ON COLUMN public.user_recordings.singer_can_listen IS 'The owner lets the singer listen: the recording is shared with singer_profile_id as soon as there is one (#892).';
 
 -- -----------------------------------------------------------------------------
 -- View public.category_details

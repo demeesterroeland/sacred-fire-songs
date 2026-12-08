@@ -2,7 +2,7 @@
 // Story 3.6.7 (#674): the attribution dialog saves through the server action, tells the owner when the
 // take was linked after the dialog loaded, and explains what an address is used for.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
 import { DICTIONARIES } from '@/lib/i18n';
 import RecordingAttributionModal from '@/components/song/RecordingAttributionModal';
@@ -41,10 +41,10 @@ const linked = {
   singer_profile: { id: 'p-nina', full_name: 'Nina', avatar_url: null, is_musician: false },
 } as UserRecording;
 
-function open(recording: UserRecording) {
+function open(recording: UserRecording, props: { songIsPublic?: boolean } = {}) {
   const onClose = vi.fn();
   const onAttributionUpdated = vi.fn();
-  render(<RecordingAttributionModal recording={recording} isOpen onClose={onClose} onAttributionUpdated={onAttributionUpdated} />);
+  render(<RecordingAttributionModal recording={recording} isOpen onClose={onClose} onAttributionUpdated={onAttributionUpdated} {...props} />);
   return { onClose, onAttributionUpdated };
 }
 
@@ -68,6 +68,7 @@ describe('RecordingAttributionModal: plain wording (Story 4.6.9, #846)', () => {
 describe('RecordingAttributionModal: saving', () => {
   it('saves a singer without an account through the server action, with the profile the dialog loaded', async () => {
     const { onClose, onAttributionUpdated } = open(unlinked);
+    await act(async () => {}); // the stored address has loaded
     fireEvent.change(screen.getByLabelText(en['recording.attribution.emailPlaceholder']), { target: { value: 'ana@example.org' } });
     fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -76,6 +77,7 @@ describe('RecordingAttributionModal: saving', () => {
       singerProfileId: null,
       singerName: 'Ana',
       singerEmail: 'ana@example.org',
+      singerCanListen: true,
     });
     expect(onAttributionUpdated).toHaveBeenCalled();
   });
@@ -97,6 +99,7 @@ describe('RecordingAttributionModal: saving', () => {
       singerProfileId: null,
       singerName: null,
       singerEmail: null,
+      singerCanListen: false,
     });
   });
 
@@ -217,5 +220,135 @@ describe('RecordingAttributionModal: a slow save', () => {
     fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
     release();
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+});
+
+// Story 4.6.12 (#892)
+describe('RecordingAttributionModal: letting the singer listen', () => {
+  const choice = () => screen.queryByRole('switch', { name: 'Let the singer listen to this recording' });
+  const isOn = () => choice()?.getAttribute('aria-checked');
+  const typeAddress = (value = 'ana@example.org') =>
+    fireEvent.change(screen.getByLabelText(en['recording.attribution.emailPlaceholder']), { target: { value } });
+  const save = async () => {
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.saveButton'] }));
+    await waitFor(() => expect(singer.updateSingerAttribution).toHaveBeenCalled());
+    return singer.updateSingerAttribution.mock.calls[0][1] as { singerCanListen?: boolean };
+  };
+  const pick = async (id: string, name: string) => {
+    rehearsal.searchUsersForSharing.mockResolvedValue([{ id, full_name: name, avatar_url: null, is_musician: false }]);
+    fireEvent.change(screen.getByLabelText(en['recording.attribution.searchPlaceholder']), { target: { value: name } });
+    fireEvent.click(await screen.findByRole('button', { name }));
+  };
+
+  it('is on for a new singer with an address, and explains what it does', async () => {
+    open(unlinked);
+    await waitFor(() => expect(rehearsal.getOwnSingerEmail).toHaveBeenCalled());
+    expect(choice()).toBeNull();
+    typeAddress();
+    expect(isOn()).toBe('true');
+    const hint = document.getElementById(choice()!.getAttribute('aria-describedby')!);
+    expect(hint?.textContent).toBe(en['recording.attribution.canListenHintInvite']);
+    expect(hint?.textContent).toMatch(/no invitation/i);
+    expect((await save()).singerCanListen).toBe(true);
+  });
+
+  it('is on for a member who is picked as the singer', async () => {
+    open(base);
+    await pick('p-bo', 'Bo');
+    expect(isOn()).toBe('true');
+    expect((await save()).singerCanListen).toBe(true);
+  });
+
+  it('can be switched off before saving', async () => {
+    open(unlinked);
+    await act(async () => {});
+    typeAddress();
+    fireEvent.click(choice()!);
+    expect(isOn()).toBe('false');
+    expect((await save()).singerCanListen).toBe(false);
+  });
+
+  it('is off for a singer who was linked before and cannot hear the recording', async () => {
+    open(linked);
+    expect(isOn()).toBe('false');
+  });
+
+  it.each([
+    ['linked before', {}],
+    ['with a share made by hand', { shared_with: [{ id: 's1', user_id: 'p-nina', full_name: 'Nina' }] }],
+    ['whose share may have ended in the meantime', { singer_can_listen: true }],
+  ])('changes nothing for the same singer (%s) when the owner does not touch the switch', async (_, extra) => {
+    open({ ...linked, ...extra } as UserRecording);
+    expect((await save()).singerCanListen).toBeUndefined();
+  });
+
+  it('does not share an earlier recording when the stored address could not be loaded and is typed again', async () => {
+    rehearsal.getOwnSingerEmail.mockResolvedValue({ ok: false, email: null });
+    open({ ...unlinked, singer_can_listen: false } as UserRecording);
+    typeAddress();
+    expect(isOn()).toBe('false');
+    expect((await save()).singerCanListen).toBeUndefined();
+  });
+
+  it('is on when the recording is shared with the singer, also by hand', () => {
+    open({ ...linked, shared_with: [{ id: 's1', user_id: 'p-nina', full_name: 'Nina' }] } as UserRecording);
+    expect(isOn()).toBe('true');
+  });
+
+  it('keeps the stored choice for the same address, and is on again for another address', async () => {
+    rehearsal.getOwnSingerEmail.mockResolvedValue({ ok: true, email: 'ana@example.org' });
+    open({ ...unlinked, singer_can_listen: false } as UserRecording);
+    await waitFor(() => expect(isOn()).toBe('false'));
+    typeAddress('other@example.org');
+    expect(isOn()).toBe('true');
+  });
+
+  it('is on again when the owner picks another member than the linked one', async () => {
+    open(linked);
+    fireEvent.click(screen.getByRole('button', { name: en['recording.attribution.clearSinger'] }));
+    await pick('p-bo', 'Bo');
+    expect(isOn()).toBe('true');
+  });
+
+  it('is not asked when the owner is the singer', async () => {
+    open(base);
+    await pick('me', 'Me');
+    expect(choice()).toBeNull();
+  });
+
+  it('says for a public recording that everyone can hear it now', () => {
+    open({ ...linked, is_public: true, singer_consent_confirmed: true } as UserRecording);
+    expect(screen.getByText(en['recording.attribution.canListenHintPublic']).textContent).toMatch(/everyone/i);
+  });
+
+  it('explains for a private song why the singer cannot listen, and leaves an existing share alone', async () => {
+    open(linked, { songIsPublic: false });
+    expect(choice()).toBeNull();
+    expect(screen.getByText(en['recording.attribution.canListenPrivateSong']).textContent).toMatch(/song is private/i);
+    expect((await save()).singerCanListen).toBeUndefined();
+  });
+
+  it('lets the owner stop a share that exists on a song that became private', async () => {
+    open({ ...linked, singer_can_listen: true, shared_with: [{ id: 's1', user_id: 'p-nina', full_name: 'Nina' }] } as UserRecording, { songIsPublic: false });
+    expect(screen.queryByText(en['recording.attribution.canListenPrivateSong'])).toBeNull();
+    expect(isOn()).toBe('true');
+    fireEvent.click(choice()!);
+    expect((await save()).singerCanListen).toBe(false);
+  });
+
+  it('saves "no" for an address on a private song', async () => {
+    open(unlinked, { songIsPublic: false });
+    await act(async () => {});
+    typeAddress();
+    expect((await save()).singerCanListen).toBe(false);
+  });
+
+  it('says why no invitation was sent when the singer cannot listen', async () => {
+    singer.updateSingerAttribution.mockResolvedValue({ success: true, inviteNotSent: true, singerCannotListen: true });
+    open(unlinked);
+    typeAddress();
+    await save();
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith(en['recording.attribution.inviteNotSentPrivate'], { duration: 12_000 }));
+    expect(en['recording.attribution.inviteNotSentPrivate']).toMatch(/cannot hear/i);
   });
 });

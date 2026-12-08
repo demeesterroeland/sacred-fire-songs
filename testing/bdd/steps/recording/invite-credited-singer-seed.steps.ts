@@ -30,7 +30,9 @@ function getState(world: object): SeedState {
 
 async function songVersionId(): Promise<string> {
   const db = await seedDb();
-  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  const { rows } = await db.query<{ id: string }>(
+    'SELECT sv.id FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id WHERE c.is_public ORDER BY sv.id LIMIT 1',
+  );
   if (!rows[0]) throw new Error('No seeded song version. Run: npx supabase db reset');
   return rows[0].id;
 }
@@ -40,8 +42,8 @@ async function addTake(ownerEmail: string, name: string | null, email: string | 
   const db = await seedDb();
   const id = randomUUID();
   await db.query(
-    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
-     VALUES ($1, $2, $3, 'Take', $4, $5, $6)`,
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email, singer_can_listen)
+     VALUES ($1, $2, $3, 'Take', $4, $5, $6, true)`,
     [id, owner, await songVersionId(), `${owner}/bdd-${id}.webm`, name, email],
   );
   return id;
