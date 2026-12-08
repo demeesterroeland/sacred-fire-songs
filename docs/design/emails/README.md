@@ -43,7 +43,7 @@ The auth templates are defined in `lib/notifications/emailTemplates.ts`. **Do no
 npm run emails:build
 ```
 
-`testing/unit/tests/design/emailTemplates.test.ts` fails when a file differs from the generator, when a colour is not a token, when text is smaller than 12 px, or when a template is not wired in `supabase/config.toml`.
+`testing/unit/tests/lib/design/emailTemplates.test.ts` fails when a file differs from the generator, when a colour is not a token, when text is smaller than 12 px, or when a template is not wired in `supabase/config.toml`.
 
 Template variables are filled in by the auth server: `{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .TokenHash }}`, `{{ .Email }}`, `{{ .NewEmail }}` (e-mail change template only) and `{{ .SiteURL }}`. The security notices get `{{ .Email }}` and, for the e-mail changed notice, `{{ .OldEmail }}`; `{{ .Email }}` is then the new address.
 

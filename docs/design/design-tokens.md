@@ -35,7 +35,7 @@ From the UX research report §5 (`docs/ux-research/2026-11-04-ux-research.md`) a
 6. **The ChordPro viewer is the reference style**: same font family, chord colour = accent.
 7. **Semantic tokens only.** Components use the utilities in §4, never palette classes (`gray-*`, `red-*`, `amber-*` …). A second style (e.g. "Classic") is a new token file `app/styles/<style>.css` with the same names, scoped by `:root[data-style="<style>"]`.
 
-**Source files:** values in `app/styles/sober.css`; Tailwind mapping in `app/globals.css` (`@theme inline`); JS constants and contrast helpers in `lib/design/tokens.ts`. The unit test `testing/unit/tests/design/designTokens.test.ts` fails when this document and the CSS disagree.
+**Source files:** values in `app/styles/sober.css`; Tailwind mapping in `app/globals.css` (`@theme inline`); JS constants and contrast helpers in `lib/design/tokens.ts`. The unit test `testing/unit/tests/lib/design/designTokens.test.ts` fails when this document and the CSS disagree.
 
 **Mode:** `<html data-style="sober">` always; the `.dark` class switches the mode (set before first paint by the inline script in `app/layout.tsx`; "system" follows `prefers-color-scheme`).
 
@@ -143,6 +143,6 @@ Primitives in `components/ui/` (React) and the visual sheet `docs/design/screens
 
 ## 6. Migration rule for restyle stories
 
-Each restyle story converts the files it touches from palette classes to the utilities in §4. Two ratchets only go down: `testing/unit/tests/design/paletteRatchet.test.ts` (palette classes in `app/`, `components/` and `lib/`; baseline 3081 at #385, 496 since #605; the baseline must equal the current count, so it cannot hide a raise) and `primitives.test.ts` (arbitrary text sizes below 12 px, baseline 70). Lower a baseline when you remove usages (the palette test fails until you do); never raise it.
+Each restyle story converts the files it touches from palette classes to the utilities in §4. Two ratchets only go down: `testing/unit/tests/lib/design/paletteRatchet.test.ts` (palette classes in `app/`, `components/` and `lib/`; baseline 3081 at #385, 496 since #605; the baseline must equal the current count, so it cannot hide a raise) and `primitives.test.ts` (arbitrary text sizes below 12 px, baseline 70). Lower a baseline when you remove usages (the palette test fails until you do); never raise it.
 
 `cn()` (`lib/utils.ts`) is configured so tailwind-merge treats `text-caption … text-display` as font sizes and `rounded-control …`, `shadow-sheet` as their groups; without it a token size and a token colour would cancel each other.
