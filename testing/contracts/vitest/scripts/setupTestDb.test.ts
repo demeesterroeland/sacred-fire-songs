@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { testDatabaseUrl } from '../../../../scripts/db/lib/localDatabase.mjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { assertLocalDatabase, testDatabaseUrl } from '../../../../scripts/db/lib/localDatabase.mjs';
 
 // #877: scripts/db/setup-test-db.mjs empties the database it connects to, so it only accepts one on this machine.
 //
@@ -61,6 +61,25 @@ describe('the test database setup only wipes a local database (#877)', () => {
     expect(code).toBe(1);
     expect(output).toContain('Refusing to empty the database: 0.0.0.0 is not local');
     expect(output).not.toContain('top-secret');
+  });
+});
+
+describe('the shared check for a local database (#877)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('accepts the IPv6 address of this machine', () => {
+    expect(() => assertLocalDatabase('postgresql://postgres:top-secret@[::1]:1/x')).not.toThrow();
+  });
+
+  it('refuses a host that only PGHOST names', () => {
+    vi.stubEnv('PGHOST', 'db.example.org');
+    expect(() => assertLocalDatabase('postgresql:///x')).toThrow('db.example.org is not local');
+  });
+
+  it('does not repeat an invalid address, which can hold a password', () => {
+    expect(() => assertLocalDatabase('postgresql://postgres:top-secret@127.0.0.1:port/x')).toThrow(
+      /^The database address is not valid\.$/,
+    );
   });
 });
 
