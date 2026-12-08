@@ -41,17 +41,38 @@ const notationBlock = (name: 'tab' | 'grid') =>
 const NOTATION_BLOCK = new RegExp(`${notationBlock('tab')}|${notationBlock('grid')}`, 'gi');
 
 /** A string of a tablature: perhaps its name, a bar, then only frets and playing signs ("e|--0--3h5--|"). */
-const TAB_LINE = /^\s*(?:[A-Ga-g][#b]?\s*)?\|(?=.*-)[-|\d\s/\\^~=<>().*+hpbrstvx]*$/;
+const TAB_LINE = /^\s*(?:[A-Ga-g][#b]?\s*)?\|(?=.*-)[-|\d\s/\\^~=<>().*+hpbrstvxX]*$/;
+
+/** The same with words behind its closing bar ("e|--0--3--| let ring"). */
+const TAB_LINE_WITH_NOTE = /^\s*(?:[A-Ga-g][#b]?\s*)?\|(?=[^|]*--)[-|\d\s/\\^~=<>().*+hpbrstvxX]*\|\s/;
 
 /** Chords merged into a tablature line (from a chord line above it) do not hide it. */
-const isTabLine = (line: string) => TAB_LINE.test(line.replace(/\[[^\][]*\]/g, ''));
+const withoutBrackets = (line: string) => line.replace(/\[[^\][]*\]/g, '');
+
+const isTabLine = (line: string) => {
+  const row = withoutBrackets(line);
+  return TAB_LINE.test(row) || TAB_LINE_WITH_NOTE.test(row);
+};
+
+/** A beat, a repeated bar or beat, a repeat count or "no chord" in a chord grid. */
+const GRID_SIGN = /^(?:\.|\/|%{1,2}|:|[x×]\d+|\d+[x×]|N\.?C\.?)$/i;
+
+/** Starts with a bar and holds only chords and grid signs; a note in parentheses does not count. */
+function isGridRow(row: string): boolean {
+  if (!row.trim().startsWith('|')) return false;
+  const cells = row.replace(/\([^()]*\)/g, ' ').split(/[\s|]+/).filter(Boolean);
+  return cells.length > 0 && cells.every((cell) => GRID_SIGN.test(cell) || isChordOrAlternative(cell) || isBareChordLine(cell));
+}
+
+/** A row of a chord grid ("| G . . . | C . . . |"), with its chords written plain, in brackets or merged from above. */
+const isGridLine = (line: string) => isGridRow(line.replace(/[\][]/g, ' ')) || isGridRow(withoutBrackets(line));
 
 /** What is left to sing: no tablature or grid, and no chord lines that stand without a lyric line. */
 function sungText(chordPro: string): string {
   return chordPro
     .replace(NOTATION_BLOCK, '')
     .split('\n')
-    .filter((line) => !isBareChordLine(line) && !isTabLine(line))
+    .filter((line) => !isBareChordLine(line) && !isTabLine(line) && !isGridLine(line))
     .join('\n');
 }
 
