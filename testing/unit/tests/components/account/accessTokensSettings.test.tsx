@@ -28,7 +28,7 @@ const writeText = vi.fn();
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 const SECRET = 'sfs_pat_abcdefgh0123456789';
 
-type Props = { tokens: AccessToken[] | null };
+type Props = { tokens: AccessToken[] | null; switchedOff?: boolean };
 
 async function renderSettings(props: Props = { tokens: [] }) {
   const path = '@/components/account/settings/AccessTokensSettings';
@@ -227,5 +227,27 @@ describe('how to connect', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
     expect(existsSync(path), 'the linked guide must exist in this repository').toBe(true);
+  });
+});
+
+describe('while an admin has switched MCP off (Story 8.1.9, #915)', () => {
+  const active: AccessToken = {
+    id: 't1',
+    name: 'Claude Code',
+    prefix: 'sfs_pat_abcdefgh',
+    scopes: ['songs:read'],
+    createdAt: '2026-12-01T10:00:00Z',
+    expiresAt: '2099-03-01T10:00:00Z',
+    lastUsedAt: null,
+    revokedAt: null,
+  };
+
+  it('says so and creates nothing, but still revokes', async () => {
+    await renderSettings({ tokens: [active], switchedOff: true });
+
+    expect(screen.getByRole('status', { name: '' }).textContent).toContain('An administrator switched MCP off.');
+    expect(screen.queryByRole('button', { name: 'Create token' })).toBeNull();
+    expect(screen.queryByLabelText('Token name')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Revoke Claude Code' })).toBeTruthy();
   });
 });

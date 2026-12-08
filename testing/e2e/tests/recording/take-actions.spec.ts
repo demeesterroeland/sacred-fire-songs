@@ -42,7 +42,7 @@ test.beforeAll(async () => {
          (id, user_id, song_version_id, recording_name, storage_path, duration_seconds, is_public)
        VALUES ($1, $2, $3, $4, $5, 42, false)
        ON CONFLICT (id) DO UPDATE SET is_public = false, recording_name = EXCLUDED.recording_name`,
-      [IDS.take, member, IDS.version, TAKE, `e2e-take-actions/${IDS.take}.webm`]
+      [IDS.take, member, IDS.version, TAKE, `${member}/e2e-take-actions/${IDS.take}.webm`]
     );
   } finally {
     await client.end();

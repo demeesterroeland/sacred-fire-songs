@@ -2845,11 +2845,11 @@ Deliberately **not** exposed: recordings and takes, deleting songs, versions or 
 | 8.1.3 | #709 | `G1.3` Tokens | **[Implemented]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
 | 8.1.4 | #710 | `G2.1` Server | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
 | 8.1.5 | #711 | `G3.1` Read | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want my AI assistant to search and browse the songbook so that it can find songs by words, language, theme or songbook | 1 |
-| 8.1.6 | #712 | `G3.2` Read | **[Planned, not started]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
-| 8.1.7 | #713 | `G4.1` Library | **[Planned, not started]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
+| 8.1.6 | #712 | `G3.2` Read | **[Implemented]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
+| 8.1.7 | #713 | `G4.1` Library | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
 | 8.1.8 | — | `G5` Contribute | **[Planned, no issue yet]** As a Member, I want my AI assistant to create private song drafts and suggest song links so that I can add songs without typing them into the form | 2 |
-| 8.1.9 | — | `G6` Ops | **[Planned, no issue yet]** As an Admin, I want to list and revoke any token, switch MCP off globally and keep the usage log short so that I can stop misuse at once | 2 |
-| 8.1.10 | #916 | `G6` Docs | **[Implemented]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 1 |
+| 8.1.9 | #915 | `G6.1` Ops | **[Implemented, off without `MCP_ENABLED`]** As an Admin, I want to view and revoke any access token and switch MCP off globally so that I can respond to abuse | 1 |
+| 8.1.10 | #916 | `G6.2` Docs | **[Implemented]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 1 |
 | 8.1.11 | — | `G7` Later | **[Planned, no issue yet]** As a Member, I want my AI client to sign in with OAuth 2.1 instead of a pasted token so that connectors such as claude.ai and ChatGPT work without copying secrets | later |
 
 **Epic 8.1 acceptance criteria** (main scenarios from #681; every story issue holds its own):

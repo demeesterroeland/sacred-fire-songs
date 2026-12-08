@@ -37,10 +37,12 @@ const SCOPE_LABEL: Record<TokenScope, TranslationKey> = {
 interface Props {
   /** The member's tokens, newest first; null when they could not be loaded. */
   tokens: AccessToken[] | null;
+  /** An admin switched MCP off for everyone (Story 8.1.9, #915): nothing can be created. */
+  switchedOff?: boolean;
 }
 
 /** Settings → Access tokens (Story 8.1.2, #708): connect an AI assistant and cut it off again. */
-export default function AccessTokensSettings({ tokens }: Props) {
+export default function AccessTokensSettings({ tokens, switchedOff = false }: Props) {
   const { t } = useLocale();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -104,60 +106,66 @@ export default function AccessTokensSettings({ tokens }: Props) {
         <p className="text-meta text-fg-muted">{t("settings.tokens.intro")}</p>
       </div>
 
-      <form onSubmit={submit} className="space-y-5">
-        <div className="space-y-2">
-          <label htmlFor="token-name" className="text-meta font-semibold text-fg-muted">
-            {t("settings.tokens.name")}
-          </label>
-          <input
-            ref={nameInput}
-            id="token-name"
-            type="text"
-            value={name}
-            maxLength={TOKEN_NAME_MAX}
-            autoComplete="off"
-            placeholder={t("settings.tokens.namePlaceholder")}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full min-h-tap bg-surface border border-line-strong px-4 py-2.5 rounded-control text-body text-fg"
-          />
-        </div>
-
-        <fieldset className="space-y-1">
-          <legend className="text-meta font-semibold text-fg-muted">{t("settings.tokens.scopes")}</legend>
-          {OFFERED_SCOPES.map((scope) => (
-            <label key={scope} className="flex min-h-tap items-center gap-3 cursor-pointer">
-              <Checkbox
-                checked={scopes.includes(scope)}
-                onCheckedChange={(on) => toggleScope(scope, on === true)}
-                className="h-5 w-5 border-line-strong data-[state=checked]:bg-accent data-[state=checked]:text-on-accent"
-              />
-              <span className="text-body text-fg">
-                {t(SCOPE_LABEL[scope])} <code className="text-caption text-fg-muted">{scope}</code>
-              </span>
+      {switchedOff ? (
+        <p role="status" className="rounded-panel border border-line bg-surface p-4 text-body text-fg">
+          {t("settings.tokens.switchedOff")}
+        </p>
+      ) : (
+        <form onSubmit={submit} className="space-y-5">
+          <div className="space-y-2">
+            <label htmlFor="token-name" className="text-meta font-semibold text-fg-muted">
+              {t("settings.tokens.name")}
             </label>
-          ))}
-        </fieldset>
+            <input
+              ref={nameInput}
+              id="token-name"
+              type="text"
+              value={name}
+              maxLength={TOKEN_NAME_MAX}
+              autoComplete="off"
+              placeholder={t("settings.tokens.namePlaceholder")}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full min-h-tap bg-surface border border-line-strong px-4 py-2.5 rounded-control text-body text-fg"
+            />
+          </div>
 
-        <div className="space-y-2">
-          <p className="text-meta font-semibold text-fg-muted" aria-hidden="true">{t("settings.tokens.expiry")}</p>
-          <Segmented
-            aria-label={t("settings.tokens.expiry")}
-            options={EXPIRY_DAYS.map((d) => ({ value: String(d), label: t("settings.tokens.days", { count: d }) }))}
-            value={String(days)}
-            onChange={(value) => setDays(Number(value))}
-            className="w-fit"
-          />
-        </div>
+          <fieldset className="space-y-1">
+            <legend className="text-meta font-semibold text-fg-muted">{t("settings.tokens.scopes")}</legend>
+            {OFFERED_SCOPES.map((scope) => (
+              <label key={scope} className="flex min-h-tap items-center gap-3 cursor-pointer">
+                <Checkbox
+                  checked={scopes.includes(scope)}
+                  onCheckedChange={(on) => toggleScope(scope, on === true)}
+                  className="h-5 w-5 border-line-strong data-[state=checked]:bg-accent data-[state=checked]:text-on-accent"
+                />
+                <span className="text-body text-fg">
+                  {t(SCOPE_LABEL[scope])} <code className="text-caption text-fg-muted">{scope}</code>
+                </span>
+              </label>
+            ))}
+          </fieldset>
 
-        {error && (
-          <p role="alert" className="text-meta text-danger">{t(`settings.tokens.error.${error}`)}</p>
-        )}
+          <div className="space-y-2">
+            <p className="text-meta font-semibold text-fg-muted" aria-hidden="true">{t("settings.tokens.expiry")}</p>
+            <Segmented
+              aria-label={t("settings.tokens.expiry")}
+              options={EXPIRY_DAYS.map((d) => ({ value: String(d), label: t("settings.tokens.days", { count: d }) }))}
+              value={String(days)}
+              onChange={(value) => setDays(Number(value))}
+              className="w-fit"
+            />
+          </div>
 
-        <Button type="submit" disabled={!ready || pending} className="w-full sm:w-auto">
-          {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          {t("settings.tokens.create")}
-        </Button>
-      </form>
+          {error && (
+            <p role="alert" className="text-meta text-danger">{t(`settings.tokens.error.${error}`)}</p>
+          )}
+
+          <Button type="submit" disabled={!ready || pending} className="w-full sm:w-auto">
+            {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
+            {t("settings.tokens.create")}
+          </Button>
+        </form>
+      )}
 
       <hr className="border-line" />
 

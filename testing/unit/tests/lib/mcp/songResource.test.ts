@@ -43,6 +43,7 @@ describe('the resource sfs://songs/{id}', () => {
     const { resourceTemplates } = await client.listResourceTemplates();
     expect(resourceTemplates).toMatchObject([
       { name: 'song', uriTemplate: 'sfs://songs/{id}', mimeType: 'application/json' },
+      { name: 'song-version' },
     ]);
   });
 

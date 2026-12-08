@@ -49,8 +49,8 @@ test.beforeAll(async () => {
       client.query(
         `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, duration_seconds)
          VALUES ($1, $2, $3, $4, $5, 42)
-         ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, recording_name = EXCLUDED.recording_name`,
-        [id, user, IDS.version, name, `e2e-shared-takes/${id}.webm`]
+         ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, storage_path = EXCLUDED.storage_path, recording_name = EXCLUDED.recording_name`,
+        [id, user, IDS.version, name, `${user}/e2e-shared-takes/${id}.webm`]
       );
     await take(IDS.sharedTake, owner, SHARED_TAKE);
     await take(IDS.ownTake, member, OWN_TAKE);

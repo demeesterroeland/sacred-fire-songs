@@ -4,7 +4,7 @@ import AccountSettings from "@/components/account/settings/AccountSettings";
 import { parseSettingsTab } from "@/lib/account/settingsTabs";
 import { accountDeletionEnabled } from "@/lib/admin/scheduler";
 import { effectiveFeatures } from "@/lib/mcp/enabled";
-import { listAccessTokens } from "@/lib/tokens/serverQueries";
+import { fetchMcpSwitch, listAccessTokens } from "@/lib/tokens/serverQueries";
 
 export default async function SettingsPage({
   searchParams,
@@ -40,6 +40,9 @@ export default async function SettingsPage({
       })
     : [];
 
+  // Story 8.1.9 (#915): an unreadable switch counts as on here; the database still refuses a new token.
+  const mcpSwitchedOff = features.mcp && (await fetchMcpSwitch(supabase)) === false;
+
   return (
     <div className="flex-1 overflow-y-auto">
       <AccountSettings
@@ -48,6 +51,7 @@ export default async function SettingsPage({
         initialTab={initialTab}
         mcpEnabled={features.mcp}
         tokens={tokens}
+        mcpSwitchedOff={mcpSwitchedOff}
         deletionEnabled={accountDeletionEnabled()}
       />
     </div>

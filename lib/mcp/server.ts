@@ -2,9 +2,10 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import packageJson from '@/package.json';
 import type { McpCaller } from './auth';
 import { MCP_PROMPTS } from './prompts';
+import { answerOrProtocolError } from './protocolError';
 import { MCP_RESOURCES } from './resources';
 import { hasScope } from './scopes';
-import { readResource, runTool } from './toolResult';
+import { runTool } from './toolResult';
 import type { McpTool, McpToolContext } from './tools/tool';
 
 /** The MCP server for one request: it knows only what this caller's scopes allow. */
@@ -29,20 +30,25 @@ export function createMcpServer(caller: McpCaller, tools: readonly McpTool[], co
   }
   for (const resource of MCP_RESOURCES) {
     if (!hasScope(caller, resource.scope)) continue;
-    const { title, description, mimeType } = resource;
+    const { name, title, description, mimeType } = resource;
     server.registerResource(
-      resource.name,
+      name,
       new ResourceTemplate(resource.uriTemplate, { list: undefined }),
       { title, description, mimeType },
-      (uri, variables) => readResource(resource, uri, variables, caller, context)
+      (uri, variables) =>
+        answerOrProtocolError('resource', name, async () => ({
+          contents: [{ uri: uri.href, mimeType, text: await resource.read(variables, caller, context) }],
+        }))
     );
   }
   for (const prompt of MCP_PROMPTS) {
     if (!hasScope(caller, prompt.scope)) continue;
-    const { title, description, argsSchema } = prompt;
-    server.registerPrompt(prompt.name, { title, description, argsSchema }, (args) => ({
-      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(args) } }],
-    }));
+    const { name, title, description, argsSchema } = prompt;
+    server.registerPrompt(name, { title, description, argsSchema }, (args: unknown) =>
+      answerOrProtocolError('prompt', name, async () => ({
+        messages: [{ role: 'user' as const, content: { type: 'text' as const, text: await prompt.build(args, caller) } }],
+      }))
+    );
   }
   return server;
 }

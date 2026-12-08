@@ -347,46 +347,37 @@ export async function uploadRehearsalRecording(
   };
 }
 
-// 3. Delete recording file & database metadata (owner only)
-export async function deleteUserRecording(
-  recordingId: string,
-  storagePath: string
-): Promise<boolean> {
+// 3. Delete recording: the row first, then the file that row had (owner only).
+// The path comes from the deleted row, never from the caller. If the file cannot be removed, nothing
+// points at it any more and only the owner's own folder still holds it.
+export async function deleteUserRecording(recordingId: string): Promise<boolean> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return false;
 
-  // Verify ownership before deleting
-  const { data: rec } = await supabase
-    .from("user_recordings")
-    .select("user_id")
-    .eq("id", recordingId)
-    .maybeSingle();
-
-  if (!rec || rec.user_id !== user.id) {
-    console.error("[rehearsal] Unauthorized: only the owner can delete a recording");
-    return false;
-  }
-
-  // Delete from storage
-  const { error: storageError } = await supabase.storage
-    .from("rehearsals")
-    .remove([storagePath]);
-
-  if (storageError) {
-    console.error("[rehearsal] Error deleting audio file from storage:", storageError);
-  }
-
-  // Delete from database
-  const { error: dbError } = await supabase
+  const { data: deleted, error: dbError } = await supabase
     .from("user_recordings")
     .delete()
     .eq("id", recordingId)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("storage_path")
+    .maybeSingle();
 
   if (dbError) {
     console.error("[rehearsal] Error deleting recording metadata:", dbError);
     return false;
+  }
+  if (!deleted) {
+    console.error("[rehearsal] No recording of this member was deleted");
+    return false;
+  }
+
+  const { error: storageError } = await supabase.storage
+    .from("rehearsals")
+    .remove([deleted.storage_path]);
+
+  if (storageError) {
+    console.error("[rehearsal] Error deleting audio file from storage:", storageError);
   }
 
   return true;
