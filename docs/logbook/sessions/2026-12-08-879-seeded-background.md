@@ -12,6 +12,8 @@ The three Background steps of `song.feature` did nothing, so they passed on an e
 
 Three admin features use the same accounts step, so their `@seed` scenarios are checked too.
 
+The new scenarios run the same step functions, with the values read from `song.feature`, so they also notice when the steps do nothing again (review finding).
+
 Checked on a throwaway stack: with one category renamed, 13 scenarios fail on the Background with its name; with one account renamed, 64 do.
 
 ## Time
