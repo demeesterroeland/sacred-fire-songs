@@ -29,7 +29,8 @@ Extra steps for some tests:
 - **Cucumber scenario:** its steps go in `testing/bdd/steps/<domain>/` as `*.steps.ts`.
 - **pgTAP suite or database contract** (`testing/contracts/vitest/db/`): add the file name to the list in
   `testing/contracts/vitest/layout/db.test.ts`.
-- **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `testing/e2e/nightly-only.txt`.
+- **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `testing/e2e/nightly-only.txt`. A
+  `@smoke` test that runs on desktop works [without a database](#smoke-tests-work-without-a-database).
 - **`@e2e` scenario:** link it to its Playwright test ([rules](testing/test-rules.md#e2e-scenario-traceability)).
 
 `typecheck` does not cover `testing/` (see `tsconfig.json`); `lint` does.
@@ -148,7 +149,7 @@ npm run test:e2e:ui           # interactive mode
   `testing/e2e/.auth/`.
 - **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties the database
   that your database variables point at (the local one when they are not set). The clean-up after the run still deletes
-  test rows through `DATABASE_URL`. Keep remote specs read-only.
+  test rows through `DATABASE_URL`. A remote spec only reads, or removes what it created itself.
 - **Passwords there:** the environment needs the seeded accounts, with private passwords. `E2E_PASSWORD_ADMIN`,
   `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN` and `E2E_PASSWORD_MEMBER` tell the tests which password an account
   already has; they do not set it. A role without its own variable uses `NEXT_PUBLIC_DEV_TEST_PASSWORD`. Never use the
@@ -161,6 +162,18 @@ npm run test:e2e:ui           # interactive mode
   the job red.
 - `@headed` tests: `E2E_FORCE_HEADLESS=1` runs them headless, as CI does.
 - Error `Executable doesn't exist ... ffmpeg-linux`: run `npx playwright install ffmpeg`.
+
+### Smoke tests work without a database
+
+The `@smoke` tests also check a deployed site (`E2E_BASE_URL`), with the desktop project. The runner reaches the website
+there and not the database, so a desktop `@smoke` test uses the browser only ([rules](testing/test-rules.md#smoke-tests-and-a-deployed-site)).
+A check against the stored rows goes in a test without `@smoke`.
+
+Job `e2e` checks this on every pull request. It runs the desktop smoke tests with `DATABASE_URL` pointing at a closed
+port, so a test that needs the database fails there. The mobile smoke tests run apart, with the database: the
+phone-only audit (`testing/e2e/tests/a11y/audit.spec.ts`) seeds its rows and skips itself on desktop. The uploaded
+report has a `desktop` and a `mobile` folder. `testing/contracts/vitest/ci/e2eSmokeWithoutDatabase.test.ts` keeps the
+workflow this way.
 
 ## Performance
 
@@ -197,7 +210,7 @@ All workflows are in `.github/workflows/`.
 | `ci.yml` | `pipeline` | actionlint, shellcheck, bats, `test:bdd:ci-gate` | same |
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
-| `e2e.yml` | `e2e` | Playwright `@smoke` | PRs into `develop` and `main` |
+| `e2e.yml` | `e2e` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` and `main` |
 | `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | nightly, by hand, push to `develop` |
 | `e2e.yml` | `merge-reports` | one HTML report of the shards | after `e2e-full` |
 | `mutation-pr.yml` | `mutants-in-changed-lines` | mutation tests on changed lines, warning only | PRs into `develop` |
