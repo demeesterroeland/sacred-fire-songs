@@ -37,8 +37,13 @@ export default function KeepAccount({ account, token }: { account: Param; token:
         <AuthHeader
           icon={<UserCheck />}
           title={t(done ? 'auth.keepAccount.doneTitle' : 'auth.keepAccount.title')}
-          description={t(done ? 'auth.keepAccount.done' : 'auth.keepAccount.description')}
+          description={done ? undefined : t('auth.keepAccount.description')}
         />
+        {done && (
+          <div className="mb-6">
+            <AuthNotice tone="info">{t('auth.keepAccount.done')}</AuthNotice>
+          </div>
+        )}
         {code && (
           <div className="mb-6">
             <AuthNotice tone="error">{t(linkRefused ? 'auth.keepAccount.linkRefused' : accountDeletionErrorKey(code))}</AuthNotice>
