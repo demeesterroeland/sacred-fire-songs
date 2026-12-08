@@ -5,6 +5,8 @@
 - [x] Pull request job runs the desktop smoke tests without a database, mobile apart, report holds both (contract red, then green)
 - [x] Browser-only smoke tests for recording a take, playback across a drawer toggle and the guest song list (contract red, then green)
 - [x] The versions that check the database keep their scenario links and run in the full suite only
+- [x] Review findings: the recording smoke tests wait until their take is deleted, the download has content, the contract pins the exact commands
+- [x] Removed the playback test that only ran by hand against one environment (owner decision); the playback smoke test replaces it
 - [x] `TESTING.md`, test rules, design document and changelog fragment
 - [ ] Pull request job and full browser run green, owner review and merge
 
