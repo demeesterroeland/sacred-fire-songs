@@ -236,3 +236,33 @@ describe('get_song_version with transpose', () => {
     expect(text).toMatch(/Input validation error.*transpose/s);
   });
 });
+
+describe('get_song_version with a capo', () => {
+  const songWithCapo = (capo: number | null, content_chordpro = '[G]uno [C]dos [D]tres') =>
+    songWith(version(ORIGINAL_ID, { content_chordpro, capo }));
+
+  it.each([
+    ['a capo on a song without one: lower shapes', 0, { capo: 2 }, '[F]uno [Bb]dos [C]tres', 2, -2],
+    ['a key and a capo: the shapes to play in that key', 0, { capo: 2, transpose: 'A' }, '[G]uno [C]dos [D]tres', 2, 0],
+    ['no capo on a song written for one: higher shapes', 2, { capo: 0 }, '[A]uno [D]dos [E]tres', 0, 2],
+    ['transpose alone: the stored capo stays, as on the song page', 2, { transpose: 2 }, '[A]uno [D]dos [E]tres', 2, 2],
+    ['a sum of more than an octave', 7, { capo: 0, transpose: 11 }, '[Db]uno [Gb]dos [Ab]tres', 0, 6],
+  ])('%s', async (_name, stored, args, content, capo, semitones) => {
+    expect(await answerOf(args, songWithCapo(stored))).toMatchObject({ content, capo, semitones });
+  });
+
+  it('names the new fret in the {capo:} directive', async () => {
+    const answer = await answerOf({ capo: 4 }, songWithCapo(2, '{capo: 2}\n[G]uno'));
+    expect(answer).toMatchObject({ content: '{capo: 4}\n[F]uno', capo: 4, key: 'F' });
+  });
+
+  it('leaves the capo of a version without chords', async () => {
+    expect(await answerOf({ capo: 3 }, songWithCapo(null, 'Agua de luz'))).toMatchObject({ capo: 0, semitones: 0 });
+  });
+
+  it.each([[-1], [12], [1.5]])('refuses capo %s', async (capo) => {
+    const { isError, text } = await ask({ capo });
+    expect(isError).toBe(true);
+    expect(text).toMatch(/Input validation error.*capo/s);
+  });
+});
