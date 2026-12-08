@@ -1,40 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Given, When, Then, DataTable } from '@cucumber/cucumber';
+import { Given, When, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { parseChordProForDisplay } from '@/lib/chordUtils';
 import { parseChordPro } from '@/lib/chordProParsing';
 import type { SongBddWorld } from '../../support/world';
-
-// ---------------------------------------------------------------------------
-// Background Steps (No-op for offline @unit scenarios; wired for @seed in #265)
-// ---------------------------------------------------------------------------
-
-Given('the seeded test accounts exist', function (this: SongBddWorld, _dataTable: DataTable) {
-  // No-op in offline unit context; verified against database in @seed scenarios (#265)
-});
-
-Given(
-  'the category taxonomy exists with parents {string}, {string}, {string}, {string}, {string}, {string} and {string}',
-  function (
-    this: SongBddWorld,
-    _p1: string,
-    _p2: string,
-    _p3: string,
-    _p4: string,
-    _p5: string,
-    _p6: string,
-    _p7: string
-  ) {
-    // No-op in offline unit context; verified against database in @seed scenarios (#265)
-  }
-);
-
-Given(
-  'the database is seeded with the anchor songs and at least {int} songs in total',
-  function (this: SongBddWorld, _minCount: number) {
-    // No-op in offline unit context; verified against database in @seed scenarios (#265)
-  }
-);
 
 // ---------------------------------------------------------------------------
 // Rule: ChordPro content is parsed into title, author, key, capo and chord/lyric lines
