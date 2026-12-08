@@ -81,8 +81,22 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run @smoke E2E tests against local Supabase
-        run: npx playwright test --grep @smoke
+      # Both smoke runs below set E2E_REUSE_DB=1: the desktop run cannot reach the database to set it up itself.
+      - name: Seed the E2E data
+        run: node scripts/db/setup-test-db.mjs
+
+      # The smoke tests also run against a deployed site, desktop only, where the runner has no database (#898).
+      # So DATABASE_URL points at a closed port here. The app itself keeps its Supabase connection.
+      - name: Run desktop @smoke E2E tests without a database
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:1/postgres
+          E2E_REUSE_DB: '1'
+        run: npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed
+
+      - name: Run mobile @smoke E2E tests against local Supabase
+        env:
+          E2E_REUSE_DB: '1'
+        run: npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
