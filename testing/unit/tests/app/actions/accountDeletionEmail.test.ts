@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   later: [] as Array<() => Promise<void>>,
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: 'forged.example' }) }));
 vi.mock('next/server', () => ({ after: (work: () => Promise<void>) => mocks.later.push(work) }));
 vi.mock('@/lib/i18n/server', () => ({ getServerLocale: async () => mocks.locale }));
 vi.mock('@/lib/supabase/server', () => ({
@@ -40,6 +41,7 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_SECRET_KEY', 'key');
   vi.stubEnv('OPERATOR_NAME', 'Fire Circle');
   vi.stubEnv('OPERATOR_CONTACT_EMAIL', 'help@example.org');
+  vi.stubEnv('SITE_URL', 'https://songs.example.org/');
   mocks.userId = ME;
   mocks.locale = 'en';
   mocks.later.length = 0;
@@ -61,7 +63,6 @@ describe('e-mail about the deletion of an account', () => {
     for (const part of [
       'You asked to delete your account',
       'December 22, 2026',
-      'can undo the deletion until then',
       'Fire Circle, help@example.org',
       'without your name',
       'recordings you uploaded',
@@ -81,8 +82,41 @@ describe('e-mail about the deletion of an account', () => {
   it('leaves the contact line out when the operator has no e-mail address', async () => {
     vi.stubEnv('OPERATOR_CONTACT_EMAIL', '');
     const [mail] = await mailsAfterRequest(ME);
-    expect(mail?.text).toContain('Contact an admin');
+    expect(mail?.text).toContain('keep your account');
     expect(mail?.text).not.toContain('Fire Circle');
+  });
+
+  describe('button to keep the account', () => {
+    const LINK = /https:\/\/songs\.example\.org\/auth\/keep-account\?account=([0-9a-f-]{36})&token=([0-9a-f]{64})/;
+
+    it('is there for somebody who asked for it themselves, in the text version too', async () => {
+      const [mail] = await mailsAfterRequest(ME);
+      const [link, account] = mail?.text.match(LINK) ?? [];
+      expect(account).toBe(ME);
+      expect(mail?.html).toContain(`href="${link?.replace('&', '&amp;')}"`);
+      expect(mail?.html).toContain('>Keep my account</a>');
+      expect(mail?.text).not.toContain('Contact an admin before');
+    });
+
+    it('has another token for another request: an old e-mail stops working', async () => {
+      const [first] = await mailsAfterRequest(ME);
+      mocks.later.length = 0;
+      mocks.send.mockClear();
+      mocks.request.mockResolvedValue({ ok: true, deleteAfter: '2026-12-23T10:00:00Z' });
+      const [second] = await mailsAfterRequest(ME);
+      expect(first?.text.match(LINK)?.[2]).toBeTruthy();
+      expect(second?.text.match(LINK)?.[2]).not.toBe(first?.text.match(LINK)?.[2]);
+    });
+
+    it.each([
+      ['an admin asked for it', OTHER, 'https://songs.example.org'],
+      ['the site address is not set', ME, ''],
+    ])('is not there when %s: then an admin can undo it', async (_why, target, siteUrl) => {
+      vi.stubEnv('SITE_URL', siteUrl);
+      const [mail] = await mailsAfterRequest(target);
+      expect(`${mail?.text}${mail?.html}`).not.toMatch(/keep-account|forged/);
+      expect(mail?.text).toContain('An admin can undo the deletion until then');
+    });
   });
 
   it.each(SUPPORTED_LOCALES.map((l) => [l]))('writes to a member in their own language (%s)', async (locale: Locale) => {
