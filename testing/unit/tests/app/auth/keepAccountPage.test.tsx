@@ -53,6 +53,8 @@ describe('/auth/keep-account', () => {
     tap();
     expect(await screen.findByRole('heading', { name: 'You keep your account' })).toBeTruthy();
     expect(keep).toHaveBeenCalledExactlyOnceWith('a1', 't1');
+    // Said aloud too: the button that had the focus is gone.
+    expect(screen.getByRole('status').textContent).toBe('The deletion is undone. You can sign in again.');
     expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/auth/login');
     expect(screen.queryByRole('button', { name: 'Keep my account' })).toBeNull();
   });
