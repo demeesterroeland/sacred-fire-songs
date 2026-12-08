@@ -79,6 +79,7 @@ export const TABLE_COLUMNS: Record<string, string[]> = {
     'shared_with_user_id',
     'created_at',
   ],
+  account_deletions: ['user_id', 'requested_by', 'by_member', 'requested_at', 'delete_after', 'was_suspended', 'started_at'],
   admin_audit_log: ['id', 'actor_id', 'target_user_id', 'action', 'details', 'created_at'],
 };
 
