@@ -54,3 +54,30 @@ Feature: An AI assistant reads and builds my playlists and favourites
     When the client creates the playlist "Saturday circle"
     Then the call is refused for its scope
     And I have no playlist
+
+  @seed @mcp-library
+  Scenario: Build a playlist
+    Given a library member whose client has the scopes "library:write"
+    And the songs "Agua, Fuego, Tierra" exist
+    When the client creates the playlist "Saturday circle"
+    And the client adds "Agua, Fuego, Tierra" to "Saturday circle"
+    Then it gets the songs "Agua, Fuego, Tierra" in that order
+    And I have a private playlist "Saturday circle" holding "Agua, Fuego, Tierra"
+    And the answer links to the playlist "Saturday circle"
+
+  @seed @mcp-library
+  Scenario: No duplicates
+    Given a library member whose client has the scopes "library:write"
+    And my playlist "Saturday circle" holds the songs "Agua"
+    And the songs "Fuego" exist
+    When the client adds "Agua, Fuego, Fuego" to "Saturday circle"
+    Then I have a private playlist "Saturday circle" holding "Agua, Fuego"
+
+  @seed @mcp-library
+  Scenario: A song that is not there adds nothing
+    Given a library member whose client has the scopes "library:write"
+    And my playlist "Saturday circle" holds the songs "Agua"
+    And the songs "Fuego" exist
+    When the client adds "Fuego" and an unknown song to "Saturday circle"
+    Then the tool answers "not found: song"
+    And I have a private playlist "Saturday circle" holding "Agua"

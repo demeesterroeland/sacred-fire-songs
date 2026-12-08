@@ -264,3 +264,44 @@ Then('the call is refused for its scope', function (this: object) {
 Then('I have no playlist', async function (this: object) {
   assert.deepEqual(await myPlaylists(st(this)), []);
 });
+
+// ---- add_to_playlist ------------------------------------------------------------------------------------------------
+
+Given('the songs {string} exist', async function (this: object, titles: string) {
+  for (const title of names(titles)) await song(st(this), title);
+});
+
+const songIds = (s: LibraryState, titles: string) => names(titles).map((title) => s.songs.get(title)!);
+
+/** Calls a tool that changes the songs of one of the scenario's playlists. */
+const change = (s: LibraryState, tool: string, name: string, song_ids: string[]) =>
+  call(s, tool, { playlist_id: s.playlists.get(name), song_ids });
+
+When('the client adds {string} to {string}', async function (this: object, titles: string, name: string) {
+  const s = st(this);
+  await change(s, 'add_to_playlist', name, songIds(s, titles));
+});
+
+When('the client adds {string} and an unknown song to {string}', async function (this: object, titles: string, name: string) {
+  const s = st(this);
+  await change(s, 'add_to_playlist', name, [...songIds(s, titles), randomUUID()]);
+});
+
+/** The titles in the playlist, as the database holds them. */
+const storedSongs = async (s: LibraryState, name: string) =>
+  (
+    await db<{ title: string }>(
+      `SELECT c.title FROM public.playlist_items i
+         JOIN public.song_versions v ON v.id = i.song_version_id
+         JOIN public.compositions c ON c.id = v.composition_id
+        WHERE i.playlist_id = $1 ORDER BY i.order_index, i.created_at`,
+      [s.playlists.get(name)]
+    )
+  ).map((row) => row.title);
+
+Then('I have a private playlist {string} holding {string}', async function (this: object, name: string, titles: string) {
+  const s = st(this);
+  const mine = (await myPlaylists(s)).find((row) => row.title === name);
+  assert.equal(mine?.is_public, false);
+  assert.deepEqual(await storedSongs(s, name), names(titles));
+});
