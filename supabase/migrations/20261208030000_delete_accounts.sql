@@ -1,7 +1,7 @@
 -- Story 3.6.14 (#912): delete a user account, by an admin or by the member.
 --
 -- 1. A request blocks the account at once (a suspension, Story 3.6.3) and sets a date 14 days ahead.
--- 2. Until that date an admin can undo it.
+-- 2. Until that date an admin can undo it, and a member who asked for it themselves, with the link in their e-mail.
 -- 3. After that date the server removes the person's files and then calls fn_finish_account_deletion, which does
 --    everything in the database in one transaction.
 
@@ -87,7 +87,8 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_request_account_deletion(uuid, text) FROM PUBLIC, anon, service_role;
 GRANT EXECUTE ON FUNCTION public.fn_request_account_deletion(uuid, text) TO authenticated;
 
--- Undo a deletion that has not started yet. Admins only: the member cannot sign in.
+-- Undo a deletion that has not started yet: an admin, or the server for a member who asked for it themselves (they
+-- cannot sign in, so the server has checked the link in their e-mail). What an admin asked for, only an admin undoes.
 CREATE FUNCTION public.fn_cancel_account_deletion(p_target uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -95,10 +96,11 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
+  v_by_server boolean := auth.uid() IS NULL AND coalesce(auth.role() = 'service_role', false);
   v_deletion public.account_deletions%ROWTYPE;
 BEGIN
   PERFORM public.fn_refuse_pat_session();
-  IF NOT public.fn_is_admin() THEN
+  IF NOT v_by_server AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
   END IF;
 
@@ -107,6 +109,9 @@ BEGIN
   SELECT * INTO v_deletion FROM public.account_deletions d WHERE d.user_id = p_target FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'This account is not being deleted' USING ERRCODE = 'P0002', HINT = 'not_requested';
+  END IF;
+  IF v_by_server AND NOT v_deletion.by_member THEN
+    RAISE EXCEPTION 'Only admins can undo this deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
   END IF;
   IF v_deletion.started_at IS NOT NULL THEN
     RAISE EXCEPTION 'The deletion has already started' USING ERRCODE = 'P0001', HINT = 'started';
@@ -121,12 +126,12 @@ BEGIN
   END IF;
 
   INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
-  VALUES (auth.uid(), p_target, 'account_deletion_cancelled');
+  VALUES (coalesce(auth.uid(), p_target), p_target, 'account_deletion_cancelled');
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(uuid) FROM PUBLIC, anon, service_role;
-GRANT EXECUTE ON FUNCTION public.fn_cancel_account_deletion(uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fn_cancel_account_deletion(uuid) TO authenticated, service_role;
 
 -- An account that is being deleted stays blocked: the undo above is the only way back.
 CREATE FUNCTION public.fn_guard_deletion_pending()

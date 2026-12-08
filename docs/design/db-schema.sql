@@ -662,10 +662,11 @@ CREATE FUNCTION public.fn_cancel_account_deletion(p_target uuid) RETURNS void
     SET search_path TO ''
     AS $$
 DECLARE
+  v_by_server boolean := auth.uid() IS NULL AND coalesce(auth.role() = 'service_role', false);
   v_deletion public.account_deletions%ROWTYPE;
 BEGIN
   PERFORM public.fn_refuse_pat_session();
-  IF NOT public.fn_is_admin() THEN
+  IF NOT v_by_server AND NOT public.fn_is_admin() THEN
     RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
   END IF;
 
@@ -674,6 +675,9 @@ BEGIN
   SELECT * INTO v_deletion FROM public.account_deletions d WHERE d.user_id = p_target FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'This account is not being deleted' USING ERRCODE = 'P0002', HINT = 'not_requested';
+  END IF;
+  IF v_by_server AND NOT v_deletion.by_member THEN
+    RAISE EXCEPTION 'Only admins can undo this deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
   END IF;
   IF v_deletion.started_at IS NOT NULL THEN
     RAISE EXCEPTION 'The deletion has already started' USING ERRCODE = 'P0001', HINT = 'started';
@@ -688,12 +692,13 @@ BEGIN
   END IF;
 
   INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
-  VALUES (auth.uid(), p_target, 'account_deletion_cancelled');
+  VALUES (coalesce(auth.uid(), p_target), p_target, 'account_deletion_cancelled');
 END;
 $$;
 
 REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_catalog_edits_export()
