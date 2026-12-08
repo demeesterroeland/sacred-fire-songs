@@ -47,6 +47,12 @@ describe('Chore 10.1.10 (#730): unified test reports', () => {
     expect(config).toContain("outputFolder: 'reports/playwright/html'");
   });
 
+  it('writes the browser performance results into the unified reports folder', () => {
+    const spec = read('testing/e2e/tests/performance/performance.spec.ts');
+
+    expect(spec.match(/const resultsDir = '([^']+)'/)?.[1]).toBe('reports/performance/browser');
+  });
+
   it('directs Cucumber formatters into reports/cucumber', () => {
     const cucumber = JSON.parse(read('cucumber.json')) as {
       default?: { format?: string[] };
