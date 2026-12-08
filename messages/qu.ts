@@ -1543,6 +1543,11 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Kay cuentaqa manam qichukuchkanchu.",
   "deletion.error.confirmation": "Kayqa manam cuentapa correo direccionninchu.",
   "auth.notice.accountDeletion": "Cuentaykiqa harkasqa kachkan, 14 punchawpi qichusqa kanqa. Yuyayniykita tikraspaykiqa, kamachiqwan rimay.",
+  "auth.keepAccount.title": "¿Cuentaykita waqaychankichu?",
+  "auth.keepAccount.description": "Cuentaykita qichuyta mañakurqanki. Waqaychaptiykiqa qichuyqa kutichisqa kanqa, hinaptin yapamanta yaykuyta atinki.",
+  "auth.keepAccount.doneTitle": "Cuentaykiqa waqaychasqa",
+  "auth.keepAccount.done": "Qichuyqa kutichisqaña. Yapamanta yaykuyta atinki.",
+  "auth.keepAccount.linkRefused": "Kay linkqa manañam llamkanchu. Ichapas cuentaykiqa kutichisqaña: yaykuyta munay. Mana atispaykiqa, huk adminwan rimay.",
   "admin.audit.deletionRequested": "{actor} kay cuentata qichunankupaq mañakurqan.",
   "admin.audit.deletionCancelled": "{actor} kay cuentapa qichuyninta kutichirqan.",
 };

@@ -1535,6 +1535,11 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Dit account wordt niet verwijderd.",
   "deletion.error.confirmation": "Dit is niet het e-mailadres van het account.",
   "auth.notice.accountDeletion": "Je account is geblokkeerd en wordt over 14 dagen verwijderd. Neem contact op met een beheerder als je je bedenkt.",
+  "auth.keepAccount.title": "Je account houden?",
+  "auth.keepAccount.description": "Je hebt gevraagd om je account te verwijderen. Als je het houdt, wordt de verwijdering ongedaan gemaakt en kun je weer inloggen.",
+  "auth.keepAccount.doneTitle": "Je houdt je account",
+  "auth.keepAccount.done": "De verwijdering is ongedaan gemaakt. Je kunt weer inloggen.",
+  "auth.keepAccount.linkRefused": "Deze link werkt niet meer. Misschien is je account al hersteld: probeer in te loggen. Lukt dat niet, neem dan contact op met een beheerder.",
   "admin.audit.deletionRequested": "{actor} heeft gevraagd dit account te verwijderen.",
   "admin.audit.deletionCancelled": "{actor} heeft de verwijdering van dit account ongedaan gemaakt.",
 };

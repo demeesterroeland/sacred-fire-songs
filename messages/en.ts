@@ -1534,6 +1534,11 @@ const en = {
   "deletion.error.notRequested": "This account is not being deleted.",
   "deletion.error.confirmation": "This is not the e-mail address of the account.",
   "auth.notice.accountDeletion": "Your account is blocked and will be deleted in 14 days. Contact an admin if you change your mind.",
+  "auth.keepAccount.title": "Keep your account?",
+  "auth.keepAccount.description": "You asked to delete your account. If you keep it, the deletion is undone and you can sign in again.",
+  "auth.keepAccount.doneTitle": "You keep your account",
+  "auth.keepAccount.done": "The deletion is undone. You can sign in again.",
+  "auth.keepAccount.linkRefused": "This link no longer works. Maybe your account is already back: try to sign in. If that does not work, contact an admin.",
   "admin.audit.deletionRequested": "{actor} asked to delete this account.",
   "admin.audit.deletionCancelled": "{actor} undid the deletion of this account.",
 } as const;

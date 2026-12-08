@@ -1538,6 +1538,11 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Этот аккаунт не удаляется.",
   "deletion.error.confirmation": "Это не адрес почты этого аккаунта.",
   "auth.notice.accountDeletion": "Ваш аккаунт заблокирован и будет удалён через 14 дней. Если передумаете, обратитесь к администратору.",
+  "auth.keepAccount.title": "Сохранить аккаунт?",
+  "auth.keepAccount.description": "Поступил твой запрос на удаление аккаунта. Если сохранить аккаунт, удаление отменится и можно будет снова войти.",
+  "auth.keepAccount.doneTitle": "Аккаунт сохранён",
+  "auth.keepAccount.done": "Удаление отменено. Можно снова войти.",
+  "auth.keepAccount.linkRefused": "Эта ссылка больше не работает. Возможно, аккаунт уже восстановлен: попробуй войти. Если не получится, свяжись с администратором.",
   "admin.audit.deletionRequested": "{actor}: запрос на удаление этого аккаунта.",
   "admin.audit.deletionCancelled": "{actor}: удаление этого аккаунта отменено.",
 };

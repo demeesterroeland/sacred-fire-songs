@@ -1536,6 +1536,11 @@ const it: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Questo account non è in eliminazione.",
   "deletion.error.confirmation": "Questo non è l'indirizzo email dell'account.",
   "auth.notice.accountDeletion": "Il tuo account è bloccato e verrà eliminato tra 14 giorni. Contatta un amministratore se cambi idea.",
+  "auth.keepAccount.title": "Tenere il tuo account?",
+  "auth.keepAccount.description": "Hai chiesto di eliminare il tuo account. Se lo tieni, l’eliminazione viene annullata e puoi accedere di nuovo.",
+  "auth.keepAccount.doneTitle": "Tieni il tuo account",
+  "auth.keepAccount.done": "L’eliminazione è stata annullata. Puoi accedere di nuovo.",
+  "auth.keepAccount.linkRefused": "Questo link non funziona più. Forse il tuo account è già ripristinato: prova ad accedere. Se non funziona, contatta un amministratore.",
   "admin.audit.deletionRequested": "{actor} ha chiesto di eliminare questo account.",
   "admin.audit.deletionCancelled": "{actor} ha annullato l'eliminazione di questo account.",
 };

@@ -1535,6 +1535,11 @@ const pt: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Esta conta não está sendo excluída.",
   "deletion.error.confirmation": "Este não é o endereço de e-mail da conta.",
   "auth.notice.accountDeletion": "A sua conta está bloqueada e será excluída em 14 dias. Contate um administrador se mudar de ideia.",
+  "auth.keepAccount.title": "Manter a sua conta?",
+  "auth.keepAccount.description": "Você pediu para excluir a sua conta. Se a mantiver, a exclusão é desfeita e você pode entrar de novo.",
+  "auth.keepAccount.doneTitle": "Você mantém a sua conta",
+  "auth.keepAccount.done": "A exclusão foi desfeita. Você pode entrar de novo.",
+  "auth.keepAccount.linkRefused": "Este link não funciona mais. Talvez a sua conta já tenha sido restaurada: tente entrar. Se não funcionar, fale com um administrador.",
   "admin.audit.deletionRequested": "{actor} pediu a exclusão desta conta.",
   "admin.audit.deletionCancelled": "{actor} desfez a exclusão desta conta.",
 };

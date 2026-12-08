@@ -1536,6 +1536,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   "deletion.error.notRequested": "Ce compte n'est pas en cours de suppression.",
   "deletion.error.confirmation": "Ce n'est pas l'adresse e-mail du compte.",
   "auth.notice.accountDeletion": "Votre compte est bloqué et sera supprimé dans 14 jours. Contactez un administrateur si vous changez d'avis.",
+  "auth.keepAccount.title": "Garder ton compte ?",
+  "auth.keepAccount.description": "Tu as demandé la suppression de ton compte. Si tu le gardes, la suppression est annulée et tu peux te reconnecter.",
+  "auth.keepAccount.doneTitle": "Tu gardes ton compte",
+  "auth.keepAccount.done": "La suppression est annulée. Tu peux te reconnecter.",
+  "auth.keepAccount.linkRefused": "Ce lien ne fonctionne plus. Ton compte est peut-être déjà rétabli : essaie de te connecter. Si cela ne marche pas, contacte un administrateur.",
   "admin.audit.deletionRequested": "{actor} a demandé la suppression de ce compte.",
   "admin.audit.deletionCancelled": "{actor} a annulé la suppression de ce compte.",
 };
