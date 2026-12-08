@@ -713,6 +713,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.error': "Manan tokenta qichuyta atirqanchu. Yapamanta ruway.",
   'settings.tokens.connect.heading': "Imaynatan t'inkina",
   'settings.tokens.connect.body': "IA clientiykipi karu MCP servidorta kay direccionwan yapay, tokenniykitataq kay headerpi apachiy.",
+  'settings.tokens.connect.guide': "Claude Code, Cursor, Claude Desktop nisqakunata churanapaq yanapay (inglés simipi)",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Rikuchina suti',

@@ -708,6 +708,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.error': "No se pudo revocar el token. Inténtalo de nuevo.",
   'settings.tokens.connect.heading': "Cómo conectar",
   'settings.tokens.connect.body': "Añade en tu cliente de IA un servidor MCP remoto con esta dirección y envía tu token en esta cabecera.",
+  'settings.tokens.connect.guide': "Guía de configuración para Claude Code, Cursor y Claude Desktop (en inglés)",
 
   'settings.profile.heading': 'Perfil',
   'settings.profile.displayName': 'Nombre visible',

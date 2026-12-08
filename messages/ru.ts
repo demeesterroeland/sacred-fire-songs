@@ -711,6 +711,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.error': "Не удалось отозвать токен. Попробуйте ещё раз.",
   'settings.tokens.connect.heading': "Как подключиться",
   'settings.tokens.connect.body': "Добавьте в ИИ-клиенте удалённый MCP-сервер с этим адресом и передавайте токен в этом заголовке.",
+  'settings.tokens.connect.guide': "Инструкция по настройке Claude Code, Cursor и Claude Desktop (на английском)",
 
   'settings.profile.heading': 'Профиль',
   'settings.profile.displayName': 'Отображаемое имя',
