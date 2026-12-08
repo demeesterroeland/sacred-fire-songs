@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Story 8.1.2 (#708): Settings → Access tokens. Create, one-time reveal, list, revoke.
+import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DICTIONARIES, interpolate } from '@/lib/i18n';
@@ -216,5 +217,15 @@ describe('how to connect', () => {
     expect(screen.getByRole('heading', { name: 'How to connect' })).toBeTruthy();
     expect(screen.getByText(`${window.location.origin}/api/mcp`)).toBeTruthy();
     expect(screen.getByText('Authorization: Bearer <your-token>')).toBeTruthy();
+  });
+
+  it('links to the client set-up guide, in a new tab (#916)', async () => {
+    await renderSettings();
+    const link = screen.getByRole('link', { name: /Claude Code, Cursor and Claude Desktop/ });
+    const path = 'docs/guides/mcp-client-setup.md';
+    expect(link.getAttribute('href')).toBe(`https://github.com/demeesterroeland/sacred-fire-songs/blob/main/${path}`);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(existsSync(path), 'the linked guide must exist in this repository').toBe(true);
   });
 });
