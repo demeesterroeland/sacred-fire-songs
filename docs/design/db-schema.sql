@@ -1231,6 +1231,26 @@ BEGIN
    WHERE user_id <> p_user_id
      AND (singer_profile_id = p_user_id OR lower(btrim(singer_email)) = v_email);
 
+  -- Messages to others: without the name. "This singer has an account now" is no longer true, so it goes.
+  DELETE FROM public.notifications WHERE actor_id = p_user_id AND type = 'credited_singer_linked';
+  UPDATE public.notifications SET metadata = metadata - 'actor_name' - 'reviewer_name' WHERE actor_id = p_user_id;
+
+  -- The audit log keeps that something happened, not to whom: older entries can hold the address or a reason.
+  UPDATE public.admin_audit_log SET details = '{}'::jsonb WHERE target_user_id = p_user_id;
+  INSERT INTO public.admin_audit_log (actor_id, action, details)
+  VALUES (
+    CASE WHEN NOT v_deletion.by_member THEN v_deletion.requested_by END,
+    'account_deleted',
+    jsonb_build_object('by_member', v_deletion.by_member)
+  );
+
+  -- The log of the sign-in service holds the address in every entry.
+  DELETE FROM auth.audit_log_entries e
+   WHERE e.payload->>'actor_id' = p_user_id::text
+      OR e.payload->'traits'->>'user_id' = p_user_id::text
+      OR lower(e.payload->>'actor_username') = v_email
+      OR lower(e.payload->'traits'->>'user_email') = v_email;
+
   -- The profile and everything that belongs to it goes with the sign-in account.
   DELETE FROM auth.users WHERE id = p_user_id;
   RETURN true;
