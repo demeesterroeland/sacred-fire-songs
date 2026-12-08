@@ -15,6 +15,21 @@ function refusal(open: () => unknown): string {
   return 'not refused';
 }
 
+describe('a pool for a database on this machine (#907)', () => {
+  it('is not made for another host', () => {
+    const message = refusal(() => database.localPool({ connectionString: REMOTE, max: 2 }));
+    expect(message).toContain('Refusing to connect to this database: db.example.com is not local');
+    expect(message).not.toContain('top-secret');
+  });
+
+  it('is made for this machine, with its options, and has no connection yet', async () => {
+    const pool = database.localPool({ connectionString: LOCAL, max: 7 });
+    expect(pool.options.max).toBe(7);
+    expect(pool.totalCount).toBe(0);
+    await pool.end();
+  });
+});
+
 describe('a client for a database on this machine (#907)', () => {
   it.each([
     ['in the address', { connectionString: REMOTE }],
