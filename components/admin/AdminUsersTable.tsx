@@ -14,7 +14,7 @@ import {
   type AdminRoleFilter,
   type AdminUserSort,
 } from '@/lib/admin/userOverview';
-import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
+import { ActivityStatusBadge, DeletionBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
 import { WickSelect, type WickSelectOption } from '@/components/common/ui/WickSelect';
 import { roleFilterAccent } from '@/lib/admin/roleColors';
 import InviteUserDialog from './InviteUserDialog';
@@ -236,7 +236,7 @@ export default function AdminUsersTable({ initialUsers }: AdminUsersTableProps) 
                           {displayName}
                         </span>
                         <RoleBadge role={user.role} />
-                        {user.status === 'suspended' && <SuspendedBadge />}
+                        {user.deletion_planned ? <DeletionBadge /> : user.status === 'suspended' && <SuspendedBadge />}
                       </div>
                       <div className="text-xs text-fg-muted truncate">
                         {user.email}
