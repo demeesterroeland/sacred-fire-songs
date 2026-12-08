@@ -95,9 +95,8 @@ function contentIn(format: SongFormat, chordPro: string, hasChords: boolean): st
   return plainText(sungText(chordPro), { chords: false, lyricsOnly: true });
 }
 
-/** How far to move the chords: the number itself, or the way from the key of the version to the key asked. */
-function semitonesFor(transpose: number | string, key: string | null): number {
-  if (typeof transpose === 'number') return transpose;
+/** The way from the key the chords of the version are written in to the key asked. */
+function semitonesToKey(transpose: string, key: string | null): number {
   const from = key ? readKey(key) : null;
   const to = readKey(transpose);
   if (!from || !to) throw toolInvalidInput('this version has no key to start from; give transpose in semitones');
@@ -107,6 +106,16 @@ function semitonesFor(transpose: number | string, key: string | null): number {
     throw toolInvalidInput(`the version is in ${key}, a ${mode} key; give a ${mode} key such as ${example}`);
   }
   return semitonesBetween(from.pitch, to.pitch);
+}
+
+/**
+ * How far to move the chords. A key asked is the key to hear, so the shapes are that key less the fret of the capo,
+ * whatever fret the version was written for. Semitones move the sound from what it is now, and another fret then moves
+ * the shapes the other way.
+ */
+function shapeShift(transpose: number | string, key: string | null, storedCapo: number, capo: number): number {
+  const shift = typeof transpose === 'number' ? transpose + storedCapo - capo : semitonesToKey(transpose, key) - capo;
+  return shift % 12 || 0;
 }
 
 /** The shift of the song page on this text; `{key:}` directives move with the chords, as in the PDF export. */
@@ -125,7 +134,7 @@ function withCapo(content: string, capo: number): string {
 
 export type RenderOptions = {
   format?: SongFormat;
-  /** Semitones, or the key to move to. */
+  /** Semitones, or the key to hear it in. */
   transpose?: number | string;
   /** The fret to put the capo on; the chords become the shapes that sound the same there. */
   capo?: number;
@@ -139,8 +148,7 @@ export function renderSong(version: RenderableVersion, options: RenderOptions = 
   const storedCapo = version.capo ?? 0;
   // Without chords there is nothing to move (the song page offers no transpose either).
   const capo = hasChords ? (options.capo ?? storedCapo) : storedCapo;
-  // The key asked moves the song; another fret then moves the shapes the other way, so the sound stays.
-  const semitones = hasChords ? (semitonesFor(transpose, key) + storedCapo - capo) % 12 || 0 : 0;
+  const semitones = hasChords ? shapeShift(transpose, key, storedCapo, capo) : 0;
   let chordPro = transposed(convertChordsOverLyricsToChordPro(stored), semitones, version.key);
   if (capo !== storedCapo) chordPro = withCapo(chordPro, capo);
   return {

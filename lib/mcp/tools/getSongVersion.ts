@@ -21,14 +21,18 @@ export const getSongVersion = defineTool({
     transpose: z
       .union([z.number().int().min(MIN_SEMITONES).max(MAX_SEMITONES), z.string().regex(TARGET_KEY)])
       .optional()
-      .describe('Semitones (-11 to 11), or the key to play in, such as "A" or "F#m". The stored song does not change.'),
+      .describe(
+        'Semitones (-11 to 11) to move the sound, or the key it has to sound in, such as "A" or "F#m". With a capo (the one asked, else the stored one) the chords are the shapes for that fret, so the "key" in the answer is that many semitones below the key asked. The stored song does not change.'
+      ),
     capo: z
       .number()
       .int()
       .min(0)
       .max(11)
       .optional()
-      .describe('Fret for a capo (0 for none): the chords become the shapes to play there, with the same sound.'),
+      .describe(
+        'Fret for a capo (0 for none); leave out to keep the stored one. The chords become the shapes to play there, with the same sound.'
+      ),
   }),
   async run({ id, versionId, format, transpose, capo }, { supabase }) {
     const { song, version } = await readSongVersion(supabase, id, versionId);
