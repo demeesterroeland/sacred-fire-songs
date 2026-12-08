@@ -14,7 +14,8 @@ import fr from '../../../../messages/fr';
 import pt from '../../../../messages/pt';
 
 Given('the unfinished features are switched off', function () {
-  assert.equal(Object.values(FEATURES).some(Boolean), false);
+  // `mcp` is finished (#710); what keeps it off by default is the server env MCP_ENABLED.
+  assert.equal(Object.values({ ...FEATURES, mcp: false }).some(Boolean), false);
 });
 
 Then('the Settings tabs are Profile, Security and Preferences', function () {

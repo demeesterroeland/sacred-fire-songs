@@ -5,6 +5,7 @@
  * switch (Story 6.2.13, #516): the translations follow the song's row-level security, so guests get those of public
  * songs only.
  */
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { VERSION_SOURCES_SELECT } from '@/lib/songs/versionSources';
 
 export const SONG_SELECT = `
@@ -46,6 +47,10 @@ export const SONG_SELECT = `
             )
           )
         `;
+
+/** One song with the rights of `supabase`'s session: no row when it does not exist or row-level security hides it. */
+export const songByIdQuery = (supabase: SupabaseClient, id: string) =>
+  supabase.from('compositions').select(SONG_SELECT).eq('id', id).maybeSingle();
 
 /**
  * The select of the edit page (`app/songs/[id]/edit/page.tsx`): one song with every version, the sources of each

@@ -475,6 +475,21 @@ describe('the minted JWT never leaves the server (#709)', () => {
     expect(scopeError.code).toBe('insufficient_scope');
   });
 
+  it('logs the name of a session client error, never its message (#710)', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { deps } = fixture({
+        createTokenClient: (jwt) => {
+          throw new TypeError(`invalid session ${jwt}`);
+        },
+      });
+      await refusal(authenticateMcpRequest(withToken(), deps));
+      expect(log.mock.calls).toEqual([['[mcp] session client failed', 'TypeError']]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('gives the default token client no auth API, so the JWT cannot reach /auth/v1', () => {
     const env = { ...process.env };
     try {
