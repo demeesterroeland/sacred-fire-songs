@@ -1,5 +1,6 @@
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadWorkflow, readRepoFile, type WorkflowStep } from '../../../support/workflowContract';
+import { loadWorkflow, readRepoFile, repoFileExists, type WorkflowStep } from '../../../support/workflowContract';
 
 // #898: the `@smoke` tests also run against a deployed site, where the runner reaches the website and not the database.
 // That run uses the desktop project. So the pull request job runs the desktop smoke tests without a database.
@@ -68,5 +69,39 @@ describe('the uploaded report holds both smoke runs (#898)', () => {
     expect(upload?.with?.path).toBe('reports/playwright/html/');
     expect(upload?.if).toBe('${{ !cancelled() }}');
     expect(folders).toEqual(['reports/playwright/html/desktop', 'reports/playwright/html/mobile']);
+  });
+});
+
+const DATABASE_CODE = /^(pg|@supabase\/supabase-js)$|\/fixtures\/(database|parkedTakes|songList)$/;
+
+/** Every module a file imports, followed through its relative imports. */
+function importsOf(file: string, seen = new Set<string>()): string[] {
+  return [...readRepoFile(file).matchAll(/(?:from|import)\s*\(?\s*'([^'\n]+)'/g)].flatMap(([, specifier]) => {
+    if (!specifier.startsWith('.')) return [specifier];
+    const target = path.posix.join(path.posix.dirname(file), specifier);
+    if (seen.has(target) || !repoFileExists(`${target}.ts`)) return [target];
+    seen.add(target);
+    return [target, ...importsOf(`${target}.ts`, seen)];
+  });
+}
+
+const databaseCodeIn = (file: string) => importsOf(file).filter((module) => DATABASE_CODE.test(module));
+
+// A journey, the spec that holds its browser-only smoke test and words from that test's title.
+const BROWSER_ONLY: [string, string, string][] = [
+  ['recording a take, then playing, downloading and deleting it', 'testing/e2e/tests/recording/record-play-delete.spec.ts', 'records a take'],
+];
+
+describe('the journeys that a deployed site must pass need only the browser (#898)', () => {
+  it('can see database code, also behind a fixture', () => {
+    expect(databaseCodeIn('testing/e2e/tests/recording/recording.spec.ts')).toEqual(
+      expect.arrayContaining(['testing/e2e/fixtures/database', 'testing/e2e/fixtures/parkedTakes', 'pg']),
+    );
+  });
+
+  it.each(BROWSER_ONLY)('%s is a @smoke test in a spec without database code', (_journey, spec, title) => {
+    expect(repoFileExists(spec), `${spec} must exist`).toBe(true);
+    expect(readRepoFile(spec)).toMatch(new RegExp(`test\\('[^'\\n]*${title}[^'\\n]*@smoke'`));
+    expect(databaseCodeIn(spec)).toEqual([]);
   });
 });
