@@ -91,3 +91,57 @@ Feature: Delete a user account
       Given the admin asked 5 days ago to delete the account of the member
       When the admin reactivates the member instead
       Then the request is refused with "deletion_pending"
+
+  Rule: After the date the account is deleted for good
+
+    @seed
+    Scenario: Nothing is deleted before the date
+      Given the admin asked 13 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the account of the member still exists
+
+    @seed
+    Scenario: The account is gone and can be made again
+      Given the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the account of the member no longer exists
+      And a new account can use the same address
+
+    @seed
+    Scenario: Songs and versions stay, without the person
+      Given the member added a song with a version
+      And the member asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the song and its version still exist without a contributor
+      And the admin can still change the song
+
+    @seed
+    Scenario Outline: Public playlists go to an admin, private ones are deleted
+      Given the gatekeeper is an admin with a newer account than the admin
+      And the member has a public playlist "Evening" and a private playlist "Mine"
+      And the <who> asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the playlist "Evening" belongs to the <new owner>
+      And the playlist "Mine" no longer exists
+
+      Examples:
+        | who        | new owner  |
+        | gatekeeper | gatekeeper |
+        | admin      | admin      |
+        | member     | admin      |
+
+    @seed
+    Scenario: An admin who is no longer active does not get the playlists
+      Given the gatekeeper is an admin with a newer account than the admin
+      And the member has a public playlist "Evening" and a private playlist "Mine"
+      And the gatekeeper asked 14 days ago to delete the account of the member
+      And the gatekeeper is no admin any more
+      When the server deletes the accounts that are due
+      Then the playlist "Evening" belongs to the admin
+
+    @seed
+    Scenario: The Favorites of the member do not become Favorites of the admin
+      Given the member has a public playlist "My Favorites" and a private playlist "Mine"
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the member's playlist "My Favorites" no longer exists

@@ -21,6 +21,9 @@ interface State {
   /** Ids looked up before the account is gone. */
   ids: Partial<Record<Account, string>>;
   hint?: string | null;
+  songId?: string;
+  versionId?: string;
+  playlists: Record<string, string>;
 }
 
 const states = new WeakMap<object, State>();
@@ -28,7 +31,7 @@ const states = new WeakMap<object, State>();
 function state(world: SongBddWorld): State {
   let s = states.get(world);
   if (!s) {
-    s = { ids: {} };
+    s = { ids: {}, playlists: {} };
     states.set(world, s);
   }
   return s;
@@ -84,7 +87,7 @@ When('the admin asks to delete the account of the member but types another addre
 });
 
 Given(
-  /^the (admin|member) asked (\d+) days ago to delete the account of the member$/,
+  /^the (admin|member|gatekeeper) asked (\d+) days ago to delete the account of the member$/,
   async function (this: SongBddWorld, who: Account, days: string) {
     await callAs(this, who, REQUEST_SQL, [await idOf(this, 'member'), EMAILS.member]);
     assert.equal(state(this).hint, null);
@@ -175,4 +178,107 @@ Then('the member is suspended for {string}', async function (this: SongBddWorld,
 Then('no deletion is planned for the member', async function (this: SongBddWorld) {
   const rows = await asOwner('SELECT 1 FROM public.account_deletions WHERE user_id = $1', [await idOf(this, 'member')]);
   assert.equal(rows.length, 0);
+});
+
+// ── The final deletion ──
+
+When('the server deletes the accounts that are due', async function (this: SongBddWorld) {
+  await idOf(this, 'member');
+  await callAs(
+    this,
+    'service',
+    'SELECT public.fn_finish_account_deletion(d.user_id) FROM public.fn_start_due_account_deletions() AS d(user_id)',
+    [],
+  );
+  assert.equal(state(this).hint, null);
+});
+
+async function memberRows(world: SongBddWorld): Promise<{ profiles: number; users: number }> {
+  const [row] = await asOwner<{ profiles: number; users: number }>(
+    `SELECT (SELECT count(*)::int FROM public.profiles WHERE id = $1) AS profiles,
+            (SELECT count(*)::int FROM auth.users WHERE id = $1) AS users`,
+    [await idOf(world, 'member')],
+  );
+  return row;
+}
+
+Then('the account of the member still exists', async function (this: SongBddWorld) {
+  assert.deepEqual(await memberRows(this), { profiles: 1, users: 1 });
+});
+
+Then('the account of the member no longer exists', async function (this: SongBddWorld) {
+  assert.deepEqual(await memberRows(this), { profiles: 0, users: 0 });
+});
+
+Then('a new account can use the same address', async function () {
+  await asOwner(
+    `INSERT INTO auth.users (id, instance_id, aud, role, email)
+     VALUES (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', $1)`,
+    [EMAILS.member],
+  );
+  const rows = await asOwner('SELECT status FROM public.profiles WHERE email = $1', [EMAILS.member]);
+  assert.deepEqual(rows, [{ status: 'active' }]);
+});
+
+Given('the member added a song with a version', async function (this: SongBddWorld) {
+  const s = state(this);
+  const member = await idOf(this, 'member');
+  const [song] = await asOwner<{ id: string }>(
+    `INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('Deletion song', $1, true) RETURNING id`,
+    [member],
+  );
+  const [version] = await asOwner<{ id: string }>(
+    `INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id) VALUES ($1, 'La la', $2) RETURNING id`,
+    [song.id, member],
+  );
+  s.songId = song.id;
+  s.versionId = version.id;
+});
+
+Then('the song and its version still exist without a contributor', async function (this: SongBddWorld) {
+  const rows = await asOwner(
+    `SELECT c.owner_id, c.is_public, c.edited_in_app, v.contributor_id, v.content_chordpro
+       FROM public.compositions c JOIN public.song_versions v ON v.composition_id = c.id WHERE c.id = $1`,
+    [state(this).songId],
+  );
+  assert.deepEqual(rows, [
+    { owner_id: null, is_public: true, edited_in_app: false, contributor_id: null, content_chordpro: 'La la' },
+  ]);
+});
+
+Then('the admin can still change the song', async function (this: SongBddWorld) {
+  await callAs(this, 'admin', `UPDATE public.compositions SET title = 'Changed' WHERE id = $1`, [state(this).songId]);
+  const rows = await asOwner('SELECT title FROM public.compositions WHERE id = $1', [state(this).songId]);
+  assert.deepEqual(rows, [{ title: 'Changed' }]);
+});
+
+Given('the gatekeeper is an admin with a newer account than the admin', async function (this: SongBddWorld) {
+  await asOwner(`UPDATE public.profiles SET role = 'admin', created_at = now() WHERE id = $1`, [await idOf(this, 'gatekeeper')]);
+  await asOwner(`UPDATE public.profiles SET created_at = now() - interval '1 year' WHERE id = $1`, [await idOf(this, 'admin')]);
+});
+
+Given('the gatekeeper is no admin any more', async function (this: SongBddWorld) {
+  await asOwner(`UPDATE public.profiles SET role = 'gatekeeper' WHERE id = $1`, [await idOf(this, 'gatekeeper')]);
+});
+
+Given(
+  'the member has a public playlist {string} and a private playlist {string}',
+  async function (this: SongBddWorld, publicTitle: string, privateTitle: string) {
+    const rows = await asOwner<{ id: string; title: string }>(
+      `INSERT INTO public.playlists (owner_id, title, is_public) VALUES ($1, $2, true), ($1, $3, false) RETURNING id, title`,
+      [await idOf(this, 'member'), publicTitle, privateTitle],
+    );
+    for (const row of rows) state(this).playlists[row.title] = row.id;
+  },
+);
+
+Then(/^the playlist "([^"]+)" belongs to the (admin|gatekeeper)$/, async function (this: SongBddWorld, title: string, who: Account) {
+  const rows = await asOwner('SELECT owner_id, is_public FROM public.playlists WHERE id = $1', [state(this).playlists[title]]);
+  assert.deepEqual(rows, [{ owner_id: await idOf(this, who), is_public: true }]);
+});
+
+Then(/^the (?:member's )?playlist "([^"]+)" no longer exists$/, async function (this: SongBddWorld, title: string) {
+  const id = state(this).playlists[title];
+  assert.ok(id);
+  assert.equal((await asOwner('SELECT 1 FROM public.playlists WHERE id = $1', [id])).length, 0);
 });
