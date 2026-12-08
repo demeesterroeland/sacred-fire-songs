@@ -7,6 +7,7 @@
  * follow-up story). `{{ … }}` are Go-template variables filled in by the auth server.
  */
 import { tWithLocale } from '@/lib/i18n';
+import { buildAccountDeletionEmail } from '@/lib/notifications/accountDeletionEmail';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
 import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
 import { EMAIL_WORDMARK, renderEmailLayout, type EmailLayoutInput } from '@/lib/notifications/emailLayout';
@@ -176,3 +177,20 @@ export const SINGER_INVITE_REFERENCE = buildSingerInviteEmail(
   { ownerName: 'Maria', songTitle: 'Danza del Cielo', signUpLink: '{{ signUpLink }}' },
   'en',
 ).html;
+
+const deletionReference = (byMember: boolean) =>
+  buildAccountDeletionEmail(
+    {
+      byMember,
+      deleteAfter: '2026-12-22T12:00:00Z',
+      operator: { name: '{{ operatorName }}', email: '{{ operatorEmail }}' },
+      keepLink: byMember ? '{{ keepLink }}' : null,
+    },
+    'en',
+  ).html;
+
+/** Design references, by file, for the e-mail about the deletion of an account (Story 3.6.14, #912): sample date. */
+export const ACCOUNT_DELETION_REFERENCES = {
+  'account-deletion.html': deletionReference(true),
+  'account-deletion-by-admin.html': deletionReference(false),
+} as const;

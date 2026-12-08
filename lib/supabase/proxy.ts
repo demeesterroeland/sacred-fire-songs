@@ -4,9 +4,9 @@ import { shouldRedirectToLogin } from "@/lib/supabase/routeAccess";
 import { RETURN_PATH_HEADER, loginRedirectHref, returnPath } from "@/lib/auth/guestGate";
 import {
     ACCOUNT_SUSPENDED_HREF,
-    ACCOUNT_SUSPENDED_PATH,
     isAccountSuspendedError,
     isAuthCookieName,
+    isOpenToBlockedAccount,
 } from "@/lib/auth/suspendedAccount";
 import { forcedPasswordDecision, mustChangePassword } from "@/lib/auth/forcedPasswordChange";
 
@@ -60,7 +60,7 @@ export async function updateSession(request: NextRequest) {
     // old access token with `user_banned`. Clear the session and say why on the sign-in page; do not
     // leave the person as a guest with a broken session.
     if (isAccountSuspendedError(userError)) {
-        const response = request.nextUrl.pathname === ACCOUNT_SUSPENDED_PATH
+        const response = isOpenToBlockedAccount(request.nextUrl.pathname)
             ? supabaseResponse
             : NextResponse.redirect(new URL(ACCOUNT_SUSPENDED_HREF, request.url));
         for (const { name } of request.cookies.getAll()) {

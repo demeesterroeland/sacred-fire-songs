@@ -28,6 +28,7 @@
 | `email-changed.html` | Auth server notice (off) | `[auth.email.notification.email_changed]` |
 | `recording-shared.html` | **Design reference only.** The app builds this e-mail in code (`lib/notifications/email.ts`, copy from `messages/*`) | — |
 | `singer-invite.html` | **Design reference only.** The app builds this e-mail in code when an owner credits a singer who has no account (`lib/notifications/singerInviteEmail.ts`, Story 3.6.7); no account is created, the button leads to the sign-up page | — |
+| `account-deletion.html`, `account-deletion-by-admin.html` | **Design reference only.** The app builds this e-mail in code when the deletion of an account is requested (`lib/notifications/accountDeletionEmail.ts`, Story 3.6.14). The first is for somebody who asked for it themselves and has the button *Keep my account*; the second is for a request by an admin and has no button | — |
 
 The two notices stay `enabled = false` until a story turns them on.
 

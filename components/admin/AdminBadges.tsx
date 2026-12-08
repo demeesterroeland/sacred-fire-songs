@@ -1,4 +1,4 @@
-import { Shield, UserCheck, Guitar, Ban } from 'lucide-react';
+import { Shield, UserCheck, Guitar, Ban, Trash2 } from 'lucide-react';
 import type { UserRole } from '@/lib/admin/types';
 import { type ActivityStatus } from '@/lib/admin/userOverview';
 import { useLocale } from '@/context/LocaleContext';
@@ -60,6 +60,21 @@ export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
     <span className={`inline-flex items-center gap-1.5 text-caption font-semibold ${style.text}`}>
       <span className={`size-1.5 rounded-pill ${style.dot}`} aria-hidden="true" />
       {t(`admin.status.${status}`)}
+    </span>
+  );
+}
+
+/** Shown instead of "Suspended" while an account waits to be deleted (Story 3.6.14). */
+export function DeletionBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  const { t } = useLocale();
+  return (
+    <span
+      data-testid="admin-deletion-badge"
+      className={`inline-flex items-center gap-1 rounded-control border border-line-strong bg-surface-2 text-xs font-bold text-fg ${
+        size === 'md' ? 'px-3 py-1' : 'px-2.5 py-0.5'
+      }`}
+    >
+      <Trash2 className="w-3 h-3" aria-hidden="true" /> {t('deletion.badge')}
     </span>
   );
 }
