@@ -16,14 +16,15 @@ import {
   type CancelDeletionResult,
   type RequestDeletionResult,
 } from '@/lib/admin/accountDeletion';
-import { keepAccountLink } from '@/lib/admin/keepAccount';
+import { isKeepAccountToken, keepAccountLink } from '@/lib/admin/keepAccount';
 import { accountDeletionEnabled } from '@/lib/admin/scheduler';
 import { resolveSiteOrigin } from '@/lib/admin/siteOrigin';
 import { isUuid } from '@/lib/validation/uuid';
 
 /**
- * Story 3.6.14 (#912): ask to delete an account (your own, or any account as an admin) and undo that (admins).
- * Who may do what is decided by the database functions, which read the signed-in person from the session.
+ * Story 3.6.14 (#912): ask to delete an account (your own, or any account as an admin) and undo that (admins, or the
+ * person who asked for it, with the link in their e-mail). Who may do what is decided by the database functions, which
+ * read the signed-in person from the session; only `keepAccountAction` has no session and checks the link instead.
  */
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -103,4 +104,37 @@ export async function cancelAccountDeletionAction(targetId: unknown): Promise<Ca
   return run<CancelDeletionResult>(targetId, (supabase, id) =>
     cancelAccountDeletion({ userClient: supabase, adminClient: createAdminClient(), targetId: id }),
   );
+}
+
+/**
+ * The person keeps the account they asked to delete. They cannot sign in, so the link from the e-mail is the proof.
+ * Every link that does not fit gets the same answer: it says nothing about the account.
+ */
+export async function keepAccountAction(account: unknown, token: unknown): Promise<CancelDeletionResult> {
+  const refused = { ok: false, code: 'not_requested' } as const;
+  if (typeof account !== 'string' || !isUuid(account) || typeof token !== 'string') return refused;
+  try {
+    const admin = createAdminClient();
+    if (!admin) return { ok: false, code: 'not_configured' };
+    const { data: planned, error } = await admin
+      .from('account_deletions')
+      .select('delete_after, by_member')
+      .eq('user_id', account)
+      .maybeSingle();
+    if (error) {
+      console.error('[accountDeletion] reading the deletion failed', error.message);
+      return { ok: false, code: 'failed' };
+    }
+    if (!planned?.by_member || !isKeepAccountToken(token, account, planned.delete_after)) return refused;
+
+    const result = await cancelAccountDeletion({ userClient: admin, adminClient: admin, targetId: account });
+    if (result.ok) {
+      revalidatePath('/admin/users');
+      revalidatePath(`/admin/users/${account}`);
+    }
+    return result;
+  } catch (error) {
+    console.error('[accountDeletion]', error);
+    return { ok: false, code: 'failed' };
+  }
 }

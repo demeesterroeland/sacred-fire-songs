@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { schedulerSecret } from '@/lib/admin/scheduler';
 
 /**
@@ -19,4 +19,12 @@ function keepAccountToken(userId: string, deleteAfter: string, env: Env): string
 export function keepAccountLink(origin: string | null, userId: string, deleteAfter: string, env: Env = process.env): string | null {
   const token = keepAccountToken(userId, deleteAfter, env);
   return origin && token ? `${origin}/auth/keep-account?account=${userId}&token=${token}` : null;
+}
+
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+/** Does this token belong to this request? Compared in constant time. */
+export function isKeepAccountToken(token: string, userId: string, deleteAfter: string, env: Env = process.env): boolean {
+  const expected = keepAccountToken(userId, deleteAfter, env);
+  return expected !== null && timingSafeEqual(digest(token), digest(expected));
 }

@@ -5,7 +5,7 @@ import { linkCreditedRecordings, updateAuthBan } from '@/lib/admin/userSuspensio
 
 /**
  * Delete a user account (Story 3.6.14, #912). A request blocks the account at once; after 14 days the daily run
- * deletes it; until then an admin can undo it. The rules are in the database functions
+ * deletes it; until then an admin can undo it, or the person who asked for it. The rules are in the database functions
  * (supabase/migrations/20261208030000_delete_accounts.sql); this module adds what the database cannot do: the Auth
  * ban and the files. The clients are injected. Client components may import the types and `accountDeletionErrorKey`.
  */
@@ -50,7 +50,10 @@ function failure(error: { hint?: string | null }): Failure {
 type AdminClient = Pick<SupabaseClient, 'auth' | 'rpc' | 'from'>;
 
 export interface AccountDeletionDeps {
-  /** The client of the signed-in person: the database functions read `auth.uid()` from it. */
+  /**
+   * The client of the signed-in person: the database functions read `auth.uid()` from it. For somebody who keeps their
+   * account with the link from the e-mail it is the secret-key client.
+   */
   userClient: Pick<SupabaseClient, 'rpc' | 'from'>;
   /** The server-only secret-key client, or null when it is not configured. */
   adminClient: AdminClient | null;
@@ -84,7 +87,7 @@ export async function cancelAccountDeletion(deps: AccountDeletionDeps): Promise<
   if (!adminClient) return { ok: false, code: 'not_configured' };
   if (!isUuid(targetId)) return { ok: false, code: 'not_found' };
 
-  // Row-level security: only an admin sees the row.
+  // Row-level security: only an admin and the server see the row.
   const { data: planned, error: readError } = await userClient
     .from('account_deletions')
     .select('was_suspended')
