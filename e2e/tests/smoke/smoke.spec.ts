@@ -4,7 +4,7 @@ import { withDb } from '../../fixtures/database';
 import { listedSongIds, songIds } from '../../fixtures/songList';
 
 /**
- * P0 smoke paths from the E2E matrix (docs/testing/e2e-test-overview.md).
+ * P0 smoke paths: the critical journeys that every pull request runs (TESTING.md).
  * Tagged @smoke so CI can gate PRs on this subset and run the full suite later.
  *
  * These are intentionally shallow happy-path checks — the foundation that must

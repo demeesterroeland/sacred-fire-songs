@@ -8,7 +8,7 @@ name: Mutation Testing (Stryker)
 # changed lines of a pull request, warning only) and not a required status check:
 # it runs on a schedule (GitHub runs schedules only from the default branch,
 # develop) and by hand. The run fails when the score drops below
-# `thresholds.break` in stryker.config.json (the ratchet; see testing/README.md).
+# `thresholds.break` in stryker.config.json (the ratchet; see testing/test-rules.md).
 # No secrets, no deploy: it only reads the repo and publishes a report artifact.
 
 on:

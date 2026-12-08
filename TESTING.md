@@ -1,0 +1,204 @@
+# Testing
+
+The one guide for all tests: where a test goes, how to run it and which CI job runs it.
+The rules a test must follow in detail are in [testing/test-rules.md](testing/test-rules.md).
+
+Write the failing test first, then the code, one behaviour at a time (`red –` and `green –` commits, see
+[AGENTS.md](AGENTS.md)).
+
+`testing/contracts/vitest/docs/testingGuide.test.ts` fails when this guide names a folder, file, npm script or CI job
+that does not exist.
+
+## Where does my test go?
+
+| You test | Layer | Folder | File | Run |
+| --- | --- | --- | --- | --- |
+| Types and code style | L1 | | | `npm run typecheck`, `npm run lint` |
+| Logic: `lib/`, `app/actions/`, `hooks/` | L2 | `testing/unit/tests/` | `*.test.ts` | `npm test` |
+| A React component (Testing Library) | L3 | `testing/unit/tests/components/` | `*.test.tsx` | `npm test` |
+| User-visible behaviour, no database | L2 | `testing/bdd/features/<domain>/` | `*.feature`, tag `@unit` | `npm run test:bdd:unit` |
+| Behaviour that needs the database | L4 | `testing/bdd/features/<domain>/` | `*.feature`, tag `@seed` | `npm run test:bdd:seed` |
+| Row-level security, grants, triggers, SQL functions | L4 | `supabase/tests/database/` | `*.test.sql` (pgTAP) | `npm run test:db` |
+| The repo itself: workflows, docs, layout, migrations | L4 | `testing/contracts/vitest/` | `*.test.ts` | `npm test` |
+| Shell scripts | L4 | `testing/contracts/scripts/` | `*.bats` | `npm run test:scripts` |
+| A user journey in a real browser | L5 | `e2e/tests/<domain>/` | `*.spec.ts` | `npm run test:e2e` |
+
+Extra steps for some tests:
+
+- **Component test:** start the file with `// @vitest-environment jsdom`.
+- **Cucumber scenario:** its steps go in `testing/bdd/steps/<domain>/` as `*.steps.ts`.
+- **pgTAP suite or database contract** (`testing/contracts/vitest/db/`): add the file name to the list in
+  `testing/contracts/vitest/layout/db.test.ts`.
+- **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `e2e/nightly-only.txt`.
+- **`@e2e` scenario:** link it to its Playwright test ([rules](testing/test-rules.md#e2e-scenario-traceability)).
+
+`typecheck` does not cover `testing/` and `e2e/` (see `tsconfig.json`); `lint` does.
+
+## Folder map
+
+| Folder | Holds |
+| --- | --- |
+| `testing/unit/tests/` | Vitest project `unit`. Mirrors the source folders (`app/`, `components/`, `hooks/`, `lib/`) |
+| `testing/contracts/vitest/` | Vitest project `contracts`: checks on the repo itself |
+| `testing/contracts/scripts/` | bats suites for `scripts/` |
+| `testing/bdd/features/` | Gherkin, one folder per capability (`<domain>`) |
+| `testing/bdd/steps/` | Cucumber step definitions, same domain folders |
+| `testing/bdd/support/` | Cucumber world, database access, harnesses |
+| `testing/fixtures/` | Test data: ChordPro and text samples, SQL, a fake Supabase client |
+| `testing/support/` | Helpers and fakes shared by test suites |
+| `testing/performance/` | Benchmark scripts |
+| `supabase/tests/database/` | pgTAP suites |
+| `e2e/tests/` | Playwright specs, one folder per product domain |
+| `e2e/fixtures/` | Playwright helpers: accounts, fixed ids, page actions |
+
+Playwright also uses `e2e/auth.setup.ts`, `e2e/global-setup.ts`, `e2e/global-teardown.ts` and `playwright.config.ts`.
+Database seeds are in `supabase/seeds/`. The other configs are `vitest.config.ts`, `cucumber.json` and
+`stryker.config.json`.
+
+## Naming and tags
+
+- Folders follow the product domain. File names say what behaviour they test.
+- No release or review-round names (`ux-v2`, `validation-1`, `review-1`, `repro`) in spec, feature or step files.
+- No test file directly in `testing/unit/tests/` or `e2e/tests/`.
+- `testing/unit/tests/` holds only test files. Test data goes in `testing/fixtures/`. A unit test does not read
+  `.github/`, `scripts/` or `package.json`: that is a contract test.
+- Name the story or issue in a comment at the top of a test file.
+
+| Tag | Meaning |
+| --- | --- |
+| `@unit` | Cucumber, in memory, no database |
+| `@seed` | Cucumber against the seeded local database |
+| `@e2e` | Gherkin that a Playwright test proves; no Cucumber profile selects it |
+| `@ci-contract` | Pipeline behaviour. CI runs only the stories that the `ci-gate` profile in `cucumber.json` selects: add your `@story-<id>` tag there |
+| `@story-<id>` | The story a scenario belongs to |
+| `@scenario:<id>` | Links an `@e2e` scenario to its Playwright test |
+| `@smoke` | Playwright test that also runs on every pull request |
+| `@headed` | Playwright test that needs the headed projects (audio, media focus) |
+
+## Run the tests
+
+No database needed:
+
+```bash
+npm run lint
+npm run typecheck
+npm test                      # unit and contract tests
+npm test -- chordUtils        # only files whose path matches
+npm run test:coverage         # the same, with the coverage thresholds (what CI runs)
+npm run test:bdd:unit         # @unit scenarios
+npm run test:bdd:i18n         # @unit scenarios tagged @i18n
+npm run test:bdd:offline      # @unit scenarios tagged @offline
+npm run test:bdd:ci-gate      # pipeline scenarios of finished stories
+npm run test:scripts          # bats
+npm run test:mutation:changed # mutation tests on your changed lines
+```
+
+With the local Supabase stack (needs Docker):
+
+```bash
+npx supabase start
+npx supabase db reset         # applies migrations and seeds; erases local data
+npm run test:db               # pgTAP
+npm run test:bdd:seed         # @seed scenarios
+npm run test:bdd              # @unit and @seed
+npm run db:schema -- --check  # docs/design/db-schema.sql matches the migrations
+```
+
+`@seed` scenarios use `DATABASE_URL`, by default the local stack. Some also call the Supabase API and fail without its
+address and keys. Export those of the local stack first, as the `db` job in `.github/workflows/ci.yml` does:
+
+```bash
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
+export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
+export SUPABASE_SECRET_KEY="$SECRET_KEY"
+```
+
+`npm run test:bdd:ci` runs every `@ci-contract` scenario, including work that is not built yet. CI does not run it.
+
+## End-to-end tests (Playwright)
+
+First time:
+
+```bash
+npx supabase start
+cp .env.test.example .env.test       # then fill in the key from: npx supabase status
+npx playwright install chrome        # the projects use the Chrome channel
+```
+
+```bash
+npm run test:e2e              # everything
+npm run test:e2e:smoke        # @smoke only
+npm run test:e2e:headless     # everything but @headed
+npm run test:e2e:headed       # show the browser windows
+npm run test:e2e:ui           # interactive mode
+```
+
+> **Warning:** every run first empties and reseeds the database (`scripts/db/setup-test-db.mjs`), so with the setup
+> above you lose your local development data. `E2E_REUSE_DB=1` skips that step. `E2E_BASE_URL` does **not** skip it.
+
+- Playwright builds and starts a production build on `PORT` (default 3000). Locally, it uses a server that already
+  answers on that port instead, so stop your dev server first. Set `E2E_BASE_URL` to test a server elsewhere.
+- **Roles:** `e2e/auth.setup.ts` signs in every role of `e2e/fixtures/roles.ts`. A spec picks one with
+  `test.use({ storageState: ROLES.member.storage })`. A guest spec sets no `storageState`. Sessions are saved in
+  `e2e/.auth/`.
+- **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties the database
+  that your database variables point at (the local one when they are not set). The clean-up after the run still deletes
+  test rows through `DATABASE_URL`. Keep remote specs read-only.
+- **Passwords there:** the environment needs the seeded accounts, with private passwords. `E2E_PASSWORD_ADMIN`,
+  `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN` and `E2E_PASSWORD_MEMBER` tell the tests which password an account
+  already has; they do not set it. A role without its own variable uses `NEXT_PUBLIC_DEV_TEST_PASSWORD`. Never use the
+  public seed password on a reachable database.
+- Specs that write rows directly use `DATABASE_URL`; with a local stack it is set for you.
+- Songs are generated: the setup seeds random ones (`E2E_RANDOM_SONGS_COUNT`, default 80). `npm run seed:generate`
+  rebuilds the static seed `supabase/seeds/03_songs_random_generated.sql`.
+- Test the integrated journey; do not repeat what a unit test already covers.
+- A failure in the full CI run: fix the test, or quarantine it with `test.fixme(true, '#<issue>: …')`. Never leave
+  the job red.
+- `@headed` tests: `E2E_FORCE_HEADLESS=1` runs them headless, as CI does.
+- Error `Executable doesn't exist ... ffmpeg-linux`: run `npx playwright install ffmpeg`.
+
+## Performance
+
+`npm run test:perf` benchmarks a running app (default `localhost:3000`). The k6 load test
+(`npm run test:perf:load` and the performance workflow) does not work today: its scripts are not in the repo (#296).
+
+## Reports
+
+Everything generated goes in `reports/` (ignored by git).
+
+| Folder | Content |
+| --- | --- |
+| `reports/vitest/` | JUnit results (written in CI) |
+| `reports/coverage/` | Coverage |
+| `reports/cucumber/` | Cucumber results, one set per profile |
+| `reports/playwright/html/` | Playwright report |
+| `reports/playwright/artifacts/` | Traces, screenshots, videos |
+| `reports/mutation/` | Full mutation run |
+| `reports/mutation-pr/` | Mutation run on changed lines |
+| `reports/performance/` | Benchmark results |
+
+## What CI runs
+
+All workflows are in `.github/workflows/`.
+
+| Workflow | Job | Runs | When |
+| --- | --- | --- | --- |
+| `ci.yml` | `lint` | `npm run lint` | every push, PRs into `develop` and `main` |
+| `ci.yml` | `typecheck` | `npm run typecheck` | same |
+| `ci.yml` | `unit` | `npm run test:coverage` (unit and contract tests) | same |
+| `ci.yml` | `bdd` | `npm run test:bdd:unit` and the pending-scenario ratchet | same |
+| `ci.yml` | `db` | pgTAP, `@seed` scenarios, ratchet, schema reference check | same |
+| `ci.yml` | `build` | `npm run build` | same |
+| `ci.yml` | `pipeline` | actionlint, shellcheck, bats, `test:bdd:ci-gate` | same |
+| `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
+| `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
+| `e2e.yml` | `e2e` | Playwright `@smoke` | PRs into `develop` and `main` |
+| `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | nightly, by hand, push to `develop` |
+| `e2e.yml` | `merge-reports` | one HTML report of the shards | after `e2e-full` |
+| `mutation-pr.yml` | `mutants-in-changed-lines` | mutation tests on changed lines, warning only | PRs into `develop` |
+| `mutation.yml` | `mutation` | full mutation run | nightly, by hand |
+| `performance.yml` | `performance` | k6 (broken, #296) | by hand, or the PR label `perf-test` |
+
+The checks a PR must pass are listed in `.github/rulesets/`.

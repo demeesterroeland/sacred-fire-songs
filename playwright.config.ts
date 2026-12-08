@@ -33,7 +33,7 @@ if (!process.env.DATABASE_URL && /127\.0\.0\.1|localhost/.test(supabaseUrl)) {
 /**
  * Playwright configuration for Sacred Fire Songs E2E tests.
  *
- * Phase 0 foundation (see docs/testing/e2e-test-overview.md).
+ * How to run them: TESTING.md.
  *
  * Prerequisites to actually run these tests:
  *   1. A local Supabase stack is running and seeded:  npx supabase start
