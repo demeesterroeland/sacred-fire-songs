@@ -378,3 +378,11 @@ Given('another member viewed {string}', async function (this: object, title: str
 When('the client asks what I viewed recently', async function (this: object) {
   await call(st(this), 'recently_viewed');
 });
+
+Given('{string} is no longer public', async function (this: object, title: string) {
+  await db('UPDATE public.compositions SET is_public = false WHERE id = $1', [st(this).songs.get(title)]);
+});
+
+Then('it gets the songs {string} followed by one song without a title', function (this: object, expected: string) {
+  assert.deepEqual(data<OpenPlaylist>(st(this)).items.map((item) => item.title), [...names(expected), null]);
+});

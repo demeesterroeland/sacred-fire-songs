@@ -147,3 +147,12 @@ Feature: An AI assistant reads and builds my playlists and favourites
       | role   |
       | member |
       | admin  |
+
+  @seed @mcp-library
+  Scenario: A song I can no longer see stays in my playlist
+    Given a library member whose client has the scopes "library:read,library:write"
+    And my playlist "Saturday circle" holds the songs "Agua, Fuego, Tierra"
+    And "Fuego" is no longer public
+    When the client reorders "Saturday circle" as "Tierra, Agua"
+    Then it gets the songs "Tierra, Agua" followed by one song without a title
+    And "Saturday circle" still holds "Tierra, Agua, Fuego"
