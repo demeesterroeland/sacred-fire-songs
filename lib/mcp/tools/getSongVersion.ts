@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_SEMITONES, MIN_SEMITONES, TARGET_KEY } from '@/lib/reader/transpose';
 import { renderSong, SONG_FORMATS } from '../songText';
 import { readSongVersion } from '../songVersion';
 import { defineTool } from './tool';
@@ -17,10 +18,14 @@ export const getSongVersion = defineTool({
       .enum(SONG_FORMATS)
       .optional()
       .describe('chordpro (default), text (chords above the lyrics) or lyrics-only.'),
+    transpose: z
+      .union([z.number().int().min(MIN_SEMITONES).max(MAX_SEMITONES), z.string().regex(TARGET_KEY)])
+      .optional()
+      .describe('Semitones (-11 to 11), or the key to play in, such as "A" or "F#m". The stored song does not change.'),
   }),
-  async run({ id, versionId, format }, { supabase }) {
+  async run({ id, versionId, format, transpose }, { supabase }) {
     const { song, version } = await readSongVersion(supabase, id, versionId);
-    const { content, ...rendered } = renderSong(version, { format });
+    const { content, ...rendered } = renderSong(version, { format, transpose });
     return {
       id,
       title: song.title,

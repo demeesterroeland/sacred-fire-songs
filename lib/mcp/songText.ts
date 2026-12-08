@@ -2,10 +2,12 @@
  * The text of a song version for an AI client (Story 8.1.6, #712). It uses the parser and the transposer of the
  * reader, so a client gets what the song page shows. Pure: no I/O.
  */
-import { convertChordsOverLyricsToChordPro, isBareChordLine } from '@/lib/chordProParsing';
+import { convertChordsOverLyricsToChordPro, isBareChordLine, parseChordPro } from '@/lib/chordProParsing';
 import { parseChordProForDisplay, type ChordProLine, type ChordProSection } from '@/lib/chordUtils';
+import { readKey, semitonesBetween, transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import { REPEAT_START, repeatEndText } from '@/lib/songs/repeatMarks';
 import { versionHasChords } from '@/lib/songs/versionFlags';
+import { toolInvalidInput } from './errors';
 
 export const SONG_FORMATS = ['chordpro', 'text', 'lyrics-only'] as const;
 export type SongFormat = (typeof SONG_FORMATS)[number];
@@ -88,15 +90,48 @@ function contentIn(format: SongFormat, chordPro: string, hasChords: boolean): st
   return plainText(sungText(chordPro), { chords: false, lyricsOnly: true });
 }
 
-export function renderSong(version: RenderableVersion, { format = 'chordpro' }: { format?: SongFormat } = {}): RenderedSong {
+/** How far to move the chords: the number itself, or the way from the key of the version to the key asked. */
+function semitonesFor(transpose: number | string, key: string | null): number {
+  if (typeof transpose === 'number') return transpose;
+  const from = key ? readKey(key) : null;
+  const to = readKey(transpose);
+  if (!from || !to) throw toolInvalidInput('this version has no key to start from; give transpose in semitones');
+  if (from.minor !== to.minor) {
+    const mode = from.minor ? 'minor' : 'major';
+    const example = from.minor ? `${transpose}m` : transpose.slice(0, -1);
+    throw toolInvalidInput(`the version is in ${key}, a ${mode} key; give a ${mode} key such as ${example}`);
+  }
+  return semitonesBetween(from.pitch, to.pitch);
+}
+
+/** The shift of the song page on this text; `{key:}` directives move with the chords, as in the PDF export. */
+function transposed(content: string, semitones: number, key: string | null): string {
+  if (semitones === 0) return content;
+  return transposeChordPro(content, semitones, { key }).replace(
+    /\{(key|k)\s*:\s*([^}]*)\}/gi,
+    (_directive, name: string, value: string) => `{${name}: ${transposeKey(value.trim(), semitones)}}`
+  );
+}
+
+export type RenderOptions = {
+  format?: SongFormat;
+  /** Semitones, or the key to move to. */
+  transpose?: number | string;
+};
+
+export function renderSong(version: RenderableVersion, { format = 'chordpro', transpose = 0 }: RenderOptions = {}): RenderedSong {
   const stored = (version.content_chordpro ?? '').replace(/\r\n?/g, '\n');
   const hasChords = versionHasChords(version);
+  const key = version.key?.trim() || parseChordPro(stored).key || null;
+  // Without chords there is nothing to move (the song page offers no transpose either).
+  const semitones = hasChords ? semitonesFor(transpose, key) : 0;
+  const chordPro = transposed(convertChordsOverLyricsToChordPro(stored), semitones, version.key);
   return {
     format,
-    key: version.key?.trim() || null,
+    key: transposeKey(key, semitones),
     capo: version.capo ?? 0,
     hasChords,
-    semitones: 0,
-    content: contentIn(format, convertChordsOverLyricsToChordPro(stored), hasChords),
+    semitones,
+    content: contentIn(format, chordPro, hasChords),
   };
 }
