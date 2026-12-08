@@ -1285,6 +1285,31 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_guard_last_active_admin() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_guard_pat_song_visibility()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_pat_song_visibility() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  changes_visibility boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    changes_visibility := NEW.is_public IS TRUE;
+  ELSE
+    changes_visibility := NEW.is_public IS DISTINCT FROM OLD.is_public;
+  END IF;
+  IF changes_visibility THEN
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_pat_song_visibility() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_guard_profile_fields()
 -- -----------------------------------------------------------------------------
 
@@ -3476,6 +3501,8 @@ CREATE TRIGGER trg_close_link_suggestions_on_visibility_change AFTER UPDATE OF i
 CREATE TRIGGER trg_derive_song_flags BEFORE INSERT OR UPDATE OF has_chords, has_melody ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_derive_song_flags();
 
 CREATE TRIGGER trg_guard_catalog_slug BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_catalog_slug();
+
+CREATE TRIGGER trg_guard_pat_song_visibility BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
 
 CREATE TRIGGER trg_hide_public_takes_when_composition_private AFTER UPDATE OF is_public ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_hide_public_takes_when_composition_private();
 

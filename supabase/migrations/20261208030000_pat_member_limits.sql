@@ -55,4 +55,37 @@ CREATE POLICY "Token sessions update only own profile" ON public.profiles
   USING (NOT (SELECT public.fn_is_pat_session()) OR id = (SELECT auth.uid()))
   WITH CHECK (NOT (SELECT public.fn_is_pat_session()) OR id = (SELECT auth.uid()));
 
+-- 3. Songs: publishing stays a browser action ---------------------------------------------------------
+-- A trigger, not a policy: a policy cannot compare the old and the new value, and a token still edits its owner's
+-- published songs. Unpublishing is refused too: it hides the song's public takes
+-- (fn_hide_public_takes_when_composition_private), and a token never changes recordings.
+-- is_public defaults to true, so a token session adds a song with is_public = false.
+
+CREATE OR REPLACE FUNCTION public.fn_guard_pat_song_visibility()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  changes_visibility boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    changes_visibility := NEW.is_public IS TRUE;
+  ELSE
+    changes_visibility := NEW.is_public IS DISTINCT FROM OLD.is_public;
+  END IF;
+  IF changes_visibility THEN
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_pat_song_visibility() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS trg_guard_pat_song_visibility ON public.compositions;
+CREATE TRIGGER trg_guard_pat_song_visibility
+  BEFORE INSERT OR UPDATE ON public.compositions
+  FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
+
 COMMIT;
