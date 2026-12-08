@@ -26,29 +26,14 @@ try {
 
 const { Client } = pg;
 
-// Helper to mask password in connection string for safe logging
-function maskPassword(connStr) {
-  if (!connStr) return '';
-  try {
-    const url = new URL(connStr);
-    if (url.password) {
-      url.password = '********';
-    }
-    return url.toString();
-  } catch {
-    return connStr.replace(/:([^:@]+)@/, ':********@');
-  }
-}
-
 async function main() {
   console.log('[setup-test-db] Starting database setup...');
 
   const connectionString = testDatabaseUrl(process.env);
   assertLocalDatabase(connectionString, 'empty the database');
 
-  console.log(`[setup-test-db] Connecting to database: ${maskPassword(connectionString)}`);
-
   const client = new Client({ connectionString });
+  console.log(`[setup-test-db] Connecting to ${client.host}:${client.port}/${client.database}`);
   await client.connect();
 
   try {
@@ -122,6 +107,6 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error(`[setup-test-db] ${err.message}`);
+  console.error(`[setup-test-db] ${err.message || err.code}`);
   process.exit(1);
 });
