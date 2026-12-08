@@ -819,7 +819,7 @@ BEGIN
         -- tags: normal distribution around 3 (1..5), 5% without tags, every tag used at least once
         u1 := random(); IF u1 = 0 THEN u1 := 0.0001; END IF;
         u2 := random();
-        rand_std_normal := sqrt(-2.0 * log(u1)) * sin(2.0 * pi() * u2);
+        rand_std_normal := sqrt(-2.0 * ln(u1)) * sin(2.0 * pi() * u2);
         norm_val := round(3.0 + 1.0 * rand_std_normal);
         num_tags := greatest(1, least(5, norm_val));
         IF tag_ids IS NOT NULL AND i <= array_length(tag_ids, 1) THEN

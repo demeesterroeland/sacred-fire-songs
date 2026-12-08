@@ -84,7 +84,7 @@ try {
 -- GENERATED FILE – do not edit by hand. Regenerate with:
 --   npm run seed:generate            (or: node scripts/db/export-random-seed.mjs ${count})
 -- Source generator: scripts/db/random-seeder.mjs (${ANCHOR_SONGS.length} deterministic anchor songs +
--- randomized songs covering every shape in testing/bdd/features/song.feature).
+-- randomized songs covering every shape in testing/bdd/features/songs/song.feature).
 -- Generated: ${new Date().toISOString()}
 --
 -- Depends on 01_auth_users.sql + 02_profiles.sql (owner ids) and the category
