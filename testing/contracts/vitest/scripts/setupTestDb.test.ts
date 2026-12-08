@@ -1,0 +1,64 @@
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer, type AddressInfo, type Server } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+// #877: scripts/db/setup-test-db.mjs empties the database it connects to, so it only accepts one on this machine.
+//
+// These tests start the real script. They always pass DATABASE_URL with the port of a fake server that hangs up, and
+// run in an empty folder, because the script lets `.env.test` of its folder win. So no real database is ever in reach.
+const SCRIPT = path.resolve('scripts/db/setup-test-db.mjs');
+
+let server: Server;
+let port: number;
+let connections: number;
+let folder: string;
+
+beforeEach(async () => {
+  connections = 0;
+  server = createServer((socket) => {
+    connections += 1;
+    socket.on('error', () => undefined);
+    socket.destroy();
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  port = (server.address() as AddressInfo).port;
+  folder = mkdtempSync(path.join(tmpdir(), 'setup-test-db-'));
+});
+
+afterEach(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  rmSync(folder, { recursive: true, force: true });
+});
+
+function runSetup(databaseUrl: string): Promise<{ code: number | null; output: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [SCRIPT], { cwd: folder, env: { PATH: process.env.PATH, DATABASE_URL: databaseUrl } });
+    let output = '';
+    child.stdout.on('data', (chunk) => (output += chunk));
+    child.stderr.on('data', (chunk) => (output += chunk));
+    child.on('error', reject);
+    child.on('close', (code) => resolve({ code, output }));
+  });
+}
+
+describe('the test database setup only wipes a local database (#877)', () => {
+  it('connects to a database on this machine', async () => {
+    await runSetup(`postgresql://postgres:top-secret@127.0.0.1:${port}/postgres`);
+    expect(connections).toBe(1);
+  });
+
+  // 0.0.0.0 reaches the fake server, but is not an address the script accepts: it stands in for another machine.
+  it.each([
+    ['in the address', () => `postgresql://postgres:top-secret@0.0.0.0:${port}/postgres`],
+    ['in a parameter', () => `postgresql://postgres:top-secret@127.0.0.1:${port}/postgres?host=0.0.0.0`],
+  ])('stops before it connects to another host %s', async (_where, databaseUrl) => {
+    const { code, output } = await runSetup(databaseUrl());
+    expect(connections, 'connections made').toBe(0);
+    expect(code).toBe(1);
+    expect(output).toContain('Refusing to empty the database: 0.0.0.0 is not local');
+    expect(output).not.toContain('top-secret');
+  });
+});
