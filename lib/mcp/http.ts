@@ -3,7 +3,7 @@ import type { McpAuthError } from './errors';
 export type JsonRpcId = string | number | null;
 
 /** JSON-RPC codes the endpoint itself answers with. The exact reason is in `error.data.code`. */
-export const JSON_RPC = { refused: -32000, internalError: -32603, parseError: -32700 } as const;
+export const JSON_RPC = { refused: -32000, invalidRequest: -32600, internalError: -32603, parseError: -32700 } as const;
 
 export function jsonRpcErrorResponse(
   status: number,

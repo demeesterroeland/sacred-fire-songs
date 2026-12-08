@@ -1,3 +1,4 @@
+import { readRequestBody } from '@modelcontextprotocol/sdk/server/requestBody.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { authenticateMcpRequest, type McpCaller } from './auth';
 import { effectiveFeatures } from './enabled';
@@ -8,6 +9,9 @@ import { requireScope } from './scopes';
 import { createMcpServer } from './server';
 import { MCP_TOOLS } from './tools';
 import type { McpTool } from './tools/tool';
+
+/** Enough for a song in ChordPro; the SDK default is 4 MB. */
+const MAX_BODY_BYTES = 256 * 1024;
 
 export type McpHandlerDeps = {
   /** Both switches are on: `FEATURES.mcp` and the server env `MCP_ENABLED=true`. */
@@ -65,11 +69,25 @@ export async function handleMcpRequest(
 async function answer(request: Request, deps: McpHandlerDeps): Promise<Response> {
   const caller = await deps.authenticate(request);
 
+  const body = await readRequestBody(request, MAX_BODY_BYTES);
+  if (body.tooLarge) {
+    return jsonRpcErrorResponse(413, {
+      code: JSON_RPC.invalidRequest,
+      message: `invalid request: the body is larger than ${MAX_BODY_BYTES} bytes`,
+    });
+  }
   let message: unknown;
   try {
-    message = await request.json();
+    message = JSON.parse(body.text);
   } catch {
     return jsonRpcErrorResponse(400, { code: JSON_RPC.parseError, message: 'parse error: the body is not JSON' });
+  }
+  // The rate limits count HTTP requests; a batch would put many calls in one. MCP dropped batches in 2025-06-18.
+  if (Array.isArray(message)) {
+    return jsonRpcErrorResponse(400, {
+      code: JSON_RPC.invalidRequest,
+      message: 'invalid request: batches are not supported, send one message per request',
+    });
   }
   const refusal = refuseToolOutsideScopes(message, caller, deps.tools);
   if (refusal) return refusal;
