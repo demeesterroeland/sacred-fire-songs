@@ -2849,7 +2849,7 @@ Deliberately **not** exposed: recordings and takes, deleting songs, versions or 
 | 8.1.7 | #713 | `G4.1` Library | **[Planned, not started]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
 | 8.1.8 | — | `G5` Contribute | **[Planned, no issue yet]** As a Member, I want my AI assistant to create private song drafts and suggest song links so that I can add songs without typing them into the form | 2 |
 | 8.1.9 | — | `G6` Ops | **[Planned, no issue yet]** As an Admin, I want to list and revoke any token, switch MCP off globally and keep the usage log short so that I can stop misuse at once | 2 |
-| 8.1.10 | — | `G6` Docs | **[Planned, no issue yet]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 2 |
+| 8.1.10 | #916 | `G6` Docs | **[Implemented]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 1 |
 | 8.1.11 | — | `G7` Later | **[Planned, no issue yet]** As a Member, I want my AI client to sign in with OAuth 2.1 instead of a pasted token so that connectors such as claude.ai and ChatGPT work without copying secrets | later |
 
 **Epic 8.1 acceptance criteria** (main scenarios from #681; every story issue holds its own):
