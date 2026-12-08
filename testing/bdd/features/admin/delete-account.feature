@@ -164,3 +164,31 @@ Feature: Delete a user account
         | how                     |
         | through their account   |
         | through their address   |
+
+    @seed
+    Scenario Outline: The audit log only says that an account was deleted
+      Given the audit log has the address of the member in an older entry
+      And the <who> asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the last audit entry says that an account was deleted by <by>
+      And no audit entry has the name, the address or the id of the member
+
+      Examples:
+        | who    | by         |
+        | admin  | the admin  |
+        | member | the member |
+
+    @seed
+    Scenario: Messages to others no longer name the person
+      Given the musician has messages from the member
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the musician keeps the decision about their suggestion without a name
+      And the musician no longer has the message that the member joined
+
+    @seed
+    Scenario: The sign-in log forgets the person
+      Given the sign-in log has entries of the member and of the musician
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the sign-in log only has the entry of the musician

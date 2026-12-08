@@ -335,3 +335,81 @@ Then('the recording of the musician is private and names no singer', async funct
     },
   ]);
 });
+
+// ── Traces in logs and messages ──
+
+Given('the audit log has the address of the member in an older entry', async function (this: SongBddWorld) {
+  await asOwner(
+    `INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details, created_at)
+     VALUES ($1, $2, 'user_invited', jsonb_build_object('role', 'member', 'email', $3::text), now() - interval '1 year')`,
+    [await idOf(this, 'admin'), await idOf(this, 'member'), EMAILS.member],
+  );
+});
+
+Then(/^the last audit entry says that an account was deleted by the (admin|member)$/, async function (this: SongBddWorld, who: Account) {
+  const rows = await asOwner(
+    `SELECT actor_id, target_user_id, details FROM public.admin_audit_log WHERE action = 'account_deleted'`,
+  );
+  assert.deepEqual(rows, [
+    {
+      actor_id: who === 'admin' ? await idOf(this, 'admin') : null,
+      target_user_id: null,
+      details: { by_member: who === 'member' },
+    },
+  ]);
+});
+
+Then('no audit entry has the name, the address or the id of the member', async function (this: SongBddWorld) {
+  const rows = await asOwner<{ entry: string }>('SELECT l::text AS entry FROM public.admin_audit_log l');
+  assert.ok(rows.length >= 3, 'the older entries stay');
+  for (const { entry } of rows) {
+    assert.ok(!entry.includes(EMAILS.member), entry);
+    assert.ok(!entry.includes(await idOf(this, 'member')), entry);
+  }
+});
+
+Given('the musician has messages from the member', async function (this: SongBddWorld) {
+  await asOwner(
+    `INSERT INTO public.notifications (user_id, actor_id, type, metadata) VALUES
+       ($1, $2, 'link_suggestion_accepted', '{"source_title": "A", "reviewer_name": "The Member"}'),
+       ($1, $2, 'credited_singer_linked', '{"actor_name": "The Member"}')`,
+    [await idOf(this, 'musician'), await idOf(this, 'member')],
+  );
+});
+
+async function messagesOfMusician(world: SongBddWorld, type: string) {
+  return asOwner('SELECT actor_id, metadata FROM public.notifications WHERE user_id = $1 AND type = $2', [
+    await idOf(world, 'musician'),
+    type,
+  ]);
+}
+
+Then('the musician keeps the decision about their suggestion without a name', async function (this: SongBddWorld) {
+  assert.deepEqual(await messagesOfMusician(this, 'link_suggestion_accepted'), [
+    { actor_id: null, metadata: { source_title: 'A' } },
+  ]);
+});
+
+Then('the musician no longer has the message that the member joined', async function (this: SongBddWorld) {
+  assert.deepEqual(await messagesOfMusician(this, 'credited_singer_linked'), []);
+});
+
+Given('the sign-in log has entries of the member and of the musician', async function (this: SongBddWorld) {
+  const member = await idOf(this, 'member');
+  const musician = await idOf(this, 'musician');
+  await asOwner('DELETE FROM auth.audit_log_entries');
+  await asOwner(
+    `INSERT INTO auth.audit_log_entries (id, payload, created_at)
+     SELECT gen_random_uuid(), p::json, now() FROM unnest($1::text[]) AS p`,
+    [[
+      JSON.stringify({ action: 'login', actor_id: member, actor_username: EMAILS.member }),
+      JSON.stringify({ action: 'user_modified', actor_id: '0', traits: { user_id: member, user_email: EMAILS.member } }),
+      JSON.stringify({ action: 'login', actor_id: musician, actor_username: EMAILS.musician }),
+    ]],
+  );
+});
+
+Then('the sign-in log only has the entry of the musician', async function () {
+  const rows = await asOwner(`SELECT payload->>'actor_username' AS who FROM auth.audit_log_entries`);
+  assert.deepEqual(rows, [{ who: EMAILS.musician }]);
+});
