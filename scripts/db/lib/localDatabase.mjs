@@ -49,6 +49,11 @@ export function localPool(config) {
   return new pg.Pool(config);
 }
 
+/** True when the host of this web address, such as a Supabase URL, is this machine. Not an address that only holds its name. */
+export function isLocalUrl(url) {
+  return LOCAL_HOSTS.includes(URL.parse(url)?.hostname.replace(/^\[|\]$/g, ''));
+}
+
 /**
  * The database that the test setup empties: DATABASE_URL, or else the local stack. A Supabase URL elsewhere without
  * DATABASE_URL is a mistake in the settings: the app would use one database and the setup would empty another.
@@ -56,7 +61,7 @@ export function localPool(config) {
 export function testDatabaseUrl(env) {
   if (env.DATABASE_URL) return env.DATABASE_URL;
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-  if (supabaseUrl && !LOCAL_HOSTS.includes(URL.parse(supabaseUrl)?.hostname.replace(/^\[|\]$/g, ''))) {
+  if (supabaseUrl && !isLocalUrl(supabaseUrl)) {
     throw new Error(
       'NEXT_PUBLIC_SUPABASE_URL is not local. The setup only empties a local database: use the local stack, name a local ' +
         'database in DATABASE_URL, or skip the setup with E2E_REUSE_DB=1.',
