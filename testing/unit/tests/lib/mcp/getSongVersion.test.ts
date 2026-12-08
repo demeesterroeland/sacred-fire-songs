@@ -1,5 +1,5 @@
 // Story 8.1.6 (#712): get_song_version, through the endpoint with the SDK client.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { transposeChordPro } from '@/lib/reader/transpose';
 import { callSongTool } from '../../../../support/mcpSongSession';
 
@@ -264,5 +264,24 @@ describe('get_song_version with a capo', () => {
     const { isError, text } = await ask({ capo });
     expect(isError).toBe(true);
     expect(text).toMatch(/Input validation error.*capo/s);
+  });
+});
+
+describe('get_song_version with a song text that is not clean ChordPro', () => {
+  const songs = (content_chordpro: string) => songWith(version(ORIGINAL_ID, { content_chordpro }));
+
+  it.each(['text', 'lyrics-only'])('still gives the words of a song with a bracket left open, as "%s"', async (format) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { content } = await answerOf({ format }, songs('{soc}\n[G]uno [C dos\ntres\n{eoc}'));
+      expect(content).toBe('uno  dos\ntres');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('keeps the words after a tablature that is never closed', async () => {
+    const { content } = await answerOf({ format: 'lyrics-only' }, songs('antes\n{sot}\ne|--0--|\n\ndespues'));
+    expect(content).toContain('despues');
   });
 });
