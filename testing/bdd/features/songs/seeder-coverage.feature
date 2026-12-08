@@ -29,6 +29,7 @@ Feature: A small seed keeps every listed song shape
     Then about 15% of the randomly generated songs are private drafts
     And about half of the randomly generated songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
     And songs carry between 1 and 5 tags, normally distributed around 3
+    And about 38% of the randomly generated songs with tags carry exactly 3
     And a few songs, at most about one in twenty, carry no tag at all
 
     Examples:
