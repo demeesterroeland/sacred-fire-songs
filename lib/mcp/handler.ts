@@ -6,6 +6,7 @@ import { effectiveFeatures } from './enabled';
 import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
+import { linkOrigin } from './links';
 import { requireScope } from './scopes';
 import { createMcpServer } from './server';
 import { MCP_TOOLS } from './tools';
@@ -110,7 +111,7 @@ async function answer(request: Request, deps: McpHandlerDeps): Promise<Response>
   const refusal = refuseToolOutsideScopes(message, caller, deps.tools);
   if (refusal) return refusal;
 
-  const server = createMcpServer(caller, deps.tools);
+  const server = createMcpServer(caller, deps.tools, { siteOrigin: linkOrigin(request, deps.siteOrigin) });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
