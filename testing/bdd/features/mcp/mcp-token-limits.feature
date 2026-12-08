@@ -30,3 +30,5 @@ Feature: A personal access token never acts on others or publishes for its owner
       | gatekeeper@sfs.example | rename another member's public playlist     |
       | gatekeeper@sfs.example | add a song to another member's public playlist |
       | member@sfs.example     | delete their own playlist                   |
+      | admin@sfs.example      | change another member's name                |
+      | admin@sfs.example      | change another member's notifications       |

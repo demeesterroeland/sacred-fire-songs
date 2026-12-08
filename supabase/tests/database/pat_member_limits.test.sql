@@ -2,7 +2,7 @@
 -- epic #681 §6). The same account in the browser keeps exactly its rights.
 BEGIN;
 
-SELECT plan(20);
+SELECT plan(25);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set member 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
@@ -104,6 +104,26 @@ SELECT isnt_empty(
 SELECT isnt_empty(
   $$DELETE FROM public.playlists WHERE id = '71300000-0000-4000-8000-000000000023' RETURNING id$$,
   'admin browser: deletes the own playlist');
+
+-- 2. Other members' profiles --------------------------------------------------------------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+SELECT is_empty(
+  $$UPDATE public.profiles SET full_name = 'Changed' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin token: cannot change a member''s name');
+SELECT is_empty(
+  $$UPDATE public.profiles SET avatar_url = 'changed.png' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin token: cannot change a member''s avatar');
+SELECT is_empty(
+  $$UPDATE public.profiles SET email_notifications = false WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin token: cannot change a member''s notification setting');
+SELECT isnt_empty(
+  $$UPDATE public.profiles SET full_name = 'Own name' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' RETURNING id$$,
+  'admin token: the own profile is as before');
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+SELECT isnt_empty(
+  $$UPDATE public.profiles SET full_name = 'By admin', email_notifications = false
+     WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin browser: changes a member''s profile');
 
 SELECT * FROM finish();
 ROLLBACK;

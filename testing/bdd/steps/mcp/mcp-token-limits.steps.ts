@@ -16,6 +16,9 @@ const CHANGES: Record<string, (f: Fixture) => string> = {
   "add a song to another member's public playlist": (f) =>
     `INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
      VALUES ('${f.theirPlaylist}', '${f.version}', 0) RETURNING id`,
+  "change another member's name": (f) => `UPDATE public.profiles SET full_name = 'Changed' WHERE id = '${f.other}' RETURNING id`,
+  "change another member's notifications": (f) =>
+    `UPDATE public.profiles SET email_notifications = NOT email_notifications WHERE id = '${f.other}' RETURNING id`,
   'delete their own playlist': (f) => `DELETE FROM public.playlists WHERE id = '${f.myPlaylist}' RETURNING id`,
 };
 
