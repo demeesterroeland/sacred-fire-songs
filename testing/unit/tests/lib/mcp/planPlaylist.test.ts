@@ -28,6 +28,7 @@ describe('the prompt plan_playlist', () => {
           { name: 'languages', required: false },
         ],
       },
+      { name: 'explain_song' },
     ]);
   });
 

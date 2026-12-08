@@ -2845,7 +2845,7 @@ Deliberately **not** exposed: recordings and takes, deleting songs, versions or 
 | 8.1.3 | #709 | `G1.3` Tokens | **[Implemented]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
 | 8.1.4 | #710 | `G2.1` Server | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
 | 8.1.5 | #711 | `G3.1` Read | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want my AI assistant to search and browse the songbook so that it can find songs by words, language, theme or songbook | 1 |
-| 8.1.6 | #712 | `G3.2` Read | **[Planned, not started]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
+| 8.1.6 | #712 | `G3.2` Read | **[Implemented]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
 | 8.1.7 | #713 | `G4.1` Library | **[Planned, not started]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
 | 8.1.8 | — | `G5` Contribute | **[Planned, no issue yet]** As a Member, I want my AI assistant to create private song drafts and suggest song links so that I can add songs without typing them into the form | 2 |
 | 8.1.9 | — | `G6` Ops | **[Planned, no issue yet]** As an Admin, I want to list and revoke any token, switch MCP off globally and keep the usage log short so that I can stop misuse at once | 2 |

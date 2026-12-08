@@ -785,7 +785,7 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
 
 * **Status (Story 8.1.3 / G1.3, #709):** Token → session bridge implemented; the `/api/mcp` endpoint uses it.
 
-* **Status (Story 8.1.4 / G2.1, #710):** Endpoint `/api/mcp` implemented, off unless the server has `MCP_ENABLED=true`. The song version and library tools follow in Stories 8.1.6 and 8.1.7.
+* **Status (Story 8.1.4 / G2.1, #710):** Endpoint `/api/mcp` implemented, off unless the server has `MCP_ENABLED=true`. The library tools follow in Story 8.1.7.
 
 * **Status (Story 8.1.5 / G3.1, #711):** Search and browse tools, the resource `sfs://songs/{id}` and the prompt `plan_playlist` implemented.
 
@@ -806,7 +806,7 @@ The application is a **Progressive Web App (PWA)** optimized for mobile use duri
     * `get_song` gives title, other titles, authors, categories, translations (with their lyrics) and the versions with key, capo, tuning, beats, note and songbook sources, without the lyrics of the versions, with the same query as the song page (`songByIdQuery`). An old id of a linked song (`composition_redirects`) gives the target song with `redirectedFrom`. A song that is hidden and one that does not exist both answer "not found: song".
     * `list_categories` gives the category tree without the *Artists* group (`list_artists` has the authors); languages carry the number of songs the caller can read (`fn_search_filter_counts`).
     * `list_songbooks` and `get_songbook` (song index in page order, paged) use the queries of the songbook pages (`lib/songbooks/songbookQueries.ts`); `list_artists` uses the artist index of the app (`aggregateArtists`).
-* **Resource and prompt (`lib/mcp/resources.ts`, `lib/mcp/prompts.ts`):** `sfs://songs/{id}` holds what `get_song` answers. `plan_playlist` (theme; length 1–50, default 8; languages) puts a task in the person's message that finds songs with the tools. Both need `songs:read`; reading or getting one without the scope is refused like a tool call.
+* **Resource and prompt (`lib/mcp/resources/`, `lib/mcp/prompts/`):** `sfs://songs/{id}` holds what `get_song` answers. `plan_playlist` (theme; length 1–50, default 8; languages) puts a task in the person's message that finds songs with the tools. Both need `songs:read`; reading or getting one without the scope is refused like a tool call.
 * **Web links (`lib/mcp/links.ts`):** the origin of `SITE_URL`, or without it the host the client asked.
 * **Database time limit (`lib/mcp/databaseTimeout.ts`):** every database request of a caller's client is aborted after 10 seconds and not retried, so a hung database does not hold an MCP request open.
 * **Tool failures (`lib/mcp/toolResult.ts`):** not found and invalid input come back as a tool error the assistant can read. Anything unexpected answers "internal error"; the log gets the tool, the error name and the database code, never the message.
