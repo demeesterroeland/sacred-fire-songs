@@ -8,7 +8,7 @@ Feature: The Background notices a database that is not seeded
   Scenario Outline: The Background fails and names what is missing
     Given a seeded database <change>
     When the Background of song.feature is checked
-    Then it fails and names "<missing>"
+    Then the Background check fails and names "<missing>"
 
     Examples:
       | change                               | missing                                         |
@@ -21,4 +21,4 @@ Feature: The Background notices a database that is not seeded
   @seed @story-879
   Scenario: The Background passes on the seeded database
     When the Background of song.feature is checked
-    Then it passes
+    Then the Background check passes

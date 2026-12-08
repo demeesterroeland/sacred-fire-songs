@@ -1,6 +1,6 @@
 /**
- * What the Background of song.feature and the admin features promises about the seeded database (#879). Reads through
- * the scenario's rolled-back connection; each check fails with the names of what is missing.
+ * What the Background of song.feature promises about the seeded database (#879); three admin features share the
+ * accounts. Reads through the scenario's rolled-back connection; each check fails with the names of what is missing.
  */
 import assert from 'node:assert/strict';
 import { seedDb } from './db';
@@ -16,7 +16,7 @@ export interface SeededAccount {
 export async function checkSeededAccounts(accounts: SeededAccount[]): Promise<void> {
   const db = await seedDb();
   const { rows } = await db.query<SeededAccount>(
-    `SELECT p.email, p.role::text AS role FROM public.profiles p JOIN auth.users u ON u.id = p.id WHERE p.email = ANY($1)`,
+    `SELECT p.email, p.role::text AS role FROM public.profiles p JOIN auth.users u ON u.id = p.id AND u.email = p.email WHERE p.email = ANY($1)`,
     [accounts.map((a) => a.email)]
   );
   const roles = new Map(rows.map((r) => [r.email, r.role]));
