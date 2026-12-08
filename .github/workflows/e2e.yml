@@ -92,12 +92,15 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:1/postgres
           E2E_REUSE_DB: '1'
+          # A folder per run: the second run would overwrite the report of the first.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright/html/desktop
         run: npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed
 
       - name: Run mobile @smoke E2E tests against local Supabase
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
         env:
           E2E_REUSE_DB: '1'
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright/html/mobile
         run: npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed
 
       - name: Upload Playwright report
