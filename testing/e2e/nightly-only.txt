@@ -41,6 +41,7 @@ testing/e2e/tests/recording/media-player.spec.ts
 testing/e2e/tests/recording/meter.spec.ts
 testing/e2e/tests/recording/mini-player.spec.ts
 testing/e2e/tests/recording/publish-consent.spec.ts
+testing/e2e/tests/recording/recording.spec.ts
 testing/e2e/tests/recording/share-explain.spec.ts
 testing/e2e/tests/recording/shared-takes.spec.ts
 testing/e2e/tests/recording/take-actions.spec.ts

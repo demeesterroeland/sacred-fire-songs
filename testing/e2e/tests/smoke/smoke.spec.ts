@@ -11,9 +11,8 @@ import { listedSongIds, songIds } from '../../fixtures/songList';
  * always stay green. Deeper variants/edge cases are tracked as follow-up specs.
  */
 
-test.describe('Guest smoke @smoke', () => {
-  // No storageState → unauthenticated guest.
-
+// #838: against the database, so in the full suite only. guest-song-list.spec.ts is the smoke test (#898).
+test.describe('Guest song list', () => {
   test('LIB-01: guest can load the song library, with public songs only', { tag: '@scenario:song-guest-sees-public-songs-only' }, async ({ page }) => {
     await page.goto('/songs');
     // The songs page renders a search field and at least one song link.
@@ -29,6 +28,10 @@ test.describe('Guest smoke @smoke', () => {
       await expect.poll(async () => (await listedSongIds(page)).sort(), { timeout: 5_000 }).toEqual(expected);
     }).toPass({ timeout: 25_000 });
   });
+});
+
+test.describe('Guest smoke @smoke', () => {
+  // No storageState → unauthenticated guest.
 
   test('VIEW-01: guest can open a song detail page', async ({ page }) => {
     await page.goto('/songs');

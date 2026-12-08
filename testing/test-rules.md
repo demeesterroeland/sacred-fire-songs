@@ -5,6 +5,7 @@ The detail behind [TESTING.md](../TESTING.md): what a test must do to count.
 - [Assertions that must be able to fail](#assertions-that-must-be-able-to-fail)
 - [Strict Cucumber profiles and the pending-scenario ratchet](#strict-cucumber-profiles-and-the-pending-scenario-ratchet)
 - [@e2e scenario traceability](#e2e-scenario-traceability)
+- [Smoke tests and a deployed site](#smoke-tests-and-a-deployed-site)
 - [Property tests](#property-tests)
 - [Mutation tests](#mutation-tests)
 - [Coverage](#coverage)
@@ -107,6 +108,21 @@ The other way round, a conditional `test.fixme(true, …)` in a file-level hook 
 quarantine of the whole file.
 
 Acceptance: `testing/bdd/features/cicd/e2e-traceability.feature`.
+
+## Smoke tests and a deployed site
+
+A desktop `@smoke` test also runs against a deployed site, which has other data and gives the runner no database (#898):
+
+- No database code: not in the test, not in a hook or fixture that runs for it. A phone-only test may use it when it
+  skips on desktop before it connects.
+- Assume nothing about the seed: no fixed id, title or count. The account may already have rows of its own.
+- Give what you create a unique name, and remove only that, through the website. Do it in `test.afterEach` too, so
+  that a failed or timed-out test cleans up.
+- Stay shallow, but assert something that can fail. The check against the stored rows is a second test without `@smoke`,
+  and that one carries the `@scenario` link.
+- Stay away from rows that a parallel test moves or counts (`testing/e2e/fixtures/parkedTakes.ts`).
+
+[TESTING.md](../TESTING.md#smoke-tests-work-without-a-database) says how the pull request checks this.
 
 ## Property tests
 

@@ -21,7 +21,6 @@ const ENVIRONMENT_SKIPS: Record<string, string[]> = {
   ],
   'testing/e2e/tests/auth/magic-link-proxy.spec.ts': ['no local mail catcher'],
   'testing/e2e/tests/profile/role-badge.spec.ts': ['needs the local Supabase URL and publishable key'], // CI asserts both first
-  'testing/e2e/tests/recording/recording.spec.ts': ['PREVIEW_URL is not set'],
 };
 
 function sources(dir: string): { file: string; source: string }[] {

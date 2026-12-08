@@ -1,6 +1,6 @@
 import { test, expect, Page, Locator } from '@playwright/test';
 import type pg from 'pg';
-import { ROLES, passwordFor } from '../../fixtures/roles';
+import { ROLES } from '../../fixtures/roles';
 import { clickPractice, openPracticeRecordTab } from '../../fixtures/songActions';
 import { withDb } from '../../fixtures/database';
 import { withoutTakes } from '../../fixtures/parkedTakes';
@@ -85,62 +85,6 @@ async function seedRecordingSong(db: pg.Client) {
 }
 
 test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
-  // Opt-in playback check for a private preview environment.
-  test.describe('Preview rehearsal playback @headed', () => {
-    const previewBaseUrl = process.env.PREVIEW_URL ?? '';
-
-    test.skip(!previewBaseUrl, 'PREVIEW_URL is not set');
-
-    test('Verify both real uploaded recordings play cleanly without error on Preview', async ({ page }) => {
-      const failedRequests: string[] = [];
-
-      page.on('console', (message) => {
-        console.log(`[Browser Console ${message.type()}]: ${message.text()}`);
-      });
-
-      page.on('response', (response) => {
-        if (response.status() >= 400) {
-          failedRequests.push(`${response.request().method()} ${response.url()}`);
-        }
-      });
-
-      await page.goto(`${previewBaseUrl}/auth/login`);
-      await page.waitForLoadState('networkidle');
-
-      const passwordTab = page.getByRole('button', { name: 'Sign in with password' });
-      if (await passwordTab.isVisible({ timeout: 5000 })) {
-        await passwordTab.click();
-      }
-
-      const email = page.locator('#email');
-      const password = page.locator('#password');
-      if (await email.isVisible({ timeout: 5000 })) {
-        await email.fill(ROLES.member.email);
-        await password.fill(passwordFor('member'));
-        await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-        await page.waitForURL((url) => url.pathname === '/', { timeout: 10000 }).catch(() => {});
-      }
-
-      await page.goto(`${previewBaseUrl}/songs/6ba02979-174c-4121-ae0a-b5c0a759616b`);
-      await page.waitForLoadState('networkidle');
-      await clickPractice(page);
-
-      await page.locator('[data-testid="practice-tab-record"]').first().click();
-      await page.waitForTimeout(1000);
-
-      for (const title of ['Santa Maria', 'Echa wanbli']) {
-        const track = page.locator('h4', { hasText: title }).first();
-        await track.scrollIntoViewIfNeeded();
-        await expect(track).toBeVisible({ timeout: 10000 });
-        await track.locator('xpath=following::button[1]').click();
-        await page.waitForTimeout(3000);
-      }
-
-      await expect(page.locator('text="Failed to play recording audio."')).toBeHidden();
-      expect(failedRequests).toEqual([]);
-    });
-  });
-
   async function openRecordingsDrawer(page: Page) {
     await clickPractice(page, 10000);
 
@@ -259,7 +203,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       test.slow();
     });
 
-    test('Records a take on the first song, then plays, downloads and deletes it @smoke', { tag: '@scenario:song-recording-playing-downloading-deleting-take' }, async ({ page, isMobile }) => {
+    test('Records a take on the first song, then plays, downloads and deletes it', { tag: '@scenario:song-recording-playing-downloading-deleting-take' }, async ({ page, isMobile }) => {
       await trackTakeAudio(page);
       await page.goto('/songs');
       const firstRow = page.getByTestId('song-list').getByTestId('song-row').first();
@@ -391,7 +335,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       await expect(page.getByRole('button', { name: 'Save Recording' })).toHaveCount(0);
     });
 
-    test('Playback continues when drawer toggles @smoke', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
+    test('Playback continues when drawer toggles', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
       await trackTakeAudio(page);
       await openRecorder(page, IDS.song);
       await chooseFile(page, { name: 'silence.wav', mimeType: 'audio/wav', buffer: silentWav(60) });
