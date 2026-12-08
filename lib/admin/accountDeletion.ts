@@ -147,9 +147,19 @@ export async function runDueAccountDeletions(
     .select('user_id')
     .is('started_at', null);
   if (waitingError) console.error('[accountDeletion] reading the waiting accounts failed', waitingError.message);
-  for (const { user_id } of waiting ?? []) {
-    const ban = await updateAuthBan(adminClient, user_id, true);
-    if (!ban.ok) console.error('[accountDeletion] repairing a ban failed', ban.error);
-  }
+  for (const { user_id } of waiting ?? []) await repairBan(adminClient, user_id);
   return result;
+}
+
+/** Bans an account that waits for its date. An undo since the list was read wins: then the ban is lifted again. */
+async function repairBan(adminClient: AdminClient, userId: string): Promise<void> {
+  const ban = await updateAuthBan(adminClient, userId, true);
+  if (!ban.ok) console.error('[accountDeletion] repairing a ban failed', ban.error);
+
+  const { data: planned, error } = await adminClient.from('account_deletions').select('user_id').eq('user_id', userId).maybeSingle();
+  if (planned || error) return;
+  const { data: profile } = await adminClient.from('profiles').select('status').eq('id', userId).maybeSingle();
+  if (profile?.status !== 'active') return;
+  const lifted = await updateAuthBan(adminClient, userId, false);
+  if (!lifted.ok) console.error('[accountDeletion] lifting the ban of a restored account failed', lifted.error);
 }
