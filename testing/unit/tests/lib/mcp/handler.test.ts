@@ -214,3 +214,15 @@ describe('a tool that fails', () => {
     expect((result.content as { text: string }[])[0].text).toMatch(/Input validation error.*text/s);
   });
 });
+
+describe('what the stateless endpoint does not accept', () => {
+  it.each(['GET', 'DELETE', 'PUT', 'PATCH', 'OPTIONS'])('answers 405 to %s without using up the rate limit', async (method) => {
+    const authenticate = vi.fn(async () => anonymous);
+    const response = await handlerFor(anonymous, { authenticate })(
+      new Request('http://localhost/api/mcp', { method, headers: { accept: 'text/event-stream' } })
+    );
+    expect(response.status).toBe(405);
+    expect(response.headers.get('allow')).toBe('POST');
+    expect(authenticate).not.toHaveBeenCalled();
+  });
+});
