@@ -23,34 +23,18 @@ export function assertLocalDatabase(connectionString, action = 'change this data
   }
 }
 
-/** The database that the settings name. */
+/**
+ * The database that the test setup empties: DATABASE_URL, or else the local stack. A Supabase URL elsewhere without
+ * DATABASE_URL is a mistake in the settings: the app would use one database and the setup would empty another.
+ */
 export function testDatabaseUrl(env) {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-  let connectionString = env.DATABASE_URL;
-
-  if (!connectionString) {
-    if (supabaseUrl) {
-      if (supabaseUrl.includes('127.0.0.1') || supabaseUrl.includes('localhost') || supabaseUrl.includes('192.168.')) {
-        connectionString = LOCAL_DATABASE_URL;
-      } else {
-        const match = supabaseUrl.match(/https:\/\/(.*?)\.supabase\.co/);
-        if (match && match[1]) {
-          const projectId = match[1];
-          const dbHost = env.SUPABASE_DB_HOST || 'aws-1-eu-west-1.pooler.supabase.com';
-          if (!env.SUPABASE_DB_PASSWORD) {
-            throw new Error('SUPABASE_DB_PASSWORD environment variable is required for remote database setup.');
-          }
-          const encodedPassword = encodeURIComponent(env.SUPABASE_DB_PASSWORD);
-          connectionString = `postgresql://postgres.${projectId}:${encodedPassword}@${dbHost}:5432/postgres`;
-        } else {
-          throw new Error(`Could not parse project ID from NEXT_PUBLIC_SUPABASE_URL: ${supabaseUrl}`);
-        }
-      }
-    } else {
-      // Default to local Supabase
-      connectionString = LOCAL_DATABASE_URL;
-    }
+  if (supabaseUrl && !LOCAL_HOSTS.includes(URL.parse(supabaseUrl)?.hostname.replace(/^\[|\]$/g, ''))) {
+    throw new Error(
+      'NEXT_PUBLIC_SUPABASE_URL is not local. The setup only empties a local database: use the local stack, name a local ' +
+        'database in DATABASE_URL, or skip the setup with E2E_REUSE_DB=1.',
+    );
   }
-
-  return connectionString;
+  return LOCAL_DATABASE_URL;
 }
