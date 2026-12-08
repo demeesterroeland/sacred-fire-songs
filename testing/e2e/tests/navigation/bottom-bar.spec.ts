@@ -3,7 +3,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.24 / G5.3 (#408), UXD-1: the bottom bar is Home · Search · Library.
- * Gherkin: testing/bdd/features/ux-v2-bottom-bar.feature (@e2e).
+ * Gherkin: testing/bdd/features/navigation/bottom-bar.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -46,7 +46,7 @@ test.describe('guest', () => {
     await expect(bar(page).getByRole('link', { name: 'Search' })).toHaveAttribute('aria-current', 'page');
   });
 
-  // #574: Explore has no page of its own; old links redirect to the song list (ux-v2-explore-redirect.spec.ts).
+  // #574: Explore has no page of its own; old links redirect to the song list (explore-redirect.spec.ts).
   test('/explore opens the song list', async ({ page }) => {
     await page.goto('/explore');
     await expect(page).toHaveURL(/\/songs$/);

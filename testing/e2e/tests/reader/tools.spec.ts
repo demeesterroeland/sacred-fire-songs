@@ -6,7 +6,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.10 / G2.5 (#394): auto-scroll and transpose live in the reader toolbar (phones, 390 px).
- * Gherkin: testing/bdd/features/ux-v2-reader-tools.feature (@e2e). Read-only: seeded public songs only.
+ * Gherkin: testing/bdd/features/reader/reader-tools.feature (@e2e). Read-only: seeded public songs only.
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';

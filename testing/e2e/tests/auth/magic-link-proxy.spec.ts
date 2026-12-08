@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * #623: a magic link opened through the app's same-origin `/supabase-api` proxy signs the user in.
- * Gherkin: testing/bdd/features/supabase-api-proxy.feature.
+ * Gherkin: testing/bdd/features/admin/supabase-api-proxy.feature.
  *
  * Self-hosted setups point the auth server's external URL at `<app>/supabase-api`, so the emailed
  * link is `<app>/supabase-api/auth/v1/verify?...`. Locally the auth server mails its own address,

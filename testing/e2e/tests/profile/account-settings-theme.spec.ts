@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 5 — testing/bdd/features/ux-v2-sober-account.feature, "Account settings tabs stay readable in
+// Story 6.1.35 (#485), group 5 — testing/bdd/features/auth/sober-account.feature, "Account settings tabs stay readable in
 // light and dark mode": axe colour-contrast on Profile, Security and Preferences in /account/settings, as a member,
 // light and dark. Read-only: nothing is saved.
 import { test, expect, type Page } from '@playwright/test';

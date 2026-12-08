@@ -4,7 +4,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.3 / G1.3 (#387): small labels are readable.
- * Gherkin: testing/bdd/features/ux-v2-readable-labels.feature (@e2e).
+ * Gherkin: testing/bdd/features/a11y/readable-labels.feature (@e2e).
  * axe-core `color-contrast` on the home, songs, song detail and library pages in
  * light and dark at 390 px, and no rendered text below 12 px.
  */

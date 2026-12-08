@@ -4,7 +4,7 @@ import pg from 'pg';
 /**
  * Story 6.1.7 / G2.2 (#391): tags and Key · Capo · Tuning on one grey line each,
  * so the first lyric line is visible without scrolling on 390 × 844.
- * Gherkin: testing/bdd/features/ux-v2-song-meta.feature (@e2e).
+ * Gherkin: testing/bdd/features/reader/song-meta.feature (@e2e).
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';

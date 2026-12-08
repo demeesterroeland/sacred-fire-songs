@@ -4,7 +4,7 @@ import { clickPractice } from '../../fixtures/songActions';
 
 /**
  * Story 6.1.12 / G3.1 (#396), UXD-5: the mini player appears only after play.
- * Gherkin: testing/bdd/features/ux-v2-mini-player.feature (@e2e).
+ * Gherkin: testing/bdd/features/navigation/mini-player.feature (@e2e).
  *
  * Uses a real take (uploaded from the dummy WAV, removed at the end; the global
  * teardown also removes leftovers whose name matches `E2E Practice - <ts>`).

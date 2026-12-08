@@ -25,7 +25,7 @@ const COMMENT_OR_STRING = /\/\/|\/\*|^\s*\*|['"`]/;
 /** Changelog rows of documents and changelog comments of feature headers describe the past. */
 function isHistory(file: string, line: string): boolean {
   if (file.endsWith('.md')) return /^\|\s*\*\*\d/.test(line);
-  if (file.endsWith('.feature')) return /^\s*#\s*\d+\.\d+\s*\|/.test(line);
+  if (file.endsWith('.feature')) return /^\s*#\s*\d+\.\d+\s*[|–]/.test(line);
   return false;
 }
 

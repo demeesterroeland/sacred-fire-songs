@@ -9,7 +9,7 @@
  * The generated data deliberately covers every song situation exercised by the
  * unit tests (testing/unit/tests) and the Playwright suite
  * (testing/e2e/tests). The catalogue of those situations lives in
- * testing/bdd/features/song.feature – keep the two in sync.
+ * testing/bdd/features/songs/song.feature – keep the two in sync.
  *
  * Two layers:
  *   1. ANCHOR_SONGS  – deterministic songs, one per tested shape. Always seeded,
@@ -417,7 +417,7 @@ Tierra que sostiene, viento que murmura` },
 ];
 
 const PLAYLISTS = [
-  // ids match testing/e2e/tests/public-playlist-curation.spec.ts and the former 08_playlists.sql seed
+  // ids match testing/e2e/tests/playlists/public-curation.spec.ts and the former 08_playlists.sql seed
   { id: 'aaaaaaaa-0001-4000-a000-000000000001', owner: 'member', title: 'Water Ceremony', description: 'Songs for water blessings and river ceremonies.', is_public: true, tag: 'water', count: 8 },
   { id: 'aaaaaaaa-0002-4000-a000-000000000002', owner: 'admin', title: 'Admin Fire Circle', description: 'Public playlist curated by the admin.', is_public: true, tag: 'fire', count: 6 },
   { id: 'aaaaaaaa-0003-4000-a000-000000000003', owner: 'member', title: 'My Healing Practice', description: 'Private practice list.', is_public: false, tag: null, count: 7 },

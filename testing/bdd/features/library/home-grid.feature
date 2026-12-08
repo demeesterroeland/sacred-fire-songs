@@ -9,7 +9,7 @@ Feature: UX v2 Home grid
   I want the recently added songs on Home in the same columns as the categories and the song list
   So that the page reads as one tidy grid
 
-  # @e2e: testing/e2e/tests/ux-v2-home-grid.spec.ts (390, 768 and 1280 px)
+  # @e2e: testing/e2e/tests/home/grid.spec.ts (390, 768 and 1280 px)
 
   @e2e
   @scenario:6.1.36-ten-recently-added-songs-two

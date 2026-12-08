@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 1 — testing/bdd/features/ux-v2-sober-colours.feature, "Category tags are neutral" in the real
+// Story 6.1.35 (#485), group 1 — testing/bdd/features/design/sober-colours.feature, "Category tags are neutral" in the real
 // browser: on the Add song page every category tag has the same colours in light and dark mode; a selected tag
 // shows inverted greys and is announced as pressed. Read-only: the form is never saved.
 import { test, expect, type Page } from '@playwright/test';

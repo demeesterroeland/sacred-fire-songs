@@ -7,16 +7,16 @@
 #   @unit – Cucumber steps in testing/bdd/steps/admin/admin-users.steps.ts driving
 #           lib/admin/userOverview.ts and lib/admin/userQueries.ts against the
 #           in-memory Supabase double (testing/support/fakeSupabase.ts);
-#           mirrored by vitest in testing/unit/tests/adminUserOverview.test.ts
-#           and testing/unit/tests/adminQueries.test.ts.
+#           mirrored by vitest in testing/unit/tests/lib/admin/adminUserOverview.test.ts
+#           and testing/unit/tests/lib/admin/adminQueries.test.ts.
 #   @seed – Cucumber steps against the local Supabase database (DATABASE_URL,
 #           default postgresql://postgres:postgres@127.0.0.1:54322/postgres):
 #           seeded accounts, schema contract, RLS. Writes run in a rolled-back
 #           transaction.
-#   @e2e  – Playwright spec testing/e2e/tests/admin-users.spec.ts.
+#   @e2e  – Playwright spec testing/e2e/tests/admin/users.spec.ts.
 #
 # Run: npm run test:bdd (all @unit + @seed), npm run test:bdd:unit,
-#      npm run test:bdd:seed, npx playwright test testing/e2e/tests/admin-users.spec.ts
+#      npm run test:bdd:seed, npx playwright test testing/e2e/tests/admin/users.spec.ts
 #
 # Out of scope: the story lists "comments/flags" as an example contribution.
 # The data model has no comments or flags yet, so they are not shown or tested.

@@ -8,7 +8,7 @@ import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.21 / G4.8 (#405), UXD-2: guests hear public takes (with the singer consent) on the
- * Listen tab, read only. Gherkin: testing/bdd/features/ux-v2-publish-consent.feature (@e2e).
+ * Listen tab, read only. Gherkin: testing/bdd/features/library/publish-consent.feature (@e2e).
  *
  * The member owns a public song with one public take; its audio is uploaded through the Storage
  * API into the member's own folder and removed again afterwards. Fixed ids; testing/e2e/global-teardown.ts

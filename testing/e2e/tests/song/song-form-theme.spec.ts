@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 7 — testing/bdd/features/ux-v2-sober-song-form.feature, "Add Song stays readable in light and
+// Story 6.1.35 (#485), group 7 — testing/bdd/features/songs/sober-song-form.feature, "Add Song stays readable in light and
 // dark mode": axe colour-contrast on the Add Song form with every section open, as a member, light and dark.
 // Read-only: nothing is saved.
 import { test, expect, type Page } from '@playwright/test';

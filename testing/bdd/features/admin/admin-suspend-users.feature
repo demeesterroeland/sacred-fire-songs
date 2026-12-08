@@ -5,12 +5,12 @@
 # Same layering as testing/bdd/features/admin/admin-users.feature:
 #   @unit – Cucumber steps in testing/bdd/steps/admin/admin-suspend-users.steps.ts driving
 #           lib/admin/userSuspension.ts with in-memory doubles for the database function and the
-#           Auth ban; mirrored by testing/unit/tests/adminUserSuspension.test.ts,
+#           Auth ban; mirrored by testing/unit/tests/lib/admin/adminUserSuspension.test.ts,
 #           userSuspensionAction.test.ts and proxySuspendedAccount.test.ts.
 #   @seed – the same steps against the local Supabase database (DATABASE_URL, default
 #           postgresql://postgres:postgres@127.0.0.1:54322/postgres): the SECURITY DEFINER function
 #           fn_admin_set_user_suspension, the guards and RLS. Writes run in a rolled-back transaction.
-#   @e2e  – Playwright spec testing/e2e/tests/admin-suspend-users.spec.ts (dialog, cancel, badge).
+#   @e2e  – Playwright spec testing/e2e/tests/admin/suspend-users.spec.ts (dialog, cancel, badge).
 #
 # Run: npm run test:bdd:unit, npm run test:bdd:seed
 #

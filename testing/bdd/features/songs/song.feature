@@ -397,7 +397,7 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Playlists and favorites
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/playlists/public-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-gatekeeper-curates-public-playlists-other
     Scenario: A gatekeeper curates public playlists of other users
@@ -408,7 +408,7 @@ Feature: Songs
       When the gatekeeper opens it
       Then "Playlist not found" is shown
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/playlists/public-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-member-can-view-but-not
     Scenario: A member can view but not curate an admin's public playlist

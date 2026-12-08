@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.1.35 (#485), group 4 — testing/bdd/features/ux-v2-sober-header.feature. The user menu and the notification bell
+// Story 6.1.35 (#485), group 4 — testing/bdd/features/design/sober-header.feature. The user menu and the notification bell
 // use semantic tokens only: no coloured items, the theme choice is announced, unread is a count, not a colour.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';

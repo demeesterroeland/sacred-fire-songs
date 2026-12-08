@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 4 — testing/bdd/features/ux-v2-sober-header.feature, "The user menu and the notifications stay
+// Story 6.1.35 (#485), group 4 — testing/bdd/features/design/sober-header.feature, "The user menu and the notifications stay
 // readable in light and dark mode": axe colour-contrast on the header, the open user menu and the open notification
 // list, as a member, light and dark. Read-only: nothing is saved.
 import { test, expect, type Page } from '@playwright/test';
@@ -67,7 +67,7 @@ test.describe('sober header, user menu and notifications', () => {
       const list = page.getByRole('menu').filter({ hasText: 'Notifications' });
       await expect(list).toBeVisible();
       // The member may have no notifications: then only the empty state is measured (unread rows are covered
-      // by the unit tests in testing/unit/tests/design/soberHeader.test.tsx).
+      // by the unit tests in testing/unit/tests/lib/design/soberHeader.test.tsx).
       const id = await list.getAttribute('id');
       await contrast(page, `[id="${id}"]`, `notifications (${theme})`);
     });

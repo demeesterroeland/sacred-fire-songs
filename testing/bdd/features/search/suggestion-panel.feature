@@ -12,7 +12,7 @@ Feature: The search suggestions panel stays out of the way
     Then the suggestions are above the first song, not over it
     And Escape closes them and the list moves back up
 
-  # Component test (jsdom): testing/unit/tests/search/searchFieldFocus.test.tsx
+  # Component test (jsdom): testing/unit/tests/components/search/searchFieldFocus.test.tsx
   @component
   Scenario: A press on a song under the open suggestions opens that song
     Given the suggestions are open and a press is down on a link outside them
@@ -48,7 +48,7 @@ Feature: The search suggestions panel stays out of the way
     When I right-click a song
     Then the suggestions close
 
-  # Covered by Vitest component tests (L3): testing/unit/tests/search/searchFieldFocus.test.tsx
+  # Covered by Vitest component tests (L3): testing/unit/tests/components/search/searchFieldFocus.test.tsx
   @component
   Scenario: A still tap on empty space closes the suggestions on an iPhone
     Given the search suggestions are open

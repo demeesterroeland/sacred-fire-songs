@@ -5,8 +5,8 @@
 # I18N-01 … I18N-12 in docs/logbook/epic&user stories.md. Each scenario names
 # the test that covers it, following the testing pyramid of testing/bdd/features/songs/song.feature:
 #   @unit   – Cucumber steps in testing/bdd/steps/i18n/i18n.steps.ts (npm run test:bdd)
-#             mirrored by vitest in testing/unit/tests/i18n.test.ts and
-#             testing/unit/tests/localePersistence.test.ts (npm test)
+#             mirrored by vitest in testing/unit/tests/lib/i18n/i18n.test.ts and
+#             testing/unit/tests/lib/i18n/localePersistence.test.ts (npm test)
 #   @e2e    – Playwright spec testing/e2e/tests/i18n/i18n.spec.ts (npm run test:e2e -- i18n)
 #   @static – enforced by the TypeScript compiler (npx tsc --noEmit)
 # There are no @seed scenarios: the language choice lives in the browser
@@ -226,7 +226,7 @@ Feature: Interface language
       And the key label for "Am" reads "<key>"
       And the subtitle for 2 songs generated on "<date>" reads "<subtitle>"
       And dates are formatted with "<dateLocale>"
-      # vitest: testing/unit/tests/pdfExport.test.ts › document labels follow the interface language
+      # vitest: testing/unit/tests/lib/export/pdfExport.test.ts › document labels follow the interface language
 
       Examples:
         | locale | page           | key           | date         | subtitle                                | dateLocale |

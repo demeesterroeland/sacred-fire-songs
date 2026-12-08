@@ -4,7 +4,7 @@ name: CI
 # and on every pull request into develop / main. The job ids are the required
 # status checks of the branch rulesets: lint, typecheck, unit, bdd, db,
 # build, pipeline, isolation. Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
-# Spec: docs/testing/gitflow-cicd.feature (@story-5.1.1).
+# Spec: testing/bdd/features/cicd/gitflow-cicd.feature (@story-5.1.1).
 
 on:
   push:

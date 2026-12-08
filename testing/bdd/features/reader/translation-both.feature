@@ -30,7 +30,7 @@ Feature: Read the original and the translation together
   #    translation. Values that do not match what is read (unknown view or language, a view on a song without a
   #    translation, `?view=original`) are replaced in the address. Picking another version returns to Original (that
   #    version's own text) and remembers the language. The layout itself (grid classes, logical sides) is covered by
-  #    the RTL test testing/unit/tests/song/SongBilingualDisplay.test.tsx.
+  #    the RTL test testing/unit/tests/components/song/SongBilingualDisplay.test.tsx.
 
   @unit
   Scenario: Both languages on a phone

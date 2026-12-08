@@ -4,7 +4,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 3.6.3 – Admin suspends and reactivates user accounts (#276).
- * Gherkin: testing/bdd/features/admin-suspend-users.feature (@e2e scenarios).
+ * Gherkin: testing/bdd/features/admin/admin-suspend-users.feature (@e2e scenarios).
  *
  * These specs never ban a real account in the authentication service: the confirm button of the
  * suspension dialog is only checked, not pressed, and the "suspended" display is set up directly in the

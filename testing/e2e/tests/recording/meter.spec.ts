@@ -4,7 +4,7 @@ import { clickPractice } from '../../fixtures/songActions';
 
 /**
  * Story 6.1.20 / G4.7 (#404): level meter, optional count-in and remaining time in the
- * Practice recorder. Gherkin: testing/bdd/features/ux-v2-recording-meter.feature (@e2e).
+ * Practice recorder. Gherkin: testing/bdd/features/recording/recording-meter.feature (@e2e).
  *
  * Chromium's fake microphone (a repeating beep) feeds the meter. Nothing is saved:
  * every test discards its take, so no rows are written.

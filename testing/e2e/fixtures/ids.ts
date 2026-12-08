@@ -131,7 +131,7 @@ export const A11Y_AUDIT_FIXTURE_IDS = {
 } as const;
 
 /**
- * UX v2 validation round 1, review round (testing/e2e/tests/ux-v2-validation-1-review.spec.ts): a public song with
+ * UX v2 validation round 1, review round (testing/e2e/tests/search/suggestion-interactions.spec.ts): a public song with
  * a chord Original of eight lines and a lyrics-only "Labels" version whose only brackets are section labels
  * ("[Chorus]"). Removed by testing/e2e/global-teardown.ts.
  */

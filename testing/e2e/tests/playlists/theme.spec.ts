@@ -1,4 +1,4 @@
-// Story 6.1.35 (#485), group 6 — testing/bdd/features/ux-v2-sober-playlists.feature. Check playlist details,
+// Story 6.1.35 (#485), group 6 — testing/bdd/features/playlists/sober-playlists.feature. Check playlist details,
 // the context menu and Add Songs sheet for colour contrast in both themes without changing saved data.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';

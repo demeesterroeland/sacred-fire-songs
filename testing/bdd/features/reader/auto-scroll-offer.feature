@@ -41,7 +41,7 @@ Feature: Auto-scroll is offered only when the song does not fit
     Then the play button is gone and focus is on the larger text button
     # Validation round 2 (item 11): the ⋮ menu always holds Share and the Screen stays on switch, so it no longer closes by itself.
 
-  # Covered by a Vitest hook test (L3): testing/unit/tests/reader/useLyricsBelowFold.test.tsx
+  # Covered by a Vitest hook test (L3): testing/unit/tests/hooks/useLyricsBelowFold.test.tsx
   @component
   Scenario: The fold follows the meta line on a desktop
     Given a desktop page that scrolls inside its main area

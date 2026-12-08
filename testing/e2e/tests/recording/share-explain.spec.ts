@@ -7,7 +7,7 @@ import { openPracticeRecordTab } from '../../fixtures/songActions';
 /**
  * Story 6.1.18 / G4.5 (#402): the Share dialog explains who can be found and what sharing does on
  * a private song, and changes nothing until the owner confirms.
- * Gherkin: testing/bdd/features/ux-v2-share-explain.feature.
+ * Gherkin: testing/bdd/features/songs/share-explain.feature.
  *
  * The member owns a private song with one take (fixed ids, removed by testing/e2e/global-teardown.ts).
  * The journey turns the song public, so it runs on the mobile project only: two projects on the

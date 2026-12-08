@@ -19,7 +19,7 @@ Feature: Chords follow the versions of a song
     Then there is no Chords switch
     And the Chords filter on the song list still finds the song
 
-  # Vitest, in an in-memory Postgres (PGlite), also in CI: testing/unit/tests/songs/flagsMigration.test.ts
+  # Vitest, in an in-memory Postgres (PGlite), also in CI: testing/unit/tests/lib/songs/flagsMigration.test.ts
   @component
   Scenario: The SQL chord rule agrees with the TypeScript rule
     Given a corpus of texts with labels, chords, a leading byte order mark and U+0085

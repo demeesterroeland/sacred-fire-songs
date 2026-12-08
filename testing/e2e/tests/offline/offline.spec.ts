@@ -4,9 +4,9 @@ import en from '../../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 
 /**
- * Issue #353 – @e2e scenarios of testing/bdd/features/offline.feature. Service worker
+ * Issue #353 – @e2e scenarios of testing/bdd/features/offline/offline.feature. Service worker
  * decisions and the offline page's language choice are covered at @unit level
- * (testing/unit/tests/offlineFallback.test.ts); these journeys only prove the
+ * (testing/unit/tests/lib/i18n/offlineFallback.test.ts); these journeys only prove the
  * pieces work together in a real browser.
  */
 

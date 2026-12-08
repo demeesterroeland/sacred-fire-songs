@@ -3,7 +3,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.5 / G1.5 (#389): no "Coming soon" placeholder in Library, Account Settings or the song form.
- * Gherkin: testing/bdd/features/ux-v2-hide-unfinished.feature (@e2e).
+ * Gherkin: testing/bdd/features/navigation/hide-unfinished.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: ROLES.member.storage });
 

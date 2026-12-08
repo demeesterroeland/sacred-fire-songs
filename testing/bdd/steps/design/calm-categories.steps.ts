@@ -1,6 +1,6 @@
 // Story 6.1.4 / G1.4 (#388) — testing/bdd/features/design/calm-categories.feature
 // Checks the component source: the grid is client-rendered from Supabase data, so the
-// rendered checks live in the RTL test (testing/unit/tests/home/categoryGrid.test.tsx).
+// rendered checks live in the RTL test (testing/unit/tests/components/home/categoryGrid.test.tsx).
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

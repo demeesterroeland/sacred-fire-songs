@@ -5,7 +5,7 @@ import { DEFAULT_LYRIC_STEP, LYRIC_STEPS } from '../../../../lib/design/tokens';
 
 /**
  * Story 6.1.6 / G2.1 (#390): `Chords · A− · A+` reader toolbar under the song title.
- * Gherkin: testing/bdd/features/ux-v2-reader-toolbar.feature (@e2e).
+ * Gherkin: testing/bdd/features/reader/reader-toolbar.feature (@e2e).
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
