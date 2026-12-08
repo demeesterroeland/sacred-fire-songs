@@ -35,7 +35,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   section('privacy', 'visible', 5),
   section('privacy', 'browser', 4),
   section('privacy', 'third', 3),
-  section('privacy', 'choices', 2),
+  section('privacy', 'choices', 3),
 ];
 
 export const LEGAL_KEYS: TranslationKey[] = [

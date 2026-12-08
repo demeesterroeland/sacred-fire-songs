@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { User } from "@supabase/supabase-js";
 import { Mail, Lock, LogOut, Loader2 } from "lucide-react";
+import DeleteOwnAccount from "@/components/account/settings/DeleteOwnAccount";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useLocale } from "@/context/LocaleContext";
@@ -12,9 +13,11 @@ import { PASSWORD_SET_FLAG } from "@/lib/auth/invitePassword";
 
 interface SecuritySettingsProps {
   user: User;
+  /** Resolved on the server (`accountDeletionEnabled`). */
+  deletionEnabled?: boolean;
 }
 
-export default function SecuritySettings({ user }: SecuritySettingsProps) {
+export default function SecuritySettings({ user, deletionEnabled = false }: SecuritySettingsProps) {
   const { t } = useLocale();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -134,6 +137,13 @@ export default function SecuritySettings({ user }: SecuritySettingsProps) {
           {t("settings.security.signOutAll")}
         </Button>
       </div>
+
+      {deletionEnabled && user.email && (
+        <>
+          <hr className="border-line" />
+          <DeleteOwnAccount userId={user.id} email={user.email} />
+        </>
+      )}
     </section>
   );
 }

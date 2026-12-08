@@ -30,6 +30,8 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
     if (entry.action === 'otp_regenerated') return t('admin.audit.otpRegenerated', { actor });
     if (entry.action === 'user_invite_resent') return t('admin.audit.inviteResent', { actor });
     if (entry.action === 'singer_invitation_address_viewed') return t('admin.audit.singerAddressViewed', { actor });
+    if (entry.action === 'account_deletion_requested') return t('admin.audit.deletionRequested', { actor });
+    if (entry.action === 'account_deletion_cancelled') return t('admin.audit.deletionCancelled', { actor });
     // Unknown actions never show their raw identifier (no untranslated UX strings).
     return t('admin.audit.other', { actor });
   };

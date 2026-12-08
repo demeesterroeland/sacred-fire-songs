@@ -16,6 +16,7 @@ const DATABASE_CONTRACTS = [
   'schemaReference.test.ts',
 ];
 const PG_TAP_SUITES = [
+  'account_deletion.test.sql',
   'admin_singer_invitations.test.sql',
   'api_privileges.test.sql',
   'artists.test.sql',
