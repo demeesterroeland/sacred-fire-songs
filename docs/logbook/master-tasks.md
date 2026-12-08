@@ -1651,3 +1651,727 @@
 - [x] Draft PR with the numbered open questions for the owner
 - [ ] Owner answers the open questions (split of #598 into three stories, gatekeeper scope, private songs, queue location)
 - [ ] Build test-first (feature file, helpers, migration, UI, 8 locales, docs) after the answers
+
+## Session November 24, 2026 (#485, drop tag emojis)
+- [x] Owner decision Nov 24: tags and tag categories show no emoji (sober greyscale, one accent, no decoration)
+- [x] Red test first: `testing/unit/tests/design/noTagEmoji.test.tsx` (fails on the old code for `CategorySelector` and `TagSelector`)
+- [x] `TagPill` loses its `emoji` prop; `TagSelector` and `CategorySelector` draw the name only; `SongCard` / `Song` types, `SONGS_SELECT` and `songSelect.ts` no longer carry the category emoji
+- [x] DB column, seeds and migrations untouched (data may stay for now)
+- [x] Docs: design doc 2.59, design tokens 1.14, home mockup `screen24_home.html` 1.1
+- [x] `tsc`, `lint` (126 warnings, cap 132 unchanged), `npm run test` (2746), `test:bdd:unit`; `PALETTE_BASELINE` stays 0
+- [ ] Owner closes #485 after the PR merges (the PR says "Part of #485")
+
+## Session November 24, 2026 (Chore #573, rename setlist to playlist)
+- [x] Scan of the local database and the UI for "setlist": only internal names, the PDF fallback title (`pdf.untitledPlaylist`, en/nl/fr/ru), the default PDF file name and one seed description were visible to users
+- [x] Migration `20261124120000_rename_setlist_to_playlist.sql`: tables, column, constraints, indexes, 12 policies, `fn_can_edit_playlist`, bodies of `fn_song_link_summary` / `fn_link_song_as_version`, safety check; no compatibility views
+- [x] Applied to the local database (`supabase migration up`); rows, ids and order unchanged
+- [x] `docs/design/db-schema.sql` v3.15 (replayed on a scratch database and compared with the migrated one)
+- [x] Mechanical rename in `types.ts`, `lib/`, `app/`, `hooks/`, tests, BDD steps, `e2e/`, `scripts/`, seeds; feature and steps file renamed to `playlist-pdf-export`
+- [x] New tests: `docs/testing/playlist-rename.feature` (@seed) and `schemaSongLink.test.ts` compares with the renamed old migration text
+- [x] Docs: design doc 2.60, epic doc 2.30, ux-v2 decisions 1.45, member guide 0.41, E2E overview 1.31, test matrix 1.7, README
+- [x] tsc, lint, Vitest (2742), BDD unit and seed green locally
+- [ ] CI green, cross-review by claude-opus-5-5, owner merge
+- [ ] Follow-up: Supabase CLI 3.x rejects `[inbucket]` in `supabase/config.toml` (use `local_smtp`), separate chore
+
+## Session November 24, 2026 (#544, local E2E baseline)
+- [x] Baseline on a clean `develop` (`fdc4ec2c`), local Supabase stack, `E2E_REUSE_DB=1`, desktop + mobile headless: 706 passed, 11 failed
+- [x] Guest-gate `:67` / `:75` already fixed by #648 (layout-aware Playlist / heart buttons); green on both projects
+- [x] Performance budgets, `reader-tools:193`, `validation-2:367` and `recording-meter` pass locally now: no threshold change
+- [x] Test bugs fixed: `reader-tools:144` (mouse press on the desktop project, touch tap on phones), `search:18` (selectors after the token restyle), `validation-2:92/:141/:168/:215` (phone-only checks skip on desktop, Share from the desktop header), `variant-slot:128` (fixture song has chords since #566), `recording-meter:104` (pointer hover colour), `profile-role-badge:37` (loading screen h1)
+- [x] Shared helper `openPracticeRecordTab` waits for the Practice drawer to finish sliding in (5 specs: "Element is outside of the viewport")
+- [x] App bug filed, not hidden: #664 (focus does not always move into the Practice drawer; `a11y-audit:319` `@smoke` flaky on mobile)
+- [ ] Owner merge; #544 stays open until #664 is fixed
+- [x] Follow-up: Supabase CLI 3.x rejects `[inbucket]` in `supabase/config.toml` (use `local_smtp`): done in chore #651
+
+## Session November 24, 2026 (Chore #651, Supabase CLI 3.x config)
+
+- [x] Compared `supabase/config.toml` with the `supabase init` template of the pinned CLI 3.2.0: `[inbucket]` -> `[local_smtp]` (ports 54324 / 54325 unchanged), `enable_signup` -> `enabled` under `[auth.email]` / `[auth.sms]` (two CLI deprecation warnings)
+- [x] Guard test `testing/unit/tests/supabaseConfig.test.ts` (red on the old config, green on the new)
+- [x] Docs: README (local Supabase and mail catcher), development workflow 2.2, design doc 2.61, `.env.example`, E2E spec comment
+- [x] `npx supabase status` and `migration list` parse the config without warnings; mail catcher receives a test message on SMTP 54325 and serves it on 54324
+- [ ] CI green, cross-review by claude-opus-5-5, owner merge
+
+## Session November 24, 2026 (Chore #654, self-host ports vs. CLI dev stack)
+
+- [x] Guard test `testing/unit/tests/composePorts.test.ts`: no host port of `docker-compose.yml` is also a port in `supabase/config.toml`; default Supabase URLs follow the API port (red on the old compose file)
+- [x] `docker-compose.yml`: API `${SFS_API_PORT:-55321}`, Postgres `${SFS_DB_PORT:-55322}`, Studio `${SFS_STUDIO_PORT:-55323}`; default `NEXT_PUBLIC_SUPABASE_URL` / `API_EXTERNAL_URL` on 55321; `docker compose config` valid, overrides work
+- [x] `.env.example`, README port table, development workflow 2.3, design doc 2.62
+- [ ] CI green, owner merge (owner asked to fix and merge into develop)
+
+
+## Session November 24, 2026 (#664, Practice drawer focus)
+- [x] Red unit test first: `useModalFocus` with a dialog that ignores its first two `focus()` calls (hidden on the first frames)
+- [x] `hooks/useModalFocus.ts`: retry focus on each animation frame until it is inside the dialog (max 30 frames), cancelled on close
+- [x] Vitest 2759 green, `tsc`, `eslint`; E2E "Practice is a labelled dialog" (`@smoke`) 10/10 on `mobile-chrome-headless`
+- [x] Design doc 2.65
+- [ ] Owner merge (closes #664; then #544 can close)
+- [ ] Follow-up: Supabase CLI 3.x rejects `[inbucket]` in `supabase/config.toml` (use `local_smtp`), separate chore
+
+## Session November 24, 2026 (Story 6.2.26, #598: suggest a song as a version of another song)
+- [x] Owner answers read (issue comment, Nov 24, 2026); plan `docs/plans/2026-11-23-598-version-suggestion.md` updated to 2.0 (gatekeeper reviews every suggestion, gatekeepers and admins review instead of suggesting, public songs only)
+- [x] Split: sub-issues of #499 created, not built: #655 (Story 6.2.30, contributors keep editing their own version) and #656 (Story 6.2.31, unlink my version); `feat/ux-v3` left alone
+- [x] Spec first: `docs/testing/ux-v3-suggest-song-link.feature` (@unit, @seed, @e2e), `testing/bdd/steps/ux-v3-suggest-song-link.steps.ts`, Vitest `linkSuggestion*.test.ts`, `suggestSongSheet.test.tsx`, `suggestionsView.test.tsx`, `schemaSongLinkSuggestions.test.ts`, `linkSuggestionBell.test.tsx`
+- [x] Migration `20261124150000_song_link_suggestions.sql` (applied locally with `migration up`, idempotent): table + RLS, 7 `SECURITY DEFINER` functions, reviewer check, link core shared with the direct link, delete trigger, notification types, `song_link_audit.suggestion_id`
+- [x] `docs/design/db-schema.sql` v3.16 (replayed on a scratch database)
+- [x] Server actions `app/actions/linkSuggestion.ts`, queries `lib/suggestions/*`, helpers `lib/songs/linkSuggestion.ts`
+- [x] UI: `SuggestSongSheet`, song menu item, `/suggestions` (`SuggestionsView`, `ReviewSuggestionSheet`), user-menu entry with count badge, bell items; 83 keys in all 8 locales
+- [x] Playwright spec `e2e/tests/suggest-song-link.spec.ts` + fixtures and teardown (not run locally; CI)
+- [x] Docs: design doc 2.61 (new section 6.22, table I), stories file 2.31, mockup 0.3, plan 2.0
+- [x] tsc, lint (126 warnings, cap 132 unchanged), Vitest, BDD unit and seed
+- [ ] CI green, cross-review by claude-opus-5-5 (security / RLS), owner merge
+
+## Session November 24, 2026 (Story 6.2.26, #598: review fixes)
+- [x] Opus review of PR #658 (no blockers): 3 should-fix, 4 nits, test gaps
+- [x] Visibility trigger closes open suggestions; core re-checks the pair and that both songs are public; reopen holds both songs (`FOR KEY SHARE`) and keeps the limit of 10; suggest checks readability first; decline notification loss documented
+- [x] Queue reads every open suggestion (history capped at 200); pair text is the key `suggest.pair` in 8 locales
+- [x] New @seed scenarios (visibility, reopen limit, internal functions closed, guest table and badge, preview by member/expert, withdraw after decision), Vitest for the queries and the schema parity, Playwright badge test (CI only)
+- [x] db-schema.sql v3.17; design doc 2.63; feature 1.1
+- [ ] CI green, owner merge
+
+## Session November 24, 2026 (Story 6.2.26, #598: gatekeepers suggest too)
+- [x] Owner decision: gatekeepers suggest links on songs they cannot link directly (not when they own both; never an admin); a reviewer never decides their own suggestion and it is not counted in their badge
+- [x] New migration `20261124180000_gatekeepers_suggest_links.sql` (suggest, decline, core, count; PR #658 was already merged), helpers `canSuggestLink` / `canDecideSuggestion`, review tab, error text in 8 locales, 7 new @seed scenarios, docs (plan 2.1, design doc 2.65, mockup 0.4, feature 1.2)
+- [x] New story for "propose a change" (song metadata, approvers: owner, admin, other gatekeeper; members with tighter limits) written up as #667 (Story 6.2.32), not built
+
+## Session November 24, 2026 (Story 6.2.33, #668: review fixes of PR #669)
+- [x] Opus review of PR #669 (approve with should-fix); merged origin/develop (#666), timetracking total recomputed from the rows
+- [x] `fn_preview_song_link_suggestion` refuses the suggester; accept checks it before any song check; a direct link by the suggester supersedes their own suggestion (migration `20261124180000` extended, `db-schema.sql` v3.19)
+- [x] A gatekeeper on their own public song sees both menu items; `canDecideSuggestion` and the review tab fail closed without a user id; second guard in `SuggestionsView`
+- [x] New @seed scenarios (other gatekeeper decides, self-accept with swap, self-preview, gatekeeper with one own song, limit of ten for gatekeepers, direct link by the suggester); feature 1.3
+- [ ] CI green, owner merge
+
+
+
+## Session December 5, 2026 (Story 3.6.4, #277: admin changes a user's role)
+- [x] Feature file `docs/testing/admin-user-roles.feature` (@unit, @seed, @e2e) and failing tests first
+- [x] Migration `20261205100000_admin_set_user_role.sql`: `admin_audit_log` (admins read, nobody writes through the API), `admin_set_user_role()` with the guards (own role, last active admin), `fn_guard_profile_fields` refuses any role UPDATE from the API
+- [x] `lib/admin/roleChange.ts`, `changeUserRoleAction`, audit-log query, role selector with confirmation dialog, History section on the user detail page, 8-locale i18n
+- [x] Docs: design doc 2.68, epic & stories 2.34, `db-schema.sql` 3.20, `access-policies.feature` 1.4
+- [ ] CI green, owner merge
+
+## Session December 5, 2026 (Story 3.6.3, #276: suspend and reactivate users)
+- [x] Gherkin first: `docs/testing/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`), unit tests for the suspension core, the Server Actions, the proxy and the admin queries
+- [x] Migration `20261205110000_suspend_reactivate_users.sql`: `profiles.status` + suspension fields, `admin_audit_log` (same definition as #277), `fn_admin_set_user_suspension`, guards (own account, last active admin, status fields), `fn_is_admin()` false for a suspended admin, restrictive write policies for suspended users; `db-schema.sql` v3.20
+- [x] Server Actions with the server-only secret-key client (Auth ban, rollback when it fails); proxy clears the session of a banned user and shows a notice on sign-in
+- [x] Admin detail panel with confirm dialog (reason when suspending), `SuspendedBadge` in list and detail, 28 keys in 8 locales
+- [x] Checked on the local Auth server: a ban refuses the old access token (`user_banned`), sign-in and refresh; unban restores sign-in
+- [ ] CI green, owner review and merge; owner to confirm the assumed decisions (reason required, suspended admin loses admin rights)
+- [x] #632: UX v3 e-mail layout, 8 auth templates incl. the new invite wired in `supabase/config.toml`, recording-shared design reference, tests, docs (Dec 5, 2026). <!-- id: 632 -->
+- [x] #275: admin invites or creates users with a role (server actions, secret-key client, audit log, "Invited" status, dialog, 8 locales, tests, docs) (Dec 5, 2026). <!-- id: 275 -->
+
+<!-- logbook:generated-below — generated by `npm run docs:logbook` from docs/logbook/sessions/; do not edit below this line -->
+
+## Session December 5, 2026 (Story 3.6.3, #276: suspension rollback review fixes)
+- [x] Add failing tests for Auth exceptions and suspension metadata restoration
+- [x] Handle thrown Auth errors and preserve metadata during reactivation rollback
+- [x] Add the migration, schema sync, BDD seed scenario and documentation updates
+- [x] Apply the migration locally and run the seed scenario, unit tests, typecheck and build
+- [ ] Complete CI and owner review; merge only after explicit approval
+
+## Session December 5, 2026 (Chore, #670: conflict-free logbook and changelogs via fragment files)
+- [x] Read the issue (incl. the Dec 5 scope extension), `AGENTS.md`, the two commands, the masters and `develop2main.sh`
+- [x] Logbook: `parseSessionFragment`, `buildMasters` (frozen history + marker + generated block, computed total), `docs:logbook` CLI with `--check`; masters migrated, history hash-checked
+- [x] Changelogs: fragment parser, `applyFragments` for markdown, HTML and SQL headers (tested on every versioned file of `docs/`), `docs:release-changelogs` / `docs:release` CLI
+- [x] Guard: pure `checkDocsGuard`, CLI in `pr-policy` (warning-only, `DOCS_GUARD_STRICT=1` fails)
+- [x] `develop2main.sh` stops while fragments are pending or masters lag (`--skip-docs-check`); bats tests
+- [x] Story status: one line per story in Epic 3.6 and the design doc progress list
+- [x] Proof test with real git: two branches, same base, no conflict, same result whichever merges first
+- [x] Rules: `AGENTS.md`, `/sync-artifacts`, `/update-doc-changelog`, `/start-story`, PR template, workflow guides, `scripts/README.md`, `docs/testing/docs-fragments.feature`
+- [ ] CI green, owner review and merge; owner to confirm the assumed decisions (release step as a reviewed PR, guard warning-only)
+
+## Session December 5, 2026 (Chore 10.1.1, #721: remove stale test config, stray files and duplicate npm test scripts)
+- [x] Red contract test (`testing/contracts/vitest/layout/cleanup.test.ts`) asserting single root `playwright.config.ts`, removal of `testing/e2e/` and `pr_issue-237.txt`, moved docs in `e2e/docs/`, and distinct resolving npm test scripts
+- [x] Pure `git mv` of `testing/e2e/doc/*.md` to `e2e/docs/` without content changes
+- [x] Delete `testing/e2e/other/playwright.config.ts` and `pr_issue-237.txt`, drop duplicate scripts (`test:unit`, `test:e2e:smart`, `test:e2e:laptop`) from `package.json`, and update live references in `testing/README.md`, `docs/testing/offline.feature`, `docs/testing/i18n.feature`, and `.gitignore`
+- [ ] CI green, cross-review, and owner merge
+
+## Session December 5, 2026 (Chore 10.1.3, #723: pgTAP RLS contracts and schema test layout)
+- [x] Add pgTAP coverage for song-link suggestion lifecycle and catalog-edit behavior
+- [x] Restore fresh-install schema contracts and enforce database-test file placement
+- [x] Document the pgTAP and schema-contract test layers
+- [x] Verify pgTAP, Vitest, BDD CI gate, lint, typecheck, and isolation guard
+- [ ] CI green, owner review and merge
+
+## Session December 5, 2026 (Chore 10.1.4, #724: prune UX research screenshots and guard against large binaries)
+- [x] Red: add failing contract test `testing/contracts/vitest/layout/binaries.test.ts` enforcing the 500 KiB non-LFS binary limit, 25 MiB screenshot budget, and markdown link resolution
+- [x] Record owner decision (prune to referenced screenshots rather than Git LFS) in ADR `docs/design/adr/0008-ux-research-screenshots-pruned.md`
+- [x] Green: `git rm` 544 unreferenced screenshot dumps under `docs/ux-research/screenshots/` while keeping all 185 referenced images
+- [ ] CI green, owner review and merge
+
+## Session December 5, 2026 (Chore 10.1.5, #725: CI database job)
+- [x] Added red contract coverage for the CI db job and required ruleset checks
+- [x] Added the SHA-pinned Supabase CLI db job and fresh-install schema verification
+- [x] Restored migration/API grants needed by pgTAP and @seed scenarios
+- [ ] Run the remaining full verification and open the PR
+
+## Session December 5, 2026 (Chore 10.1.6, #726: move executable Gherkin features out of docs)
+- [x] Add and run the failing layout contract test
+- [x] Move feature files from docs/testing to testing/bdd/features with git mv
+- [x] Update cucumber profiles to one shared feature glob
+- [x] Update code, test, and documentation references
+- [ ] Push and open the PR
+
+## Session December 5, 2026 (Chore 10.1.7, #727: source-mirrored unit test layout)
+- [x] Added the unit-test layout contract and confirmed its red state
+- [x] Moved unit tests into source-mirrored folders and centralized fixtures
+- [x] Updated import, fixture, contract-exception, and script-comment paths
+- [ ] CI green, owner review and merge
+
+## Session December 5, 2026 (Chore 10.1.8, #728: E2E domain layout)
+- [x] Added the E2E layout contract and red committed it
+- [x] Moved Playwright specs into product-domain folders
+- [x] Renamed round and repro specs after behavior and folded review coverage into domain specs
+- [x] Fixed nested spec imports and the action-bar contract path
+- [x] Verified structural Playwright discovery and the affected contract suites
+- [ ] Owner review and merge
+
+## Session December 6, 2026 (#246: the language test waits for the sign-in form)
+- [x] Find the cause of the failed full E2E run on develop
+- [x] Wait for the password field instead of checking once for the switch button
+- [ ] Full E2E run green, owner review and merge
+
+## Session December 6, 2026 (Story 7.1.1, #551: review fixes of PR #792 (song flags))
+- [x] B1: three `@seed @concurrent` scenarios (two connections, committed fixtures) first, then `fn_recompute_song_flags` locks the song row (`FOR NO KEY UPDATE`) before it recomputes; a move recomputes both songs in id order
+- [x] S1: layout contract (no raw invisible or format Unicode in migrations and `db-schema.sql`) first, then the `\u` escapes of the whitespace class are back
+- [x] S2: the parity test loads the newest migration that defines `fn_has_chords`
+- [x] N1: pgTAP first, then EXECUTE on the three pure rule helpers is revoked from `anon` / `authenticated`
+- [x] N3 / N4: wording of the TypeScript rule's user (the reader) and §6.19 of the design doc; changelog fragments
+- [ ] CI green, re-review, owner merge
+
+## Session December 6, 2026 (Story 7.1.1, #551: song flags derived in the database)
+- [x] Parity test first: the SQL rule and `hasChords()` / `versionHasMelody()` / `songFlags()` give the same answers on one fixture list (PGlite), then migration `20261206150000_song_flags_rule.sql` (`fn_has_chords`, `fn_split_alternative_chords`, `fn_version_has_melody`)
+- [x] `@seed` scenarios of the issue's Gherkin (plus a contributor on another owner's song and a moved version) first, then migration `20261206150100_song_flags_trigger.sql` (`trg_sync_song_flags`, backfill)
+- [x] pgTAP first (a written flag is derived again, security of the functions), then `trg_derive_song_flags` and `fn_song_flags`
+- [x] RTL test first, then `SongForm` no longer writes `has_chords` / `has_melody` or reads the other versions
+- [x] `db-schema.sql` section 9, design doc §5.1 A and §7.5, importer guide, story status, changelog fragments
+- [ ] CI green, cross-review by another Claude model, owner review and merge
+
+## Session December 6, 2026 (Story 7.1.8 / D5.1, #558: take public consent and public-song invariants)
+- [x] Added a failing pgTAP recording test for consent, private-song, privacy-cascade, and signed-in audience invariants
+- [x] Added the database migration and kept the fresh-install schema synchronized
+- [x] Updated the design document and story status
+- [ ] CI, owner review and merge
+
+## Session December 6, 2026 (Story 3.6.7, #674: invite a credited singer by e-mail)
+- [x] Scenarios for the issue's Gherkin, the limits, the privacy of the record and the sign-up link (`@unit`, `@seed`, `@seed @concurrent`)
+- [x] Mail text: neutral owner and song text (`safeMailText`), the singer invitation in the UX v3 layout, copy in all 8 locales
+- [x] Mailer gives up on a mail server that does not answer (connection, greeting and socket timeouts)
+- [x] Migration `20261206220000_invite_credited_singer.sql`: private record `singer_invitations`, `fn_process_singer_invite` (suspension check, member and address advisory locks, 5 per day, one per address per 30 days, member link without mail), `fn_finish_singer_invite`, `own_recording_singer_invited`, purge after a year; pgTAP 66/66; `db-schema.sql` and its contract
+- [x] Server action `updateSingerAttribution` replaces the browser update: session, ownership and suspension on the server, conditional update (a link made in the meantime by #675 is not undone), the attribution is always saved
+- [x] Dialog: stale-dialog message, hint about the invitation; take list: "Pending invite" only for a really sent invitation, otherwise "Singer not linked"
+- [x] Design document, story status, e-mail design reference `singer-invite.html`, changelog and story fragments
+- [x] Real flow on a throwaway stack with a mail catcher: unknown address, real mail, sign-up, confirmation, take linked; member case; both limits; simultaneous requests; failing mail server
+- [x] Review fixes of #842 (red test, then green, per behaviour): one plain address and an address object for the mailer (M1); crediting an address again links a member, behind the daily limit (M2); the owner's own suppressed record counts for the status (M3); links and long numbers cannot get past the name filter, ordinary names stay intact (M4); an unclear send leaves the record reserved and blocks the address, the finish call is retried once (S1); a `+tag` does not get round the 30-day rule (S2); records go with the account, retention documented, privacy text in 8 locales (S3); a slow save cannot close another take's dialog (S4); manual (S5); index on `recording_id` and wording (nits)
+- [ ] CI green, full browser suite, owner merge
+
+## Session December 6, 2026 (Story 3.6.8, #675: credited recordings are linked when the singer signs up)
+- [x] Feature file with `@seed` scenarios and pgTAP first (red), one behaviour at a time
+- [x] Migration `20261206210000_link_credited_recordings.sql`: linking function, two triggers on `auth.users`, lookup index, notification type
+- [x] Bell item for the new notification in all 8 locales
+- [x] `db-schema.sql` mirror with a contract test, design doc, manual, changelog fragments, story status
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Chore 9.1.12, #694: mutation testing with Stryker (nightly, scoped))
+- [x] Red → green: Stryker packages (one exact version), `npm run test:mutation`, `stryker.config.json`, Dependabot group, ignores for git and lint
+- [x] Red → green: nightly `mutation.yml` (schedule + manual, read-only, no secret, pinned actions, report artifact), not a required check
+- [x] Red → green: unit tests only in the sandbox, no `@ts-nocheck` (the first dry run failed on a contract test)
+- [x] Red → green: score ratchet `thresholds.break` 80, baseline 80.99%
+- [x] Red → green: `package-lock.json` (now over 500 KiB) is not a "large binary" for the layout contract
+- [x] Design §6.6, development workflow §3, `testing/README.md`, changelog fragments
+- [x] Full run of the complete scope (81.20%)
+- [ ] First nightly run on `develop`, owner review and merge
+- [ ] Strengthen the weakest files (below), later PRs
+
+## Session December 6, 2026 (Chore 9.1.13, #695: property-based tests for ChordPro and transposing)
+- [x] `fast-check` as an exact devDependency
+- [x] Property tests for transposing, ChordPro reading and the display parser
+- [x] Red → green for every counterexample, kept as example tests too
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Chore 9.1.13, #695: review fixes on the property tests)
+- [x] Wider generators: everyday chord vocabulary above the lyrics, songs that mix both layouts, sections, comments and stanza breaks
+- [x] Red → green for what the wider generators found (`♭`/`♯`, then `ma7`, above the lyrics)
+- [x] `fn_has_chords` in step with `hasChords` (migration + backfill, parity test)
+- [x] `FC_SEED` / `FC_NUM_RUNS` override, documented in `testing/README.md`
+- [ ] Owner decision on `♭`/`♯` spelling after a round trip, review and merge
+
+## Session December 6, 2026 (Chore 9.1.14, #696: unit-test coverage report and ratchet)
+- [x] Contract tests first (config and ratchet floors, CI unit job, job summary)
+- [x] `@vitest/coverage-v8` pinned to the vitest version, coverage block with thresholds, `npm run test:coverage`
+- [x] `unit` job: run with coverage, upload `reports/coverage/` (14 days), table in the job summary
+- [x] Design doc §6.6, development workflow §3, README
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Chore 9.1.15, #697: replace weak and vacuous assertions)
+- [x] Contract test + AST detector for data-dependent skips, `toBeTruthy` / `toBeDefined` and tautologies (red → green)
+- [x] Reader toolbar, reader tools, mini-player, meta, sticky-title and library-count specs fail on a seed gap instead of skipping
+- [x] About 90 weak assertions replaced by value, type or shape assertions
+- [x] Reader toolbar loops assert their length first
+- [x] Review fixes (Opus review): the guard also flags `not.toBeUndefined()`, Playwright locators in `e2e/`, project conditions mixed with data (`isMobile || !songId`), `testInfo.skip` and `test.describe.skip` / `.fixme` (four red → green pairs)
+- [x] App-bug quarantine `test.fixme(true, '#<issue>: …')` accepted, so the #797 quarantines pass the guard (red → green)
+- [ ] Triage the source-text (`readFileSync`) tests (listed in the PR, coordinate with #356)
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Story 8.1.1, #707: personal access tokens database)
+- [x] Added red pgTAP and Vitest database-contract tests
+- [x] Added personal access token table, RLS and suspension guards
+- [x] Added secure token creation RPC and admin/member revoke boundaries
+- [x] Updated database and application design documentation
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Story 8.1.2, #708: access tokens in the settings)
+- [x] MCP switch (`FEATURES.mcp` and `MCP_ENABLED`), tab hidden when off
+- [x] Create with one-time reveal and copy, list, revoke with confirmation, connect hint, 8 locales
+- [x] BDD scenarios, Playwright spec for the hidden tab, manual browser check against the local database
+- [ ] CI green, owner review and merge
+- [ ] `FEATURES.mcp` switched on once the `/api/mcp` endpoint exists (#710)
+
+## Session December 6, 2026 (Story 8.1.3, #709: review fixes for the token → session bridge)
+- [x] Contract red → green: compose passes no hard-coded JWT secret to the app; `.env.example` leaves `SUPABASE_JWT_SECRET` commented out
+- [x] Vitest red → green: a refused-token slot is reserved before the lookup, so concurrent unknown tokens cause at most the limit's worth of lookups
+- [x] Vitest red → green: `X-Forwarded-For` is only read with `MCP_TRUST_PROXY=true`
+- [x] Vitest red → green: a JWT secret under 32 characters answers 503 `not_configured`
+- [x] Pinned: the minted JWT is never returned and the token client has no auth API; pgTAP for a deleted owner and direct role/status updates by an admin token session
+- [x] Design §7.15, changelog fragment, `.env.example` and compose `MCP_TRUST_PROXY`
+- [ ] Owner decisions: guard the song-link functions for token sessions; lockout trade-off of the refused-token limit
+
+## Session December 6, 2026 (Story 8.1.3, #709: personal access token → session bridge)
+- [x] pgTAP red → green: `fn_resolve_pat` (live token of an active, unbanned owner only; service role only)
+- [x] pgTAP red → green: `last_used_at` at most once per minute
+- [x] pgTAP red → green: sensitive functions and token rows refuse token sessions (`fn_refuse_pat_session`)
+- [x] Vitest red → green: bearer parsing and hashing, owner JWT with `sfs_pat`, `requireScope`, rate limiter, `authenticateMcpRequest`
+- [x] BDD `testing/bdd/features/mcp/pat-session-bridge.feature` (`@seed` through the real lookup and RLS, `@unit` for scopes and the anonymous limit)
+- [x] `db-schema.sql`, design §7.15, story status, `.env.example` and compose env `SUPABASE_JWT_SECRET`
+- [ ] CI green, cross-review, owner review and merge
+
+## Session December 6, 2026 (Story 3.6.9, #714: admin resends an expired invitation)
+- [x] Measured on a throwaway auth server what a second `inviteUserByEmail` does for an invited, unconfirmed address, and compared it with `generateLink({ type: 'invite' })`
+- [x] Vitest red → green: `resendInvitation` core (admin check, suspended and banned refusals, only for an open invitation read from the auth user, rate limit, failing audit insert keeps the account)
+- [x] Vitest red → green: server action, detail-page state (`fetchInvitationPanelState`), invitation panel, audit history line
+- [x] Vitest red → green: an expired invitation link says to ask an admin (`flow=invite` on `/auth/error`)
+- [x] BDD scenarios (`@unit`, `@seed`), 8-locale i18n, design doc, story status, changelog fragments
+- [x] Review of !836 (independent review): note for someone who opened the link, message kept after the refresh, the auth user's own address, sign-in sentence in the expired text, no token in the `/auth/confirm` log
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Bug #717: suspended accounts cannot write through SECURITY DEFINER functions)
+- [x] Red: `@seed` scenario outline (one example per writing function, caller allowed while active, plus an active-user control) and a catalog scenario that lists the writing SECURITY DEFINER functions `authenticated` can execute (`testing/bdd/features/admin/admin-suspend-users.feature`)
+- [x] Green: migration `20261206170000_suspended_definer_write_guard.sql` and `db-schema.sql`: `IF public.fn_is_suspended() THEN RAISE EXCEPTION … 42501` at the top of nine functions
+- [x] Schema contract tests follow the newest text of each function; the "last active admin" scenario also stubs `fn_is_suspended()`
+- [x] Design document §5 (account status), changelog fragments, comment that named the gap
+- [ ] CI green, cross-review by another Claude model, owner review and merge
+
+## Session December 6, 2026 (Story 3.6.10, #719: force a password change after a one-time password)
+- [x] Probe the real auth server on a throwaway stack (same-password rule, sessions, metadata merge)
+- [x] Red → green: proxy rule with an allow-list (`lib/auth/forcedPasswordChange.ts`) and its proxy wiring
+- [x] Red → green: the flag is set together with the password in `inviteOrCreateUser` (create) and `regenerateUserOtp`
+- [x] Red → green: `changePassword` (one admin call for password and cleared flag), `POST /auth/update-password/submit`, the "Choose a new password" page
+- [x] 8-locale copy, BDD `@unit` and `@seed` scenarios, CI passes the local secret key to the seeded run
+- [x] Sync design doc, story 3.6.10 and changelog fragments
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Chore 10.1.9, #729: BDD domain layout)
+- [x] Recorded baseline Cucumber scenario counts for every verification profile
+- [x] Added the BDD capability layout contract and committed its red state
+- [x] Moved features and step definitions into product capability folders
+- [x] Updated nested imports and living documentation path references
+- [ ] Run full verification and open the pull request
+
+## Session December 6, 2026 (Chore 10.1.10, #730: unified test reports)
+- [x] Added a red layout contract for unified report paths and CI uploads
+- [x] Consolidated Playwright, Cucumber, Vitest, coverage, and performance output under `reports/`
+- [x] Added always-run CI artifact uploads with 14-day retention
+- [x] Updated testing documentation and design documentation
+- [ ] Push the work and verify the pull request checks and reviews
+
+## Session December 6, 2026 (Chore 10.1.11, #731: PR E2E smoke tests use local Supabase)
+- [x] Added a failing CI workflow contract for PR local-Supabase smoke tests
+- [x] Split PR smoke and hosted staging full E2E jobs
+- [x] Updated E2E and architecture documentation
+- [ ] CI green and owner review
+
+## Session December 6, 2026 (Story 7.1.12, #751: every artist added to a song is saved)
+- [x] Red: `@seed` scenarios (`testing/bdd/features/songs/artist-creation.feature`) and pgTAP suite (`supabase/tests/database/artists.test.sql`) for literal, normalised artist matching
+- [x] Green: migration `20261206140000_artist_find_or_create.sql` (`fn_artist_name_key`, unique index `categories_artist_name_key`, merge of existing duplicates, `fn_ensure_artist_categories`) and `db-schema.sql`
+- [x] Red → green: a similar name ("José" next to "Jose") gets its own artist with a free slug suffix; names without Latin letters get a stable hashed slug (`fn_artist_slug`)
+- [x] Red → green: `ensureArtistCategoryIds` calls the database function and rejects with `ArtistNotSavedError` instead of dropping an artist
+- [x] Red → green: the song form saves the artists before any other write and shows `errors.artistNotSaved` (8 locales)
+- [x] Design doc, story status, glossary entry **Artist**, changelog fragments
+- [ ] CI green, cross-review by another Claude model, owner review and merge
+
+## Session December 6, 2026 (Story 7.1.12, #751: review follow-ups of #790)
+- [x] Red → green: `ensureArtistCategoryIds` reports only the database's refusal (hint `sfs_artist_not_saved`) as an unsaved artist; other errors pass through
+- [x] Red → green: artist names are matched and stored in Unicode NFC (migration `20261206190000_artist_name_nfc.sql`, `db-schema.sql`, pgTAP)
+- [x] Corrected the comments that called artist matching "the same rule as the artist filter"
+- [x] Glossary **Artist** reworded; stale artist link on edit filed as #803
+- [x] Red → green (review of #816): the merge migration runs in one explicit transaction, also under `scripts/db/run-migrations.sh`
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Story 3.6.11, #766: regenerate one-time password for existing users)
+- [x] File Story 3.6.11 (#766) under Epic 3.6 (#257)
+- [x] Add red → green core domain and server action tests (`regenerateUserOtp`)
+- [x] Add red → green UI control (`AdminUserOtpControl`), `AdminUserAuditLog` support, and 8-locale i18n keys
+- [x] Add BDD `@unit` and `@seed` scenarios (`docs/testing/admin-regenerate-otp.feature`)
+- [x] Sync design doc, epic & user stories, and changelog fragments
+- [ ] Complete CI and owner review; merge only after explicit approval
+
+## Session December 6, 2026 (Story 6.1.42, #768: show/hide toggle on all password fields once a character is entered)
+- [x] Create issue [#768](https://github.com/demeesterroeland/sacred-fire-songs/issues/768) under Epic 6.1 and branch `feat/768-password-visibility-toggle`
+- [x] Add BDD spec (`testing/bdd/features/ux-v2-password-visibility.feature`) and red → green unit/RTL tests (`testing/unit/tests/components/auth/passwordVisibility.test.tsx`, `testing/unit/tests/lib/design/soberAccount.test.tsx`)
+- [x] Extract shared `PasswordInput` (`components/ui/password-input.tsx`) and replace all raw `type="password"` inputs across auth and security settings forms
+- [x] Sync design doc, epic & user stories, and changelog fragments
+- [ ] Run full CI verification suites and open PR into `develop`
+
+## Session December 6, 2026 (Story 6.1.43, #770: remember preferred sign-in mode via cookie)
+- [x] Create issue [#770](https://github.com/demeesterroeland/sacred-fire-songs/issues/770) under Epic 6.1 and branch `feat/770-remember-login-mode`
+- [x] Add BDD spec (`testing/bdd/features/ux-v2-remember-login-mode.feature`) and red → green RTL + SSR tests (`testing/unit/tests/auth/loginMode.test.tsx`)
+- [x] Implement `lib/auth/loginMode.ts`, SSR cookie hydration in `app/auth/login/page.tsx`, client persistence in `components/login-form.tsx`, and re-login resilience in `e2e/tests/i18n/i18n.spec.ts`
+- [x] Sync design doc, epic & user stories, and changelog fragments
+- [ ] Complete CI verification and open PR into `develop`
+
+## Session December 6, 2026 (Bug #777: sync useAuth when server clears a suspended session)
+- [x] File bug issue [#777](https://github.com/demeesterroeland/sacred-fire-songs/issues/777) and branch `fix/777-sync-useauth-signout`
+- [x] Add red → green RTL hook tests (`testing/unit/tests/hooks/useAuthServerSync.test.tsx`) reproducing stale state after `initialUser` becomes `null`
+- [x] Sync `initialUser` changes in `hooks/useAuth.tsx` and trigger `supabase.auth.signOut({ scope: 'local' })` + cache cleanup on `user → null` transitions
+- [x] Update §6.7 of `application-analysis&design.md` and add changelog fragment
+- [ ] Run CI verification suites and open PR into `develop`
+
+## Session December 6, 2026 (Story 6.2.35, #779: show Link suggestions in the Sidebar for reviewers)
+- [x] File Story 6.2.35 (#779) under Epic 6.2 and branch `feat/779-sidebar-suggestions-link`
+- [x] Add BDD spec (`testing/bdd/features/ux-v3-sidebar-suggestions.feature`) and red → green RTL tests (`testing/unit/tests/components/common/SidebarSuggestionsLink.test.tsx`)
+- [x] Add role-gated `Link suggestions` (`/suggestions`) entry with shared `useOpenSuggestionCount` badge in `components/common/Sidebar.tsx`
+- [x] Sync design doc (§6.22), epic & user stories, and changelog fragments
+- [ ] Run CI verification suites and open PR into `develop`
+
+## Session December 6, 2026 (Chore, #784: story rows and progress bullets from per-story fragment files)
+- [x] `docs/logbook/stories.d/<issue>-<slug>.md` format, parser and `scripts/docs/release-stories.mjs`, red → green per behaviour
+- [x] `npm run docs:release` folds the fragments; `develop2main.sh` waits for them
+- [x] Docs guard warns about a story table row or progress bullet added by hand
+- [x] AGENTS.md, workflow guide, sessions README, agent commands, PR template, design doc
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Bug #785: header keeps the avatar after the server clears a suspended session)
+- [x] Root cause: `initialUser` comes from the root layout, which a soft navigation never re-renders
+- [x] Red → green: BDD cookie check, then header tests for pathname change, focus / visibility and single sign-out
+- [x] Remove the #777 prop sync and its test
+- [x] Update §6.7 of the design document and add a changelog fragment
+- [ ] CI green, owner verification on a preview and merge
+
+## Session December 6, 2026 (Chore 10.1.13, #786: migrator refuses duplicate migration versions)
+- [x] Bats contract tests with a stubbed `psql`, red → green per behaviour
+- [x] Pre-flight checks in `scripts/db/run-migrations.sh`, docs
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Bug #791: malformed changelog fragments block npm run docs:release)
+- [x] Red → green: contract test that every committed changelog and story fragment parses; rewrite seven fragments (#726, #729, #730) to the front matter format
+- [x] Red → green: `npm run docs:release` validates the changelog fragments before the story step writes
+- [x] Note the check in the development workflow guide (§7) with a changelog fragment
+- [ ] CI green and merge
+
+## Session December 6, 2026 (Chore #797: run the full Playwright suite in CI against local Supabase, sharded)
+- [x] Red → green: contract tests for the `e2e-full` job (schedule, dispatch, push to `develop`; four shards, blob reports, merged HTML report; no secrets; concurrency never cancels schedule or manual runs) and for the smoke coverage list (`e2e/nightly-only.txt`)
+- [x] BDD: `e2e-full-suite.feature` (story 10.1.14, in `ci-gate`); the 5.1.1, 5.1.2 and 5.1.11 scenarios no longer expect staging secrets in `e2e.yml`
+- [x] Remove the hosted `e2e-hosted` job; comment on #296 (its E2E half moves here, k6 stays)
+- [x] Fix the test bugs the first full runs surfaced; quarantine three app bugs (#811, #812, #813)
+- [x] Docs: design document §6.3 / §6.6, `docs/testing/e2e-test-overview.md`, `e2e/README.md`, `e2e/docs/*`, changelog fragments
+- [ ] Owner review and merge
+
+## Session December 6, 2026 (Chore 10.1.15, #798: link every @e2e scenario to the Playwright test that proves it (part 1))
+- [x] Red → green: a scenario id (`@scenario:<id>`) is lowercase letters, digits, dots and dashes, so it never matches the `@smoke` and `@headed` filters
+- [x] Red → green: the contract reads all features and all specs (outlines, Feature/Rule tags, loops, `describe` tags) and fails on an unlinked scenario, a dangling link, a duplicate id and a stale allowlist entry
+- [x] Red → green: a test quarantined with `test.fixme` or declared with `test.skip`/`test.fixme` proves nothing
+- [x] Every `@e2e` scenario (180) carries an id; shrink-only allowlist `testing/bdd/e2e-unlinked.json`
+- [x] Link the existing specs: 153 scenarios linked, 27 stay on the allowlist
+- [x] Review fixes, red → green: the contract rejects a `test(...)` call with its body after the third argument; two false performance links moved to the allowlist
+- [x] Red → green: both acceptance scenarios run in the strict `ci-gate` profile (`@story-10.1.15`)
+- [x] Testing guide, e2e README, design §6.6 and changelog fragment
+- [ ] CI green, owner review and merge
+- [ ] Burn down the 27 scenarios on the allowlist: write the missing specs, one red → green per scenario (later PRs)
+
+## Session December 6, 2026 (Chore 10.1.15, #798: review follow-up of the @e2e traceability (PR #823 was merged first))
+- [x] Red → green: a scenario with two `@scenario` tags fails the contract
+- [x] Red → green: a quarantine at the top of a spec file proves nothing
+- [x] Red → green: a link from a test that is `@headed` and not `@smoke` proves nothing (no CI job runs those); `song-guest-cannot-record` is linked to the headless `recording/guest-takes.spec.ts`
+- [x] Red → green: every allowlisted scenario has a reason that says what is missing (`reasons` in `testing/bdd/e2e-unlinked.json`)
+- [x] Red → green: the allowlist cannot grow past its ceiling; `pr-policy` warns when a PR adds an entry (`scripts/cicd/lib/e2eAllowlistWarning.mjs`)
+- [x] Links: the false and partial links are removed and their scenarios are on the allowlist (32 entries, 148 scenarios linked); `validation-1-expanded-meta-line-shows-each` checks every link; the version address scenario is linked (`song/versions.spec.ts`)
+- [x] Scenarios corrected to what the app does: I18N-01 to 04, the Drafts link, the suggestions page, the guest gate on `/account/settings`, the Practice dot and the Record tab count, the version address; stale "Covered by" comments removed; `issue-565-…` ids renamed
+- [x] Docs: testing guide, e2e README, validation script step 6, design §6.6
+- [ ] CI green, owner review and merge
+- [ ] Burn down the 32 scenarios on the allowlist (later PRs); #830/#832 (private playlist wording) and #829 (version redirect) are separate
+
+## Session December 6, 2026 (Chore 10.1.16, #799: review fixes on the pending-scenario ratchet)
+- [x] Red → green: example rows of a scenario outline have their own id (a swap within one outline fails)
+- [x] Red → green: replacement baseline entry on a rename; clear error for a report that is not a list; pending hook locked in
+- [x] Red → green: `pr-policy` warns when a baseline count goes up
+- [x] Red → green: `@ci-contract` scenario for "A new pending scenario fails CI" in the strict `ci-gate` profile
+- [x] Red → green: the `db` job uploads the seed Cucumber reports
+- [ ] Owner review and merge
+
+## Session December 6, 2026 (Chore 10.1.16, #799: shrink-only ratchet for pending BDD scenarios)
+- [x] Red → green: count pending/undefined scenarios, fail on new ones, fail when the baseline was not lowered, CLI that fails closed
+- [x] Red → green: CI runs the ratchet after the `unit` and `seed` profiles; committed baseline
+- [x] Testing guide, scripts README, design §6.6 and changelog fragment
+- [ ] CI green, owner review and merge
+- [ ] Burn down the 60 scenarios (later PRs)
+
+## Session December 6, 2026 (Bug 8.1.1, #801: a revoked access token stays revoked)
+- [x] pgTAP assertions and `@seed` scenarios first (red)
+- [x] Migration with a write-once trigger, `db-schema.sql` mirror (green)
+- [x] Design doc sentence and changelog fragments
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Story 8.1.3, #808: token limits never lock out valid tokens; song-link guard)
+- [x] Vitest + BDD red → green: concurrent valid tokens wait for a lookup slot; junk tokens do not block a valid token, also without a trusted proxy
+- [x] Vitest red → green: bounded queue and wait, own slots for tokens that worked before, a known token over its limit causes no lookup, 5-second lookup timeout
+- [x] Vitest red → green: an error of the session client never leaks the JWT (the old test could not fail); IPv6 clients grouped by /64
+- [x] Contract + BDD red → green: a literal app JWT secret in `docker-compose.yml` is rejected; `.env.example` sets no demo `JWT_SECRET`
+- [x] pgTAP, `@seed` and schema contract red → green: the four song-link functions refuse a token session (owner decision), migration 20261206200000
+- [x] Design §7.15, `.env.example`, changelog fragments
+- [x] Review fixes, red → green: a port or a non-address makes no new limit bucket; a failed lookup answers 503 `unavailable`; a test pins that a revoked token leaves the known lane
+
+## Session December 6, 2026 (Chore 9.1, #821: db-schema.sql is generated from the migrations)
+- [x] Compare the old file with the migrations and list every real difference (in the PR)
+- [x] Generator `npm run db:schema` with a throwaway stack, stable output, `--check` mode (red → green per behaviour)
+- [x] `db` CI job checks the file instead of loading it; workflow contract and BDD feature updated
+- [x] Text contract tests of `testing/contracts/vitest/db/` kept, moved to pgTAP (`api_privileges.test.sql`) or dropped with a coverage table in the PR
+- [x] Docs fragment flow skips the generated file; pending fragments kept as notes in `docs/design/db-schema-notes.md`
+- [x] AGENTS.md, `/update-schema`, `.agent/`, guides and `scripts/README.md` updated
+- [x] Review of PR #839: `develop` merged and the file regenerated; the two credited-singer schema tests moved to pgTAP and `schemaFunctionRules.test.ts`; the privilege test fixed for CLI 3.5.0; header names the left-out default grants and the scope; interrupts remove the stack and exit non-zero; the rules of the deleted tests restored (mutation-checked); a migration the file cannot show fails the build
+- [x] Second review of PR #839: session `SET` lines that move in the dump are no false alarm; an exported `SUPABASE_PROJECT_ID` cannot point the script at another stack; the header names what is not checked; the `search_path` tests require the empty path
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (Story 8.1.3, #822: token sessions cannot curate the catalog; the self-host stack needs its own JWT secret)
+- [x] Probe every INSERT / UPDATE / DELETE on the catalog tables as admin, gatekeeper, member and guest, with and without a token session, before and after
+- [x] pgTAP, `@seed` and schema contract red → green: restrictive policies for translations, songbooks and sources; songs; versions and category links; categories (migration 20261207000000)
+- [x] pgTAP red → green: a token session cannot set `catalog_slug` or `catalog_source_id`
+- [x] Contract + BDD red → green: `docker compose config` fails without `JWT_SECRET` and names it
+- [x] Contract + BDD red → green: literal JWT secrets are found in every service and in `build.args`; pass-through entries are accepted
+- [x] README (secret, keys, upgrade), `.env.example`, design §7.15, changelog fragments
+
+## Session December 6, 2026 (#830: "Playlist not found" page)
+- [x] Failing unit test, corrected E2E test and scenario
+- [x] Playlist not-found page with text in 8 languages
+- [x] Design document and changelog fragment
+- [ ] CI green, owner review and merge
+
+## Session December 6, 2026 (#834: fixed seed song for the reader toolbar test)
+- [x] Find the cause of the failed full E2E run on develop
+- [x] Open a fixed seed song instead of the first random one
+- [ ] Full E2E run green, owner review and merge
+
+## Session December 7, 2026 (Story 9.1.12, #694: mutation check on the changed lines of a pull request)
+- [x] Pure logic and CLI (`scripts/cicd/lib/mutationChanged.mjs`), red → green per behaviour
+- [x] Warning-only workflow `mutation-pr.yml` and `npm run test:mutation:changed`
+- [x] Proven locally with real Stryker runs on an unpushed scratch branch
+- [x] Docs and changelog fragments
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (Chore 9.1.12, #694: unit tests for the mutation gaps that matter)
+- [x] Tests for `lib/songs/filterConfig.ts`, `lib/songs/linkSuggestion.ts`, `lib/chordProParsing.ts` and `lib/chordUtils.ts`
+- [x] One-file mutation runs after the tests
+- [x] Full mutation run on GitHub (86.40%) and break value raised from 80 to 85
+- [x] Independent review; findings fixed
+- [ ] Owner review and merge; owner decides on the suspected bugs
+
+## Session December 7, 2026 (#715, #845: auth link redirects and the name step for new members)
+- [x] Redirects of `/auth/confirm` and `/auth/callback` on `SITE_URL`, else relative (#715)
+- [x] Error page takes `reason=`; `error_code` of the auth server shown; `HEAD` does not use up a link (#715)
+- [x] A sign-up link that cannot sign in leads to sign-in and keeps the return page, 8 locales (#715)
+- [x] Name step first after sign-up, once at sign-in for members without a name; no admin target (#845)
+- [x] Real flow with a production build, a throwaway stack with a mail catcher and a local reverse proxy
+- [x] Review fixes: chosen password recorded on every path, `.env.example` without `SITE_URL` and README upgrade note, plain name-step text at sign-in (8 locales), signed-in account named on the sign-up error page, return page kept, small points
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (No code field after sign-up (before #718))
+- [x] Remove the code field, its divider and its button from `/auth/sign-up-success`
+- [x] Remove the unused texts in 8 languages
+- [x] Vitest, design doc, guest guide
+- [ ] Review, owner check and merge
+
+## Session December 7, 2026 (Follow-up of #791: a dry run of npm run docs:release that writes nothing)
+- [x] Red → green: `npm run docs:release -- --dry-run` previews every step and writes nothing
+- [x] Red → green: the same without the `--`
+- [x] Red → green: an unknown option is refused before anything is written
+- [x] Red → green (review): an invalid session file stops a real release before anything is written
+- [x] Workflow guide, design document, scripts README and changelog fragments
+
+## Session December 7, 2026 (#799: the last three pending song scenarios)
+- [x] Category and tag filter scenario reworded to one category and run against the song filter
+- [x] Ordering scenario reworded to the whole list, newest first, and run against the server page and the browser refresh
+- [x] Red → green: a bar is neither a chord nor a word, in the app
+- [x] Red → green: the same rule in the database, with a recompute of the stored song flags
+- [x] Red → green: strict mode for the Cucumber profiles with nothing pending
+- [x] Review: repeat bars, `%`, `N.C.` and `/` are not counted either
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (Chore 10.1.16, #799: playlist PDF export scenarios run against the app)
+- [x] Check that the app has the behaviour of the 9 pending scenarios (footer QR code #303, PDF reuse and privacy #304)
+- [x] Real steps for all 9, pending baseline of the `unit` profile 47 → 38
+- [x] Red → green: signing out everywhere clears the cached playlist PDFs
+- [x] Design §6.5 and changelog fragment
+- [x] Independent review; findings fixed, two of them red → green
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (Chore 10.1.16, #799: the 13 pending song @seed scenarios run)
+- [x] Step definitions per capability for the 13 pending `@seed` scenarios of `song.feature`
+- [x] Seeder: the long anchor title is longer than 100 characters (red, green)
+- [x] Seeder: an 80-song seed always holds every listed shape (red, green)
+- [x] 200-song snapshot regenerated, pending baseline of the `seed` profile lowered from 13 to 0
+- [x] Review findings fixed: shares checked on 1000 songs, exact artist links and playlist sizes, local database only
+- [ ] Merge after the song `@unit` scenarios (#870)
+
+## Session December 7, 2026 (Chore 10.1.16, #799: the pending @unit scenarios of song.feature)
+- [x] Make 35 of the 38 pending `@unit` scenarios of `testing/bdd/features/songs/song.feature` executable
+- [x] Lower `testing/bdd/pending-baseline.json` from 47 to 12 unit scenarios
+- [ ] Owner decides the three scenarios that stay pending
+- [x] Independent review; findings fixed
+- [ ] Merge
+
+## Session December 7, 2026 (#813: view history on a fresh database, and table rights outside row-level security)
+- [x] Red pgTAP tests, then the grants on `song_views` (SELECT, UPDATE of the upserted columns)
+- [x] Red pgTAP test over every table and view, then revoke TRUNCATE, REFERENCES, TRIGGER and MAINTAIN from `anon` and `authenticated`, also from the default privileges
+- [x] Run the two quarantined History E2E tests again (scenario 6.1.23 leaves the unlinked list)
+- [x] Correct the header of the generated schema reference
+- [ ] CI and full E2E run green, owner review and merge
+
+## Session December 7, 2026 (#838: more @e2e scenarios are proven (batch 1))
+- [x] Link 14 scenarios to a Playwright test that asserts every step; the allowlist goes from 31 to 17
+- [x] Scenario 6.1.10 says that the reader toolbar may wrap on a phone (owner decision)
+- [x] Scenario 6.1.36 uses the names the app shows (owner decision)
+- [x] Full E2E run on the branch: 746 passed, 76 skipped, none failed or retried
+- [x] Independent review; its findings on the tests are fixed
+- [ ] Merge
+
+## Session December 7, 2026 (#838: the song @e2e scenarios are proven (batch 2))
+- [x] Run the three story 10.1.17 acceptance scenarios of the traceability contract in CI
+- [x] Link 16 song scenarios to a Playwright test that asserts every step; the allowlist goes from 17 to 1
+- [x] Correct the recording limit and the media reference scenarios (owner decisions)
+- [x] Time the search and filter interactions instead of the page load before them
+- [x] Correct four more scenarios to what the app does: search feedback, filter dialog, slow profile lookup, page load budgets without the 500 and 1000 song rows (owner decisions)
+- [ ] Merge
+
+## Session December 7, 2026 (#844: dialogs under their own overlay)
+- [x] Check the suspected cause against the portal structure of Radix
+- [x] Failing tests first, then dialog, bottom sheet and delete confirmation
+- [x] Keep auto-scroll pausing on a touch inside a sheet
+- [ ] CI green, owner check on beta with the password manager, and merge
+
+## Session December 7, 2026 (Story 4.6.9, #846: plain wording for the singer of a recording)
+- [x] BDD scenarios and Vitest tests first, red then green per behaviour
+- [x] New copy in all 8 locales (values only; keys and code names unchanged)
+- [x] A linked take never shows "Singer has no account"
+- [x] Playwright specs, take sheet mockup, manual, design document
+- [x] Review fixes of #851: French save texts, story document
+- [ ] Native speaker check, mainly Quechua
+- [ ] Owner decision on the known limit of the new label
+- [ ] Owner review and merge
+
+## Session December 7, 2026 (Stories 3.6.12 and 4.6.10, #847 and #848: suspended accounts and singer notifications)
+- [x] #847: red/green per behaviour (search, singer link, share, credited address, invitation, reactivation)
+- [x] #848: red/green per behaviour (notification, grouping, self, privacy, daily limit, restore, failure, suspended, bell, account menu)
+- [x] `db-schema.sql`, design document, stories, changelog fragments, 8-locale texts
+- [x] Round 2: only openable recordings are announced; publishing announces; each recording once
+- [x] Review fixes: member search privileges on a fresh install, reactivation retry and admin message, docs about what a suspension reveals
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (Story 4.6.11, #849: making a recording private takes effect immediately)
+- [x] Check on a throwaway Supabase stack what an old signed link does after a take became private
+- [x] Access check at every play of somebody else's take, five-minute links, renewal of expired links
+- [x] Refresh on return to the tab (song page and singer profile), messages in 8 languages
+- [x] BDD (`@unit`, `@seed`, one `@e2e`), Vitest, design doc and manual
+- [x] Review fixes: session refresh and plain 404 are not refusals, refused audio is unloaded, lock-screen buttons after closing the player, reference track during the check, jump on a paused take, auth server errors, list cleared when the user changes
+- [ ] CI green, owner review and merge
+- [ ] Owner check on a real iPhone: first play of a guest take, resume after more than five minutes, lock-screen play
+
+## Session December 7, 2026 (#852: docs:release stops when a story is described in another section)
+- [x] Red test: a story described in another section still gets its progress bullet
+- [x] Fix: only the target section is searched for an existing bullet
+- [x] Contract test: every committed story fragment can be folded into the documents
+- [ ] CI green, review, owner merge
+
+## Session December 7, 2026 (#863: isolation guard covers PowerShell and GitHub tools)
+- [x] Failing bats tests first, one behaviour at a time
+- [x] Hook checks PowerShell, GitHub MCP tools and text files named by `gh` or `git`
+- [x] Hook blocks when `python3`, the denylist or the shell does not work
+- [x] Live check in a Claude Code session on Linux
+- [x] Live check in a Claude Code session on Windows; its findings fixed (other checkouts, full program paths, text files the guard cannot read)
+- [ ] CI green, owner review and merge
+
+## Session December 7, 2026 (#869: the Supabase ports are reserved in CI)
+- [x] Contract test for every job that runs `supabase start` (red, green)
+- [x] `db`, `e2e` and `e2e-full` reserve ports 54320 to 54329 before they start the stack
+- [x] A failed start lists the connections on those ports
+- [ ] Merge
+
+## Session December 7, 2026 (#880: a warning when no singer invitation is sent)
+- [x] The save tells the dialog that no invitation went out, without the cause
+- [x] Warning in the dialog, texts in 8 languages
+- [x] `INVITE_PLUS_ALIASES_SEPARATELY` for test servers, off by default (migration `20261207060000_singer_invite_separate_aliases.sql`)
+- [x] Vitest, BDD, pgTAP, design doc, manual
+- [ ] Review, owner check and merge
+- [ ] Switch the setting on for the test server
+
+## Session December 7, 2026 (Story 3.6.13, #887: admins see which singers members invited)
+- [x] Migration `20261207070000_admin_singer_invitations.sql`: list with partly hidden addresses, one full address with a history entry
+- [x] Page `/admin/singer-invitations` with filter and pages, tab, history line, texts in 8 languages
+- [x] Privacy text in 8 languages
+- [x] BDD, pgTAP, Vitest, design doc, manual
+- [ ] Review, owner check and merge
+
+## Session December 8, 2026 (Chore 10.1.12, #732: one testing guide that matches the repo)
+- [x] Contract: every folder, file, npm script and CI job that the guide names exists (red, then green)
+- [x] Contract: no other markdown file describes the test folder layout in full (red, then green)
+- [x] `TESTING.md` plus `testing/test-rules.md`; duplicates and the hand-kept E2E matrix deleted
+- [x] References, `AGENTS.md`, design document §6.6 and its changelog fragment
+- [ ] CI green, owner read-through and merge
+
+## Session December 8, 2026 (Issue #877: the test database setup refuses a database that is not local)
+- [x] One shared check for a local database, also for a host hidden in `?host=` (red, then green)
+- [x] `setup-test-db.mjs` stops before it connects to another host (red, then green)
+- [x] No database derived from a Supabase URL elsewhere; the code for a hosted test project removed (red, then green)
+- [x] No clean-up in a database that the setup refused (review finding; red, then green)
+- [x] `TESTING.md`, `.env.test.example`, scripts README, design document and changelog fragment
+- [ ] CI and full browser run green, review, owner merge
+
+## Session December 8, 2026 (Issue #878: tag counts use the natural logarithm)
+- [x] `@seed` check: about 38% of the generated songs with tags carry exactly 3 (red)
+- [x] `ln()` instead of `log()` in the random seeder, snapshot regenerated (green)
+- [x] New pinned random seeds for the 80-song examples (review finding)
+- [ ] CI and full browser run green, review, owner merge
+
+## Session December 8, 2026 (Issue #879: the Background of song.feature checks the seeded database)
+- [x] Scenarios for a database without an account, a role, a category, an anchor song or enough songs (red)
+- [x] The three Background steps check the database for `@seed` scenarios (green)
+- [ ] CI green, review, owner merge
+
+## Session December 8, 2026 (Story 4.6.12, #892: the singer can hear the recording they are added to)
+- [x] Migrations `20261208010000_singer_can_listen.sql` and `20261208020000_no_invitation_for_unheard_recording.sql`
+- [x] Switch in the singer dialog, hints for a private song and a public recording, texts in 8 languages
+- [x] Invitation e-mail and privacy text in 8 languages
+- [x] BDD, pgTAP, Vitest, design doc, manual
+- [ ] Review, owner check and merge
+
+## Session December 8, 2026 (Chore 10.1.18, #896: move the browser tests to testing/e2e)
+- [x] Layout contract: specs in `testing/e2e/`, no root `e2e/`, saved sign-in state ignored (red, then green)
+- [x] Pure `git mv e2e testing/e2e` commit, paths in a separate commit
+- [x] Playwright test list before and after is identical
+- [x] `AGENTS.md`, `TESTING.md`, design document, required check `db` and changelog fragments
+- [x] Review findings: browser performance results go to `reports/performance/browser/` (red, then green), both guides list the same required checks, the old `doc/` files stay removed
+- [ ] Full browser run on the branch, CI green, owner review and merge
+
+## Session December 8, 2026 (Issue #898: smoke tests work without a database connection again)
+- [x] Pull request job runs the desktop smoke tests without a database, mobile apart, report holds both (contract red, then green)
+- [x] Browser-only smoke tests for recording a take, playback across a drawer toggle and the guest song list (contract red, then green)
+- [x] The versions that check the database keep their scenario links and run in the full suite only
+- [x] Review findings: the recording smoke tests wait until their take is deleted, the download has content, the contract pins the exact commands
+- [x] Removed the playback test that only ran by hand against one environment (owner decision); the playback smoke test replaces it
+- [x] `TESTING.md`, test rules, design document and changelog fragment
+- [ ] Pull request job and full browser run green, owner review and merge
+
+## Session December 8, 2026 (Issue #903: the last test files named after behaviour, references to test files checked)
+- [x] The layout contracts refuse a feature, step, browser or unit test file named after a release or review round (contract red, then green)
+- [x] The seven round-named files split by product area; test and scenario counts unchanged
+- [x] A contract test fails on a reference to a test file that does not exist (contract red, then green)
+- [x] Comments, scripts, feature files and current documents name test files that exist
+- [x] `TESTING.md`, design document and changelog fragments
+- [ ] Pull request checks and full browser run green, owner review and merge

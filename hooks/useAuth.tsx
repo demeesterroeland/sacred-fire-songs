@@ -96,6 +96,9 @@ export const useAuth = (initialUser?: AuthUser | null) => {
                     clearSongDraft();
                     setUser(null);
                     setLoading(false);
+                    // Cached playlist PDFs may contain private playlists (#304). Returned, so that `signOut()`
+                    // waits for it before "Sign out everywhere" leaves the page.
+                    return clearPdfCache();
                 }
             }
         });
@@ -146,7 +149,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         queryClient.clear();
         // An unsaved Add Song draft must not reach the next person on this device (#607).
         clearSongDraft();
-        // Cached setlist PDFs may contain private playlists (#304).
+        // Cached playlist PDFs may contain private playlists (#304).
         await clearPdfCache();
         setUser(null);
     };

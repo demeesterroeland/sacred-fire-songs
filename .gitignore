@@ -12,18 +12,14 @@
 !.yarn/versions
 
 # testing
-/coverage
-
-# playwright / e2e
-/test-results
-/playwright-report
 /playwright/.cache
+/testing/e2e/.auth
+# Sessions that an older checkout saved before the tests moved (#896).
 /e2e/.auth
-
-# Testing artifacts
-testing/*/output/
-testing/**/output/
-testing/e2e/data/.auth/
+/reports/
+# default folder of a hand-run `vitest --reporter=json`
+/.vitest/
+/.stryker-tmp/
 
 # next.js
 /.next/
@@ -78,9 +74,6 @@ kong.yml
 graphify-out/cache/
 graphify-out/cost.json
 graphify-out/.graphify_*
-
-# Playwright performance spec output
-e2e/performance-results/
 
 # python bytecode
 __pycache__/

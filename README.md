@@ -1,6 +1,6 @@
 # 🔥 Sacred Fire Songs
 
-> A digital songbook for medicine music ceremonies — ChordPro editing, transposition, and setlist management, built for musicians who play in circle.
+> A digital songbook for medicine music ceremonies — ChordPro editing, transposition, and playlist management, built for musicians who play in circle.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-postgres-3FCF8E?logo=supabase)](https://supabase.com/)
@@ -39,7 +39,7 @@ It's designed for **use in ceremony**: large readable text, screen wake lock so 
 
 - **ChordPro editor** — full ChordPro notation with live auto-sizing and smart paste from any text source
 - **Transposition** — music-theory-aware key shifting (C → G, Am → Em, etc.) powered by ChordSheetJS
-- **Playlists / Setlists** — build ordered setlists with drag-and-drop, shareable links, and visibility control
+- **Playlists** — build ordered playlists with drag-and-drop, shareable links, and visibility control
 - **Category filtering** — 32 subcategories across 6 groups (Elements, Nature, Language, Lineage, Healing, Spiritual) — see [`docs/design/categories.md`](docs/design/categories.md)
 - **Screen Wake Lock** — keeps the screen on during ceremony so songs stay visible
 - **Role-based access** — Guest → Member → Gatekeeper → Admin; gatekeepers review and curate the song library
@@ -78,12 +78,62 @@ npm install
 cp .env.example .env.local
 # Self-hosting: set OPERATOR_NAME and OPERATOR_CONTACT_EMAIL (server-side, never NEXT_PUBLIC_) so the /terms and /privacy pages say who runs your server
 # Add your Supabase URL and anon key
+# Local development: leave SITE_URL empty (see "Public address" below before you host it for others)
 
 # 4. Run locally
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Local Supabase and mail catcher
+
+`npx supabase start` (Supabase CLI 3.x, installed with `npm install`) starts the local database and auth stack from `supabase/config.toml`, with the API on `http://127.0.0.1:54321`. Auth e-mails (sign-up confirmation, magic link) are not really sent: the local mail catcher (`[local_smtp]` section) shows them at [http://127.0.0.1:54324](http://127.0.0.1:54324). To send the app's own e-mails there too, set `SMTP_HOST=127.0.0.1` and `SMTP_PORT=54325` in `.env.local`.
+
+### Ports: CLI dev stack vs. self-host compose
+
+The two stacks use separate host ports, so both can run on one machine (#654):
+
+| Service | Supabase CLI dev stack (`supabase/config.toml`) | Self-host stack (`docker-compose.yml`) |
+| :--- | :--- | :--- |
+| API | 54321 | 55321 (`SFS_API_PORT`) |
+| Postgres | 54322 | 55322 (`SFS_DB_PORT`) |
+| Studio | 54323 | 55323 (`SFS_STUDIO_PORT`) |
+| Mail catcher (UI / SMTP) | 54324 / 54325 | — (use your own SMTP) |
+| App | 3000 (`npm run dev`) | 3000 |
+
+When you change `SFS_API_PORT`, set the same port in `NEXT_PUBLIC_SUPABASE_URL` (and `API_EXTERNAL_URL`, if set).
+
+### Public address (`SITE_URL`)
+
+`SITE_URL` is the address your members open, for example `https://songs.example.org`. Links in e-mails and the redirect after an e-mail link (`/auth/confirm`, `/auth/callback`) go there. Leave it empty for local development.
+
+**Upgrading a server that others use:** check `SITE_URL` before you update. The redirect after an e-mail link now goes to `SITE_URL`; before, it followed the address of the request. `docker-compose.yml` uses `http://localhost:3000` when it is not set, which would send members to their own computer. Use one public address: a sign-in is stored for the address that was opened, so a member who opens a link on a second address arrives on `SITE_URL` without being signed in.
+
+### Self-host stack: JWT secret and API keys
+
+`docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.
+
+1. Make a secret and sign both keys with it (bash and `openssl`; the keys are valid for 5 years):
+
+   ```bash
+   JWT_SECRET=$(openssl rand -hex 32)
+   b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+   sign_key() {
+     local now body
+     now=$(date +%s)
+     body=$(printf '{"alg":"HS256","typ":"JWT"}' | b64url).$(printf '{"role":"%s","iss":"supabase","iat":%d,"exp":%d}' "$1" "$now" "$((now + 157680000))" | b64url)
+     printf '%s.%s\n' "$body" "$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$JWT_SECRET" -binary | b64url)"
+   }
+   echo "JWT_SECRET=$JWT_SECRET"
+   echo "ANON_KEY=$(sign_key anon)"
+   echo "SERVICE_ROLE_KEY=$(sign_key service_role)"
+   ```
+
+2. Put the three lines in `.env`. Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the new `ANON_KEY` and `SUPABASE_SECRET_KEY` to the new `SERVICE_ROLE_KEY`. Leave `SUPABASE_JWT_SECRET` unset: the app gets `JWT_SECRET`.
+3. Check the file with `docker compose config --quiet`, then run `docker compose up -d`.
+
+**Upgrading an install that never set `JWT_SECRET`:** it ran on the public Supabase demo secret. Follow the same steps before you update. Containers that already run keep running, but no `docker compose` command works on them (not even `ps`, `logs` or `down`) until the variable is set. The database and the recordings are not touched; sessions signed with the old secret stop working, so members may have to sign in again. Replace the old keys everywhere you use them (scripts, importers). An install that already sets its own `JWT_SECRET` has nothing to do.
 
 ---
 
@@ -112,7 +162,7 @@ For a comprehensive guide on how we develop, test, and deploy features (includin
 
 1. Check [`docs/logbook/epic&user stories.md`](docs/logbook/epic%26user%20stories.md) for open stories
 2. Branch from `develop` (Gitflow): `feat/<issue>-<desc>`, `fix/…`, `chore/…` or `docs/…` (`scripts/cicd/start-issue.sh <issue> <type> <desc>`); urgent production fixes use `hotfix/<issue>-<desc>` from `main`
-3. Run tests: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run test:bdd:unit`
+3. Run tests: `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage` (unit tests with the coverage ratchet), `npm run test:bdd:unit` (all test layers: [TESTING.md](TESTING.md))
 4. Open a PR into `develop` with a Conventional Commit title, e.g. `feat(songs): add capo hint`
 
 Direct commits to `main` or `develop` are not allowed. See [git-workflow.md](docs/guides/git-workflow.md).

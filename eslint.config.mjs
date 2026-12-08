@@ -27,6 +27,8 @@ const eslintConfig = defineConfig([
     // Local-only folders (other worktrees, generated reports)
     ".worktrees/**",
     "graphify-out/**",
+    "reports/**",
+    ".stryker-tmp/**",
     "playwright-report/**",
     "test-results/**",
     "supabase/.temp/**",

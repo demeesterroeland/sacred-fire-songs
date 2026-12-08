@@ -5,7 +5,7 @@
 // Only offline page navigations are answered. Everything else, including every
 // request while online, is left to the browser: an earlier pass-through
 // fetch(event.request) broke online navigations, so the online path stays native.
-// Behaviour: docs/testing/offline.feature.
+// Behaviour: testing/bdd/features/offline/offline.feature.
 
 // Bump the version whenever public/offline.html changes, so clients refetch it.
 const OFFLINE_CACHE = 'sfs-offline-v1';

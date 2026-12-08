@@ -8,7 +8,7 @@
  *   main → develop is the back-merge after a release or hotfix.
  *
  * Used by .github/workflows/pr-lint.yml (CLI below) and tested by
- * testing/unit/tests/ci/prPolicy.test.ts and docs/testing/gitflow-cicd.feature.
+ * testing/contracts/vitest/ci/prPolicy.test.ts and testing/bdd/features/cicd/gitflow-cicd.feature.
  *
  * CLI: PR_TITLE=… PR_HEAD=… PR_BASE=… node scripts/cicd/lib/prPolicy.mjs
  *      exits 1 and prints the reasons when the pull request breaks the policy.

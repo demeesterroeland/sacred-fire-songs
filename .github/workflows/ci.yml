@@ -2,9 +2,9 @@ name: CI
 
 # Fast layers of the test pyramid (Epic 5.1, Story 5.1.1). Runs on every push
 # and on every pull request into develop / main. The job ids are the required
-# status checks of the branch rulesets: lint, typecheck, unit, bdd, build,
-# pipeline. Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
-# Spec: docs/testing/gitflow-cicd.feature (@story-5.1.1).
+# status checks of the branch rulesets: lint, typecheck, unit, bdd, db,
+# build, pipeline, isolation. Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
+# Spec: testing/bdd/features/cicd/gitflow-cicd.feature (@story-5.1.1).
 
 on:
   push:
@@ -24,6 +24,63 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.113.0
+      - run: npm ci
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
+      - name: Start local Supabase
+        id: supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Show what holds the Supabase ports
+        if: failure() && steps.supabase.outcome == 'failure'
+        run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
+      - name: Reset database and seed fixtures
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: npm run test:db
+      - name: Run seeded BDD scenarios
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+          export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
+          # Local stack only (throwaway CI database): the forced-password-change scenarios (#719) call the auth admin API.
+          export SUPABASE_SECRET_KEY="$SECRET_KEY"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
+          # The schema reference scenarios build their own throwaway stack (#821); reuse the pulled images.
+          export SUPABASE_BIN=supabase
+          npm run test:bdd:seed
+      # Pending/undefined scenarios may only go down (#799)
+      - name: Pending-scenario ratchet (seed)
+        run: node scripts/cicd/lib/bddPendingRatchet.mjs seed
+      - name: Upload seed Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cucumber-seed-reports
+          path: reports/cucumber/
+          retention-days: 14
+      # docs/design/db-schema.sql is generated from the migrations (#821). This builds it again in a throwaway
+      # Supabase stack (own project id and ports, removed afterwards) and fails on any difference, showing the diff
+      # and naming the command to run: npm run db:schema. SUPABASE_BIN reuses the images the stack above pulled.
+      - name: Check db-schema.sql matches the migrations
+        env:
+          SUPABASE_BIN: supabase
+        run: npm run db:schema -- --check
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -59,7 +116,42 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # Ratchet: fails when coverage drops below the thresholds in vitest.config.ts
+      - run: npm run test:coverage
+      - name: Upload Vitest reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-reports
+          path: reports/vitest/
+          retention-days: 14
+      - name: Summarize Vitest reports
+        if: always()
+        run: echo "### Vitest reports" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: reports/coverage/
+          retention-days: 14
+      - name: Summarize coverage
+        if: always()
+        run: |
+          report=reports/coverage/coverage-summary.json
+          {
+            echo "### Unit-test coverage"
+            echo
+            if [ -f "$report" ]; then
+              echo "| Metric | Coverage | Covered |"
+              echo "| --- | --- | --- |"
+              jq -r '.total as $t
+                | ("lines", "statements", "functions", "branches") as $m
+                | "| \($m[0:1] | ascii_upcase)\($m[1:]) | \($t[$m].pct)% | \($t[$m].covered)/\($t[$m].total) |"' "$report"
+            else
+              echo "No coverage report was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   bdd:
     runs-on: ubuntu-latest
@@ -73,6 +165,19 @@ jobs:
       - run: npm ci
       # @unit scenarios only: @seed needs a database and stays a local layer (D4)
       - run: npm run test:bdd:unit
+      # Pending/undefined scenarios may only go down (#799)
+      - name: Pending-scenario ratchet (unit)
+        run: node scripts/cicd/lib/bddPendingRatchet.mjs unit
+      - name: Upload Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cucumber-reports
+          path: reports/cucumber/
+          retention-days: 14
+      - name: Summarize Cucumber reports
+        if: always()
+        run: echo "### Cucumber reports" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     runs-on: ubuntu-latest
@@ -124,7 +229,7 @@ jobs:
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -no-color # v1.7.12
       - name: shellcheck
-        run: docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d -S warning scripts/*/*.sh testing/scripts/*.bats # v0.11.0
+        run: docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d -S warning scripts/*/*.sh testing/contracts/scripts/*.bats # v0.11.0
       - name: bats (scripts)
         run: npm run test:scripts
       - name: Gitflow contract scenarios (implemented stories)

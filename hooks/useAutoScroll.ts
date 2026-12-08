@@ -151,8 +151,10 @@ export function useAutoScroll(
     };
     raf = requestAnimationFrame(tick);
 
+    // The backdrop itself, not what is in it: the sheet is a child of its backdrop (#844).
     const inKeepZone = (e: Event) =>
-      e.target instanceof Element && !!e.target.closest(`[${AUTOSCROLL_KEEP_ATTR}], [${SHEET_OVERLAY_ATTR}]`);
+      e.target instanceof Element &&
+      (e.target.matches(`[${SHEET_OVERLAY_ATTR}]`) || !!e.target.closest(`[${AUTOSCROLL_KEEP_ATTR}]`));
     const stop = (e: Event) => {
       if (!inKeepZone(e)) setPlaying(false);
     };

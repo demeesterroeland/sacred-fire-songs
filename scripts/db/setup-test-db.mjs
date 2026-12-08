@@ -1,6 +1,7 @@
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
+import { assertLocalDatabase, testDatabaseUrl } from './lib/localDatabase.mjs';
 
 // Load environment variables from .env.test if it exists
 try {
@@ -25,88 +26,14 @@ try {
 
 const { Client } = pg;
 
-// Helper to mask password in connection string for safe logging
-function maskPassword(connStr) {
-  if (!connStr) return '';
-  try {
-    const url = new URL(connStr);
-    if (url.password) {
-      url.password = '********';
-    }
-    return url.toString();
-  } catch {
-    return connStr.replace(/:([^:@]+)@/, ':********@');
-  }
-}
-
-async function wakeupSupabase(supabaseUrl, anonKey) {
-  if (!supabaseUrl || supabaseUrl.includes('127.0.0.1') || supabaseUrl.includes('localhost') || supabaseUrl.includes('192.168.')) {
-    return;
-  }
-  console.log(`[setup-test-db] Checking if Supabase project at ${supabaseUrl} is active...`);
-  const maxRetries = 12; // 2 minutes total
-  for (let i = 1; i <= maxRetries; i++) {
-    try {
-      const res = await fetch(`${supabaseUrl}/rest/v1/`, {
-        headers: {
-          'apikey': anonKey,
-          'Authorization': `Bearer ${anonKey}`
-        }
-      });
-      if (res.status === 200 || res.status === 400 || res.status === 401 || res.status === 404) {
-        console.log(`[setup-test-db] Supabase project is active (HTTP ${res.status}).`);
-        return;
-      }
-      console.log(`[setup-test-db] Project waking up... HTTP status: ${res.status}. Retrying in 10s... (${i}/${maxRetries})`);
-    } catch (err) {
-      console.log(`[setup-test-db] Project waking up... Connection error: ${err.message}. Retrying in 10s... (${i}/${maxRetries})`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10000));
-  }
-  console.warn(`[setup-test-db] Warning: Project wake-up limit reached. Attempting database connection anyway.`);
-}
-
 async function main() {
   console.log('[setup-test-db] Starting database setup...');
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const dbPassword = process.env.SUPABASE_DB_PASSWORD;
-
-  // Wake up remote Supabase project if needed
-  if (supabaseUrl && anonKey) {
-    await wakeupSupabase(supabaseUrl, anonKey);
-  }
-
-  let connectionString = process.env.DATABASE_URL;
-
-  if (!connectionString) {
-    if (supabaseUrl) {
-      if (supabaseUrl.includes('127.0.0.1') || supabaseUrl.includes('localhost') || supabaseUrl.includes('192.168.')) {
-        connectionString = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-      } else {
-        const match = supabaseUrl.match(/https:\/\/(.*?)\.supabase\.co/);
-        if (match && match[1]) {
-          const projectId = match[1];
-          const dbHost = process.env.SUPABASE_DB_HOST || 'aws-1-eu-west-1.pooler.supabase.com';
-          if (!dbPassword) {
-            throw new Error('SUPABASE_DB_PASSWORD environment variable is required for remote database setup.');
-          }
-          const encodedPassword = encodeURIComponent(dbPassword);
-          connectionString = `postgresql://postgres.${projectId}:${encodedPassword}@${dbHost}:5432/postgres`;
-        } else {
-          throw new Error(`Could not parse project ID from NEXT_PUBLIC_SUPABASE_URL: ${supabaseUrl}`);
-        }
-      }
-    } else {
-      // Default to local Supabase
-      connectionString = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-    }
-  }
-
-  console.log(`[setup-test-db] Connecting to database: ${maskPassword(connectionString)}`);
+  const connectionString = testDatabaseUrl(process.env);
+  assertLocalDatabase(connectionString, 'empty the database');
 
   const client = new Client({ connectionString });
+  console.log(`[setup-test-db] Connecting to ${client.host}:${client.port}/${client.database}`);
   await client.connect();
 
   try {
@@ -150,8 +77,7 @@ async function main() {
     }
 
     // The seed SQL hashes the public local-dev password. When a password is
-    // provided (shared/remote test DB), use it instead so the public value
-    // never grants access outside a local stack.
+    // provided, use it instead.
     const testPassword = process.env.NEXT_PUBLIC_DEV_TEST_PASSWORD;
     if (testPassword) {
       console.log('[setup-test-db] Setting seeded account passwords from NEXT_PUBLIC_DEV_TEST_PASSWORD');
@@ -181,6 +107,6 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error('[setup-test-db] Fatal error in main function:', err);
+  console.error(`[setup-test-db] ${err.message || err.code}`);
   process.exit(1);
 });

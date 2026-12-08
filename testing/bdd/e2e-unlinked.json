@@ -1,0 +1,9 @@
+{
+  "count": 1,
+  "scenarios": [
+    "6.1.7-lyrics-above-fold"
+  ],
+  "reasons": {
+    "6.1.7-lyrics-above-fold": "Quarantined: song/meta.spec.ts calls test.fixme under #812 (the meta row overflows on a 390 px phone), so it proves nothing. Remove the entry when #812 is fixed."
+  }
+}

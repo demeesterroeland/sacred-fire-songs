@@ -9,6 +9,7 @@
 
 import pg from 'pg';
 import { pathToFileURL } from 'node:url';
+import { LOCAL_DATABASE_URL, assertLocalDatabase } from './lib/localDatabase.mjs';
 
 export const SEED_ACCOUNTS = Object.freeze({
   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11': 'admin@sfs.example',
@@ -16,15 +17,6 @@ export const SEED_ACCOUNTS = Object.freeze({
   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13': 'member@sfs.example',
   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14': 'gatekeeper@sfs.example',
 });
-
-const DEFAULT_URL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-
-export function assertLocalDatabase(connectionString) {
-  const host = new URL(connectionString).hostname;
-  if (!['127.0.0.1', 'localhost'].includes(host)) {
-    throw new Error(`Refusing to rename accounts on non-local database at ${host}; local stack only.`);
-  }
-}
 
 export function renameSql(id, email) {
   return {
@@ -39,8 +31,8 @@ export function renameSql(id, email) {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL || DEFAULT_URL;
-  assertLocalDatabase(connectionString);
+  const connectionString = process.env.DATABASE_URL || LOCAL_DATABASE_URL;
+  assertLocalDatabase(connectionString, 'rename the seeded accounts');
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {

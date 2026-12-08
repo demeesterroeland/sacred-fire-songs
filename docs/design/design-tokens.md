@@ -1,11 +1,14 @@
 # Design Tokens & Component Sheet (UX v2, "sober" style)
 
-**Version:** 1.13 | **Date:** Nov 23, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
+**Version:** 1.16 | **Date:** Dec 8, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.16 | Dec 8, 2026 | Chore 10.1.19 (#903): the design token tests are named where they are now. |
+| 1.15 | Dec 5, 2026 | §2: e-mails use the light values of these tokens as hex constants (`lib/design/emailTokens.ts`; clients have no CSS variables); the accent only on the one primary button (Story 6.2.27, #632). |
+| 1.14 | Nov 24, 2026 | §5: tags and tag categories show no emoji; names are plain text (Story 6.1.35 group 8, #485). |
 | 1.13 | Nov 23, 2026 | §5: form rule — one accent button per form (the publishing action), the secondary action is `outline`; brand icons (YouTube, Spotify, SoundCloud) are neutral `text-fg-muted` (Story 6.1.35 group 7, #485). |
 | 1.12 | Nov 15, 2026 | §6: the palette ratchet scans `app/`, `components/` and `lib/` and its baseline must equal the current count (496 after #605), so a raise fails CI. |
 | 1.11 | Nov 13, 2026 | Synced UX v2 restyles from `develop`: header, user menu, notifications, account settings and playlists use semantic tokens; unused ThemeToggle, popover and Radix Popover dependency removed. |
@@ -33,7 +36,7 @@ From the UX research report §5 (`docs/ux-research/2026-11-04-ux-research.md`) a
 6. **The ChordPro viewer is the reference style**: same font family, chord colour = accent.
 7. **Semantic tokens only.** Components use the utilities in §4, never palette classes (`gray-*`, `red-*`, `amber-*` …). A second style (e.g. "Classic") is a new token file `app/styles/<style>.css` with the same names, scoped by `:root[data-style="<style>"]`.
 
-**Source files:** values in `app/styles/sober.css`; Tailwind mapping in `app/globals.css` (`@theme inline`); JS constants and contrast helpers in `lib/design/tokens.ts`. The unit test `testing/unit/tests/design/designTokens.test.ts` fails when this document and the CSS disagree.
+**Source files:** values in `app/styles/sober.css`; Tailwind mapping in `app/globals.css` (`@theme inline`); JS constants and contrast helpers in `lib/design/tokens.ts`. The unit test `testing/unit/tests/lib/design/designTokens.test.ts` fails when this document and the CSS disagree.
 
 **Mode:** `<html data-style="sober">` always; the `.dark` class switches the mode (set before first paint by the inline script in `app/layout.tsx`; "system" follows `prefers-color-scheme`).
 
@@ -70,6 +73,8 @@ Accent text is allowed on `--bg` and `--surface`, not on `--surface-2` (4.4 : 1 
 **Text fields:** a boxed `<input>`, `<textarea>` or `<select>` shows the `--focus` outline (2 px, offset 2 px) and nothing else: the unlayered `input:focus-visible` rule in `app/globals.css` also resets `box-shadow`, so a Tailwind ring cannot stack on it. An underlined field uses `.field-underline`: a 2 px accent underline and no outline box. Never put `outline-none`, `focus:ring-*` or `focus:border-*` on a text field (`textFieldFocus.test.ts`). A field drawn as a container around its input (`.field-composite`: the Search options tag field, the artist field) shows the same outline on the container and none on the input; there is never a `focus-within` ring or border.
 
 **One accent:** `--accent` is the only accent hue. `--danger` is a status colour, not an accent: it appears only on destructive actions and errors, always next to a text label. The token test enforces "one saturated hue besides `--danger`".
+
+**E-mails:** e-mail clients support no CSS variables, so e-mails inline the light hex values of `--bg`, `--surface`, `--line`, `--text`, `--text-muted`, `--accent` and `--accent-ink` from one constant (`lib/design/emailTokens.ts`); the accent appears only on the one primary button. `emailTemplates.test.ts` fails when a value drifts from `sober.css`. See `docs/design/emails/README.md`.
 
 **Temporary bridge:** `app/globals.css` also remaps Tailwind's grey palettes (`gray`, `slate`, `zinc`, `neutral`, `stone`) to warm greys of the same lightness, so screens that still use palette classes look calmer. It is not part of the style file and is removed once the palette ratchet (§6) reaches zero (follow-up after Epic 6.1).
 
@@ -133,12 +138,12 @@ Primitives in `components/ui/` (React) and the visual sheet `docs/design/screens
 | **Toolbar** | `components/ui/toolbar.tsx` | `role="toolbar"` with a required translated `aria-label`, `bg-surface rounded-panel`, items are 44 px `ToolbarButton`s with text or icon + `aria-label`; toggles use `aria-pressed` **and** a visible cue (raised background + underline). Buttons stay in the tab order. Used for `Chords · A− · A+`. |
 | **Segmented** | `components/ui/segmented.tsx` | `role="radiogroup"` with a required translated `aria-label`; `bg-surface rounded-panel` strip of 44 px `role="radio"` buttons with `aria-checked` and a roving `tabindex` (one tab stop; Arrow Left/Right/Up/Down move and select with wrap-around, Home/End jump; text only, `text-meta`, no `title`); checked = raised `bg-bg` with a `ring-1 ring-line` hairline **plus** underline, never colour alone; scrolls sideways instead of widening the page and scrolls the checked segment into view (centred, via its own `scrollLeft`); a label is cut at 10 rem with an ellipsis. Used for the song page's version switch (`SongVersionSwitch`). |
 
-**Forms (Story 6.1.35, #485).** A form has one primary `Button` (the action that publishes or saves for everyone); the other submit is `variant="outline"`. Text fields are `bg-surface border-line-strong rounded-control text-fg` with `placeholder:text-fg-subtle`, selects and inputs are at least 44 px. Icons that stand for a third-party service (YouTube, Spotify, SoundCloud) carry no brand colour: `text-fg-muted`. Emoji in category data are content, not styling.
+**Forms (Story 6.1.35, #485).** A form has one primary `Button` (the action that publishes or saves for everyone); the other submit is `variant="outline"`. Text fields are `bg-surface border-line-strong rounded-control text-fg` with `placeholder:text-fg-subtle`, selects and inputs are at least 44 px. Icons that stand for a third-party service (YouTube, Spotify, SoundCloud) carry no brand colour: `text-fg-muted`. Tags and tag categories show no emoji (owner decision Nov 24, 2026): `TagPill` has no emoji prop and the tag pickers draw the name only; the `emoji` column stays in the data but the UI ignores it.
 
 **Variant / language slot (Story 6.1.11, `screen21_song_page.html`).** One slot under the title, meta and key lines and above the reader toolbar holds up to three `Segmented` groups: *version* (`Original · Simplified · Live`, or `Songbook A · Songbook B · Dutch` for catalog songs: songbook short name, language name for a translation; original, variants, translations), *reader* (`Original · Translation · Both`, for a song with a translation in `song_translations`; Story 6.2.14, #517) and *language* (`Dutch · English`: the languages the song has, named in the app language; Story 6.2.13, #516; only next to *Translation* / *Both* and with two or more languages, so one "Original" is on screen). The slot exists only when there is something to choose: a song with one version and no translations renders nothing and reserves no space, so it never shifts the layout and never shows a dead control. The groups sit in one row that wraps (`flex-wrap`, `gap-x-3 gap-y-2`) so they fit a 375 px phone, each strip scrolling inside itself; an empty row is hidden. *Translation* / *Both* show the chosen language (first by default) under the version being read (the version stays selected); choosing a version returns to *Original*. The slot does not stick during auto-scroll (the reader toolbar does), so the two never collide.
 
 ## 6. Migration rule for restyle stories
 
-Each restyle story converts the files it touches from palette classes to the utilities in §4. Two ratchets only go down: `testing/unit/tests/design/paletteRatchet.test.ts` (palette classes in `app/`, `components/` and `lib/`; baseline 3081 at #385, 496 since #605; the baseline must equal the current count, so it cannot hide a raise) and `primitives.test.ts` (arbitrary text sizes below 12 px, baseline 70). Lower a baseline when you remove usages (the palette test fails until you do); never raise it.
+Each restyle story converts the files it touches from palette classes to the utilities in §4. Two ratchets only go down: `testing/unit/tests/lib/design/paletteRatchet.test.ts` (palette classes in `app/`, `components/` and `lib/`; baseline 3081 at #385, 496 since #605; the baseline must equal the current count, so it cannot hide a raise) and `primitives.test.ts` (arbitrary text sizes below 12 px, baseline 70). Lower a baseline when you remove usages (the palette test fails until you do); never raise it.
 
 `cn()` (`lib/utils.ts`) is configured so tailwind-merge treats `text-caption … text-display` as font sizes and `rounded-control …`, `shadow-sheet` as their groups; without it a token size and a token colour would cancel each other.

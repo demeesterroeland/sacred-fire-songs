@@ -8,8 +8,8 @@
  *
  * The generated data deliberately covers every song situation exercised by the
  * unit tests (testing/unit/tests) and the Playwright suite
- * (e2e/tests). The catalogue of those situations lives in
- * docs/testing/song.feature – keep the two in sync.
+ * (testing/e2e/tests). The catalogue of those situations lives in
+ * testing/bdd/features/songs/song.feature – keep the two in sync.
  *
  * Two layers:
  *   1. ANCHOR_SONGS  – deterministic songs, one per tested shape. Always seeded,
@@ -20,7 +20,7 @@
 
 const USERS = {
   admin: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-  expert: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', // "musician" role key in e2e/fixtures/roles.ts
+  expert: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', // "musician" role key in testing/e2e/fixtures/roles.ts
   member: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
   gatekeeper: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14',
 };
@@ -92,7 +92,7 @@ const ANCHOR_SONGS = [
     favorites: ['member'], views: ['member', 'admin'],
   },
   {
-    // Chords-over-lyrics (testing/unit/tests/DownToTheRiver-chordsOverLyrics.txt): page markers, curly apostrophe.
+    // Chords-over-lyrics (testing/fixtures/text/DownToTheRiver-chordsOverLyrics.txt): page markers, curly apostrophe.
     title: 'Down to the River', author: 'Traditional (Spiritual)', is_public: true, owner: 'admin', minutes_ago: 2,
     key: 'G', capo: 0, tuning: 'Standard', youtube: 'https://www.youtube.com/watch?v=6R7pxNzEAaM', has_chords: true,
     content: `{title: Down to the River}
@@ -121,7 +121,7 @@ And who shall wear the robe and crown`,
     recordings: [{ user: 'admin', name: 'First Take', ext: 'webm', count: 1 }], favorites: [], views: ['admin'],
   },
   {
-    // Chords-over-lyrics with complex chords and Italian accents (DonneRiccheChordsOverLyrics.txt); two artists joined by "&".
+    // Chords-over-lyrics with complex chords and Italian accents (testing/fixtures/text/DonneRiccheChordsOverLyrics.txt); two artists joined by "&".
     title: 'Donne Ricche', author: 'Nico Pérez & Fiona Helmer', is_public: true, owner: null, minutes_ago: 3,
     key: 'Gb', capo: 0, tuning: 'Half-Step Down', has_chords: true,
     content: `{title: Donne Ricche}
@@ -290,10 +290,10 @@ Grandmother Earth, I am never alone`,
   },
   {
     // Long title with emoji and apostrophe, four artists with every separator, gatekeeper owner, long body.
-    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊",
+    title: "Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊",
     author: 'Ayla Nereo, Danit / Shimshai and Cari El', is_public: true, owner: 'gatekeeper', minutes_ago: 15,
     key: 'D', capo: 1, tuning: 'DADGAD', ...DANZA_MEDIA, has_chords: true,
-    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊}
+    content: `{title: Grandmother's Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊}
 {artist: Ayla Nereo, Danit / Shimshai and Cari El}
 {key: D}
 {capo: 1}
@@ -417,11 +417,11 @@ Tierra que sostiene, viento que murmura` },
 ];
 
 const PLAYLISTS = [
-  // ids match e2e/tests/public-playlist-curation.spec.ts and the former 08_playlists.sql seed
+  // ids match testing/e2e/tests/playlists/public-curation.spec.ts and the former 08_playlists.sql seed
   { id: 'aaaaaaaa-0001-4000-a000-000000000001', owner: 'member', title: 'Water Ceremony', description: 'Songs for water blessings and river ceremonies.', is_public: true, tag: 'water', count: 8 },
   { id: 'aaaaaaaa-0002-4000-a000-000000000002', owner: 'admin', title: 'Admin Fire Circle', description: 'Public playlist curated by the admin.', is_public: true, tag: 'fire', count: 6 },
   { id: 'aaaaaaaa-0003-4000-a000-000000000003', owner: 'member', title: 'My Healing Practice', description: 'Private practice list.', is_public: false, tag: null, count: 7 },
-  { id: 'aaaaaaaa-0004-4000-a000-000000000004', owner: 'member', title: 'New Moon Ceremony', description: 'Private setlist for the next new moon.', is_public: false, tag: 'moon', count: 5 },
+  { id: 'aaaaaaaa-0004-4000-a000-000000000004', owner: 'member', title: 'New Moon Ceremony', description: 'Private playlist for the next new moon.', is_public: false, tag: 'moon', count: 5 },
   { id: 'aaaaaaaa-0005-4000-a000-000000000005', owner: 'member', title: 'Work in Progress', description: 'Empty playlist, nothing added yet.', is_public: false, tag: null, count: 0 },
   { id: 'aaaaaaaa-0006-4000-a000-000000000006', owner: 'expert', title: 'Fire Songs', description: 'A collection of songs for the sacred fire circle.', is_public: true, tag: 'fire', count: 10 },
   { id: 'aaaaaaaa-0007-4000-a000-000000000007', owner: 'gatekeeper', title: 'Gatekeeper Circle', description: 'Curated by the gatekeeper.', is_public: true, tag: null, count: 5 },
@@ -507,15 +507,15 @@ DECLARE
   fav uuid;
   ver uuid;
 BEGIN
-  SELECT id INTO fav FROM public.setlists WHERE owner_id = p_user AND title = 'My Favorites' LIMIT 1;
+  SELECT id INTO fav FROM public.playlists WHERE owner_id = p_user AND title = 'My Favorites' LIMIT 1;
   IF fav IS NULL THEN
-    INSERT INTO public.setlists (owner_id, title, description, is_public) VALUES (p_user, 'My Favorites', 'Songs I love', false) RETURNING id INTO fav;
+    INSERT INTO public.playlists (owner_id, title, description, is_public) VALUES (p_user, 'My Favorites', 'Songs I love', false) RETURNING id INTO fav;
   END IF;
   SELECT id INTO ver FROM public.song_versions WHERE composition_id = p_comp ORDER BY created_at LIMIT 1;
   IF ver IS NULL THEN RETURN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.setlist_items WHERE setlist_id = fav AND song_version_id = ver) THEN
-    INSERT INTO public.setlist_items (setlist_id, song_version_id, order_index)
-    SELECT fav, ver, coalesce(max(order_index), 0) + 1 FROM public.setlist_items WHERE setlist_id = fav;
+  IF NOT EXISTS (SELECT 1 FROM public.playlist_items WHERE playlist_id = fav AND song_version_id = ver) THEN
+    INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    SELECT fav, ver, coalesce(max(order_index), 0) + 1 FROM public.playlist_items WHERE playlist_id = fav;
   END IF;
 END $f$;
 
@@ -699,8 +699,12 @@ BEGIN
     SELECT sum((value->>'weight')::int) INTO total_weight FROM jsonb_array_elements(templates);
 
     FOR i IN 1..random_count LOOP
+        -- Like the tags below, the first random songs take fixed values, so that even a small seed holds every
+        -- key and capo, a second version, a longer title with "Pachamama" and a take of the musician (song.feature).
+
         -- title
-        title := verbs[1 + floor(random() * array_length(verbs, 1))] || ' ' || nouns[1 + floor(random() * array_length(nouns, 1))];
+        title := verbs[1 + floor(random() * array_length(verbs, 1))] || ' '
+              || CASE WHEN i = 1 THEN 'Pachamama' ELSE nouns[1 + floor(random() * array_length(nouns, 1))] END;
         IF random() > 0.4 THEN
             title := title || ' ' || adjs[1 + floor(random() * array_length(adjs, 1))];
         END IF;
@@ -758,8 +762,8 @@ BEGIN
         END LOOP;
 
         -- metadata
-        song_key := keys[1 + floor(random() * array_length(keys, 1))];
-        capo := CASE WHEN random() < 0.6 THEN 0 ELSE 1 + floor(random() * 5)::int END;
+        song_key := keys[CASE WHEN i <= array_length(keys, 1) THEN i ELSE 1 + floor(random() * array_length(keys, 1))::int END];
+        capo := CASE WHEN i <= 5 THEN i WHEN random() < 0.6 THEN 0 ELSE 1 + floor(random() * 5)::int END;
         tuning := tunings[1 + floor(random() * array_length(tunings, 1))];
         youtube_url := CASE WHEN random() < 0.40 THEN youtube_urls[1 + floor(random() * array_length(youtube_urls, 1))] END;
         spotify_url := CASE WHEN random() < 0.20 THEN spotify_urls[1 + floor(random() * array_length(spotify_urls, 1))] END;
@@ -784,7 +788,7 @@ BEGIN
         RETURNING id INTO version_id;
 
         -- second version for ~8% of songs
-        IF random() < 0.08 THEN
+        IF i = 1 OR random() < 0.08 THEN
             INSERT INTO public.song_versions (composition_id, version_name, content_chordpro, key, capo, tuning, contributor_id, created_at)
             VALUES (comp_id, CASE WHEN random() < 0.5 THEN 'Live version' ELSE 'Capo version' END,
                     replace(content, '{title: ' || title || '}', '{title: ' || title || '}' || chr(10) || '{ci: alternative version}'),
@@ -797,9 +801,11 @@ BEGIN
         ELSIF rand_val < 0.80 THEN rec_count := 1;
         ELSE rec_count := 0;
         END IF;
+        -- no anchor has a take of the musician, so one random song always does
+        IF i = 2 THEN rec_count := greatest(rec_count, 1); END IF;
         IF rec_count > 0 THEN
             rand_val := random();
-            rec_user := CASE WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
+            rec_user := CASE WHEN i = 2 THEN expert_id WHEN rand_val < 0.60 THEN member_id WHEN rand_val < 0.80 THEN admin_id WHEN rand_val < 0.92 THEN expert_id ELSE gatekeeper_id END;
             rec_ext := CASE WHEN random() < 0.85 THEN 'webm' ELSE 'wav' END;
             PERFORM pg_temp.sfs_add_recordings(version_id, rec_user,
                 rec_names[1 + floor(random() * array_length(rec_names, 1))] || CASE WHEN rec_count > 1 THEN ' (Take' ELSE '' END,
@@ -813,7 +819,7 @@ BEGIN
         -- tags: normal distribution around 3 (1..5), 5% without tags, every tag used at least once
         u1 := random(); IF u1 = 0 THEN u1 := 0.0001; END IF;
         u2 := random();
-        rand_std_normal := sqrt(-2.0 * log(u1)) * sin(2.0 * pi() * u2);
+        rand_std_normal := sqrt(-2.0 * ln(u1)) * sin(2.0 * pi() * u2);
         norm_val := round(3.0 + 1.0 * rand_std_normal);
         num_tags := greatest(1, least(5, norm_val));
         IF tag_ids IS NOT NULL AND i <= array_length(tag_ids, 1) THEN
@@ -842,12 +848,12 @@ BEGIN
     -- -----------------------------------------------------------------------
     FOR p IN SELECT value AS s FROM jsonb_array_elements(playlists) LOOP
         pl_owner := (users->>(p.s->>'owner'))::uuid;
-        INSERT INTO public.setlists (id, owner_id, title, description, is_public, created_at)
+        INSERT INTO public.playlists (id, owner_id, title, description, is_public, created_at)
         VALUES ((p.s->>'id')::uuid, pl_owner, p.s->>'title', p.s->>'description', (p.s->>'is_public')::boolean, now() - (random() * interval '30 days'))
         ON CONFLICT (id) DO NOTHING;
         num_pl_songs := (p.s->>'count')::int;
         IF num_pl_songs > 0 THEN
-            INSERT INTO public.setlist_items (setlist_id, song_version_id, order_index)
+            INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
             SELECT (p.s->>'id')::uuid, z.id, row_number() OVER ()
             FROM (
                 SELECT sv.id

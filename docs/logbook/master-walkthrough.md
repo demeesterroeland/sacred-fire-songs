@@ -3655,3 +3655,755 @@ Nine more UX v2 stories landed on `feat/ux-v2`: a bottom bar Home · Search · L
 - Notifications: the member gets a bell item when linked or declined; reviewers get the count badge only (no row per reviewer).
 - Mockup: `docs/design/screens/v2/screen26_suggest_version_link.html` (sober greys, one accent, seven screens).
 - Open questions (12) are in the draft PR for the owner. Not run: tests, Playwright, any migration.
+
+## Session November 24, 2026 — #485: tags lose their emoji
+
+- Owner decision (Nov 24): tags and tag categories render plain text, no emoji, as part of the sober greyscale design.
+- Render points removed: `TagPill` (the `emoji` prop; a `badge` keeps its grey `Tag` icon, a selected `selectable` tag keeps its check), `TagSelector` (active chips and dropdown list) and `CategorySelector` (no longer passes `emoji`). The song list data no longer carries the category emoji (`SongCard` and `Song` types, the category mapping in `lib/songs/queries.ts`, `SONGS_SELECT` and `songSelect.ts`).
+- Not changed: the `categories.emoji` column, seeds and migrations; the taxonomy types and queries still read it (unused by the UI).
+- Test: `testing/unit/tests/design/noTagEmoji.test.tsx` renders `TagPill`, `CategorySelector` and `TagSelector` with emoji in the category data and asserts no pictograph reaches the DOM; two of its four tests fail on the old code.
+- Docs: design doc 2.59, design tokens 1.14, mockup `screen24_home.html` 1.1 (emoji dropped from the category names).
+- Cross-review (claude-opus-5-5): no blocking findings. Follow-ups fixed: the unused `lib/iconUtils.tsx` (emoji fallback) is deleted, UXA-019 in `docs/ux-research/ux-v2-decisions.md` (1.44) notes the Nov 24 decision, and the test now also checks the `badge` Tag icon and the check icon by class.
+
+## Session November 24, 2026 — #573: setlist renamed to playlist (schema, code, docs)
+
+- Scan first: in the local database the user can only meet the word through `pdf.untitledPlaylist` ("Setlist" in en, nl and fr, "Сет-лист" in ru; now "Playlist"), the default PDF file name `setlist.pdf` (now `playlist.pdf`) and one seed description. Rows written by users (titles, descriptions) are left alone; production was not touched or scanned.
+- Migration `20261124120000_rename_setlist_to_playlist.sql` renames in one transaction: the two tables, `playlist_items.playlist_id`, constraints and indexes, and the 12 policies by `ALTER ... RENAME`; the three editor policies and the helper are recreated as `fn_can_edit_playlist(p_playlist_id)` (a parameter cannot be renamed); the bodies of `fn_song_link_summary` and `fn_link_song_as_version` are recreated with the new names (same signature, SECURITY DEFINER, empty search path, grants). A final `DO` block aborts the migration if any name, constraint, function body or policy in `public` still says "setlist" (it caught nothing in the end, but it rolled back a first run with a typo in the check itself).
+- No compatibility views: the app is the only client and ships together with the migration; scripts of self-hosters must use the new names.
+- Local check: 10 playlists and 58 items before and after, same content hash; 12 policies, grants and the column grant on `playlists` unchanged. The schema script was replayed on a scratch database and gives the same policies, constraints, columns and function bodies as the migrated database; three playlist indexes that the script lacked were added.
+- Code: mechanical rename (about 590 lines in 60 files) plus one name clash (`publicPlaylists`) in the playlists page. Old migrations are untouched; two tests that read them (`schemaSongLink`, the language-switch BDD step) map the old words when they replay or compare the text.
+- Tests: tsc, lint (0 errors), Vitest 2742, BDD unit and seed (three new @seed scenarios in `docs/testing/playlist-rename.feature`), bats. Playwright runs in CI.
+- Found, not fixed: Supabase CLI 3.x refuses the `[inbucket]` block in `supabase/config.toml` (renamed `local_smtp`), so `npx supabase migration up` fails in a fresh checkout; the migration was applied with the 2.x CLI. Three older develop migrations were also missing in the local database and were applied with `--include-all`.
+
+## Session November 24, 2026 — #544: local Playwright baseline on develop
+
+- Re-ran the full suite on a clean `develop` tip with the local Supabase stack (`E2E_REUSE_DB=1`, `chromium-desktop-headless` + `mobile-chrome-headless`, production build on port 4544): 706 passed, 11 failed. Several rows of the original #544 table were already green (performance budgets, guest gate after #648, reader-tools `:193`, validation-2 `:367`); no performance threshold was changed.
+- Root causes were almost all test bugs from the two song-page layouts: checks written for the phone layout (bottom bar, floating "+", wrapped title with sticky copy, Share in the ⋮ menu) ran on the desktop project too. They now follow the layout on screen or skip on desktop with a reason. `reader-tools:144` presses the mouse on desktop (the hook pauses on `mousedown` as well as `touchstart`). `search:18` used colour classes from before the token restyle. `variant-slot:128` seeded a song without chords, so the key line (#566) never showed.
+- Timing races: the Practice drawer slides in with a spring, and five specs clicked its Record tab before it was on screen; the new `openPracticeRecordTab` helper (`e2e/fixtures/songActions.ts`) waits until it has settled. `recording-meter:104` read the hover colour of Save/Discard because the pointer still sat where Start recording was; `profile-role-badge:37` saw the loading screen's brand `h1` next to the profile name.
+- One real app bug, filed as #664 and left visible in the test: `useModalFocus` focuses the Practice drawer one frame after it opens, but framer-motion may still have it at `visibility: hidden`, so focus stays on the opener (`ux-v2-a11y-audit.spec.ts:319`, `@smoke`, about 3 of 4 mobile runs).
+- Work was split over three Claude Sonnet subagents by spec file (one shared production server, a temporary untracked config without global teardown so parallel runs kept each other's fixtures).
+## Session November 24, 2026 — #651: Supabase config for CLI 3.x
+
+- Cause: `package.json` pins the Supabase CLI at `^3.2.0`, which renamed the mail catcher section `[inbucket]` to `[local_smtp]` (and the catcher is Mailpit, `MAILPIT_URL` in `supabase status`). Compared the repo config with the `supabase init` template section by section: the only other change was `enable_signup` -> `enabled` under `[auth.email]` and `[auth.sms]` (CLI deprecation warnings, removed in v4). `[experimental.pgdelta]` is new in the template but optional.
+- `supabase/config.toml` migrated; ports unchanged (UI and API 54324, SMTP 54325), so `.env.example`, the E2E magic-link spec and `SMTP_*` settings keep working. Comment-only update in the spec.
+- Verified on the running local stack (not restarted): `supabase status` and `migration list` print no config warning or inbucket error. A test message sent to SMTP 54325 appeared in the catcher API on 54324 and was deleted again. `migration up` currently stops on `MigrationMissingLocalError` because the shared local database already holds migration 20261124150000 from another branch (#598); all migrations of develop are applied. Not repaired on purpose.
+- Docs: README gets a short "Local Supabase and mail catcher" section; development workflow 2.2, design doc 2.61.
+- Tests: new `supabaseConfig.test.ts` (fails on the old config).
+
+## Session November 24, 2026 — #654: self-host ports no longer clash with the CLI dev stack
+
+- Cause: `docker-compose.yml` published 54321 (API), 54323 (Postgres) and 54324 (Studio), while the Supabase CLI dev stack (`supabase/config.toml`) uses 54321 for its API, 54323 for Studio and 54324 for the mail catcher. Running both on one machine failed with "port is already allocated", and one port had two meanings in the docs. Found in the review of #652.
+- Fix: the self-host stack moves to its own range, each port overridable: API `${SFS_API_PORT:-55321}`, Postgres `${SFS_DB_PORT:-55322}`, Studio `${SFS_STUDIO_PORT:-55323}`. The default `NEXT_PUBLIC_SUPABASE_URL` and `API_EXTERNAL_URL` follow 55321. Container-internal ports are unchanged.
+- Self-hosters who relied on the old defaults: set `SFS_API_PORT=54321` (plus the URL), `SFS_DB_PORT=54323` and `SFS_STUDIO_PORT=54324` in `.env` to keep them.
+- Docs: README port table (CLI stack vs. self-host stack), `.env.example`, development workflow 2.3, design doc 2.62.
+- Tests: `composePorts.test.ts` (failed on the old compose file); `docker compose config` validates the file and an override.
+
+
+## Session November 24, 2026 — #664: focus always moves into the Practice drawer
+
+- Cause: `useModalFocus` focused the dialog once, one animation frame after it opened. The Practice drawer starts at `visibility: hidden` and framer-motion makes it visible on its own first frame; when ours ran first, the browser silently ignored `focus()`, nothing retried, and focus stayed on the Practice button (found by #544: `ux-v2-a11y-audit.spec.ts` "Practice is a labelled dialog", `@smoke`, failed about 3 of 4 mobile runs).
+- Fix: the hook tries again on each frame until focus is inside the dialog, for at most 30 frames, and cancels the retry when the dialog closes. Other users of the hook keep the same behaviour (their first attempt already succeeds).
+- Tests: two unit tests (retry until focus lands; no more attempts after close), the first red on the old code; the E2E test passed 10 of 10 runs on mobile.
+## Session November 24, 2026 — #598: members suggest a song as a version of another song
+
+- Owner answers applied. The one change against the plan: a gatekeeper reviews and decides **every** suggestion, also on songs they own neither (like an admin); a direct link still needs ownership. Gatekeepers and admins review instead of suggesting; public songs only.
+- Split: the bundled stories became #655 (contributors keep editing their own version) and #656 (unlink my version), both sub-issues of #499 with Gherkin. Not built.
+- Database (`20261124150000_song_link_suggestions.sql`): `song_link_suggestions` with row-level security (own rows, or all rows for the two review roles) and no write grant; every write goes through `SECURITY DEFINER` functions (suggest, withdraw, decline, preview, accept, reopen, count). The merge body of `fn_link_song_as_version` moved into `fn_link_song_as_version_core` (no API grants); accepting calls it with the suggestion id and a reviewer check without the ownership rule. The core also handles every other open suggestion before the source row is deleted (re-point to the song that stays, or `superseded` when that would be a self-link or a repeat pair), closes the exact suggested pair on a direct link, writes the bell item for the member, and records the suggestion on the audit entry. A `BEFORE DELETE` trigger closes the suggestions of a song deleted another way.
+- App: suggest sheet from the song menu (search with author and version count, "Open song" in a new tab, note up to 280 characters), `/suggestions` (reviewers: To review, Reviewed, Mine; others: their own list with Withdraw), review sheet with the same preview as the direct link, a "keep the other song" switch, an optional decline reason, admin Reopen; count badge on the user-menu entry; two new bell items. 83 new keys in all 8 locales.
+- Tests: feature file with @unit and @seed scenarios as the real database roles in rolled-back transactions (42 scenarios), Vitest for helpers, actions, both sheets and the review page, schema parity test, one Playwright journey (CI only). The schema test of #512 now compares the link wrapper with the new migration.
+- Found, not fixed: the Supabase CLI 3.x still rejects `[inbucket]` (#651); the migration was applied with the 2.x CLI.
+
+## Session November 24, 2026 — #598 review fixes (Claude Opus review of PR #658)
+
+- Private-title leak closed: an `AFTER UPDATE OF is_public` trigger sets the open suggestions of a song whose visibility changes to `superseded`; the link core also checks, after locking the suggestion, that it still names exactly the two songs and that both are public, and closes (instead of re-pointing) a suggestion that would cross a visibility.
+- Reopen race and limit: `fn_reopen_song_link_suggestion` holds both songs with `FOR KEY SHARE` before its checks and applies the limit of 10 open suggestions (same advisory lock as a new suggestion).
+- Queue: every open suggestion is read without a limit; only the history is capped, so "To review (n)" matches the badge.
+- Smaller: `fn_suggest_song_link` checks readability before "itself" / "already linked" (and says "already linked" only when the song it lives in is readable); the decline notification loss is documented as accepted (logged as WARNING); the pair text is the translation key `suggest.pair`.
+- Tests: six new @seed scenarios plus an outline (78 scenarios in the file), queue and schema-parity tests, one more Playwright test for the review badge (CI only).
+
+## Session November 24, 2026 — #598: gatekeepers suggest links too
+
+- Owner decision on the PR: a gatekeeper may suggest a link on songs they cannot link directly (they own both → they link directly; an admin never suggests). To keep a suggestion a peer review, a reviewer can never decide their own suggestion: the core and the decline function refuse it (42501), the queue lists it under "Mine" with Withdraw, and the badge does not count it. Another gatekeeper or an admin decides it.
+- New migration `20261124180000_gatekeepers_suggest_links.sql` (function bodies only; PR #658 was already merged); `db-schema.sql` v3.18; seed scenarios for the new rules; the menu shows "Suggest as a version of…" to a gatekeeper on a song of someone else and "Link as a version of…" on their own.
+
+## Session November 24, 2026 — #668 review fixes (Claude Opus review of PR #669)
+
+- A reviewer can no longer preview their own suggestion, and accept refuses it before any song check, so the reviewer hears the real reason. A direct link by the suggester (for example after becoming the owner of both songs) closes their own suggestion as `superseded`: nobody reviewed it, so it is not "accepted".
+- A gatekeeper on their own public song sees both "Link as a version of…" and "Suggest as a version of…" (the target is picked later; the database refuses an own–own pair). `canDecideSuggestion` and the review tab fail closed without a user id, and the review list checks the same rule a second time.
+- Tests: a second seeded gatekeeper decides another gatekeeper's suggestion; self-accept with the direction swapped and self-preview are refused; a gatekeeper who owns one of the two songs can suggest; the limit of ten applies to gatekeepers; schema parity covers the replaced functions.
+
+
+## Session December 5, 2026 — #277: an admin changes a user's role
+
+- Database (`20261205100000_admin_set_user_role.sql`): `admin_audit_log` (RLS: admins read; no write grant) and `admin_set_user_role(target_user, new_role)`, a `SECURITY DEFINER` function that re-checks the caller, refuses the caller's own role and a change that leaves no other active admin, serialises with an advisory lock and writes the audit entry in the same transaction. `fn_guard_profile_fields` now refuses every role UPDATE from the API, so the guards cannot be bypassed with a plain UPDATE (the old "admin may update role" path is gone; the access-policies scenario now uses the function).
+- App: `changeUserRoleAction` (admin re-check, own id refused, revalidates the list and the detail page), `lib/admin/roleChange.ts` maps database refusals to translated reasons, role card with confirmation dialog on the user detail page, History section from `fetchAdminUserAuditLog`.
+- The role is read from `profiles` on every request (no role claim in the token), so a change applies on the user's next request; no session refresh needed.
+- Tests: Vitest (wrapper, action, audit query, schema parity, components), Cucumber `admin-user-roles.feature` (@unit, @seed as real database roles in rolled-back transactions), read-only Playwright spec (CI only).
+- Assumptions for the owner: the selector offers Member, Expert, Gatekeeper, Admin (legacy `musician` shown, not assignable); audit rows keep `actor_id` / `target_user_id` with `ON DELETE SET NULL`; "active admin" means not suspended (reads `profiles.status` when it exists).
+
+## Session December 5, 2026 — #276: admins suspend and reactivate users
+
+- An admin suspends a user from the user detail page with a confirm dialog and a required reason (reactivating asks only for a confirmation). Two things change together: the Supabase Auth ban (`ban_duration`, set by a Server Action with the server-only secret key) and `profiles.status` with the suspension details and an `admin_audit_log` entry, written by one `SECURITY DEFINER` function that re-checks the caller. If the Auth call fails the database change is rolled back; without the secret key nothing changes.
+- A probe against the local Auth server showed what a ban does: sign-in and refresh are refused (`user_banned`) and the Auth server also refuses the old access token, so the app (which asks the Auth server for the user) stops at once. PostgREST only checks the token's signature, so restrictive INSERT / UPDATE / DELETE policies also stop a suspended user from writing for the rest of the token's life. The proxy clears the session of a banned user and sends them to sign-in with a notice. Reads are left alone: their songs, versions and playlists stay visible.
+- Guards: no self-suspension; the last active admin cannot be suspended or demoted by any path (trigger); the status fields cannot be changed by a plain UPDATE from the API; a suspended admin is no admin (`fn_is_admin()`).
+- `admin_audit_log` is created by this migration and by the role-change migration (#277) with the same definition, so the order they land in does not matter.
+
+## Session December 5, 2026 — #632 e-mail templates in the UX v3 design
+
+- One shared e-mail layout (`lib/notifications/emailLayout.ts`) with the light token colours as hex constants (`lib/design/emailTokens.ts`): wordmark header, title and body, one accent button, the action URL as a plain-text link, muted footer; tables and inline styles only.
+- The 8 auth e-mail types are generated from `lib/notifications/emailTemplates.ts` into `docs/design/emails/` (`npm run emails:build`), including the new invite (needed by #275), re-authentication, password-changed and e-mail-changed templates, and wired in `supabase/config.toml` (`content_path`; the two security notices stay `enabled = false`). `buildRecordingSharedEmail` uses the same layout; `recording-shared.html` is its design reference. New keys `email.recordingShared.title` and `email.fallbackLink` in all 8 locales (`qu` for a native check).
+- Tests: `testing/unit/tests/design/emailTemplates.test.ts` (generated files equal the generator, token colours only, accent only on the button, no gradient/shadow/flex/emoji, text >= 12 px, contrast, placeholders, config wiring) and `docs/testing/ux-v3-email-templates.feature`. Docs: `docs/design/emails/README.md` (self-hosting), design doc 2.68, design tokens 1.15, development workflow 2.4, stories 2.34.
+- Review fix: the invite e-mail links to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/auth/finish-registration`. Reproduced on the local stack: an admin-created invite has no PKCE verifier, so `{{ .ConfirmationURL }}` redirects to `/auth/finish-registration#access_token=…`, which the PKCE browser client rejects ("Not a valid PKCE flow url."). The other links are requested by the browser (PKCE, `?code=`) and stay unchanged. `/auth/confirm` sends invite links to `/auth/finish-registration` by default (`lib/auth/confirmNext.ts`).
+
+## Session December 5, 2026 — #275 admin invites or creates users with a role
+
+- Admin → Users: **Invite user** (e-mail with the UX v3 invite template from #632) and **Create user** (confirmed account, random one-time password shown once). Rules in `lib/admin/inviteUser.ts` (admin re-check, validation, duplicates, role set server-side, rollback when a later step fails, audit entry); the server actions in `lib/actions/adminUsers.ts` use the server-only secret-key client; the dialog is `components/admin/InviteUserDialog.tsx`.
+- Migration `20261205120000_admin_invite_users.sql`: `profiles.invited_at` (status "Invited") and `admin_audit_log` in the same shape as the role-change and suspend migrations (idempotent, so the order they land in does not matter). Applied to the shared local stack with `psql`, because `supabase migration up` refuses while the sibling migrations are not in this branch.
+- Tests: `testing/unit/tests/admin/inviteUser.test.ts`, `inviteWiring.test.ts`; `docs/testing/admin-invite-users.feature` (`@unit`, `@seed`). 8-locale i18n. Docs: design doc 2.69, `db-schema.sql` 3.20, stories 2.35.
+- Review rework (PR #679): reproduced on the local stack that an invite link ends in `#access_token=` (no PKCE verifier on the server-side invite) and is refused by the PKCE browser client; fixed in #676 (invite template links to `/auth/confirm` with the token hash). `/auth/finish-registration` now asks an invited user for a password; roles are `ASSIGNABLE_ROLES` (expert included); `SITE_URL` is required in production (headers only in development, read after the admin check); `admin_audit_log` matches the role-change migration exactly; audit actions `user_invited` / `user_created`; strict-policy one-time password; `weak_password` has its own error; more unit tests (rollback, errors). Playwright `admin-invite-flow.spec.ts` (local mail catcher; not run locally, CI skips it).
+<!-- logbook:generated-below — generated by `npm run docs:logbook` from docs/logbook/sessions/; do not edit below this line -->
+
+## Session December 5, 2026 — Story 3.6.3, #276: suspension rollback review fixes
+
+Auth admin calls may reject instead of returning an error, so the suspension flow now treats both outcomes as failures and attempts database compensation. The reactivation function returns the prior suspension metadata; if unbanning fails, rollback restores the original timestamp, actor and reason while recording the rollback reason separately. The unit tests, BDD unit suite, local seed suite against the migration, typecheck and build pass.
+
+## Session December 5, 2026 — Chore, #670: conflict-free logbook and changelogs via fragment files
+
+- **Why:** five parallel PRs (#676 to #680) each conflicted on merge in the three logbook masters (append at the end, rewritten **Total**), the version header and changelog table of the design doc, the epic document, `db-schema.sql` and the workflow guides, plus shared status sentences. A work branch now only **adds files**: a session file and changelog fragments. What has to be shared (masters, version numbers, rows, header dates) is produced once per release.
+- **Logbook:** `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md` with `## Tasks`, `## Walkthrough`, `## Time`. `scripts/docs/build-logbook.mjs` (`npm run docs:logbook`) writes everything below the marker line of the three masters; the history above it is frozen byte for byte (hash test). The old final **Total** row left the history because it is derived data (the 148 rows sum to exactly 310.8 h); the generated table ends with the computed total.
+- **Changelogs:** `docs/<area>/changelog.d/<issue>-<slug>.md` (`file:`, `date:`, description, no version). `npm run docs:release-changelogs` gives each fragment the next version of its target (minor + 1, per fragment, oldest first), writes the row in the style and order of the existing table (newest-first or oldest-first), sets the header version and date (date of the newest fragment, so the result does not depend on the clock) and deletes the fragments. SQL: the `(vX.Y: …)` entry above the newest one, plus the header date and the "migrations up to" sentence. A test applies two probe fragments to every versioned file of `docs/` so a new file layout cannot slip in unnoticed.
+- **Story status:** git conflicts on adjacent lines too (shown by a control in the proof test), so the status of a story is its own header line and the design doc progress list has one bullet per story with a blank line between.
+- **Promotion:** this repository never commits to `develop` by script, so the release step is a reviewed PR (`chore/docs-release-<date>`, `npm run docs:release`). `develop2main.sh` checks origin/develop (a `git archive` copy) for pending fragments or stale masters and stops with the steps; `--skip-docs-check` bypasses it; older develop commits without the scripts promote as before.
+- **Guard:** warning-only in `pr-policy` (annotation and step summary, like the TDD trail), `DOCS_GUARD_STRICT=1` makes it fail. The pure function is unit-tested; flipping to blocking is one env var once in-flight branches have moved over.
+- **Assumptions for the owner:** (1) the release step stays a PR rather than the script committing to `develop`; (2) the guard only warns for now; (3) the old Total row was removed from the frozen timetracking history; (4) the epic status sentence was dropped rather than generated; (5) `docs/testing/*.feature` version headers (`# Version:`) are not covered by the release step (the glob rule names md, sql, html).
+- **Editing the epic file:** done with a script, not the Edit tool, so the `PostToolUse` story-sync hook did not touch GitHub issues.
+- **Tests:** `testing/unit/tests/docs/` (fragment parsing, masters, both CLIs, every versioned file, guard, status lines, migration hash, real-git proof), `testing/scripts/develop2main.bats`, `scripts-layout.bats` (new `scripts/docs` category), `docs/testing/docs-fragments.feature` (`@ci-contract` scenarios in `test:bdd:ci-gate`).
+
+## Session December 5, 2026 — Chore 10.1.1, #721: remove stale test config, stray files and duplicate npm test scripts
+
+- **E2E consolidation:** Removed the stale duplicate `testing/e2e/other/playwright.config.ts` and moved `testing/e2e/doc/e2e-overview.md` and `testing/e2e/doc/test-matrix.md` to `e2e/docs/` in a pure `git mv` commit so `testing/e2e/` is gone while preserving content for Chore 10.1.12 (#732). Removed the stray root `pr_issue-237.txt`.
+- **Distinct npm scripts:** Dropped `test:e2e:smart`, `test:e2e:laptop`, and `test:unit` from `package.json` after confirming no workflows or live guides depend on `test:unit`, and updated the remaining live references in `testing/README.md`, `docs/testing/offline.feature`, `docs/testing/i18n.feature`, and `.gitignore` to `npm test` and `playwright-report/`.
+- **Out of scope:** Left `test:perf:load` (`testing/performance/tests/scripts/load-test.js`) documented as an explicit `#296` exclusion in `testing/contracts/vitest/layout/cleanup.test.ts` so all other script paths are guarded without failing on `#296`.
+
+## Session December 5, 2026 — Chore 10.1.3, #723: pgTAP RLS contracts and schema test layout
+
+Expanded runtime database coverage for suggestion limits, decline reasons, direct-link supersession, song deletion, catalog export and clearing, and service-role writes. Kept fresh-install schema parity checks alongside the pgTAP behavior tests, moved them into `testing/contracts/vitest/db/`, and added a layout guard. Updated the design document and changelog fragment. The existing red/green commit sequence remains intact; PR #759 still needs owner review and merge.
+
+## Session December 5, 2026 — Chore 10.1.4, #724: prune UX research screenshots and guard against large binaries
+
+Recorded the owner's decision to prune `docs/ux-research/screenshots/` rather than migrate to Git LFS in ADR 0008, added the contract test `testing/contracts/vitest/layout/binaries.test.ts` following Red -> Green TDD, and removed 544 unreferenced screenshot dumps (~65.4 MiB) while preserving every image referenced across `docs/ux-research/*.md`, `docs/manual/README.md`, and `docs/guides/user-guide.md`.
+
+## Session December 5, 2026 — Chore 10.1.5, #725: CI database job
+
+Added contract tests that require a `db` job in `ci.yml` and the `db` status check in both protected branch rulesets. The database job starts a minimal Supabase local stack, resets migrations and seeds, runs 263 pgTAP tests, runs the seeded Cucumber profile, and checks `docs/design/db-schema.sql` in a temporary database with auth/storage scaffolding.
+
+A clean reset exposed missing and over-broad table privileges. A new migration and the matching fresh-install schema now restore targeted public API privileges, preserve sensitive column revocations, and retain service-role and authenticated write access required by the database suites.
+
+The @seed suite is green with the existing 13 pending scenarios; no new scenario required a @wip tag or linked issue.
+
+## Session December 5, 2026 — Chore 10.1.6, #726: move executable Gherkin features out of docs
+
+Moved the executable Gherkin feature files into testing/bdd/features, configured every cucumber.json profile with the same testing/bdd/features/**/*.feature glob, and preserved profile-specific scenario selection through tags. Updated layout guards and code/test references to the new feature location.
+
+## Session December 5, 2026 — Chore 10.1.7, #727: source-mirrored unit test layout
+
+Grouped the unit tests beneath `testing/unit/tests/{app,components,hooks,lib,context}/` and merged the former `song/` and `songs/` roots into source-mirror folders. Moved loose ChordPro and text fixtures to `testing/fixtures/chordpro/` and `testing/fixtures/text/`, and the translation-language SQL snapshot to `testing/fixtures/sql/`. Kept test logic unchanged and updated only paths and contract exceptions required by the moves.
+
+## Session December 5, 2026 — Chore 10.1.8, #728: E2E domain layout
+
+Grouped Playwright specs under product-domain folders and replaced release, review-round, and repro filenames with behavior names. Folded the review-3 library checks into the library tabs spec and the preview playback repro checks into the recording spec. Kept all baseline test titles; no exact duplicate test title was removed. Updated imports for the one-directory nesting and kept Playwright discovery on the 816-test baseline.
+
+## Session December 6, 2026 — #246: the language test waits for the sign-in form
+
+The I18N-04 test for members checked once, right after the page load, whether the button "Sign in with password" was visible. In the failed run the form was not there yet, so the test skipped the switch and then waited for a password field that never came. It now switches until the password field is visible. No app code changed.
+
+## Session December 6, 2026 — Story 7.1.1, #551: review fixes of PR #792 (song flags)
+
+The recompute computed the flags from its own statement snapshot and took the song's row lock only when the result differed. Under READ COMMITTED two transactions on two versions of one song did not see each other, and a recompute that found "nothing changes" never waited, so the flags stayed stale (the reviewer's three interleavings). The function is plpgsql now: it locks the song row first and recomputes in the next statement, which sees the other transaction's committed versions. `FOR NO KEY UPDATE` does not conflict with the `FOR KEY SHARE` lock of the version's foreign key. The new scenarios run A's write, start B's before A commits, commit A, then B; they failed before the fix with exactly the reviewer's stored values.
+
+The song-flag rule held the whitespace class as raw characters (U+2028, U+FEFF, ...). A contract over every migration and `db-schema.sql` now rejects raw invisible or format characters, and the class is written with regex `\u` escapes again, as in the Nov 6 migration. The parity test's own samples use escapes too.
+
+Database checks ran on a throwaway Postgres container (migrations and seeds applied), not on the shared local stack: pgTAP 304/304, `test:bdd:seed` 357 passed / 13 pending / 6 failed (the 6 need the local REST API), `db-schema.sql` applies on an empty database.
+
+## Session December 6, 2026 — Story 7.1.1, #551: song flags derived in the database
+
+`compositions.has_chords` / `has_melody` ("any version has chords / a melody source") were computed in the browser by `SongForm` from a read of the other versions, so two people saving two versions at once, seeds and imports could leave them wrong, and the chord rule existed twice (TypeScript and a `pg_temp` copy in the one-off recompute migration of Nov 6).
+
+The rule is now permanent SQL: `public.fn_has_chords` mirrors `hasChords()` including the alternative chords of Story 6.2.16 (`[A7/C7]`, `A7/C7 D` chord lines), which the old `pg_temp` copy did not count; `fn_version_has_melody` mirrors `versionHasMelody()`. A parity test (`testing/unit/tests/lib/songs/songFlagsParity.test.ts`) loads the rule migration into PGlite and compares both rules on chord, melody and whole-song fixtures, so it runs in CI without a database.
+
+Two triggers make the flags derived data: `trg_sync_song_flags` on `song_versions` (after insert, delete, and updates of the content, links, melody notation or `composition_id`; a move recomputes both songs) and `trg_derive_song_flags` on `compositions` (before insert or a write of the flags: the written value is replaced by what the versions give). The version trigger is `SECURITY DEFINER`: a contributor may save their version on a song they do not own, and row-level security would otherwise skip the song's update without an error. The helper functions have no API grants. The migration recomputes every song once, so songs whose only chords are alternatives now get `has_chords = true`.
+
+`SongForm` sends neither flag on create or edit and no longer reads the other versions. `lib/songs/versionFlags.ts` stays as the TypeScript mirror (reader preview, parity test). The explicit flag writes inside `fn_link_song_as_version` and the seeders are left as they are: the compositions trigger replaces them with the derived values. #552 (atomic `save_song`) is not started.
+
+## Session December 6, 2026 — Story 7.1.8 / D5.1, #558: take public consent and public-song invariants
+
+The database now repairs inconsistent public takes, requires consent with a CHECK constraint, refuses public take writes on private compositions, and hides public takes when a composition becomes private. Signed-in and guest table/storage read rules now use the same consent and public-song audience rule while preserving owner and share access.
+
+## Session December 6, 2026 — Story 3.6.7, #674: invite a credited singer by e-mail
+
+Saving a singer's e-mail address on a take used to be a plain browser update. It is now a server action: the owner, the session and the suspension are checked on the server, the take is updated only while it still has the singer profile the dialog loaded, and the attribution is saved first and stays saved whatever happens to the invitation. The invitation step is best effort and the browser only ever gets `success`, so a stranger, a member, a daily limit and a failed send look the same.
+
+The database function `fn_process_singer_invite` decides atomically. It takes an advisory lock per member and then one per address (always in that order), so two requests at the same moment cannot both pass a limit. A confirmed member's address links the take at once (the #675 function) and sends no mail. Other addresses get one invitation per 30 days, whoever the owner is; the sixth lookup of a member in 24 hours is refused. The record of who invited which address is private: no grants, not even for the server role, only the three functions touch it, and addresses are never logged. A record older than a year is removed.
+
+The mail is the app's own (no `inviteUserByEmail`, no account for the stranger). It names the owner and the song, says why it was sent and that it can be ignored, and links to the normal sign-up page. Owner and song text pass `safeMailText` (control characters, links, addresses and long numbers are replaced by neutral wording) and the subject is fixed. "Pending invite" shows only for an invitation that was really sent by this owner for the address the take stores now; an invitation of another owner is never revealed.
+
+Checks ran on a throwaway local stack, never on the shared one: pgTAP 66/66, seed BDD 427 passed / 13 pending (baseline), unit BDD 657 passed / 47 pending (baseline), Vitest 3924 passed, `tsc` clean, lint 125 warnings (cap 132). The real flow ran against the stack with its mail catcher: the mail arrived with the owner name, song and one sign-up link, no address, no recording link; the singer signed up and confirmed, and the take was linked; a member's address linked at once with no mail; the sixth lookup was refused; a second owner for the same address was suppressed without a mail; two simultaneous requests for one address sent one mail; a mail server that refused the connection left the attribution saved, the record `failed`, and a later retry reserved a new send. The attribution dialog itself was not driven in a browser (the preview was not rendering); the dialog is covered by component tests and the server action by unit tests.
+
+Review of !842: the stored address is now accepted only when it is one plain address, and goes to the mail library as an address object, so a value such as `<a@b.org>` or `a@b.org,x.y` can no longer reach the same mailbox again and again or carry text into the recipient name. A member is linked also when the same address is credited again after the singer was removed (the lookup comes before the "already invited" check, behind the daily limit). The take list treats the owner's own suppressed record like a sent one, so it cannot show who else invited an address; the response time still differs and is documented as accepted. A send whose outcome nobody knows (our time cap, a connection that broke midway, a lost status update) keeps the record reserved and blocks the address for 30 days; only a definite refusal frees it. The 30-day rule ignores a `+tag` (a generated `email_key`), sending and the member lookup keep the exact address. Deleting an account removes the records about its address and the ones it made. There is no scheduled database job in the repository, so the one-year clean-up still runs when the next invitation is handled; the design document and the privacy text say so. The name filter also drops default-ignorable characters and checks long numbers of any script with separators. A save that returns after its dialog is gone no longer closes another take's dialog.
+
+The real flow ran again on a throwaway stack with a mail catcher for M1, M2, M3 and S1, with the production code: none of the five recipient-syntax values sent a mail and each kept its attribution; a plain address gave one mail with a plain `To`; a member and a person who signed up after an invitation were linked when credited again, with no pending label; owner B saw the same label for an address owner A had invited and for a fresh one; a mailer slower than the time cap, run by three owners and again by the first, delivered one mail; a lost finish call twice also gave one mail; a definite refusal freed the address.
+
+## Session December 6, 2026 — Story 3.6.8, #675: credited recordings are linked when the singer signs up
+
+A recording owner can credit a singer by e-mail address (`user_recordings.singer_email`). Until now nothing connected that address to an account. Now the database does it when the address is confirmed.
+
+`fn_link_credited_recordings(p_user_id)` reads the user's address from `auth.users` (never from a parameter) and does nothing unless it is confirmed. It sets `singer_profile_id` and clears `singer_email` on every recording whose `lower(btrim(singer_email))` matches and that has no profile yet; `singer_name` stays. A recording that already has a profile stays untouched, stored address included. Only those two columns change, so the consent and visibility rules of `trg_guard_public_take` (it fires on other columns) are not involved: linking neither publishes nor hides a take and does not count as the singer's consent. It returns the number of recordings linked and is not callable by `anon` or `authenticated`; `service_role` may call it, which is how #674 will reuse it from trusted server code.
+
+Two triggers call it through `fn_on_auth_user_email_confirmed()`: after an insert of an account that is already confirmed, and when `email_confirmed_at` goes from NULL to a value (a normal sign-up confirming, or an invited user accepting). The insert trigger is named to sort after `on_auth_user_created`, which creates the profile. The trigger function catches every error and raises a WARNING with the SQLSTATE and account id (never an address), so linking can never block a sign-up or a confirmation.
+
+Review round: both functions have `lock_timeout = 2s` (a locked take can no longer hold a confirmation up; it stays unlinked until trusted code calls the function again); the rollback of an admin-created account gives the credit back through `fn_restore_credited_recordings` (the server role has no write privilege on `user_recordings` or `notifications`, so direct writes were not possible); the design doc says what "confirmed" means and that confirmations must stay on; tests cover the rules that keep an address out of the notification and the notification's link target.
+
+Each owner gets one `credited_singer_linked` notification per singer, whatever the number of recordings, none when the owner is the singer. It carries the name the owner typed and a count, no address, and opens the first linked take from the bell. The e-mail to the owner is not built (optional in the issue).
+
+Decisions the owner should know about: an address change of an existing member links nothing, and there is no backfill for members who already exist (both out of scope). The copy of *Pending invite* itself changes in #674; here it only disappears because the singer profile is set.
+
+Verified on a separate local Supabase stack (own ports, removed afterwards): the `@seed` scenarios, the pgTAP suite, the fresh-install check of `db-schema.sql`.
+
+## Session December 6, 2026 — Chore 9.1.12, #694: mutation testing with Stryker (nightly, scoped)
+
+`@stryker-mutator/vitest-runner` 10.1.1 supports Vitest 5 and the `projects` setup (it has a Vitest 5 code path); both Stryker packages are pinned to the same version, the runner peers on the exact core, and one Dependabot group moves them together.
+
+Scope: `lib/chordUtils.ts`, `lib/chordProParsing.ts`, `lib/songs/**`, `lib/i18n/**`, minus `songs/serverQueries.ts`, `songs/fetchSong.ts` and `i18n/server.ts` (they only wrap I/O). Only the `unit` project runs: the contract tests read workflows and sources, and Stryker rewrites sources in its sandbox.
+
+Measured on Dec 6, 2026, three workers on a shared workstation: **81.21%** over 3,518 mutants (2,837 killed, 20 timeouts, 531 survived, 130 without coverage) in 95 minutes; the dry run alone takes 4 minutes (2,312 tests). About 80% of the time goes to 288 static mutants (module-level constants) that each rerun the whole suite; `ignoreStatic` would cut the run to roughly 25 minutes but skips regexes and tables, so it is not set. After the review `songs/queries.ts` is in the scope too, because it also maps, de-duplicates and pages: 81 mutants, 71.60%, so the total is **80.99%** over 3,599 mutants (calculated from the two runs). The property tests (#695) take 0.4 s per file: `FC_NUM_RUNS` is not limited. Break value 80, checked once with a throw-away config (`break` 99 on one file: exit code 1).
+
+Full run of the complete scope at 1db53330, six workers on another machine, Node 24: **81.20%** in 49 minutes, exit code 0. 3,603 mutants: 2,881 killed, 43 timeouts, 544 survived, 133 without coverage, 2 runtime errors (not scored). Compared per file with the first run:
+
+- 20 of the 43 timeouts are in `i18n/index.ts`, which had none before. They are mostly changed constants, not endless loops, so load is the likely cause. 18 of them replace kills and 2 replace survivors, so they add less than 0.1 point.
+- The 2 runtime errors (`stanzas.ts`, `i--` and `j--` in the pairing loop) were timeouts in the first run: the loop never ends and keeps filling an array, and here the test process crashed first.
+- `artistUtils.ts` has 4 more mutants because #816 changed it after the first run; it now scores 69%.
+- `chordUtils.ts` (4 fewer survivors) and `versionSources.ts` (1 more) also moved; not explained.
+
+The baseline stays at 80.99% and the break value at 80.
+
+Lowest files in the first run: `filterConfig.ts` 45%, `browseCounts.ts` 60%, `artistIndex.ts` 62%, `artistUtils.ts` 66%, `songDraft.ts` 68%, `chordUtils.ts` 77% (66 survivors, e.g. the `CHORD_LIKE` slash-bass regex alternatives), `versionLabels.ts` 77%. Not triaged one by one; no app bug was identified in this session.
+
+Limits: CI time is not measured yet (job timeout 240 minutes, three workers on a 4-vCPU runner); no first nightly run exists until the workflow is on `develop`.
+
+## Session December 6, 2026 — Chore 9.1.13, #695: property-based tests for ChordPro and transposing
+
+Shared generators live in `testing/support/chordArbitraries.ts`; seed 695 and 200 runs make CI deterministic.
+
+The properties found real bugs, each fixed test-first:
+
+- A ChordPro line with mostly one-letter words (`E E la[C]la`) was read as a chords-above line and garbled.
+- `[C7alt]`, `[Cma7]`, `[CΔ7]` alone on a line showed as comment text instead of a chord.
+- Chords-above text converted twice (import, then display) put brackets inside brackets (`[C][C]`).
+- A blank line below a chord line was swallowed, joining an intro to the first verse.
+- `ma7` counted as a minor key, and `Ami` / `B♭ma7` did not stand in for a missing key, so the same chord was spelled differently.
+
+Songs already stored with garbled brackets are not repaired by this change.
+
+Not changed: a `♭`/`♯` chord that passes a natural note comes back as `b`/`#` (a natural carries no sign; the reader always transposes from the stored text). The issue asked for a `chordUtils` file name with `.properties`; the files follow the mirrored unit layout (`*.property.test.ts`).
+
+## Session December 6, 2026 — Chore 9.1.13, #695: review fixes on the property tests
+
+The wider generators found that a chords-above line such as `F♯m  B♭` or `Cma7  Fma7` was read as lyrics, so it was shown
+as plain text and never transposed. `hasChords` takes the same spellings: otherwise the converted chords would be hidden
+by the reader. `isChordLine` and `isChordToken` did not change. Develop meanwhile made the database derive the song flags
+(#551), with `fn_has_chords` as a SQL mirror of `hasChords` and a parity test: the rule has a new migration (the same
+function with the wider spelling, the parity test red first) and a second one that recomputes the stored flags.
+
+Still read as lyrics above the lyrics: wider spellings such as `Ami`, `CΔ7`, `C(add9)`, `Amadd9`, `F6/9`.
+
+## Session December 6, 2026 — Chore 9.1.14, #696: unit-test coverage report and ratchet
+
+Coverage is measured for `lib/**` and `app/actions/**` with the v8 provider, including files that no test imports. Baseline on Node 22 with `CI=true`: lines 80.26%, statements 78.2%, functions 82.26%, branches 75.92%; `lib/` lines 83.17%, `app/actions/` lines 54.2%. Thresholds are those numbers rounded down. After rebasing onto the newer `develop` (#790, #800) the numbers were lines 81.00%, statements 78.95%, functions 82.57%, branches 76.73%, `lib/` lines 83.84%: the branch threshold went up to 76; lines stays at 80 because 81.003% would fail on the next uncovered line (owner to confirm).
+
+Found on the way: ESLint linted the generated `reports/coverage/*.js` after a local run and counted them against the warning cap; `reports/**` is now ignored.
+
+Decisions: a separate `lib/**` line threshold (the acceptance criterion names `lib/`, and a global figure alone could hide a drop there behind a gain in `app/actions/`); `npm test` stays without coverage for fast local runs and CI runs `test:coverage` instead, so the suite still runs only once; the contract test keeps the floors, so lowering a threshold needs a visible test edit; the summary step is a small `jq` script that the contract test executes against a fixture. No migration, no mutation testing (#694).
+
+## Session December 6, 2026 — Chore 9.1.15, #697: replace weak and vacuous assertions
+
+`toBeTruthy()` / `toBeDefined()` stay allowed only around `getBy*` / `findBy*`: those queries already throw, and no better value is known. No production code changed and no stronger assertion exposed a bug. One real vacuum was closed on the way: SQL parity contracts used `toBeDefined()` before comparing two extracts, which also accepted `null`.
+
+Skips left on purpose: browser-project scoping and environment preconditions (mail catcher, secret key, preview URL), each listed in the contract test.
+
+## Session December 6, 2026 — Story 8.1.1, #707: personal access tokens database
+
+Added a SHA-256 personal access token database contract for Story 8.1.1. The plaintext token is generated once by a SECURITY DEFINER RPC, with only its hash and display prefix persisted. The table restricts API reads to the owner or admins, excludes the hash from column grants and permits updates only to revoked_at.
+
+## Session December 6, 2026 — Story 8.1.2, #708: access tokens in the settings
+
+Settings got an "Access tokens" tab on top of the token storage of #707, without a migration. `FEATURES.mcp` stays off because a token cannot be used before the endpoint exists; `MCP_ENABLED=true` alone changes nothing yet. The tab, create, one-time reveal, list and revoke were checked in a browser with the flag switched on locally (light and dark, 390 px, no axe violations in the page).
+
+The list and revoke queries filter on the signed-in user, because the admin read policy of #707 would otherwise show an admin every member's tokens. There is no link to a client set-up guide yet: the guide is story 8.1.10.
+
+Found while reading the #707 migration, not changed here: the owner's update policy and the column grant on `revoked_at` also allow setting it back to `NULL`, so a member can undo a revocation through the data API, which also gets around the limit of 10 active tokens. The owner should decide on a follow-up fix.
+
+## Session December 6, 2026 — Story 8.1.3, #709: review fixes for the token → session bridge
+
+The cross-review (APPROVE, 3 should-fix) and an orchestrator note were addressed in this PR. The app service in `docker-compose.yml` no longer falls back to the public Supabase demo JWT secret: an unset secret leaves token requests at 503. The refused-token limit now reserves a slot before the database lookup and gives it back for a valid token, which closes the race where 500 concurrent unknown tokens caused 500 lookups. The client address for the limits comes from `X-Forwarded-For` only when the operator says a reverse proxy appends it (`MCP_TRUST_PROXY=true`); otherwise all callers share one bucket, so a direct client cannot choose its own.
+
+Left for the owner: once an address has used its refused-token slots, valid tokens from it also wait for the window (keying by token hash would hand a guesser a fresh bucket per guess). `fn_link_song_as_version` and the song-link suggestion functions are still callable by a token session.
+
+## Session December 6, 2026 — Story 8.1.3, #709: personal access token → session bridge
+
+A request with `Authorization: Bearer sfs_pat_…` is hashed in the app and looked up with the service role through `fn_resolve_pat`, the only service-role call of the bridge. The owner is re-checked on every request (active profile, no Auth ban); the role never travels in the token. The server then mints an HS256 JWT of at most five minutes for the owner (`role: authenticated`, claim `sfs_pat: { id, scopes }`) and gives it to a server-side Supabase client as `accessToken`, so every existing RLS policy applies unchanged. A manual run against the local stack confirmed it: a member token sees public songs plus the member's own private songs only, an admin token with every scope is refused for role changes, the catalog-edit export and token creation, a revoked token gets 401.
+
+Decisions to confirm:
+- Sensitive functions guarded: `admin_set_user_role`, `fn_admin_set_user_suspension`, `fn_catalog_edits_export`, `fn_clear_catalog_edit`, `fn_create_pat`. There is no account-deletion function yet. Gatekeeper decisions (accept/decline link suggestions) are not guarded in the database; the MCP tools will not expose them.
+- A token session cannot read or revoke tokens (restrictive policy), not even its own.
+- Limits: 120/min per token, 30/min per client address without a token, 10 refused tokens/min per address (checked before the lookup). In-memory per server process. The client address is the last `X-Forwarded-For` entry, so the app should run behind a reverse proxy that appends it.
+- New server env `SUPABASE_JWT_SECRET` (the stack's JWT secret); without it token requests answer 503 and anonymous reads keep working. The self-hosting guide is Story 8.1.10.
+- `db-schema.sql`'s `fn_create_pat` had drifted from its migration (missing `account_not_active` hint); it matches again.
+
+## Session December 6, 2026 — Story 3.6.9, #714: admin resends an expired invitation
+
+An admin can now resend the invitation of an account that was invited by e-mail and has not accepted yet: `/admin/users/[id]` shows an *Invitation* panel with *Resend invitation* above the one-time password panel. The server decides from the auth user (invited, not confirmed, never signed in, not banned, profile not suspended), never from `profiles.invited_at` alone, because an account created with a one-time password has that too. No migration.
+
+Measured on a local auth server: calling `inviteUserByEmail` again for an invited, unconfirmed address keeps the user id, the role and the profile, sends a new mail from the same invite template with a fresh link (also after the old link expired), and the earlier link stops working (`otp_expired`). Once the link was used the call answers `email_exists` (422), which the app reports as "no longer waiting for an invitation". `generateLink` creates a link but sends no mail, so the app would have to send mail itself; it was not needed.
+
+The invitee who opens an expired invitation link lands on `/auth/error?code=otp_expired&flow=invite` and reads that the link expired and that an administrator can send a new invitation. Password-reset links keep their own sentence. The auth server reports an expired and an already used token with the same code, so the sentence says "expired or already used".
+
+Decisions for the owner to confirm: a failing audit insert after the mail went out is a success with a warning (a retry would send a second mail and kill the first link); the resend does not update `profiles.invited_at`; someone who opened the link without choosing a password is confirmed already (opening the link also signs them in, so `last_sign_in_at` is set) and gets a note that points to the one-time password panel instead of a resend button; the form's `password_set` marker ends that note. After the review: the mail goes to the auth user's own address and another returned user id is a logged failure that deletes nothing; the expired-link text also tells people who already joined to sign in; `/auth/confirm` no longer logs the request URL.
+
+Not tested here: the auth server's mail rate limit (the local server did not limit a second admin invite even with `max_frequency = "60s"`, so the 429 / `over_email_send_rate_limit` answer is covered by unit tests with a double only), a Playwright run (CI runs the specs), and the `@seed` layer cannot reach the auth server (CI has no secret key), so the real auth behaviour is recorded in the PR.
+
+## Session December 6, 2026 — Bug #717: suspended accounts cannot write through SECURITY DEFINER functions
+
+The restrictive "Suspended accounts" policies stop a suspended user at row-level security, but a SECURITY DEFINER function runs as its owner and skips them. The red scenarios found six functions that still wrote for a suspended caller: the four song-link suggestion functions named in the issue (`fn_suggest_song_link`, `fn_withdraw_…`, `fn_decline_…`, `fn_reopen_…`) and two the issue did not name, `fn_accept_song_link_suggestion` and `fn_link_song_as_version`, which write only through the internal helper `fn_link_song_as_version_core`. `fn_clear_catalog_edit` was already closed for a suspended admin because it checks `fn_is_admin()` (false for a suspended admin), as are `admin_set_user_role` and `fn_admin_set_user_suspension`; they get the explicit check anyway, so that one rule ("every writing function calls `fn_is_suspended()`") holds and can be checked from the catalog. `fn_create_pat` already had it.
+
+The catalog scenario reads `pg_proc` for the `public` schema: a function writes when its body (comments removed) has an INSERT, UPDATE … SET, DELETE, TRUNCATE or MERGE, or calls a function that does; trigger functions are skipped (not callable). It asserts that the two known shapes (direct writer, writes through a helper) are detected, so the detector cannot go quiet unnoticed, and lists any function without the call.
+
+The guard sits at the top of each function. In `admin_set_user_role` it comes right after the advisory lock, as the lock comment asks for. `fn_admin_set_user_suspension` keeps the hint `not_admin` for a suspended admin, which the Server Action maps; the others use `account_suspended`. The one scenario that deliberately lets a suspended admin reach `admin_set_user_role` (to prove the last-admin guard alone) now stubs `fn_is_suspended()` too.
+
+Overlap: the token → session bridge (#796) merged while this branch was open and had replaced `admin_set_user_role`, `fn_admin_set_user_suspension` and `fn_clear_catalog_edit` too (it adds `PERFORM public.fn_refuse_pat_session()`). All of these are `CREATE OR REPLACE`, so the last migration wins on a fresh install; after the rebase the new migration is generated from the current `db-schema.sql` text and keeps that guard next to the suspension check (the schema contract tests compare both).
+
+## Session December 6, 2026 — Story 3.6.10, #719: force a password change after a one-time password
+
+An admin-made one-time password now always comes with the server-only flag `app_metadata.must_change_password` (set in the same auth call). The proxy reads the fresh flag from `auth.getUser()` (after the suspended-account check) and, while it is true, allows only the password page, its endpoint, the e-mail link handlers and, in the same-origin Supabase API proxy, sign-out, token refresh and reading the user. Page navigations redirect to `/auth/update-password?message=password_change_required&next=…`; everything else (server actions, data API, a password update through the auth API) answers 403.
+
+The page posts to `POST /auth/update-password/submit`. For a flagged person the endpoint changes the password and clears the flag in one admin call, so there is no half-done state to recover from. Probing the auth server showed three things the design depends on: the person's own `updateUser` refuses the same password but an admin call accepts it (so a throwaway sign-in probe rejects the one-time password first), an admin password change ends the person's sessions (so the endpoint signs them in again with the new password, which also sets the cookies), and `app_metadata` is merged with `null` removing a key. A reset by e-mail uses the same page and endpoint, so it clears the flag too. Not covered by a browser test: the Playwright E2E database has no secret key, so the full browser flow is not run; the `@seed` scenarios cover the real auth server.
+
+Decisions and known limit: the gate is an app gate, not a data barrier (the person owns the account and the auth API stays reachable with their token); the owner may want to confirm that ending the person's other sessions on the first change is acceptable.
+
+Review round (PR !837): a person who changed the password stayed on the form in a production build because prefetched redirects are cached by the client router, so the page now leaves with a full document load (proved with `next build` + `next start` and the real client bundle in jsdom; the old behaviour reproduces, the fix lands on the wanted page for `/`, `/songs` and `/library/smart`). The one-time password probe fails closed, passwords over 72 bytes and known auth errors get their own messages, `GET /supabase-api/auth/v1/verify` is allowed, the proxy matcher no longer skips paths that only end in an image extension, and the password page always carries the notice and the sign-out button for a flagged person.
+
+## Session December 6, 2026 — Chore 10.1.9, #729: BDD domain layout
+
+Grouped executable Gherkin under `testing/bdd/features/<domain>/` and step definitions under `testing/bdd/steps/<domain>/`. Release and review-round prefixes were removed from filenames, and moved modules now use domain-relative and repository-root imports. Preserved scenario tags and profile discovery; the unit profile remained at 677 scenarios.
+
+## Session December 6, 2026 — Chore 10.1.10, #730: unified test reports
+
+Consolidated generated test evidence under the gitignored `reports/` directory and removed the obsolete scattered ignore entries. Playwright writes HTML and artifacts under `reports/playwright/`, Cucumber under `reports/cucumber/`, Vitest JUnit and coverage under `reports/vitest/` and `reports/coverage/`, and performance output under `reports/performance/`. Unit and BDD jobs in CI now upload tool-specific artifacts even after failures, and the Playwright workflow uploads its report directory with a 14-day retention.
+
+## Session December 6, 2026 — Chore 10.1.11, #731: PR E2E smoke tests use local Supabase
+
+PR smoke tests now start the minimal local Supabase stack, reset and seed the database, export status-derived API and key variables, install Chromium and run `npx playwright test --grep @smoke`. Missing hosted staging secrets no longer skip a PR smoke run. Scheduled and manual full suites remain on hosted staging and fail closed when staging secrets are missing. Every third-party action stays pinned to a full commit SHA.
+
+## Session December 6, 2026 — Story 7.1.12, #751: every artist added to a song is saved
+
+The song form created artist sub-categories from the browser: an unescaped `ilike` lookup (so `_` and `%` matched other artists), an insert with an accent-folded slug (so "José" collided with "Jose" on `slug UNIQUE`), and an ignored insert error, so the artist silently vanished from the song. Check-then-insert also raced between saves.
+
+Now one SECURITY INVOKER function, `fn_ensure_artist_categories(text[]) → uuid[]`, does the find-or-create in the database. The artist identity is `fn_artist_name_key(name)`: lower case, single spaces, trimmed, accents kept (unlike the artist filter, which also ignores accents). It matches with `=`, so wildcards are plain characters. A unique index on `(parent_id, fn_artist_name_key(name))` for `artist-%` slugs makes concurrent saves converge on one row: the insert uses `ON CONFLICT DO NOTHING` and then reads the row back. A new artist whose slug is taken by a different name tries `-2`, `-3`, … (up to 100). A name with no Latin letter or digit gets `artist-<12 hex of md5(normalised name)>` instead of the old `Date.now()` fallback. Any name that still cannot be saved raises; the client turns any error, or fewer ids than names, into `ArtistNotSavedError` (`sfs_artist_not_saved`).
+
+The form now calls the artist step first in both create and edit, so a refused artist leaves nothing half-written (before, an edit had already unlinked all categories). This keeps the fix contained for #552, which can move the same function call into an atomic `save_song`.
+
+Assumptions for the owner: "José" and "Jose" are two artists (accents count, as the acceptance criteria say), while "cari  EL" is the existing "Cari El". The migration merges any existing artist categories that share a normalised name (keeps the oldest, moves the song links); the local seed has none. The glossary now has an **Artist** entry on how `original_author`, `authors[]` and the artist categories relate; choosing one model is left for #557 / #744.
+
+## Session December 6, 2026 — Story 7.1.12, #751: review follow-ups of #790
+
+#790 was merged before its review fixes were in, so they moved to a new branch. The client turned every error of the artist step into "an artist could not be added", which hid an expired session, a refused write or a network failure; it now checks the hint the function raises and rethrows the rest.
+
+The database compared raw text, so "José" typed as "e" plus a combining accent became a second, identical-looking artist. Migration `20261206140000` was already on `develop`, so a new one drops the unique index, recreates `fn_artist_name_key` with `normalize(…, NFC)`, merges artists that now share a key into the oldest one (song links and sub-categories move along, each merge is logged with a notice), stores the remaining names in NFC, rebuilds the index and recreates `fn_ensure_artist_categories`. The merge was checked on a throwaway clone of the local database with an NFC/NFD pair that shared a song and had a sub-category: no link was lost, and a second run merged nothing.
+
+The story row and design bullet were already on `develop` with #790, so they are corrected in place instead of moved to a story fragment.
+
+Owner decision (2026-12-06): "Jose" and "José" stay two artist categories and one artist in the filter and on the Artists page.
+
+## Session December 6, 2026 — Story 3.6.11, #766: regenerate one-time password for existing users
+
+Admins can now regenerate a one-time password for existing active users from `/admin/users/[id]`. `regenerateUserOtp` (`lib/admin/regenerateOtp.ts` + `lib/actions/adminUsers.ts`) re-checks `checkAdminAccess()`, rejects self-reset, invalid/missing targets, and suspended accounts, generates a strict 20-character password via `generateOneTimePassword()`, updates Auth via `auth.admin.updateUserById`, and writes an `otp_regenerated` entry to `admin_audit_log` without ever storing the password. `AdminUserOtpControl` displays the generated password once inside a confirmation dialog with a copy button and clears it on close.
+
+## Session December 6, 2026 — Story 6.1.42, #768: show/hide toggle on all password fields once a character is entered
+
+Extracted a shared `PasswordInput` component (`components/ui/password-input.tsx`) wrapping `Input` with a 44 px (`size-tap`) icon button using semantic design tokens and existing 8-locale labels (`settings.security.showPassword` / `hidePassword`). The toggle stays hidden while the input is empty, appears once a character is entered (`EyeOff` while masked, `Eye` while revealed, with `aria-pressed`), resets back to masked if the field is cleared, and supports an optional trailing slot (`endAdornment`) so `LoginForm` preserves its `Forgot` link alongside the toggle. Wired `PasswordInput` across all six password forms (`LoginForm`, `SignUpForm`, `FinishRegistrationForm`, `app/auth/update-password/page.tsx`, `UpdatePasswordForm`, and `SecuritySettings`).
+
+## Session December 6, 2026 — Story 6.1.43, #770: remember preferred sign-in mode via cookie
+
+Added `lib/auth/loginMode.ts` (`LOGIN_MODE_COOKIE = 'sfs_login_mode'`, `resolveLoginMode`, `readLoginModeCookie`, `serializeLoginModeCookie`) reusing `@/lib/i18n`'s `readCookie`. Updated `/auth/login` (`app/auth/login/page.tsx`) to read the cookie on the server and pass `initialMode` to `LoginForm`, and updated `LoginForm` (`components/login-form.tsx`) to initialize from `initialMode` (falling back to `document.cookie`) and persist `sfs_login_mode` whenever the user switches between Magic Link and Password. First-time visitors and unknown cookie values keep Magic Link as the default.
+
+## Session December 6, 2026 — Bug #777: sync useAuth when server clears a suspended session
+
+When `lib/supabase/proxy.ts` expires `sb-auth-token*` via `Set-Cookie` and redirects a suspended account to `/auth/login?message=account_suspended`, `RootLayout` stays mounted and re-renders `Header` / `UserProfile` with `initialUser={null}`, without browser `onAuthStateChange` receiving `SIGNED_OUT`. `useAuth(initialUser)` now synchronizes `user` during render whenever `initialUser`'s user ID changes, and when `initialUser` transitions from an authenticated user to `null`, clears React Query, Add Song drafts, and PDF cache and invokes `supabase.auth.signOut({ scope: 'local' })` so sibling `useAuth()` callers (`Sidebar`, `GlobalSearchModal`) and `AudioProvider` clear immediately with no page refresh required.
+
+## Session December 6, 2026 — Story 6.2.35, #779: show Link suggestions in the Sidebar for reviewers
+
+Exposed the `/suggestions` review queue directly in `components/common/Sidebar.tsx` under `nav.administration` for reviewer roles (`gatekeeper` and `admin` via `isSuggestionReviewer`). Reused `useOpenSuggestionCount(user?.id ?? '', isReviewer)` (disabled for non-reviewers, sharing TanStack Query's cache with `UserProfile`), reused 8-locale keys (`nav.administration`, `userMenu.linkSuggestions`, `userMenu.linkSuggestionsCount`), extracted `sidebarLinkClass` for shared link styling, and kept `Users Overview` (`/admin/users`) strictly `admin`-only.
+
+## Session December 6, 2026 — Chore, #784: story rows and progress bullets from per-story fragment files
+
+A new story now adds one front matter file; the release writes the row into the story table of its epic and the bullet at the end of the list of the named design section, in story-id order, with a blank line before the new bullet. Status changes of existing stories stay in place. A fragment that cannot be applied stops the release and changes nothing.
+
+Assumptions for the owner:
+
+- "End of the list" is the end of the section the fragment names, not the exact spot where an author would have put the bullet by hand. Existing rows and bullets are never reordered.
+- Epics without a story table (for example 3.6) use a bullet-only fragment; their `**Story x.y.z: [Status]**` header block with acceptance criteria is still written in the epic document directly.
+- A story gets one progress bullet from a fragment; a later change edits that line in place.
+
+## Session December 6, 2026 — Bug #785: header keeps the avatar after the server clears a suspended session
+
+The #777 fix watched the `initialUser` prop, and its test changed that prop by hand. In the app the prop is computed in the root layout and stays the same during soft navigation, so the header never noticed that the proxy had cleared a suspended session.
+
+`useServerSessionGuard` (mounted in `Header`) now looks for the auth cookie on each pathname change and on focus / visibility change. When a user is held but the cookie is gone, it clears the query cache, song draft and PDF cache, signs out locally and calls `router.refresh()`. The cookie check needs no Auth request; `@supabase/ssr` writes the cookie with `httpOnly: false`, and its browser client depends on reading it.
+
+The #777 code was removed: it did not run on soft navigation, and after `router.refresh()` it would have signed out a second time, also when `getUser()` failed for another reason.
+
+Known limit: an idle tab keeps its header until it navigates, or gets focus after another tab received the suspension answer.
+
+## Session December 6, 2026 — Chore 10.1.13, #786: migrator refuses duplicate migration versions
+
+The migrator tracks applied migrations by version only, so a second file with the same version was skipped silently. It now stops before applying anything when two files share a version, or when an applied version is recorded under another name. Names written by the Supabase CLI (without the version prefix) are accepted, so databases migrated with the CLI keep working.
+
+Upgrade effect: the runner applies files in version order, so a database that met the duplicate `20261206010000` recorded it as `20261206010000_personal_access_tokens` and skipped the take-consent file. That record still matches the file on disk, and the renamed `20261206010100_take_public_consent_invariants.sql` applies normally: no mismatch error. No migration in the history was ever renamed while keeping its version, so existing installs do not hit the new check.
+
+## Session December 6, 2026 — Bug #791: malformed changelog fragments block npm run docs:release
+
+Seven fragments used `file:` / `date:` / `description:` lines without the `---` block, so `parseChangelogFragment` rejected them and `npm run docs:release` stopped. Nothing caught them on their own PRs.
+
+`testing/contracts/vitest/docs/committedFragments.test.ts` now parses every committed fragment, so the `unit` job fails on the PR that adds a malformed one. `docs:release` starts with `release-changelogs.mjs --dry-run`; before, `release-stories.mjs` had already written the story rows and bullets when the changelog step failed. A throw-away repository test in `parallelBranches.test.ts` covers that order.
+
+## Session December 6, 2026 — Chore #797: run the full Playwright suite in CI against local Supabase, sharded
+
+Until now the full suite only ran in `e2e-hosted`, which needed hosted staging secrets and was skipped in every run, so about 80 % of the Playwright suite never ran in CI. `e2e.yml` now has a job `e2e-full` that starts the same local Supabase stack as the PR smoke job and runs the headless projects (so no `@headed` tests) with `--shard=N/4 --reporter=blob,list`; `merge-reports` merges the four blob reports into one HTML report. `e2e-hosted` is removed rather than kept as an opt-in: nothing in the workflow reads a secret any more, so nothing can be skipped for a missing one (#289).
+
+The PR smoke job keeps `--grep @smoke`. Only 6 of 64 spec files have a `@smoke` test; the other 58 are listed in `e2e/nightly-only.txt`, and a contract test fails when a new spec file is neither.
+
+The first full run (810 tests over four shards) had 16 failures. Most were test bugs: locators that also matched a header link or an `<option>`, a race with the server action that records a song view, a song that opens straight on Record, `:focus-visible` on the touch project, and a Shared by me test that picked a take on a song the member cannot read. Three were app bugs, filed and quarantined with `test.fixme`: #811 (the bell with an unread badge fails axe `label-content-name-mismatch`), #812 (song meta row overflows on a phone with a long author) and #813 (on a fresh database History stays empty: `song_views` has only an INSERT grant for `authenticated`). The fourth full run was green: 734 passed, 2 flaky, 78 skipped, 0 failed, 8–10 min per shard.
+
+## Session December 6, 2026 — Chore 10.1.15, #798: link every @e2e scenario to the Playwright test that proves it (part 1)
+
+First PR of #798 ("Part of", not "Closes"). The link is a `tag` option on the Playwright test that repeats the scenario's `@scenario:<id>`; `playwright test --list` prints the same 822 tests and the same 76 `@smoke` tests before and after, so no job selects a different set. The ids were generated from the story tag and the scenario name; the specs were linked one by one after reading the scenario's *Then* steps and the test's assertions.
+
+`testing/support/e2eTraceability.ts` parses the features with `@cucumber/gherkin` and the specs with the TypeScript AST (both new dev dependencies); the contract test (`testing/contracts/vitest/layout/e2eTraceability.test.ts`) pins the rules on throwaway repositories and runs the real repository against the allowlist.
+
+Decisions:
+- A test counts as proof only when it asserts all the *Then* steps. Scenarios where the spec covers part of them, or where the scenario and the app disagree, stay on the allowlist (listed in the PR description).
+- A quarantined test (#811, #812, #813) is linked but proves nothing: its scenario stays on the allowlist, and the contract asks to remove the entry once the test runs again.
+- The issue counted 198 `@e2e` scenarios; the features hold 180 today.
+
+Review fixes: `song/meta.spec.ts` passed its `tag` option twice, so Playwright would have called the second options object as the body and never reached the `test.fixme` of #812; the contract now rejects such a call. The search and filter tests of `performance.spec.ts` measure the earlier page load and assert neither the results nor the toggle, so their two scenarios are on the allowlist.
+
+Limits: a PR can still grow the allowlist by editing the JSON file (same limit as the pending baseline of #799); a warning in `pr-policy` is a possible follow-up. Writing the 27 missing specs is out of scope here.
+
+## Session December 6, 2026 — Chore 10.1.15, #798: review follow-up of the @e2e traceability (PR #823 was merged first)
+
+Review of #823 found problems in the merged contract and links. The merged version already has the rule that a `test(...)` or `test.describe(...)` call with its body after the third argument fails (`song/meta.spec.ts` passed its `tag` option twice, so its body never ran), and the two performance tests no longer claim the scenarios they do not prove. This branch adds the rest.
+
+Decisions:
+- The contract treats a `@headed` test without `@smoke` like a quarantined one: the full-suite job runs only the two headless projects, so it proves nothing. With `@smoke` it counts, because the pull request job runs it in every project. The upload and limits scenarios of `recording.spec.ts` therefore stay on the allowlist.
+- The #811 quarantine is one test inside the axe describe of `a11y/audit.spec.ts`; the state it audits is in no scenario, so the scenarios linked from that describe are not on the allowlist (the text in #823 said otherwise).
+- Owner decisions of Dec 6, 2026: tapping a version rewrites the address in place and the first version has none (the redirect work is #829); the Practice button shows a dot and the Record tab the number (#586); a private playlist becomes "Playlist not found" (#832, #830: its scenario stays on the allowlist until then); a guest on `/account/settings` sees the gate in place.
+- The allowlist ceiling is in the contract test next to the list, and `pr-policy` warns about a new entry. Both can still be edited by a PR; review decides.
+
+Limits: the contract reads the source. A describe tag counts when one test inside runs, and a project condition that excludes every project, a test under `if (false)` and `test.fail` are not seen (documented in `testing/README.md`). Not changed: the weak `not.toBeVisible()` of `auth/hydration.spec.ts` (cannot be checked without running Playwright).
+
+## Session December 6, 2026 — Chore 10.1.16, #799: review fixes on the pending-scenario ratchet
+
+Follow-up to the independent review of the first session. The first session's note that swapping one pending scenario for another fails was not true within one outline; outline ids now carry a short hash of the expanded steps, data tables and doc strings. Baseline ids were regenerated, counts unchanged (47 `unit`, 13 `seed`); the seed ids come from a Cucumber dry run (no database) and are confirmed by the `db` job.
+
+"Strict mode once the baseline is zero" stays documented only until the burn-down ends. The ratchet is still skipped when Cucumber itself fails, which already fails the job.
+
+## Session December 6, 2026 — Chore 10.1.16, #799: shrink-only ratchet for pending BDD scenarios
+
+Only the first step of #799. `scripts/cicd/lib/bddPendingRatchet.mjs` reads the Cucumber JSON report (new `json:` formatter on the `unit` and `seed` profiles) and compares it with `testing/bdd/pending-baseline.json`: 47 `unit` and 13 `seed` scenarios, as measured on `develop` (unit locally, seed from the latest `db` job log).
+
+Scenarios are identified by feature path and name, without line numbers, so editing a feature file does not count as a new pending scenario; outline examples are counted one by one. Swapping one pending scenario for another fails too.
+
+Limits: a PR can still raise the baseline by editing the JSON file, which is visible in review. `ci-gate` is already strict; `strict` stays `false` elsewhere until the counts reach 0.
+
+## Session December 6, 2026 — Bug 8.1.1, #801: a revoked access token stays revoked
+
+The column grant from Story 8.1.1 (#707) limited which column the data API may write, not which value, so an owner or admin could set `revoked_at` back to `NULL` or to a future date. Migration `20261206160000_pat_revocation_write_once.sql` adds a `BEFORE UPDATE` trigger that fires only when `revoked_at` changes: a token that is already revoked refuses the change (`42501`, hint `revocation_is_final`), a first revocation is stored as `now()`.
+
+A trigger was chosen over a `SECURITY DEFINER` revoke function so that the existing grant and the app's revoke by `UPDATE` (#708) keep working. The trigger does not freeze the other columns: the API roles can already write only `revoked_at`, and the token resolution of #709 updates `last_used_at` and its tests backdate `created_at` and `expires_at`. The trigger also applies to `service_role` and the table owner, so un-revoking needs the trigger to be disabled on purpose.
+
+Rows that already carry a future `revoked_at` are not rewritten.
+
+Verified on a separate local Supabase stack (own ports, removed afterwards): pgTAP, `@seed` scenarios, the fresh-install check of `db-schema.sql`, and the pgTAP suites together with the migrations of #709.
+
+## Session December 6, 2026 — Story 8.1.3, #808: token limits never lock out valid tokens; song-link guard
+
+The refused-token limiter reserved a slot for every lookup and refused every token of an address once the slots were used, so ten junk tokens (from anyone, without a trusted proxy) locked out valid ones. Now only refused lookups count, and passing the limit slows an address down instead of refusing it. Lookups run in three lanes with a cap, a bounded queue and a bounded wait: tokens that worked before, other tokens, and other tokens from an address past the limit. A token that cannot be checked in time gets 503 `unavailable`, never 401 or 429.
+
+Left over by design: during a flood of junk tokens the first use of a valid token can get that 503 and has to retry. Suggesting a link and withdrawing one's own suggestion stay open to token sessions; the owner decision covers linking and deciding.
+
+Self-hosters: `.env.example` no longer sets `JWT_SECRET`. An existing `.env` keeps working; a new install sets its own secret.
+
+## Session December 6, 2026 — Chore 9.1, #821: db-schema.sql is generated from the migrations
+
+`docs/design/db-schema.sql` was maintained by hand next to the migrations and had drifted (for example it had no `storage.objects` policies). It is now generated: `npm run db:schema` builds a throwaway local Supabase stack (own project id, random free ports, removed afterwards, also after a failure or interrupt), runs the migrations, dumps the schema with the stack's `pg_dump` and formats the dump so each object appears once, grouped per table. The output has no timestamps or run-specific lines and is identical on both Supabase image versions in use (the platform's default privileges are cleared first, so only the grants our migrations make show). The `db` job runs `npm run db:schema -- --check`, which fails with the diff and the command to run. The migrations stay the only install and upgrade path.
+
+Tests that compared the text of the old file with the migrations are replaced: grants are checked against the real database by pgTAP, two source-order rules stay as small contract tests, tautological "matches the migration" checks are dropped. The file leaves the version/changelog flow; the explanatory comments and the old header history live in `docs/design/db-schema-notes.md`. A later migration with `COMMENT ON` could carry the comments into the schema itself (not done here).
+
+Review round: the file's header now says that the platform's default grants are left out (a real database can grant more; row-level security is the boundary) and what the file covers. The build compares the stack before and after the migrations and fails when a migration changes something the file cannot show; extensions and storage buckets are listed in the file. Ctrl-C and SIGTERM remove the stack that the run started, also during the removal, and end with a non-zero exit code. The rules that the deleted text tests checked and nothing else did (admins deleting any song, the exact policies of songs and versions, the foreign key actions, the notification kinds, the pinned search paths, `edited_in_app`) are pgTAP tests, each shown to fail under a mutation.
+
+Second review: a function that returns the rows of a table moved two session `SET` lines of `pg_dump`, and the check then blamed a platform function that nobody had touched; `parseDump` drops those lines. The Supabase CLI lets `SUPABASE_PROJECT_ID` override the id in `config.toml`, so the script now always passes its own id and can never remove another local stack. The header no longer promises that every change is seen: role memberships and settings, revoked default privileges, dropped schemas, publications and roles, and objects in other existing schemas are not compared.
+
+Open for the owner: the parallel PRs that edit the file by hand must regenerate it after merging `develop` instead of resolving conflicts.
+
+## Session December 6, 2026 — Story 8.1.3, #822: token sessions cannot curate the catalog; the self-host stack needs its own JWT secret
+
+An admin's token session passed every admin policy on the catalog. The rule is now: in the catalog a token session has the rights of a plain member. Song and version deletes are refused for every token session, own ones too, because Epic 8.1 exposes no delete and a delete takes other members' playlist items and recordings with it. After the change the probe gives an admin token and a member token the same catalog result, and the results for browser sessions and guests are identical to before.
+
+Left open for the owner: an admin's or gatekeeper's token can still edit other members' playlists, an admin's token can still change another member's display name, a token session can still publish its owner's own song, and it can change, publish, share and delete its owner's own recordings.
+
+Review: the `storage` service never got a JWT secret, although storage-api stops at start without one (read in its v1.11.13 source, `src/config.ts`). It now gets `JWT_SECRET` as `AUTH_JWT_SECRET`.
+
+Self-hosters: an install that never set `JWT_SECRET` ran on the public demo secret and has to set its own secret and sign both keys with it before the next `docker compose` command. Nothing in CI or the E2E set-up uses `docker-compose.yml`.
+
+## Session December 6, 2026 — #830: "Playlist not found" page
+
+A private or missing playlist showed the generic "Page not found", while the scenario in `song.feature` said "Song Not Found". The owner chose "Playlist not found". The playlist route now has its own not-found page with the shared `NotFound` component. Private and missing playlists show the same text, so the page does not reveal that a private playlist exists.
+
+## Session December 6, 2026 — #834: fixed seed song for the reader toolbar test
+
+The test opened the alphabetically first public song with chords. Most test songs are random, and in the failed run that song had one lyric line, so the test had nothing to compare. It now opens "Danza del Cielo Curandero", which is always seeded with the same four chord lines. No app code changed.
+
+## Session December 7, 2026 — Story 9.1.12, #694: mutation check on the changed lines of a pull request
+
+A pull request into `develop` now gets a short Stryker run on only the lines it adds or changes, in the scope of `stryker.config.json`, and lists the mutants no test caught. It warns and never fails on survivors; it fails only when there is no result. The nightly full run is unchanged.
+
+Decisions: no `paths` filter (it would be a second copy of the scope), a git-only plan step instead; the PR head is checked out, so line numbers match the diff; the run uses a generated config (no comma-separated command line for file names) with the break value off.
+
+Found with the pinned Stryker 10.1.1: ranges are `path:first-last`, 1-based, and a mutant needs the replaced code fully inside a range; a PR whose files no test imports made the initial run fail ("No tests were executed"), so the script runs again with the tests of the files `mutate` names.
+
+Proven locally: a weak test left 4 of 13 mutants of the changed lines uncaught, all on the changed lines; a good test caught 13 of 13 (about 15 seconds each). 149 lines with 214 mutants: 2 minutes 16 seconds with two workers. A failing test gave exit code 1 and "no result". On GitHub this branch itself changes nothing in scope, so only the "nothing to mutate" path runs there.
+
+Review: a branch from before this check is skipped instead of failing on the missing script, the job no longer touches the npm cache when it installs nothing, a git setting of a developer cannot join hunks, and four safeguards that could be removed without a failing test now have one.
+
+## Session December 7, 2026 — Chore 9.1.12, #694: unit tests for the mutation gaps that matter
+
+The nightly mutation run left 683 mutants uncaught; four files held the most. The new tests state intended behaviour, taken from the BDD features, the code comments, the callers and the database rule: what each song list filter shows, the "declined before" and "also suggested" hints of link suggestions, which lines count as chords, how chords written above the words are merged, and the sections, comments and repeat counts of the reader. No production code changed.
+
+The full run on GitHub (run 47809575634) measured **86.40%**, up from 81.05% (683 uncaught mutants before, 490 after). The break value went from 80 to 85. The first version of this change used 86; the review calculated that one ordinary new file could push the score below that, so the guide now keeps about one point of room for new code.
+
+Left untested on purpose: facet counting in the filter config (no screen reads it), guards and branches that cannot be reached or change nothing, the unused list of suggestion statuses, log text and the exact chord length limit. Behaviour that looks wrong is listed in the pull request for the owner. The review found two tests that did fix such behaviour (the label of an unnamed chorus, and a new stanza at a blank line inside a section); they no longer do.
+
+## Session December 7, 2026 — #715, #845: auth link redirects and the name step for new members
+
+Behind a reverse proxy `request.url` is the listen address, so a failed link ended on `0.0.0.0`. One helper (`lib/auth/siteRedirect.ts`) now builds those redirects. The proxy's redirects were checked on a standalone build listening on `0.0.0.0` and are relative already.
+
+Checked against a local auth server: the address is confirmed on the first click of a sign-up link, before the app exchanges the code. A browser without the sign-up cookies therefore ends with a confirmed account and no session, and a second click returns `error_code=otp_expired`. Found on the way: the error page's own `?code=` was read by the Supabase browser client as an authorization code, which deleted a pending PKCE verifier.
+
+The name check is a hop at sign-in (`/auth/continue`), not a gate in the proxy, so it cannot loop or lock anyone out. To confirm: a member without a name is asked at every sign-in until a name is saved, and there is no skip button on the step.
+
+Review round: the flag `password_set` was only set by the name step itself, so an invited person who had just chosen a password elsewhere was asked again. It now travels in the same call as the password; checked against a local auth server that a refused password records nothing and that other metadata stays. The Russian, Quechua and Portuguese wording of the new sentences needs a native check.
+
+## Session December 7, 2026 — No code field after sign-up (before #718)
+
+After signing up, the page asked for a 6-digit code, but the confirmation e-mail has only a link. A tester looked for a code that was never sent. The owner decided to remove the field for now. The link works as before; #718 later changes it to a page with a confirm button.
+
+## Session December 7, 2026 — Follow-up of #791: a dry run of npm run docs:release that writes nothing
+
+`docs:release` was a chain of four commands in `package.json`. npm appends the options after `--` to the end of that line, so `--dry-run` reached only `build-logbook.mjs`, which refused it, after the story and changelog fragments had already been released and deleted.
+
+The chain is now one script, `scripts/docs/release.mjs`. It passes `--dry-run` to every step; `release-stories.mjs` and `build-logbook.mjs` learned the option. `npm run docs:release --dry-run` without the `--` also released for real, because npm keeps the option and still runs the script; the script reads it from `npm_config_dry_run`. The order of a real release is unchanged.
+
+The review found that an invalid session file stopped a real release only after the fragments were gone (older than this change). The check before the first write now covers all three steps. An unknown option without the `--`, such as a typo of `--dry-run`, cannot be refused: npm keeps it and the script never sees it as an option.
+
+`testing/contracts/vitest/docs/releaseCli.test.ts` runs the real npm script in a throw-away folder and compares every file under `docs/` before and after.
+
+## Session December 7, 2026 — #799: the last three pending song scenarios
+
+Two scenarios described what the app does not do (a filter on two categories, pages of 20), so their wording changed. The third showed a real fault: `|` counted as a chord, so a lone bar or a bar around a word was merged into the lyrics as chords. Bars are now left out, like words in parentheses. The review found that this alone would turn real bar charts (`|: C | G :|`, `| C | % |`, `| C | N.C. |`) into text that is not transposed, so repeat bars, `%`, `N.C.` and a beat `/` are left out too. A bar chart of which at most half of the chords are written in a way the line rule knows (`| Bm7b5 | E7 |`) was a chord line only because of its bars, and is now text. The unit pending baseline is 0. `ci` is the one profile that stays non-strict, because it holds specs of work that is not built.
+
+## Session December 7, 2026 — Chore 10.1.16, #799: playlist PDF export scenarios run against the app
+
+The app already had everything, covered by Vitest; only the Cucumber steps were stubs. The steps now press the real export hook (`usePlaylistPdfExport`), which calls the real server action, cache and PDF builder under the real language provider and auth hook. The test doubles are the two Supabase clients, IndexedDB, the DOM and the download (`testing/bdd/support/pdfExportApp.ts`). The footer and the QR codes are read back from the downloaded file (`testing/bdd/support/pdfReader.ts`). Where a scenario names two edits ("content or key", "title or description"), each one is tried on its own.
+
+One app bug: the PDF cache was only emptied by "Sign out" in the account menu and by the server-cleared session guard. "Sign out everywhere" in Settings only raises `SIGNED_OUT`, so PDFs of private playlists stayed on the device. The `SIGNED_OUT` handler in `useAuth` now clears them. Other users were never served those files, the cache is keyed per user.
+
+The review showed that sign-out now depends on the cache: a write or clear that the browser aborts never ended, and a database that never answers would keep "Sign out everywhere" waiting. An aborted transaction is now an error, and sign-out waits at most two seconds. The test double for sign-out waits for its subscribers like the real client, so a clear that is not awaited fails the scenario.
+
+Left as is: a session that ends while the app is closed, or that the proxy clears on a full page load, raises no sign-out event, so its PDFs stay until the next sign-out.
+
+## Session December 7, 2026 — Chore 10.1.16, #799: the 13 pending song @seed scenarios run
+
+The steps read the seeded database through the scenario's rolled-back connection (`testing/bdd/support/seededSongs.ts`) and use the app's own functions where a scenario speaks of an app rule: `parseChordPro`, `songFlags`, `parseArtists` and `slugifyArtist`, the song list's draft filter and search, `FAVORITES_TITLE`.
+
+Shapes ("content with ...") are looked up in all seeded songs. Shares ("about 30%") are counted over the random songs only, because the hand-made anchor songs would skew them; the tolerance is four standard errors, so it holds for 80 and for 200 songs. The scenario texts now say what is checked: "randomly generated songs" for the shares, and "titles whose first words differ only by an accent" for "Agüita" and "Aguita".
+
+After the review: at 80 or 200 songs that tolerance cannot tell 5% drafts from 15%, so `seeder-coverage.feature` also reseeds 1000 songs and checks the shares and the spread of the tag counts there. A song is linked to exactly its own artists, the two tagged playlists have the size the seeder gives them, and reseeding is refused when `DATABASE_URL` is not a local database. Each new check was seen to fail on a seeder or database broken on purpose.
+
+Two seeder defects were found. The title that should be longer than 100 characters had 94. At 80 songs a random seed could miss a key, a capo, "Pachamama" inside a longer title, a second version besides the anchor one, or a take of the musician (in 200 fresh seeds, "Pachamama" was missing 16 times and a key 7 times). The first random songs now take fixed values, as they already did for tags, and `seeder-coverage.feature` reseeds from fixed random seeds to keep it so.
+
+Left for the owner: the tag counts use a base-10 logarithm in the Box-Muller formula, so they spread less than the formula intends (about 55% of random songs get 3 tags); the Background steps of `song.feature` still check nothing.
+
+## Session December 7, 2026 — Chore 10.1.16, #799: the pending @unit scenarios of song.feature
+
+The steps call the app code (ChordPro parser, composition mapping, artist helpers and index, the song list's filter engine, playlist schemas, smart playlist and favorites lookups). They live in one step file per capability in `testing/bdd/steps/songs/`; the replaced stubs left `smoke.steps.ts`. App behaviour did not change; the query for a member's favorites, which existed twice, is now one function (`fetchFavoriteSongIds`). For each group the app code was broken locally to see the scenarios fail.
+
+Wording changes in the feature: the English chords-above-lyrics scenario names the page marker "Page 1/3", as its fixture has it, and the search scenario now also searches the author, lyrics, category and parent category that its name lists. After the review: the guest half of the favorites scenario is gone, because guests have no favorites (the heart opens the sign-in gate) and no screen uses `useGuestFavorites`; the playlist validation scenario says that the input is checked, not saved, and a unit test shows that the actions refuse it; the parsing scenarios also check the curly apostrophe, the final stanza and the subtitle.
+
+Three scenarios stay pending because the app does something else and the owner has to say which is meant:
+
+- Category filter: the scenario filters by two parent categories, the filter holds one.
+- Chord line: the scenario says the `|` character is ignored; the app and the database rule count it as a chord, so `G | word` is a chord line.
+- Default ordering and pagination: the scenario says pages of 20; since the in-memory search the song list is read whole, in keyset pages of 1000. `fetchSongsPageServer` still pages by 20 and has no caller.
+
+## Session December 7, 2026 — #813: view history on a fresh database, and table rights outside row-level security
+
+History stayed empty on a fresh database because the grants migration of #725 gave `authenticated` only INSERT on `song_views`, while the app upserts the row and reads it back. The new migration adds SELECT and UPDATE on `user_id`, `song_id` and `viewed_at`; the existing policies keep both to the caller's own rows.
+
+The second migration removes the rights that row-level security does not guard. MAINTAIN exists only from PostgreSQL 17, so the statements are built after a version check. It touches only relations and default privileges that the migration role controls: `supabase_admin` keeps its own default privileges in `public`, which matters only for a table that this role would create.
+
+What a fresh database grants by default differs between Supabase images, so the tests assert only what the migrations guarantee. Checked on PostgreSQL 17 with both CLI versions in use, on PostgreSQL 15 and, for the migrator script, on the database image of the self-host stack.
+
+The review showed that the pgTAP tests of the `song_views` UPDATE passed with a policy open to everyone: their `WHERE` made PostgreSQL apply the SELECT policy as well. They now update without a filter. It also found that a dump and restore can bring the revoked rights back; the design document says what to do then.
+
+Found and not fixed: `npm run seed:audio` updates `user_recordings` with the service role, which has only SELECT on it on a database built from the migrations without further default grants.
+
+## Session December 7, 2026 — #838: more @e2e scenarios are proven (batch 1)
+
+The tests extend the specs that the allowlist named. No app code changed. Where a test only checked an address or one button, it now checks the result: the listed songs against a database query, the selected take, the song menu of a song the member owns, the audit log, the offline page without account data, the filled hearts of the admin's own favourites. Two specs add fixture rows with fixed ids, removed by the global teardown: a song of the member for the song menu, and a public recording of the member so that the "Your recordings" card has both counts.
+
+After the review the toolbar test also checks that there are at most two lines and that the second starts only where the first is full, the Nature list must equal the database set in both directions, and the recorder test asks the browser for the accessible name of each control.
+
+Scenario 6.1.36 named Drafts, My songs and My recordings; the Home summary shows "Private", "Your Songs" and "Your recordings". The scenario now uses the names of the app, and the test checks all six, also at 768 px.
+
+## Session December 7, 2026 — #838: the song @e2e scenarios are proven (batch 2)
+
+The tests extend the specs that the allowlist named. No app code changed. One CI script changed: the warning for a longer allowlist now names the old and the new count, which the acceptance scenario asks for and the script did not do.
+
+Several tests arrange their Given in the database. The recording test for the first song of the song list moves the seeded takes of that song to a private fixture song while it runs and puts them back. Where each take came from is stored in the database, so the next run or the teardown restores takes that a killed worker left behind. The author search uses a private fixture song of the gatekeeper that sorts first. Where the desktop and mobile projects write the same row, they take a database lock so that one waits for the other. The playlist spec no longer empties the seeded playlists.
+
+The external players are never contacted: the reference tests answer with a stub page. The YouTube stub reports "playing" only after the app has connected to it the way the real player requires.
+
+The scenario "The Listen tab only exists when the song has media" is now "A member sees no Listen tab on a song without media or takes": a guest always has the Listen tab, and a member with a take on a song without media has it too.
+
+The page load tests for mobile and for the larger data sets measured whatever page was open, because they never loaded the page after clearing the storage, and a missing measurement counted as 0 ms. They now load the page first, and a missing measurement or a wrong page fails.
+
+Still on the allowlist: lyrics above the fold, which waits on #812.
+
+## Session December 7, 2026 — #844: dialogs under their own overlay
+
+On beta the "Invite user" and "Create user" dialogs were dimmed and a click on a field closed them. Overlay and content were two children of `<body>` with the same z-index, and a password manager extension that keeps its menu last in `<body>` reverses their order. The content of the dialog, the bottom sheet and the delete confirmation is now a child of its overlay. A child is always above its parent, so no order can hide it, and no extra z-index numbers were needed. The cause was reproduced in headless Chrome with the extension's rule (old components: field unreachable, new components: reachable), not with the real extension.
+
+One side effect needed a change: auto-scroll treated everything inside a sheet backdrop as "do not pause". Now only the backdrop itself does.
+
+## Session December 7, 2026 — Story 4.6.9, #846: plain wording for the singer of a recording
+
+The owner chose the English texts. The other languages got plain sentences of their own. A guard test fails when "attribution" (or the old technical word of another language, on the singer's screens) comes back.
+
+"Singer has no account" replaces "Singer not linked". It is true for a typed name without an address and for an address that was looked up and has no confirmed account. It was not true for a linked take whose profile read failed, which is fixed. It can still be untrue when the address was never looked up: over the daily limit, without the secret-key client, after a failed lookup, or for a take saved before linking existed. A name typed without an address is never checked, so the label stays when that person is or becomes a member. It reveals nothing new: the owner already sees whether a take got linked.
+
+## Session December 7, 2026 — Stories 3.6.12 and 4.6.10, #847 and #848: suspended accounts and singer notifications
+
+**Suspended accounts (#847).** Not offered in the singer and share search. Two database triggers refuse a new singer link or share for every writer; they lock the profile row `FOR SHARE`, so a suspension and a link at the same moment run one after the other (checked by hand with two connections). Crediting a suspended account's address links nothing, sends nothing and shows the owner the same status as another address. The typed address stays on the recording, and reactivation links it.
+
+**Singer notification (#848).** One in-app notification per owner per moment of linking, at most one per owner and singer per 24 hours (private record, so dismissing it does not reset the limit). It names the song only when the singer may open it, carries no recording name or address, and opens the singer's own profile page. The account menu has "My profile".
+
+**Owner decisions (Dec 7).** The 24-hour limit stays. A private recording gives no notification; publishing it does (this replaces "private recordings are counted"). A recording is announced to the same singer once, kept in the private table `singer_notice_recordings`.
+
+**Review.** The fresh-install script had lost the REVOKE and GRANT of `search_users_for_sharing`; a contract test now checks the privileges of every function the two migrations create or replace. Compared with a fresh install of `develop`, only the new functions differ.
+
+## Session December 7, 2026 — Story 4.6.11, #849: making a recording private takes effect immediately
+
+A guest kept a one-hour link made when the list loaded, so a take that had become private still played. Signing a link with the viewer's own session is now the access check, made at the moment of play (`lib/player/takePlayback.ts`); the storage policies were already right, no migration. Measured on a throwaway stack: after a take became private, a new signing request is refused at once, but a link signed before keeps working (full and range requests) until it expires. Links for others therefore live five minutes instead of an hour. The review found that an expired session token whose refresh fails makes supabase-js sign as a guest, which storage refuses for a shared take; the session is now checked first. iOS Safari behaviour is built on its documented rule (an element touched inside a tap may start later) and was not tried on a device.
+
+## Session December 7, 2026 — #852: docs:release stops when a story is described in another section
+
+`npm run docs:release` stopped on `develop` for stories 3.6.7 and 3.6.9. Each had a description bullet in the section of its feature, and `addProgressBullets` took that for the status line. It now looks only in the section the fragment names. The fragments were already checked for their format in CI; they are now also applied to the real documents in memory, so a fragment that does not fit fails on its own PR.
+
+## Session December 7, 2026 — #863: isolation guard covers PowerShell and GitHub tools
+
+The isolation guard only ran for Write, Edit and Bash, and a hook that could not start let the call through. On Windows that meant PowerShell commands were never checked, and a session that did not find Git Bash skipped the guard without a message. The matcher in `.claude/settings.json` now covers every tool that can publish text, `shell: "bash"` and `onFailure: "block"` make a hook that cannot run block the call, and the script exits 2 on its own failures. The tests use their own denylist, so the real one is never read.
+
+## Session December 7, 2026 — #869: the Supabase ports are reserved in CI
+
+`supabase start` failed at random on a GitHub runner with "address already in use". The Supabase ports lie in the range Linux hands out to outgoing connections (32768 to 60999), so any such connection could hold one. Each job now adds the ports to `net.ipv4.ip_local_reserved_ports` first, keeping what the runner already reserved. What held the port in the earlier failures is not known; if it happens again, the job log shows it. The contract test in `testing/contracts/vitest/ci/supabasePorts.test.ts` looks at all workflows, so a new job that starts Supabase needs the same steps.
+
+## Session December 7, 2026 — #880: a warning when no singer invitation is sent
+
+A tester credited a second `+` alias of a mailbox that had been invited the day before. The 30-day rule held the e-mail back and the app said only "Singer saved.". Until now the browser was never told what became of an invitation, so that nobody could find out whether an address had been invited before. The owner decided that a silent failure is worse; the warning has one text for every cause, so it does not say which rule applied, and a linked member still looks like a mailed stranger. The alias setting is a server variable and an argument of the database function, not a check on the environment's name, so the production rule stays the default everywhere.
+
+## Session December 7, 2026 — Story 3.6.13, #887: admins see which singers members invited
+
+The invitation record was closed to everybody, so an admin could not answer "did my singer get the e-mail?" without database access. The owner asked for a list in this release. The table stays closed: two database functions check for an active admin and hide most of each address before it leaves the database. Opening a full address is a separate call that also writes the history entry, so one cannot happen without the other. Addresses that already belonged to a member are left out, because nobody was invited.
+
+## Session December 8, 2026 — Chore 10.1.12, #732: one testing guide that matches the repo
+
+`TESTING.md` at the root says where each kind of test goes, how to run it and which CI job runs it. The long rules (assertions that must be able to fail, the pending-scenario ratchet, `@e2e` traceability, property and mutation tests) are in `testing/test-rules.md`. Every statement was checked against the configs, workflows and folder tree.
+
+The E2E matrix was not generated and no longer maintained: most spec files it named did not exist and it said no E2E specs existed. The `@e2e` traceability contract now does that job, so the matrix is gone. Its two pending changelog fragments went with it, because `npm run docs:release` stops on a fragment whose target file is missing (checked in a throwaway worktree: the release passes now and fails with such a fragment).
+
+## Session December 8, 2026 — Issue #877: the test database setup refuses a database that is not local
+
+`scripts/db/setup-test-db.mjs` empties the database and deletes all accounts before every browser run. It did that to any database the settings named. It now accepts only `127.0.0.1`, `localhost` and `::1`.
+
+A remote test database is no longer used: CI starts its own local stack. So there is no switch to allow one. The earlier exception for `192.168.` addresses is gone too: with such a Supabase URL the script emptied the local database while the app used the other machine. Name a local `DATABASE_URL` in that case.
+
+The check asks `pg` which host it will connect to, because `?host=` in the address wins over the host in front of it. `seed:rename-accounts` and the reseed step of the BDD tests had a check that missed this; they share the new one.
+
+The tests start the real script against a fake server on a random port, in an empty folder, so they cannot reach a real database. The choice of the default database is tested as a function only.
+
+Review found that Playwright runs a `globalTeardown` from its config also after a failed setup, so the clean-up still deleted test rows in the refused database. The setup now returns the clean-up, and Playwright runs that only after a setup that worked.
+
+Limit: every database on this machine is accepted, also a tunnel on `localhost` or a self-hosted copy.
+
+## Session December 8, 2026 — Issue #878: tag counts use the natural logarithm
+
+The seeder draws the number of tags per song with the Box-Muller formula, which needs the natural logarithm. `log()` in Postgres is base 10, so the counts spread too little: 53% and 55% of the songs with tags had exactly 3 in the two large samples. With `ln()` that is about 38%, as a normal distribution around 3 should give.
+
+The check runs on 1000 songs from two fixed random seeds. `supabase/seeds/03_songs_random_generated.sql` was regenerated on a throwaway stack, so all its random songs are new. The generated header now names the right path of `song.feature`.
+
+The new tag counts shift the random draws, so the five pinned seeds of the 80-song examples no longer missed the shape they were picked for. They are replaced. Checked by removing each forced value from the seeder in turn: every removal makes an example fail.
+
+## Session December 8, 2026 — Issue #879: the Background of song.feature checks the seeded database
+
+The three Background steps of `song.feature` did nothing, so they passed on an empty database. For `@seed` scenarios they now check each account with its role, the seven parent categories, the anchor songs and the number of songs. A failure names what is missing. `@unit` scenarios share the Background but have no database; for them the steps still only describe the setting.
+
+Three admin features use the same accounts step, so their `@seed` scenarios are checked too.
+
+The new scenarios run the same step functions, with the values read from `song.feature`, so they also notice when the steps do nothing again (review finding).
+
+Checked on a throwaway stack: with one category renamed, 13 scenarios fail on the Background with its name; with one account renamed, 64 do.
+
+## Session December 8, 2026 — Story 4.6.12, #892: the singer can hear the recording they are added to
+
+On beta an invited singer signed up and found an empty profile: the recording was linked but private, and being linked gives no right to listen. The owner decided that adding a singer also shares the recording, unless the owner turns that off. The choice is kept on the recording and a database trigger makes the share, so the dialog, a confirmed address and server code behave the same. An invitation that would lead to an empty profile is no longer sent. While building, a suspended singer turned out to stop the owner from making a recording private; that has its own scenario now.
+
+## Session December 8, 2026 — Chore 10.1.18, #896: move the browser tests to testing/e2e
+
+All our own test code is now under `testing/`. The pgTAP suites stay in `supabase/tests/database/` (owner decision): plain `supabase test db` looks there by default and the suites sit next to the migrations. `TESTING.md` says so.
+
+`playwright test --list` gives the same 842 tests in 66 files, per project, before and after. Typecheck, lint, Vitest and the folder scanners see the same number of files as before.
+
+Two things behaved differently from a plain rename. A contract from #721 asserted that `testing/e2e/` did not exist, so that assertion was removed. The whole-repo assertion scan read `testing/` and `e2e/` separately; `testing/` now covers both, and the Playwright-only scan fails when it finds no files.
+
+The old `/e2e/.auth` ignore rule stays, so sessions saved by an older checkout cannot be committed. Such a checkout can delete its leftover `e2e/` folder.
+
+## Session December 8, 2026 — Issue #898: smoke tests work without a database connection again
+
+Since #890 three smoke tests opened a database connection, so they failed on a deployed site, where the runner reaches only the website. Each of the three is now two tests: a shallow browser-only `@smoke` test, and the earlier strict one without `@smoke`.
+
+The new recording tests sign in as the musician and use the last song of the list. The strict recording test moves the takes of the first song aside while it runs, and other specs count the takes of the member. Each new test deletes only the take it named, also after a failure.
+
+Job `e2e` now seeds the data in its own step and runs Playwright twice. The desktop run has `DATABASE_URL` on a closed port; the mobile run keeps the database for the phone-only accessibility audit. The app is built once per run, which costs about half a minute (estimate).
+
+The guard covers the database connection only. It does not notice a smoke test that uses the mail catcher or calls the Supabase API itself, or one that swallows a database error (the clean-up of `PLAYLIST-01` does, on purpose).
+
+No Playwright test was run locally; CI is the proof.
+
+## Session December 8, 2026 — Issue #903: the last test files named after behaviour, references to test files checked
+
+The two round feature files with their steps, the round browser spec and the two round unit files are now small files per behaviour, or additions to a file that already tested the same thing. Scenario names, step texts, `@scenario` links and test bodies are unchanged. The browser specs that need the song with two versions share it through `testing/e2e/fixtures/versionedSong.ts`; each of them seeds it, which is harmless to repeat. The `@validation-N` tags are gone: no profile, script or hook selected them.
+
+`testing/contracts/vitest/layout/testReferences.test.ts` reads every tracked text file. History (logbook, plans, research, ADRs, changelogs, applied migrations) is left out. Names that are made up on purpose are listed per file with a reason, and an entry that is no longer needed fails.
+
+The check reads file names with a test extension, and any file under a test folder. It does not check folders or globs; the stale ones found by hand are corrected too.
+
+No Playwright or `@seed` test was run locally; CI and the full browser run are the proof.

@@ -1,0 +1,65 @@
+name: Mutation check (changed lines)
+
+# Warning-only mutation testing of the lines a pull request changes (Story 9.1.12, #694).
+# Stryker runs only on the added and modified lines of the files in `mutate` of
+# stryker.config.json (the one list of the scope; the nightly run in mutation.yml uses it too),
+# and lists the mutants no test caught. Survivors never fail the job; it fails only when there is
+# no result (Stryker crashed, the initial test run failed). Not a required status check.
+# Logic + tests: scripts/cicd/lib/mutationChanged.mjs, testing/contracts/vitest/ci/mutationChanged.test.ts.
+#
+# No paths filter: the job always starts and the first step asks git, so the scope cannot drift.
+# The code of the pull request is untrusted: `pull_request` only and read-only, without any secret.
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  mutants-in-changed-lines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The head, not the merge commit: line numbers match the diff of the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false # without npm ci the job would save an empty cache
+      # Needs git and Node only, so a pull request with nothing to mutate ends here.
+      - name: Find the changed lines in the mutation scope
+        id: plan
+        # The workflow comes from the merge commit, the script from the head: an older branch has no script yet.
+        if: hashFiles('scripts/cicd/lib/mutationChanged.mjs') != ''
+        env:
+          MUTATION_BASE: origin/${{ github.base_ref }}
+        run: node scripts/cicd/lib/mutationChanged.mjs --plan
+      - if: steps.plan.outputs.mutate == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.plan.outputs.mutate == 'true'
+        run: npm ci
+      - name: Mutate the changed lines (warning only)
+        if: steps.plan.outputs.mutate == 'true'
+        env:
+          MUTATION_BASE: origin/${{ github.base_ref }}
+        run: npm run test:mutation:changed
+      - name: Upload mutation report
+        if: always() && steps.plan.outputs.mutate == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-pr-report
+          path: reports/mutation-pr/
+          retention-days: 14

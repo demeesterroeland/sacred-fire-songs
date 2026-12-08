@@ -3,8 +3,9 @@ import type { TranslationKey } from '@/messages/en';
 /**
  * The text of the Terms and Privacy pages (validation 2, item 12): sections of a heading and paragraphs, all
  * translated (`legal.<page>.<section>.title`, `.p1` …). The wording is a DRAFT until the owner approves it; it only
- * says what the app does (see docs/ux-research/ux-v2-decisions.md, UXA-068), and states no retention period,
- * legal basis, liability or governing law.
+ * says what the app does (see docs/ux-research/ux-v2-decisions.md, UXA-068), and states no legal basis, liability
+ * or governing law. The one retention period it names (the singer invitation record, one year) is the one the
+ * code keeps: the clean-up runs when the next invitation is handled (migration 20261206220000).
  */
 export interface LegalSection {
   id: string;
@@ -30,7 +31,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
-  section('privacy', 'stored', 5),
+  section('privacy', 'stored', 6),
   section('privacy', 'visible', 5),
   section('privacy', 'browser', 4),
   section('privacy', 'third', 3),

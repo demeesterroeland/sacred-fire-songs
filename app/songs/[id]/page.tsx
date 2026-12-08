@@ -43,6 +43,8 @@ import { EDIT_VERSION_PARAM, editSongHref } from '@/lib/songs/versionOrder';
 import { blocksVersionSwitch, linkedVersionChoice, resolveVersionIndex, versionSearch, versionShareUrl, type VersionChoice } from '@/lib/songs/versionSwitch';
 import { SongMenuSheet } from '@/components/song/SongMenuSheet';
 import { LinkSongSheet } from '@/components/song/LinkSongSheet';
+import { SuggestSongSheet } from '@/components/song/SuggestSongSheet';
+import { canSuggestLink } from '@/lib/songs/linkSuggestion';
 import { canLinkSong, fetchSongRedirect, songRedirectHref, type SongLinkSummary } from '@/lib/songs/linkSong';
 import { useScrolledPast } from '@/hooks/useScrolledPast';
 import { useReaderPrefs } from '@/lib/reader/useReaderPrefs';
@@ -56,7 +58,7 @@ import { useRecordingsQuery } from '@/hooks/useRecordingsQuery';
 import { useLocale } from '@/context/LocaleContext';
 import { fetchSong, withTimeout } from '@/lib/songs/fetchSong';
 import { joinAuthors, songAuthorNames, songAuthorsText } from '@/lib/songs/authors';
-import { fetchFavoritesSetlistId } from '@/lib/playlists/favorites';
+import { fetchFavoritesPlaylistId } from '@/lib/playlists/favorites';
 import { linkedTakeTab, parseRecordingParam, RECORDING_PARAM } from '@/lib/songs/recordingLink';
 import { actionErrorMessage } from '@/lib/errors/actionError';
 import { isUuid } from '@/lib/validation/uuid';
@@ -82,6 +84,7 @@ export default function SongDetailPage() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     // Story 6.2.9 (#512): admins, and gatekeepers on their own songs, link this song as a version of another song.
     const [isLinkOpen, setIsLinkOpen] = useState(false);
+    const [isSuggestOpen, setIsSuggestOpen] = useState(false);
     const router = useRouter();
     const phoneTitleRef = useRef<HTMLHeadingElement>(null);
     const phoneMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -192,13 +195,13 @@ export default function SongDetailPage() {
             const isProd = process.env.NODE_ENV === "production";
             const timeoutMs = isProd ? 4500 : 15000;
             
-            // The signed-in user's own setlist: an admin can read everyone's, so the lookup filters on the owner.
-            const setlistId = await withTimeout(fetchFavoritesSetlistId(supabase, user.id), timeoutMs, "Favorites query timed out");
-            if (!setlistId) return new Set<string>();
+            // The signed-in user's own playlist: an admin can read everyone's, so the lookup filters on the owner.
+            const playlistId = await withTimeout(fetchFavoritesPlaylistId(supabase, user.id), timeoutMs, "Favorites query timed out");
+            if (!playlistId) return new Set<string>();
 
             const itemsPromise = supabase
-                .from('setlist_items')
-                .select('song_versions(composition_id)').eq('setlist_id', setlistId);
+                .from('playlist_items')
+                .select('song_versions(composition_id)').eq('playlist_id', playlistId);
                 
             const { data: items } = (await withTimeout(Promise.resolve(itemsPromise), timeoutMs, "Favorites items query timed out")) as { data: any };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -592,6 +595,7 @@ export default function SongDetailPage() {
                         )}
                         {!user && (
                             <button
+                                data-testid="song-header-playlist"
                                 onClick={() => {
                                     setIsGuestGateOpen(true);
                                 }}
@@ -602,6 +606,7 @@ export default function SongDetailPage() {
                             </button>
                         )}
                         <button
+                            data-testid="song-header-favorite"
                             onClick={handleToggleFavorite}
                             aria-label={isFav ? t('song.removeFromFavorites') : t('song.addToFavorites')}
                             aria-pressed={isFav}
@@ -826,6 +831,7 @@ export default function SongDetailPage() {
                         ? () => { setIsMenuOpen(false); void handleMakeSongPublic(); }
                         : undefined,
                     onLinkAsVersion: canLinkSong(user, song.owner_id) ? () => { setIsMenuOpen(false); setIsLinkOpen(true); } : undefined,
+                    onSuggestAsVersion: canSuggestLink(user, { isPublic: song.is_public === true, ownerId: song.owner_id }) ? () => { setIsMenuOpen(false); setIsSuggestOpen(true); } : undefined,
                 }}
                 speed={readerPrefs.speed}
                 onSpeed={(delta) => setReaderPrefs({ ...readerPrefs, speed: speedBy(readerPrefs.speed, delta) })}
@@ -847,6 +853,16 @@ export default function SongDetailPage() {
                     sourceId={id}
                     sourceTitle={song.title}
                     onLinked={handleLinked}
+                />
+            )}
+
+            {id && canSuggestLink(user, { isPublic: song.is_public === true, ownerId: song.owner_id }) && (
+                <SuggestSongSheet
+                    open={isSuggestOpen}
+                    onOpenChange={setIsSuggestOpen}
+                    sourceId={id}
+                    sourceTitle={song.title}
+                    onSent={() => { setIsSuggestOpen(false); toast.success(t('suggest.sent')); }}
                 />
             )}
 

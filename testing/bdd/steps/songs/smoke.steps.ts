@@ -1,0 +1,56 @@
+import { Given, When, Then } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import { parseChordProForDisplay } from '@/lib/chordUtils';
+import { parseChordPro } from '@/lib/chordProParsing';
+import type { SongBddWorld } from '../../support/world';
+
+// ---------------------------------------------------------------------------
+// Rule: ChordPro content is parsed into title, author, key, capo and chord/lyric lines
+// Smoke step definitions for initial @unit scenario (#263)
+// ---------------------------------------------------------------------------
+
+Given('a song whose content is {string}', function (this: SongBddWorld, raw: string) {
+  this.rawContent = raw.replace(/\\n/g, '\n');
+});
+
+When('the content is parsed for display', function (this: SongBddWorld) {
+  this.parsedMetadata = parseChordPro(this.rawContent);
+  this.displaySections = parseChordProForDisplay(this.rawContent);
+});
+
+Then('there is one section with one line', function (this: SongBddWorld) {
+  assert.equal(this.displaySections.length, 1, `Expected 1 section, got ${this.displaySections.length}`);
+  assert.equal(
+    this.displaySections[0].lines.length,
+    1,
+    `Expected 1 line in section 0, got ${this.displaySections[0].lines.length}`
+  );
+});
+
+Then(
+  'the line contains the chord {string} with lyrics {string} and the chord {string} with lyrics {string}',
+  function (this: SongBddWorld, chord1: string, lyrics1: string, chord2: string, lyrics2: string) {
+    const items = this.displaySections[0]?.lines[0]?.items ?? [];
+    assert.ok(items.length >= 2, `Expected at least 2 items on the line, got ${items.length}`);
+    assert.equal(items[0].chords, chord1);
+    assert.equal(items[0].lyrics, lyrics1);
+    assert.equal(items[1].chords, chord2);
+    assert.equal(items[1].lyrics, lyrics2);
+  }
+);
+
+Then('the {string} directive does not render as a line', function (this: SongBddWorld, directive: string) {
+  const prefix = directive.replace(/\}$/, '');
+  for (const section of this.displaySections) {
+    for (const line of section.lines) {
+      for (const item of line.items) {
+        if (item.lyrics) {
+          assert.ok(
+            !item.lyrics.includes(prefix),
+            `Expected rendered line not to include directive "${directive}", found in "${item.lyrics}"`
+          );
+        }
+      }
+    }
+  }
+});

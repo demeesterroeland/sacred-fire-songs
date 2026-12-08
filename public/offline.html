@@ -3,7 +3,7 @@
   Offline fallback page (issue #353). public/sw.js stores this file on install
   and serves it for page navigations while the browser is offline.
   Self-contained on purpose: no app scripts, styles or fonts are reachable offline.
-  Texts come from the offline.* keys in messages/*.ts; testing/unit/tests/offlineFallback.test.ts
+  Texts come from the offline.* keys in messages/*.ts; testing/unit/tests/lib/i18n/offlineFallback.test.ts
   fails when they drift. Bump OFFLINE_CACHE in public/sw.js when you change this file.
 -->
 <html lang="en">

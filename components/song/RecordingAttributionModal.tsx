@@ -1,7 +1,7 @@
 "use client";
 
 import { returnFocusToTake } from "@/lib/a11y/returnFocusToTake";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,23 +11,29 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  updateSingerAttribution,
   searchUsersForSharing,
   getOwnSingerEmail,
   type UserProfileSummary,
   type UserRecording,
 } from "@/lib/actions/rehearsal";
+import { updateSingerAttribution } from "@/lib/actions/singerAttribution";
 import { useLocale } from "@/context/LocaleContext";
 import { toast } from "sonner";
 import { Mic, Search, Music, Loader2, UserX } from "lucide-react";
 import { actionErrorMessage } from '@/lib/errors/actionError';
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+
+/** The server's answer when the take got another singer profile after this dialog loaded (Story 3.6.8, #675). */
+const CHANGED_MEANWHILE = "The singer of this take changed in the meantime.";
 
 interface RecordingAttributionModalProps {
   recording: UserRecording | null;
   isOpen: boolean;
   onClose: () => void;
   onAttributionUpdated?: () => void;
+  /** A recording of a private song is never shared, so its singer cannot listen (Story 4.6.12, #892). */
+  songIsPublic?: boolean;
 }
 
 export default function RecordingAttributionModal({
@@ -35,8 +41,12 @@ export default function RecordingAttributionModal({
   isOpen,
   onClose,
   onAttributionUpdated,
+  songIsPublic = true,
 }: RecordingAttributionModalProps) {
   const { t } = useLocale();
+  const emailHintId = useId();
+  const canListenId = useId();
+  const canListenHintId = useId();
   const [isUnregistered, setIsUnregistered] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<UserProfileSummary[]>([]);
@@ -47,11 +57,32 @@ export default function RecordingAttributionModal({
   // False while the stored singer address is loading or could not be loaded; then a save
   // with an empty address field keeps the stored one instead of clearing it.
   const [emailLoaded, setEmailLoaded] = useState(true);
+  const [storedEmail, setStoredEmail] = useState("");
+  // What the owner chose for this singer in this dialog; null = not touched, so the default below applies.
+  const [chosenCanListen, setChosenCanListen] = useState<boolean | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // A save can take many seconds while Cancel stays enabled. The answer of a save that belongs to a dialog
+  // that is gone (or was reused for another take) must not close whatever dialog is open now: the parent
+  // keeps one "open" state, and onClose would clear it for the other take.
+  const alive = useRef(true);
+  const currentTake = useRef<string | null>(recording?.id ?? null);
+  useEffect(() => {
+    currentTake.current = recording?.id ?? null;
+  }, [recording?.id]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
 
   useEffect(() => {
     let cancelled = false;
     setEmailLoaded(true);
+    setStoredEmail("");
+    setChosenCanListen(null);
     if (recording) {
       if (recording.singer_profile_id && recording.singer_profile) {
         setSelectedUser(recording.singer_profile);
@@ -71,6 +102,7 @@ export default function RecordingAttributionModal({
               if (cancelled || !ok) return;
               // Do not overwrite what the owner typed meanwhile.
               setCustomEmail((typed) => typed || email || "");
+              setStoredEmail(email || "");
               setEmailLoaded(true);
             })
             .catch((e) => console.error("Load singer email error:", e));
@@ -113,7 +145,36 @@ export default function RecordingAttributionModal({
 
   if (!recording) return null;
 
+  // Whether the singer can listen: what is stored for the singer the take has, on for any other singer.
+  const typedEmail = customEmail.trim();
+  // An address that did not load cannot be compared: it counts as the stored one, so nothing is shared by accident.
+  const isStoredSinger = isUnregistered
+    ? !recording.singer_profile_id && !!recording.singer_name && (!emailLoaded || typedEmail.toLowerCase() === storedEmail.trim().toLowerCase())
+    : !!selectedUser && selectedUser.id === recording.singer_profile_id;
+  const storedCanListen =
+    !!recording.singer_can_listen || !!recording.shared_with?.some((s) => s.user_id === recording.singer_profile_id);
+  const canListen = chosenCanListen ?? (isStoredSinger ? storedCanListen : true);
+  // Nobody to share with: no singer yet, a name without an address, or the owner sings.
+  const someoneCanListen = isUnregistered ? !!typedEmail : !!selectedUser && selectedUser.id !== recording.user_id;
+  // A private song allows no new share, but one that exists goes on until the owner stops it.
+  const canChoose = songIsPublic || (!isUnregistered && !!recording.shared_with?.some((s) => s.user_id === selectedUser?.id));
+  const isPublished = !!recording.is_public && !!recording.singer_consent_confirmed;
+
+  const canListenToSave = (): boolean | undefined => {
+    // Not touched: a share made by hand stays one, and a share that ended since the list was loaded is not made again.
+    if (isStoredSinger && chosenCanListen === null) return undefined;
+    if (someoneCanListen && canChoose) return canListen;
+    // Not asked, so a member's existing share is not changed.
+    if (!isUnregistered && !songIsPublic) return undefined;
+    return false;
+  };
+
+  const closeUnlessStale = (startedFor: string) => {
+    if (alive.current && currentTake.current === startedFor) onClose();
+  };
+
   const handleSave = async () => {
+    const startedFor = recording.id;
     setIsSubmitting(true);
     try {
       let singerProfileId: string | null = null;
@@ -130,18 +191,31 @@ export default function RecordingAttributionModal({
         singerName = selectedUser.full_name || null;
       }
 
+      // The profile the dialog loaded: the server refuses the save when the take was linked meanwhile.
       const res = await updateSingerAttribution(recording.id, {
+        expectedSingerProfileId: recording.singer_profile_id ?? null,
         singerProfileId,
         singerName,
         singerEmail,
+        singerCanListen: canListenToSave(),
       });
 
       if (res.success) {
-        toast.success(t("recording.attribution.success"));
+        if (res.inviteNotSent) {
+          // Longer than the default: the text says what the singer can do instead (#880).
+          toast.warning(t(res.singerCannotListen ? "recording.attribution.inviteNotSentPrivate" : "recording.attribution.inviteNotSent"), { duration: 12_000 });
+        } else {
+          toast.success(t("recording.attribution.success"));
+        }
         onAttributionUpdated?.();
-        onClose();
+        closeUnlessStale(startedFor);
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
+        if (res.error === CHANGED_MEANWHILE) {
+          // What the dialog shows is out of date: reload the take list and let the owner start again.
+          onAttributionUpdated?.();
+          closeUnlessStale(startedFor);
+        }
       }
     } catch {
       toast.error(t("recording.attribution.error"));
@@ -151,20 +225,27 @@ export default function RecordingAttributionModal({
   };
 
   const handleRemove = async () => {
+    const startedFor = recording.id;
     setIsSubmitting(true);
     try {
       const res = await updateSingerAttribution(recording.id, {
+        expectedSingerProfileId: recording.singer_profile_id ?? null,
         singerProfileId: null,
         singerName: null,
         singerEmail: null,
+        singerCanListen: false,
       });
 
       if (res.success) {
         toast.success(t("recording.attribution.removeSuccess"));
         onAttributionUpdated?.();
-        onClose();
+        closeUnlessStale(startedFor);
       } else {
         toast.error(actionErrorMessage(res.error, t, 'recording.attribution.error'));
+        if (res.error === CHANGED_MEANWHILE) {
+          onAttributionUpdated?.();
+          closeUnlessStale(startedFor);
+        }
       }
     } catch {
       toast.error(t("recording.attribution.error"));
@@ -193,6 +274,7 @@ export default function RecordingAttributionModal({
             checked={isUnregistered}
             onChange={(e) => {
               setIsUnregistered(e.target.checked);
+              setChosenCanListen(null);
               if (e.target.checked) setSelectedUser(null);
             }}
             className="w-4 h-4 rounded accent-accent cursor-pointer"
@@ -252,6 +334,7 @@ export default function RecordingAttributionModal({
                         key={user.id}
                         onClick={() => {
                           setSelectedUser(user);
+                          setChosenCanListen(null);
                           setSearchQuery("");
                           setSearchResults([]);
                         }}
@@ -302,11 +385,38 @@ export default function RecordingAttributionModal({
                 onChange={(e) => setCustomEmail(e.target.value)}
                 placeholder={t("recording.attribution.emailPlaceholder")}
                 aria-label={t("recording.attribution.emailPlaceholder")}
+                aria-describedby={emailHintId}
                 className="w-full px-3 py-2 bg-bg border border-line-strong rounded-control text-sm text-fg placeholder:text-fg-subtle"
               />
+              <p id={emailHintId} className="mt-1 text-caption text-fg-muted">
+                {t("recording.attribution.emailHint")}
+              </p>
             </div>
           </div>
         )}
+
+        {someoneCanListen &&
+          (canChoose ? (
+            <div className="flex items-start justify-between gap-3 text-left">
+              <div>
+                <label htmlFor={canListenId} className="block text-sm font-semibold text-fg cursor-pointer">
+                  {t("recording.attribution.canListen")}
+                </label>
+                <p id={canListenHintId} className="mt-1 text-caption text-fg-muted">
+                  {t(
+                    isPublished
+                      ? "recording.attribution.canListenHintPublic"
+                      : isUnregistered
+                        ? "recording.attribution.canListenHintInvite"
+                        : "recording.attribution.canListenHintMember"
+                  )}
+                </p>
+              </div>
+              <Switch id={canListenId} checked={canListen} onCheckedChange={setChosenCanListen} aria-describedby={canListenHintId} />
+            </div>
+          ) : (
+            <p className="text-caption text-fg-muted text-left">{t("recording.attribution.canListenPrivateSong")}</p>
+          ))}
 
         <DialogFooter className="flex justify-between items-center mt-4 pt-4 border-t border-line">
           {(recording.singer_profile_id || recording.singer_name) ? (

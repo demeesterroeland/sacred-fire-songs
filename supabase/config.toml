@@ -92,7 +92,7 @@ openai_api_key = "env(OPENAI_API_KEY)"
 
 # Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
 # are monitored, and you can view the emails that would have been sent from the web interface.
-[inbucket]
+[local_smtp]
 enabled = true
 # Port to use for the email testing server web interface.
 port = 54324
@@ -198,8 +198,9 @@ web3 = 30
 # secret = ""
 
 [auth.email]
-# Allow/disallow new user signups via email to your project.
-enable_signup = true
+# Allow/disallow the email provider. When false, users can't sign up or sign in with email.
+# To block new signups only, set enable_signup = false under [auth] instead.
+enabled = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
@@ -224,20 +225,49 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# E-mail templates in the UX v3 layout (Story 6.2.27, #632). The files are generated from
+# lib/notifications/emailTemplates.ts (`npm run emails:build`); content_path is relative to the
+# project root. Self-hosters: see docs/design/emails/README.md for applying them to the auth server.
+[auth.email.template.confirmation]
+subject = "Confirm your e-mail address"
+content_path = "./docs/design/emails/signup-confirm.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./templates/password_changed_notification.html"
+[auth.email.template.invite]
+subject = "You are invited to Sacred Fire Songs"
+content_path = "./docs/design/emails/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Your sign-in link"
+content_path = "./docs/design/emails/magic-link.html"
+
+[auth.email.template.recovery]
+subject = "Reset your password"
+content_path = "./docs/design/emails/password-reset.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new e-mail address"
+content_path = "./docs/design/emails/change-email.html"
+
+[auth.email.template.reauthentication]
+subject = "Your confirmation code"
+content_path = "./docs/design/emails/reauthentication.html"
+
+# Security notices stay off until a story turns them on. Unlike the templates above, the CLI
+# resolves notification content_path from the supabase/ directory, hence the leading "../".
+[auth.email.notification.password_changed]
+enabled = false
+subject = "Your password was changed"
+content_path = "../docs/design/emails/password-changed.html"
+
+[auth.email.notification.email_changed]
+enabled = false
+subject = "Your e-mail address was changed"
+content_path = "../docs/design/emails/email-changed.html"
 
 [auth.sms]
-# Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+# Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
+# To block new signups only, set enable_signup = false under [auth] instead.
+enabled = false
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users

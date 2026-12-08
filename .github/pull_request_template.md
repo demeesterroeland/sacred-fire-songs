@@ -21,6 +21,8 @@ The PR title is a Conventional Commit (`feat(scope): …`); it becomes the squas
 
 ## Test pyramid
 
+- [ ] TDD trail: the commits show `test(…): red – …` → `feat|fix(…): green – …` per behaviour (or this description has a line `TDD: exempt – <reason>`; the `pr-policy` check only warns)
+
 - [ ] L1 static: `npm run lint` and `npx tsc --noEmit`
 - [ ] L2 unit / BDD: `npm test` and `npm run test:bdd:unit` (failing test written first)
 - [ ] L3/L4 component, integration or `npm run test:bdd:seed` where relevant
@@ -29,7 +31,7 @@ The PR title is a Conventional Commit (`feat(scope): …`); it becomes the squas
 
 ## Checklist
 
-- [ ] Docs, tests and code aligned (design doc, stories, feature files, changelog headers)
+- [ ] Docs, tests and code aligned (design doc, stories, feature files, a `changelog.d/` fragment per changed versioned docs file, no version bump; a new story as `docs/logbook/stories.d/` fragment, no new table row or progress bullet by hand)
 - [ ] All 8 locale files updated for new UX copy
-- [ ] `/sync-artifacts` run; logbook committed on this branch
+- [ ] `/sync-artifacts` run; session file `docs/logbook/sessions/…` committed on this branch (generated `master-*.md` untouched)
 - [ ] No deployment details (hosts, server paths, deploy secrets) in this public repo

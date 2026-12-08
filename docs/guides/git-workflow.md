@@ -1,13 +1,17 @@
 # Git Workflow & Branching Guidelines: Sacred Fire Songs
 
-**Version:** 1.9
+**Version:** 1.13
 **Status:** Living Document
-**Date:** Nov 15, 2026
+**Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **1.13** | Dec 8, 2026 | Chore 10.1.19 (#903): the examples name the admin query test and the PR policy test where they are now. |
+| **1.12** | Dec 8, 2026 | The lists of required checks name `db` and `isolation`; the pre-merge checklist says which checks the local commands do not cover. |
+| **1.11** | Dec 6, 2026 | Chore 9.1 (#821): a new migration is followed by `npm run db:schema` (never a hand edit of `docs/design/db-schema.sql`); the pull request checklist names the regenerated file and the `db` job that checks it. |
+| **1.10** | Dec 5, 2026 | Issue #670: Step 5 and the docs-sync list: `/sync-artifacts` writes one session file under `docs/logbook/sessions/`, `/update-doc-changelog` writes a changelog fragment (no version bump on a work branch); the promotion starts with `npm run docs:release` on a `chore/docs-release-<date>` branch. |
 | **1.9** | Nov 15, 2026 | Back-merge after a hotfix (#608): a push to `main` runs the copy of `back-merge.yml` on `main`, so the workflow must be on `main` first; manual start with `gh workflow run`; the conflict comment lists the conflicting files; manual conflict procedure. |
 | **1.8** | Nov 5, 2026 | `back-merge.yml` opens the back-merge PR `main` → `develop` automatically after every push to `main`; conflicts get the `back-merge-conflict` label (Story 5.1.9). |
 | **1.7** | Nov 5, 2026 | Promotion via `scripts/cicd/develop2main.sh` (Story 5.1.8): PR `develop` → `main` with a merge commit, never `--admin`; replaces `preview2prod.sh`. CI and image delivery live in this repo, deployment (CD) does not. |
@@ -31,7 +35,7 @@ This guide covers the **Git side** of the process (branches, commits, PRs, relea
 
 | Branch | Role & Purpose | Status |
 |---|---|---|
-| **`main`** | **Production & releases.** Always builds, always deployable. **Nobody commits here directly** (humans or AI agents). Code lands only via the promotion PR `develop` → `main` (**merge commit**), `hotfix/*` PRs and the Release Please PR. Protected by the *Main Branch Protected* ruleset (`.github/rulesets/main.json`): PR required (merge commit or squash, no rebase), resolved review threads, required checks `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `pr-policy`, `e2e`, no force-push, no deletion, no bypass. Release tags (`v1.6.0`, `v1.7.0`, …) are cut from `main` by Release Please. | 🟢 Stable |
+| **`main`** | **Production & releases.** Always builds, always deployable. **Nobody commits here directly** (humans or AI agents). Code lands only via the promotion PR `develop` → `main` (**merge commit**), `hotfix/*` PRs and the Release Please PR. Protected by the *Main Branch Protected* ruleset (`.github/rulesets/main.json`): PR required (merge commit or squash, no rebase), resolved review threads, required checks `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`, no force-push, no deletion, no bypass. Release tags (`v1.6.0`, `v1.7.0`, …) are cut from `main` by Release Please. | 🟢 Stable |
 | **`develop`** | **Integration.** Every push publishes `sacred-fire-songs-app:develop` / `-migrator:develop` (+ short SHA) to GHCR; where and how those images are deployed is up to each self-hoster and not part of this repo. Default branch. Every work branch starts from `origin/develop` and lands here via a **squash-merged** PR (merge commits only for the `main` → `develop` back-merge). Protected by the *Develop Branch Protected* ruleset (`.github/rulesets/develop.json`, same required checks as `main`). | 🟡 Integration |
 | **`feat/<issue>-<desc>`** | New user-facing functionality (e.g. `feat/257-admin-users`). Triggers a **minor** version bump. | 🔵 Working |
 | **`fix/<issue>-<desc>`** | Bug fix (e.g. `fix/242-audio-recording-pop`). Triggers a **patch** version bump. | 🔵 Working |
@@ -132,15 +136,15 @@ ln -s ../../.env.local .worktrees/issue-261/.env.local
 ### Step 3: Work With Granular, Focused Commits
 
 ```bash
-git add lib/admin/serverQueries.ts testing/unit/tests/adminQueries.test.ts
+git add lib/admin/serverQueries.ts testing/unit/tests/lib/admin/adminQueries.test.ts
 git commit -m "feat(admin): add server queries for user contributions"
 ```
 
 Before each meaningful commit:
-* Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/adminQueries.test.ts`).
+* Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/lib/admin/adminQueries.test.ts`).
 * Keep docs in sync (see `CLAUDE.md`):
-  * new `supabase/migrations/*.sql` → update `docs/design/db-schema.sql` (`/update-schema`),
-  * changed `docs/**` files → bump version, date and changelog (`/update-doc-changelog`),
+  * new `supabase/migrations/*.sql` → regenerate `docs/design/db-schema.sql` with `npm run db:schema` (`/update-schema`); the file is generated, never edited by hand and without a changelog fragment,
+  * changed versioned `docs/**` files → add a changelog fragment, no version bump (`/update-doc-changelog`); the logbook goes into one new `docs/logbook/sessions/…` file (`/sync-artifacts`); see `docs/guides/development-workflow.md` §7,
   * code changes → reflect them in `docs/design/application-analysis&design.md`.
 
 Run a local server per issue on its own port: `3<issue#>` for `next dev`, `4<issue#>` for a production build (e.g. `4261`).
@@ -162,7 +166,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
 
 ### Step 5: Sync Artifacts & Open the Pull Request
 
-1. Run `/sync-artifacts` and **commit the logbook updates** (`docs/logbook/`) on the branch. The promotion script refuses to run with uncommitted logbook changes.
+1. Run `/sync-artifacts` and **commit the session file** (`docs/logbook/sessions/…`) on the branch, plus the changelog fragments of `/update-doc-changelog`. Never edit the generated `master-*.md` files.
 2. Open the PR to `develop` (hotfixes: `--base main`):
 
    ```bash
@@ -170,7 +174,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    ```
 
    `--fill-first` takes the title from the first commit (the one created by `start-issue.sh`). Double-check that the title is a valid Conventional Commit and that the body contains `Closes #<issue>`.
-3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
+3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
 
    **`pr-policy`** fails when the title is not a Conventional Commit (`<type>(<scope>): <description>`, type one of `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `build`, `ci`, `style`, `revert`) or when the branches break the Gitflow rules:
 
@@ -179,7 +183,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    | `develop` | `feat/…`, `fix/…`, `chore/…`, `docs/…`, `dependabot/…`, `main` (back-merge) |
    | `main` | `develop` (release), `hotfix/…`, `release-please--branches--main…` |
 
-   Editing the PR title re-runs the check. Logic and tests: `scripts/cicd/lib/prPolicy.mjs`, `testing/unit/tests/ci/prPolicy.test.ts`.
+   Editing the PR title re-runs the check. Logic and tests: `scripts/cicd/lib/prPolicy.mjs`, `testing/contracts/vitest/ci/prPolicy.test.ts`.
 
 ### Step 6: Merge Into `develop`, Then Promote to Production
 
@@ -189,7 +193,7 @@ Only after the feature has been verified on preview **and** the project owner ha
 gh pr merge <pr> --squash
 ```
 
-To release, run the promotion script. It opens (or reuses) the PR `develop` → `main`, waits for its checks, asks for your confirmation and merges it with a **merge commit**; then it merges the Release Please PR, which creates the `vX.Y.Z` tag and GitHub Release:
+To release, first **release the docs fragments** through a PR into `develop` (`npm run docs:release` on a `chore/docs-release-<date>` branch: it assigns the versions and rebuilds the logbook masters, see `docs/guides/development-workflow.md` §7); the promotion script stops while fragments are pending. Then run the promotion script. It opens (or reuses) the PR `develop` → `main`, waits for its checks, asks for your confirmation and merges it with a **merge commit**; then it merges the Release Please PR, which creates the `vX.Y.Z` tag and GitHub Release:
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run                       # show what would happen
@@ -256,8 +260,8 @@ Never create version tags or edit `CHANGELOG.md` by hand; Release Please owns bo
 
 ## 6. Pre-Merge Checklist
 
-- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass — the same as the required `ci.yml` checks (`lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`).
-- [ ] **Database**: every new migration is mirrored in `docs/design/db-schema.sql`.
+- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass. They cover the required `ci.yml` checks `lint`, `typecheck`, `unit`, `bdd` and `build`; CI also requires `db`, `pipeline` and `isolation`.
+- [ ] **Database**: `docs/design/db-schema.sql` is regenerated (`npm run db:schema`) with every new migration; the `db` job fails on any difference.
 - [ ] **Docs in sync**: acceptance criteria in `docs/logbook/epic&user stories.md` verified; `application-analysis&design.md` updated; touched docs have a bumped version + changelog entry.
 - [ ] **Logbook committed**: `/sync-artifacts` ran and `docs/logbook/` changes are committed on the branch.
 - [ ] **Verified on preview** against the staging Supabase project.

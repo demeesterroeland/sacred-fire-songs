@@ -3,7 +3,7 @@
  *
  * Reads `.github/workflows/*.yml` (and other repo files) as data so that
  * Vitest contract tests and the Cucumber `ci` profile
- * (docs/testing/gitflow-cicd.feature, @ci-contract) can assert the shape of
+ * (testing/bdd/features/cicd/gitflow-cicd.feature, @ci-contract) can assert the shape of
  * the pipeline without running GitHub Actions.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -16,12 +16,14 @@ export const WORKFLOW_DIR = path.join(REPO_ROOT, '.github/workflows');
 type Dict = Record<string, unknown>;
 
 export interface WorkflowStep {
+  id?: string;
   name?: string;
   uses?: string;
   run?: string;
   with?: Dict;
   env?: Dict;
   if?: string;
+  'continue-on-error'?: boolean;
 }
 
 export interface WorkflowJob {
@@ -184,4 +186,15 @@ export function listRepoFiles(relDir: string, pattern: RegExp): string[] {
   const dir = path.join(REPO_ROOT, relDir);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => pattern.test(f));
+}
+
+/** True when `npm [run] <name>` in package.json references `target` directly or via vitest.config.ts projects. */
+export function npmScriptRuns(scriptName: string, target: string): boolean {
+  const pkg = readRepoJson<{ scripts?: Record<string, string> }>('package.json');
+  const cmd = pkg.scripts?.[scriptName] ?? '';
+  if (cmd.includes(target)) return true;
+  if (/\bvitest\b/.test(cmd) && repoFileExists('vitest.config.ts')) {
+    return readRepoFile('vitest.config.ts').includes(target);
+  }
+  return false;
 }

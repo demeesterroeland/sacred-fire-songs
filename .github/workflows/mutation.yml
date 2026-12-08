@@ -1,0 +1,45 @@
+name: Mutation Testing (Stryker)
+
+# Nightly mutation run on the pure logic of lib/ (Story 9.1.12, #694). Stryker
+# changes the code one small step at a time and checks that a test fails; a
+# mutant that survives marks an assertion that could not have caught the defect.
+#
+# Slow by design, so the full run is NOT a per-PR check (mutation-pr.yml mutates only the
+# changed lines of a pull request, warning only) and not a required status check:
+# it runs on a schedule (GitHub runs schedules only from the default branch,
+# develop) and by hand. The run fails when the score drops below
+# `thresholds.break` in stryker.config.json (the ratchet; see testing/test-rules.md).
+# No secrets, no deploy: it only reads the repo and publishes a report artifact.
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run Stryker
+        run: npm run test:mutation
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14

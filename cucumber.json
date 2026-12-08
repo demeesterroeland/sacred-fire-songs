@@ -1,18 +1,7 @@
 {
   "default": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/setlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/recording-sharing.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature",
-      "docs/testing/supabase-api-proxy.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -20,27 +9,18 @@
     ],
     "tags": "@unit or @seed",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/cucumber.xml",
+      "html:reports/cucumber/cucumber.html"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
     },
-    "strict": false
+    "strict": true
   },
   "unit": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/setlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/recording-sharing.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature",
-      "docs/testing/supabase-api-proxy.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -48,25 +28,19 @@
     ],
     "tags": "@unit",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/unit.xml",
+      "html:reports/cucumber/unit.html",
+      "json:reports/cucumber/unit.json"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
     },
-    "strict": false
+    "strict": true
   },
   "seed": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature",
-      "docs/testing/admin-users.feature",
-      "docs/testing/setlist-pdf-export.feature",
-      "docs/testing/offline.feature",
-      "docs/testing/share-notifications.feature",
-      "docs/testing/ux-v2-*.feature",
-      "docs/testing/ux-v3-*.feature",
-      "docs/testing/access-policies.feature",
-      "docs/testing/songbook-data-model.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -74,17 +48,19 @@
     ],
     "tags": "@seed",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/seed.xml",
+      "html:reports/cucumber/seed.html",
+      "json:reports/cucumber/seed.json"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
     },
-    "strict": false
+    "strict": true
   },
   "i18n": {
     "paths": [
-      "docs/testing/song.feature",
-      "docs/testing/i18n.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -92,16 +68,18 @@
     ],
     "tags": "@i18n and @unit",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/i18n.xml",
+      "html:reports/cucumber/i18n.html"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
     },
-    "strict": false
+    "strict": true
   },
   "ci": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -109,7 +87,9 @@
     ],
     "tags": "@ci-contract",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/ci.xml",
+      "html:reports/cucumber/ci.html"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
@@ -118,15 +98,17 @@
   },
   "ci-gate": {
     "paths": [
-      "docs/testing/gitflow-cicd.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
       "testing/bdd/steps/**/*.ts"
     ],
-    "tags": "@ci-contract and not @deferred and (@story-5.1.1 or @story-5.1.3 or @story-5.1.5 or @story-5.1.7 or @story-5.1.8 or @story-5.1.9 or @story-5.1.12 or @story-5.1.13)",
+    "tags": "@ci-contract and not @deferred and (@story-821 or @story-5.1.1 or @story-5.1.3 or @story-5.1.5 or @story-5.1.7 or @story-5.1.8 or @story-5.1.9 or @story-5.1.12 or @story-5.1.13 or @story-670 or @story-10.1.14 or @story-10.1.15 or @story-10.1.16 or @story-10.1.17 or @story-8.1.3)",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/ci-gate.xml",
+      "html:reports/cucumber/ci-gate.html"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
@@ -135,7 +117,7 @@
   },
   "offline": {
     "paths": [
-      "docs/testing/offline.feature"
+      "testing/bdd/features/**/*.feature"
     ],
     "import": [
       "testing/bdd/support/**/*.ts",
@@ -143,11 +125,13 @@
     ],
     "tags": "@offline and @unit",
     "format": [
-      "summary"
+      "summary",
+      "junit:reports/cucumber/offline.xml",
+      "html:reports/cucumber/offline.html"
     ],
     "formatOptions": {
       "snippetInterface": "async-await"
     },
-    "strict": false
+    "strict": true
   }
 }
