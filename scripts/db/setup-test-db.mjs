@@ -1,6 +1,7 @@
 import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
+import { assertLocalDatabase, testDatabaseUrl } from './lib/localDatabase.mjs';
 
 // Load environment variables from .env.test if it exists
 try {
@@ -71,37 +72,12 @@ async function main() {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const dbPassword = process.env.SUPABASE_DB_PASSWORD;
+  const connectionString = testDatabaseUrl(process.env);
+  assertLocalDatabase(connectionString, 'empty the database');
 
   // Wake up remote Supabase project if needed
   if (supabaseUrl && anonKey) {
     await wakeupSupabase(supabaseUrl, anonKey);
-  }
-
-  let connectionString = process.env.DATABASE_URL;
-
-  if (!connectionString) {
-    if (supabaseUrl) {
-      if (supabaseUrl.includes('127.0.0.1') || supabaseUrl.includes('localhost') || supabaseUrl.includes('192.168.')) {
-        connectionString = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-      } else {
-        const match = supabaseUrl.match(/https:\/\/(.*?)\.supabase\.co/);
-        if (match && match[1]) {
-          const projectId = match[1];
-          const dbHost = process.env.SUPABASE_DB_HOST || 'aws-1-eu-west-1.pooler.supabase.com';
-          if (!dbPassword) {
-            throw new Error('SUPABASE_DB_PASSWORD environment variable is required for remote database setup.');
-          }
-          const encodedPassword = encodeURIComponent(dbPassword);
-          connectionString = `postgresql://postgres.${projectId}:${encodedPassword}@${dbHost}:5432/postgres`;
-        } else {
-          throw new Error(`Could not parse project ID from NEXT_PUBLIC_SUPABASE_URL: ${supabaseUrl}`);
-        }
-      }
-    } else {
-      // Default to local Supabase
-      connectionString = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-    }
   }
 
   console.log(`[setup-test-db] Connecting to database: ${maskPassword(connectionString)}`);
@@ -181,6 +157,6 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error('[setup-test-db] Fatal error in main function:', err);
+  console.error(`[setup-test-db] ${err.message}`);
   process.exit(1);
 });
