@@ -329,6 +329,25 @@ REVOKE ALL ON FUNCTION public.fn_accept_song_link_suggestion(p_id uuid, p_swap b
 GRANT ALL ON FUNCTION public.fn_accept_song_link_suggestion(p_id uuid, p_swap boolean) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_account_addresses(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_account_addresses(p_user_id uuid) RETURNS text[]
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce(array_agg(DISTINCT lower(btrim(a.email))), '{}')
+    FROM (
+      SELECT p.email::text FROM public.profiles p WHERE p.id = p_user_id
+      UNION ALL
+      SELECT u.email::text FROM auth.users u WHERE u.id = p_user_id
+    ) a
+   WHERE btrim(a.email) <> '';
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_account_addresses(p_user_id uuid) FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb)
 -- -----------------------------------------------------------------------------
 
@@ -1191,7 +1210,7 @@ CREATE FUNCTION public.fn_finish_account_deletion(p_user_id uuid) RETURNS boolea
 DECLARE
   v_deletion public.account_deletions%ROWTYPE;
   v_new_owner uuid;
-  v_email text;
+  v_addresses text[] := public.fn_account_addresses(p_user_id);
 BEGIN
   -- The admin who gets the playlists stays an active admin until the end of this transaction.
   PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
@@ -1203,7 +1222,6 @@ BEGIN
   IF NOT FOUND THEN
     RETURN false;
   END IF;
-  SELECT lower(btrim(p.email)) INTO v_email FROM public.profiles p WHERE p.id = p_user_id;
 
   -- Songs and versions stay, without the person.
   UPDATE public.compositions SET owner_id = NULL WHERE owner_id = p_user_id;
@@ -1234,7 +1252,7 @@ BEGIN
          is_public = false,
          singer_consent_confirmed = false
    WHERE user_id <> p_user_id
-     AND (singer_profile_id = p_user_id OR lower(btrim(singer_email)) = v_email);
+     AND (singer_profile_id = p_user_id OR lower(btrim(singer_email)) = ANY (v_addresses));
 
   -- Messages to others: without the name. "This singer has an account now" is no longer true, so it goes.
   DELETE FROM public.notifications WHERE actor_id = p_user_id AND type = 'credited_singer_linked';
@@ -1253,8 +1271,8 @@ BEGIN
   DELETE FROM auth.audit_log_entries e
    WHERE e.payload->>'actor_id' = p_user_id::text
       OR e.payload->'traits'->>'user_id' = p_user_id::text
-      OR lower(e.payload->>'actor_username') = v_email
-      OR lower(e.payload->'traits'->>'user_email') = v_email;
+      OR lower(e.payload->>'actor_username') = ANY (v_addresses)
+      OR lower(e.payload->'traits'->>'user_email') = ANY (v_addresses);
 
   -- The profile and everything that belongs to it goes with the sign-in account.
   DELETE FROM auth.users WHERE id = p_user_id;
@@ -2644,7 +2662,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = p_target) THEN
     RAISE EXCEPTION 'This account is already being deleted' USING ERRCODE = 'P0001', HINT = 'already_requested';
   END IF;
-  IF lower(btrim(coalesce(p_confirm_email, ''))) <> lower(btrim(v_profile.email)) THEN
+  IF NOT lower(btrim(coalesce(p_confirm_email, ''))) = ANY (public.fn_account_addresses(p_target)) THEN
     RAISE EXCEPTION 'The typed address is not the address of this account'
       USING ERRCODE = 'P0001', HINT = 'confirmation';
   END IF;

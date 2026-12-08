@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(9);
 
 -- Story 3.6.14 (#912): delete a user account. The behaviour is in testing/bdd/features/admin/delete-account.feature;
 -- this file covers privileges, personal access token sessions, and that no user column is forgotten.
@@ -26,6 +26,12 @@ SELECT ok(
   AND NOT has_table_privilege('service_role', 'public.account_deletions', 'INSERT, UPDATE, DELETE'),
   'the table is written by the functions only'
 );
+
+SELECT ok(
+  NOT has_function_privilege('anon', 'public.fn_account_addresses(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_account_addresses(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'public.fn_account_addresses(uuid)', 'EXECUTE'),
+  'nobody can ask for the addresses of an account');
 
 -- A new reference to a profile must be thought about in fn_finish_account_deletion: these two block the deletion
 -- until they are emptied there; every other one is CASCADE or SET NULL.
