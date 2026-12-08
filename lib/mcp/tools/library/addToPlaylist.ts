@@ -12,7 +12,7 @@ export const addToPlaylist = defineTool({
   scope: 'library:write',
   readOnly: false,
   inputSchema: z.object({ playlist_id: playlistId, song_ids: songIds }),
-  async run({ playlist_id, song_ids }, caller) {
+  async run({ playlist_id, song_ids }, caller, { siteOrigin }) {
     const me = owner(caller);
     const playlist = await ownPlaylist(me, playlist_id);
     // One after the other: each add goes after the one before.
@@ -23,6 +23,6 @@ export const addToPlaylist = defineTool({
       const { error } = await appendPlaylistItem(me.supabase, playlist.id, versionIds[0]);
       if (error) throw error;
     }
-    return playlistPage(me, playlist);
+    return playlistPage(me, playlist, siteOrigin);
   },
 });

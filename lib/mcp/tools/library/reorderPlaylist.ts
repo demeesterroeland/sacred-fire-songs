@@ -20,7 +20,7 @@ export const reorderPlaylist = defineTool({
     playlist_id: playlistId,
     song_ids: z.array(z.guid()).min(1).max(MAX_SONGS).describe('Every song of the playlist, in the new order.'),
   }),
-  async run({ playlist_id, song_ids }, caller) {
+  async run({ playlist_id, song_ids }, caller, { siteOrigin }) {
     const me = owner(caller);
     const playlist = await ownPlaylist(me, playlist_id);
     const items = await fetchPlaylistItems(me.supabase, playlist.id, MAX_SONGS + 1, 0);
@@ -36,6 +36,6 @@ export const reorderPlaylist = defineTool({
     const ordered = [...song_ids.flatMap((id) => items.filter((item) => songOf(item) === id)), ...items.filter((item) => !songOf(item))];
     const { error } = await reorderPlaylistItems(me.supabase, playlist.id, ordered.map((item) => item.id));
     if (error) throw error;
-    return playlistPage(me, playlist);
+    return playlistPage(me, playlist, siteOrigin);
   },
 });

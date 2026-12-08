@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { configuredOrigin } from '@/lib/auth/siteRedirect';
 import {
   countPlaylistItems,
   fetchPlaylist,
@@ -11,6 +10,7 @@ import { fetchSongVersions } from '@/lib/playlists/mutations';
 import { songAuthorNames } from '@/lib/songs/authors';
 import type { McpCaller, McpTokenCaller } from '../../auth';
 import { McpAuthError, toolNotAllowed, toolNotFound } from '../../errors';
+import { webLink } from '../../links';
 import { MCP_PAGE_SIZE, paginate } from '../../pagination';
 
 /** The library tools need a token (their scopes are never given to anonymous callers); this types that. */
@@ -19,10 +19,7 @@ export function owner(caller: McpCaller): McpTokenCaller {
   return caller;
 }
 
-/** Address of a page in the app: absolute when the server knows its own address (`SITE_URL`). */
-export const webLink = (path: string) => `${configuredOrigin(process.env.SITE_URL) ?? ''}${path}`;
-
-export const playlistLink = (id: string) => webLink(`/library/playlists/${id}`);
+export const playlistLink = (siteOrigin: string, id: string) => webLink(siteOrigin, `/library/playlists/${id}`);
 
 export const playlistId = z.guid().describe('The id of the playlist, as list_playlists gives it.');
 
@@ -33,13 +30,13 @@ export const offsetPage = <Row>(fetch: (count: number, offset: number) => Promis
   next: (_last: Row, size: number, offset = 0) => offset + size,
 });
 
-export const playlistSummary = (playlist: PlaylistRow, ownerId: string) => ({
+export const playlistSummary = (playlist: PlaylistRow, ownerId: string, siteOrigin: string) => ({
   id: playlist.id,
   name: playlist.title,
   description: playlist.description,
   visibility: playlist.is_public ? 'public' : 'private',
   owned_by_me: playlist.owner_id === ownerId,
-  url: playlistLink(playlist.id),
+  url: playlistLink(siteOrigin, playlist.id),
 });
 
 export function songEntry(item: PlaylistItemRow) {
@@ -72,6 +69,7 @@ export async function ownPlaylist(caller: McpTokenCaller, id: string): Promise<P
 export async function playlistPage(
   caller: McpTokenCaller,
   playlist: PlaylistRow,
+  siteOrigin: string,
   input: { limit?: number; cursor?: string } = {}
 ) {
   const [page, songCount] = await Promise.all([
@@ -79,7 +77,7 @@ export async function playlistPage(
     countPlaylistItems(caller.supabase, playlist.id),
   ]);
   return {
-    playlist: { ...playlistSummary(playlist, caller.ownerId), song_count: songCount },
+    playlist: { ...playlistSummary(playlist, caller.ownerId, siteOrigin), song_count: songCount },
     items: page.items.map(songEntry),
     nextCursor: page.nextCursor,
   };

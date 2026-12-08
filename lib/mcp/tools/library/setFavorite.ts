@@ -19,7 +19,7 @@ export const setFavorite = defineTool({
     song_id: z.guid().describe('The id of the song (not of a version).'),
     favorite: z.boolean().describe('true: make it a favourite; false: no longer.'),
   }),
-  async run({ song_id, favorite }, caller) {
+  async run({ song_id, favorite }, caller, { siteOrigin }) {
     const me = owner(caller);
     const [versionIds] = await songVersions(me, [song_id]);
 
@@ -40,6 +40,6 @@ export const setFavorite = defineTool({
       const { error } = await deletePlaylistItems(me.supabase, held.map((item) => item.id));
       if (error) throw error;
     }
-    return { favorite, ...(await playlistPage(me, await ownPlaylist(me, id))) };
+    return { favorite, ...(await playlistPage(me, await ownPlaylist(me, id), siteOrigin)) };
   },
 });

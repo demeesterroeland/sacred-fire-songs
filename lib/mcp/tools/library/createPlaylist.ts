@@ -17,7 +17,7 @@ export const createPlaylist = defineTool({
     description: playlistDescription,
     visibility: z.enum(['private', 'public']).optional().describe('private (default) or public.'),
   }),
-  async run({ name, description, visibility = 'private' }, caller) {
+  async run({ name, description, visibility = 'private' }, caller, { siteOrigin }) {
     const me = owner(caller);
     // "My Favorites" and the like are lists the app makes and finds by name.
     if (isSmartPlaylist(name)) throw toolInvalidInput('this name is used by the app itself');
@@ -28,6 +28,6 @@ export const createPlaylist = defineTool({
       description: description?.trim() || null,
     });
     if (error) throw error;
-    return playlistPage(me, await visiblePlaylist(me, data!.id));
+    return playlistPage(me, await visiblePlaylist(me, data!.id), siteOrigin);
   },
 });

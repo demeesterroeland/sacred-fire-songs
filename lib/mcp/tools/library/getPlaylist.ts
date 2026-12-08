@@ -10,8 +10,8 @@ export const getPlaylist = defineTool({
   scope: 'library:read',
   readOnly: true,
   inputSchema: z.object({ playlist_id: playlistId, ...pageInput }),
-  async run({ playlist_id, ...page }, caller) {
+  async run({ playlist_id, ...page }, caller, { siteOrigin }) {
     const me = owner(caller);
-    return playlistPage(me, await visiblePlaylist(me, playlist_id), page);
+    return playlistPage(me, await visiblePlaylist(me, playlist_id), siteOrigin, page);
   },
 });

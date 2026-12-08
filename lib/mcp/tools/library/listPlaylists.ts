@@ -16,14 +16,14 @@ export const listPlaylists = defineTool({
     filter: z.enum(['all', 'mine', 'shared']).optional().describe('all (default), mine, or shared with me.'),
     ...pageInput,
   }),
-  async run({ filter = 'all', ...page }, caller) {
+  async run({ filter = 'all', ...page }, caller, { siteOrigin }) {
     const { supabase, ownerId } = owner(caller);
     const { items, nextCursor } = await paginate(
       page,
       offsetPage((count, offset) => fetchPlaylists(supabase, ownerId, filter, count, offset))
     );
     return {
-      items: items.map((row) => ({ ...playlistSummary(row, ownerId), song_count: row.playlist_items[0]?.count ?? 0 })),
+      items: items.map((row) => ({ ...playlistSummary(row, ownerId, siteOrigin), song_count: row.playlist_items[0]?.count ?? 0 })),
       nextCursor,
     };
   },

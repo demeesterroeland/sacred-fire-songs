@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { songAuthorNames } from '@/lib/songs/authors';
 import { recentViewsQuery } from '@/lib/songs/recentViews';
+import { webLink } from '../../links';
 import { pageInput, paginate } from '../../pagination';
 import { defineTool } from '../tool';
-import { offsetPage, owner, webLink } from './shared';
+import { offsetPage, owner } from './shared';
 
 type ViewRow = {
   viewed_at: string;
@@ -17,7 +18,7 @@ export const recentlyViewed = defineTool({
   scope: 'library:read',
   readOnly: true,
   inputSchema: z.object({ ...pageInput }),
-  async run(input, caller) {
+  async run(input, caller, { siteOrigin }) {
     const { supabase, ownerId } = owner(caller);
     const { items, nextCursor } = await paginate(
       input,
@@ -36,7 +37,7 @@ export const recentlyViewed = defineTool({
                 title: song.title,
                 authors: songAuthorNames({ authors: song.authors, originalAuthor: song.original_author }),
                 viewed_at,
-                url: webLink(`/songs/${song.id}`),
+                url: webLink(siteOrigin, `/songs/${song.id}`),
               },
             ]
           : []

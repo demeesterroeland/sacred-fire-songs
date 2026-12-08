@@ -10,7 +10,7 @@ export const removeFromPlaylist = defineTool({
   scope: 'library:write',
   readOnly: false,
   inputSchema: z.object({ playlist_id: playlistId, song_ids: songIds }),
-  async run({ playlist_id, song_ids }, caller) {
+  async run({ playlist_id, song_ids }, caller, { siteOrigin }) {
     const me = owner(caller);
     const playlist = await ownPlaylist(me, playlist_id);
     const versionIds = (await songVersions(me, song_ids)).flat();
@@ -20,6 +20,6 @@ export const removeFromPlaylist = defineTool({
       const { error } = await deletePlaylistItems(me.supabase, held.map((item) => item.id));
       if (error) throw error;
     }
-    return playlistPage(me, playlist);
+    return playlistPage(me, playlist, siteOrigin);
   },
 });

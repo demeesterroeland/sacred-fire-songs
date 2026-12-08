@@ -12,7 +12,7 @@ export const listFavorites = defineTool({
   scope: 'library:read',
   readOnly: true,
   inputSchema: z.object({ ...pageInput }),
-  async run(input, caller) {
+  async run(input, caller, { siteOrigin }) {
     const { supabase, ownerId } = owner(caller);
     const id = await fetchFavoritesPlaylistId(supabase, ownerId);
     if (!id) return { items: [], nextCursor: null, url: null };
@@ -20,6 +20,6 @@ export const listFavorites = defineTool({
       input,
       offsetPage((count, offset) => fetchPlaylistItems(supabase, id, count, offset))
     );
-    return { items: items.map(songEntry), nextCursor, url: playlistLink(id) };
+    return { items: items.map(songEntry), nextCursor, url: playlistLink(siteOrigin, id) };
   },
 });
