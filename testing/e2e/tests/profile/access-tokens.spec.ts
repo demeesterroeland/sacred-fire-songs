@@ -1,5 +1,5 @@
 // Story 8.1.2 (#708) — testing/bdd/features/profile/access-tokens.feature, "The tab is hidden when MCP is off".
-// MCP is off in the build under test (FEATURES.mcp), the default for every install. Read-only.
+// MCP is off on the server under test (no MCP_ENABLED), the default for every install. Read-only.
 import { test, expect } from '@playwright/test';
 import { ROLES } from '../../fixtures/roles';
 

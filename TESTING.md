@@ -117,11 +117,12 @@ npm run db:schema -- --check  # docs/design/db-schema.sql matches the migrations
 address and keys. Export those of the local stack first, as the `db` job in `.github/workflows/ci.yml` does:
 
 ```bash
-eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY|JWT_SECRET)=')"
 export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
 export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
 export SUPABASE_SECRET_KEY="$SECRET_KEY"
+export SUPABASE_JWT_SECRET="$JWT_SECRET"
 ```
 
 `npm run test:bdd:ci` runs every `@ci-contract` scenario, including work that is not built yet. CI does not run it.
