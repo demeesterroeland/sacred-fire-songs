@@ -160,6 +160,26 @@ describe('get_song_version with a format', () => {
     expect((await answerOf({ format: 'lyrics-only' }, songs)).content).toBe(expected);
   });
 
+  it.each([
+    [
+      'a later block of the same kind',
+      'uno\n{sot}\ne|--0--|\n\nletra perdida\n{sot}\ne|--1--|\n{eot}\ndos',
+      'uno\n\nletra perdida\ndos',
+    ],
+    [
+      'a later block of the other kind',
+      'uno\n{sot}\ne|--0--|\n\nletra perdida\n{sog}\n| G . |\n{eog}\ndos',
+      'uno\n\nletra perdida\ndos',
+    ],
+    ['the end of the other kind', 'uno\n{sot}\ne|--0--|\n\nletra perdida\n{eog}\ndos', 'uno\n\nletra perdida\n\ndos'],
+  ])(
+    '"lyrics-only" keeps the words between a tablature that is never closed and %s',
+    async (_name, content_chordpro, expected) => {
+      const songs = songWith(version(ORIGINAL_ID, { content_chordpro }));
+      expect((await answerOf({ format: 'lyrics-only' }, songs)).content).toBe(expected);
+    }
+  );
+
   it('shows no chord row for a version without chords', async () => {
     const songs = songWith(version(ORIGINAL_ID, { content_chordpro: 'Agua de luz [x2]\n\nLuz de agua' }));
     expect(await answerOf({ format: 'text' }, songs)).toMatchObject({
