@@ -1,8 +1,8 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.39
+**Version:** 2.63
 **Status:** Living Document
-**Date:** Dec 5, 2026
+**Date:** Dec 8, 2026
 
 ## Changelog
 
@@ -138,6 +138,30 @@
 | **2.37** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `testing/bdd/features/admin/admin-invite-users.feature`. |
 | **2.38** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `testing/bdd/features/admin/admin-invite-users.feature` v1.1. |
 | **2.39** | Dec 5, 2026 | GitHub sync of the user stories (issue titles #165, #228, #229, #233, #480, #650, #714, #718 and #719 renamed to the story IDs used here, so the sync script matches them; chore and audit epics left out on purpose: 9.1 Course-Standards audit, 10.1 test-suite organisation, the 5.1 phase epics). New: Epic 7.1 Domain Integrity (user-facing stories 7.1.1–7.1.4 and 7.1.8; the maintainer stories 7.1.5–7.1.7 stay in #550 only) and Epic 8.1 MCP Server & Personal Access Tokens (8.1.1–8.1.7, #707–#713, plus the planned 8.1.8–8.1.11 from #681). Added implemented stories 1.1.10 (#233), 2.3.4 (#165) and 2.3.5 (#228), which had no row, and open story 6.2.34 (#650), plus open stories 3.1.5 (#718), 3.6.7 (#674), 3.6.8 (#675), 3.6.9 (#714), 3.6.10 (#719), 4.1.11 (#480), 6.1.41 (#621), 6.2.28 (#633), 6.2.29 (#653). Status corrected to what is merged in `develop`: 6.1.35 (#485), 6.1.40 follow-up (#617), 6.2.20 (#523), 6.2.21 (#524), 6.2.27 (#632, PR #676), 6.2.33 (#668, PR #669), 3.6.2 (#275, PR #679); 3.1.1 (#13) marked closed, not planned (no social login in the code); 5.1.8 (#297) implemented (PR #614 merged). |
+| **2.40** | Dec 5, 2026 | Story 3.6.3 (#276) review fix: failed Auth unban restores the original suspension metadata, and Auth API exceptions trigger the same compensation path as returned errors. |
+| **2.41** | Dec 5, 2026 | Issue #670: Epic 3.6 no longer carries a shared status sentence that lists the implemented stories; the status of each story is the bracket in its own header line (Story 3.6.2 now reads `[Implemented]` in its header like the others, with its issue number #275). |
+| **2.42** | Dec 5, 2026 | Updated executable Gherkin feature references to the testing/bdd/features layout. |
+| **2.43** | Dec 6, 2026 | Story 7.1.1 (#551, D1.1) implemented: the database derives a song's chords and melody flags from its versions (trigger on song_versions, derived values on compositions); the song form no longer writes them. |
+| **2.44** | Dec 6, 2026 | Story 3.6.7 (#674) implemented: a credited singer without an account gets one invitation e-mail; the decisions (who may invite, the limits, no account is created, members are linked instead, "Pending invite" only after a sent invitation) are written into the story. |
+| **2.45** | Dec 6, 2026 | Story 3.6.8 (#675) implemented: credited recordings are linked to the singer's profile when the singer confirms the e-mail address. |
+| **2.46** | Dec 6, 2026 | Story 8.1.2 (#708) implemented: access tokens settings tab, switched off until the MCP endpoint exists (#710). |
+| **2.47** | Dec 6, 2026 | Story 8.1.3 (#709) implemented: a request with a personal access token acts as its owner with at most the token's scopes; sensitive database functions refuse token sessions; anonymous and token calls are rate limited. |
+| **2.48** | Dec 6, 2026 | Story 3.6.9 (#714) implemented: an admin resends the invitation of an account that has not accepted yet from `/admin/users/[id]`; an expired invitation link tells the invitee to ask an admin for a new one. |
+| **2.49** | Dec 6, 2026 | Story 3.6.10 (#719) implemented: a person who got a one-time password (created by an admin, or regenerated) must choose their own password first; every page redirects to "Choose a new password" until they have. |
+| **2.50** | Dec 6, 2026 | Updated executable story references for BDD capability-domain paths. |
+| **2.51** | Dec 6, 2026 | Story 7.1.12 (#751) implemented: saving a song finds or creates every artist in the database by its literal, normalised name (wildcards are plain characters, "José" and "Jose" are two artists, a taken slug gets a suffix); an artist that cannot be saved stops the save with a translated message instead of disappearing. |
+| **2.52** | Dec 6, 2026 | Story 3.6.11 (#766) implemented: admin can regenerate a one-time password for existing active users from `/admin/users/[id]`. |
+| **2.53** | Dec 6, 2026 | Story 6.1.42 (#768) implemented: every password field now shows a 44 px visibility toggle once at least one character is entered and hides/resets it when cleared. |
+| **2.54** | Dec 6, 2026 | Story 6.1.43 (#770) implemented: `/auth/login` remembers switching to password (or back to magic link) via the `sfs_login_mode` cookie. |
+| **2.55** | Dec 6, 2026 | Story 6.2.35 (#779) implemented: reviewer roles (`gatekeeper` and `admin`) now see `Link suggestions` (`/suggestions`) with open count badge in the Sidebar navigation. |
+| **2.56** | Dec 7, 2026 | Story 3.1.5 (#718) describes the confirm button instead of the one-time code. |
+| **2.57** | Dec 7, 2026 | Story 4.6.9 (#846) added as implemented: plain wording for the singer of a recording. Story 3.6.7 names the new status label "Singer has no account". |
+| **2.58** | Dec 7, 2026 | Story 3.6.12 (#847) implemented: no new singer links or shares for suspended accounts. |
+| **2.59** | Dec 7, 2026 | Story 4.6.10 (#848) implemented: the singer is told about linked recordings, and the account menu links to the own profile page. |
+| **2.60** | Dec 7, 2026 | Story 4.6.11 (#849) added with its acceptance criteria: making a recording private takes effect immediately. |
+| **2.61** | Dec 7, 2026 | Story 3.6.7: the owner sees a warning when no invitation is sent; a test server can count `+` aliases separately (#880). |
+| **2.62** | Dec 7, 2026 | Story 3.6.13 (#887) implemented: admins see which singers members invited. |
+| **2.63** | Dec 8, 2026 | Story 4.6.12 (#892): the singer can hear the recording they are added to. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 

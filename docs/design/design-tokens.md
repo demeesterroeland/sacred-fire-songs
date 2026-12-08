@@ -1,11 +1,12 @@
 # Design Tokens & Component Sheet (UX v2, "sober" style)
 
-**Version:** 1.15 | **Date:** Dec 5, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
+**Version:** 1.16 | **Date:** Dec 8, 2026 | **Story:** 6.1.1 / G1.1 (#385) | **Epic:** 6.1 (#375)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.16 | Dec 8, 2026 | Chore 10.1.19 (#903): the design token tests are named where they are now. |
 | 1.15 | Dec 5, 2026 | §2: e-mails use the light values of these tokens as hex constants (`lib/design/emailTokens.ts`; clients have no CSS variables); the accent only on the one primary button (Story 6.2.27, #632). |
 | 1.14 | Nov 24, 2026 | §5: tags and tag categories show no emoji; names are plain text (Story 6.1.35 group 8, #485). |
 | 1.13 | Nov 23, 2026 | §5: form rule — one accent button per form (the publishing action), the secondary action is `outline`; brand icons (YouTube, Spotify, SoundCloud) are neutral `text-fg-muted` (Story 6.1.35 group 7, #485). |

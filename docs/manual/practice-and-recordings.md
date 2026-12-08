@@ -1,11 +1,17 @@
 # Practice: Listen, Record & Recordings (draft)
 
-**Version:** 0.14 | **Date:** Nov 15, 2026
+**Version:** 0.20 | **Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.20 | Dec 8, 2026 | Naming the singer: the switch *Let the singer listen to this recording*, how to stop it, and when no invitation is sent (#892). |
+| 0.19 | Dec 7, 2026 | Inviting the singer by e-mail: a warning after saving when no e-mail went out, and what the singer can do (#880). |
+| 0.18 | Dec 7, 2026 | Making a recording private (or withdrawing a share) also takes effect on pages that are already open (#849). |
+| 0.17 | Dec 7, 2026 | Naming the singer uses the new wording: **Who is singing?**, **Save singer**, **Remove singer** and the label *Singer has no account*, including when that label can show for a member's address (#846). |
+| 0.16 | Dec 6, 2026 | Naming the singer: a singer credited by e-mail is linked automatically when they sign up with that address and confirm it (#675). |
+| 0.15 | Dec 6, 2026 | Naming the singer: a singer you credit with an e-mail address that has no account gets one invitation e-mail (5 a day, one per address every 30 days); the recording shows *Pending invite* when one went out and *Singer not linked* otherwise; what the e-mail contains, and what the app keeps (#674). |
 | 0.14 | Nov 15, 2026 | The Share dialog no longer says shared recordings cannot be downloaded; it asks you to have recipients treat the recording with respect (#603). |
 | 0.13 | Nov 10, 2026 | The Share and Singer dialogs find a member by name, or by their complete e-mail address; they show names only, never e-mail addresses. |
 | 0.12 | Nov 7, 2026 | The audio item is a **recording** everywhere (validation round 2, item 8): Save Recording, Delete recording, My recordings, Recordings chip, Your recordings; the toggle in the recorder is **Record**; the ⋮ menu on the song page is the one menu (Share, Edit, Delete, Transpose, Auto-scroll speed, Screen stays on). |

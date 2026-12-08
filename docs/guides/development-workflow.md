@@ -1,13 +1,24 @@
 # Software Development Life Cycle (SDLC) & CI/CD Workflow
 
-**Version:** 2.6
+**Version:** 2.17
 **Status:** Living Document
-**Date:** Dec 5, 2026
+**Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **2.17** | Dec 8, 2026 | The list of required checks names `db`. |
+| **2.16** | Dec 7, 2026 | §7: `npm run docs:release -- --dry-run` previews every step and writes nothing; before, only the last step saw the option and the others really released. Any other option after the `--` is refused. A real release first checks every step, so an invalid session file also stops it before anything is written. |
+| **2.15** | Dec 7, 2026 | §3 (#694): a raised mutation break value stays about one point under the measured score, as room for new code. |
+| **2.14** | Dec 7, 2026 | §3 (#694): mutation check on the changed lines of a pull request: where the warnings are, how to run it locally, measured times and limits. |
+| **2.13** | Dec 6, 2026 | §1 step 3 (#822): the self-host stack needs its own `JWT_SECRET` in `.env` and stops with a message without it. |
+| **2.12** | Dec 6, 2026 | Chore 9.1 (#821): `docs/design/db-schema.sql` is generated (`npm run db:schema`), carries no version, date or changelog, and a pending fragment that targets it is skipped by `npm run docs:release`. |
+| **2.11** | Dec 6, 2026 | #791: `npm run docs:release` checks every changelog fragment before any step writes, and a contract test rejects a malformed fragment on the PR that adds it. |
+| **2.10** | Dec 6, 2026 | §4 and §7 (#784): story fragments (`docs/logbook/stories.d/`) for new story table rows and progress bullets; the release step, the promotion check and the guard cover them. |
+| **2.9** | Dec 6, 2026 | §3 (#696): the unit-test coverage ratchet, how to run it and how to raise a threshold. |
+| **2.8** | Dec 6, 2026 | §3 (#694): nightly mutation testing (Stryker), where to read the report and how to raise the break value. |
+| **2.7** | Dec 5, 2026 | Issue #670: §3 step 1 and §4: a work branch writes a logbook session file and changelog fragments, never the generated `master-*.md` files or a version bump; the docs fragments are released into `develop` (`npm run docs:release`) before `develop2main.sh` promotes it. New §7 *Docs fragments*: what a branch writes, what is generated at release, the release step, the guard, the one-line-per-story status convention. |
 | **2.6** | Dec 5, 2026 | §3 step 3: `pr-policy` also runs a warning-only TDD trail check (annotation + step summary, never fails): PRs touching `app/`, `lib/`, `components/` or `supabase/` should show a `test(…): red – …` commit before the first `green – …` commit, or carry a `TDD: exempt – <reason>` line in the description. |
 | **2.5** | Dec 5, 2026 | §1 step 4: red → green TDD commits, one behaviour at a time (rules in `AGENTS.md`). |
 | **2.4** | Dec 5, 2026 | §1 step 3: the local auth e-mails use the UX v3 templates in `docs/design/emails/` (wired in `supabase/config.toml`); restart the CLI stack after changing one; regenerate with `npm run emails:build`; self-hosters: `docs/design/emails/README.md` (#632). |
