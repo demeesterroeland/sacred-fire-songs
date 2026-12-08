@@ -39,7 +39,7 @@ describe('the desktop @smoke tests run without a database in the pull request jo
     const steps = prSteps();
     const seed = steps.findIndex((step) => step.run === 'node scripts/db/setup-test-db.mjs');
     expect(seed, 'seed step').toBeGreaterThan(-1);
-    expect(seed).toBeLessThan(steps.indexOf(smokeRuns()[0]));
+    expect(seed).toBeLessThan(steps.findIndex((step) => step.run?.includes('npx playwright test')));
     expect(smokeRuns().map((step) => step.env?.E2E_REUSE_DB)).toEqual(['1', '1']);
   });
 });
