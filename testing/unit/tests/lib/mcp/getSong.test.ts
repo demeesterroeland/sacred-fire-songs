@@ -108,6 +108,27 @@ describe('get_song', () => {
     });
   });
 
+  const OLD_ID = '22222222-2222-2222-2222-222222222222';
+
+  it('gives the song an old id was linked into, with its own id and link', async () => {
+    const client = await connectToCatalog({
+      tables: { compositions: [ROW], composition_redirects: [{ old_id: OLD_ID, new_id: SONG_ID }] },
+    });
+    expect(await askTool(client, 'get_song', { id: OLD_ID })).toMatchObject({
+      id: SONG_ID,
+      url: `${SITE}/songs/${SONG_ID}`,
+      title: 'Agua de estrellas',
+      redirectedFrom: OLD_ID,
+    });
+  });
+
+  it('answers "not found" for an old id of a song the session cannot see', async () => {
+    const client = await connectToCatalog({
+      tables: { composition_redirects: [{ old_id: OLD_ID, new_id: SONG_ID }] },
+    });
+    expect(await callTool(client, 'get_song', { id: OLD_ID })).toEqual({ isError: true, text: 'not found: song' });
+  });
+
   it('answers "not found" for a song the session cannot see', async () => {
     const client = await connectToCatalog(catalog());
     expect(await callTool(client, 'get_song', { id: SONG_ID })).toEqual({ isError: true, text: 'not found: song' });
