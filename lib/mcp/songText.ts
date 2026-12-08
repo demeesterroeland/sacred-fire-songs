@@ -31,9 +31,14 @@ export type RenderedSong = {
 
 export type RenderableVersion = { content_chordpro: string | null; key: string | null; capo: number | null };
 
+const NOTATION_START = String.raw`\{(?:start_of_(?:tab|grid)|so[tg])\b`;
+
+/** From the start of one kind of block to its own end; never past the start of another block. */
+const notationBlock = (name: 'tab' | 'grid') =>
+  String.raw`\{(?:start_of_${name}|so${name[0]})\b[^{}\n]*\}(?:(?!${NOTATION_START})[\s\S])*?\{(?:end_of_${name}|eo${name[0]})\b[^{}\n]*\}\n?`;
+
 /** A tablature or chord grid block, with its line break. */
-const NOTATION_BLOCK =
-  /\{(?:start_of_tab|sot|start_of_grid|sog)\b[^{}\n]*\}[\s\S]*?\{(?:end_of_tab|eot|end_of_grid|eog)\b[^{}\n]*\}\n?/gi;
+const NOTATION_BLOCK = new RegExp(`${notationBlock('tab')}|${notationBlock('grid')}`, 'gi');
 
 /** A string of a tablature: perhaps its name, a bar, then only frets and playing signs ("e|--0--3h5--|"). */
 const TAB_LINE = /^\s*(?:[A-Ga-g][#b]?\s*)?\|(?=.*-)[-|\d\s/\\^~=<>().*+hpbrstvx]*$/;
