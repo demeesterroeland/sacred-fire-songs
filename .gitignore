@@ -13,6 +13,8 @@
 
 # testing
 /playwright/.cache
+/testing/e2e/.auth
+# Sessions that an older checkout saved before the tests moved (#896).
 /e2e/.auth
 /reports/
 /.stryker-tmp/

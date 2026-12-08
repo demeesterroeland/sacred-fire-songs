@@ -13,7 +13,7 @@
 #           mirrored by vitest in testing/unit/tests/offlineFallback.test.ts
 #           (npm test). Both run public/sw.js and the script of
 #           public/offline.html in a Node vm sandbox: no browser, milliseconds.
-#   @e2e  – Playwright spec e2e/tests/offline.spec.ts (npm run test:e2e -- offline)
+#   @e2e  – Playwright spec testing/e2e/tests/offline.spec.ts (npm run test:e2e -- offline)
 #
 # Out of scope: reading songs offline (cached content) – the second scenario of
 # Story 4.5.1.

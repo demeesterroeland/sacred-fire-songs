@@ -1,7 +1,7 @@
 // Story 6.1.27 / G6.2 (#411) — testing/bdd/features/auth/guest-draft.feature
 // Source-level checks; the rendered banner is covered by
 // testing/unit/tests/songs/guestDraftBanner.test.tsx and the round trip by
-// e2e/tests/ux-v2-guest-draft.spec.ts.
+// testing/e2e/tests/ux-v2-guest-draft.spec.ts.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

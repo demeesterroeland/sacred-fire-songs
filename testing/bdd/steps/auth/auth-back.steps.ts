@@ -1,6 +1,6 @@
 // Story 6.1.25 / G5.4 (#409) — testing/bdd/features/auth/auth-back.feature
 // Source-level checks; rendered behaviour is in testing/unit/tests/auth/*.test.ts(x)
-// and the journey in e2e/tests/ux-v2-auth-back.spec.ts.
+// and the journey in testing/e2e/tests/ux-v2-auth-back.spec.ts.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

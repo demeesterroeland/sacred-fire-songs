@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ROLES, TEST_PASSWORD, passwordFor, type RoleKey } from '../../../e2e/fixtures/roles';
+import { ROLES, TEST_PASSWORD, passwordFor, type RoleKey } from '../../e2e/fixtures/roles';
 
 describe('e2e passwordFor', () => {
   afterEach(() => {

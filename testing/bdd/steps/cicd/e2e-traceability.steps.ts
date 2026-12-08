@@ -41,7 +41,7 @@ Given('a feature file with an {string} scenario that no Playwright test links to
     'testing/bdd/features/demo.feature',
     ['Feature: Demo', '', `  ${tag} @scenario:${ID}`, `  Scenario: ${SCENARIO}`, '    Then the song is sung', ''].join('\n'),
   );
-  write(root, 'e2e/tests/demo.spec.ts', "import { test } from '@playwright/test';\n\ntest('another journey', async () => {});\n");
+  write(root, 'testing/e2e/tests/demo.spec.ts', "import { test } from '@playwright/test';\n\ntest('another journey', async () => {});\n");
   repos.set(this, { root, allowlist: [ID] });
 });
 
@@ -54,7 +54,7 @@ Given('a scenario on the allowlist that a Playwright test now links to', functio
   );
   write(
     root,
-    'e2e/tests/demo.spec.ts',
+    'testing/e2e/tests/demo.spec.ts',
     `import { test } from '@playwright/test';\n\ntest('sings the opening song', { tag: '@scenario:${ID}' }, async () => {});\n`,
   );
   repos.set(this, { root, allowlist: [ID] });
@@ -100,7 +100,7 @@ function demoRepo(tags: string, spec: string): Repo {
     'testing/bdd/features/demo.feature',
     ['Feature: Demo', '', `  ${tags}`, `  Scenario: ${SCENARIO}`, '    Then the song is sung', ''].join('\n'),
   );
-  write(root, 'e2e/tests/demo.spec.ts', `import { test } from '@playwright/test';\n\n${spec}\n`);
+  write(root, 'testing/e2e/tests/demo.spec.ts', `import { test } from '@playwright/test';\n\n${spec}\n`);
   return { root, allowlist: [] };
 }
 

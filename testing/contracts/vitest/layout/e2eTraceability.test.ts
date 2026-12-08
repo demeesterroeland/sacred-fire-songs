@@ -24,7 +24,7 @@ function repo(files: { features?: Record<string, string>; specs?: Record<string,
     }
   };
   write('testing/bdd/features', files.features);
-  write('e2e/tests', files.specs);
+  write('testing/e2e/tests', files.specs);
   return root;
 }
 
@@ -99,7 +99,7 @@ test('renamed scenario', { tag: '@scenario:demo-was-renamed' }, async () => {});
     const violations = checkTraceability(root, []);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain('e2e/tests/demo/demo.spec.ts:5');
+    expect(violations[0]).toContain('testing/e2e/tests/demo/demo.spec.ts:5');
     expect(violations[0]).toContain('@scenario:demo-was-renamed');
   });
 });
@@ -257,8 +257,8 @@ test('constant', { tag: TAG }, async () => {});
     const violations = checkTraceability(root, []);
 
     expect(violations).toHaveLength(2);
-    expect(violations[0]).toContain('e2e/tests/demo.spec.ts:5');
-    expect(violations[1]).toContain('e2e/tests/demo.spec.ts:7');
+    expect(violations[0]).toContain('testing/e2e/tests/demo.spec.ts:5');
+    expect(violations[1]).toContain('testing/e2e/tests/demo.spec.ts:7');
     expect(violations.join('\n')).toMatch(/string literal/);
   });
 });
@@ -281,7 +281,7 @@ describe('a call that passes its body after the third argument', () => {
     const violations = checkTraceability(root, []).filter((violation) => violation.includes('argument 4'));
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain(`e2e/tests/demo.spec.ts:2 passes the body of ${callee}(...)`);
+    expect(violations[0]).toContain(`testing/e2e/tests/demo.spec.ts:2 passes the body of ${callee}(...)`);
   });
 });
 

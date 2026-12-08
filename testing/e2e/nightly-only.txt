@@ -1,0 +1,64 @@
+# Playwright spec files that run only in the full E2E suite (job e2e-full:
+# nightly, manual and on push to develop), never on pull requests.
+# Contract (testing/contracts/vitest/ci/e2eSmokeCoverage.test.ts, #797): every
+# spec file has at least one @smoke test or is listed here, so the PR smoke
+# set never shrinks by accident. Add a file here only on purpose; remove it
+# when it gains a @smoke test. One repo-relative path per line, sorted.
+testing/e2e/tests/admin/suspend-users.spec.ts
+testing/e2e/tests/admin/user-roles.spec.ts
+testing/e2e/tests/admin/users.spec.ts
+testing/e2e/tests/auth/back-navigation.spec.ts
+testing/e2e/tests/auth/guest-draft.spec.ts
+testing/e2e/tests/auth/hydration.spec.ts
+testing/e2e/tests/auth/magic-link-proxy.spec.ts
+testing/e2e/tests/home/categories.spec.ts
+testing/e2e/tests/home/grid.spec.ts
+testing/e2e/tests/home/welcome.spec.ts
+testing/e2e/tests/i18n/i18n.spec.ts
+testing/e2e/tests/library/shared-with-me.spec.ts
+testing/e2e/tests/library/tabs.spec.ts
+testing/e2e/tests/navigation/bottom-bar.spec.ts
+testing/e2e/tests/navigation/explore-redirect.spec.ts
+testing/e2e/tests/navigation/header-theme.spec.ts
+testing/e2e/tests/navigation/hide-unfinished.spec.ts
+testing/e2e/tests/navigation/real-404.spec.ts
+testing/e2e/tests/offline/offline.spec.ts
+testing/e2e/tests/performance/performance.spec.ts
+testing/e2e/tests/playlists/add-auth.spec.ts
+testing/e2e/tests/playlists/add-sheet.spec.ts
+testing/e2e/tests/playlists/new-visibility.spec.ts
+testing/e2e/tests/playlists/public-curation.spec.ts
+testing/e2e/tests/playlists/theme.spec.ts
+testing/e2e/tests/profile/access-tokens.spec.ts
+testing/e2e/tests/profile/account-settings-theme.spec.ts
+testing/e2e/tests/profile/playback.spec.ts
+testing/e2e/tests/profile/role-badge.spec.ts
+testing/e2e/tests/reader/toolbar.spec.ts
+testing/e2e/tests/reader/tools.spec.ts
+testing/e2e/tests/recording/calm-player.spec.ts
+testing/e2e/tests/recording/guest-takes.spec.ts
+testing/e2e/tests/recording/media-player.spec.ts
+testing/e2e/tests/recording/meter.spec.ts
+testing/e2e/tests/recording/mini-player.spec.ts
+testing/e2e/tests/recording/publish-consent.spec.ts
+testing/e2e/tests/recording/share-explain.spec.ts
+testing/e2e/tests/recording/shared-takes.spec.ts
+testing/e2e/tests/recording/take-actions.spec.ts
+testing/e2e/tests/recording/take-status.spec.ts
+testing/e2e/tests/search/private-and-no-artist.spec.ts
+testing/e2e/tests/search/song-rows.spec.ts
+testing/e2e/tests/search/suggestion-interactions.spec.ts
+testing/e2e/tests/search/suggestion-layout.spec.ts
+testing/e2e/tests/search/suggestions.spec.ts
+testing/e2e/tests/song/action-bar.spec.ts
+testing/e2e/tests/song/add-song-preview.spec.ts
+testing/e2e/tests/song/broken-links.spec.ts
+testing/e2e/tests/song/meta.spec.ts
+testing/e2e/tests/song/round-two-layout.spec.ts
+testing/e2e/tests/song/song-form-theme.spec.ts
+testing/e2e/tests/song/sticky-title.spec.ts
+testing/e2e/tests/song/suggest-link.spec.ts
+testing/e2e/tests/song/tag-picker-theme.spec.ts
+testing/e2e/tests/song/timeouts.spec.ts
+testing/e2e/tests/song/version-labels.spec.ts
+testing/e2e/tests/song/versions.spec.ts

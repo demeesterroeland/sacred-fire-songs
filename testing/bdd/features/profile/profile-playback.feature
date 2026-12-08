@@ -7,7 +7,7 @@
 #   @unit – Cucumber steps over lib/users/profileRecordings.ts
 #           (testing/bdd/steps/profile/profile-playback.steps.ts); the row itself is covered by
 #           testing/unit/tests/profile/profileRecordings.test.tsx (Vitest, RTL).
-#   @e2e  – e2e/tests/ux-v2-profile-playback.spec.ts (member, 390 px).
+#   @e2e  – testing/e2e/tests/ux-v2-profile-playback.spec.ts (member, 390 px).
 @story-6.1.37
 Feature: Play recordings from a singer profile
   As a visitor of a singer's profile

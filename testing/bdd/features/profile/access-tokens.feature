@@ -6,7 +6,7 @@
 #   @unit – Cucumber steps over lib/mcp/enabled.ts, lib/account/settingsTabs.ts and lib/tokens/status.ts
 #           (testing/bdd/steps/profile/access-tokens.steps.ts); create, one-time reveal, list and revoke are
 #           covered by testing/unit/tests/components/account/accessTokensSettings.test.tsx (Vitest, RTL).
-#   @e2e  – e2e/tests/profile/access-tokens.spec.ts (MCP off, the default).
+#   @e2e  – testing/e2e/tests/profile/access-tokens.spec.ts (MCP off, the default).
 @story-8.1.2
 Feature: Access tokens in the settings
   As a Member

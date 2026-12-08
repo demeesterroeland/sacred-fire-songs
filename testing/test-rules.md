@@ -13,7 +13,7 @@ The detail behind [TESTING.md](../TESTING.md): what a test must do to count.
 
 `testing/contracts/vitest/assertions/vacuousAssertions.test.ts` runs with `npm test` and rejects (#697):
 
-- **Skips that depend on data** in `e2e/` (`test.skip`, `test.fixme`, `testInfo.skip`, `test.describe.skip`,
+- **Skips that depend on data** in `testing/e2e/` (`test.skip`, `test.fixme`, `testInfo.skip`, `test.describe.skip`,
   `test.describe.fixme`). Assert the seed row with a message instead:
   `expect(id, 'seed has no …').not.toBe('')`.
   - Allowed: a condition that uses only the browser project (`testInfo.project`, `isMobile`, `browserName`).
@@ -23,7 +23,7 @@ The detail behind [TESTING.md](../TESTING.md): what a test must do to count.
     issue. Remove it when the issue is fixed.
 - **`toBeTruthy()`, `toBeDefined()`, `not.toBeUndefined()`.** Assert the value, type or shape (`toBe`, `toMatch` for
   translated text, `toBeInstanceOf`, `toHaveProperty`; `not.toBeNull()` only for a `queryBy*` result). Only a Testing
-  Library `expect(getBy…)` or `expect(findBy…)` outside `e2e/` is exempt, because the query itself throws. A Playwright
+  Library `expect(getBy…)` or `expect(findBy…)` outside `testing/e2e/` is exempt, because the query itself throws. A Playwright
   locator never throws.
 - **Tautologies:** `expect(x).toBe(x)`, `expect(true).toBe(true)`.
 
