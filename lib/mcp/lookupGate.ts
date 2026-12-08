@@ -19,7 +19,7 @@ export type LookupGate = {
 
 /** A token that could not be checked: the lookup found no slot in time, hung or failed. */
 export const lookupUnavailable = () =>
-  new McpAuthError(503, 'unavailable', 'access tokens cannot be checked right now: retry after 1 second', {
+  new McpAuthError(503, 'unavailable', 'access tokens cannot be checked right now: try again shortly', {
     retryAfterSeconds: 1,
   });
 

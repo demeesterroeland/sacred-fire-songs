@@ -1,6 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { authenticateMcpRequest, type McpCaller } from './auth';
 import { effectiveFeatures } from './enabled';
+import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
 import { requireScope } from './scopes';
@@ -13,6 +14,8 @@ export type McpHandlerDeps = {
   enabled: boolean;
   authenticate(request: Request): Promise<McpCaller>;
   tools: readonly McpTool[];
+  /** Spreads the retries of refused clients; `Math.random` unless a test fixes it. */
+  random?: () => number;
 };
 
 export const defaultMcpHandlerDeps = (): McpHandlerDeps => ({
@@ -34,7 +37,7 @@ function refuseToolOutsideScopes(message: unknown, caller: McpCaller, tools: rea
     requireScope(caller, tool.scope);
     return null;
   } catch (error) {
-    if (error instanceof McpAuthError) return authErrorResponse(error, id);
+    if (error instanceof McpAuthError) return authErrorResponse(error, { id });
     throw error;
   }
 }
@@ -48,7 +51,16 @@ export async function handleMcpRequest(
   deps: McpHandlerDeps = defaultMcpHandlerDeps()
 ): Promise<Response> {
   if (!deps.enabled) return new Response(null, { status: 404 });
+  try {
+    return await answer(request, deps);
+  } catch (error) {
+    if (error instanceof McpAuthError) return authErrorResponse(error, { random: deps.random });
+    console.error('[mcp] request failed', errorName(error));
+    return jsonRpcErrorResponse(500, { code: JSON_RPC.internalError, message: 'internal error' });
+  }
+}
 
+async function answer(request: Request, deps: McpHandlerDeps): Promise<Response> {
   const caller = await deps.authenticate(request);
 
   let message: unknown;
