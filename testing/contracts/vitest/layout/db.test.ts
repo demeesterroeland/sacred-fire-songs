@@ -23,6 +23,7 @@ const PG_TAP_SUITES = [
   'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
   'pat_catalog_writes.test.sql',
+  'pat_member_limits.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',
   'playlists.test.sql',
