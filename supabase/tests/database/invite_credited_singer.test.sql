@@ -84,9 +84,9 @@ VALUES ('72222222-2222-4222-8222-222222220001', '71111111-1111-4111-8111-1111111
 -- Bart (member) and Eva (expert) own takes; both are seeded profiles.
 CREATE FUNCTION pg_temp.take(p_id uuid, p_owner uuid, p_name text, p_email text) RETURNS void
 LANGUAGE sql AS $$
-  INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
+  INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email, singer_can_listen)
   VALUES (p_id, p_owner, '72222222-2222-4222-8222-222222220001', 'Take',
-          p_owner || '/pgtap-invite-' || p_id || '.webm', p_name, p_email);
+          p_owner || '/pgtap-invite-' || p_id || '.webm', p_name, p_email, true);
 $$;
 
 CREATE FUNCTION pg_temp.process(p_owner uuid, p_take uuid, p_can_send boolean DEFAULT true) RETURNS jsonb

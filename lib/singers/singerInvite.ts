@@ -18,6 +18,8 @@ import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
  *    invitation went out (`inviteNotSent`, #880), never why: a limit, an address that was invited before, a
  *    suspended account and a failed send give the same answer, and so do a mailed stranger and a linked member.
  *    Accepted: the warning can hint that an address was invited before or belongs to a suspended account;
+ *    One cause is told: the singer could not hear the recording ('private', Story 4.6.12, #892). It follows from
+ *    what the owner chose, and the database gives that answer for every address;
  *  - the database function decides atomically (limits, member lookup, record); this code only sends the
  *    mail it reserved, and then records how that ended;
  *  - an e-mail address is never logged: failures are logged with a code only.
@@ -32,6 +34,8 @@ export interface TakePatch {
   singer_name: string | null;
   /** Left out to keep the stored address. */
   singer_email?: string | null;
+  /** Left out to keep the stored choice. The database shares the take with the singer, or ends that share. */
+  singer_can_listen?: boolean;
 }
 
 export interface SingerAttributionDeps {
@@ -40,6 +44,8 @@ export interface SingerAttributionDeps {
   isSuspended(): Promise<boolean>;
   /** One conditional update through the caller's own session: only while the take still has `expectedProfileId`. */
   updateTake(args: { recordingId: string; userId: string; expectedProfileId: string | null; patch: TakePatch }): Promise<{ updated: number; error: boolean }>;
+  /** Ends the share of this take with this member, if there is one; false when that failed. */
+  endShare(recordingId: string, profileId: string): Promise<boolean>;
   takeExists(recordingId: string, userId: string): Promise<boolean>;
   /** Client with the secret key; null when `SUPABASE_SECRET_KEY` is not set. */
   admin: AdminRpc | null;
@@ -63,6 +69,8 @@ export interface SingerAttributionInput {
   singerName: string | null;
   /** Leave out (undefined) to keep the stored address. */
   singerEmail?: string | null;
+  /** The owner lets the singer hear the take (Story 4.6.12, #892). Leave out to keep the stored choice. */
+  singerCanListen?: boolean;
 }
 
 export type SingerAttributionResult =
@@ -143,6 +151,7 @@ export async function saveSingerAttribution(deps: SingerAttributionDeps, input: 
     singer_profile_id: profileId,
     singer_name: name,
     ...(profileId ? { singer_email: null } : email === undefined ? {} : { singer_email: email }),
+    ...(input.singerCanListen === undefined ? {} : { singer_can_listen: input.singerCanListen }),
   };
   const saved = await deps.updateTake({ recordingId: input.recordingId, userId: user.id, expectedProfileId: input.expectedSingerProfileId, patch });
   if (saved.error) return { success: false, error: 'The attribution could not be saved.' };
@@ -150,6 +159,11 @@ export async function saveSingerAttribution(deps: SingerAttributionDeps, input: 
     return (await deps.takeExists(input.recordingId, user.id))
       ? { success: false, error: 'The singer of this take changed in the meantime.' }
       : { success: false, error: 'Take not found.' };
+  }
+
+  // The database ends the share it made itself; this also ends one the owner made by hand before.
+  if (profileId && input.singerCanListen === false && !(await deps.endShare(input.recordingId, profileId))) {
+    return { success: false, error: 'The attribution could not be saved.' };
   }
 
   if (!email || profileId) return { success: true, invite: 'none', inviteNotSent: false };

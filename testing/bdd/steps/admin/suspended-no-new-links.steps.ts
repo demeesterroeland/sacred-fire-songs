@@ -56,7 +56,9 @@ async function addRecording(): Promise<string> {
   const db = await seedDb();
   const id = randomUUID();
   const owner = await profileIdByEmail(OWNER_EMAIL);
-  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  const { rows } = await db.query<{ id: string }>(
+    'SELECT sv.id FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id WHERE c.is_public ORDER BY sv.id LIMIT 1',
+  );
   await db.query(
     `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path)
      VALUES ($1, $2, $3, 'Take', $4)`,
@@ -276,6 +278,8 @@ async function creditBoth(world: object, canSend: boolean): Promise<void> {
     s.strangerRecordingId,
     `nobody-${randomUUID()}@sfs.example`,
   ]);
+  // Only a singer who can hear the recording is invited (Story 4.6.12, #892).
+  await db.query('UPDATE public.user_recordings SET singer_can_listen = true WHERE id = ANY($1)', [[s.recordingId, s.strangerRecordingId]]);
   s.decision = await invite(s.recordingId, canSend);
   const stranger = await invite(s.strangerRecordingId, canSend);
   // The control: an address nobody uses is invited (or skipped without a mail server).

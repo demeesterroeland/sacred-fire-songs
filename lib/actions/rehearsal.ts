@@ -24,7 +24,7 @@ export interface RecordingShareInfo {
 // owner reads it, through getOwnSingerEmail().
 const RECORDING_COLUMNS =
   "id, user_id, song_version_id, recording_name, storage_path, position, created_at, file_size_bytes, " +
-  "duration_seconds, is_public, singer_consent_confirmed, singer_profile_id, singer_name";
+  "duration_seconds, is_public, singer_consent_confirmed, singer_profile_id, singer_name, singer_can_listen";
 
 export interface UserRecording {
   id: string;
@@ -39,6 +39,8 @@ export interface UserRecording {
   singer_consent_confirmed?: boolean;
   singer_profile_id?: string | null;
   singer_name?: string | null;
+  /** The owner lets the singer listen: shared with them as soon as they have an account (Story 4.6.12, #892). */
+  singer_can_listen?: boolean;
   /**
    * Owner only: an invitation was really sent to this take's singer address (Story 3.6.7, #674).
    * Set by getUserRecordings; never says anything about invitations of other owners.
