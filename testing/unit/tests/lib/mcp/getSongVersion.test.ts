@@ -251,6 +251,17 @@ describe('get_song_version with a capo', () => {
     expect(await answerOf(args, songWithCapo(stored))).toMatchObject({ content, capo, semitones });
   });
 
+  // A key asked is the key to hear; the shapes are that key less the capo. Written in G with a capo on 2, it sounds in A.
+  it.each([
+    ['without the capo', { transpose: 'A', capo: 0 }, 'A', '[A]uno [D]dos [E]tres', 0, 2],
+    ['with the capo it has', { transpose: 'A', capo: 2 }, 'G', '[G]uno [C]dos [D]tres', 2, 0],
+    ['with the stored capo when none is asked', { transpose: 'A' }, 'G', '[G]uno [C]dos [D]tres', 2, 0],
+    ['with the stored capo, in another key', { transpose: 'B' }, 'A', '[A]uno [D]dos [E]tres', 2, 2],
+    ['with a capo on another fret', { transpose: 'A', capo: 4 }, 'F', '[F]uno [Bb]dos [C]tres', 4, -2],
+  ])('gives the shapes that sound in the key asked on a song stored with a capo, %s', async (_name, args, key, content, capo, semitones) => {
+    expect(await answerOf(args, songWithCapo(2))).toMatchObject({ key, content, capo, semitones });
+  });
+
   it('names the new fret in the {capo:} directive', async () => {
     const answer = await answerOf({ capo: 4 }, songWithCapo(2, '{capo: 2}\n[G]uno'));
     expect(answer).toMatchObject({ content: '{capo: 4}\n[F]uno', capo: 4, key: 'F' });
