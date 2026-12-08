@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type pg from 'pg';
-import { localClient } from '../../../../../scripts/db/lib/localDatabase.mjs';
+import { localClient } from '../../../../support/localDatabase';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hasChords } from '@/lib/chordProParsing';
