@@ -1,11 +1,13 @@
 # E-mail Templates (UX v3)
 
-**Version:** 1.4 | **Date:** Dec 5, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
+**Version:** 1.6 | **Date:** Dec 8, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.6 | Dec 8, 2026 | Chore 10.1.19 (#903): the e-mail template test is named where it is now. |
+| 1.5 | Dec 6, 2026 | Story 3.6.7 (#674): `singer-invite.html` is the design reference of the invitation the app sends to a credited singer (built in code by `lib/notifications/singerInviteEmail.ts`). |
 | 1.4 | Dec 5, 2026 | `invite.html` is now sent by Admin → Users → Invite user (Story 3.6.2, #275). |
 | 1.3 | Dec 5, 2026 | Review fixes: the e-mail changed notice uses `{{ .OldEmail }}` and `{{ .Email }}` (notices get no `{{ .NewEmail }}`); notification `content_path` is relative to `supabase/`; self-hosting covers the notice variables and HTTP-served templates; Outlook width wrapper; generated HTML files carry no version header. |
 | 1.2 | Dec 5, 2026 | Note: e-mails sent by hand from the Supabase dashboard (magic link, recovery) are server-initiated and land on a `#access_token=` fragment the app does not read; ask the user to use *Forgot password* in the app instead. Route test for `/auth/confirm`. |

@@ -183,4 +183,92 @@
 
 | Date | Curriculum / Activity | Estimated Effort | Status |
 | ----- | ----- | ----- | ----- |
-| **Total** | **Development + AI Collaboration** | **~310.8 Hours** | |
+| **December 5, 2026** | **Feature/Admin (Story 3.6.3, #276)**: review fixes, migration, regression tests and documentation. (estimate) | ~2.0 Hours | Completed |
+| **December 5, 2026** | **Chore/Docs (#670)**: logbook session fragments and generated masters (parser, builder, CLI, migration with frozen-history hash). (estimate) | ~2.0 Hours | Completed |
+| **December 5, 2026** | **Chore/Docs (#670)**: changelog fragments for every versioned docs file (markdown, HTML, SQL), release CLI, guard and its CI wiring, `develop2main.sh` check with bats tests. (estimate) | ~2.5 Hours | Completed |
+| **December 5, 2026** | **Chore/Docs (#670)**: one status line per story, real-git proof test, rules in AGENTS.md and the commands, guides, feature file, PR. (estimate) | ~1.5 Hours | Completed |
+| **December 5, 2026** | **Chore/Testing (Chore 10.1.1, #721)**: layout & script contract test, pure `git mv` of E2E docs, stale config/file/script cleanup, verification and PR. (estimate) | ~0.75 Hours | Completed |
+| **December 5, 2026** | **Chore/Testing (Chore 10.1.3, #723)**: review fixes, pgTAP and schema-contract coverage, documentation, and verification. (estimate) | ~3.5 Hours | Completed |
+| **December 5, 2026** | **Chore/Testing (Chore 10.1.4, #724)**: ADR 0008, large-binary contract test, and pruning unreferenced UX research screenshots. | ~1.0 Hours | Completed |
+| **December 5, 2026** | **Chore/CI database gate (#725)**: contract red-green work, CI/ruleset implementation, database grant fixes, verification and PR handoff | ~3.5 Hours | Completed |
+| **December 5, 2026** | **Chore/Testing (Chore 10.1.6, #726)**: layout contract, feature move, Cucumber glob migration, verification, and PR handoff. | ~2.0 Hours | Completed |
+| **December 5, 2026** | **Chore/Unit Test Layout (#727)**: layout contract, source-mirror moves, fixture centralization, path fixes, and verification | ~3.0 Hours | Completed |
+| **December 5, 2026** | **Chore/E2E domain layout (#728)**: layout contract, spec moves, folding, path fixes, and verification | ~2.5 Hours | Completed |
+| **December 6, 2026** | **Test/i18n (#246)**: cause of the failed run and a wait for the sign-in form. (estimate) | ~0.25 Hours | Completed |
+| **December 6, 2026** | **Domain integrity / Song flags (Story 7.1.1, #551)**: review fixes of PR #792 (concurrency lock, escapes contract, parity helper, helper grants, docs). (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Domain integrity / Song flags (Story 7.1.1, #551)**: SQL rule + parity test, version and composition triggers, BDD seed + pgTAP, form change, schema and docs. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Database/Story 7.1.8 (#558)**: red pgTAP test, migration, fresh-install schema and documentation | ~4.0 Hours | Completed |
+| **December 6, 2026** | **Singer invitation (Story 3.6.7, #674)**: scenarios, mail text and layout, 8 locales, migration with limits and locks, server action, dialog and take list, docs, throwaway-stack proof. (estimate) | ~6.0 Hours | Completed |
+| **December 6, 2026** | **Singer invitation (Story 3.6.7, #674)**: review fixes of !842 (plain address, linking again, status, unclear sends, plus tag, account deletion, name filter, slow save, manual, privacy text) and the second throwaway-stack proof. (estimate) | ~5.0 Hours | Completed |
+| **December 6, 2026** | **Feature/Database (Story 3.6.8, #675)**: linking function and triggers, notification and bell item in 8 locales, tests, docs. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Review fixes (Story 3.6.8, #675)**: lock timeout, rollback restore, docs, tests. (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Chore 9.1.12 (#694)**: Stryker setup, nightly workflow, baseline run, ratchet, docs. (estimate; the 95-minute run was unattended) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Chore 9.1.13 (#695)**: fast-check property tests and the five chord-handling fixes they found. (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Chore 9.1.13 (#695)**: review fixes, wider generators and the two spelling fixes they led to. (estimate) | ~0.75 Hours | Completed |
+| **December 6, 2026** | **Chore/CI (Story 9.1.14, #696)**: coverage provider, ratchet thresholds, CI upload and summary, contract tests, docs. (estimate) | ~1.0 Hours | Completed |
+| **December 6, 2026** | **Chore / Testing (#697)**: detector, contract test, assertion clean-up, E2E verification. (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Chore / Testing (#697)**: review fixes to the guard (four red → green pairs), docs. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Story 8.1.1 / G1.1 (#707)**: red tests, migration, RLS/grants and design sync | ~4.0 Hours | Completed |
+| **December 6, 2026** | **Feature/Settings (Story 8.1.2, #708)**: MCP switch, access tokens tab, tests, i18n, docs. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Story 8.1.3 / G1.3 (#709)**: review fixes (compose secret, refused-token reservation, trusted proxy, short secret, pins, docs) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Story 8.1.3 / G1.3 (#709)**: token lookup and guards (pgTAP red → green), `lib/mcp` bridge (Vitest red → green), BDD, docs | ~5.0 Hours | Completed |
+| **December 6, 2026** | **Story 3.6.9 (#714)**: auth server measurements, resend core, panel, expired-link wording, BDD, docs. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Fix/DB (Story 3.6.3, #717)**: red scenarios and catalog check, migration, schema and contract tests, docs. (estimate) | ~2.0 Hours | Completed |
+| **December 6, 2026** | **Feature/Auth (Story 3.6.10, #719)**: auth-server probing, proxy gate, change-password endpoint and page, 8-locale i18n, BDD specs, and docs. (estimate) | ~4.0 Hours | Completed |
+| **December 6, 2026** | **Chore/BDD domain layout (#729)**: baseline counts, red contract, capability moves, import fixes, docs, and verification | ~4.0 Hours | Completed |
+| **December 6, 2026** | **Chore/Reports (#730)**: contract, configuration, workflow, documentation, and verification | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Chore/CI #731**: contract red-green cycle, workflow split, documentation and verification. | ~2.0 Hours | Completed |
+| **December 6, 2026** | **Fix/Songs (Story 7.1.12, #751)**: database find-or-create for artists, slug collisions, no silent drop, form error, tests and docs. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Fix/Songs (Story 7.1.12, #751)**: review follow-ups of #790: NFC artist names with merge, error pass-through, comments, glossary, issue #803. (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Feature/Admin (Story 3.6.11, #766)**: OTP regeneration core, server action, UI panel, audit history, 8-locale i18n, BDD specs, and docs. (estimate) | ~1.5 Hours | Completed |
+| **December 6, 2026** | **UX / Auth (Story 6.1.42, #768)**: Shared `PasswordInput`, rollout across all 6 password forms, RTL/BDD tests, and documentation fragments. (estimate) | ~1.0 Hours | Completed |
+| **December 6, 2026** | **UX / Auth (Story 6.1.43, #770)**: Cookie helper, SSR + client login mode persistence, RTL/SSR/BDD tests, E2E test compatibility, and documentation fragments. (estimate) | ~0.75 Hours | Completed |
+| **December 6, 2026** | **Bug / Auth (#777)**: Impact analysis, `useAuth` server-session transition sync (`signOut({ scope: 'local' })`), RTL tests, and docs sync. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Navigation / Suggestions (Story 6.2.35, #779)**: Role-gated Sidebar entry, RTL + BDD tests, and documentation fragments. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Chore/Docs tooling (#784)**: story fragments, release step, promotion check, docs guard and agent instructions. (estimate) | ~2.0 Hours | Completed |
+| **December 6, 2026** | **Bug / Auth (#785)**: root cause, cookie-based server session guard, tests and docs. (estimate) | ~1.0 Hours | Completed |
+| **December 6, 2026** | **Chore 10.1.13 (#786)**: migrator guard, bats tests, docs. (estimate) | ~0.75 Hours | Completed |
+| **December 6, 2026** | **Bug / Docs (#791)**: fragment contract test, seven fragment fixes, release order. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Chore / CI (#797)**: full E2E job against local Supabase, sharding and merged report, smoke coverage contract, first-run triage. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Chore/Tests (#798)**: scenario ids, traceability contract, linking 153 scenarios to their specs, ci-gate scenarios, docs. (estimate) | ~4.0 Hours | Completed |
+| **December 6, 2026** | **Chore/Tests (#798)**: review fixes of the traceability contract, the allowlist (reasons, ceiling, warning), links and scenarios corrected. (estimate) | ~3.0 Hours | Completed |
+| **December 6, 2026** | **Chore/Tests (#799)**: review fixes on the pending-scenario ratchet. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Chore/Tests (#799)**: pending-scenario ratchet, CI wiring, docs. (estimate) | ~0.75 Hours | Completed |
+| **December 6, 2026** | **Fix/Database (Bug 8.1.1, #801)**: write-once revocation of personal access tokens, tests, docs. (estimate) | ~1.0 Hours | Completed |
+| **December 6, 2026** | **Story 8.1.3 / G1.3 (#808)**: lookup lanes, compose contract, song-link token guard, tests and docs | ~2.0 Hours | Completed |
+| **December 6, 2026** | **Chore/Database (Chore 9.1, #821)**: generator, CI check, test migration, docs. (estimate) | ~6.0 Hours | Completed |
+| **December 6, 2026** | **Story 8.1.3 / G1.3 (#822)**: token write guard, required JWT secret, compose contract, tests and docs | ~1.5 Hours | Completed |
+| **December 6, 2026** | **Fix/Playlists (#830)**: not-found page, 8 languages, tests and docs. (estimate) | ~0.5 Hours | Completed |
+| **December 6, 2026** | **Test/Reader (#834)**: cause of the failed run and fixed seed song. (estimate) | ~0.25 Hours | Completed |
+| **December 7, 2026** | **Chore/Database (Chore 9.1, #821)**: review fixes of PR #839. (estimate) | ~4.0 Hours | Completed |
+| **December 7, 2026** | **Chore/CI (Story 9.1.12, #694)**: mutation check on the changed lines of pull requests: script, workflow, tests, local proof, docs. (estimate) | ~2.0 Hours | Completed |
+| **December 7, 2026** | **Chore/Testing (#694)**: unit tests for the mutation gaps and the new ratchet. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Fix/Auth (#715, #845)**: analysis, red/green cycles, real-flow checks, docs. (estimate) | ~3.5 Hours | Completed |
+| **December 7, 2026** | **Fix/Auth (#715, #845)**: review fixes. (estimate) | ~2.0 Hours | Completed |
+| **December 7, 2026** | **Fix/Auth**: code field after sign-up removed, tests and docs. (estimate) | ~0.5 Hours | Completed |
+| **December 7, 2026** | **Bug / Docs (#791)**: one release script with a real dry run. (estimate) | ~0.5 Hours | Completed |
+| **December 7, 2026** | **Chore (#799)**: last pending song scenarios, bar-line rule, strict profiles. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Chore/Tests (#799)**: nine PDF export scenarios, sign-out cache fix, docs. (estimate) | ~1.0 Hours | Completed |
+| **December 7, 2026** | **Chore/Test (10.1.16, #799)**: song `@seed` step definitions, two seeder fixes, snapshot, verification on a separate local stack. (estimate) | ~2.5 Hours | Completed |
+| **December 7, 2026** | **Chore/Testing (10.1.16, #799)**: executable steps for 35 song scenarios, triage of three. (estimate) | ~2.0 Hours | Completed |
+| **December 7, 2026** | **Fix/Database (#813)**: grants for the view history, revoke of table rights outside row-level security, pgTAP, checks on several images. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Test/E2E (10.1, #838)**: prove 14 more @e2e scenarios, correct two scenario texts. (estimate) | ~2.0 Hours | Completed |
+| **December 7, 2026** | **Test/E2E (10.1, #838)**: prove 16 song scenarios, three CI contract scenarios, correct seven scenario texts. (estimate) | ~4.0 Hours | Completed |
+| **December 7, 2026** | **Fix/UI (#844)**: cause, three modals, tests, browser check and docs. (estimate) | ~1.0 Hours | Completed |
+| **December 7, 2026** | **UX copy (Story 4.6.9, #846)**: analysis of the status label, tests, 8-locale copy, docs. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Feature/Recording (Stories 3.6.12 and 4.6.10, #847, #848)**: database guards, singer notification, account menu, tests and docs. (estimate) | ~5.5 Hours | Completed |
+| **December 7, 2026** | **Feature/Recording (Story 4.6.11, #849)**: probe, playback logic, lists, tests and docs. (estimate) | ~4.0 Hours | Completed |
+| **December 7, 2026** | **Docs release (#852)**: reproduction, fix, contract test. (estimate) | ~0.5 Hours | Completed |
+| **December 7, 2026** | **Chore/Security (#863)**: isolation guard coverage, tests, live check. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Fix/CI (10.1, #869)**: reserve the Supabase ports, contract test. (estimate) | ~0.5 Hours | Completed |
+| **December 7, 2026** | **Feature/Recording (#880)**: warning, alias setting, tests and docs. (estimate) | ~1.5 Hours | Completed |
+| **December 7, 2026** | **Feature/Admin (Story 3.6.13, #887)**: database functions, page, tests and docs. (estimate) | ~2.5 Hours | Completed |
+| **December 8, 2026** | **Chore/Test (10.1.12, #732)**: one testing guide with contract tests, duplicate docs removed. (estimate) | ~1.5 Hours | Completed |
+| **December 8, 2026** | **Fix/Test (#877)**: local database check, setup script, tests and docs. (estimate) | ~1.0 Hours | Completed |
+| **December 8, 2026** | **Fix/Test (#878)**: tag distribution check, seeder fix and new snapshot. (estimate) | ~0.5 Hours | Completed |
+| **December 8, 2026** | **Test (#879)**: Background checks and their scenarios. (estimate) | ~0.5 Hours | Completed |
+| **December 8, 2026** | **Feature/Recording (Story 4.6.12, #892)**: database, dialog, e-mail, tests and docs. (estimate) | ~4.0 Hours | Completed |
+| **December 8, 2026** | **Chore/Test (10.1.18, #896)**: browser tests moved to `testing/e2e/`, paths, contracts and docs. (estimate) | ~1.0 Hours | Completed |
+| **December 8, 2026** | **Fix/Test (#898)**: smoke tests without a database, pull request guard, contract and docs. (estimate) | ~1.5 Hours | Completed |
+| **December 8, 2026** | **Chore (#903)**: behaviour names for the round-named test files, reference contract, corrected references and docs. (estimate) | ~1.0 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~489.55 Hours** | |

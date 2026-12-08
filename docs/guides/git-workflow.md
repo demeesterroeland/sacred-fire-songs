@@ -1,13 +1,17 @@
 # Git Workflow & Branching Guidelines: Sacred Fire Songs
 
-**Version:** 1.9
+**Version:** 1.13
 **Status:** Living Document
-**Date:** Nov 15, 2026
+**Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **1.13** | Dec 8, 2026 | Chore 10.1.19 (#903): the examples name the admin query test and the PR policy test where they are now. |
+| **1.12** | Dec 8, 2026 | The lists of required checks name `db` and `isolation`; the pre-merge checklist says which checks the local commands do not cover. |
+| **1.11** | Dec 6, 2026 | Chore 9.1 (#821): a new migration is followed by `npm run db:schema` (never a hand edit of `docs/design/db-schema.sql`); the pull request checklist names the regenerated file and the `db` job that checks it. |
+| **1.10** | Dec 5, 2026 | Issue #670: Step 5 and the docs-sync list: `/sync-artifacts` writes one session file under `docs/logbook/sessions/`, `/update-doc-changelog` writes a changelog fragment (no version bump on a work branch); the promotion starts with `npm run docs:release` on a `chore/docs-release-<date>` branch. |
 | **1.9** | Nov 15, 2026 | Back-merge after a hotfix (#608): a push to `main` runs the copy of `back-merge.yml` on `main`, so the workflow must be on `main` first; manual start with `gh workflow run`; the conflict comment lists the conflicting files; manual conflict procedure. |
 | **1.8** | Nov 5, 2026 | `back-merge.yml` opens the back-merge PR `main` → `develop` automatically after every push to `main`; conflicts get the `back-merge-conflict` label (Story 5.1.9). |
 | **1.7** | Nov 5, 2026 | Promotion via `scripts/cicd/develop2main.sh` (Story 5.1.8): PR `develop` → `main` with a merge commit, never `--admin`; replaces `preview2prod.sh`. CI and image delivery live in this repo, deployment (CD) does not. |
