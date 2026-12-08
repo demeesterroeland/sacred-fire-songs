@@ -2,14 +2,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { namesARound } from '../../../support/roundNames';
 
 // Layout contract tests for Epic 10.1, Chore 10.1.8 (#728):
 // - Every Playwright spec lives inside a product-domain subfolder `testing/e2e/tests/<domain>/`
-// - No spec filename refers to a release (`ux-v\d`), review round (`validation-\d`, `review-\d`), or `repro`
+// - No spec filename refers to a release (`ux-v2`), a review round (`validation-1`, `round-two`) or `repro`
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const E2E_TESTS_DIR = path.join(REPO_ROOT, 'testing/e2e/tests');
-const FORBIDDEN_NAME_RE = /ux-v\d|validation-\d|review-\d|repro/i;
 
 function walkFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -44,8 +44,8 @@ describe('Chore 10.1.8 (#728): E2E domain layout & behaviour naming', () => {
     expect(topLevelSpecs).toEqual([]);
   });
 
-  it('names every spec after behaviour, without ux-vN, validation-N, review-N, or repro', () => {
-    const offending = specPaths.filter((rel) => FORBIDDEN_NAME_RE.test(path.posix.basename(rel)));
+  it('names every spec after behaviour, without a release, review round or repro', () => {
+    const offending = specPaths.filter((rel) => namesARound(path.posix.basename(rel)));
     expect(offending).toEqual([]);
   });
 });

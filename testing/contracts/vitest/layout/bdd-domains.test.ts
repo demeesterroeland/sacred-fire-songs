@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { basename, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { namesARound } from '../../../support/roundNames';
 
 const REPO_ROOT = resolve(__dirname, '../../../..');
 
@@ -42,11 +43,36 @@ describe('Chore 10.1.9 (#729): BDD capability layout', () => {
         file.startsWith('testing/bdd/features/') ||
         file.startsWith('testing/bdd/steps/'),
     );
-    const invalid = bddFiles.filter((file) => {
-      const name = basename(file);
-      return /(?:ux-v\d|validation-\d|review-\d)/.test(name);
-    });
+    const invalid = bddFiles.filter((file) => namesARound(basename(file)));
 
     expect(invalid).toEqual([]);
+  });
+});
+
+describe('Chore 10.1.19 (#903): what counts as a release or review-round name', () => {
+  it.each([
+    'validation-1.feature',
+    'validation-round-one.feature',
+    'validation-round-two.steps.ts',
+    'round-two-layout.spec.ts',
+    'validationRound3Review.test.tsx',
+    'validationRound4.test.ts',
+    'ux-v2-header.spec.ts',
+    'review-2.feature',
+    'headerRepro.test.ts',
+  ])('refuses %s', (name) => {
+    expect(namesARound(name)).toBe(true);
+  });
+
+  it.each([
+    'suggest-song-link.feature',
+    'roundSongCount.test.ts',
+    'suggestionReview.test.ts',
+    'form-validation.spec.ts',
+    'a11y-audit.feature',
+    'reproducibleBuild.test.ts',
+    'playlistOneTimeLink.test.ts',
+  ])('accepts %s', (name) => {
+    expect(namesARound(name)).toBe(false);
   });
 });
