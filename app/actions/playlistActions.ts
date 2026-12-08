@@ -2,7 +2,8 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
-import { NEW_PLAYLIST_IS_PUBLIC, toIsPublic } from '@/lib/playlists/visibility';
+import { NEW_PLAYLIST_IS_PUBLIC } from '@/lib/playlists/visibility';
+import { insertPlaylist } from '@/lib/playlists/mutations';
 import { isSmartPlaylist } from '@/lib/playlists/smartPlaylists';
 import { uuid, playlistTitle, playlistDescription, safeParse } from '@/lib/validation/schemas';
 import { z } from 'zod';
@@ -41,11 +42,7 @@ export async function createPlaylist(
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Not authenticated' };
 
-    const { data, error } = await supabase
-        .from('playlists')
-        .insert({ owner_id: user.id, title: parsed.data, is_public: toIsPublic(isPublic) })
-        .select('id')
-        .maybeSingle();
+    const { data, error } = await insertPlaylist(supabase, { ownerId: user.id, title: parsed.data, isPublic });
 
     if (error) return { error: error.message };
     if (!data) return { error: 'Insert returned no data' };
