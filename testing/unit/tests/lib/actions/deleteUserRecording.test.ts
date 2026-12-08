@@ -10,6 +10,7 @@ const steps: string[] = [];
 const mockGetUser = vi.fn();
 const deleteResult = vi.fn();
 const filters = vi.fn();
+const selected = vi.fn();
 const removeFiles = vi.fn();
 
 vi.mock('@/lib/supabase/client', () => ({
@@ -22,7 +23,10 @@ vi.mock('@/lib/supabase/client', () => ({
             if (kind === 'delete') filters(column, value);
             return builder;
           },
-          select: () => builder,
+          select: (columns?: string) => {
+            if (kind === 'delete') selected(columns);
+            return builder;
+          },
           maybeSingle: async () => {
             if (kind === 'read') return { data: { user_id: OWNER, storage_path: STORED_PATH }, error: null };
             steps.push(`delete ${table}`);
@@ -64,6 +68,8 @@ describe('deleteUserRecording', () => {
 
     expect(steps).toEqual(['delete user_recordings', 'remove rehearsals']);
     expect(filters.mock.calls).toEqual([['id', 'rec-1'], ['user_id', OWNER]]);
+    // Only this column: members have no right to read every column of the table.
+    expect(selected.mock.calls).toEqual([['storage_path']]);
     expect(removeFiles).toHaveBeenCalledWith([STORED_PATH]);
   });
 
