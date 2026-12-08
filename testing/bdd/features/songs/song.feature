@@ -3,7 +3,7 @@
 #
 # Living Gherkin description of every song situation that the automated tests
 # exercise. Each scenario names the test that covers it (unit = vitest files in
-# testing/unit/tests; e2e = Playwright specs in e2e/tests;
+# testing/unit/tests; e2e = Playwright specs in testing/e2e/tests;
 # manual = docs/design/test-cases.md). The test database is seeded by
 # scripts/db/random-seeder.mjs, whose deterministic "anchor" songs are referenced
 # by title below; the seeder must keep producing every shape listed here.
@@ -54,6 +54,7 @@ Feature: Songs
       Then the title is "Morning Sunrise" and the author is "Shimshai"
       And the key is "C" and the capo is "2"
       And the cleaned content contains no "{key:" or "{capo:" directive
+      And the cleaned content still contains "{subtitle: Another song}"
       # Seeded as anchor "Morning Sunrise"
 
     @unit @chordProParsing
@@ -72,15 +73,17 @@ Feature: Songs
     @unit @chordProParsing
     Scenario: Chords written on the line above the lyrics (English)
       Given a song whose content has chord names such as "G", "D" and "C" aligned above lyric lines
-      And the content contains whitespace-only separator lines and "Page 1/2" markers
+      And the content contains whitespace-only separator lines and "Page 1/3" markers
       And a lyric line contains the curly apostrophe in "don’t"
       And the final stanza has a lyric line without a chord line above it
       When the content is converted to ChordPro
       Then the converted content contains "As I went [G]down in the river to pray"
       And the converted content contains "[D]Studying about that [G]good old way"
-      And the page marker "Page 1/2" is kept
+      And the converted content contains "don’t"
+      And the final stanza still starts with that lyric line, without chords
+      And the page marker "Page 1/3" is kept
       And the song counts as having chords
-      # Fixture DownToTheRiver-chordsOverLyrics.txt; seeded as anchor "Down to the River"
+      # Fixture DownToTheRiver-chordsOverLyrics.txt; a shorter version is seeded as anchor "Down to the River"
 
     @unit @chordProParsing
     Scenario: Chords above lyrics with complex chord names and accented Italian lyrics
@@ -99,6 +102,7 @@ Feature: Songs
       And tokens in parentheses and the "|" character are ignored
       When more than half of the tokens are chords
       Then the line is merged as chords into the lyric line below it
+      But a line with only "|", with one word between bars or with only half its tokens chords stays text
 
     @seed
     Scenario: Content shapes the seeder must keep producing
@@ -159,20 +163,21 @@ Feature: Songs
       And a Spotify embed iframe is shown
       And the YouTube, Spotify and SoundCloud buttons are present
       When the member plays the YouTube reference
-      Then the mini player shows the song title and "YouTube Reference"
-      And the source switcher lists YouTube and SoundCloud but Spotify has no mini player
+      Then the mini player shows the song title and "YouTube"
+      And the source switcher lists YouTube, SoundCloud and Spotify
+      And the mini player stays when Spotify is chosen
 
     @e2e @timeouts
     @scenario:song-youtube-spotify-but-no
     Scenario: A song with YouTube and Spotify but no SoundCloud
       Given a song with key "G", capo 0, a YouTube link and a Spotify link and no SoundCloud link
-      When the page loads while authentication is slow
-      Then the skeleton resolves after the guest fallback timeout and the song renders
+      When a signed-in member opens it while the profile lookup is slow
+      Then the skeleton resolves, the song renders and the member stays signed in
 
     @e2e @recording
     @scenario:song-listen-tab-only-exists-when
-    Scenario: The Listen tab only exists when the song has media
-      Given a song without any media link
+    Scenario: A member sees no Listen tab on a song without media or takes
+      Given a song without any media link or takes
       When a member opens the Practice drawer
       Then there is no "Listen" tab
       Given a song with at least one media link
@@ -265,10 +270,10 @@ Feature: Songs
       And a song without mappings has an empty category list
 
     @unit @filterConfig
-    Scenario: Category filter is OR, tag filter is AND
+    Scenario: The category filter takes any tag under its parent, the tag filter needs every tag
       Given songs with various tags
-      When filtering by two parent categories
-      Then songs in either parent match
+      When filtering by one parent category
+      Then every song with at least one tag under that parent matches, and no other song
       When filtering by two tag slugs
       Then only songs carrying both tags match
 
@@ -285,15 +290,15 @@ Feature: Songs
 
     @e2e @performance
     @scenario:song-filter-modal-offers-least-category
-    Scenario: The filter modal offers at least one category checkbox
+    Scenario: The filter modal offers at least one category tag
       When the search options modal is opened on /songs
-      Then the first checkbox can be toggled and the list refreshes within the performance budget
+      Then a tag button can be toggled and the list refreshes within the performance budget
 
     @seed
     Scenario: Tag distribution
       Then every non-artist subcategory is used by at least one song
       And songs carry between 1 and 5 tags, normally distributed around 3
-      And about one song in twenty carries no tag at all
+      And a few songs, at most about one in twenty, carry no tag at all
       And language tags include Spanish, English, Portuguese, Italian and Nahuatl content
 
   # ---------------------------------------------------------------------------
@@ -319,7 +324,7 @@ Feature: Songs
     @seed
     Scenario: Ownership spread
       Then songs are owned by the admin, the musician, the member and the gatekeeper accounts, and some songs have no owner
-      And about 15% of songs are private drafts
+      And about 15% of the randomly generated songs are private drafts
       # Anchors: "Eu sou Santa Maria" (member draft), "Wakan Tanka" (admin draft), "Grandmother's Song…" (gatekeeper), "Donne Ricche" / "Test Key Capo" / "Inan Tonanzin" (no owner)
 
     @manual @test-cases
@@ -347,7 +352,7 @@ Feature: Songs
       When the member re-opens the drawer
       Then the Record tab of the drawer shows the number "1"
       And the take can be played, downloaded as ".webm" and deleted
-      # The seeder keeps the newest song ("Morning Sunrise") free of recordings so the count is exactly 1
+      # The test moves the seeded takes of the first song aside while it runs, so the count is exactly 1
 
     @e2e @recording
     @scenario:song-uploading-audio-file-recording
@@ -363,9 +368,10 @@ Feature: Songs
       Then <outcome>
 
       Examples:
-        | action                                   | outcome                                             |
-        | a recording reaches 03:00                | it stops automatically                              |
-        | a file larger than 10 MB is uploaded     | the message "File size exceeds the 10 MB limit." is shown |
+        | action                                                        | outcome                                                         |
+        | a recording reaches 03:00                                     | it stops automatically                                          |
+        | a take recorded in the app that is larger than 10 MB is saved | the message "File size exceeds the 10 MB limit." is shown       |
+        | an audio file larger than 25 MB is chosen for upload          | the message "Audio file size exceeds the 25 MB limit." is shown |
 
     @e2e @recording
     @scenario:song-guest-cannot-record
@@ -382,7 +388,7 @@ Feature: Songs
 
     @seed
     Scenario: Recording distribution
-      Then about half of the songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
+      Then about half of the randomly generated songs have 2 to 5 takes, about 30% have exactly one and about 20% have none
       And recordings exist for the member, the admin, the musician and the gatekeeper
       And storage paths follow "<user id>/<version id>/<recording id>.<webm|wav>" with both extensions present
       And every recording has a position, a file size in bytes and a duration in seconds
@@ -391,7 +397,7 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Playlists and favorites
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/playlists/public-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-gatekeeper-curates-public-playlists-other
     Scenario: A gatekeeper curates public playlists of other users
@@ -402,7 +408,7 @@ Feature: Songs
       When the gatekeeper opens it
       Then "Playlist not found" is shown
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/playlists/public-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-member-can-view-but-not
     Scenario: A member can view but not curate an admin's public playlist
@@ -418,7 +424,7 @@ Feature: Songs
 
     @unit @schemas @playlistActions
     Scenario Outline: Playlist validation
-      When a playlist is saved with title "<title>" and a description of <description length> characters
+      When the title "<title>" and a description of <description length> characters are checked for a playlist
       Then the result is <result>
 
       Examples:
@@ -433,13 +439,11 @@ Feature: Songs
       Then "My Favorites", "My Songs", "My Drafts" and "My Recordings" are smart playlists
       And "my favorites" is not
 
-    @unit @queries @useGuestFavorites
-    Scenario: Favorites for members and guests
+    # A guest has no favorites: the heart opens the sign-in gate (auth/guest-gate.feature)
+    @unit @favorites
+    Scenario: A member's favorites are the songs in their own "My Favorites" playlist
       Given the member owns a playlist titled "My Favorites"
-      Then songs in it are mapped with isFavorite true
-      Given a guest
-      Then favorites are stored under the localStorage key "sfs_guest_favorites"
-      And toggling adds and removes ids, and corrupt JSON yields an empty list
+      Then the songs in it, and no one else's, are the member's favorites
 
     @seed
     Scenario: Seeded playlists
@@ -452,7 +456,7 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Search, sorting, pagination and performance
 
-    @unit @songUtils
+    @unit @filterConfig
     Scenario Outline: Filtering songs by text
       Given the songs "Grandmother Earth" (Traditional, Am), "Aguita de la Vida" (Danit, Em) and "Pachamama" (Medicine Family, G)
       When the search text is "<query>"
@@ -469,8 +473,10 @@ Feature: Songs
     @unit @filterConfig
     Scenario: Search matches title, author, content, category and parent category, ignoring accents
       Given the song "Espíritu del agua"
+      And it is by "Ángel Ríos", with the lyric "Corazón del río", in the category "Sanación" under "Tradición"
       When the search text is "espiritu"
       Then the song matches
+      And the searches "angel", "corazon", "sanacion" and "tradicion" each find it
 
     @manual @test-cases
     Scenario: Accented titles render and search correctly
@@ -483,7 +489,7 @@ Feature: Songs
     @scenario:song-search-feedback
     Scenario: Search feedback
       When "vuela" is typed into the search box
-      Then a spinner appears after the debounce and the list dims while loading
+      Then a spinner shows and the list dims during the typing pause, and both stop when the search is applied
       When "NonExistentSongName123" is typed
       Then "No songs found" is shown and the URL carries "search=NonExistentSongName123"
 
@@ -495,15 +501,18 @@ Feature: Songs
       # Anchor "Test Song" guarantees at least one hit
 
     @unit @serverQueries
-    Scenario: Default ordering and pagination
-      Then songs are ordered by created_at descending, then id descending
-      And pages contain 20 songs using a keyset cursor
+    Scenario: The whole song list is loaded, newest first
+      Given more songs than one database request returns, several of them created at the same moment
+      When the song list is loaded, for the server page and again in the browser
+      Then every song is in the list
+      And songs are ordered by created_at descending, then id descending
+      # This is the order of the loaded list; the page then sorts by title unless another sort is chosen
       # The seeder spreads created_at over 400 days, with the anchors as the newest songs
 
     @e2e @performance
     @scenario:song-page-load-budgets
     Scenario Outline: Page load budgets
-      Given the database holds <songs> songs
+      Given the database holds at least <songs> songs
       When "<page>" is loaded
       Then DOMContentLoaded is under <dcl> ms, load under <load> ms and first contentful paint under <fcp> ms
 
@@ -511,13 +520,10 @@ Feature: Songs
         | songs   | page            | dcl  | load | fcp  |
         | 80      | /songs          | 2000 | 3000 | 1000 |
         | 80      | /songs/[id]     | 2000 | 3000 | 1000 |
-        | 500     | /songs          | 3000 | 5000 | 2000 |
-        | 1000    | /songs          | 5000 | 8000 | 3000 |
-      # E2E_RANDOM_SONGS_COUNT controls the seeded count
 
     @seed
     Scenario: Search edge cases the seeder provides
-      Then there are titles that differ only by an accent ("Agüita que Vienes" vs "Aguita de la Vida")
+      Then there are titles whose first words differ only by an accent ("Agüita que Vienes" vs "Aguita de la Vida")
       And a title longer than 100 characters containing an apostrophe and an emoji
       And titles containing "Pachamama" both alone and inside longer titles
       And content in Spanish, English, Portuguese, Italian, Nahuatl and Lakota

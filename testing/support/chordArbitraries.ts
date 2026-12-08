@@ -13,7 +13,7 @@ function envInteger(name: string, fallback: number, min: number): number {
 }
 
 /**
- * Fixed seed and bounded runs, so CI is deterministic; `FC_SEED` and `FC_NUM_RUNS` override them (testing/README.md).
+ * Fixed seed and bounded runs, so CI is deterministic; `FC_SEED` and `FC_NUM_RUNS` override them (testing/test-rules.md).
  * On failure fast-check prints the seed, the path and the shrunk counterexample; replay it by passing that `seed` and
  * `path` to `fc.assert`.
  */

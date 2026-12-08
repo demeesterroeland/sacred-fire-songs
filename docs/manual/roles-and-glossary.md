@@ -1,11 +1,15 @@
 # Roles & Glossary (draft)
 
-**Version:** 0.14 | **Date:** Nov 23, 2026
+**Version:** 0.18 | **Date:** Dec 7, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.18 | Dec 7, 2026 | Roles: the admin portal has a list of singer invitations (#887). |
+| 0.17 | Dec 7, 2026 | The glossary entry for the singer of a recording is now "Who is singing?" (#846). |
+| 0.16 | Dec 6, 2026 | Glossary **Artist**: the artist filter ignores accents, artist categories do not; an edit does not yet unlink a removed or renamed artist's category (#803). |
+| 0.15 | Dec 6, 2026 | Glossary: **Artist** (one per name, ignoring capitals and spacing but not accents) and how a song's artists live in `original_author`, `authors` and the artist categories (#751). |
 | 0.14 | Nov 23, 2026 | Roles: Musician / Expert is a role, not a profile setting; Transpose is for musician, expert and admin only (not members or gatekeepers); rows not built yet are marked planned (#642 follow-up). |
 | 0.13 | Nov 13, 2026 | Glossary: **Private** replaces Draft for a non-public song (#564); **No artist** distinguishes a missing author from an author entered as Traditional (#565). |
 | 0.12 | Nov 13, 2026 | Transpose is in the song page toolbar, right after the Chords switch, and shows only while chords are on (no longer in the ⋮ menu; UX v3, #566). |
@@ -39,7 +43,7 @@
 | Link a duplicate song as a version of another song (song page → ⋮ → **Link as a version of…**; both songs public or both private) | — | — | — | ✅ own songs only (source and target) | ✅ any song |
 | Edit details & links of any song | — | — | — | planned | ✅ |
 | Flag songs, merge duplicates, feature playlists | — | — | — | planned | planned |
-| Admin portal: users overview (view only), catalog edits | — | — | — | — | ✅ |
+| Admin portal: users overview (view only), singer invitations, catalog edits | — | — | — | — | ✅ |
 | Invite, suspend, change the role of users | — | — | — | — | planned |
 
 ## Glossary

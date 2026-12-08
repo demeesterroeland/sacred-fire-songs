@@ -5,10 +5,10 @@ import { REPO_ROOT, readRepoFile, repoFileExists } from '../../../support/workfl
 
 // Story 10.1.14 (#797): pull requests run only the `@smoke` tests. So that the
 // smoke set cannot shrink silently, every Playwright spec file has at least one
-// `@smoke` test or is listed on purpose in e2e/nightly-only.txt (full run only).
-const LIST = 'e2e/nightly-only.txt';
+// `@smoke` test or is listed on purpose in testing/e2e/nightly-only.txt (full run only).
+const LIST = 'testing/e2e/nightly-only.txt';
 
-function specFiles(dir = 'e2e'): string[] {
+function specFiles(dir = 'testing/e2e'): string[] {
   return readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const rel = `${dir}/${entry.name}`;
     if (entry.isDirectory()) return specFiles(rel);

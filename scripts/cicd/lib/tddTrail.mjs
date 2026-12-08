@@ -11,7 +11,7 @@
  * PRs that touch no application code, and PRs whose body has a `TDD: exempt – <reason>` line.
  *
  * Used by .github/workflows/pr-lint.yml (CLI below) and tested by
- * testing/unit/tests/ci/tddTrail.test.ts and testing/bdd/features/gitflow-cicd.feature.
+ * testing/contracts/vitest/ci/tddTrail.test.ts and testing/bdd/features/cicd/gitflow-cicd.feature.
  *
  * CLI: PR_HEAD=… PR_BODY=… PR_NUMBER=… GITHUB_REPOSITORY=… GH_TOKEN=… node scripts/cicd/lib/tddTrail.mjs
  *      always exits 0. File names and commit subjects come from `gh api`.

@@ -101,7 +101,7 @@ Then('it counts palette classes in app\\/, components\\/ and lib\\/', function (
 });
 
 // Story 6.1.35 (#485), group 7 — testing/bdd/features/songs/sober-song-form.feature. The rendered buttons are covered in
-// testing/unit/tests/design/soberSongForm.test.tsx.
+// testing/unit/tests/lib/design/soberSongForm.test.tsx.
 Given('the song form source', function () {});
 
 Then('Publish Song is the single accent button and Save as private is a neutral outline button', function () {

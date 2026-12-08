@@ -4,8 +4,8 @@
 -- GENERATED FILE – do not edit by hand. Regenerate with:
 --   npm run seed:generate            (or: node scripts/db/export-random-seed.mjs 200)
 -- Source generator: scripts/db/random-seeder.mjs (20 deterministic anchor songs +
--- randomized songs covering every shape in docs/testing/song.feature).
--- Generated: 2026-10-30T12:55:27.964Z
+-- randomized songs covering every shape in testing/bdd/features/songs/song.feature).
+-- Generated: 2026-12-08T01:04:59.799Z
 --
 -- Depends on 01_auth_users.sql + 02_profiles.sql (owner ids) and the category
 -- taxonomy created by the migrations. Timestamps are relative to now() so the
@@ -14,213 +14,213 @@
 
 -- Compositions (200)
 INSERT INTO public.compositions (id, title, original_author, is_public, owner_id, has_chords, has_melody, created_at) VALUES
-  ('43f033ce-9715-4346-9ac1-1a55182ae6f3', 'Morning Sunrise', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '0 seconds'),
-  ('2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'Danza del Cielo Curandero', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '60 seconds'),
-  ('379a01a8-552c-4688-8afc-dfe44591bb9e', 'Down to the River', 'Traditional (Spiritual)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '120 seconds'),
-  ('8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'Donne Ricche', 'Nico Pérez & Fiona Helmer', true, NULL, true, false, now() - interval '180 seconds'),
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'Agüita que Vienes', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '240 seconds'),
-  ('ca7bba27-3b15-4eaa-87a3-20def74c53af', 'Aguita de la Vida', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '300 seconds'),
-  ('f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'Pachamama', 'Medicine Family', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '360 seconds'),
-  ('32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'Espíritu del agua', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '420 seconds'),
-  ('edef27fa-a31f-4720-a66f-4890a2582898', 'Grandmother Earth', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '480 seconds'),
-  ('969080b6-f4d5-44e9-b236-47a46b949f30', 'Test Song', 'Test Author', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '540 seconds'),
-  ('79c94128-bb8d-46af-b175-260729e5003a', 'Test Key Capo', 'Tester', true, NULL, true, false, now() - interval '600 seconds'),
-  ('7acc5907-3a0f-4f44-99c8-8de986b11aba', 'Canto Sem Fim', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '660 seconds'),
-  ('6f06959c-c905-4afb-a53e-810b8b1892eb', 'Eu sou Santa Maria', 'traditional', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '720 seconds'),
-  ('49c9d8e2-9c14-4a02-87bb-c82ac8cb6c64', 'Luz Divina', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, false, now() - interval '780 seconds'),
-  ('22c8c970-c28c-4631-bf0c-db00a5af2a61', 'Silent Prayer', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '840 seconds'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊', 'Ayla Nereo, Danit / Shimshai and Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '900 seconds'),
-  ('67d245f7-6115-4abd-a3d5-00a251e41406', 'Inan Tonanzin', 'Traditional (Nahuatl)', true, NULL, true, false, now() - interval '960 seconds'),
-  ('5de03246-cbfc-454e-ab0e-24cc3bea5366', 'Wakan Tanka', 'Herbert  Quinteros', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '1020 seconds'),
-  ('37951bb6-96cc-4907-a6a8-516ba082c510', 'Mother I Feel You', 'shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '1080 seconds'),
-  ('3cabe193-ac88-4619-9bab-28d29bb7afe7', 'Hey Yamayo', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '1140 seconds'),
-  ('13fecd65-baf1-466e-b21f-05a93381b792', 'Canção do Tierra Profundo', 'Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '129148 seconds'),
-  ('633ab28e-1c3e-4129-a73a-87a5d699757c', 'Canção do Pachamama', 'Xavier Rudd and Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '270002 seconds'),
-  ('8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'Camino del Fuego', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '513509 seconds'),
-  ('1bc8e66f-0e98-416b-8f3f-23fc4d85249a', 'Ecos del River Bendita', 'Santo Daime', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '783135 seconds'),
-  ('40beb410-d7c6-4338-bd47-b58782136aa9', 'Ecos del Fuego', 'Fiona Helmer and Nina and Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '842809 seconds'),
-  ('56861db8-04f8-4927-a998-9c7882bd8e70', 'Rezo al Águila 🔥', 'Ayla Nereo', true, NULL, true, true, now() - interval '864850 seconds'),
-  ('1e851fd3-9d3f-42e0-bc68-3f67f2720497', 'Sinfonía del Piedra', 'Ayla Schafer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '994236 seconds'),
-  ('e877a416-3872-44be-9433-09a1dc19adea', 'Luz de la Pachamama 🔥', 'Santo  Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '1075658 seconds'),
-  ('cf03f60f-04e4-4173-90d8-b28d906c6e15', 'Viento del Sol Profundo', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '1386059 seconds'),
-  ('1052941c-4c43-433e-a45d-adc38316e546', 'Abuelo River Limpio', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '1845871 seconds'),
-  ('603e1e70-86d8-46ce-a216-3257272eff78', 'Cura de la Selva', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '2012618 seconds'),
-  ('fe09b341-733c-494d-9539-f5a4f9e69d8a', 'Llamado del River Eterno', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '2258757 seconds'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'Hino da Piedra Curandero', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '2497875 seconds'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'Canto al Selva', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '2608635 seconds'),
-  ('392172ef-772b-456e-a10f-31c5308ca70f', 'Cura de la Montaña', '  Peia ', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '2872845 seconds'),
-  ('0675386e-2910-4426-88b5-67478c482d51', 'Ecos del Colibrí', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '2875335 seconds'),
-  ('dbe93605-454c-4cbd-919e-6409d2ed99fc', 'Luz de la Mar Eterno', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '3250028 seconds'),
-  ('a4a6304d-33a3-439d-abd6-5f5772c32bb6', 'Espíritu de la Corazón Eterno', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '3350413 seconds'),
-  ('23875ed5-ac16-4f10-9456-8aa83086f7a2', 'Pájaro Tierra', 'diego palma', true, NULL, false, false, now() - interval '3401903 seconds'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'Voz del River Verde', 'Herbert Quinteros & Dario Hampi Pakari', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '3841720 seconds'),
-  ('4fc29da7-8a77-429f-836e-74ad9105039d', 'Danza del Colibrí Ancestral', NULL, false, NULL, true, false, now() - interval '3862959 seconds'),
-  ('7a80f369-7869-4a99-a1c2-310a018bbf5d', 'Espíritu de la Fuego Cósmico', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '4054619 seconds'),
-  ('b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'Espíritu de la Mar Cielo', 'Fiona Helmer', true, NULL, true, false, now() - interval '4422701 seconds'),
-  ('ac85d56d-654c-4176-b82f-4dee0ee9bdc7', 'Song of the Mountain Puro', 'alain merens', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '4609007 seconds'),
-  ('2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'Abuelo Corazón Cielo', 'nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '5110464 seconds'),
-  ('a5a6f117-9f20-450b-bf1c-c4084567561e', 'Hino da River Eterno', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '5202131 seconds'),
-  ('ee78e39f-2d1b-430b-8ef5-5f534b3f6548', 'Cura de la Bosque', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '5232663 seconds'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'Abuelo Medicina', 'Peia / Herbert Quinteros, Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '5376799 seconds'),
-  ('bec259ff-9567-4b94-8a23-1c6c23199eeb', 'Espíritu de la Piedra Amor', 'Fiona Helmer', true, NULL, true, true, now() - interval '5513482 seconds'),
-  ('2768179a-5375-44da-864a-0ea22c25982f', 'Fuerza de la Floresta Sagrado', 'Ayla Nereo &amp; Alain Merens', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '5623780 seconds');
+  ('b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'Morning Sunrise', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '0 seconds'),
+  ('cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'Danza del Cielo Curandero', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '60 seconds'),
+  ('5424ef8e-16cf-455f-9476-5579c6c138a6', 'Down to the River', 'Traditional (Spiritual)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '120 seconds'),
+  ('86226484-e557-4270-953d-a525050afee7', 'Donne Ricche', 'Nico Pérez & Fiona Helmer', true, NULL, true, false, now() - interval '180 seconds'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'Agüita que Vienes', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '240 seconds'),
+  ('638bd7bb-9d6b-49f7-932b-b3e64aad84f9', 'Aguita de la Vida', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '300 seconds'),
+  ('a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'Pachamama', 'Medicine Family', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '360 seconds'),
+  ('a9fd7a37-7423-442e-9e95-e73480a80b9e', 'Espíritu del agua', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '420 seconds'),
+  ('4b60dba6-1dc6-4ab7-a009-f6bec29cf738', 'Grandmother Earth', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '480 seconds'),
+  ('c49dd018-d24e-45df-8bd0-d3b4ec20e75a', 'Test Song', 'Test Author', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '540 seconds'),
+  ('26ed4a25-4cda-45c0-82ff-75e3995ced7c', 'Test Key Capo', 'Tester', true, NULL, true, false, now() - interval '600 seconds'),
+  ('8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'Canto Sem Fim', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '660 seconds'),
+  ('3712fcf8-6abc-440c-a438-4d535704fec5', 'Eu sou Santa Maria', 'traditional', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '720 seconds'),
+  ('49e1c33d-373d-4b05-96ed-ae11fc5a2a0c', 'Luz Divina', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, false, now() - interval '780 seconds'),
+  ('12ba6ce4-309a-4962-98af-fa3fc470b3a0', 'Silent Prayer', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '840 seconds'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊', 'Ayla Nereo, Danit / Shimshai and Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '900 seconds'),
+  ('c294829f-03fe-401f-bc38-30641f1f1a46', 'Inan Tonanzin', 'Traditional (Nahuatl)', true, NULL, true, false, now() - interval '960 seconds'),
+  ('9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', 'Wakan Tanka', 'Herbert  Quinteros', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '1020 seconds'),
+  ('5d894c26-6998-4a00-abef-1c8ae4903b1f', 'Mother I Feel You', 'shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '1080 seconds'),
+  ('db824ba2-2817-4def-949f-d046adb68d1f', 'Hey Yamayo', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '1140 seconds'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'Abuelo Floresta (Abuelita Colibrí version, as sung at the long night ceremony)', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '226377 seconds'),
+  ('2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'Rezo al Estrella', 'Nico Pérez', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '462194 seconds'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'Ecos del Jaguar', '  Xavier Rudd ', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '566479 seconds'),
+  ('ebecb3dc-8080-489f-a878-456d6455a305', 'Guardián del Mar Universal', 'Cari El', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '905687 seconds'),
+  ('18a17635-b610-482b-9a73-012815604744', 'Canto al Águila', 'Diego Palma', true, NULL, true, true, now() - interval '930979 seconds'),
+  ('c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'Espíritu de la Estrella Eterno', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '950023 seconds'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'Abuelita Cielo Eterno', 'Ayla Nereo', false, NULL, true, true, now() - interval '951581 seconds'),
+  ('f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'Llamado del Pachamama Cielo', 'Danit', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '1110994 seconds'),
+  ('c0493086-044a-44c6-9dd9-cd016e99e477', 'Ecos del River', '', true, NULL, true, true, now() - interval '1339236 seconds'),
+  ('af5974b5-b6a1-4670-ae9f-b09fbc381c3e', 'Latido de la Cóndor', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '1564387 seconds'),
+  ('c77db835-fd2b-4027-89a5-afe3338d2736', 'Ecos del Colibrí Divino', 'Herbert  Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '1643015 seconds'),
+  ('32eb8fc9-e55a-47ac-a386-dfae43858698', 'Viento del Montaña', 'Ayla Schafer', true, NULL, true, true, now() - interval '1771796 seconds'),
+  ('9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'Canção do Corazón', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '1964566 seconds'),
+  ('c0c777b1-ead8-4235-92d1-790f9ca052a2', 'Abuelita Águila Cielo', NULL, false, NULL, true, false, now() - interval '2035253 seconds'),
+  ('385848fc-5c29-4466-bc25-ebe7af50468d', 'Guardián del Fuego', 'Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '2352328 seconds'),
+  ('a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'Canto al Floresta Verde', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '2787096 seconds'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'Abuelita Tierra (Latido de la Medicina version, as sung at the long night ceremony)', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', false, false, now() - interval '2898986 seconds'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'Canto al Agua Cósmico', 'Traditional (Camino Rojo) &amp; Traditional and Shimshai', true, NULL, true, true, now() - interval '3039057 seconds'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'Sinfonía del Flor Profundo', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '3122823 seconds'),
+  ('0dd49b2d-940d-4042-b571-6b0d033f87b9', 'Fuerza de la Luna', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '3189483 seconds'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'Luz de la Cielo Eterno', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '3214031 seconds'),
+  ('09fcf131-53d1-4411-93d2-5c3ac161e329', 'Song of the Águila', 'Ayla Schafer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '3260020 seconds'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'Canto al Pachamama Ancestral', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '3411511 seconds'),
+  ('a96a5657-2e24-4c33-b818-f8f6866060ec', 'Latido de la Luna Universal', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '3845447 seconds'),
+  ('ec13af7a-3546-45c5-a19a-ab5421f28a89', 'Voz del Lluvia', 'Traditional  (Umbanda)', true, NULL, true, false, now() - interval '3846475 seconds'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'Abuelita Jaguar Sagrado', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '4584108 seconds'),
+  ('e39f30c8-b997-4d29-9b91-00342b0b6571', 'Latido de la Floresta', 'Curawaka', true, NULL, true, true, now() - interval '4673390 seconds'),
+  ('7f682fa0-c134-4eed-b3c4-22d630ed992d', 'Viento del Bosque Viejo', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '4917332 seconds'),
+  ('f9a115da-3682-43b0-9697-c75ae7d70856', 'Latido de la Medicina', 'Ayla Nereo', true, NULL, true, false, now() - interval '5184721 seconds'),
+  ('b5af37b4-d0f3-4786-b05a-682d68588578', 'Song of the Bosque', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '5684858 seconds');
 INSERT INTO public.compositions (id, title, original_author, is_public, owner_id, has_chords, has_melody, created_at) VALUES
-  ('66660130-1330-43d0-a53d-ba46d53bf3cd', 'Llamado del Flor', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '5624441 seconds'),
-  ('71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'Danza del Agua Verde', 'Santo Daime', false, NULL, true, true, now() - interval '5848342 seconds'),
-  ('a19045c6-158c-4f55-8337-c634bff48f7f', 'Canção do Estrella', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '6641446 seconds'),
-  ('172ae043-f763-4708-b4be-2aa7c239b74c', 'Viento del River Profundo', 'Traditional', true, NULL, false, true, now() - interval '6919200 seconds'),
-  ('ab02b3b9-1cee-4eef-b76e-513211075d31', 'Llamado del Colibrí Brillante', 'Alonso del Río', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '6947818 seconds'),
-  ('1d7ee9ff-50ee-499d-a1ff-4e77fce6719c', 'Abuelita Cóndor Divino', 'Dario Hampi Pakari', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '7068297 seconds'),
-  ('a783662c-ac44-4165-979e-52f04722ea60', 'Guardián del Floresta Sagrada', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '7130295 seconds'),
-  ('a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'Cura de la Floresta', 'Dario Hampi Pakari', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '7310471 seconds'),
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'Espíritu de la Medicina Cósmico 🔥', 'Fiona Helmer', false, NULL, true, true, now() - interval '7644007 seconds'),
-  ('9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'Voz del Estrella', 'Ayla Nereo', true, NULL, true, true, now() - interval '7821637 seconds'),
-  ('a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'Song of the Colibrí Brillante', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '7885495 seconds'),
-  ('d17e8406-5a6a-444f-a73b-73f4e47c04a0', 'Grandmother''s Ecos del Bosque Verde', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '7897273 seconds'),
-  ('abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'Voz del Flor', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '8033852 seconds'),
-  ('83f7e119-3c33-4422-be56-d23afa1ef3fc', 'Canto al Sol', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '8327961 seconds'),
-  ('21d6fd83-f41a-4346-aae0-2065afb482da', 'Voz del Colibrí', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '8587221 seconds'),
-  ('737c7840-44d5-4434-a57f-8c7e121e07ba', 'Espíritu de la River', 'Dario Hampi Pakari', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '8883016 seconds'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'Voz del Pachamama Amor', 'Traditional &amp; Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '8956649 seconds'),
-  ('a91d15b0-7db6-4f69-9f7e-5484e4a66fbe', 'Sinfonía del Jaguar Bendita', 'Nina', true, NULL, true, true, now() - interval '9374199 seconds'),
-  ('6291e88d-8086-4532-8335-2676400c43b7', 'Guardián del Estrella', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '9630966 seconds'),
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'Espíritu de la River Amor', 'Cari  El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '10093241 seconds'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'Danza del Corazón Viejo', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '10471921 seconds'),
-  ('59d20e92-bfbe-440c-adc9-040e250e295f', 'Fuerza de la Piedra Viejo', 'Santo  Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '10744869 seconds'),
-  ('85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'Latido de la Floresta Cósmico', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '10771504 seconds'),
-  ('67ccd286-69e1-4d20-af94-607f852c245e', 'Llamado del Colibrí Sagrado', '  Curawaka ', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', false, false, now() - interval '11065714 seconds'),
-  ('a11f10ef-6268-4134-9160-fdf029962b3a', 'Danza del Flor Profundo', 'Fiona Helmer', true, NULL, true, true, now() - interval '11074617 seconds'),
-  ('cc5670c9-3c55-4bb7-84bc-0b9938b38e89', 'Latido de la Flor Cielo', 'Curawaka', false, NULL, true, false, now() - interval '11177468 seconds'),
-  ('f804949e-cc34-4f4e-b95d-3170aa63af64', 'Pájaro Estrella Cósmico', 'Santo Daime', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '11385886 seconds'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'Song of the Águila Brillante', 'Danit &amp; Ayla Schafer / Xavier Rudd', true, NULL, true, true, now() - interval '11486715 seconds'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'Camino del Floresta Limpio', 'Traditional &amp; Alonso del Río', true, NULL, true, true, now() - interval '11634673 seconds'),
-  ('e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'Danza del Montaña Sagrada', 'Herbert Quinteros', true, NULL, true, true, now() - interval '11723005 seconds'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'Cura de la Vida Brillante', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '11776909 seconds'),
-  ('bece6763-f91c-4387-9918-20099435ad08', 'Sinfonía del Colibrí', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '12252098 seconds'),
-  ('41ebc62c-46c4-42e1-a763-b78e856e8eec', 'Song of the Lluvia', 'Curawaka', true, NULL, true, true, now() - interval '12306389 seconds'),
-  ('59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'Ecos del Cielo Universal', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '12493399 seconds'),
-  ('32ab30df-f824-4251-8331-37657436c7c9', 'Canto al Mountain Viejo', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '12659743 seconds'),
-  ('9bcf584e-cf95-4cfd-994d-af3ed7cab146', 'Espíritu de la River', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '12830741 seconds'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'Fuerza de la Estrella Curandero', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '13680689 seconds'),
-  ('c4999f38-543a-4397-93e9-4a1b665f8e6a', 'Abuelita Fuego Verde', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '13705609 seconds'),
-  ('b129b2b6-db71-4735-aa70-42c1daba3445', 'Voz del Tierra Eterno', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '13781872 seconds'),
-  ('059d201a-7b0d-4079-875d-e0674f93901d', 'Viento del Vida Profundo', '  Curawaka ', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '14142193 seconds'),
-  ('d7ecf51d-0677-4a78-b007-9da39585392a', 'Camino del Estrella', NULL, false, NULL, false, true, now() - interval '14426695 seconds'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'Canção do Estrella Divino', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '14486546 seconds'),
-  ('c3dc3ade-3247-491d-bbb9-501ec297b64e', 'Camino del Estrella', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '14540204 seconds'),
-  ('62146eaf-eec7-4991-b592-3591a813e026', 'Viento del Lluvia Divino', 'Alain Merens', true, NULL, false, true, now() - interval '14740208 seconds'),
-  ('f23b3091-9817-4ae4-a30c-eff186bcc760', 'Canção do Colibrí', 'Traditional', true, NULL, false, true, now() - interval '14783800 seconds'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'Guardián del Corazón Universal', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '15317426 seconds'),
-  ('a5352c63-7341-4406-820d-795dd5c5d97d', 'Rezo al Mountain Viejo', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '15417781 seconds'),
-  ('97bedd7b-5f8a-4b79-8651-4728754d21d4', 'Voz del Medicina Sagrada', 'Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '15425245 seconds'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'Espíritu de la Águila Cósmico', 'Nina &amp; Traditional (Camino Rojo)', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '15546869 seconds'),
-  ('b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'Latido de la River', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '15628508 seconds');
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'Song of the Montaña Curandero', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '5892057 seconds'),
+  ('24dc5b31-d81b-4b76-8c11-30638d879d78', 'Voz del Jaguar', 'Ayla Schafer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '6256640 seconds'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'Luz de la Vida', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '6349181 seconds'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'Luz de la Vida', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '6454241 seconds'),
+  ('409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'Canção do Cielo Amor', NULL, true, NULL, true, true, now() - interval '6566507 seconds'),
+  ('3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'Canção do Colibrí Puro', NULL, false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '6648112 seconds'),
+  ('56fb01d0-b60c-45f7-9cc7-2820c315ab45', 'Hino da Pachamama', 'Nina', true, NULL, true, true, now() - interval '7224100 seconds'),
+  ('6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'Fuerza de la Mar', 'Ayla Nereo', true, NULL, true, true, now() - interval '7344780 seconds'),
+  ('f0097007-d4c1-4a61-8001-2bfc47cc68e7', 'Sinfonía del Cóndor Gratitud', 'Diego Palma', true, NULL, true, true, now() - interval '7451408 seconds'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'Fuerza de la Cóndor Limpio', 'Curawaka', true, NULL, true, true, now() - interval '7591865 seconds'),
+  ('69200177-3458-46d9-af14-1ee385af572e', 'Fuerza de la River Curandero', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '7694512 seconds'),
+  ('50dac610-dcd1-4cd4-b99d-f597ae0f261b', 'Sinfonía del Mar', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '7893597 seconds'),
+  ('003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'Prayer for the Selva', '  Herbert Quinteros ', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '7942171 seconds'),
+  ('e3a30281-055d-44db-8b70-6a02d3630d74', 'Canto al Cielo Viejo', 'Alonso del Río', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '7966263 seconds'),
+  ('3cda0c3b-365d-4724-9b41-f2413cbd6934', 'Ecos del Cielo', 'Alain Merens, Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '8192824 seconds'),
+  ('c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'Abuelita River Bendita', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '8504839 seconds'),
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'Danza del Floresta Sagrada', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '8745082 seconds'),
+  ('a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'Luz de la Flor Viejo', 'Curawaka', true, NULL, true, true, now() - interval '9210966 seconds'),
+  ('d805b164-d49a-480a-b952-b9d4aa45d8e4', 'Canto al Lluvia Amor', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '9305624 seconds'),
+  ('4868a026-65f2-4603-9899-fc38f0726916', 'Hino da Cóndor Limpio', NULL, false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '9311342 seconds'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'Pájaro Piedra', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '9520926 seconds'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'Abuelo Luna', 'Alonso del Río', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '10292187 seconds'),
+  ('d3942da0-ff55-4a83-b6bb-242bfb721a22', 'Pájaro Fuego Curandero', 'Nina', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '10444824 seconds'),
+  ('4f236aa8-e40b-4e59-8fb2-2623ecaa188d', 'Abuelita Medicina Divino', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '10593773 seconds'),
+  ('703ac66e-663b-4e7b-a3f0-ff6e3427b389', 'Sinfonía del Floresta Ancestral', 'Alain Merens', false, NULL, true, false, now() - interval '10616276 seconds'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'Pájaro Sol Viejo', 'Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '10951223 seconds'),
+  ('46c350cd-1f98-494c-ae46-5a4d9c4c365f', 'Fuerza de la Corazón', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '11003063 seconds'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'Prayer for the Sol', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '11457970 seconds'),
+  ('8c955cec-dbaf-4c57-ac84-56c7107a478f', 'Danza del Jaguar', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '12046879 seconds'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'Grandmother''s Danza del Agua Eterno', 'Traditional and Dario Hampi Pakari', true, NULL, true, false, now() - interval '12319519 seconds'),
+  ('96fc25d7-7572-4231-af38-cab23674b088', 'Voz del Montaña', 'Shimshai', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '12341030 seconds'),
+  ('d9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'Espíritu de la Mar', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '12423521 seconds'),
+  ('65ea859b-1890-4439-808d-13fe323958a8', 'Sinfonía del Cielo Ancestral', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '13055098 seconds'),
+  ('8ed581ba-ac47-4562-94e5-c8503d454b58', 'Fuerza de la Corazón Cósmico', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '13076330 seconds'),
+  ('bf1e36f3-095f-4219-aa76-ff78fa9069d8', 'Luz de la River Brillante', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '13080642 seconds'),
+  ('3c778757-4d30-463b-8c17-eb79a8e67a19', 'Rezo al Montaña', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '13269848 seconds'),
+  ('ed8f2066-e93b-4af5-8a5a-be2d81a3423a', 'Cura de la Floresta Sagrada', '', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '13445987 seconds'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'Cura de la Piedra', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '13499549 seconds'),
+  ('61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'Hino da Vida', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '13595011 seconds'),
+  ('284751c4-ad41-4979-b069-9f20fbebd61e', 'Danza del Luna', 'Traditional (Camino Rojo)', true, NULL, true, true, now() - interval '13620116 seconds'),
+  ('31fadf73-979e-449b-b6dc-7f971e007b3a', 'Luz de la Luna Viejo', 'Shimshai', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '13705120 seconds'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'Latido de la Luna', 'Alain Merens and Alonso del Río / Cari El', true, NULL, true, true, now() - interval '13761310 seconds'),
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'Rezo al Agua', 'Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '13977159 seconds'),
+  ('1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'Latido de la Flor Brillante', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '14022087 seconds'),
+  ('0c13cc44-fd05-44c4-982e-9d833d7e544b', 'Camino del Mountain', 'Shimshai and Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', false, true, now() - interval '14172484 seconds'),
+  ('74b486a9-3f19-427d-9da6-b4dd789dca26', 'Song of the Jaguar', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '14414878 seconds'),
+  ('b83f16c5-91fc-476d-8c4b-d557eb75b54d', 'Fuerza de la Mar', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '14562216 seconds'),
+  ('6f39a974-3da9-4d95-a462-2843f05988b9', 'Espíritu de la Lluvia Gratitud', 'Nico Pérez', true, NULL, true, false, now() - interval '14878200 seconds'),
+  ('629f0840-e08f-4bd9-9188-2cd0a9105173', 'Abuelita Fuego Puro', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '15906997 seconds'),
+  ('f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'Abuelo River', 'Xavier Rudd', false, NULL, true, true, now() - interval '15923143 seconds');
 INSERT INTO public.compositions (id, title, original_author, is_public, owner_id, has_chords, has_melody, created_at) VALUES
-  ('70ac6a2a-568d-4953-83ff-c201e17380db', 'Guardián del Tierra Divino', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '15739297 seconds'),
-  ('86860741-6952-4185-a19c-9c8d32e6501f', 'Song of the Selva', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '15755264 seconds'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'Camino del Lluvia Curandero', 'Traditional (Umbanda) / Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '15993595 seconds'),
-  ('462d0bbb-8397-44ae-9d81-dd26ebba6666', 'Abuelita Corazón', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '16726128 seconds'),
-  ('b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'Sinfonía del Corazón', 'Fiona Helmer', false, NULL, true, true, now() - interval '16779197 seconds'),
-  ('b7e35d1f-f931-467b-a376-dcac5d84b337', 'Canto al Colibrí', 'Nina', true, NULL, true, false, now() - interval '16939438 seconds'),
-  ('323142cb-d37d-44aa-897d-0e9986189d4b', 'Abuelita Tierra Universal', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '17035401 seconds'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'Luz de la Agua Bendita', 'Alonso del Río', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '17071057 seconds'),
-  ('e2958212-7784-4505-8df1-2997511314db', 'Fuerza de la Bosque Cielo', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '17101045 seconds'),
-  ('80d25c41-cbf0-492e-8720-9da493fe953f', 'Ecos del Montaña Puro', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '17532082 seconds'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'Camino del Tierra Cósmico', 'Dario Hampi Pakari', true, NULL, true, true, now() - interval '17582011 seconds'),
-  ('1b7cdee7-8470-4108-bb77-3478a88a7f01', 'Hino da Cóndor', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '18455448 seconds'),
-  ('9e54ae79-6941-46b2-846b-0d0c60ec2904', 'Abuelo Bosque Cielo', NULL, true, NULL, true, false, now() - interval '18559438 seconds'),
-  ('cc797377-3c6a-4172-bda9-7be7094ecfdc', 'Ecos del Lluvia Sagrada', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '18609100 seconds'),
-  ('b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'Fuerza de la Vida', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '19582126 seconds'),
-  ('fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'Luz de la Cóndor Amor', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, false, now() - interval '19720871 seconds'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'Abuelita Vida', 'Traditional (Umbanda) and Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '20034864 seconds'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'Luz de la River Puro 🔥', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '20138089 seconds'),
-  ('ee2a6364-cab6-43ab-8ed5-15ee68134133', 'Fuerza de la Sol', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '20262141 seconds'),
-  ('06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'Abuelo Cielo Profundo', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '20495874 seconds'),
-  ('f7b2d7d7-2c9a-4436-af59-77cdadc67f3c', 'Viento del Agua Bendita', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '21337973 seconds'),
-  ('749f6dce-4018-4d09-9c14-8799f06121b9', 'Cura de la Piedra', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '21449351 seconds'),
-  ('687780d0-935b-4a6a-9696-e48c8bccd0e5', 'Fuerza de la Mar', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '21597400 seconds'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'Canção do Mountain Curandero', 'Danit', true, NULL, true, false, now() - interval '21671674 seconds'),
-  ('3845f230-cd7e-41e1-b3dd-5faefad6ef96', 'Danza del Jaguar Universal', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '22020302 seconds'),
-  ('d9e1f95d-6e04-4331-b1ba-60d5051c00d9', 'Abuelita Mar', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '22337818 seconds'),
-  ('b882d663-3c59-40c8-8385-7b3852aa72c8', 'Rezo al Águila', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '22534552 seconds'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'Abuelo Sol Cósmico', 'Dario Hampi Pakari &amp; Ayla Schafer', true, NULL, true, true, now() - interval '22629208 seconds'),
-  ('2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'Viento del Pachamama Viejo', 'Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '22868744 seconds'),
-  ('575b1997-3b42-48fa-acf3-a5bbec7d608a', 'Cura de la Luna', 'traditional (camino rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '22894435 seconds'),
-  ('29490f14-385a-462c-b798-159ff6218b4d', 'Guardián del Mountain', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '23226918 seconds'),
-  ('3fe5611f-77e7-41cf-97ce-6d6a6b39d21c', 'Prayer for the Sol', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '23509872 seconds'),
-  ('ccd5d47e-c82d-4f5c-845b-4d86abc0c605', 'Viento del River Limpio', NULL, false, NULL, true, false, now() - interval '23569914 seconds'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'Rezo al Cóndor Cielo', 'Alonso del Río and Peia', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '23663538 seconds'),
-  ('cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'Espíritu de la Luna Amor', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '23841689 seconds'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'Camino del Pachamama Profundo', 'Herbert Quinteros &amp; Alain Merens', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '24060313 seconds'),
-  ('daa5c58a-165c-4355-a354-3af12675c168', 'Luz de la Flor', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '24452530 seconds'),
-  ('b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'Danza del Mountain', 'Danit', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '25048309 seconds'),
-  ('8d157e2b-d383-4ab9-b078-5ef511b10085', 'Voz del Vida', 'Diego Palma', true, NULL, true, true, now() - interval '25280479 seconds'),
-  ('958d0c69-22f1-404f-b911-946d3d52aaa7', 'Grandmother''s Danza del Vida Divino', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '25399048 seconds'),
-  ('38536e21-a292-46d7-b403-c971e39a774e', 'Sinfonía del Cielo Amor', 'Traditional', true, NULL, true, true, now() - interval '25558660 seconds'),
-  ('2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'Abuelo Floresta', 'Traditional (Umbanda)', true, NULL, true, true, now() - interval '25874302 seconds'),
-  ('ed028840-31be-4ee4-83af-551b14251f71', 'Ecos del Mar Sagrado', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '26056412 seconds'),
-  ('bfada781-5c74-4fcd-bd77-890cb0303481', 'Canção do River Divino', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '26093984 seconds'),
-  ('0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'Latido de la Flor', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '26098700 seconds'),
-  ('dc0789f1-1a6a-4a8a-ba56-f44c76c06fc6', 'Abuelo Estrella', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '26222565 seconds'),
-  ('3faac046-e8db-4354-b779-6c9a9c945224', 'Danza del Corazón Cósmico', 'Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '26247146 seconds'),
-  ('f0368cda-0f9f-4d91-8f30-56dbae59e20f', 'Viento del Luna Limpio (Luz de la Piedra version, as sung at the long night ceremony)', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '26319113 seconds'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'Sinfonía del Cóndor Amor', 'Fiona Helmer &amp; Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, false, now() - interval '26435624 seconds'),
-  ('530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'Abuelita Bosque Ancestral', 'Santo Daime', true, NULL, false, false, now() - interval '26460765 seconds');
+  ('aacf3b77-5c1b-4d35-9eb2-f703b430942a', 'Voz del Corazón', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '16236452 seconds'),
+  ('4ba17fbf-778d-4dea-abbe-845b2b41a7b7', 'Latido de la Flor', 'Nico Pérez', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '16390899 seconds'),
+  ('86de1b80-32c0-4260-a387-9c94e512cfd1', 'Viento del Floresta', NULL, false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '16766206 seconds'),
+  ('fa5398a5-23ea-42b2-a8b9-529be7a8f1b9', 'Camino del Agua Verde', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, false, now() - interval '16970239 seconds'),
+  ('89840e8e-10ff-4c40-a2b6-286887f22f57', 'Voz del Jaguar', 'Diego Palma', true, NULL, true, false, now() - interval '17041312 seconds'),
+  ('867d6091-f112-46ae-aea2-097b64119b9d', 'Latido de la Mar', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '17071114 seconds'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'Abuelo Estrella', 'Diego Palma &amp; Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '17660051 seconds'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'Voz del Flor Brillante', 'Shimshai', false, NULL, true, false, now() - interval '17935781 seconds'),
+  ('dc48e276-e871-45d3-aed1-6393db28da14', 'Latido de la Luna', 'Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '17950274 seconds'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'Latido de la Selva Sagrado', 'Traditional (Camino Rojo)', false, NULL, true, true, now() - interval '17984663 seconds'),
+  ('261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'Llamado del Estrella', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '18252508 seconds'),
+  ('767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'Hino da Águila', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '18335726 seconds'),
+  ('9b8be127-e570-4399-8ecd-80d611a86b70', 'Camino del Cóndor Viejo', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '18409521 seconds'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'Canção do Bosque', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '19427277 seconds'),
+  ('851e23d1-4b37-4490-91bb-0635a708f3be', 'Viento del Fuego', 'Ayla Schafer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '19608950 seconds'),
+  ('044e1d2e-8058-4e4e-88f0-8361473e9799', 'Llamado del Lluvia Viejo 🔥', '', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '19889564 seconds'),
+  ('ce145f5d-977f-452a-9407-1904188f7c31', 'Llamado del Corazón Verde', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '20030182 seconds'),
+  ('8a0693b4-3a29-43f6-bd69-0dc266300aa8', 'Song of the Bosque', '  Xavier Rudd ', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '20088744 seconds'),
+  ('96de657a-49c2-4fa7-949b-b832740d8c62', 'Latido de la Mountain Eterno', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '20349704 seconds'),
+  ('adf24cce-ca7c-4761-aa43-dfccb98ee037', 'Prayer for the Vida Limpio', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '20526521 seconds'),
+  ('6eca0a5f-516b-4e6c-91d9-429df2e0204c', 'Abuelita Flor Bendita', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '20640789 seconds'),
+  ('1a0b0cfb-45dd-4875-8c58-79b7c59861b4', 'Fuerza de la Estrella Amor', NULL, false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '20701317 seconds'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'Rezo al Mar', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '21011364 seconds'),
+  ('66beb04f-3541-40c3-89b4-dacf201d679d', 'Luz de la Lluvia Sagrado', 'Fiona Helmer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '21039838 seconds'),
+  ('76756b45-596e-4453-94ab-0a76a5cace20', 'Espíritu de la Colibrí Limpio', 'Cari El', true, NULL, true, true, now() - interval '21344755 seconds'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'Cura de la Colibrí Sagrado', 'Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '21352858 seconds'),
+  ('e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'Rezo al Pachamama Ancestral', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '21602373 seconds'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'Song of the Agua Brillante', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '21651981 seconds'),
+  ('8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'Rezo al Fuego Cielo', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '21978044 seconds'),
+  ('f18b2161-f506-4e48-a1c4-3796131b6c75', 'Llamado del Estrella Verde', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '22057890 seconds'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'Pájaro Sol Profundo', 'Cari El', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '22294404 seconds'),
+  ('03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'Voz del Cóndor Viejo', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '22365533 seconds'),
+  ('be12121c-472c-4d67-a3cb-76e5f618f937', 'Luz de la Floresta', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '22486907 seconds'),
+  ('83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'Espíritu de la Cóndor Bendita', 'Nico Pérez', true, NULL, true, false, now() - interval '22706441 seconds'),
+  ('8012544f-542d-4661-aedd-d192b0c8ee6f', 'Viento del Agua', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '22935062 seconds'),
+  ('84ec9ef5-a4dd-479d-9b25-e623d6a8308b', 'Voz del Medicina Universal', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '23340627 seconds'),
+  ('c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'Ecos del Bosque Gratitud', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '23469091 seconds'),
+  ('61017ba1-8755-4c8f-b78a-067d3d975231', 'Latido de la Medicina Gratitud', 'Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '23693858 seconds'),
+  ('d1f9080a-7edf-49aa-b217-29f93916748c', 'Luz de la Corazón', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '24031825 seconds'),
+  ('0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'Llamado del Pachamama', 'Peia &amp; Traditional (Umbanda)', true, NULL, true, false, now() - interval '24052873 seconds'),
+  ('301aae74-9a97-4992-b8cf-11c99dd0230b', 'Cura de la Vida Profundo', 'Curawaka', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '24145560 seconds'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'Pájaro Piedra Cielo', 'Cari El and Santo Daime / Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '24320232 seconds'),
+  ('3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'Voz del Medicina', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '24831574 seconds'),
+  ('426feece-9f63-4ef7-b248-ccee9893e136', 'Prayer for the Lluvia Curandero', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '24891929 seconds'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'Guardián del River', 'Nico Pérez / Shimshai and Curawaka', true, NULL, true, true, now() - interval '25804691 seconds'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'Voz del Piedra Viejo', 'Nico Pérez & Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '25968079 seconds'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'Voz del Cielo', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, false, now() - interval '26700794 seconds'),
+  ('edf7dada-8608-4505-a94d-9fba03ef986e', 'Llamado del Floresta Verde', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '26729635 seconds'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'Rezo al Tierra Eterno', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '26738464 seconds'),
+  ('81c117d9-e97c-468f-9130-257a6ac8c101', 'Latido de la Águila', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '26900467 seconds');
 INSERT INTO public.compositions (id, title, original_author, is_public, owner_id, has_chords, has_melody, created_at) VALUES
-  ('200e81ff-6e16-4935-b049-c35fb75078d9', 'Canto al Jaguar Sagrada 🔥', 'Traditional (Camino Rojo)', true, NULL, true, true, now() - interval '26546794 seconds'),
-  ('e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'Guardián del Colibrí', 'Santo Daime', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '26654029 seconds'),
-  ('32cd41ca-3dda-4213-b5c8-33e641281e27', 'Llamado del Montaña Limpio', 'Peia', true, NULL, true, true, now() - interval '26660022 seconds'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'Abuelo Floresta Sagrada', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '26678771 seconds'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'Hino da Bosque', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '26816071 seconds'),
-  ('aa99a6b9-b9b9-4789-9860-46ca51263ba1', 'Luz de la Estrella Ancestral 🔥', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '26883881 seconds'),
-  ('22625032-aa25-44cd-9241-1549fb06f250', 'Abuelo Piedra', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '27279619 seconds'),
-  ('79d0e2dd-86e2-4bcf-9719-36264b59af66', 'Sinfonía del Estrella', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '27529119 seconds'),
-  ('5bfab953-3b39-48b6-aced-68850b672192', 'Luz de la Lluvia', 'Ayla Schafer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '27689968 seconds'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'Espíritu de la River Puro', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '27769436 seconds'),
-  ('d2ac829b-4d1c-4079-8aed-570008347392', 'Song of the Fuego', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', false, true, now() - interval '27783008 seconds'),
-  ('11161817-5278-47d6-afe8-e9e843b7197c', 'Fuerza de la Flor Divino', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '27903452 seconds'),
-  ('ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'Sinfonía del Piedra Amor', 'Danit', false, NULL, true, true, now() - interval '27912967 seconds'),
-  ('5df38b1f-1c30-4520-8dfc-f15290899221', 'Abuelita Pachamama', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '28037512 seconds'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'Canção do Estrella Profundo', 'Alain Merens / Traditional / Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '28556986 seconds'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'Abuelita Sol Amor', 'Santo Daime / Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '29140138 seconds'),
-  ('dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'Viento del Mar Profundo', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '29149317 seconds'),
-  ('6cc92741-cdb3-4f2c-b2a9-867e46d5053c', 'Espíritu de la Luna', 'Dario Hampi Pakari', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '29304255 seconds'),
-  ('358407eb-fb6c-4725-b74c-d45b24229d75', 'Llamado del Fuego Limpio', 'Herbert Quinteros', false, NULL, true, true, now() - interval '29848026 seconds'),
-  ('94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'Latido de la Águila Viejo', '', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', false, false, now() - interval '29899607 seconds'),
-  ('3bd6bdba-9a7b-4fbf-851f-2d7da88fdd46', 'Hino da Bosque Cielo', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '30041358 seconds'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'Danza del Floresta', 'Alonso del Río & Traditional (Umbanda)', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '30317191 seconds'),
-  ('54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'Latido de la Bosque Amor', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '30827842 seconds'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'Prayer for the Mountain Divino', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '31017761 seconds'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'Abuelita Sol Amor', 'Traditional (Umbanda) and Diego Palma and Traditional', true, NULL, true, false, now() - interval '31107468 seconds'),
-  ('d64916ce-586f-4a98-9798-d53e991fa6fd', 'Canção do Luna Puro', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '31677471 seconds'),
-  ('bd5e5e04-a630-434b-9c40-ce7642ea0bed', 'Guardián del Tierra', 'Danit', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '31837292 seconds'),
-  ('cb6d58ff-12e0-46dd-bb78-8367735c86b8', 'Guardián del Estrella', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '31914022 seconds'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'Canção do Jaguar Puro', 'Xavier Rudd', true, NULL, true, true, now() - interval '32089837 seconds'),
-  ('b8430aee-1931-4ff8-821c-0e4419d2420c', 'Camino del Mountain Amor', 'Santo Daime', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '32097542 seconds'),
-  ('5f3942e4-8cac-4625-ac45-c0d81242addb', 'Latido de la Cielo Brillante', 'Danit', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '32397741 seconds'),
-  ('717cd0b7-a458-4b39-bbd6-5937adaa1600', 'Sinfonía del Fuego', 'Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '32587333 seconds'),
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'Rezo al Floresta Amor', 'Curawaka', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '32669911 seconds'),
-  ('d058b4bd-dccd-44de-a307-290997a0694c', 'Canto al Luna Sagrado', 'Cari El', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '32862962 seconds'),
-  ('448685e7-08d4-4321-a89c-64c941d91800', 'Fuerza de la Colibrí', 'Alonso del Río', true, NULL, true, true, now() - interval '32909907 seconds'),
-  ('389eb552-0c1d-4ae6-a4b5-5864dec98eac', 'Canto al Tierra Eterno', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', false, true, now() - interval '32914489 seconds'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'Fuerza de la Agua', 'Nico Pérez', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '32933528 seconds'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'Danza del Jaguar', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '33121051 seconds'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'Hino da Cóndor Gratitud', 'Traditional', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '33402909 seconds'),
-  ('5b8c598b-50f4-40c8-81af-451687b40da0', 'Canto al Mountain Cielo', 'Herbert Quinteros', true, NULL, false, false, now() - interval '33426822 seconds'),
-  ('5d7797f3-1197-4402-ab9f-932a60527469', 'Canção do Cóndor Divino 🔥', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '33428092 seconds'),
-  ('c7f4809e-7051-4101-820b-e3853a90ec69', 'Espíritu de la Floresta Verde', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '33516198 seconds'),
-  ('d9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'Canto al Mar Cielo', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '33575534 seconds'),
-  ('e6eae749-101c-490e-bcc3-67ab18e1e480', 'Canção do Flor', 'Curawaka', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '33622974 seconds'),
-  ('23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'Llamado del Cielo Sagrada', 'Fiona Helmer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '33738817 seconds'),
-  ('1414a949-8f0a-49f5-98b6-e44c75720330', 'Canto al Piedra', 'Cari El', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '33849574 seconds'),
-  ('dcd12197-6614-4153-990c-2e47e6440b80', 'Rezo al Selva', '', true, NULL, true, true, now() - interval '33924294 seconds'),
-  ('ba3bece6-5d52-4750-b96f-13f364709da7', 'Llamado del Vida Brillante', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '34447370 seconds'),
-  ('b8bfe11f-192a-47bc-9d3c-102e341f663f', 'Ecos del Corazón', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', false, true, now() - interval '34485652 seconds'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'Voz del Estrella Divino', 'Herbert Quinteros, Shimshai & Alonso del Río', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '34503396 seconds');
+  ('7bce86d5-2764-43df-8e10-2b78263b4250', 'Viento del Piedra', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '27549924 seconds'),
+  ('c325290d-157d-4de0-aa52-918858ff922d', 'Voz del Flor Sagrada', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, false, now() - interval '27568556 seconds'),
+  ('d151ccd8-a543-4167-b8d7-7f252b4c66a7', 'Voz del Colibrí', '', true, NULL, true, true, now() - interval '28107960 seconds'),
+  ('ca574ae0-4056-4b62-b67f-990ebec21c19', 'Espíritu de la Cóndor Ancestral', 'Nico Pérez', false, NULL, true, true, now() - interval '28132199 seconds'),
+  ('0b268825-1f6b-41e1-9a51-0231c7378290', 'Abuelita Mountain', '', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '28216817 seconds'),
+  ('3cfd0b63-2ca9-495f-bb96-b1941a052336', 'Llamado del Luna', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '28279475 seconds'),
+  ('baf463c0-88a1-43af-85be-b0eef0c899f1', 'Llamado del Estrella Cósmico', 'Diego Palma & Xavier Rudd', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '28586575 seconds'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'Cura de la Corazón Puro', 'Nico Pérez', true, NULL, false, true, now() - interval '28762828 seconds'),
+  ('310dcee1-e268-465f-ad02-80b29461eca0', 'Prayer for the Tierra Gratitud', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '29151274 seconds'),
+  ('0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'Hino da Jaguar Bendita', 'Traditional (Camino Rojo)', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '29358419 seconds'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'Song of the Estrella Eterno', 'Traditional (Camino Rojo)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '29645684 seconds'),
+  ('b9e41173-92ec-4553-875f-a0b3a4a2477c', 'Pájaro Cielo Eterno', 'Fiona Helmer', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '29755397 seconds'),
+  ('f7778018-26b2-4156-acd9-a790de59366f', 'Cura de la Agua', 'Dario Hampi Pakari', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '29776526 seconds'),
+  ('0784b746-c465-453a-b50c-f1e8e7bac2fd', 'Camino del Cóndor Limpio', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '30036372 seconds'),
+  ('d6140b36-11ea-4550-941e-e10e1d4e1203', 'Prayer for the Mar Verde', 'Nina', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '30180927 seconds'),
+  ('f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'Prayer for the Flor Brillante', 'Ayla Nereo', true, NULL, true, false, now() - interval '30196448 seconds'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'Abuelo Floresta Sagrado', 'Peia', true, NULL, true, true, now() - interval '30204441 seconds'),
+  ('fa75185f-e22b-4439-94fa-900324f7136b', 'Hino da Pachamama', 'Nico Pérez', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '30208624 seconds'),
+  ('f7ad3da0-b6d6-475b-b453-b169d5fe63e3', 'Viento del Piedra', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '30283260 seconds'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'Pájaro Agua Puro', 'Fiona Helmer', true, NULL, true, true, now() - interval '30719182 seconds'),
+  ('0c094272-7a6d-4968-a920-be710c114e43', 'Abuelo Mar', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '30832165 seconds'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'Latido de la Lluvia Divino 🔥', 'Traditional (Umbanda)', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '30844257 seconds'),
+  ('6291b0bd-10bb-4dd7-b668-68ec37605cc0', 'Danza del Corazón Verde', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '31004783 seconds'),
+  ('a06d3fb9-3c63-403e-a278-ee2635fb8bba', 'Camino del Águila', NULL, true, NULL, true, false, now() - interval '31170899 seconds'),
+  ('b7df7c56-0259-465c-ba6d-9ebfca53516c', 'Voz del Mar Sagrada', 'Nico Pérez', false, NULL, true, false, now() - interval '31215620 seconds'),
+  ('0947e048-171f-4426-8685-c7b14aa6c7af', 'Voz del Bosque', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '31473537 seconds'),
+  ('2aee5d28-8fb8-4eae-abc1-7353daaf66a5', 'Voz del Floresta Universal (Sinfonía del Flor version, as sung at the long night ceremony)', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '31514780 seconds'),
+  ('95d469ca-054c-43d1-ad0d-839883f3fa83', 'Luz de la Jaguar Sagrada', 'Danit', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '31627966 seconds'),
+  ('809d9da3-b273-44cc-aa22-c96091ce1a90', 'Cura de la Pachamama Viejo', 'Traditional (Camino Rojo)', true, NULL, true, false, now() - interval '31696341 seconds'),
+  ('8d0848f3-b0b7-4920-a066-44c751e997de', 'Guardián del Selva Gratitud', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', true, true, now() - interval '31864036 seconds'),
+  ('144b319d-317c-4eb2-8321-b411f459df1e', 'Abuelita Águila', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '31918206 seconds'),
+  ('67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'Abuelo Luna Bendita', 'Diego Palma', false, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '32360874 seconds'),
+  ('79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'Espíritu de la Montaña Universal 🔥', 'Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '32548040 seconds'),
+  ('b0fc5aad-a820-496e-afeb-f430491bad13', 'Voz del Pachamama', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '32568299 seconds'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'Llamado del Floresta', 'ayla schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '32575031 seconds'),
+  ('f30c1a0d-faa5-4b33-912d-9ed8bae3d580', 'Abuelita Flor Cósmico', 'Shimshai', true, NULL, true, false, now() - interval '32807066 seconds'),
+  ('54730987-2550-4624-bc21-53fbb3c91762', 'Viento del Cóndor Gratitud', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, false, now() - interval '33070546 seconds'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'Abuelita Vida Puro', 'Traditional / Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '33429729 seconds'),
+  ('0d66048d-e883-4635-9c90-bd40a362911c', 'Prayer for the Vida', '', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '33535668 seconds'),
+  ('2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'Ecos del Corazón Bendita', 'Ayla Schafer & Diego Palma and Ayla Schafer', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '33537998 seconds'),
+  ('fc1837f8-b20d-4238-9da1-09d372c7d8b3', 'Fuerza de la Vida Amor', NULL, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '33596768 seconds'),
+  ('c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'Prayer for the Selva Cielo', 'Diego Palma', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '33718216 seconds'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'Song of the Lluvia', 'Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, true, now() - interval '33819589 seconds'),
+  ('25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'Guardián del Floresta Sagrada', 'Traditional', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '34007478 seconds'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'Viento del Lluvia Sagrado', 'Shimshai', true, NULL, true, true, now() - interval '34157793 seconds'),
+  ('077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'Abuelo Mountain', 'Alain Merens', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true, false, now() - interval '34174449 seconds'),
+  ('2090b18a-2a4b-4f03-8bd2-d08f14c6797c', 'Fuerza de la Fuego Universal', 'Alain Merens / Santo Daime &amp; Peia', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '34182956 seconds'),
+  ('9eb9b30e-51ff-4d2a-99de-774f804ad0cf', 'Prayer for the Lluvia Curandero', 'Shimshai', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, false, now() - interval '34257274 seconds'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'Sinfonía del Piedra', 'Dario Hampi Pakari and Traditional (Umbanda) and Ayla Nereo', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', true, true, now() - interval '34280757 seconds'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'Latido de la Cóndor', 'Herbert Quinteros', true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', true, true, now() - interval '34488631 seconds');
 
--- Song versions (219)
+-- Song versions (217)
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('9e35b32e-bd6f-4864-9ca0-232fbc3228bd', '43f033ce-9715-4346-9ac1-1a55182ae6f3', 'Standard', '{title: Morning Sunrise}
+  ('b18b64af-37e5-4f3e-92a5-4c57cf45f658', 'b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'Standard', '{title: Morning Sunrise}
 {artist: Shimshai}
 {key: C}
 {Capo: 2}
@@ -229,7 +229,7 @@ INSERT INTO public.song_versions (id, composition_id, version_name, content_chor
 [Em]And there is [G]light
 
 {subtitle: Another song}', NULL, 'C', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '0 seconds'),
-  ('a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', '2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'Standard', '{title: Danza del Cielo Curandero}
+  ('7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'Standard', '{title: Danza del Cielo Curandero}
 {artist: Herbert Quinteros}
 {key: E}
 {c: Canto para abrir el fuego}
@@ -238,7 +238,7 @@ INSERT INTO public.song_versions (id, composition_id, version_name, content_chor
 [B]Baila con el [E]viento entero
 [E]Luna, luna, [A]luna llena
 [B]Brilla en la [E]noche entera', NULL, 'E', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '60 seconds'),
-  ('6c67d1c5-f3b6-4ff2-ba86-174b058f6e3b', '379a01a8-552c-4688-8afc-dfe44591bb9e', 'Standard', '{title: Down to the River}
+  ('cfa6eee4-e3b8-4071-9e27-86263d1ed524', '5424ef8e-16cf-455f-9476-5579c6c138a6', 'Standard', '{title: Down to the River}
 {artist: Traditional (Spiritual)}
 
               G
@@ -260,15 +260,7 @@ Down in the river to pray
 Page 2/2
 
 And who shall wear the robe and crown', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=6R7pxNzEAaM', NULL, NULL, now() - interval '120 seconds'),
-  ('572e0b51-4830-4850-b918-a64c47a9e3a2', '9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'Temazcal version', '{title: Agüita que Vienes}
-{artist: Traditional}
-{key: Am}
-{capo: 2}
-{ci: Temazcal version – slower, no chorus}
-
-[Am]Agüitay, [G]agüita
-[F]Agüita que [Em]vienes', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '180 seconds'),
-  ('60dd65a3-efc2-43da-867f-8d0cc82e03cf', '8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'Standard', '{title: Donne Ricche}
+  ('3df5ea76-fcc4-40b9-849a-9e9f2c7e92d4', '86226484-e557-4270-953d-a525050afee7', 'Standard', '{title: Donne Ricche}
 {artist: Nico Pérez & Fiona Helmer}
 {key: Gb}
 
@@ -284,7 +276,15 @@ Comprami- un vestito nuovo
 Che del cu-lo non ne ho più
 
 Page 1/2', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '180 seconds'),
-  ('475ea880-d487-4585-bb65-850e3acb548c', '9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'Standard', '{title: Agüita que Vienes}
+  ('ab60e8de-09a5-4143-86e0-d74f3732fd36', '542259af-72ae-4628-8b05-854e1d71e85a', 'Temazcal version', '{title: Agüita que Vienes}
+{artist: Traditional}
+{key: Am}
+{capo: 2}
+{ci: Temazcal version – slower, no chorus}
+
+[Am]Agüitay, [G]agüita
+[F]Agüita que [Em]vienes', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '180 seconds'),
+  ('f1a0c7ec-422c-4619-a15b-ac69a01ee596', '542259af-72ae-4628-8b05-854e1d71e85a', 'Standard', '{title: Agüita que Vienes}
 {artist: Traditional}
 {key: Bm}
 
@@ -292,7 +292,7 @@ Page 1/2', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1
 [G]Agüita que [F#m]vienes
 [Bm]Del cielo a la [A]tierra
 [G]Lavando mis [Bm]penas', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '240 seconds'),
-  ('72630a9e-2a16-473b-b1ad-760d13aa2ad1', 'ca7bba27-3b15-4eaa-87a3-20def74c53af', 'Standard', '{title: Aguita de la Vida}
+  ('b45ebfca-5fb9-4e9f-9533-65790bbef6da', '638bd7bb-9d6b-49f7-932b-b3e64aad84f9', 'Standard', '{title: Aguita de la Vida}
 {artist: Danit}
 {key: Em}
 
@@ -300,7 +300,7 @@ Page 1/2', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1
 [G]Lava mi co[D]razón
 [Em]Aguita de la [C]vida
 [G]Dame tu ben[D]dición', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '300 seconds'),
-  ('4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda', 'f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'Standard', '{title: Pachamama}
+  ('7a623294-5c32-4d59-918c-0b08251f3306', 'a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'Standard', '{title: Pachamama}
 {artist: Medicine Family}
 {key: G}
 {ci: Temazcal version}
@@ -315,7 +315,7 @@ Page 1/2', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1
 
 {c: Repetir el coro tres veces}
 {tag: Santa Maria}', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '360 seconds'),
-  ('df11b8e6-9001-444d-abc5-52731ba2dd14', '32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'Standard', '{title: Espíritu del agua}
+  ('69fd39fc-0439-4a87-a140-cd7922a781e6', 'a9fd7a37-7423-442e-9e95-e73480a80b9e', 'Standard', '{title: Espíritu del agua}
 {artist: Traditional}
 {key: Am}
 
@@ -323,21 +323,21 @@ Page 1/2', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1
 [F]Límpiame el co[E]razón
 [Am]Espíritu del [G]agua
 [F]Llévate mi do[E]lor', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '420 seconds'),
-  ('bf617512-511d-46d1-a0e7-75b20152cd95', 'edef27fa-a31f-4720-a66f-4890a2582898', 'Standard', '{title: Grandmother Earth}
+  ('b4fd551c-12c3-44a0-8dae-f597cfd4cfce', '4b60dba6-1dc6-4ab7-a009-f6bec29cf738', 'Standard', '{title: Grandmother Earth}
 {artist: Traditional}
 
 Grandmother Earth, I feel you under my feet
 Grandmother Earth, I hear your heartbeat
 Grandmother Earth, carry me home
 Grandmother Earth, I am never alone', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '480 seconds'),
-  ('501d75c1-ce67-48a5-86cc-d114eeec597d', '969080b6-f4d5-44e9-b236-47a46b949f30', 'Standard', '{title: Test Song}
+  ('5963935b-4e86-48ae-9a9d-83280e638139', 'c49dd018-d24e-45df-8bd0-d3b4ec20e75a', 'Standard', '{title: Test Song}
 [Am]Hello [G]World', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '540 seconds'),
-  ('cc214dc0-bf5a-46cf-b056-09668aa605c7', '79c94128-bb8d-46af-b175-260729e5003a', 'Standard', '{t: Test Key Capo}
+  ('23f378c6-a681-4652-9776-48e680f415d4', '26ed4a25-4cda-45c0-82ff-75e3995ced7c', 'Standard', '{t: Test Key Capo}
 {a: Tester}
 {k: Em}
 {capo: 3}
 [Em]Testing [G]Key and Capo', NULL, 'Em', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '600 seconds'),
-  ('4a82cc40-188c-4327-aea5-3c0644f31c1e', '7acc5907-3a0f-4f44-99c8-8de986b11aba', 'Standard', '{title: Canto Sem Fim}
+  ('c9cea360-48e1-4b18-b466-78a5ec825b9f', '8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'Standard', '{title: Canto Sem Fim}
 {artist: Santo Daime}
 {key: G}
 
@@ -350,14 +350,14 @@ M:4/4
 L:1/8
 K:G
 G2 B2 d2 B2 | A2 c2 e2 c2 | G4 z4 |]', 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '660 seconds'),
-  ('a1000bf7-0be9-497e-a2a4-8c697bd6daa2', '6f06959c-c905-4afb-a53e-810b8b1892eb', 'Standard', '{title: Eu sou Santa Maria}
+  ('69fc9ba4-2398-4bd3-aa85-00a79f2b119a', '3712fcf8-6abc-440c-a438-4d535704fec5', 'Standard', '{title: Eu sou Santa Maria}
 {author: traditional}
 {key: D}
 
 [D]Eu sou Santa [A]Maria
 [G]Eu sou a [D]luz do dia', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '720 seconds'),
-  ('ce71abfb-39cc-4d69-8e5c-4771c0bd4a59', '22c8c970-c28c-4631-bf0c-db00a5af2a61', 'Standard', '', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '840 seconds'),
-  ('b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', '379b6737-e754-4778-94a7-d8e719c42a25', 'Standard', '{title: Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness 🌊}
+  ('d43f8f52-76ed-4588-9a8a-7f842451829f', '12ba6ce4-309a-4962-98af-fa3fc470b3a0', 'Standard', '', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '840 seconds'),
+  ('81cbca2c-296b-4c40-945e-5f5b6586140a', '0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'Standard', '{title: Grandmother''s Song of the Thousand Rivers That Flow Together Toward the Ocean of Forgiveness and Peace 🌊}
 {artist: Ayla Nereo, Danit / Shimshai and Cari El}
 {key: D}
 {capo: 1}
@@ -451,485 +451,252 @@ G2 B2 d2 B2 | A2 c2 e2 c2 | G4 z4 |]', 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-b
 
 [D]River number 30 is [G]flowing to the [A]sea
 [Bm]Carry my [G]sorrow, [A]set my spirit [D]free', NULL, 'D', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dbbZGLR_e20', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '900 seconds'),
-  ('bfea479d-1c76-4196-a6a6-8885d729c573', '67d245f7-6115-4abd-a3d5-00a251e41406', 'Standard', '{title: Inan Tonanzin}
+  ('9afe9377-5cf5-4792-934b-ecd48b01b261', 'c294829f-03fe-401f-bc38-30641f1f1a46', 'Standard', '{title: Inan Tonanzin}
 {artist: Traditional (Nahuatl)}
 {key: D}
 
 [D]Inan [D/F#]Tonanzin, [G]madre de la [C#m7]tierra
 [F#m]Inan [Bm]Tonanzin, [A]tlazohcamati', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '960 seconds'),
-  ('9d984027-9327-44c3-972f-25f932b227b9', '5de03246-cbfc-454e-ab0e-24cc3bea5366', 'Standard', '{title: Wakan Tanka}
+  ('c4e5fd3f-eed0-434e-a7ae-977807d74b7a', '9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', 'Standard', '{title: Wakan Tanka}
 {artist: Herbert  Quinteros}
 
 Wakan Tanka, tunkashila
 Wakan Tanka, unshimala ye', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '1020 seconds'),
-  ('b285397b-bd7a-4f9c-9b9d-420f98a46d70', '37951bb6-96cc-4907-a6a8-516ba082c510', 'Standard', '{title: Mother I Feel You}
+  ('82e4ec5e-1994-4a2e-a104-758bbdf74f3b', '5d894c26-6998-4a00-abef-1c8ae4903b1f', 'Standard', '{title: Mother I Feel You}
 {artist: shimshai}
 {key: C}
 
 [C]Mother I feel you [F]under my feet
 [G]Mother I hear your [C]heartbeat', NULL, 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '1080 seconds'),
-  ('e72c1fe6-9f01-4ef4-9b1d-609829c37ade', '3cabe193-ac88-4619-9bab-28d29bb7afe7', 'Standard', '{title: Hey Yamayo}
+  ('9abd9a78-7ee4-422d-9040-955422ffa152', 'db824ba2-2817-4def-949f-d046adb68d1f', 'Standard', '{title: Hey Yamayo}
 {artist: Curawaka}
 {key: Dm}
 
 [Dm]Hey yamayo, [C]hey yamayo
 [Bb]Hey yama [A]yama yo', NULL, 'Dm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '1140 seconds');
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('3d30e077-7078-408d-9aef-a5146f9fcf2b', '13fecd65-baf1-466e-b21f-05a93381b792', 'Live version', '{title: Canção do Tierra Profundo}
-{ci: alternative version}
-{artist: Alonso del Río}
-{key: A}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '42748 seconds'),
-  ('2a162ec0-2b3f-450b-b12a-c3d79e35da7d', '13fecd65-baf1-466e-b21f-05a93381b792', 'Standard', '{title: Canção do Tierra Profundo}
-{artist: Alonso del Río}
-{key: A}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '129148 seconds'),
-  ('a17e738c-14fe-45ea-afa5-8c1ae30b5f99', '633ab28e-1c3e-4129-a73a-87a5d699757c', 'Standard', '{title: Canção do Pachamama}
-{artist: Xavier Rudd and Nina}
-{key: Dm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '270002 seconds'),
-  ('4e8d152c-56fb-4833-8fa8-41f2851c4355', '8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'Standard', '{title: Camino del Fuego}
-{artist: Herbert Quinteros}
-{key: D}
+  ('cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 'f6673998-66d1-40b6-b225-db0a8ed30b0b', 'Standard', '{title: Abuelo Floresta (Abuelita Colibrí version, as sung at the long night ceremony)}
+{artist: Danit}
+{key: F}
 
 [Gbmaj7]Noite de [Dbmaj7]lua cheia
 [Ebmaj7]Canta o [Bbm]coração
 [F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '513509 seconds'),
-  ('c84b2095-d040-4fa8-b4c3-681a0d21f187', '1bc8e66f-0e98-416b-8f3f-23fc4d85249a', 'Standard', '{title: Ecos del River Bendita}
-{artist: Santo Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '783135 seconds'),
-  ('8fffba10-c9fc-4b44-abaa-879a85badfab', '40beb410-d7c6-4338-bd47-b58782136aa9', 'Standard', '{title: Ecos del Fuego}
-{artist: Fiona Helmer and Nina and Traditional (Camino Rojo)}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '842809 seconds'),
-  ('4072c844-56d8-45f1-aa76-554e2e1d1b41', '56861db8-04f8-4927-a998-9c7882bd8e70', 'Standard', '{title: Rezo al Águila 🔥}
-{artist: Ayla Nereo}
-{key: F#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'F#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '864850 seconds'),
-  ('e0620946-1ffb-4148-a101-68021aff370b', '1e851fd3-9d3f-42e0-bc68-3f67f2720497', 'Live version', '{title: Sinfonía del Piedra}
-{ci: alternative version}
-{artist: Ayla Schafer}
-{key: Gb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '907836 seconds'),
-  ('a088b2c3-41b2-45ec-8dfc-272d57b61247', '1e851fd3-9d3f-42e0-bc68-3f67f2720497', 'Standard', '{title: Sinfonía del Piedra}
-{artist: Ayla Schafer}
-{key: Gb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Gb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '994236 seconds'),
-  ('e7212bbd-bd5f-4acb-bb23-1189c00a2bbd', 'e877a416-3872-44be-9433-09a1dc19adea', 'Standard', '{title: Luz de la Pachamama 🔥}
-{artist: Santo  Daime}
-{key: C#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '1075658 seconds'),
-  ('daa79369-d04e-481e-9deb-53e84e2f248b', 'cf03f60f-04e4-4173-90d8-b28d906c6e15', 'Live version', '{title: Viento del Sol Profundo}
-{ci: alternative version}
-{artist: Curawaka}
-{key: F#m}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Dm', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '1299659 seconds'),
-  ('e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'cf03f60f-04e4-4173-90d8-b28d906c6e15', 'Standard', '{title: Viento del Sol Profundo}
-{artist: Curawaka}
-{key: F#m}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'F#m', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '1386059 seconds'),
-  ('80989f0b-11e2-4ec1-988c-5ebeaed85283', '1052941c-4c43-433e-a45d-adc38316e546', 'Standard', '{title: Abuelo River Limpio}
-{artist: Traditional (Umbanda)}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Am', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '1845871 seconds'),
-  ('c69e77cc-3d3d-4352-9e71-bd6dd86d5e1e', '603e1e70-86d8-46ce-a216-3257272eff78', 'Standard', '{title: Cura de la Selva}
-{artist: Traditional (Camino Rojo)}
-[Am]Hello [G]World', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'F#m', 1, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '2012618 seconds'),
-  ('5663ee1b-17b4-4254-ad9d-110d49df4fcd', 'fe09b341-733c-494d-9539-f5a4f9e69d8a', 'Standard', '{title: Llamado del River Eterno}
-{key: D}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'D', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '2258757 seconds'),
-  ('d2cfb7a0-2832-48a0-9bd1-8e1fc9e70f65', 'eda86457-a70a-46bf-9945-51930a6c3894', 'Standard', '{title: Hino da Piedra Curandero}
+[D/F#]Desce ao [Bbm]mar', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '226377 seconds'),
+  ('ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6', '2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'Standard', '{title: Rezo al Estrella}
 {artist: Nico Pérez}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '2497875 seconds'),
-  ('79b517f3-b88c-479c-8896-9cdd85186b09', 'd8983a21-b135-4e10-8129-746980e21e4d', 'Standard', '{title: Canto al Selva}
-{artist: Traditional (Umbanda)}
 {key: Bm}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '2608635 seconds'),
-  ('66938eb0-d1fb-4969-b892-6bafa3e188f0', '392172ef-772b-456e-a10f-31c5308ca70f', 'Standard', '{title: Cura de la Montaña}
-{artist:   Peia }
-{key: D}
+[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '462194 seconds'),
+  ('b730c2aa-b309-4bfd-8ba5-9078b56dde25', 'f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'Standard', '{title: Ecos del Jaguar}
+{artist:   Xavier Rudd }
+{key: Bb}
 
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'D', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '2872845 seconds'),
-  ('3fabd74f-f59e-4acf-a41d-5c87439fed4f', '0675386e-2910-4426-88b5-67478c482d51', 'Standard', '{title: Ecos del Colibrí}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, NULL, 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '2875335 seconds'),
-  ('3fd208f2-4235-4642-be97-5dcff182b7d6', 'dbe93605-454c-4cbd-919e-6409d2ed99fc', 'Standard', '{title: Luz de la Mar Eterno}
-{artist: Santo Daime}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'G', 3, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '3250028 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('51295686-70d6-4d25-acb7-943911e10833', 'a4a6304d-33a3-439d-abd6-5f5772c32bb6', 'Standard', '{title: Espíritu de la Corazón Eterno}
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '566479 seconds'),
+  ('68d97e82-659e-4d02-8f12-0effebc3f6ec', 'ebecb3dc-8080-489f-a878-456d6455a305', 'Standard', '{title: Guardián del Mar Universal}
 {artist: Cari El}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'C#m', 3, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '3350413 seconds'),
-  ('6aa05344-0cac-4595-86e2-333a0c3c7ef8', '23875ed5-ac16-4f10-9456-8aa83086f7a2', 'Standard', '{title: Pájaro Tierra}
-{artist: diego palma}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
 Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Am', 5, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '3401903 seconds'),
-  ('6b5d45a7-da79-48c6-b3e5-4a53ae98bb00', '43fbe1bb-5e23-4c81-9d96-f163a8800065', 'Live version', '{title: Voz del River Verde}
-{ci: alternative version}
-{artist: Herbert Quinteros & Dario Hampi Pakari}
-{key: D}
+Tierra que sostiene, viento que murmura', NULL, 'Bm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '905687 seconds'),
+  ('d6fdacac-7176-4504-8a72-f26aeddb026a', '18a17635-b610-482b-9a73-012815604744', 'Standard', '{title: Canto al Águila}
+{artist: Diego Palma}
+{key: Em}
+{c: Canto para el círculo}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '3755320 seconds'),
-  ('0ed7a375-f3d5-4593-a464-bdd783e22704', '43fbe1bb-5e23-4c81-9d96-f163a8800065', 'Standard', '{title: Voz del River Verde}
-{artist: Herbert Quinteros & Dario Hampi Pakari}
-{key: D}
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'D', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '3841720 seconds'),
-  ('6b781fe2-c66f-4233-8277-0901a685f67a', '4fc29da7-8a77-429f-836e-74ad9105039d', 'Standard', '{title: Danza del Colibrí Ancestral}
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '930979 seconds'),
+  ('2e762346-96cf-40fb-9440-eb76fc5fae9b', 'c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'Standard', '{title: Espíritu de la Estrella Eterno}
+{artist: Shimshai}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Dm', 5, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '950023 seconds'),
+  ('b145d91a-f71e-41d9-9e10-4ebc9a9bf647', 'ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'Standard', '{title: Abuelita Cielo Eterno}
+{artist: Ayla Nereo}
 {key: E}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'E', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '3862959 seconds'),
-  ('6b117e97-cef5-42f5-acaf-4e47b8c1ce33', '7a80f369-7869-4a99-a1c2-310a018bbf5d', 'Standard', '{title: Espíritu de la Fuego Cósmico}
-{key: C#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'C#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '4054619 seconds'),
-  ('94097619-b406-459e-a0c2-809641a8f20f', 'b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'Standard', '{title: Espíritu de la Mar Cielo}
-{artist: Fiona Helmer}
-{key: Gb}
-{capo: 5}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Gb', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '4422701 seconds'),
-  ('9372b230-371f-4527-9254-028af18840ba', 'ac85d56d-654c-4176-b82f-4dee0ee9bdc7', 'Standard', '{title: Song of the Mountain Puro}
-{artist: alain merens}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '4609007 seconds'),
-  ('8c175728-e81d-4234-b37f-56116c827c14', '2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'Standard', '{title: Abuelo Corazón Cielo}
-{artist: nina}
-{key: Am}
-{capo: 1}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '5110464 seconds'),
-  ('ebf68078-5ddf-4737-b249-d4ecde8ae989', 'a5a6f117-9f20-450b-bf1c-c4084567561e', 'Standard', '{title: Hino da River Eterno}
-{artist: Alain Merens}
-{key: Gb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Gb', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '5202131 seconds'),
-  ('3e57e493-c323-450b-968f-7232a20953c9', 'ee78e39f-2d1b-430b-8ef5-5f534b3f6548', 'Standard', '{title: Cura de la Bosque}
-{key: D}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '5232663 seconds'),
-  ('31bc31a3-ea32-47a6-a86d-13345f611ecc', 'f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'Standard', '{title: Abuelo Medicina}
-{artist: Peia / Herbert Quinteros, Peia}
-{key: Am}
-{capo: 2}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '5376799 seconds'),
-  ('95b8ab4e-b6c8-49d6-a18c-186f31c47522', 'bec259ff-9567-4b94-8a23-1c6c23199eeb', 'Capo version', '{title: Espíritu de la Piedra Amor}
-{ci: alternative version}
-{artist: Fiona Helmer}
-{key: Dm}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '5427082 seconds'),
-  ('822bc443-01c3-4a36-b6b7-58aa0e251bb7', 'bec259ff-9567-4b94-8a23-1c6c23199eeb', 'Standard', '{title: Espíritu de la Piedra Amor}
-{artist: Fiona Helmer}
-{key: Dm}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Dm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '5513482 seconds'),
-  ('e5e4455d-114f-44dc-b7d6-5119431646eb', '2768179a-5375-44da-864a-0ea22c25982f', 'Standard', '{title: Fuerza de la Floresta Sagrado}
-{artist: Ayla Nereo &amp; Alain Merens}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '5623780 seconds'),
-  ('a511bc1d-7c23-47ba-aa4d-f203f8c7162f', '66660130-1330-43d0-a53d-ba46d53bf3cd', 'Standard', '{title: Llamado del Flor}
-{artist: Diego Palma}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '5624441 seconds'),
-  ('2c48ce73-4e68-479d-8766-1330636d5ce3', '71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'Live version', '{title: Danza del Agua Verde}
-{ci: alternative version}
-{artist: Santo Daime}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '5761942 seconds'),
-  ('b96dca96-bbd0-4af4-a80e-d1823cbdb2c3', '71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'Standard', '{title: Danza del Agua Verde}
-{artist: Santo Daime}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 1, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '5848342 seconds'),
-  ('4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50', 'a19045c6-158c-4f55-8337-c634bff48f7f', 'Standard', '{title: Canção do Estrella}
-{artist: Alain Merens}
-{key: G}
-{capo: 5}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '6641446 seconds'),
-  ('57f4cfd3-deb2-4393-8b45-fe90ea48da5d', '172ae043-f763-4708-b4be-2aa7c239b74c', 'Standard', '{title: Viento del River Profundo}
-{artist: Traditional}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '6919200 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('360ca06b-0887-4786-a721-1265ff6acf72', 'ab02b3b9-1cee-4eef-b76e-513211075d31', 'Standard', '{title: Llamado del Colibrí Brillante}
-{artist: Alonso del Río}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '6947818 seconds'),
-  ('e41f7687-7330-4f9b-a9f5-d1e633a6a174', '1d7ee9ff-50ee-499d-a1ff-4e77fce6719c', 'Standard', '{title: Abuelita Cóndor Divino}
-{artist: Dario Hampi Pakari}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '7068297 seconds'),
-  ('e10afcee-a127-47ca-ae2a-87a996ddfb8e', 'a783662c-ac44-4165-979e-52f04722ea60', 'Standard', '{title: Guardián del Floresta Sagrada}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, NULL, 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '7130295 seconds'),
-  ('84a09377-371d-44b8-bc56-14aab4d14d47', 'a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'Standard', '{title: Cura de la Floresta}
-{artist: Dario Hampi Pakari}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '7310471 seconds'),
-  ('69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'Standard', '{title: Espíritu de la Medicina Cósmico 🔥}
-{artist: Fiona Helmer}
-{key: Bb}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Bb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '7644007 seconds'),
-  ('a8e74379-1c31-4dba-b068-8da22eab544c', '9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'Standard', '{title: Voz del Estrella}
-{artist: Ayla Nereo}
-{key: Am}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '7821637 seconds'),
-  ('73884433-a000-4341-89a2-1490866c320f', 'a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'Standard', '{title: Song of the Colibrí Brillante}
+[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '951581 seconds'),
+  ('54d2c838-3d99-4fcd-8d77-40bc79f7d0c0', 'f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'Standard', '{title: Llamado del Pachamama Cielo}
 {artist: Danit}
 
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '7885495 seconds'),
-  ('60c463b2-41f3-4614-bff5-34d43dca5ce6', 'd17e8406-5a6a-444f-a73b-73f4e47c04a0', 'Standard', '{title: Grandmother''s Ecos del Bosque Verde}
-{artist: Nina}
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '1110994 seconds'),
+  ('73e872dc-a530-4cdf-90b8-9b9786adcbac', 'c0493086-044a-44c6-9dd9-cd016e99e477', 'Standard', '{title: Ecos del River}
 {key: Am}
+{c: Canto para el círculo}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '7897273 seconds'),
-  ('f1f2687a-a6e3-4f28-9c0a-68235a7c174e', 'abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'Standard', '{title: Voz del Flor}
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '1339236 seconds'),
+  ('4c2a5daa-b598-4686-9e17-afc05f8fbc7c', 'af5974b5-b6a1-4670-ae9f-b09fbc381c3e', 'Standard', '{title: Latido de la Cóndor}
 {artist: Diego Palma}
-{key: Dm}
+{key: Em}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '1564387 seconds'),
+  ('990ea21b-4931-4595-9b99-dd254281fb84', 'c77db835-fd2b-4027-89a5-afe3338d2736', 'Standard', '{title: Ecos del Colibrí Divino}
+{artist: Herbert  Quinteros}
+{key: G}
 
 [G]Eu canto a canção [C]que não tem fim
 [D]Coração aberto [G]dentro de mim
 [G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '8033852 seconds'),
-  ('f202d165-a33d-48cb-913b-8373c9c70096', '83f7e119-3c33-4422-be56-d23afa1ef3fc', 'Standard', '{title: Canto al Sol}
+[D]Com a força da [G]mãe pra me guiar', NULL, 'G', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '1643015 seconds'),
+  ('cad91125-1e7a-4f1f-970f-ab1a3b8f592b', '32eb8fc9-e55a-47ac-a386-dfae43858698', 'Standard', '{title: Viento del Montaña}
+{artist: Ayla Schafer}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '1771796 seconds'),
+  ('b6f224d0-7288-45a5-bb2b-d09588e3a744', '9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'Standard', '{title: Canção do Corazón}
+{artist: Nina}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'F#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '1964566 seconds'),
+  ('f3d7b700-0a0f-4d33-951a-6217c60e6353', 'c0c777b1-ead8-4235-92d1-790f9ca052a2', 'Standard', '{title: Abuelita Águila Cielo}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '2035253 seconds'),
+  ('4fc5f288-3b64-4b46-b29b-e6f6f5c19d58', '385848fc-5c29-4466-bc25-ebe7af50468d', 'Standard', '{title: Guardián del Fuego}
+{artist: Alonso del Río}
+{key: A}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '2352328 seconds'),
+  ('3d818330-6c14-4351-a598-6cc0042e49bc', 'a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'Standard', '{title: Canto al Floresta Verde}
 {artist: Alain Merens}
-{key: Em}
+{key: D}
+{capo: 4}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 4, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '2787096 seconds'),
+  ('fc738316-25ee-4325-8004-6a92690c9f02', '29926088-3f56-4312-87a7-8f4efe6e4766', 'Standard', '{title: Abuelita Tierra (Latido de la Medicina version, as sung at the long night ceremony)}
+{artist: Shimshai}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'A', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '2898986 seconds'),
+  ('1c8a8ccd-4e8c-43f2-8935-a170ea19156e', '3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'Standard', '{title: Canto al Agua Cósmico}
+{artist: Traditional (Camino Rojo) &amp; Traditional and Shimshai}
+{key: G}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'G', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '3039057 seconds'),
+  ('1e6d6a62-b853-497d-809d-c655fbf078ce', '0dd49b2d-940d-4042-b571-6b0d033f87b9', 'Live version', '{title: Fuerza de la Luna}
+{ci: alternative version}
+{artist: Ayla Nereo}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Gb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '3103083 seconds'),
+  ('4b8c0879-2813-4807-87c7-44f52d236af4', '135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'Standard', '{title: Sinfonía del Flor Profundo}
+{artist: Danit}
+{key: Gb}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '3122823 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('6e884403-fa12-4e56-a8b3-442f31c3d3bb', '0dd49b2d-940d-4042-b571-6b0d033f87b9', 'Standard', '{title: Fuerza de la Luna}
+{artist: Ayla Nereo}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'A', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '3189483 seconds'),
+  ('bd0526c3-335d-4521-910f-f50884c3661d', '9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'Standard', '{title: Luz de la Cielo Eterno}
+{artist: Curawaka}
+{key: Bb}
 
 [G]Eu canto a canção [C]que não tem fim
 [D]Coração aberto [G]dentro de mim
@@ -939,18 +706,9 @@ T:Random Melody
 M:3/4
 L:1/8
 K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '8327961 seconds'),
-  ('d193f0a8-9361-4a78-b67d-f1b212b25b01', '21d6fd83-f41a-4346-aae0-2065afb482da', 'Standard', '{title: Voz del Colibrí}
-{artist: Curawaka}
-{key: Am}
-{capo: 4}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '8587221 seconds'),
-  ('02ef089c-4d50-49b3-94f9-aa2cdb17e4b0', '737c7840-44d5-4434-a57f-8c7e121e07ba', 'Standard', '{title: Espíritu de la River}
-{artist: Dario Hampi Pakari}
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '3214031 seconds'),
+  ('4c21b5b4-37bd-4c8b-a1fa-15a8d9cdb979', '09fcf131-53d1-4411-93d2-5c3ac161e329', 'Standard', '{title: Song of the Águila}
+{artist: Ayla Schafer}
 
    G                C
 I am the river and the river is me
@@ -962,729 +720,169 @@ Page 1/1
    Em        C
 O sisters, let’s go down
        D                G
-Don’t you wait, down to the river we go', NULL, 'C', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '8883016 seconds'),
-  ('ba284156-3dd4-41ac-b6c1-01eb1d1825df', 'a5836ce2-710f-461a-9c62-5a62358d5175', 'Standard', '{title: Voz del Pachamama Amor}
-{artist: Traditional &amp; Fiona Helmer}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, NULL, 3, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '8956649 seconds'),
-  ('d615a166-9b54-437b-b169-9d49beee7f1d', 'a91d15b0-7db6-4f69-9f7e-5484e4a66fbe', 'Standard', '{title: Sinfonía del Jaguar Bendita}
-{artist: Nina}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '9374199 seconds'),
-  ('e6448965-e872-4ce0-85b1-121b3896dece', '6291e88d-8086-4532-8335-2676400c43b7', 'Standard', '{title: Guardián del Estrella}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Dm', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '9630966 seconds'),
-  ('49fe7bbd-6bfa-497b-912e-f75bb701c94e', '04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'Standard', '{title: Espíritu de la River Amor}
-{artist: Cari  El}
-{key: Gb}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Gb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '10093241 seconds'),
-  ('bc3d5cca-d09e-45c4-8753-8ce3efd16c03', 'e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'Standard', '{title: Danza del Corazón Viejo}
-{artist: Cari El}
-{key: F}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '10471921 seconds'),
-  ('770d716a-f832-4411-b895-9fa53448becc', '59d20e92-bfbe-440c-adc9-040e250e295f', 'Live version', '{title: Fuerza de la Piedra Viejo}
-{ci: alternative version}
-{artist: Santo  Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '10658469 seconds'),
-  ('ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', '59d20e92-bfbe-440c-adc9-040e250e295f', 'Standard', '{title: Fuerza de la Piedra Viejo}
-{artist: Santo  Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'D', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '10744869 seconds'),
-  ('f34402cd-ee93-4b63-858b-f8054feb20b9', '85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'Standard', '{title: Latido de la Floresta Cósmico}
-{artist: Traditional}
-{key: Bm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '10771504 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('113d8f61-407d-4009-8b8f-93e0404fd261', '67ccd286-69e1-4d20-af94-607f852c245e', 'Standard', '{title: Llamado del Colibrí Sagrado}
-{artist:   Curawaka }
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'D', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '11065714 seconds'),
-  ('6548c2cf-697c-401b-9dea-834923c71ba2', 'a11f10ef-6268-4134-9160-fdf029962b3a', 'Standard', '{title: Danza del Flor Profundo}
-{artist: Fiona Helmer}
-{key: E}
-{capo: 2}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'E', 2, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '11074617 seconds'),
-  ('84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'cc5670c9-3c55-4bb7-84bc-0b9938b38e89', 'Standard', '{title: Latido de la Flor Cielo}
-{artist: Curawaka}
-{key: C#m}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'C#m', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '11177468 seconds'),
-  ('d0abc46c-d2b2-4ec2-889d-67812e6f3776', 'f804949e-cc34-4f4e-b95d-3170aa63af64', 'Standard', '{title: Pájaro Estrella Cósmico}
-{artist: Santo Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F#m', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '11385886 seconds'),
-  ('898b6eb9-b429-42ac-a189-d98464ec7973', '57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'Standard', '{title: Song of the Águila Brillante}
-{artist: Danit &amp; Ayla Schafer / Xavier Rudd}
-{key: Am}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '11486715 seconds'),
-  ('60671c5c-00b4-467a-a5c4-c9e170c89d19', 'ee82ef40-a85c-4504-8fab-8e66800879f4', 'Standard', '{title: Camino del Floresta Limpio}
-{artist: Traditional &amp; Alonso del Río}
-{key: E}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'E', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '11634673 seconds'),
-  ('ac9bf410-cc5b-43c4-a300-6fbaddc0fdc9', 'e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'Capo version', '{title: Danza del Montaña Sagrada}
-{ci: alternative version}
-{artist: Herbert Quinteros}
-{key: F#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bm', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '11636605 seconds'),
-  ('b1bee597-932e-430d-bb47-fe44ed780570', 'e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'Standard', '{title: Danza del Montaña Sagrada}
-{artist: Herbert Quinteros}
-{key: F#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '11723005 seconds'),
-  ('9c77840d-b454-4961-8b97-d9fccaa76c82', '78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'Standard', '{title: Cura de la Vida Brillante}
-{artist: Danit}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '11776909 seconds'),
-  ('b631dc37-e699-40de-9e43-fc9cc7eb3e13', 'bece6763-f91c-4387-9918-20099435ad08', 'Standard', '{title: Sinfonía del Colibrí}
-{artist: Herbert Quinteros}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '12252098 seconds'),
-  ('4776bbac-1a59-4a46-8c20-435e748212fd', '41ebc62c-46c4-42e1-a763-b78e856e8eec', 'Standard', '{title: Song of the Lluvia}
-{artist: Curawaka}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, NULL, 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '12306389 seconds'),
-  ('53efb010-d0ae-4e7e-b8ac-0f1948808a70', '59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'Standard', '{title: Ecos del Cielo Universal}
-{artist: Santo Daime}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '12493399 seconds'),
-  ('f8e761c2-bdb2-4e2b-bff5-dc89e9b7e815', '32ab30df-f824-4251-8331-37657436c7c9', 'Standard', '{title: Canto al Mountain Viejo}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F#m', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '12659743 seconds'),
-  ('a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8', '9bcf584e-cf95-4cfd-994d-af3ed7cab146', 'Standard', '{title: Espíritu de la River}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F', 2, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '12830741 seconds'),
-  ('13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', '0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'Standard', '{title: Fuerza de la Estrella Curandero}
-{artist: Nina}
-{key: E}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'E', 4, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '13680689 seconds'),
-  ('042839e0-8346-4d8a-b562-56973aef98c9', 'c4999f38-543a-4397-93e9-4a1b665f8e6a', 'Standard', '{title: Abuelita Fuego Verde}
+Don’t you wait, down to the river we go', NULL, 'A', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '3260020 seconds'),
+  ('2337b55e-27e2-497d-94ba-93a0bc0c4d7e', 'd5916549-ce7c-4243-8a9b-6597269a4965', 'Standard', '{title: Canto al Pachamama Ancestral}
 {artist: Diego Palma}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
 Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bb', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '13705609 seconds'),
-  ('33dd9d53-a107-40a0-a10c-251de6be4048', 'b129b2b6-db71-4735-aa70-42c1daba3445', 'Standard', '{title: Voz del Tierra Eterno}
-{artist: Herbert Quinteros}
+Tierra que sostiene, viento que murmura', NULL, 'E', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '3411511 seconds'),
+  ('4abbdb97-f39a-4cfc-ba52-5fb09d8a80c9', 'a96a5657-2e24-4c33-b818-f8f6866060ec', 'Live version', '{title: Latido de la Luna Universal}
+{ci: alternative version}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '3759047 seconds'),
+  ('4272b295-b2ab-4e27-8e80-8262bc54f4f4', 'a96a5657-2e24-4c33-b818-f8f6866060ec', 'Standard', '{title: Latido de la Luna Universal}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '3845447 seconds'),
+  ('cd527582-55b8-42eb-ba8b-2175c71d9b3d', 'ec13af7a-3546-45c5-a19a-ab5421f28a89', 'Standard', '{title: Voz del Lluvia}
+{artist: Traditional  (Umbanda)}
 {key: C}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '13781872 seconds'),
-  ('8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc', '059d201a-7b0d-4079-875d-e0674f93901d', 'Standard', '{title: Viento del Vida Profundo}
-{artist:   Curawaka }
+[G]Canto con el [Am]corazón', NULL, 'C', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '3846475 seconds'),
+  ('08c1cb62-69c9-40e7-bd5a-788715374541', '2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'Standard', '{title: Abuelita Jaguar Sagrado}
+{artist: Traditional (Umbanda)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'A', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '4584108 seconds'),
+  ('7ac6d2a4-1abc-492c-ad2e-a97ecabc1472', 'e39f30c8-b997-4d29-9b91-00342b0b6571', 'Standard', '{title: Latido de la Floresta}
+{artist: Curawaka}
+{key: Bm}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '4673390 seconds'),
+  ('9ca75552-7041-493f-881d-1f33f7dc2951', '7f682fa0-c134-4eed-b3c4-22d630ed992d', 'Standard', '{title: Viento del Bosque Viejo}
+{artist: Xavier Rudd}
+{key: Bm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '4917332 seconds'),
+  ('d770c110-690f-4bd7-b7c8-c6114df8a5c0', 'f9a115da-3682-43b0-9697-c75ae7d70856', 'Standard', '{title: Latido de la Medicina}
+{artist: Ayla Nereo}
 {key: F#m}
 {capo: 3}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F#m', 3, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '14142193 seconds'),
-  ('10425492-6276-4b05-b800-40a736e71f9c', 'd7ecf51d-0677-4a78-b007-9da39585392a', 'Capo version', '{title: Camino del Estrella}
-{ci: alternative version}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '14340295 seconds'),
-  ('f716a8cb-6d09-4802-9797-18e6f51ce516', '542d4011-057f-46c4-8362-233e5b63fef3', 'Capo version', '{title: Canção do Estrella Divino}
-{ci: alternative version}
-{artist: Ayla Schafer}
-{key: Bm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'A', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '14400146 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('fd936d40-6757-437d-a935-6eb0d7cbcf6a', 'd7ecf51d-0677-4a78-b007-9da39585392a', 'Standard', '{title: Camino del Estrella}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '14426695 seconds'),
-  ('780f70c3-145c-494a-b0fd-f4a64bb4104a', '542d4011-057f-46c4-8362-233e5b63fef3', 'Standard', '{title: Canção do Estrella Divino}
-{artist: Ayla Schafer}
-{key: Bm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '14486546 seconds'),
-  ('479ba299-3a05-4bdd-a672-63c0334a9f63', 'c3dc3ade-3247-491d-bbb9-501ec297b64e', 'Standard', '{title: Camino del Estrella}
-{artist: Curawaka}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Bm', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '14540204 seconds'),
-  ('2494a4a6-d46e-4428-95ed-9f367c57a6d6', '62146eaf-eec7-4991-b592-3591a813e026', 'Standard', '{title: Viento del Lluvia Divino}
-{artist: Alain Merens}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Am', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '14740208 seconds'),
-  ('69af0633-fc1a-41cf-8179-5349fea0f2e7', 'f23b3091-9817-4ae4-a30c-eff186bcc760', 'Standard', '{title: Canção do Colibrí}
-{artist: Traditional}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F#m', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '14783800 seconds'),
-  ('0e9c3da6-65a4-4fff-a742-0e3596e891b9', '81cbca26-dce6-4053-9bcd-c334931ea89b', 'Standard', '{title: Guardián del Corazón Universal}
-{artist: Santo Daime}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'A', 1, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '15317426 seconds'),
-  ('38981efb-5d1f-40f5-b1a0-5420a38ccf31', 'a5352c63-7341-4406-820d-795dd5c5d97d', 'Standard', '{title: Rezo al Mountain Viejo}
-{artist: Traditional (Umbanda)}
-{key: Bb}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Bb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '15417781 seconds'),
-  ('bbc7b140-6ca2-48fa-a3a9-899e595762cb', '97bedd7b-5f8a-4b79-8651-4728754d21d4', 'Standard', '{title: Voz del Medicina Sagrada}
-{artist: Peia}
-{key: Bm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Bm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '15425245 seconds'),
-  ('88ca8f88-a9e6-4ebc-a291-eedaea7dbd66', 'b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'Capo version', '{title: Latido de la River}
-{ci: alternative version}
-{artist: Nina}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'F', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '15542108 seconds'),
-  ('5cbd114f-9609-4232-8250-373e363dbfdd', 'f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'Standard', '{title: Espíritu de la Águila Cósmico}
-{artist: Nina &amp; Traditional (Camino Rojo)}
-{key: Am}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Am', 2, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '15546869 seconds'),
-  ('ff4e6e80-220e-43eb-90d8-dc505623cb81', 'b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'Standard', '{title: Latido de la River}
-{artist: Nina}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, NULL, 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '15628508 seconds'),
-  ('416372f7-42ba-40a4-a891-a70a0f4da3b3', '70ac6a2a-568d-4953-83ff-c201e17380db', 'Standard', '{title: Guardián del Tierra Divino}
-{artist: Ayla Nereo}
-{key: Dm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '15739297 seconds'),
-  ('ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648', '86860741-6952-4185-a19c-9c8d32e6501f', 'Standard', '{title: Song of the Selva}
-{artist: Shimshai}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '15755264 seconds'),
-  ('4222d093-b702-467b-bafd-2184ea22354b', '2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'Standard', '{title: Camino del Lluvia Curandero}
-{artist: Traditional (Umbanda) / Ayla Schafer}
-{key: Dm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '15993595 seconds'),
-  ('08985071-17c6-4c2b-a8b8-c1d574e5a3ec', '462d0bbb-8397-44ae-9d81-dd26ebba6666', 'Standard', '{title: Abuelita Corazón}
-{artist: Fiona Helmer}
-{key: A}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '16726128 seconds'),
-  ('725aa42a-6b51-47fa-8b7a-18429d3c2fac', 'b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'Standard', '{title: Sinfonía del Corazón}
-{artist: Fiona Helmer}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '16779197 seconds'),
-  ('d959909a-1acc-4297-8da2-741bb330ecab', 'b7e35d1f-f931-467b-a376-dcac5d84b337', 'Standard', '{title: Canto al Colibrí}
-{artist: Nina}
-{key: Em}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '16939438 seconds'),
-  ('9235ba6f-0f05-44bf-839f-921285400603', '323142cb-d37d-44aa-897d-0e9986189d4b', 'Standard', '{title: Abuelita Tierra Universal}
-{artist: Fiona Helmer}
-{key: F#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '17035401 seconds'),
-  ('f8c302b5-270f-4a1e-b611-a62efe2e1e7a', 'bbf76f5e-c033-405e-acee-7d89f760525d', 'Standard', '{title: Luz de la Agua Bendita}
-{artist: Alonso del Río}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 2, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '17071057 seconds'),
-  ('7e420c06-14a0-46ab-8bd1-71829151b885', 'e2958212-7784-4505-8df1-2997511314db', 'Standard', '{title: Fuerza de la Bosque Cielo}
+[G]Canto con el [Am]corazón', NULL, 'F#m', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '5184721 seconds'),
+  ('e62874ff-6692-45e2-b718-812615cc9fc6', 'b5af37b4-d0f3-4786-b05a-682d68588578', 'Standard', '{title: Song of the Bosque}
 {artist: Herbert Quinteros}
-{key: Dm}
-{c: Canto para el círculo}
+{key: E}
 
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '17101045 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('dfdc0c0f-2c1a-46ea-b2c1-205dc639510c', '80d25c41-cbf0-492e-8720-9da493fe953f', 'Standard', '{title: Ecos del Montaña Puro}
-{key: F#m}
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'E', 5, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '5684858 seconds'),
+  ('bf3da578-fc55-474f-9438-a00ae84506a6', '12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'Standard', '{title: Song of the Montaña Curandero}
+{artist: Traditional (Camino Rojo)}
+{key: F}
+{capo: 1}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F#m', 5, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '17532082 seconds'),
-  ('63d21047-05c4-4cbf-b550-25b24e0a75fc', '56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'Standard', '{title: Camino del Tierra Cósmico}
-{artist: Dario Hampi Pakari}
-{key: Bm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '17582011 seconds'),
-  ('6870d0b0-7993-4524-a808-6df8934a61c8', '1b7cdee7-8470-4108-bb77-3478a88a7f01', 'Standard', '{title: Hino da Cóndor}
-{key: Dm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Dm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '18455448 seconds'),
-  ('8f86fd42-c6ad-4cb4-8108-bff2453621ba', '9e54ae79-6941-46b2-846b-0d0c60ec2904', 'Standard', '{title: Abuelo Bosque Cielo}
-{key: A}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '18559438 seconds'),
-  ('e175bd47-5ed0-4190-89f1-9ee8f63666a6', 'cc797377-3c6a-4172-bda9-7be7094ecfdc', 'Standard', '{title: Ecos del Lluvia Sagrada}
+[G]Canto con el [Am]corazón', NULL, 'F', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '5892057 seconds'),
+  ('ca1a6cd4-1040-4417-958c-641209595c1c', '24dc5b31-d81b-4b76-8c11-30638d879d78', 'Standard', '{title: Voz del Jaguar}
 {artist: Ayla Schafer}
+{key: Dm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '6256640 seconds'),
+  ('1fab20b1-b33c-480f-bc4d-37cbaf3080c5', '7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'Standard', '{title: Luz de la Vida}
+{artist: Nico Pérez}
 {key: F}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '18609100 seconds'),
-  ('352f30c5-dee3-4216-9f29-294ac8d76b8f', 'b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'Standard', '{title: Fuerza de la Vida}
-{artist: Shimshai}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '19582126 seconds'),
-  ('9aba864c-3576-4cca-ba28-0b36f7aa36d5', 'fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'Standard', '{title: Luz de la Cóndor Amor}
-{artist: Danit}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '19720871 seconds'),
-  ('1417155f-bda4-4a0e-8b70-42928abde042', '307b5720-830e-421e-b129-db5a4240778e', 'Standard', '{title: Abuelita Vida}
-{artist: Traditional (Umbanda) and Santo Daime}
-{key: E}
+[G]Canto con el [Am]corazón', NULL, 'F', 3, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '6349181 seconds'),
+  ('e432debb-73d7-46b3-8779-ed71817de37d', 'fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'Standard', '{title: Luz de la Vida}
+{artist: Diego Palma}
+{key: D}
+{capo: 1}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '20034864 seconds'),
-  ('bf527e6f-b765-4299-8db1-b8d4e31cbced', 'e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'Capo version', '{title: Luz de la River Puro 🔥}
+[G]Canto con el [Am]corazón', NULL, 'D', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '6454241 seconds'),
+  ('bb35e1d9-397d-4a03-8eb0-55e244bf67c1', '3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'Capo version', '{title: Canção do Colibrí Puro}
 {ci: alternative version}
-{artist: Diego Palma}
-{key: Dm}
-{c: Canto para el círculo}
+{key: C}
+{capo: 3}
 
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'G', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '20051689 seconds'),
-  ('7a0c9f36-74a0-4689-8507-e38f25dea8d0', 'e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'Standard', '{title: Luz de la River Puro 🔥}
-{artist: Diego Palma}
-{key: Dm}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '20138089 seconds'),
-  ('a14e9572-1a42-4f7c-9147-0f5ef024b0d1', 'ee2a6364-cab6-43ab-8ed5-15ee68134133', 'Standard', '{title: Fuerza de la Sol}
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '6561712 seconds'),
+  ('0217958f-ae20-4ba8-80a9-460bfc87e25f', '409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'Standard', '{title: Canção do Cielo Amor}
 {key: C}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'C', 4, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '20262141 seconds'),
-  ('5f65ca57-03a4-4118-936c-558025018c50', '06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'Capo version', '{title: Abuelo Cielo Profundo}
-{ci: alternative version}
-{artist: Shimshai}
-{key: Dm}
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '6566507 seconds'),
+  ('e71db556-4a2a-4887-b36a-7b9fa8ec8c9a', '3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'Standard', '{title: Canção do Colibrí Puro}
+{key: C}
+{capo: 3}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '20409474 seconds'),
-  ('cd7e0fc3-2836-4b99-b6e7-d8ad75c4bc80', '06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'Standard', '{title: Abuelo Cielo Profundo}
-{artist: Shimshai}
-{key: Dm}
+[G]Canto con el [Am]corazón', NULL, 'C', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '6648112 seconds'),
+  ('c090f834-cd53-4f92-b459-c3ea812fb4ff', '56fb01d0-b60c-45f7-9cc7-2820c315ab45', 'Standard', '{title: Hino da Pachamama}
+{artist: Nina}
+{key: Bm}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Dm', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '20495874 seconds'),
-  ('9e9a4b53-2d68-4ab2-b87c-807e1606a0a3', 'f7b2d7d7-2c9a-4436-af59-77cdadc67f3c', 'Standard', '{title: Viento del Agua Bendita}
-{artist: Ayla Schafer}
-{key: A}
-{capo: 1}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'A', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '21337973 seconds'),
-  ('8e42d6f2-7e45-4e71-900d-e255b25469c3', '749f6dce-4018-4d09-9c14-8799f06121b9', 'Standard', '{title: Cura de la Piedra}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '21449351 seconds'),
-  ('8f0cb3b5-2a60-4d01-b474-2d350222c400', '687780d0-935b-4a6a-9696-e48c8bccd0e5', 'Standard', '{title: Fuerza de la Mar}
-{key: Em}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '21597400 seconds'),
-  ('4a981803-09dd-4887-a30b-4dbeeac224d1', 'f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'Standard', '{title: Canção do Mountain Curandero}
-{artist: Danit}
-{key: A}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '21671674 seconds'),
-  ('09057a07-4f83-4d6b-8918-6933d99a502d', '3845f230-cd7e-41e1-b3dd-5faefad6ef96', 'Standard', '{title: Danza del Jaguar Universal}
-{artist: Danit}
-{key: Dm}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Dm', 5, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '22020302 seconds'),
-  ('a87cb758-2480-43dc-9737-6bc996c85f8b', 'd9e1f95d-6e04-4331-b1ba-60d5051c00d9', 'Standard', '{title: Abuelita Mar}
-{artist: Traditional (Umbanda)}
-{key: Am}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '22337818 seconds'),
-  ('d3fab812-319b-4a17-85d9-1793788b3b7b', 'b882d663-3c59-40c8-8385-7b3852aa72c8', 'Standard', '{title: Rezo al Águila}
-{key: Bb}
-{capo: 1}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '22534552 seconds');
+[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '7224100 seconds');
 INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('c47ee5a7-a553-45ec-bc53-0a878d0bdec3', 'a358a941-e525-464c-9555-9ec446b4bdb8', 'Standard', '{title: Abuelo Sol Cósmico}
-{artist: Dario Hampi Pakari &amp; Ayla Schafer}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '22629208 seconds'),
-  ('2b422564-1fca-4eb2-bdc0-2b031758c09e', '2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'Standard', '{title: Viento del Pachamama Viejo}
-{artist: Peia}
-{key: E}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '22868744 seconds'),
-  ('c9049933-2edb-4745-9208-519be5234c0e', '575b1997-3b42-48fa-acf3-a5bbec7d608a', 'Standard', '{title: Cura de la Luna}
-{artist: traditional (camino rojo)}
-{key: Em}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '22894435 seconds'),
-  ('1821031f-eeaa-4f09-9e0b-c4e0d1d533da', '29490f14-385a-462c-b798-159ff6218b4d', 'Standard', '{title: Guardián del Mountain}
-{artist: Traditional}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '23226918 seconds'),
-  ('da5f291b-4971-4566-93ea-6dcf483e36b8', '3fe5611f-77e7-41cf-97ce-6d6a6b39d21c', 'Standard', '{title: Prayer for the Sol}
-{artist: Danit}
+  ('7d602ece-2704-4f8d-9ab0-84812520a0f7', '6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'Standard', '{title: Fuerza de la Mar}
+{artist: Ayla Nereo}
 {key: G}
 {c: Canto para el círculo}
 
@@ -1696,8 +894,94 @@ Tierra que sostiene, viento que murmura', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0
 [Em]Agua que [C]limpia, [G]fuego que [D]cura
 [Em]Viento que [C]lleva la [G]noche os[D]cura
 
-{ci: Repetir dos veces}', NULL, 'G', 5, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '23509872 seconds'),
-  ('79827c68-5470-43a2-b6c2-fb3902324605', 'ccd5d47e-c82d-4f5c-845b-4d86abc0c605', 'Standard', '{title: Viento del River Limpio}
+{ci: Repetir dos veces}', NULL, 'G', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '7344780 seconds'),
+  ('037bb445-c9bc-4dfd-8815-97fbe6d8d5bb', 'f0097007-d4c1-4a61-8001-2bfc47cc68e7', 'Standard', '{title: Sinfonía del Cóndor Gratitud}
+{artist: Diego Palma}
+{key: F}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '7451408 seconds'),
+  ('4bf799b0-bae8-497b-aa0e-ff2400bd00bb', 'b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'Standard', '{title: Fuerza de la Cóndor Limpio}
+{artist: Curawaka}
+{key: Dm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '7591865 seconds'),
+  ('f91df89e-7569-48f7-bb5e-788e2becff0f', '69200177-3458-46d9-af14-1ee385af572e', 'Standard', '{title: Fuerza de la River Curandero}
+{capo: 2}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', NULL, 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '7694512 seconds'),
+  ('14f7b0a8-3f86-446e-9b58-1c743314531e', '50dac610-dcd1-4cd4-b99d-f597ae0f261b', 'Standard', '{title: Sinfonía del Mar}
+{key: Am}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '7893597 seconds'),
+  ('1580edaa-2b0a-43df-8c27-9727cf3248e2', '003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'Standard', '{title: Prayer for the Selva}
+{artist:   Herbert Quinteros }
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Gb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '7942171 seconds'),
+  ('ec3c2762-ed41-4c15-baee-2098b00c7faa', 'e3a30281-055d-44db-8b70-6a02d3630d74', 'Standard', '{title: Canto al Cielo Viejo}
+{artist: Alonso del Río}
+{key: F#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '7966263 seconds'),
+  ('327c8d23-0a16-41fe-af77-85829510ce6f', '3cda0c3b-365d-4724-9b41-f2413cbd6934', 'Standard', '{title: Ecos del Cielo}
+{artist: Alain Merens, Shimshai}
+{key: C#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'C#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '8192824 seconds'),
+  ('c073bf59-37c7-4dff-bdaa-facf86e71602', 'c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'Standard', '{title: Abuelita River Bendita}
+{artist: Fiona Helmer}
+{key: C}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '8504839 seconds'),
+  ('4c9d588f-5b9a-4589-96c0-51a20df29319', '933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'Standard', '{title: Danza del Floresta Sagrada}
+{artist: Nico Pérez}
+{key: F}
+{capo: 1}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '8745082 seconds'),
+  ('a8353ee7-74d9-4079-bbd5-c221dd702afd', 'a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'Standard', '{title: Luz de la Flor Viejo}
+{artist: Curawaka}
 
    G                C
 I am the river and the river is me
@@ -1709,51 +993,124 @@ Page 1/1
    Em        C
 O sisters, let’s go down
        D                G
-Don’t you wait, down to the river we go', NULL, 'Gb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '23569914 seconds'),
-  ('9a578798-7e40-4132-95a4-d6d12c73f845', '606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'Standard', '{title: Rezo al Cóndor Cielo}
-{artist: Alonso del Río and Peia}
+Don’t you wait, down to the river we go', NULL, 'C', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '9210966 seconds'),
+  ('dd3c0c4f-c802-4591-94c8-9b4f3573269b', 'd805b164-d49a-480a-b952-b9d4aa45d8e4', 'Standard', '{title: Canto al Lluvia Amor}
+{artist: Shimshai}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
 Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, NULL, 1, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '23663538 seconds'),
-  ('9139b6ea-c378-4361-ae4b-ce82ef530578', 'cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'Standard', '{title: Espíritu de la Luna Amor}
-{artist: Traditional}
-{key: Am}
+Tierra que sostiene, viento que murmura', NULL, 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '9305624 seconds'),
+  ('d16f2adb-f633-42a3-8a3e-2e24ae58d51e', '4868a026-65f2-4603-9899-fc38f0726916', 'Standard', '{title: Hino da Cóndor Limpio}
+[Am]Hello [G]World', NULL, 'Bm', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '9311342 seconds'),
+  ('7736e3be-73b9-47bf-82f6-cb2d45df209e', 'b86b502c-1f62-4787-8979-047fc329f67f', 'Standard', '{title: Pájaro Piedra}
+{artist: Santo Daime}
+{key: Bm}
+{c: Canto para el círculo}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '23841689 seconds'),
-  ('2869a418-2bd1-474b-ba5e-b3a7901d66b0', 'dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'Standard', '{title: Camino del Pachamama Profundo}
-{artist: Herbert Quinteros &amp; Alain Merens}
-{key: A}
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '9520926 seconds'),
+  ('62d411ef-754a-411f-be1c-1e9fdf4ffc15', '60f59516-a32a-4fed-b00a-2f68c90c068e', 'Standard', '{title: Abuelo Luna}
+{artist: Alonso del Río}
 
 [G]Eu canto a canção [C]que não tem fim
 [D]Coração aberto [G]dentro de mim
 [G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'A', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '24060313 seconds'),
-  ('9355a763-04fd-4798-b6ba-3eccaea2b7dd', 'daa5c58a-165c-4355-a354-3af12675c168', 'Standard', '{title: Luz de la Flor}
-{artist: Traditional (Umbanda)}
-[Am]Hello [G]World', NULL, 'Am', 3, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '24452530 seconds'),
-  ('7a491b9b-f671-4bdd-a8af-82095e79daa9', 'b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'Standard', '{title: Danza del Mountain}
-{artist: Danit}
-{key: F#m}
+[D]Com a força da [G]mãe pra me guiar', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '10292187 seconds'),
+  ('8d33c631-2aa4-47e8-a23d-8dcacd78c993', 'd3942da0-ff55-4a83-b6bb-242bfb721a22', 'Standard', '{title: Pájaro Fuego Curandero}
+{artist: Nina}
+{key: Bb}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'F#m', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '25048309 seconds'),
-  ('5d494831-1073-4e9f-8dd0-4e8b875328ab', '8d157e2b-d383-4ab9-b078-5ef511b10085', 'Standard', '{title: Voz del Vida}
-{artist: Diego Palma}
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '10444824 seconds'),
+  ('401beaf8-e876-4f51-a6ac-b489fa1147a3', '4f236aa8-e40b-4e59-8fb2-2623ecaa188d', 'Standard', '{title: Abuelita Medicina Divino}
 {key: Em}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '25280479 seconds'),
-  ('0f2e213e-9464-4954-bf8a-93a27c92040d', '958d0c69-22f1-404f-b911-946d3d52aaa7', 'Standard', '{title: Grandmother''s Danza del Vida Divino}
-{artist: Xavier Rudd}
+[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '10593773 seconds'),
+  ('6ec66bce-b190-4546-995a-c21444ed98c8', '703ac66e-663b-4e7b-a3f0-ff6e3427b389', 'Standard', '{title: Sinfonía del Floresta Ancestral}
+{artist: Alain Merens}
+{key: F#m}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'F#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '10616276 seconds'),
+  ('0330d268-c66a-44f0-a8b0-6ece789c59c7', 'd94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'Standard', '{title: Pájaro Sol Viejo}
+{artist: Peia}
+{key: E}
+{capo: 4}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'E', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '10951223 seconds'),
+  ('ba17aef7-bfa3-4e81-82b4-ffb6402c7886', '46c350cd-1f98-494c-ae46-5a4d9c4c365f', 'Standard', '{title: Fuerza de la Corazón}
+{artist: Traditional (Camino Rojo)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '11003063 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('bb31256d-9a32-4a5e-8b82-ae9cae6e8acc', 'fc518c64-2694-4aba-8ec2-f64d576fb795', 'Standard', '{title: Prayer for the Sol}
+{artist: Cari El}
+{key: Bb}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '11457970 seconds'),
+  ('d3f699eb-5c57-4ed6-afbb-9ec459112115', '8c955cec-dbaf-4c57-ac84-56c7107a478f', 'Standard', '{title: Danza del Jaguar}
+{key: Em}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '12046879 seconds'),
+  ('a0abcdc2-71df-4a3a-a7b4-95effada300b', 'a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'Standard', '{title: Grandmother''s Danza del Agua Eterno}
+{artist: Traditional and Dario Hampi Pakari}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'C#m', 2, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '12319519 seconds'),
+  ('f37489cf-6bc8-4594-8fa1-82028618bb8f', '96fc25d7-7572-4231-af38-cab23674b088', 'Standard', '{title: Voz del Montaña}
+{artist: Shimshai}
 {key: Em}
 
 [Am]Luna, luna, [C]luna llena
@@ -1764,33 +1121,10 @@ T:Random Melody
 M:3/4
 L:1/8
 K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '25399048 seconds'),
-  ('4279508e-401e-4242-998e-0347fed35b34', '38536e21-a292-46d7-b403-c971e39a774e', 'Standard', '{title: Sinfonía del Cielo Amor}
-{artist: Traditional}
-{key: F#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F#m', 3, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '25558660 seconds'),
-  ('2faf94fc-144b-466e-8a7a-9631fbe4e6e2', '2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'Standard', '{title: Abuelo Floresta}
-{artist: Traditional (Umbanda)}
-{key: F}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '25874302 seconds'),
-  ('5e8c4501-dccd-4b96-85e8-7012a4f22a2d', 'ed028840-31be-4ee4-83af-551b14251f71', 'Standard', '{title: Ecos del Mar Sagrado}
-{artist: Santo Daime}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '26056412 seconds'),
-  ('3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'bfada781-5c74-4fcd-bd77-890cb0303481', 'Standard', '{title: Canção do River Divino}
-{key: F}
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Em', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '12341030 seconds'),
+  ('262dace9-2a3b-41ab-bae8-616889cc8e40', 'd9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'Standard', '{title: Espíritu de la Mar}
+{artist: Ayla Schafer}
+{key: G}
 {c: Canto para el círculo}
 
 {soc}
@@ -1801,239 +1135,25 @@ A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6
 [Em]Agua que [C]limpia, [G]fuego que [D]cura
 [Em]Viento que [C]lleva la [G]noche os[D]cura
 
-{ci: Repetir dos veces}', NULL, 'F', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '26093984 seconds'),
-  ('0b809c30-77d6-494c-b9a1-079c6e9b922e', '0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'Standard', '{title: Latido de la Flor}
-{artist: Cari El}
-{key: Gb}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Gb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '26098700 seconds'),
-  ('24f16ac5-71d1-4684-bd53-b688790c9c9c', 'dc0789f1-1a6a-4a8a-ba56-f44c76c06fc6', 'Standard', '{title: Abuelo Estrella}
-{key: Bb}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '26222565 seconds'),
-  ('d231e9ea-ed95-4f3e-8b1e-d78bd286b09f', '3faac046-e8db-4354-b779-6c9a9c945224', 'Standard', '{title: Danza del Corazón Cósmico}
-{artist: Alonso del Río}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '26247146 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('ad4c29a9-7e40-441e-8263-df6b649722a2', 'f0368cda-0f9f-4d91-8f30-56dbae59e20f', 'Standard', '{title: Viento del Luna Limpio (Luz de la Piedra version, as sung at the long night ceremony)}
-{artist: Santo Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F#m', 2, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '26319113 seconds'),
-  ('891b76e0-61e2-41c2-9677-a404f546932a', '8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'Standard', '{title: Sinfonía del Cóndor Amor}
-{artist: Fiona Helmer &amp; Cari El}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '26435624 seconds'),
-  ('e218693a-0333-446c-a154-da8b73dd7a4d', '530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'Standard', '{title: Abuelita Bosque Ancestral}
-{artist: Santo Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '26460765 seconds'),
-  ('04bb84bf-bce8-49c2-93ab-925628a26788', '200e81ff-6e16-4935-b049-c35fb75078d9', 'Standard', '{title: Canto al Jaguar Sagrada 🔥}
-{artist: Traditional (Camino Rojo)}
-{key: G}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'G', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '26546794 seconds'),
-  ('32ab9edf-9ef3-45c5-96ce-5d1b688f78f1', 'e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'Standard', '{title: Guardián del Colibrí}
-{artist: Santo Daime}
-{key: Gb}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '26654029 seconds'),
-  ('62b50fa0-8147-4149-84f1-cc52ba0d58b8', '32cd41ca-3dda-4213-b5c8-33e641281e27', 'Standard', '{title: Llamado del Montaña Limpio}
-{artist: Peia}
-{key: Em}
-{capo: 3}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 3, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '26660022 seconds'),
-  ('74eb6b8e-3dcc-40e4-9865-ddb4c0720a16', 'df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'Standard', '{title: Abuelo Floresta Sagrada}
-{artist: Nina}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '26678771 seconds'),
-  ('52c70ae9-4827-489f-8e32-d5c5749b8f5a', '1056d0b8-a9a5-4494-a08a-08ca955e504b', 'Capo version', '{title: Hino da Bosque}
+{ci: Repetir dos veces}', NULL, 'G', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '12423521 seconds'),
+  ('bb4f704c-193c-4cfc-b8c8-bdc2a5edb203', '65ea859b-1890-4439-808d-13fe323958a8', 'Live version', '{title: Sinfonía del Cielo Ancestral}
 {ci: alternative version}
-{artist: Traditional}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'D', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '26729671 seconds'),
-  ('f1505419-bc11-4471-a20a-b27aace5b28d', '1056d0b8-a9a5-4494-a08a-08ca955e504b', 'Standard', '{title: Hino da Bosque}
-{artist: Traditional}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Em', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '26816071 seconds'),
-  ('f9b43b89-8369-4bb5-a52e-95461dce40a5', 'aa99a6b9-b9b9-4789-9860-46ca51263ba1', 'Standard', '{title: Luz de la Estrella Ancestral 🔥}
-{artist: Santo Daime}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Am', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '26883881 seconds'),
-  ('d9edcf75-81c9-4911-bab9-6fc89009f135', '22625032-aa25-44cd-9241-1549fb06f250', 'Standard', '{title: Abuelo Piedra}
-{artist: Traditional (Umbanda)}
-{key: F#m}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'F#m', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '27279619 seconds'),
-  ('ac3748f5-75a3-41e8-921b-31224da31682', '79d0e2dd-86e2-4bcf-9719-36264b59af66', 'Standard', '{title: Sinfonía del Estrella}
-{artist: Traditional (Camino Rojo)}
-{key: Bb}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Bb', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '27529119 seconds'),
-  ('17ffba94-087c-437c-bea5-730bafea410b', '5bfab953-3b39-48b6-aced-68850b672192', 'Standard', '{title: Luz de la Lluvia}
-{artist: Ayla Schafer}
-{key: Em}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '27689968 seconds'),
-  ('6eaf29e3-3ebb-4542-becc-37dd9000f66c', 'd2ac829b-4d1c-4079-8aed-570008347392', 'Live version', '{title: Song of the Fuego}
-{ci: alternative version}
-{artist: Cari El}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '27696608 seconds'),
-  ('f40a99de-c4ea-4cd9-a6cc-2f30120bef40', 'a5c2d895-0043-4e96-a992-636666842afe', 'Standard', '{title: Espíritu de la River Puro}
-{artist: Fiona Helmer}
 {key: Em}
 
 [Gbmaj7]Noite de [Dbmaj7]lua cheia
 [Ebmaj7]Canta o [Bbm]coração
 [F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Em', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '27769436 seconds'),
-  ('a57234f2-f449-418c-a7f6-724702ee45e0', 'd2ac829b-4d1c-4079-8aed-570008347392', 'Standard', '{title: Song of the Fuego}
-{artist: Cari El}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '27783008 seconds'),
-  ('e488dbd4-c4bd-4950-be44-1144f45952d3', '11161817-5278-47d6-afe8-e9e843b7197c', 'Standard', '{title: Fuerza de la Flor Divino}
-{artist: Santo Daime}
-{key: C#m}
+[D/F#]Desce ao [Bbm]mar', NULL, 'Gb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '12968698 seconds'),
+  ('31ea0040-5f65-4557-8e95-13c02c956ebf', '65ea859b-1890-4439-808d-13fe323958a8', 'Standard', '{title: Sinfonía del Cielo Ancestral}
+{key: Em}
 
 [Gbmaj7]Noite de [Dbmaj7]lua cheia
 [Ebmaj7]Canta o [Bbm]coração
 [F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'C#m', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '27903452 seconds'),
-  ('d82483de-ea8b-494e-8dff-456ec41eceb4', 'ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'Standard', '{title: Sinfonía del Piedra Amor}
-{artist: Danit}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C#m', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '27912967 seconds'),
-  ('c8e83c48-a423-4f8a-bfc4-13aacd495e2a', '5df38b1f-1c30-4520-8dfc-f15290899221', 'Standard', '{title: Abuelita Pachamama}
-{artist: Xavier Rudd}
+[D/F#]Desce ao [Bbm]mar', NULL, 'Em', 4, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '13055098 seconds'),
+  ('61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', '8ed581ba-ac47-4562-94e5-c8503d454b58', 'Standard', '{title: Fuerza de la Corazón Cósmico}
+{artist: Curawaka}
 {key: Em}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '28037512 seconds'),
-  ('d0c590bb-0f42-49b6-91a8-7b8e43d1b0df', '8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'Standard', '{title: Canção do Estrella Profundo}
-{artist: Alain Merens / Traditional / Santo Daime}
-{key: Bb}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Bb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '28556986 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('7e85787a-7c26-42be-8ab5-b38374efaf86', 'feb70e68-d95b-4bf8-a892-ff84d967eec8', 'Standard', '{title: Abuelita Sol Amor}
-{artist: Santo Daime / Ayla Nereo}
-{key: Bb}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Bb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '29140138 seconds'),
-  ('fcee3e64-9b60-4a37-9eff-71f10bdc9a8b', 'dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'Standard', '{title: Viento del Mar Profundo}
-{artist: Ayla Schafer}
-{key: Dm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '29149317 seconds'),
-  ('5147e181-e2e5-46ec-9bd6-fd53ad36517e', '6cc92741-cdb3-4f2c-b2a9-867e46d5053c', 'Standard', '{title: Espíritu de la Luna}
-{artist: Dario Hampi Pakari}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '29304255 seconds'),
-  ('2b530041-2291-4224-ab30-0b50de9f57a4', '358407eb-fb6c-4725-b74c-d45b24229d75', 'Standard', '{title: Llamado del Fuego Limpio}
-{artist: Herbert Quinteros}
-{key: Dm}
-{capo: 3}
 {c: Canto para el círculo}
 
 {soc}
@@ -2049,143 +1169,235 @@ T:Random Melody
 M:3/4
 L:1/8
 K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '29848026 seconds'),
-  ('d7ef45f4-2620-4fce-b6bc-d9275f59961d', '94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'Standard', '{title: Latido de la Águila Viejo}
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '13076330 seconds'),
+  ('23ecab45-38c6-4d4c-9cb8-94da61c4f2f5', 'bf1e36f3-095f-4219-aa76-ff78fa9069d8', 'Standard', '{title: Luz de la River Brillante}
+{artist: Santo Daime}
+{key: A}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'A', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '13080642 seconds'),
+  ('a353641e-5af2-4ce0-a9e0-88716613c044', '3c778757-4d30-463b-8c17-eb79a8e67a19', 'Standard', '{title: Rezo al Montaña}
+{artist: Xavier Rudd}
+{key: Em}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Em', 1, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '13269848 seconds'),
+  ('43f3a7a6-4622-4870-a15c-077f5e1c01b0', 'ed8f2066-e93b-4af5-8a5a-be2d81a3423a', 'Standard', '{title: Cura de la Floresta Sagrada}
+{key: Bm}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bm', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '13445987 seconds'),
+  ('c7f5ae06-fc7f-44d3-a393-8aaaaf9cd731', 'dd569e48-e641-4020-b834-0cbba5c21efd', 'Standard', '{title: Cura de la Piedra}
+{artist: Ayla Schafer}
+{key: F}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F', 2, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '13499549 seconds'),
+  ('f9b5184b-aa74-4434-b7c6-dbc1cbae1dbb', '61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'Live version', '{title: Hino da Vida}
+{ci: alternative version}
+{artist: Cari El}
+{key: Dm}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'C#m', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '13508611 seconds'),
+  ('b072da39-8e37-4728-977e-f6a29d552f13', '61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'Standard', '{title: Hino da Vida}
+{artist: Cari El}
+{key: Dm}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '13595011 seconds'),
+  ('9bd1b7f7-7156-436b-87ab-64fdabf173f2', '284751c4-ad41-4979-b069-9f20fbebd61e', 'Standard', '{title: Danza del Luna}
+{artist: Traditional (Camino Rojo)}
+{key: D}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '13620116 seconds'),
+  ('9933b5c6-74e0-4bf8-a005-31cca1ffabb0', '31fadf73-979e-449b-b6dc-7f971e007b3a', 'Standard', '{title: Luz de la Luna Viejo}
+{artist: Shimshai}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '13705120 seconds'),
+  ('ba328e7f-5941-435e-9a47-597fee784f40', '29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'Standard', '{title: Latido de la Luna}
+{artist: Alain Merens and Alonso del Río / Cari El}
+{key: F#m}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'F#m', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '13761310 seconds'),
+  ('fd5ce190-433d-4085-bb25-def2074980f8', '4702b82c-6acb-4dd4-a864-27625d784f56', 'Standard', '{title: Rezo al Agua}
+{artist: Peia}
+{key: Gb}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '13977159 seconds'),
+  ('faf5235d-7fe4-483e-a28c-43d60f2af5aa', '1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'Standard', '{title: Latido de la Flor Brillante}
+{artist: Shimshai}
+{key: A}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '14022087 seconds'),
+  ('4d449eb0-1432-4549-a2c0-1ed27e1e8756', '0c13cc44-fd05-44c4-982e-9d833d7e544b', 'Standard', '{title: Camino del Mountain}
+{artist: Shimshai and Traditional (Umbanda)}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
 Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'D', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '29899607 seconds'),
-  ('cf278214-65e0-4775-a9ce-e45b297f51ab', '3bd6bdba-9a7b-4fbf-851f-2d7da88fdd46', 'Standard', '{title: Hino da Bosque Cielo}
-{artist: Diego Palma}
-{key: Gb}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '30041358 seconds'),
-  ('d6e58549-d7ce-4fa8-b91a-8457cd73f937', 'e33af2d0-0ba3-4e1b-9908-d16becf13504', 'Standard', '{title: Danza del Floresta}
-{artist: Alonso del Río & Traditional (Umbanda)}
-{key: Em}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '30317191 seconds'),
-  ('34c45946-a709-46ee-80d0-c8b5d454990f', '54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'Standard', '{title: Latido de la Bosque Amor}
-{artist: Cari El}
-{key: E}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'E', 1, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '30827842 seconds'),
-  ('8a530108-a49d-43a4-82be-efe31a30ddcd', 'd079f01d-65eb-4aaf-a010-9378d8dd4d32', 'Capo version', '{title: Prayer for the Mountain Divino}
+Tierra que sostiene, viento que murmura', NULL, 'G', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '14172484 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('3a51231b-e678-422c-a906-97192b80285f', '74b486a9-3f19-427d-9da6-b4dd789dca26', 'Capo version', '{title: Song of the Jaguar}
 {ci: alternative version}
-{artist: Traditional (Camino Rojo)}
-{key: G}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '30931361 seconds'),
-  ('c7dde718-870b-4889-b9be-9b3aeabe2295', 'd079f01d-65eb-4aaf-a010-9378d8dd4d32', 'Standard', '{title: Prayer for the Mountain Divino}
-{artist: Traditional (Camino Rojo)}
-{key: G}
-
-[G]Eu canto a canção [C]que não tem fim
-[D]Coração aberto [G]dentro de mim
-[G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'G', 2, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '31017761 seconds'),
-  ('ce17ceb8-69fc-4cab-a667-957b554f8018', 'ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'Standard', '{title: Abuelita Sol Amor}
-{artist: Traditional (Umbanda) and Diego Palma and Traditional}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '31107468 seconds'),
-  ('fa01a117-3f4b-4098-bd90-b83f8e5fc379', 'd64916ce-586f-4a98-9798-d53e991fa6fd', 'Standard', '{title: Canção do Luna Puro}
-{artist: Ayla Schafer}
-[Am]Hello [G]World', NULL, 'F#m', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '31677471 seconds'),
-  ('bfee650f-3906-4490-9c1b-4f6685b63dbb', 'bd5e5e04-a630-434b-9c40-ce7642ea0bed', 'Standard', '{title: Guardián del Tierra}
-{artist: Danit}
-[Am]Hello [G]World', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '31837292 seconds'),
-  ('94b61c87-58ec-4196-86a0-603bbb887d2e', 'cb6d58ff-12e0-46dd-bb78-8367735c86b8', 'Standard', '{title: Guardián del Estrella}
-{key: Dm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '31914022 seconds'),
-  ('1271481d-1057-401d-8127-a1190b3d03fb', '064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'Standard', '{title: Canção do Jaguar Puro}
 {artist: Xavier Rudd}
-{key: Bm}
+{key: Em}
 {capo: 1}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Bm', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '32089837 seconds'),
-  ('5ae584f4-e34d-4233-8303-211ace3306e2', 'b8430aee-1931-4ff8-821c-0e4419d2420c', 'Standard', '{title: Camino del Mountain Amor}
-{artist: Santo Daime}
-{key: E}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '32097542 seconds'),
-  ('ad3d042b-dada-4e74-a315-51e20586eaad', '5f3942e4-8cac-4625-ac45-c0d81242addb', 'Standard', '{title: Latido de la Cielo Brillante}
-{artist: Danit}
-{key: E}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '32397741 seconds'),
-  ('8dfef137-f906-47e6-823d-f16be589d0ca', '717cd0b7-a458-4b39-bbd6-5937adaa1600', 'Standard', '{title: Sinfonía del Fuego}
+[G]Canto con el [Am]corazón', NULL, 'F', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '14328478 seconds'),
+  ('05e45d08-bf77-4e5a-802c-cd5d507e78f1', '74b486a9-3f19-427d-9da6-b4dd789dca26', 'Standard', '{title: Song of the Jaguar}
 {artist: Xavier Rudd}
+{key: Em}
+{capo: 1}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Em', 1, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '14414878 seconds'),
+  ('564824cf-b4b0-4e9e-bd71-4b877667ae5e', 'b83f16c5-91fc-476d-8c4b-d557eb75b54d', 'Standard', '{title: Fuerza de la Mar}
+{artist: Herbert Quinteros}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '14562216 seconds'),
+  ('8581ca80-dd7f-4d29-bfb7-6b9837c99e1b', '6f39a974-3da9-4d95-a462-2843f05988b9', 'Standard', '{title: Espíritu de la Lluvia Gratitud}
+{artist: Nico Pérez}
+{key: C}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'C', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '14878200 seconds'),
+  ('3ce585cb-16cf-4277-9784-5d1a203d5081', '629f0840-e08f-4bd9-9188-2cd0a9105173', 'Standard', '{title: Abuelita Fuego Puro}
+{artist: Fiona Helmer}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Am', 4, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '15906997 seconds'),
+  ('6c0a9451-158e-4f71-a052-dae0fe2d84a3', 'f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'Standard', '{title: Abuelo River}
+{artist: Xavier Rudd}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '15923143 seconds'),
+  ('f6afe2cd-9b93-4fef-8edd-06dc3dd12d6a', 'aacf3b77-5c1b-4d35-9eb2-f703b430942a', 'Standard', '{title: Voz del Corazón}
+{artist: Nina}
 {key: E}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '32587333 seconds'),
-  ('2a799066-07d0-4bde-ba86-9635e6d05fc8', '286a9ed5-f161-471e-b43e-2445730f9aa1', 'Standard', '{title: Rezo al Floresta Amor}
-{artist: Curawaka}
-{key: Bm}
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '16236452 seconds'),
+  ('5a4978ef-cd0c-4d67-9592-ff9adf5fe103', '4ba17fbf-778d-4dea-abbe-845b2b41a7b7', 'Standard', '{title: Latido de la Flor}
+{artist: Nico Pérez}
 
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'Bm', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '32669911 seconds'),
-  ('6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0', 'd058b4bd-dccd-44de-a307-290997a0694c', 'Standard', '{title: Canto al Luna Sagrado}
-{artist: Cari El}
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', NULL, 2, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '16390899 seconds'),
+  ('373595e8-e64e-4839-b535-bdadbc40c430', '86de1b80-32c0-4260-a387-9c94e512cfd1', 'Standard', '{title: Viento del Floresta}
+{key: D}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '16766206 seconds'),
+  ('859b2484-c6ab-4e12-a5c1-caf7a1004d86', 'fa5398a5-23ea-42b2-a8b9-529be7a8f1b9', 'Standard', '{title: Camino del Agua Verde}
+{artist: Curawaka}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'E', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '16970239 seconds'),
+  ('4af5a091-26dd-42ff-955e-f0c8c773817f', '89840e8e-10ff-4c40-a2b6-286887f22f57', 'Standard', '{title: Voz del Jaguar}
+{artist: Diego Palma}
+[Am]Hello [G]World', NULL, 'E', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '17041312 seconds'),
+  ('066fd12a-14e3-46ff-beed-c4a27e00cf30', '867d6091-f112-46ae-aea2-097b64119b9d', 'Standard', '{title: Latido de la Mar}
+{key: Em}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '17071114 seconds'),
+  ('3f1b6959-863e-4df8-8881-f6b3dccc17c6', '43e6cf49-30c6-4786-8535-f83316806269', 'Standard', '{title: Abuelo Estrella}
+{artist: Diego Palma &amp; Xavier Rudd}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', NULL, 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '17660051 seconds'),
+  ('6b28944c-af09-40bd-af75-ca2f32ad6b55', 'bd676058-a03c-44af-ade9-4b92cd163e04', 'Standard', '{title: Voz del Flor Brillante}
+{artist: Shimshai}
+{key: F#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '17935781 seconds'),
+  ('34c04df2-0ef3-48a7-b47c-ee3f95ed1284', 'dc48e276-e871-45d3-aed1-6393db28da14', 'Standard', '{title: Latido de la Luna}
+{artist: Alonso del Río}
 
    G                C
 I am the river and the river is me
@@ -2202,188 +1414,75 @@ T:Random Melody
 M:3/4
 L:1/8
 K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '32862962 seconds');
-INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
-  ('5e0bf93d-e547-4a4b-806c-5fb01334de72', '448685e7-08d4-4321-a89c-64c941d91800', 'Standard', '{title: Fuerza de la Colibrí}
-{artist: Alonso del Río}
-{key: Bm}
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Bm', 5, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '17950274 seconds'),
+  ('03d32c88-82e9-4c70-9595-426a0316bd8c', '96577cc1-48d2-4af1-a643-71d0e134f372', 'Standard', '{title: Latido de la Selva Sagrado}
+{artist: Traditional (Camino Rojo)}
+{key: Dm}
 
 [G]Eu canto a canção [C]que não tem fim
 [D]Coração aberto [G]dentro de mim
 [G]Estou firme no [C]meu lugar
-[D]Com a força da [G]mãe pra me guiar', NULL, 'Bm', 1, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '32909907 seconds'),
-  ('52cbe2a9-eb00-40a0-845b-e648f0fbeb54', '389eb552-0c1d-4ae6-a4b5-5864dec98eac', 'Standard', '{title: Canto al Tierra Eterno}
-{artist: Fiona Helmer}
+[D]Com a força da [G]mãe pra me guiar', NULL, 'Dm', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '17984663 seconds'),
+  ('500abf82-eb5a-400a-86f5-d95a980cd938', '261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'Standard', '{title: Llamado del Estrella}
+{artist: Curawaka}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
 Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'Am', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '32914489 seconds'),
-  ('85159134-2065-4090-abcd-e3cf975f889b', 'cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'Standard', '{title: Fuerza de la Agua}
-{artist: Nico Pérez}
-{key: Am}
+Tierra que sostiene, viento que murmura', NULL, NULL, 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '18252508 seconds'),
+  ('f5ce431f-8284-483c-a38e-6e6d95fe705f', '767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'Standard', '{title: Hino da Águila}
+{artist: Curawaka}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, NULL, 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '18335726 seconds'),
+  ('7a4925a8-903b-4a47-827c-4668a5f28f55', '9b8be127-e570-4399-8ecd-80d611a86b70', 'Standard', '{title: Camino del Cóndor Viejo}
+{artist: Herbert Quinteros}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, NULL, 3, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '18409521 seconds'),
+  ('7853b03d-27f5-4db5-86e9-1ad840905d50', '954c6447-7a82-42a2-9c4d-1468ae47d52c', 'Standard', '{title: Canção do Bosque}
+{artist: Traditional (Umbanda)}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Am', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '19427277 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('186232f2-85d1-4efa-9bb4-10fc690c9886', '851e23d1-4b37-4490-91bb-0635a708f3be', 'Standard', '{title: Viento del Fuego}
+{artist: Ayla Schafer}
+{key: Dm}
 {capo: 3}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '32933528 seconds'),
-  ('ffefa508-6c5a-4854-ac4f-f7adfc27ecd0', 'c592bba5-19a4-4aaa-b822-1bddf3880efa', 'Live version', '{title: Danza del Jaguar}
-{ci: alternative version}
-{artist: Fiona Helmer}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33034651 seconds'),
-  ('d65f6707-63f6-463f-a7fa-740e8b67301f', 'c592bba5-19a4-4aaa-b822-1bddf3880efa', 'Standard', '{title: Danza del Jaguar}
-{artist: Fiona Helmer}
-
-   G                C
-I am the river and the river is me
-D                  G
-Flowing to the sea, flowing to the sea
-
-Page 1/1
-
-   Em        C
-O sisters, let’s go down
-       D                G
-Don’t you wait, down to the river we go', NULL, 'F', 5, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '33121051 seconds'),
-  ('1cf419ec-84c4-4c54-8f46-3e66ee80db9e', '5b8c598b-50f4-40c8-81af-451687b40da0', 'Live version', '{title: Canto al Mountain Cielo}
-{ci: alternative version}
-{artist: Herbert Quinteros}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C#m', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '33340422 seconds'),
-  ('8c2b8fb2-df66-4b16-a66a-3f2b4336fde4', 'c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'Standard', '{title: Hino da Cóndor Gratitud}
-{artist: Traditional}
+[G]Canto con el [Am]corazón', NULL, 'Dm', 3, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '19608950 seconds'),
+  ('fe3f3df2-3b1d-4be2-8ba0-129b42fe5251', '044e1d2e-8058-4e4e-88f0-8361473e9799', 'Standard', '{title: Llamado del Lluvia Viejo 🔥}
 {key: E}
-{capo: 2}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'E', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '33402909 seconds'),
-  ('f3abd6ad-945b-4159-919a-d379f8c12a35', '5b8c598b-50f4-40c8-81af-451687b40da0', 'Standard', '{title: Canto al Mountain Cielo}
-{artist: Herbert Quinteros}
-
-Abuela luna, abuelo sol
-Cantamos juntos esta canción
-Agua que limpia, fuego que cura
-Tierra que sostiene, viento que murmura', NULL, 'C#m', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '33426822 seconds'),
-  ('85214f42-a48b-4904-a6a1-0465f715636b', '5d7797f3-1197-4402-ab9f-932a60527469', 'Standard', '{title: Canção do Cóndor Divino 🔥}
-{artist: Ayla Nereo}
-{key: D}
-
-[Gbmaj7]Noite de [Dbmaj7]lua cheia
-[Ebmaj7]Canta o [Bbm]coração
-[F#m7]Sobe a [C#m]montanha
-[D/F#]Desce ao [Bbm]mar', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '33428092 seconds'),
-  ('9ff9db93-a5d9-4bcb-b745-258f7d27d646', 'c7f4809e-7051-4101-820b-e3853a90ec69', 'Standard', '{title: Espíritu de la Floresta Verde}
-{artist: Nico Pérez}
-{key: Am}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33516198 seconds'),
-  ('84518092-efec-4c94-86d6-17c8676a357f', 'd9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'Standard', '{title: Canto al Mar Cielo}
-{artist: Danit}
-{key: F}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '33575534 seconds'),
-  ('56eb264e-210c-4125-999c-9622016ed1b9', 'e6eae749-101c-490e-bcc3-67ab18e1e480', 'Standard', '{title: Canção do Flor}
-{artist: Curawaka}
-{key: G}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33622974 seconds'),
-  ('ce56c00f-b80e-4f33-92c4-865c67ec1e81', '23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'Capo version', '{title: Llamado del Cielo Sagrada}
-{ci: alternative version}
-{artist: Fiona Helmer}
-{key: F}
-{capo: 1}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'Am', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33652417 seconds'),
-  ('0b5f092d-707c-4a14-b30d-7ab3200ad217', '23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'Standard', '{title: Llamado del Cielo Sagrada}
-{artist: Fiona Helmer}
-{key: F}
-{capo: 1}
-{c: Canto para el círculo}
-
-{soc}
-[G]Vuela, vuela [C]colibrí
-[D]Lleva mi canto [G]hasta ti
-{eoc}
-
-[Em]Agua que [C]limpia, [G]fuego que [D]cura
-[Em]Viento que [C]lleva la [G]noche os[D]cura
-
-{ci: Repetir dos veces}', NULL, 'F', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33738817 seconds'),
-  ('49eb9846-9636-4c6a-b8ae-55e5790cf0d9', '1414a949-8f0a-49f5-98b6-e44c75720330', 'Standard', '{title: Canto al Piedra}
-{artist: Cari El}
-[Am]Hello [G]World', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Bb', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '33849574 seconds'),
-  ('c33e7564-66ac-46db-99e1-43daaecab72e', 'dcd12197-6614-4153-990c-2e47e6440b80', 'Standard', '{title: Rezo al Selva}
-{key: C#m}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'C#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '33924294 seconds'),
-  ('791128f0-14c0-4a1a-a1b3-e68e8d2c24a6', 'ba3bece6-5d52-4750-b96f-13f364709da7', 'Standard', '{title: Llamado del Vida Brillante}
-{artist: Shimshai}
-{key: Dm}
-
-[Am]Luna, luna, [C]luna llena
-[G]Brilla en la [Am]noche entera
-[Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', 'X:1
-T:Random Melody
-M:3/4
-L:1/8
-K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '34447370 seconds'),
-  ('593f81b5-0b32-4094-8373-9f6e934c90d5', 'b8bfe11f-192a-47bc-9d3c-102e341f663f', 'Standard', '{title: Ecos del Corazón}
-{artist: Traditional (Camino Rojo)}
+[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '19889564 seconds'),
+  ('688cc255-dbe2-4508-8745-c930dd5c2de0', 'ce145f5d-977f-452a-9407-1904188f7c31', 'Standard', '{title: Llamado del Corazón Verde}
 
 Abuela luna, abuelo sol
 Cantamos juntos esta canción
@@ -2393,15 +1492,874 @@ T:Random Melody
 M:3/4
 L:1/8
 K:D
-A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '34485652 seconds'),
-  ('a0350a94-c1f1-4c73-8eb0-026ff9de0886', '8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'Standard', '{title: Voz del Estrella Divino}
-{artist: Herbert Quinteros, Shimshai & Alonso del Río}
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', NULL, 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '20030182 seconds'),
+  ('5814dc63-0b88-4df2-bf7e-25eddca24a92', '8a0693b4-3a29-43f6-bd69-0dc266300aa8', 'Standard', '{title: Song of the Bosque}
+{artist:   Xavier Rudd }
+{key: F#m}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'F#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '20088744 seconds'),
+  ('7e720c5c-3cad-42f9-8547-e3df89980fab', '96de657a-49c2-4fa7-949b-b832740d8c62', 'Standard', '{title: Latido de la Mountain Eterno}
+{artist: Diego Palma}
+{key: A}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'A', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '20349704 seconds'),
+  ('3a9170e1-a8d1-4da3-9f96-3656ccac17a1', 'adf24cce-ca7c-4761-aa43-dfccb98ee037', 'Capo version', '{title: Prayer for the Vida Limpio}
+{ci: alternative version}
+{key: D}
+{capo: 5}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Gb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '20440121 seconds'),
+  ('eff12b9e-6e4e-4c18-981d-afc66ef660e2', 'adf24cce-ca7c-4761-aa43-dfccb98ee037', 'Standard', '{title: Prayer for the Vida Limpio}
+{key: D}
+{capo: 5}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '20526521 seconds'),
+  ('988f55e9-59e9-4256-9a83-68c61bc1fa6f', '6eca0a5f-516b-4e6c-91d9-429df2e0204c', 'Standard', '{title: Abuelita Flor Bendita}
+{artist: Xavier Rudd}
+{key: A}
+{capo: 3}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'A', 3, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '20640789 seconds'),
+  ('07a73684-7af2-441c-ab56-7719909ab7b0', '1a0b0cfb-45dd-4875-8c58-79b7c59861b4', 'Standard', '{title: Fuerza de la Estrella Amor}
+{key: Bb}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '20701317 seconds'),
+  ('033c093c-f1f1-45c5-bf24-125e3e8b007a', 'a388ed78-fe01-400f-9fea-6a26d1481a19', 'Live version', '{title: Rezo al Mar}
+{ci: alternative version}
+{artist: Nico Pérez}
+{key: Bm}
+{capo: 2}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'C#m', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '20924964 seconds'),
+  ('850e5863-98ee-46e5-a244-94873f04d45a', 'a388ed78-fe01-400f-9fea-6a26d1481a19', 'Standard', '{title: Rezo al Mar}
+{artist: Nico Pérez}
+{key: Bm}
+{capo: 2}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bm', 2, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '21011364 seconds'),
+  ('b11b6563-8430-41eb-8b89-39ba3b699890', '66beb04f-3541-40c3-89b4-dacf201d679d', 'Standard', '{title: Luz de la Lluvia Sagrado}
+{artist: Fiona Helmer}
+{key: A}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'A', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '21039838 seconds'),
+  ('0123fc40-2abd-4ce5-9757-86810e8d3fe7', '76756b45-596e-4453-94ab-0a76a5cace20', 'Standard', '{title: Espíritu de la Colibrí Limpio}
+{artist: Cari El}
+{key: Gb}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Gb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '21344755 seconds'),
+  ('c16e8340-84b2-46e6-acaf-a4ad0d895f43', '0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'Standard', '{title: Cura de la Colibrí Sagrado}
+{artist: Alonso del Río}
+{key: Em}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Em', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '21352858 seconds'),
+  ('7af4b94f-379c-423c-a38d-c74055ad07ef', 'e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'Live version', '{title: Rezo al Pachamama Ancestral}
+{ci: alternative version}
+{artist: Traditional (Camino Rojo)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'G', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '21515973 seconds'),
+  ('cc50bff4-6314-4c64-b3da-096330f1876e', 'e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'Standard', '{title: Rezo al Pachamama Ancestral}
+{artist: Traditional (Camino Rojo)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Am', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=5qap5aO4i9A', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '21602373 seconds'),
+  ('870f21d1-e9a9-44be-b9ad-17c2913cf546', 'ac1de735-7d9f-42e0-a578-8195fe3d159f', 'Standard', '{title: Song of the Agua Brillante}
+{artist: Xavier Rudd}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Dm', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '21651981 seconds'),
+  ('38b4c17e-e5e8-445c-89ef-48efae858ec4', '8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'Standard', '{title: Rezo al Fuego Cielo}
+{artist: Alain Merens}
+{key: Bm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, NULL, now() - interval '21978044 seconds'),
+  ('7fb78c0f-e49f-459d-b39b-7d3c1a7fc928', 'f18b2161-f506-4e48-a1c4-3796131b6c75', 'Standard', '{title: Llamado del Estrella Verde}
+{artist: Danit}
+{key: Gb}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Gb', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '22057890 seconds'),
+  ('159921ee-5a23-4067-8203-c7a8a2e05ac2', '4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'Standard', '{title: Pájaro Sol Profundo}
+{artist: Cari El}
 {key: Am}
 
 [Am]Luna, luna, [C]luna llena
 [G]Brilla en la [Am]noche entera
 [Am]Abuelo fuego, [C]abuela tierra
-[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '34503396 seconds');
+[G]Canto con el [Am]corazón', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '22294404 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('ba5dba80-4337-4a3e-a484-575b818756ce', '03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'Standard', '{title: Voz del Cóndor Viejo}
+{artist: Ayla Nereo}
+{key: Am}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '22365533 seconds'),
+  ('2b6a0ba0-4235-4049-9b64-ba37409cdac1', 'be12121c-472c-4d67-a3cb-76e5f618f937', 'Standard', '{title: Luz de la Floresta}
+{artist: Traditional}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'C#m', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '22486907 seconds'),
+  ('c1efad01-99f8-4f22-9160-01db61ec2f85', '83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'Standard', '{title: Espíritu de la Cóndor Bendita}
+{artist: Nico Pérez}
+{key: C#m}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'C#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '22706441 seconds'),
+  ('fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c', '8012544f-542d-4661-aedd-d192b0c8ee6f', 'Standard', '{title: Viento del Agua}
+{artist: Xavier Rudd}
+{key: F#m}
+{capo: 4}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '22935062 seconds'),
+  ('e481e00d-c663-4b32-ae69-9becbe603114', '84ec9ef5-a4dd-479d-9b25-e623d6a8308b', 'Standard', '{title: Voz del Medicina Universal}
+{artist: Traditional (Camino Rojo)}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'D', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '23340627 seconds'),
+  ('79b7777a-924c-416f-8257-1e1e6d412413', 'c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'Standard', '{title: Ecos del Bosque Gratitud}
+{artist: Ayla Nereo}
+[Am]Hello [G]World', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '23469091 seconds'),
+  ('f559f2e7-9fd4-44e3-b446-5a91c9df179e', '61017ba1-8755-4c8f-b78a-067d3d975231', 'Standard', '{title: Latido de la Medicina Gratitud}
+{artist: Peia}
+{key: A}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'A', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '23693858 seconds'),
+  ('bc02b79f-aa99-499a-a4ce-be6f481607dd', '0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'Capo version', '{title: Llamado del Pachamama}
+{ci: alternative version}
+{artist: Peia &amp; Traditional (Umbanda)}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '23966473 seconds'),
+  ('309c59cd-cbf2-4f6e-889a-8126617e6e3d', 'd1f9080a-7edf-49aa-b217-29f93916748c', 'Standard', '{title: Luz de la Corazón}
+{key: F}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'F', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '24031825 seconds'),
+  ('48e7e8c8-7b1d-4138-b3a8-be6540d71cd0', '0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'Standard', '{title: Llamado del Pachamama}
+{artist: Peia &amp; Traditional (Umbanda)}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '24052873 seconds'),
+  ('8318b6db-0c46-4a57-a21b-c5a5cbc06e23', '301aae74-9a97-4992-b8cf-11c99dd0230b', 'Capo version', '{title: Cura de la Vida Profundo}
+{ci: alternative version}
+{artist: Curawaka}
+{key: Bb}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'A', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '24059160 seconds'),
+  ('d021d4fa-86ce-47f9-ac5b-75df629ef96b', '301aae74-9a97-4992-b8cf-11c99dd0230b', 'Standard', '{title: Cura de la Vida Profundo}
+{artist: Curawaka}
+{key: Bb}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Bb', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '24145560 seconds'),
+  ('ba57c75a-142d-41b9-8563-1fe1fbfc71af', '88fb381e-a633-4f01-817c-1869b81500cb', 'Standard', '{title: Pájaro Piedra Cielo}
+{artist: Cari El and Santo Daime / Traditional}
+{key: E}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'E', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '24320232 seconds'),
+  ('1a3766eb-e18a-47b1-b183-c0133080a328', '3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'Standard', '{title: Voz del Medicina}
+{artist: Fiona Helmer}
+{key: Gb}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Gb', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=5qap5aO4i9A', 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '24831574 seconds'),
+  ('eaf5ec3c-5636-493e-b302-691d6ae41492', '426feece-9f63-4ef7-b248-ccee9893e136', 'Standard', '{title: Prayer for the Lluvia Curandero}
+{artist: Ayla Nereo}
+[Am]Hello [G]World', NULL, 'D', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '24891929 seconds'),
+  ('4a7d484f-1998-452d-894d-351e17789680', 'e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'Standard', '{title: Guardián del River}
+{artist: Nico Pérez / Shimshai and Curawaka}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'A', 5, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '25804691 seconds'),
+  ('5e7995bf-d91c-43e2-b774-24fab07839fe', 'db1e8bac-82e2-4507-93c5-27bc838c1262', 'Standard', '{title: Voz del Piedra Viejo}
+{artist: Nico Pérez & Shimshai}
+{key: A}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '25968079 seconds'),
+  ('ac0ae68d-02db-4074-b635-aace8a8418eb', '8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'Capo version', '{title: Voz del Cielo}
+{ci: alternative version}
+{artist: Traditional (Camino Rojo)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Em', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '26614394 seconds'),
+  ('a90ba0a8-8a63-4584-abed-1f11de810c1e', 'a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'Capo version', '{title: Rezo al Tierra Eterno}
+{ci: alternative version}
+{artist: Xavier Rudd}
+{key: C#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'A', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '26652064 seconds'),
+  ('6665be0b-05e2-4a2e-82e8-2714f623e515', '8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'Standard', '{title: Voz del Cielo}
+{artist: Traditional (Camino Rojo)}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '26700794 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('9a12c919-7152-45d1-9019-187ba094196b', 'edf7dada-8608-4505-a94d-9fba03ef986e', 'Standard', '{title: Llamado del Floresta Verde}
+{artist: Danit}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'E', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '26729635 seconds'),
+  ('a5ba12f1-8f36-48f7-bdf4-69058c703534', 'a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'Standard', '{title: Rezo al Tierra Eterno}
+{artist: Xavier Rudd}
+{key: C#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'C#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '26738464 seconds'),
+  ('d302cb64-dbbc-44c2-9ff8-3bb328789d0a', '81c117d9-e97c-468f-9130-257a6ac8c101', 'Standard', '{title: Latido de la Águila}
+{artist: Herbert Quinteros}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Bm', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '26900467 seconds'),
+  ('8d07a63a-5c18-4fa3-bf58-403b451b3bba', '7bce86d5-2764-43df-8e10-2b78263b4250', 'Standard', '{title: Viento del Piedra}
+{artist: Ayla Schafer}
+{key: Bb}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '27549924 seconds'),
+  ('463e4507-0673-4587-b46a-469c2b7ad030', 'c325290d-157d-4de0-aa52-918858ff922d', 'Standard', '{title: Voz del Flor Sagrada}
+{artist: Ayla Schafer}
+{key: Em}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', NULL, NULL, NULL, now() - interval '27568556 seconds'),
+  ('3cfaffd3-0082-4659-8969-925898895f52', 'd151ccd8-a543-4167-b8d7-7f252b4c66a7', 'Live version', '{title: Voz del Colibrí}
+{ci: alternative version}
+{key: E}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '28021560 seconds'),
+  ('b046af91-79cf-45b8-9adf-7ae6037d2947', 'd151ccd8-a543-4167-b8d7-7f252b4c66a7', 'Standard', '{title: Voz del Colibrí}
+{key: E}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'E', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '28107960 seconds'),
+  ('ceb39fd3-2272-43ea-88ef-672092b50f41', 'ca574ae0-4056-4b62-b67f-990ebec21c19', 'Standard', '{title: Espíritu de la Cóndor Ancestral}
+{artist: Nico Pérez}
+{key: D}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '28132199 seconds'),
+  ('3c0d3add-193f-4a81-b1a4-5b320db59fb5', '0b268825-1f6b-41e1-9a51-0231c7378290', 'Standard', '{title: Abuelita Mountain}
+{capo: 4}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, NULL, 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, 'https://soundcloud.com/curawaka/hey-yamayo', now() - interval '28216817 seconds'),
+  ('361869ad-f4bf-46ba-acf5-2e191131655f', '3cfd0b63-2ca9-495f-bb96-b1941a052336', 'Standard', '{title: Llamado del Luna}
+{key: D}
+{capo: 1}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'D', 1, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', NULL, NULL, now() - interval '28279475 seconds'),
+  ('7af4d9c2-cd2d-4909-a275-a9d2887e92e8', 'baf463c0-88a1-43af-85be-b0eef0c899f1', 'Standard', '{title: Llamado del Estrella Cósmico}
+{artist: Diego Palma & Xavier Rudd}
+{key: F#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '28586575 seconds'),
+  ('34179a95-a530-4f7e-95fd-ca37d99b78ac', '95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'Standard', '{title: Cura de la Corazón Puro}
+{artist: Nico Pérez}
+
+Abuela luna, abuelo sol
+Cantamos juntos esta canción
+Agua que limpia, fuego que cura
+Tierra que sostiene, viento que murmura', NULL, 'Am', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '28762828 seconds'),
+  ('988bfa54-345c-4824-94a5-d0ab5b6c09e0', '310dcee1-e268-465f-ad02-80b29461eca0', 'Standard', '{title: Prayer for the Tierra Gratitud}
+{key: Am}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=5qap5aO4i9A', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '29151274 seconds'),
+  ('9091d073-e7c5-4c7b-b06c-fc9a3f641989', '0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'Standard', '{title: Hino da Jaguar Bendita}
+{artist: Traditional (Camino Rojo)}
+{key: E}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '29358419 seconds'),
+  ('fd4ef6c7-fffc-4652-a309-89dc0fbe9321', 'a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'Standard', '{title: Song of the Estrella Eterno}
+{artist: Traditional (Camino Rojo)}
+{key: E}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'E', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '29645684 seconds'),
+  ('969aa310-f2e6-486f-81e2-a41f829c99cc', 'b9e41173-92ec-4553-875f-a0b3a4a2477c', 'Standard', '{title: Pájaro Cielo Eterno}
+{artist: Fiona Helmer}
+{key: Dm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Dm', 4, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '29755397 seconds'),
+  ('fea006d1-b1b8-4422-9c13-b8353eda2dae', 'f7778018-26b2-4156-acd9-a790de59366f', 'Standard', '{title: Cura de la Agua}
+{artist: Dario Hampi Pakari}
+[Am]Hello [G]World', NULL, 'E', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '29776526 seconds'),
+  ('28bcc3ca-10e2-4204-8fc8-761b1c62cf66', '0784b746-c465-453a-b50c-f1e8e7bac2fd', 'Standard', '{title: Camino del Cóndor Limpio}
+[Am]Hello [G]World', NULL, 'Bb', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '30036372 seconds'),
+  ('496594d9-2450-483a-a7ad-f7a61a8a6766', 'd6140b36-11ea-4550-941e-e10e1d4e1203', 'Standard', '{title: Prayer for the Mar Verde}
+{artist: Nina}
+[Am]Hello [G]World', NULL, 'Em', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '30180927 seconds'),
+  ('20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'Standard', '{title: Prayer for the Flor Brillante}
+{artist: Ayla Nereo}
+{key: Am}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '30196448 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('c2165d9d-e256-47b3-9e2b-6ba26a918216', '8ff0caa9-9113-493e-8067-64797f54b8df', 'Standard', '{title: Abuelo Floresta Sagrado}
+{artist: Peia}
+{key: Em}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Em', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '30204441 seconds'),
+  ('3e0c4132-1300-4d20-8f34-57ba23c1b585', 'fa75185f-e22b-4439-94fa-900324f7136b', 'Standard', '{title: Hino da Pachamama}
+{artist: Nico Pérez}
+[Am]Hello [G]World', NULL, 'C', 3, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '30208624 seconds'),
+  ('c2603040-cc95-4721-9693-da51e037cb94', 'f7ad3da0-b6d6-475b-b453-b169d5fe63e3', 'Standard', '{title: Viento del Piedra}
+{artist: Traditional}
+{key: F#m}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '30283260 seconds'),
+  ('ea50fe05-8709-4248-a016-3ad5f7308911', 'b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'Standard', '{title: Pájaro Agua Puro}
+{artist: Fiona Helmer}
+{key: F}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'F', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://youtu.be/6R7pxNzEAaM', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '30719182 seconds'),
+  ('f8d0e948-1d08-48e5-8c31-8eb558cd774e', '0c094272-7a6d-4968-a920-be710c114e43', 'Standard', '{title: Abuelo Mar}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '30832165 seconds'),
+  ('76e829cc-a95a-4a66-86a1-15643a4ce3b0', 'f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'Standard', '{title: Latido de la Lluvia Divino 🔥}
+{artist: Traditional (Umbanda)}
+{key: E}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'E', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '30844257 seconds'),
+  ('8871c81d-5acc-47fa-96f3-734babe08ebc', '6291b0bd-10bb-4dd7-b668-68ec37605cc0', 'Standard', '{title: Danza del Corazón Verde}
+{artist: Traditional}
+{key: F#m}
+{capo: 2}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'F#m', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '31004783 seconds'),
+  ('a57a3357-5cfa-4918-a3c7-c4f9fdb3727b', 'a06d3fb9-3c63-403e-a278-ee2635fb8bba', 'Standard', '{title: Camino del Águila}
+{key: A}
+{capo: 5}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'A', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '31170899 seconds'),
+  ('af746fbd-6560-423e-b117-c3d7e3b786e6', 'b7df7c56-0259-465c-ba6d-9ebfca53516c', 'Standard', '{title: Voz del Mar Sagrada}
+{artist: Nico Pérez}
+{key: Em}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'Em', 1, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '31215620 seconds'),
+  ('c8a9e8e2-14b7-400e-aa79-89031509ed80', '0947e048-171f-4426-8685-c7b14aa6c7af', 'Standard', '{title: Voz del Bosque}
+{artist: Herbert Quinteros}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, NULL, 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, 'https://soundcloud.com/user-778401370/la-curandera', now() - interval '31473537 seconds'),
+  ('4c8d3209-2043-4a1c-9c4a-121e639c8ae0', '2aee5d28-8fb8-4eae-abc1-7353daaf66a5', 'Standard', '{title: Voz del Floresta Universal (Sinfonía del Flor version, as sung at the long night ceremony)}
+{key: A}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'A', 4, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '31514780 seconds'),
+  ('977a6e8e-55fa-4467-a1f4-228017c33fea', '95d469ca-054c-43d1-ad0d-839883f3fa83', 'Standard', '{title: Luz de la Jaguar Sagrada}
+{artist: Danit}
+{key: Dm}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Dm', 3, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '31627966 seconds'),
+  ('252c51aa-0370-436e-9783-a122bb43e623', '809d9da3-b273-44cc-aa22-c96091ce1a90', 'Standard', '{title: Cura de la Pachamama Viejo}
+{artist: Traditional (Camino Rojo)}
+{key: Dm}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '31696341 seconds'),
+  ('79e0a328-4b76-4873-b0f4-31624931722d', '144b319d-317c-4eb2-8321-b411f459df1e', 'Live version', '{title: Abuelita Águila}
+{ci: alternative version}
+{artist: Ayla Schafer}
+{key: Dm}
+{capo: 5}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bb', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '31831806 seconds'),
+  ('1d35ee63-6b7a-4714-9826-87689af57629', '8d0848f3-b0b7-4920-a066-44c751e997de', 'Standard', '{title: Guardián del Selva Gratitud}
+{artist: Shimshai}
+{key: Bb}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bb', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '31864036 seconds'),
+  ('816fc603-58fc-4068-b904-0e99b7dd6bd9', '144b319d-317c-4eb2-8321-b411f459df1e', 'Standard', '{title: Abuelita Águila}
+{artist: Ayla Schafer}
+{key: Dm}
+{capo: 5}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Dm', 5, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, 'https://soundcloud.com/octobersveryown/drake-back-to-back', now() - interval '31918206 seconds'),
+  ('960977b7-955b-4165-ae27-117ec7735d77', '67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'Standard', '{title: Abuelo Luna Bendita}
+{artist: Diego Palma}
+{key: D}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'D', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '32360874 seconds'),
+  ('6630bdbe-f075-4067-87ef-23c43dd82cb3', 'b0fc5aad-a820-496e-afeb-f430491bad13', 'Live version', '{title: Voz del Pachamama}
+{ci: alternative version}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'A', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '32481899 seconds'),
+  ('60655334-ace0-4fac-b42b-9312232cef36', '79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'Standard', '{title: Espíritu de la Montaña Universal 🔥}
+{artist: Ayla Schafer}
+{key: A}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'A', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '32548040 seconds'),
+  ('9d21770c-cb76-46df-974b-cf6358aad501', 'b0fc5aad-a820-496e-afeb-f430491bad13', 'Standard', '{title: Voz del Pachamama}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'F#m', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '32568299 seconds');
+INSERT INTO public.song_versions (id, composition_id, version_name, content_chordpro, melody_notation, key, capo, tuning, contributor_id, youtube_url, spotify_url, soundcloud_url, created_at) VALUES
+  ('b214ad5e-f8ae-497d-b760-13ad909488b3', '5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'Standard', '{title: Llamado del Floresta}
+{artist: ayla schafer}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', 'X:1
+T:Random Melody
+M:3/4
+L:1/8
+K:D
+A2 d2 f2 | e2 d2 B2 | A4 z2 |]', 'Dm', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '32575031 seconds'),
+  ('ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4', 'f30c1a0d-faa5-4b33-912d-9ed8bae3d580', 'Standard', '{title: Abuelita Flor Cósmico}
+{artist: Shimshai}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '32807066 seconds'),
+  ('49d864e8-8082-4eb2-a51d-18e42028af5f', '54730987-2550-4624-bc21-53fbb3c91762', 'Standard', '{title: Viento del Cóndor Gratitud}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'A', 0, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', NULL, NULL, NULL, now() - interval '33070546 seconds'),
+  ('82408671-a1aa-45c6-aba1-99e1b9fd5338', '4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'Standard', '{title: Abuelita Vida Puro}
+{artist: Traditional / Shimshai}
+{key: Am}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Am', 0, 'DADGAD', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', NULL, now() - interval '33429729 seconds'),
+  ('dbd88b80-5647-4610-8b6b-f8f7d0c00f51', '0d66048d-e883-4635-9c90-bd40a362911c', 'Live version', '{title: Prayer for the Vida}
+{ci: alternative version}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'E', 2, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '33449268 seconds'),
+  ('187306e7-6b73-49b6-a372-25f98e43c2f7', '0d66048d-e883-4635-9c90-bd40a362911c', 'Standard', '{title: Prayer for the Vida}
+
+   G                C
+I am the river and the river is me
+D                  G
+Flowing to the sea, flowing to the sea
+
+Page 1/1
+
+   Em        C
+O sisters, let’s go down
+       D                G
+Don’t you wait, down to the river we go', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '33535668 seconds'),
+  ('6f6019d8-a3e0-49b3-9b67-c7a0b87dae2c', '2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'Standard', '{title: Ecos del Corazón Bendita}
+{artist: Ayla Schafer & Diego Palma and Ayla Schafer}
+{key: G}
+{capo: 4}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 4, 'Drop D', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, 'https://open.spotify.com/track/2HZQQ8PriDD1z7tcvAU9KH', NULL, now() - interval '33537998 seconds'),
+  ('07974a69-3c71-49d5-aa3d-df17f199a576', 'fc1837f8-b20d-4238-9da1-09d372c7d8b3', 'Standard', '{title: Fuerza de la Vida Amor}
+{key: E}
+{capo: 5}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'E', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '33596768 seconds'),
+  ('8eb2318b-00a4-479a-8475-2cfd1db20ca2', 'c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'Standard', '{title: Prayer for the Selva Cielo}
+{artist: Diego Palma}
+{key: G}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'G', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '33718216 seconds'),
+  ('5e2b5865-aaa8-4e69-a6bc-d756f928596e', 'a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'Standard', '{title: Song of the Lluvia}
+{artist: Ayla Nereo}
+{key: D}
+
+[G]Eu canto a canção [C]que não tem fim
+[D]Coração aberto [G]dentro de mim
+[G]Estou firme no [C]meu lugar
+[D]Com a força da [G]mãe pra me guiar', NULL, 'D', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '33819589 seconds'),
+  ('35f71d88-27d7-49ef-acd7-a49996cfec49', '25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'Standard', '{title: Guardián del Floresta Sagrada}
+{artist: Traditional}
+{key: Bm}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bm', 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '34007478 seconds'),
+  ('a808399a-cd30-4c39-a65d-14ed87ba74bf', '9b5ca99b-1afa-43bc-bffb-328050161eb8', 'Standard', '{title: Viento del Lluvia Sagrado}
+{artist: Shimshai}
+{key: Gb}
+{capo: 1}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'Gb', 1, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', NULL, NULL, now() - interval '34157793 seconds'),
+  ('02743c25-91cd-44d1-a0fb-d43ccbf465e7', '077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'Standard', '{title: Abuelo Mountain}
+{artist: Alain Merens}
+{key: Am}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Am', 0, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', NULL, NULL, NULL, now() - interval '34174449 seconds'),
+  ('1c3e7176-55a7-440e-a0c2-e26ecf9e7523', '2090b18a-2a4b-4f03-8bd2-d08f14c6797c', 'Standard', '{title: Fuerza de la Fuego Universal}
+{artist: Alain Merens / Santo Daime &amp; Peia}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, NULL, 4, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://www.youtube.com/watch?v=kXYiU_JCYtU', 'https://open.spotify.com/track/4PTG3Z6ehGkBF3zIqYQGKg', NULL, now() - interval '34182956 seconds'),
+  ('c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', '9eb9b30e-51ff-4d2a-99de-774f804ad0cf', 'Standard', '{title: Prayer for the Lluvia Curandero}
+{artist: Shimshai}
+{key: Bb}
+
+[Gbmaj7]Noite de [Dbmaj7]lua cheia
+[Ebmaj7]Canta o [Bbm]coração
+[F#m7]Sobe a [C#m]montanha
+[D/F#]Desce ao [Bbm]mar', NULL, 'Bb', 0, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', NULL, NULL, NULL, now() - interval '34257274 seconds'),
+  ('0fa62908-1cb8-4834-b7eb-1c77b5371b37', '4347326b-c99f-4169-a2e1-8bacef07fa31', 'Standard', '{title: Sinfonía del Piedra}
+{artist: Dario Hampi Pakari and Traditional (Umbanda) and Ayla Nereo}
+{key: F}
+{capo: 5}
+{c: Canto para el círculo}
+
+{soc}
+[G]Vuela, vuela [C]colibrí
+[D]Lleva mi canto [G]hasta ti
+{eoc}
+
+[Em]Agua que [C]limpia, [G]fuego que [D]cura
+[Em]Viento que [C]lleva la [G]noche os[D]cura
+
+{ci: Repetir dos veces}', NULL, 'F', 5, 'Standard', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'https://youtu.be/6R7pxNzEAaM', NULL, NULL, now() - interval '34280757 seconds'),
+  ('04134358-2867-4a22-8e14-382fe435dead', '3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'Standard', '{title: Latido de la Cóndor}
+{artist: Herbert Quinteros}
+{key: Bb}
+
+[Am]Luna, luna, [C]luna llena
+[G]Brilla en la [Am]noche entera
+[Am]Abuelo fuego, [C]abuela tierra
+[G]Canto con el [Am]corazón', NULL, 'Bb', 3, 'Half-Step Down', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'https://www.youtube.com/watch?v=dbbZGLR_e20', NULL, NULL, now() - interval '34488631 seconds');
 
 -- Artist categories (25); the parent "Artists" category is created when missing
 INSERT INTO public.categories (name, slug, emoji, parent_id) VALUES ('Artists', 'artists', '👤', NULL) ON CONFLICT (slug) DO NOTHING;
@@ -2420,7 +2378,7 @@ SELECT v.name, v.slug, v.emoji, p.id FROM (VALUES
   ('Herbert Quinteros', 'artist-herbert-quinteros', '👤'),
   ('Medicine Family', 'artist-medicine-family', '👤'),
   ('Nico Pérez', 'artist-nico-perez', '👤'),
-  ('nina', 'artist-nina', '👤'),
+  ('Nina', 'artist-nina', '👤'),
   ('Peia', 'artist-peia', '👤'),
   ('Santo Daime', 'artist-santo-daime', '👤'),
   ('Shimshai', 'artist-shimshai', '👤'),
@@ -2435,1327 +2393,1314 @@ SELECT v.name, v.slug, v.emoji, p.id FROM (VALUES
 ) AS v(name, slug, emoji), public.categories p WHERE p.slug = 'artists'
 ON CONFLICT (slug) DO NOTHING;
 
--- Song ↔ category links by slug (757)
+-- Song ↔ category links by slug (746)
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'artist-cari-el'),
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'moon'),
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'opening-closing'),
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'plegarias'),
-  ('04bdd5ec-d8ec-45c2-83f8-e8cd8a9b78c9', 'santo-daime'),
-  ('059d201a-7b0d-4079-875d-e0674f93901d', 'artist-curawaka'),
-  ('059d201a-7b0d-4079-875d-e0674f93901d', 'ayahuasca'),
-  ('059d201a-7b0d-4079-875d-e0674f93901d', 'moon'),
-  ('059d201a-7b0d-4079-875d-e0674f93901d', 'tobacco'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'air'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'artist-xavier-rudd'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'earth'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'healing-limpieza'),
-  ('064b08a6-435e-4b7e-b1c6-f4465b88dc3d', 'lakota'),
-  ('0675386e-2910-4426-88b5-67478c482d51', 'bird'),
-  ('0675386e-2910-4426-88b5-67478c482d51', 'italian'),
-  ('0675386e-2910-4426-88b5-67478c482d51', 'nahuatl'),
-  ('0675386e-2910-4426-88b5-67478c482d51', 'protection'),
-  ('0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'artist-cari-el'),
-  ('0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'english'),
-  ('0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'moon'),
-  ('0699a4cd-f7b6-4cf3-b8c3-fa0712db1593', 'mountain'),
-  ('06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'artist-shimshai'),
-  ('06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'belarusian'),
-  ('06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'opening-closing'),
-  ('06e9e7b6-8aee-4835-9f0e-c69d4a3a87aa', 'plegarias'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'artist-nina'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'bird'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'plantas'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'san-pedro'),
-  ('0bc5713b-818f-4b57-9e54-1e4dcd4ea493', 'vocalization'),
-  ('1052941c-4c43-433e-a45d-adc38316e546', 'air'),
-  ('1052941c-4c43-433e-a45d-adc38316e546', 'artist-traditional-umbanda'),
-  ('1052941c-4c43-433e-a45d-adc38316e546', 'earth'),
-  ('1052941c-4c43-433e-a45d-adc38316e546', 'santo-daime'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'artist-traditional'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'ayahuasca'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'huni-kuin'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'lakota'),
-  ('1056d0b8-a9a5-4494-a08a-08ca955e504b', 'women'),
-  ('11161817-5278-47d6-afe8-e9e843b7197c', 'artist-santo-daime'),
-  ('11161817-5278-47d6-afe8-e9e843b7197c', 'healing-limpieza'),
-  ('11161817-5278-47d6-afe8-e9e843b7197c', 'plegarias'),
-  ('11161817-5278-47d6-afe8-e9e843b7197c', 'sacred-pipe'),
-  ('13fecd65-baf1-466e-b21f-05a93381b792', 'artist-alonso-del-rio'),
-  ('13fecd65-baf1-466e-b21f-05a93381b792', 'english'),
-  ('13fecd65-baf1-466e-b21f-05a93381b792', 'moon'),
-  ('13fecd65-baf1-466e-b21f-05a93381b792', 'nahuatl'),
-  ('1414a949-8f0a-49f5-98b6-e44c75720330', 'artist-cari-el'),
-  ('172ae043-f763-4708-b4be-2aa7c239b74c', 'artist-traditional'),
-  ('172ae043-f763-4708-b4be-2aa7c239b74c', 'belarusian'),
-  ('172ae043-f763-4708-b4be-2aa7c239b74c', 'plantas'),
-  ('172ae043-f763-4708-b4be-2aa7c239b74c', 'rape'),
-  ('1b7cdee7-8470-4108-bb77-3478a88a7f01', 'ayahuasca'),
-  ('1b7cdee7-8470-4108-bb77-3478a88a7f01', 'quechua-kichwa'),
-  ('1b7cdee7-8470-4108-bb77-3478a88a7f01', 'selva'),
-  ('1bc8e66f-0e98-416b-8f3f-23fc4d85249a', 'artist-santo-daime'),
-  ('1bc8e66f-0e98-416b-8f3f-23fc4d85249a', 'lithuanian'),
-  ('1bc8e66f-0e98-416b-8f3f-23fc4d85249a', 'plegarias'),
-  ('1d7ee9ff-50ee-499d-a1ff-4e77fce6719c', 'artist-dario-hampi-pakari'),
-  ('1d7ee9ff-50ee-499d-a1ff-4e77fce6719c', 'sacred-pipe'),
-  ('1d7ee9ff-50ee-499d-a1ff-4e77fce6719c', 'santa-maria'),
-  ('1e851fd3-9d3f-42e0-bc68-3f67f2720497', 'artist-ayla-schafer'),
-  ('200e81ff-6e16-4935-b049-c35fb75078d9', 'artist-traditional-camino-rojo'),
-  ('200e81ff-6e16-4935-b049-c35fb75078d9', 'lakota'),
-  ('200e81ff-6e16-4935-b049-c35fb75078d9', 'moon'),
-  ('21d6fd83-f41a-4346-aae0-2065afb482da', 'artist-curawaka'),
-  ('21d6fd83-f41a-4346-aae0-2065afb482da', 'bird'),
-  ('21d6fd83-f41a-4346-aae0-2065afb482da', 'italian'),
-  ('21d6fd83-f41a-4346-aae0-2065afb482da', 'plegarias'),
-  ('22625032-aa25-44cd-9241-1549fb06f250', 'artist-traditional-umbanda'),
-  ('22625032-aa25-44cd-9241-1549fb06f250', 'lithuanian'),
-  ('22625032-aa25-44cd-9241-1549fb06f250', 'sun'),
-  ('22c8c970-c28c-4631-bf0c-db00a5af2a61', 'artist-traditional'),
-  ('22c8c970-c28c-4631-bf0c-db00a5af2a61', 'plegarias'),
-  ('2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'artist-herbert-quinteros'),
-  ('2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'fire'),
-  ('2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'healing-limpieza'),
-  ('2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', 'spanish'),
-  ('23875ed5-ac16-4f10-9456-8aa83086f7a2', 'artist-diego-palma'),
-  ('23875ed5-ac16-4f10-9456-8aa83086f7a2', 'san-pedro'),
-  ('23875ed5-ac16-4f10-9456-8aa83086f7a2', 'temazcal'),
-  ('23875ed5-ac16-4f10-9456-8aa83086f7a2', 'umbanda'),
-  ('23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'artist-fiona-helmer'),
-  ('23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'fire'),
-  ('23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'healing-limpieza'),
-  ('23eb036a-f5e9-4ffc-b7ba-6a9b69b6563d', 'lithuanian'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'artist-ayla-schafer'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'artist-traditional-umbanda'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'mountain'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'san-pedro'),
-  ('2409957d-4e89-4045-b14b-9e7a9c2b60f7', 'temazcal'),
-  ('2768179a-5375-44da-864a-0ea22c25982f', 'artist-alain-merens'),
-  ('2768179a-5375-44da-864a-0ea22c25982f', 'artist-ayla-nereo'),
-  ('2768179a-5375-44da-864a-0ea22c25982f', 'sacred-pipe'),
-  ('2768179a-5375-44da-864a-0ea22c25982f', 'vocalization'),
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'artist-curawaka'),
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'huni-kuin'),
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'opening-closing'),
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'santo-daime')
+  ('003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'animales'),
+  ('003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'artist-herbert-quinteros'),
+  ('003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'santa-maria'),
+  ('003f17bf-9f1f-48dd-96b7-d8770b8ed1d7', 'traditional'),
+  ('03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'artist-ayla-nereo'),
+  ('03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'fire'),
+  ('03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'italian'),
+  ('03c9e6f3-3e65-4ad2-9f19-4d065f221101', 'temazcal'),
+  ('044e1d2e-8058-4e4e-88f0-8361473e9799', 'fire'),
+  ('044e1d2e-8058-4e4e-88f0-8361473e9799', 'peyote'),
+  ('044e1d2e-8058-4e4e-88f0-8361473e9799', 'portuguese'),
+  ('077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'artist-alain-merens'),
+  ('077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'bird'),
+  ('077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'huni-kuin'),
+  ('077ea25b-d390-4b5c-8572-a6f400d5dd7b', 'russian'),
+  ('0784b746-c465-453a-b50c-f1e8e7bac2fd', 'healing-limpieza'),
+  ('0784b746-c465-453a-b50c-f1e8e7bac2fd', 'italian'),
+  ('0784b746-c465-453a-b50c-f1e8e7bac2fd', 'love-heart'),
+  ('0947e048-171f-4426-8685-c7b14aa6c7af', 'artist-herbert-quinteros'),
+  ('0947e048-171f-4426-8685-c7b14aa6c7af', 'san-pedro'),
+  ('0947e048-171f-4426-8685-c7b14aa6c7af', 'vocalization'),
+  ('09fcf131-53d1-4411-93d2-5c3ac161e329', 'artist-ayla-schafer'),
+  ('0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'animales'),
+  ('0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'artist-peia'),
+  ('0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'artist-traditional-umbanda'),
+  ('0ac65b67-6c5d-4d86-9e27-c28c35fe2cee', 'lithuanian'),
+  ('0b268825-1f6b-41e1-9a51-0231c7378290', 'gratitude'),
+  ('0b268825-1f6b-41e1-9a51-0231c7378290', 'icaros'),
+  ('0b268825-1f6b-41e1-9a51-0231c7378290', 'mountain'),
+  ('0b268825-1f6b-41e1-9a51-0231c7378290', 'nahuatl'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'artist-alonso-del-rio'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'earth'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'icaros'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'lakota'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'temazcal'),
+  ('0b49c24b-6765-433c-bcde-3b97f0a8c0f3', 'vocalization'),
+  ('0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'artist-traditional-camino-rojo'),
+  ('0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'german'),
+  ('0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'moon'),
+  ('0b566a00-9d39-4eca-8285-0c1a2a2cbd18', 'peyote'),
+  ('0c094272-7a6d-4968-a920-be710c114e43', 'earth'),
+  ('0c094272-7a6d-4968-a920-be710c114e43', 'peyote'),
+  ('0c13cc44-fd05-44c4-982e-9d833d7e544b', 'artist-shimshai'),
+  ('0c13cc44-fd05-44c4-982e-9d833d7e544b', 'artist-traditional-umbanda'),
+  ('0c13cc44-fd05-44c4-982e-9d833d7e544b', 'santo-daime'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'artist-ayla-nereo'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'artist-cari-el'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'artist-danit'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'artist-shimshai'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'english'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'love-heart'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'water'),
+  ('0c4a6b51-c00b-43bc-9633-25b54204d7cb', 'women'),
+  ('0d66048d-e883-4635-9c90-bd40a362911c', 'belarusian'),
+  ('0d66048d-e883-4635-9c90-bd40a362911c', 'italian'),
+  ('0d66048d-e883-4635-9c90-bd40a362911c', 'love-heart'),
+  ('0d66048d-e883-4635-9c90-bd40a362911c', 'rape'),
+  ('0dd49b2d-940d-4042-b571-6b0d033f87b9', 'artist-ayla-nereo'),
+  ('0dd49b2d-940d-4042-b571-6b0d033f87b9', 'mountain'),
+  ('0dd49b2d-940d-4042-b571-6b0d033f87b9', 'vocalization'),
+  ('12ba6ce4-309a-4962-98af-fa3fc470b3a0', 'artist-traditional'),
+  ('12ba6ce4-309a-4962-98af-fa3fc470b3a0', 'plegarias'),
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'artist-traditional-camino-rojo'),
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'plegarias'),
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'rape'),
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'santa-maria'),
+  ('12dfd9cf-28c1-4d10-89ff-adf49b9242fd', 'tobacco'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'artist-danit'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'bird'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'plegarias'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'sacred-pipe'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'vocalization'),
+  ('135b8c09-7c8e-4fd6-bf9a-733047ef6c0d', 'women'),
+  ('144b319d-317c-4eb2-8321-b411f459df1e', 'artist-ayla-schafer'),
+  ('18a17635-b610-482b-9a73-012815604744', 'artist-diego-palma'),
+  ('18a17635-b610-482b-9a73-012815604744', 'english'),
+  ('18a17635-b610-482b-9a73-012815604744', 'selva'),
+  ('18a17635-b610-482b-9a73-012815604744', 'vocalization'),
+  ('1a0b0cfb-45dd-4875-8c58-79b7c59861b4', 'icaros'),
+  ('1a0b0cfb-45dd-4875-8c58-79b7c59861b4', 'moon'),
+  ('1a0b0cfb-45dd-4875-8c58-79b7c59861b4', 'spanish'),
+  ('1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'artist-shimshai'),
+  ('1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'ayahuasca'),
+  ('1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'mountain'),
+  ('1e86bea7-1c65-45df-b6c5-8be35e5380f8', 'temazcal'),
+  ('2090b18a-2a4b-4f03-8bd2-d08f14c6797c', 'artist-alain-merens'),
+  ('2090b18a-2a4b-4f03-8bd2-d08f14c6797c', 'artist-peia'),
+  ('2090b18a-2a4b-4f03-8bd2-d08f14c6797c', 'artist-santo-daime'),
+  ('24dc5b31-d81b-4b76-8c11-30638d879d78', 'artist-ayla-schafer'),
+  ('24dc5b31-d81b-4b76-8c11-30638d879d78', 'croatian'),
+  ('24dc5b31-d81b-4b76-8c11-30638d879d78', 'lakota'),
+  ('24dc5b31-d81b-4b76-8c11-30638d879d78', 'selva'),
+  ('25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'animales'),
+  ('25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'artist-traditional'),
+  ('25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'huni-kuin'),
+  ('25b6d08f-6dd7-4464-b5da-1b905f408f3d', 'santo-daime'),
+  ('261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'artist-curawaka'),
+  ('261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'fire'),
+  ('261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'mountain'),
+  ('261dc66d-eed4-4832-8f03-cacf9cf93d7d', 'peyote')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('286a9ed5-f161-471e-b43e-2445730f9aa1', 'sun'),
-  ('29490f14-385a-462c-b798-159ff6218b4d', 'artist-traditional'),
-  ('29490f14-385a-462c-b798-159ff6218b4d', 'belarusian'),
-  ('29490f14-385a-462c-b798-159ff6218b4d', 'gratitude'),
-  ('29490f14-385a-462c-b798-159ff6218b4d', 'tobacco'),
-  ('2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'artist-traditional-umbanda'),
-  ('2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'belarusian'),
-  ('2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'plegarias'),
-  ('2a885ef5-6c00-45f5-9f84-0f4ef44fae62', 'santo-daime'),
-  ('2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'artist-nina'),
-  ('2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'belarusian'),
-  ('2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'plegarias'),
-  ('2db9c970-bf02-4f9a-b74b-da286cfd2ff0', 'protection'),
-  ('2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'air'),
-  ('2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'artist-peia'),
-  ('2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'lithuanian'),
-  ('2ddadd5b-ff3f-4370-9f44-6670396a6e2f', 'selva'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'artist-santo-daime'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'artist-traditional-umbanda'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'belarusian'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'healing-limpieza'),
-  ('307b5720-830e-421e-b129-db5a4240778e', 'selva'),
-  ('323142cb-d37d-44aa-897d-0e9986189d4b', 'artist-fiona-helmer'),
-  ('323142cb-d37d-44aa-897d-0e9986189d4b', 'huni-kuin'),
-  ('323142cb-d37d-44aa-897d-0e9986189d4b', 'icaros'),
-  ('323142cb-d37d-44aa-897d-0e9986189d4b', 'sacred-pipe'),
-  ('32ab30df-f824-4251-8331-37657436c7c9', 'animales'),
-  ('32ab30df-f824-4251-8331-37657436c7c9', 'ayahuasca'),
-  ('32ab30df-f824-4251-8331-37657436c7c9', 'nahuatl'),
-  ('32cd41ca-3dda-4213-b5c8-33e641281e27', 'artist-peia'),
-  ('32cd41ca-3dda-4213-b5c8-33e641281e27', 'moon'),
-  ('32cd41ca-3dda-4213-b5c8-33e641281e27', 'opening-closing'),
-  ('32cd41ca-3dda-4213-b5c8-33e641281e27', 'russian'),
-  ('32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'artist-traditional'),
-  ('32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'healing-limpieza'),
-  ('32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'spanish'),
-  ('32fbb4f6-cd59-486f-8f2b-59b3cdfc0b39', 'water'),
-  ('358407eb-fb6c-4725-b74c-d45b24229d75', 'artist-herbert-quinteros'),
-  ('358407eb-fb6c-4725-b74c-d45b24229d75', 'earth'),
-  ('358407eb-fb6c-4725-b74c-d45b24229d75', 'lakota'),
-  ('358407eb-fb6c-4725-b74c-d45b24229d75', 'tobacco'),
-  ('37951bb6-96cc-4907-a6a8-516ba082c510', 'artist-shimshai'),
-  ('37951bb6-96cc-4907-a6a8-516ba082c510', 'earth'),
-  ('37951bb6-96cc-4907-a6a8-516ba082c510', 'english'),
-  ('37951bb6-96cc-4907-a6a8-516ba082c510', 'love-heart'),
-  ('379a01a8-552c-4688-8afc-dfe44591bb9e', 'artist-traditional-spiritual'),
-  ('379a01a8-552c-4688-8afc-dfe44591bb9e', 'english'),
-  ('379a01a8-552c-4688-8afc-dfe44591bb9e', 'traditional'),
-  ('379a01a8-552c-4688-8afc-dfe44591bb9e', 'water'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'artist-ayla-nereo'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'artist-cari-el'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'artist-danit'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'artist-shimshai'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'english'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'love-heart'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'water'),
-  ('379b6737-e754-4778-94a7-d8e719c42a25', 'women'),
-  ('3845f230-cd7e-41e1-b3dd-5faefad6ef96', 'artist-danit'),
-  ('3845f230-cd7e-41e1-b3dd-5faefad6ef96', 'mountain'),
-  ('3845f230-cd7e-41e1-b3dd-5faefad6ef96', 'vocalization'),
-  ('38536e21-a292-46d7-b403-c971e39a774e', 'artist-traditional'),
-  ('38536e21-a292-46d7-b403-c971e39a774e', 'lakota'),
-  ('38536e21-a292-46d7-b403-c971e39a774e', 'plantas'),
-  ('38536e21-a292-46d7-b403-c971e39a774e', 'protection'),
-  ('389eb552-0c1d-4ae6-a4b5-5864dec98eac', 'artist-fiona-helmer'),
-  ('389eb552-0c1d-4ae6-a4b5-5864dec98eac', 'huni-kuin'),
-  ('389eb552-0c1d-4ae6-a4b5-5864dec98eac', 'mountain'),
-  ('392172ef-772b-456e-a10f-31c5308ca70f', 'air'),
-  ('392172ef-772b-456e-a10f-31c5308ca70f', 'artist-peia'),
-  ('392172ef-772b-456e-a10f-31c5308ca70f', 'peyote'),
-  ('3bd6bdba-9a7b-4fbf-851f-2d7da88fdd46', 'artist-diego-palma'),
-  ('3bd6bdba-9a7b-4fbf-851f-2d7da88fdd46', 'italian'),
-  ('3bd6bdba-9a7b-4fbf-851f-2d7da88fdd46', 'lithuanian'),
-  ('3cabe193-ac88-4619-9bab-28d29bb7afe7', 'artist-curawaka'),
-  ('3cabe193-ac88-4619-9bab-28d29bb7afe7', 'vocalization'),
-  ('3cabe193-ac88-4619-9bab-28d29bb7afe7', 'water'),
-  ('3faac046-e8db-4354-b779-6c9a9c945224', 'artist-alonso-del-rio'),
-  ('3faac046-e8db-4354-b779-6c9a9c945224', 'plantas'),
-  ('3faac046-e8db-4354-b779-6c9a9c945224', 'santo-daime'),
-  ('3fe5611f-77e7-41cf-97ce-6d6a6b39d21c', 'artist-danit'),
-  ('3fe5611f-77e7-41cf-97ce-6d6a6b39d21c', 'fire'),
-  ('3fe5611f-77e7-41cf-97ce-6d6a6b39d21c', 'selva'),
-  ('40beb410-d7c6-4338-bd47-b58782136aa9', 'artist-fiona-helmer'),
-  ('40beb410-d7c6-4338-bd47-b58782136aa9', 'artist-nina'),
-  ('40beb410-d7c6-4338-bd47-b58782136aa9', 'artist-traditional-camino-rojo'),
-  ('41ebc62c-46c4-42e1-a763-b78e856e8eec', 'artist-curawaka'),
-  ('41ebc62c-46c4-42e1-a763-b78e856e8eec', 'peyote'),
-  ('41ebc62c-46c4-42e1-a763-b78e856e8eec', 'plantas'),
-  ('41ebc62c-46c4-42e1-a763-b78e856e8eec', 'selva'),
-  ('43f033ce-9715-4346-9ac1-1a55182ae6f3', 'artist-shimshai'),
-  ('43f033ce-9715-4346-9ac1-1a55182ae6f3', 'english'),
-  ('43f033ce-9715-4346-9ac1-1a55182ae6f3', 'gratitude'),
-  ('43f033ce-9715-4346-9ac1-1a55182ae6f3', 'sun'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'artist-dario-hampi-pakari'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'artist-herbert-quinteros'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'healing-limpieza'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'santa-maria'),
-  ('43fbe1bb-5e23-4c81-9d96-f163a8800065', 'umbanda'),
-  ('448685e7-08d4-4321-a89c-64c941d91800', 'artist-alonso-del-rio'),
-  ('448685e7-08d4-4321-a89c-64c941d91800', 'earth')
+  ('26ed4a25-4cda-45c0-82ff-75e3995ced7c', 'artist-tester'),
+  ('284751c4-ad41-4979-b069-9f20fbebd61e', 'artist-traditional-camino-rojo'),
+  ('284751c4-ad41-4979-b069-9f20fbebd61e', 'bird'),
+  ('284751c4-ad41-4979-b069-9f20fbebd61e', 'selva'),
+  ('284751c4-ad41-4979-b069-9f20fbebd61e', 'temazcal'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'air'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'artist-shimshai'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'earth'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'gratitude'),
+  ('29926088-3f56-4312-87a7-8f4efe6e4766', 'nahuatl'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'artist-alain-merens'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'artist-alonso-del-rio'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'artist-cari-el'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'healing-limpieza'),
+  ('29fd8ea4-c33a-4129-bda4-5ff65a405a5d', 'italian'),
+  ('2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'artist-nico-perez'),
+  ('2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'mountain'),
+  ('2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'protection'),
+  ('2a4dd4e7-19e7-4711-9c99-2f179f69f694', 'traditional'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'artist-traditional-umbanda'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'belarusian'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'huni-kuin'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'moon'),
+  ('2a551723-7f78-49b8-8c9f-ca1f2eb9a847', 'temazcal'),
+  ('2aee5d28-8fb8-4eae-abc1-7353daaf66a5', 'love-heart'),
+  ('2aee5d28-8fb8-4eae-abc1-7353daaf66a5', 'sun'),
+  ('2aee5d28-8fb8-4eae-abc1-7353daaf66a5', 'women'),
+  ('2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'air'),
+  ('2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'artist-ayla-schafer'),
+  ('2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'artist-diego-palma'),
+  ('2d0c2ad7-a5e8-4aaf-b3bb-babb5c7c8d3d', 'peyote'),
+  ('301aae74-9a97-4992-b8cf-11c99dd0230b', 'air'),
+  ('301aae74-9a97-4992-b8cf-11c99dd0230b', 'artist-curawaka'),
+  ('301aae74-9a97-4992-b8cf-11c99dd0230b', 'belarusian'),
+  ('301aae74-9a97-4992-b8cf-11c99dd0230b', 'quechua-kichwa'),
+  ('310dcee1-e268-465f-ad02-80b29461eca0', 'nahuatl'),
+  ('310dcee1-e268-465f-ad02-80b29461eca0', 'sun'),
+  ('310dcee1-e268-465f-ad02-80b29461eca0', 'traditional'),
+  ('31fadf73-979e-449b-b6dc-7f971e007b3a', 'artist-shimshai'),
+  ('31fadf73-979e-449b-b6dc-7f971e007b3a', 'sun'),
+  ('31fadf73-979e-449b-b6dc-7f971e007b3a', 'temazcal'),
+  ('32eb8fc9-e55a-47ac-a386-dfae43858698', 'artist-ayla-schafer'),
+  ('32eb8fc9-e55a-47ac-a386-dfae43858698', 'lithuanian'),
+  ('32eb8fc9-e55a-47ac-a386-dfae43858698', 'moon'),
+  ('3712fcf8-6abc-440c-a438-4d535704fec5', 'artist-traditional'),
+  ('3712fcf8-6abc-440c-a438-4d535704fec5', 'portuguese'),
+  ('3712fcf8-6abc-440c-a438-4d535704fec5', 'santa-maria'),
+  ('385848fc-5c29-4466-bc25-ebe7af50468d', 'artist-alonso-del-rio'),
+  ('385848fc-5c29-4466-bc25-ebe7af50468d', 'croatian'),
+  ('385848fc-5c29-4466-bc25-ebe7af50468d', 'fire'),
+  ('385848fc-5c29-4466-bc25-ebe7af50468d', 'temazcal'),
+  ('3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'animales'),
+  ('3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'lakota'),
+  ('3a8f3ab0-3fac-4498-befb-13c1a25cdec9', 'women'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'artist-shimshai'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'artist-traditional'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'artist-traditional-camino-rojo'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'german'),
+  ('3b87cad9-f035-44fe-9f5e-3b4757c466e4', 'tobacco'),
+  ('3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'artist-fiona-helmer'),
+  ('3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'lithuanian'),
+  ('3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'russian'),
+  ('3bd35022-39f3-4c39-99b6-079c9ce83ca7', 'santa-maria'),
+  ('3c778757-4d30-463b-8c17-eb79a8e67a19', 'artist-xavier-rudd'),
+  ('3c778757-4d30-463b-8c17-eb79a8e67a19', 'ayahuasca'),
+  ('3c778757-4d30-463b-8c17-eb79a8e67a19', 'portuguese'),
+  ('3cda0c3b-365d-4724-9b41-f2413cbd6934', 'artist-alain-merens'),
+  ('3cda0c3b-365d-4724-9b41-f2413cbd6934', 'artist-shimshai'),
+  ('3cda0c3b-365d-4724-9b41-f2413cbd6934', 'rape'),
+  ('3cda0c3b-365d-4724-9b41-f2413cbd6934', 'san-pedro'),
+  ('3cfd0b63-2ca9-495f-bb96-b1941a052336', 'german'),
+  ('3cfd0b63-2ca9-495f-bb96-b1941a052336', 'love-heart'),
+  ('3cfd0b63-2ca9-495f-bb96-b1941a052336', 'santo-daime'),
+  ('3cfd0b63-2ca9-495f-bb96-b1941a052336', 'spanish'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'artist-herbert-quinteros'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'belarusian'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'bird'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'spanish'),
+  ('3e0bf9d9-0e8c-4c7f-8b26-02efcc5bdead', 'women'),
+  ('409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'belarusian'),
+  ('409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'healing-limpieza'),
+  ('409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'lithuanian'),
+  ('409d93d8-99b6-4c39-8927-a1fadfe5f26d', 'spanish'),
+  ('426feece-9f63-4ef7-b248-ccee9893e136', 'artist-ayla-nereo'),
+  ('426feece-9f63-4ef7-b248-ccee9893e136', 'traditional'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'artist-ayla-nereo'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'artist-dario-hampi-pakari'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'artist-traditional-umbanda'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'german'),
+  ('4347326b-c99f-4169-a2e1-8bacef07fa31', 'santa-maria'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'artist-diego-palma'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'artist-xavier-rudd'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'huni-kuin'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'lithuanian'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'selva'),
+  ('43e6cf49-30c6-4786-8535-f83316806269', 'spanish'),
+  ('46c350cd-1f98-494c-ae46-5a4d9c4c365f', 'artist-traditional-camino-rojo'),
+  ('46c350cd-1f98-494c-ae46-5a4d9c4c365f', 'healing-limpieza'),
+  ('46c350cd-1f98-494c-ae46-5a4d9c4c365f', 'water'),
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'artist-peia')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('448685e7-08d4-4321-a89c-64c941d91800', 'protection'),
-  ('462d0bbb-8397-44ae-9d81-dd26ebba6666', 'artist-fiona-helmer'),
-  ('462d0bbb-8397-44ae-9d81-dd26ebba6666', 'english'),
-  ('462d0bbb-8397-44ae-9d81-dd26ebba6666', 'sacred-pipe'),
-  ('462d0bbb-8397-44ae-9d81-dd26ebba6666', 'santo-daime'),
-  ('49c9d8e2-9c14-4a02-87bb-c82ac8cb6c64', 'spanish'),
-  ('4fc29da7-8a77-429f-836e-74ad9105039d', 'air'),
-  ('4fc29da7-8a77-429f-836e-74ad9105039d', 'tobacco'),
-  ('4fc29da7-8a77-429f-836e-74ad9105039d', 'women'),
-  ('530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'artist-santo-daime'),
-  ('530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'croatian'),
-  ('530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'earth'),
-  ('530be2e2-f9ee-42e9-ab60-5c23b4c64838', 'santa-maria'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'artist-ayla-schafer'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'belarusian'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'gratitude'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'lakota'),
-  ('542d4011-057f-46c4-8362-233e5b63fef3', 'peyote'),
-  ('54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'artist-cari-el'),
-  ('54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'rape'),
-  ('54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'san-pedro'),
-  ('54cd2202-1805-45d5-b504-17f2e0c5dbd3', 'spanish'),
-  ('56861db8-04f8-4927-a998-9c7882bd8e70', 'artist-ayla-nereo'),
-  ('56861db8-04f8-4927-a998-9c7882bd8e70', 'healing-limpieza'),
-  ('56861db8-04f8-4927-a998-9c7882bd8e70', 'sun'),
-  ('56861db8-04f8-4927-a998-9c7882bd8e70', 'tobacco'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'artist-dario-hampi-pakari'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'healing-limpieza'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'nahuatl'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'san-pedro'),
-  ('56b61cde-d346-4d2e-b7c1-23694eb1cccf', 'tobacco'),
-  ('575b1997-3b42-48fa-acf3-a5bbec7d608a', 'artist-traditional-camino-rojo'),
-  ('575b1997-3b42-48fa-acf3-a5bbec7d608a', 'english'),
-  ('575b1997-3b42-48fa-acf3-a5bbec7d608a', 'german'),
-  ('575b1997-3b42-48fa-acf3-a5bbec7d608a', 'vocalization'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'artist-ayla-schafer'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'artist-danit'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'artist-xavier-rudd'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'fire'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'love-heart'),
-  ('57b654b8-2285-4e48-9c0c-5fe8acdebfb5', 'russian'),
-  ('59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'artist-santo-daime'),
-  ('59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'healing-limpieza'),
-  ('59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'peyote'),
-  ('59c6f582-90f2-4fb6-ab76-6b857022c5f5', 'temazcal'),
-  ('59d20e92-bfbe-440c-adc9-040e250e295f', 'animales'),
-  ('59d20e92-bfbe-440c-adc9-040e250e295f', 'artist-santo-daime'),
-  ('59d20e92-bfbe-440c-adc9-040e250e295f', 'tobacco'),
-  ('5b8c598b-50f4-40c8-81af-451687b40da0', 'artist-herbert-quinteros'),
-  ('5bfab953-3b39-48b6-aced-68850b672192', 'air'),
-  ('5bfab953-3b39-48b6-aced-68850b672192', 'artist-ayla-schafer'),
-  ('5bfab953-3b39-48b6-aced-68850b672192', 'gratitude'),
-  ('5d7797f3-1197-4402-ab9f-932a60527469', 'artist-ayla-nereo'),
-  ('5d7797f3-1197-4402-ab9f-932a60527469', 'lakota'),
-  ('5d7797f3-1197-4402-ab9f-932a60527469', 'moon'),
-  ('5d7797f3-1197-4402-ab9f-932a60527469', 'nahuatl'),
-  ('5de03246-cbfc-454e-ab0e-24cc3bea5366', 'artist-herbert-quinteros'),
-  ('5de03246-cbfc-454e-ab0e-24cc3bea5366', 'lakota'),
-  ('5de03246-cbfc-454e-ab0e-24cc3bea5366', 'plegarias'),
-  ('5df38b1f-1c30-4520-8dfc-f15290899221', 'artist-xavier-rudd'),
-  ('5df38b1f-1c30-4520-8dfc-f15290899221', 'santo-daime'),
-  ('5df38b1f-1c30-4520-8dfc-f15290899221', 'umbanda'),
-  ('5df38b1f-1c30-4520-8dfc-f15290899221', 'water'),
-  ('5f3942e4-8cac-4625-ac45-c0d81242addb', 'artist-danit'),
-  ('603e1e70-86d8-46ce-a216-3257272eff78', 'artist-traditional-camino-rojo'),
-  ('603e1e70-86d8-46ce-a216-3257272eff78', 'icaros'),
-  ('603e1e70-86d8-46ce-a216-3257272eff78', 'spanish'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'artist-alonso-del-rio'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'artist-peia'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'gratitude'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'huni-kuin'),
-  ('606c94f3-6eab-4f6f-9e30-0228afcb4b92', 'lakota'),
-  ('62146eaf-eec7-4991-b592-3591a813e026', 'artist-alain-merens'),
-  ('62146eaf-eec7-4991-b592-3591a813e026', 'croatian'),
-  ('62146eaf-eec7-4991-b592-3591a813e026', 'selva'),
-  ('62146eaf-eec7-4991-b592-3591a813e026', 'sun'),
-  ('6291e88d-8086-4532-8335-2676400c43b7', 'english'),
-  ('6291e88d-8086-4532-8335-2676400c43b7', 'love-heart'),
-  ('6291e88d-8086-4532-8335-2676400c43b7', 'women'),
-  ('633ab28e-1c3e-4129-a73a-87a5d699757c', 'artist-nina'),
-  ('633ab28e-1c3e-4129-a73a-87a5d699757c', 'artist-xavier-rudd'),
-  ('66660130-1330-43d0-a53d-ba46d53bf3cd', 'animales'),
-  ('66660130-1330-43d0-a53d-ba46d53bf3cd', 'artist-diego-palma'),
-  ('66660130-1330-43d0-a53d-ba46d53bf3cd', 'portuguese'),
-  ('66660130-1330-43d0-a53d-ba46d53bf3cd', 'women'),
-  ('67ccd286-69e1-4d20-af94-607f852c245e', 'artist-curawaka'),
-  ('67ccd286-69e1-4d20-af94-607f852c245e', 'protection'),
-  ('67d245f7-6115-4abd-a3d5-00a251e41406', 'artist-traditional-nahuatl'),
-  ('67d245f7-6115-4abd-a3d5-00a251e41406', 'earth'),
-  ('67d245f7-6115-4abd-a3d5-00a251e41406', 'nahuatl'),
-  ('67d245f7-6115-4abd-a3d5-00a251e41406', 'women'),
-  ('687780d0-935b-4a6a-9696-e48c8bccd0e5', 'bird'),
-  ('687780d0-935b-4a6a-9696-e48c8bccd0e5', 'mountain'),
-  ('6cc92741-cdb3-4f2c-b2a9-867e46d5053c', 'artist-dario-hampi-pakari'),
-  ('6cc92741-cdb3-4f2c-b2a9-867e46d5053c', 'croatian'),
-  ('6cc92741-cdb3-4f2c-b2a9-867e46d5053c', 'english'),
-  ('6f06959c-c905-4afb-a53e-810b8b1892eb', 'artist-traditional'),
-  ('6f06959c-c905-4afb-a53e-810b8b1892eb', 'portuguese'),
-  ('6f06959c-c905-4afb-a53e-810b8b1892eb', 'santa-maria'),
-  ('70ac6a2a-568d-4953-83ff-c201e17380db', 'artist-ayla-nereo')
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'ayahuasca'),
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'belarusian'),
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'gratitude'),
+  ('4702b82c-6acb-4dd4-a864-27625d784f56', 'quechua-kichwa'),
+  ('4868a026-65f2-4603-9899-fc38f0726916', 'ayahuasca'),
+  ('4868a026-65f2-4603-9899-fc38f0726916', 'lakota'),
+  ('4868a026-65f2-4603-9899-fc38f0726916', 'sacred-pipe'),
+  ('4868a026-65f2-4603-9899-fc38f0726916', 'sun'),
+  ('49e1c33d-373d-4b05-96ed-ae11fc5a2a0c', 'spanish'),
+  ('4b60dba6-1dc6-4ab7-a009-f6bec29cf738', 'artist-traditional'),
+  ('4b60dba6-1dc6-4ab7-a009-f6bec29cf738', 'earth'),
+  ('4b60dba6-1dc6-4ab7-a009-f6bec29cf738', 'english'),
+  ('4ba17fbf-778d-4dea-abbe-845b2b41a7b7', 'artist-nico-perez'),
+  ('4ba17fbf-778d-4dea-abbe-845b2b41a7b7', 'bird'),
+  ('4ba17fbf-778d-4dea-abbe-845b2b41a7b7', 'santa-maria'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'animales'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'artist-cari-el'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'earth'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'gratitude'),
+  ('4c38e35b-5316-440e-8ee8-fe31bbfaf66b', 'healing-limpieza'),
+  ('4f236aa8-e40b-4e59-8fb2-2623ecaa188d', 'german'),
+  ('4f236aa8-e40b-4e59-8fb2-2623ecaa188d', 'nahuatl'),
+  ('4f236aa8-e40b-4e59-8fb2-2623ecaa188d', 'san-pedro'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'artist-shimshai'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'artist-traditional'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'fire'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'santa-maria'),
+  ('4fcc32a1-4fac-4fbc-9cb5-747cd270d51d', 'vocalization'),
+  ('50dac610-dcd1-4cd4-b99d-f597ae0f261b', 'love-heart'),
+  ('50dac610-dcd1-4cd4-b99d-f597ae0f261b', 'nahuatl'),
+  ('50dac610-dcd1-4cd4-b99d-f597ae0f261b', 'umbanda'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'artist-traditional'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'plantas'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'spanish'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'temazcal'),
+  ('542259af-72ae-4628-8b05-854e1d71e85a', 'water'),
+  ('5424ef8e-16cf-455f-9476-5579c6c138a6', 'artist-traditional-spiritual'),
+  ('5424ef8e-16cf-455f-9476-5579c6c138a6', 'english'),
+  ('5424ef8e-16cf-455f-9476-5579c6c138a6', 'traditional'),
+  ('5424ef8e-16cf-455f-9476-5579c6c138a6', 'water'),
+  ('54730987-2550-4624-bc21-53fbb3c91762', 'plegarias'),
+  ('54730987-2550-4624-bc21-53fbb3c91762', 'portuguese'),
+  ('54730987-2550-4624-bc21-53fbb3c91762', 'sacred-pipe'),
+  ('54730987-2550-4624-bc21-53fbb3c91762', 'sun'),
+  ('56fb01d0-b60c-45f7-9cc7-2820c315ab45', 'artist-nina'),
+  ('56fb01d0-b60c-45f7-9cc7-2820c315ab45', 'gratitude'),
+  ('56fb01d0-b60c-45f7-9cc7-2820c315ab45', 'russian'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'artist-ayla-schafer'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'huni-kuin'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'portuguese'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'protection'),
+  ('5b9684fb-05e8-4a3a-b148-41db33d1d82f', 'rape'),
+  ('5d894c26-6998-4a00-abef-1c8ae4903b1f', 'artist-shimshai'),
+  ('5d894c26-6998-4a00-abef-1c8ae4903b1f', 'earth'),
+  ('5d894c26-6998-4a00-abef-1c8ae4903b1f', 'english'),
+  ('5d894c26-6998-4a00-abef-1c8ae4903b1f', 'love-heart'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'artist-alonso-del-rio'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'nahuatl'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'protection'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'sacred-pipe'),
+  ('60f59516-a32a-4fed-b00a-2f68c90c068e', 'spanish'),
+  ('61017ba1-8755-4c8f-b78a-067d3d975231', 'air'),
+  ('61017ba1-8755-4c8f-b78a-067d3d975231', 'artist-peia'),
+  ('61017ba1-8755-4c8f-b78a-067d3d975231', 'vocalization'),
+  ('61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'artist-cari-el'),
+  ('61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'huni-kuin'),
+  ('61eb4eeb-01f5-4022-bc07-c9a66602a9cd', 'icaros'),
+  ('6291b0bd-10bb-4dd7-b668-68ec37605cc0', 'artist-traditional'),
+  ('6291b0bd-10bb-4dd7-b668-68ec37605cc0', 'fire'),
+  ('6291b0bd-10bb-4dd7-b668-68ec37605cc0', 'selva'),
+  ('629f0840-e08f-4bd9-9188-2cd0a9105173', 'artist-fiona-helmer'),
+  ('629f0840-e08f-4bd9-9188-2cd0a9105173', 'quechua-kichwa'),
+  ('629f0840-e08f-4bd9-9188-2cd0a9105173', 'san-pedro'),
+  ('629f0840-e08f-4bd9-9188-2cd0a9105173', 'santo-daime'),
+  ('638bd7bb-9d6b-49f7-932b-b3e64aad84f9', 'artist-danit'),
+  ('638bd7bb-9d6b-49f7-932b-b3e64aad84f9', 'spanish'),
+  ('638bd7bb-9d6b-49f7-932b-b3e64aad84f9', 'water'),
+  ('65ea859b-1890-4439-808d-13fe323958a8', 'huni-kuin'),
+  ('65ea859b-1890-4439-808d-13fe323958a8', 'nahuatl'),
+  ('65ea859b-1890-4439-808d-13fe323958a8', 'plantas'),
+  ('65ea859b-1890-4439-808d-13fe323958a8', 'santo-daime'),
+  ('66beb04f-3541-40c3-89b4-dacf201d679d', 'artist-fiona-helmer'),
+  ('66beb04f-3541-40c3-89b4-dacf201d679d', 'russian'),
+  ('67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'artist-diego-palma'),
+  ('67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'healing-limpieza'),
+  ('67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'nahuatl'),
+  ('67f3e00f-360b-4785-9b85-349b6d5d3e4f', 'peyote'),
+  ('69200177-3458-46d9-af14-1ee385af572e', 'icaros'),
+  ('69200177-3458-46d9-af14-1ee385af572e', 'protection'),
+  ('6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'artist-ayla-nereo'),
+  ('6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'earth'),
+  ('6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'huni-kuin'),
+  ('6d0e3927-41a5-4b1a-9870-46b982ccf10c', 'tobacco'),
+  ('6eca0a5f-516b-4e6c-91d9-429df2e0204c', 'artist-xavier-rudd'),
+  ('6eca0a5f-516b-4e6c-91d9-429df2e0204c', 'huni-kuin'),
+  ('6eca0a5f-516b-4e6c-91d9-429df2e0204c', 'traditional'),
+  ('6f39a974-3da9-4d95-a462-2843f05988b9', 'artist-nico-perez'),
+  ('6f39a974-3da9-4d95-a462-2843f05988b9', 'plegarias'),
+  ('703ac66e-663b-4e7b-a3f0-ff6e3427b389', 'artist-alain-merens'),
+  ('703ac66e-663b-4e7b-a3f0-ff6e3427b389', 'rape')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('70ac6a2a-568d-4953-83ff-c201e17380db', 'lithuanian'),
-  ('70ac6a2a-568d-4953-83ff-c201e17380db', 'plegarias'),
-  ('70ac6a2a-568d-4953-83ff-c201e17380db', 'protection'),
-  ('717cd0b7-a458-4b39-bbd6-5937adaa1600', 'artist-xavier-rudd'),
-  ('717cd0b7-a458-4b39-bbd6-5937adaa1600', 'fire'),
-  ('717cd0b7-a458-4b39-bbd6-5937adaa1600', 'moon'),
-  ('717cd0b7-a458-4b39-bbd6-5937adaa1600', 'peyote'),
-  ('71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'artist-santo-daime'),
-  ('71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'love-heart'),
-  ('71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'sun'),
-  ('71e7a154-dbe7-4f8d-85d9-c57c5ae5a667', 'temazcal'),
-  ('737c7840-44d5-4434-a57f-8c7e121e07ba', 'artist-dario-hampi-pakari'),
-  ('737c7840-44d5-4434-a57f-8c7e121e07ba', 'icaros'),
-  ('737c7840-44d5-4434-a57f-8c7e121e07ba', 'nahuatl'),
-  ('737c7840-44d5-4434-a57f-8c7e121e07ba', 'rape'),
-  ('749f6dce-4018-4d09-9c14-8799f06121b9', 'healing-limpieza'),
-  ('749f6dce-4018-4d09-9c14-8799f06121b9', 'peyote'),
-  ('749f6dce-4018-4d09-9c14-8799f06121b9', 'santa-maria'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'artist-danit'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'earth'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'english'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'peyote'),
-  ('78149d0e-9fd1-4310-9eb2-1139e7ae23a6', 'vocalization'),
-  ('79c94128-bb8d-46af-b175-260729e5003a', 'artist-tester'),
-  ('79d0e2dd-86e2-4bcf-9719-36264b59af66', 'artist-traditional-camino-rojo'),
-  ('79d0e2dd-86e2-4bcf-9719-36264b59af66', 'english'),
-  ('79d0e2dd-86e2-4bcf-9719-36264b59af66', 'plantas'),
-  ('79d0e2dd-86e2-4bcf-9719-36264b59af66', 'santa-maria'),
-  ('7a80f369-7869-4a99-a1c2-310a018bbf5d', 'animales'),
-  ('7a80f369-7869-4a99-a1c2-310a018bbf5d', 'belarusian'),
-  ('7a80f369-7869-4a99-a1c2-310a018bbf5d', 'quechua-kichwa'),
-  ('7acc5907-3a0f-4f44-99c8-8de986b11aba', 'artist-santo-daime'),
-  ('7acc5907-3a0f-4f44-99c8-8de986b11aba', 'plegarias'),
-  ('7acc5907-3a0f-4f44-99c8-8de986b11aba', 'portuguese'),
-  ('7acc5907-3a0f-4f44-99c8-8de986b11aba', 'santo-daime'),
-  ('80d25c41-cbf0-492e-8720-9da493fe953f', 'animales'),
-  ('80d25c41-cbf0-492e-8720-9da493fe953f', 'belarusian'),
-  ('80d25c41-cbf0-492e-8720-9da493fe953f', 'santa-maria'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'artist-alain-merens'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'artist-santo-daime'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'artist-traditional'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'belarusian'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'protection'),
-  ('8113f780-3d18-4b12-a291-ee6cbbb1ce81', 'tobacco'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'artist-santo-daime'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'lithuanian'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'nahuatl'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'quechua-kichwa'),
-  ('81cbca26-dce6-4053-9bcd-c334931ea89b', 'temazcal'),
-  ('83f7e119-3c33-4422-be56-d23afa1ef3fc', 'animales'),
-  ('83f7e119-3c33-4422-be56-d23afa1ef3fc', 'artist-alain-merens'),
-  ('83f7e119-3c33-4422-be56-d23afa1ef3fc', 'belarusian'),
-  ('83f7e119-3c33-4422-be56-d23afa1ef3fc', 'quechua-kichwa'),
-  ('85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'artist-traditional'),
-  ('85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'belarusian'),
-  ('85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'love-heart'),
-  ('85759c47-e9bc-49f1-aa9c-5b3958bf32be', 'plantas'),
-  ('86860741-6952-4185-a19c-9c8d32e6501f', 'artist-shimshai'),
-  ('86860741-6952-4185-a19c-9c8d32e6501f', 'mountain'),
-  ('86860741-6952-4185-a19c-9c8d32e6501f', 'protection'),
-  ('86860741-6952-4185-a19c-9c8d32e6501f', 'sun'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'artist-alonso-del-rio'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'artist-herbert-quinteros'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'artist-shimshai'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'belarusian'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'german'),
-  ('8704bdec-c3a2-4423-ab16-5a2eb8870c96', 'healing-limpieza'),
-  ('8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'artist-fiona-helmer'),
-  ('8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'artist-nico-perez'),
-  ('8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'italian'),
-  ('8acb59ae-d67b-42a8-b9fb-ae353ede7dfb', 'love-heart'),
-  ('8d157e2b-d383-4ab9-b078-5ef511b10085', 'artist-diego-palma'),
-  ('8d157e2b-d383-4ab9-b078-5ef511b10085', 'gratitude'),
-  ('8d157e2b-d383-4ab9-b078-5ef511b10085', 'huni-kuin'),
-  ('8d157e2b-d383-4ab9-b078-5ef511b10085', 'rape'),
-  ('8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'artist-herbert-quinteros'),
-  ('8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'english'),
-  ('8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'fire'),
-  ('8e04f469-1bd1-42e1-8b61-6b16d5e28885', 'moon'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'artist-cari-el'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'artist-fiona-helmer'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'russian'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'temazcal'),
-  ('8eccfcc7-6b46-437c-b59d-8f1608a42f57', 'water'),
-  ('94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'bird'),
-  ('94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'mountain'),
-  ('94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'sun'),
-  ('94f3dcd2-0a38-4de4-bcc6-f6daaab8187d', 'tobacco'),
-  ('958d0c69-22f1-404f-b911-946d3d52aaa7', 'animales'),
-  ('958d0c69-22f1-404f-b911-946d3d52aaa7', 'artist-xavier-rudd'),
-  ('958d0c69-22f1-404f-b911-946d3d52aaa7', 'plantas'),
-  ('969080b6-f4d5-44e9-b236-47a46b949f30', 'artist-test-author'),
-  ('969080b6-f4d5-44e9-b236-47a46b949f30', 'english'),
-  ('97bedd7b-5f8a-4b79-8651-4728754d21d4', 'artist-peia'),
-  ('97bedd7b-5f8a-4b79-8651-4728754d21d4', 'german'),
-  ('97bedd7b-5f8a-4b79-8651-4728754d21d4', 'plegarias'),
-  ('97bedd7b-5f8a-4b79-8651-4728754d21d4', 'quechua-kichwa'),
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'artist-traditional'),
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'plantas'),
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'spanish')
+  ('703ac66e-663b-4e7b-a3f0-ff6e3427b389', 'sacred-pipe'),
+  ('74b486a9-3f19-427d-9da6-b4dd789dca26', 'artist-xavier-rudd'),
+  ('74b486a9-3f19-427d-9da6-b4dd789dca26', 'traditional'),
+  ('76756b45-596e-4453-94ab-0a76a5cace20', 'artist-cari-el'),
+  ('76756b45-596e-4453-94ab-0a76a5cace20', 'english'),
+  ('767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'artist-curawaka'),
+  ('767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'german'),
+  ('767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'portuguese'),
+  ('767d6cc6-ca0d-43fe-bb0c-d6fee6cfed04', 'russian'),
+  ('79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'animales'),
+  ('79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'artist-ayla-schafer'),
+  ('79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'earth'),
+  ('79e4a500-03bf-4eae-9aff-b873d9ed33ab', 'sun'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'animales'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'artist-nico-perez'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'ayahuasca'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'croatian'),
+  ('7a1295da-fa6c-4c26-8a41-ced5fca739f9', 'icaros'),
+  ('7bce86d5-2764-43df-8e10-2b78263b4250', 'artist-ayla-schafer'),
+  ('7f682fa0-c134-4eed-b3c4-22d630ed992d', 'air'),
+  ('7f682fa0-c134-4eed-b3c4-22d630ed992d', 'artist-xavier-rudd'),
+  ('7f682fa0-c134-4eed-b3c4-22d630ed992d', 'plantas'),
+  ('7f682fa0-c134-4eed-b3c4-22d630ed992d', 'quechua-kichwa'),
+  ('8012544f-542d-4661-aedd-d192b0c8ee6f', 'artist-xavier-rudd'),
+  ('8012544f-542d-4661-aedd-d192b0c8ee6f', 'opening-closing'),
+  ('8012544f-542d-4661-aedd-d192b0c8ee6f', 'temazcal'),
+  ('809d9da3-b273-44cc-aa22-c96091ce1a90', 'artist-traditional-camino-rojo'),
+  ('809d9da3-b273-44cc-aa22-c96091ce1a90', 'earth'),
+  ('809d9da3-b273-44cc-aa22-c96091ce1a90', 'love-heart'),
+  ('809d9da3-b273-44cc-aa22-c96091ce1a90', 'peyote'),
+  ('81c117d9-e97c-468f-9130-257a6ac8c101', 'artist-herbert-quinteros'),
+  ('81c117d9-e97c-468f-9130-257a6ac8c101', 'belarusian'),
+  ('81c117d9-e97c-468f-9130-257a6ac8c101', 'bird'),
+  ('83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'air'),
+  ('83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'artist-nico-perez'),
+  ('83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'moon'),
+  ('83a1e2ac-6feb-4675-8a88-ac9519f92d2d', 'santa-maria'),
+  ('84ec9ef5-a4dd-479d-9b25-e623d6a8308b', 'artist-traditional-camino-rojo'),
+  ('84ec9ef5-a4dd-479d-9b25-e623d6a8308b', 'love-heart'),
+  ('84ec9ef5-a4dd-479d-9b25-e623d6a8308b', 'santo-daime'),
+  ('851e23d1-4b37-4490-91bb-0635a708f3be', 'air'),
+  ('851e23d1-4b37-4490-91bb-0635a708f3be', 'artist-ayla-schafer'),
+  ('851e23d1-4b37-4490-91bb-0635a708f3be', 'croatian'),
+  ('851e23d1-4b37-4490-91bb-0635a708f3be', 'plantas'),
+  ('86226484-e557-4270-953d-a525050afee7', 'artist-fiona-helmer'),
+  ('86226484-e557-4270-953d-a525050afee7', 'artist-nico-perez'),
+  ('86226484-e557-4270-953d-a525050afee7', 'italian'),
+  ('86226484-e557-4270-953d-a525050afee7', 'love-heart'),
+  ('867d6091-f112-46ae-aea2-097b64119b9d', 'fire'),
+  ('867d6091-f112-46ae-aea2-097b64119b9d', 'russian'),
+  ('867d6091-f112-46ae-aea2-097b64119b9d', 'water'),
+  ('86de1b80-32c0-4260-a387-9c94e512cfd1', 'lakota'),
+  ('86de1b80-32c0-4260-a387-9c94e512cfd1', 'plantas'),
+  ('86de1b80-32c0-4260-a387-9c94e512cfd1', 'portuguese'),
+  ('8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'artist-santo-daime'),
+  ('8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'plegarias'),
+  ('8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'portuguese'),
+  ('8899b61d-5473-4d6f-a9e5-756f71aa28c8', 'santo-daime'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'artist-cari-el'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'artist-santo-daime'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'artist-traditional'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'icaros'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'nahuatl'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'spanish'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'tobacco'),
+  ('88fb381e-a633-4f01-817c-1869b81500cb', 'umbanda'),
+  ('89840e8e-10ff-4c40-a2b6-286887f22f57', 'artist-diego-palma'),
+  ('89840e8e-10ff-4c40-a2b6-286887f22f57', 'healing-limpieza'),
+  ('89840e8e-10ff-4c40-a2b6-286887f22f57', 'italian'),
+  ('89840e8e-10ff-4c40-a2b6-286887f22f57', 'love-heart'),
+  ('8a0693b4-3a29-43f6-bd69-0dc266300aa8', 'artist-xavier-rudd'),
+  ('8a0693b4-3a29-43f6-bd69-0dc266300aa8', 'traditional'),
+  ('8a0693b4-3a29-43f6-bd69-0dc266300aa8', 'vocalization'),
+  ('8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'artist-alain-merens'),
+  ('8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'icaros'),
+  ('8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'protection'),
+  ('8a1c14ed-0eea-49e2-8fa0-c9f54ea371f4', 'spanish'),
+  ('8c955cec-dbaf-4c57-ac84-56c7107a478f', 'earth'),
+  ('8d0848f3-b0b7-4920-a066-44c751e997de', 'artist-shimshai'),
+  ('8d0848f3-b0b7-4920-a066-44c751e997de', 'lakota'),
+  ('8d0848f3-b0b7-4920-a066-44c751e997de', 'women'),
+  ('8ed581ba-ac47-4562-94e5-c8503d454b58', 'air'),
+  ('8ed581ba-ac47-4562-94e5-c8503d454b58', 'artist-curawaka'),
+  ('8ed581ba-ac47-4562-94e5-c8503d454b58', 'santa-maria'),
+  ('8ed581ba-ac47-4562-94e5-c8503d454b58', 'spanish'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'artist-traditional-camino-rojo'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'fire'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'plegarias'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'san-pedro'),
+  ('8f9e9248-0cd3-4ce9-bcd7-483261daba84', 'santa-maria'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'air'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'artist-peia'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'bird'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'earth'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'moon'),
+  ('8ff0caa9-9113-493e-8067-64797f54b8df', 'santo-daime'),
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'artist-nico-perez'),
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'croatian'),
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'plantas'),
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'portuguese')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'temazcal'),
-  ('9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', 'water'),
-  ('9bcf584e-cf95-4cfd-994d-af3ed7cab146', 'lakota'),
-  ('9bcf584e-cf95-4cfd-994d-af3ed7cab146', 'tobacco'),
-  ('9bcf584e-cf95-4cfd-994d-af3ed7cab146', 'vocalization'),
-  ('9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'artist-ayla-nereo'),
-  ('9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'croatian'),
-  ('9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'english'),
-  ('9c2b4f5e-d6d2-47ec-90dc-477579f9348b', 'women'),
-  ('9e54ae79-6941-46b2-846b-0d0c60ec2904', 'animales'),
-  ('9e54ae79-6941-46b2-846b-0d0c60ec2904', 'lithuanian'),
-  ('9e54ae79-6941-46b2-846b-0d0c60ec2904', 'moon'),
-  ('9e54ae79-6941-46b2-846b-0d0c60ec2904', 'santo-daime'),
-  ('a11f10ef-6268-4134-9160-fdf029962b3a', 'artist-fiona-helmer'),
-  ('a11f10ef-6268-4134-9160-fdf029962b3a', 'sun'),
-  ('a11f10ef-6268-4134-9160-fdf029962b3a', 'vocalization'),
-  ('a19045c6-158c-4f55-8337-c634bff48f7f', 'artist-alain-merens'),
-  ('a19045c6-158c-4f55-8337-c634bff48f7f', 'sun'),
-  ('a19045c6-158c-4f55-8337-c634bff48f7f', 'water'),
-  ('a19045c6-158c-4f55-8337-c634bff48f7f', 'women'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'artist-ayla-schafer'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'artist-dario-hampi-pakari'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'belarusian'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'english'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'icaros'),
-  ('a358a941-e525-464c-9555-9ec446b4bdb8', 'sacred-pipe'),
-  ('a4a6304d-33a3-439d-abd6-5f5772c32bb6', 'artist-cari-el'),
-  ('a5352c63-7341-4406-820d-795dd5c5d97d', 'artist-traditional-umbanda'),
-  ('a5352c63-7341-4406-820d-795dd5c5d97d', 'bird'),
-  ('a5352c63-7341-4406-820d-795dd5c5d97d', 'plantas'),
-  ('a5352c63-7341-4406-820d-795dd5c5d97d', 'temazcal'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'artist-fiona-helmer'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'artist-traditional'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'earth'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'portuguese'),
-  ('a5836ce2-710f-461a-9c62-5a62358d5175', 'traditional'),
-  ('a5a6f117-9f20-450b-bf1c-c4084567561e', 'artist-alain-merens'),
-  ('a5a6f117-9f20-450b-bf1c-c4084567561e', 'english'),
-  ('a5a6f117-9f20-450b-bf1c-c4084567561e', 'italian'),
-  ('a5a6f117-9f20-450b-bf1c-c4084567561e', 'rape'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'artist-fiona-helmer'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'ayahuasca'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'healing-limpieza'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'moon'),
-  ('a5c2d895-0043-4e96-a992-636666842afe', 'russian'),
-  ('a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'artist-danit'),
-  ('a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'croatian'),
-  ('a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'earth'),
-  ('a6745d8b-f2b3-4503-a6f4-191410cbfed5', 'plegarias'),
-  ('a783662c-ac44-4165-979e-52f04722ea60', 'earth'),
-  ('a783662c-ac44-4165-979e-52f04722ea60', 'santo-daime'),
-  ('a783662c-ac44-4165-979e-52f04722ea60', 'traditional'),
-  ('a783662c-ac44-4165-979e-52f04722ea60', 'umbanda'),
-  ('a91d15b0-7db6-4f69-9f7e-5484e4a66fbe', 'artist-nina'),
-  ('a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'artist-dario-hampi-pakari'),
-  ('a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'healing-limpieza'),
-  ('a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'nahuatl'),
-  ('a9323fb2-e248-4c27-bfd5-323d2a3cefe0', 'rape'),
-  ('aa99a6b9-b9b9-4789-9860-46ca51263ba1', 'artist-santo-daime'),
-  ('aa99a6b9-b9b9-4789-9860-46ca51263ba1', 'english'),
-  ('aa99a6b9-b9b9-4789-9860-46ca51263ba1', 'women'),
-  ('ab02b3b9-1cee-4eef-b76e-513211075d31', 'artist-alonso-del-rio'),
-  ('ab02b3b9-1cee-4eef-b76e-513211075d31', 'plegarias'),
-  ('ab02b3b9-1cee-4eef-b76e-513211075d31', 'rape'),
-  ('ab02b3b9-1cee-4eef-b76e-513211075d31', 'temazcal'),
-  ('abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'artist-diego-palma'),
-  ('abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'italian'),
-  ('abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'plantas'),
-  ('abfe054f-f4b1-436f-9eb2-4cef7f8d970e', 'plegarias'),
-  ('ac85d56d-654c-4176-b82f-4dee0ee9bdc7', 'artist-alain-merens'),
-  ('ac85d56d-654c-4176-b82f-4dee0ee9bdc7', 'portuguese'),
-  ('ac85d56d-654c-4176-b82f-4dee0ee9bdc7', 'rape'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'artist-diego-palma'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'artist-traditional'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'artist-traditional-umbanda'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'gratitude'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'lithuanian'),
-  ('ad84f534-f0af-4eba-9384-f2ceb3fe043b', 'moon'),
-  ('b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'artist-shimshai'),
-  ('b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'mountain'),
-  ('b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'selva'),
-  ('b062a7cb-49a6-4216-a0e7-77d7af3909a0', 'traditional'),
-  ('b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'artist-nina'),
-  ('b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'opening-closing'),
-  ('b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'peyote'),
-  ('b0c4e1d5-1c43-4af4-9991-b6147794aaf6', 'san-pedro'),
-  ('b129b2b6-db71-4735-aa70-42c1daba3445', 'animales'),
-  ('b129b2b6-db71-4735-aa70-42c1daba3445', 'artist-herbert-quinteros'),
-  ('b129b2b6-db71-4735-aa70-42c1daba3445', 'huni-kuin'),
-  ('b129b2b6-db71-4735-aa70-42c1daba3445', 'santa-maria'),
-  ('b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'artist-fiona-helmer'),
-  ('b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'croatian'),
-  ('b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'earth'),
-  ('b221d1f5-c9b4-4fc5-a4e0-d6d83a668abf', 'quechua-kichwa'),
-  ('b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'artist-fiona-helmer'),
-  ('b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'portuguese'),
-  ('b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'rape'),
-  ('b2d464ad-37f4-4860-bdd8-6cb33e5841ba', 'san-pedro'),
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'artist-fiona-helmer'),
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'english')
+  ('933df6b4-ee54-4ffa-881e-a5aadfac3c39', 'protection'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'artist-traditional-umbanda'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'croatian'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'english'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'moon'),
+  ('954c6447-7a82-42a2-9c4d-1468ae47d52c', 'quechua-kichwa'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'artist-nico-perez'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'bird'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'croatian'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'moon'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'sacred-pipe'),
+  ('95b9cffb-9237-44cc-ad0b-59b5eae2a150', 'santo-daime'),
+  ('95d469ca-054c-43d1-ad0d-839883f3fa83', 'artist-danit'),
+  ('95d469ca-054c-43d1-ad0d-839883f3fa83', 'peyote'),
+  ('95d469ca-054c-43d1-ad0d-839883f3fa83', 'umbanda'),
+  ('95d469ca-054c-43d1-ad0d-839883f3fa83', 'vocalization'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'artist-traditional-camino-rojo'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'bird'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'healing-limpieza'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'quechua-kichwa'),
+  ('96577cc1-48d2-4af1-a643-71d0e134f372', 'santo-daime'),
+  ('96de657a-49c2-4fa7-949b-b832740d8c62', 'artist-diego-palma'),
+  ('96de657a-49c2-4fa7-949b-b832740d8c62', 'fire'),
+  ('96de657a-49c2-4fa7-949b-b832740d8c62', 'healing-limpieza'),
+  ('96de657a-49c2-4fa7-949b-b832740d8c62', 'umbanda'),
+  ('96fc25d7-7572-4231-af38-cab23674b088', 'artist-shimshai'),
+  ('96fc25d7-7572-4231-af38-cab23674b088', 'german'),
+  ('96fc25d7-7572-4231-af38-cab23674b088', 'healing-limpieza'),
+  ('96fc25d7-7572-4231-af38-cab23674b088', 'portuguese'),
+  ('9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', 'artist-herbert-quinteros'),
+  ('9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', 'lakota'),
+  ('9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', 'plegarias'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'air'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'artist-curawaka'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'moon'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'portuguese'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'quechua-kichwa'),
+  ('9b0e7c39-8842-4e07-8f3b-c2958d3ff997', 'vocalization'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'artist-shimshai'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'fire'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'huni-kuin'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'spanish'),
+  ('9b5ca99b-1afa-43bc-bffb-328050161eb8', 'traditional'),
+  ('9b8be127-e570-4399-8ecd-80d611a86b70', 'artist-herbert-quinteros'),
+  ('9b8be127-e570-4399-8ecd-80d611a86b70', 'santo-daime'),
+  ('9b8be127-e570-4399-8ecd-80d611a86b70', 'selva'),
+  ('9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'artist-nina'),
+  ('9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'ayahuasca'),
+  ('9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'spanish'),
+  ('9dbe1639-1615-41b4-a44c-c9e1c77c09a9', 'vocalization'),
+  ('9eb9b30e-51ff-4d2a-99de-774f804ad0cf', 'artist-shimshai'),
+  ('9eb9b30e-51ff-4d2a-99de-774f804ad0cf', 'ayahuasca'),
+  ('a06d3fb9-3c63-403e-a278-ee2635fb8bba', 'peyote'),
+  ('a06d3fb9-3c63-403e-a278-ee2635fb8bba', 'temazcal'),
+  ('a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'artist-curawaka'),
+  ('a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'icaros'),
+  ('a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'portuguese'),
+  ('a1f5bc4f-6866-4f2f-b8b4-cbc488366d6c', 'traditional'),
+  ('a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'artist-alain-merens'),
+  ('a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'gratitude'),
+  ('a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'italian'),
+  ('a253bdef-727c-49d9-81e2-c78b6ec5ea89', 'umbanda'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'artist-traditional-camino-rojo'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'belarusian'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'nahuatl'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'sacred-pipe'),
+  ('a2ec9a58-f1c6-4422-a358-4f251a124c2c', 'santo-daime'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'animales'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'artist-dario-hampi-pakari'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'artist-traditional'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'belarusian'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'english'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'plegarias'),
+  ('a32449a6-dff2-4fdb-872e-b0dbab7b81b5', 'portuguese'),
+  ('a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'artist-medicine-family'),
+  ('a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'earth'),
+  ('a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'santa-maria'),
+  ('a37f9bf4-1c19-4600-9a69-d7d15b82b382', 'spanish'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'artist-nico-perez'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'fire'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'huni-kuin'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'sacred-pipe'),
+  ('a388ed78-fe01-400f-9fea-6a26d1481a19', 'san-pedro'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'artist-xavier-rudd'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'rape'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'russian'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'san-pedro'),
+  ('a3e7d6fe-803b-4b6e-ae9b-6f90258b668e', 'santa-maria'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'air'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'artist-ayla-nereo'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'lakota'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'moon'),
+  ('a8c4002e-1b6c-43d4-8124-db2bca62abaa', 'sun'),
+  ('a96a5657-2e24-4c33-b818-f8f6866060ec', 'moon'),
+  ('a96a5657-2e24-4c33-b818-f8f6866060ec', 'russian'),
+  ('a9fd7a37-7423-442e-9e95-e73480a80b9e', 'artist-traditional'),
+  ('a9fd7a37-7423-442e-9e95-e73480a80b9e', 'healing-limpieza'),
+  ('a9fd7a37-7423-442e-9e95-e73480a80b9e', 'spanish'),
+  ('a9fd7a37-7423-442e-9e95-e73480a80b9e', 'water'),
+  ('aacf3b77-5c1b-4d35-9eb2-f703b430942a', 'artist-nina')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'german'),
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'icaros'),
-  ('b3cf8d07-9ca1-4ebd-884e-cf50c8716d0f', 'women'),
-  ('b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'artist-danit'),
-  ('b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'earth'),
-  ('b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'quechua-kichwa'),
-  ('b52d7d61-6d62-488b-b33a-d5eaa9f5aa67', 'vocalization'),
-  ('b7e35d1f-f931-467b-a376-dcac5d84b337', 'artist-nina'),
-  ('b7e35d1f-f931-467b-a376-dcac5d84b337', 'english'),
-  ('b7e35d1f-f931-467b-a376-dcac5d84b337', 'italian'),
-  ('b7e35d1f-f931-467b-a376-dcac5d84b337', 'traditional'),
-  ('b8430aee-1931-4ff8-821c-0e4419d2420c', 'artist-santo-daime'),
-  ('b8430aee-1931-4ff8-821c-0e4419d2420c', 'english'),
-  ('b8430aee-1931-4ff8-821c-0e4419d2420c', 'plegarias'),
-  ('b8430aee-1931-4ff8-821c-0e4419d2420c', 'traditional'),
-  ('b882d663-3c59-40c8-8385-7b3852aa72c8', 'belarusian'),
-  ('b882d663-3c59-40c8-8385-7b3852aa72c8', 'icaros'),
-  ('b882d663-3c59-40c8-8385-7b3852aa72c8', 'santo-daime'),
-  ('b8bfe11f-192a-47bc-9d3c-102e341f663f', 'artist-traditional-camino-rojo'),
-  ('b8bfe11f-192a-47bc-9d3c-102e341f663f', 'lithuanian'),
-  ('b8bfe11f-192a-47bc-9d3c-102e341f663f', 'nahuatl'),
-  ('b8bfe11f-192a-47bc-9d3c-102e341f663f', 'plantas'),
-  ('ba3bece6-5d52-4750-b96f-13f364709da7', 'artist-shimshai'),
-  ('ba3bece6-5d52-4750-b96f-13f364709da7', 'belarusian'),
-  ('ba3bece6-5d52-4750-b96f-13f364709da7', 'gratitude'),
-  ('ba3bece6-5d52-4750-b96f-13f364709da7', 'lakota'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'artist-alonso-del-rio'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'ayahuasca'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'english'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'russian'),
-  ('bbf76f5e-c033-405e-acee-7d89f760525d', 'san-pedro'),
-  ('bd5e5e04-a630-434b-9c40-ce7642ea0bed', 'artist-danit'),
-  ('bec259ff-9567-4b94-8a23-1c6c23199eeb', 'artist-fiona-helmer'),
-  ('bec259ff-9567-4b94-8a23-1c6c23199eeb', 'italian'),
-  ('bec259ff-9567-4b94-8a23-1c6c23199eeb', 'sun'),
-  ('bece6763-f91c-4387-9918-20099435ad08', 'artist-herbert-quinteros'),
-  ('bfada781-5c74-4fcd-bd77-890cb0303481', 'air'),
-  ('bfada781-5c74-4fcd-bd77-890cb0303481', 'plantas'),
-  ('bfada781-5c74-4fcd-bd77-890cb0303481', 'traditional'),
-  ('c3dc3ade-3247-491d-bbb9-501ec297b64e', 'artist-curawaka'),
-  ('c3dc3ade-3247-491d-bbb9-501ec297b64e', 'english'),
-  ('c3dc3ade-3247-491d-bbb9-501ec297b64e', 'opening-closing'),
-  ('c3dc3ade-3247-491d-bbb9-501ec297b64e', 'quechua-kichwa'),
-  ('c4999f38-543a-4397-93e9-4a1b665f8e6a', 'air'),
-  ('c4999f38-543a-4397-93e9-4a1b665f8e6a', 'artist-diego-palma'),
-  ('c4999f38-543a-4397-93e9-4a1b665f8e6a', 'nahuatl'),
-  ('c4999f38-543a-4397-93e9-4a1b665f8e6a', 'portuguese'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'animales'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'artist-fiona-helmer'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'nahuatl'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'portuguese'),
-  ('c592bba5-19a4-4aaa-b822-1bddf3880efa', 'traditional'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'artist-traditional'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'mountain'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'plegarias'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'rape'),
-  ('c6645abe-0b8e-4fbe-a8cb-2ced40a97017', 'san-pedro'),
-  ('c7f4809e-7051-4101-820b-e3853a90ec69', 'artist-nico-perez'),
-  ('c7f4809e-7051-4101-820b-e3853a90ec69', 'german'),
-  ('c7f4809e-7051-4101-820b-e3853a90ec69', 'rape'),
-  ('c7f4809e-7051-4101-820b-e3853a90ec69', 'traditional'),
-  ('ca7bba27-3b15-4eaa-87a3-20def74c53af', 'artist-danit'),
-  ('ca7bba27-3b15-4eaa-87a3-20def74c53af', 'spanish'),
-  ('ca7bba27-3b15-4eaa-87a3-20def74c53af', 'water'),
-  ('cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'artist-traditional'),
-  ('cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'belarusian'),
-  ('cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'protection'),
-  ('cb012d44-9e32-4dfd-a97e-e584a80e44f8', 'vocalization'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'artist-nico-perez'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'lithuanian'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'love-heart'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'mountain'),
-  ('cb0eb8a4-60c5-448e-a4e1-b7c03fb1e039', 'vocalization'),
-  ('cb6d58ff-12e0-46dd-bb78-8367735c86b8', 'gratitude'),
-  ('cb6d58ff-12e0-46dd-bb78-8367735c86b8', 'lithuanian'),
-  ('cb6d58ff-12e0-46dd-bb78-8367735c86b8', 'traditional'),
-  ('cc5670c9-3c55-4bb7-84bc-0b9938b38e89', 'artist-curawaka'),
-  ('cc5670c9-3c55-4bb7-84bc-0b9938b38e89', 'quechua-kichwa'),
-  ('cc5670c9-3c55-4bb7-84bc-0b9938b38e89', 'tobacco'),
-  ('cc797377-3c6a-4172-bda9-7be7094ecfdc', 'artist-ayla-schafer'),
-  ('cc797377-3c6a-4172-bda9-7be7094ecfdc', 'icaros'),
-  ('cc797377-3c6a-4172-bda9-7be7094ecfdc', 'opening-closing'),
-  ('cc797377-3c6a-4172-bda9-7be7094ecfdc', 'portuguese'),
-  ('ccd5d47e-c82d-4f5c-845b-4d86abc0c605', 'bird'),
-  ('ccd5d47e-c82d-4f5c-845b-4d86abc0c605', 'portuguese'),
-  ('ccd5d47e-c82d-4f5c-845b-4d86abc0c605', 'san-pedro'),
-  ('cf03f60f-04e4-4173-90d8-b28d906c6e15', 'artist-curawaka'),
-  ('cf03f60f-04e4-4173-90d8-b28d906c6e15', 'opening-closing'),
-  ('cf03f60f-04e4-4173-90d8-b28d906c6e15', 'san-pedro'),
-  ('cf03f60f-04e4-4173-90d8-b28d906c6e15', 'santa-maria'),
-  ('d058b4bd-dccd-44de-a307-290997a0694c', 'artist-cari-el'),
-  ('d058b4bd-dccd-44de-a307-290997a0694c', 'russian'),
-  ('d058b4bd-dccd-44de-a307-290997a0694c', 'spanish'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'artist-traditional-camino-rojo'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'healing-limpieza'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'selva'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'sun'),
-  ('d079f01d-65eb-4aaf-a010-9378d8dd4d32', 'umbanda'),
-  ('d17e8406-5a6a-444f-a73b-73f4e47c04a0', 'artist-nina'),
-  ('d17e8406-5a6a-444f-a73b-73f4e47c04a0', 'russian')
+  ('aacf3b77-5c1b-4d35-9eb2-f703b430942a', 'fire'),
+  ('aacf3b77-5c1b-4d35-9eb2-f703b430942a', 'gratitude'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'artist-xavier-rudd'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'croatian'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'huni-kuin'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'protection'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'rape'),
+  ('ac1de735-7d9f-42e0-a578-8195fe3d159f', 'umbanda'),
+  ('adf24cce-ca7c-4761-aa43-dfccb98ee037', 'animales'),
+  ('adf24cce-ca7c-4761-aa43-dfccb98ee037', 'lakota'),
+  ('adf24cce-ca7c-4761-aa43-dfccb98ee037', 'san-pedro'),
+  ('af5974b5-b6a1-4670-ae9f-b09fbc381c3e', 'artist-diego-palma'),
+  ('af5974b5-b6a1-4670-ae9f-b09fbc381c3e', 'italian'),
+  ('b0fc5aad-a820-496e-afeb-f430491bad13', 'plantas'),
+  ('b0fc5aad-a820-496e-afeb-f430491bad13', 'rape'),
+  ('b5af37b4-d0f3-4786-b05a-682d68588578', 'animales'),
+  ('b5af37b4-d0f3-4786-b05a-682d68588578', 'artist-herbert-quinteros'),
+  ('b5af37b4-d0f3-4786-b05a-682d68588578', 'healing-limpieza'),
+  ('b7df7c56-0259-465c-ba6d-9ebfca53516c', 'artist-nico-perez'),
+  ('b7df7c56-0259-465c-ba6d-9ebfca53516c', 'italian'),
+  ('b7df7c56-0259-465c-ba6d-9ebfca53516c', 'sacred-pipe'),
+  ('b7df7c56-0259-465c-ba6d-9ebfca53516c', 'traditional'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'artist-fiona-helmer'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'croatian'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'rape'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'vocalization'),
+  ('b807d81f-c9b2-4f36-9b98-e89303d79f0c', 'water'),
+  ('b83f16c5-91fc-476d-8c4b-d557eb75b54d', 'artist-herbert-quinteros'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'artist-santo-daime'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'belarusian'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'selva'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'umbanda'),
+  ('b86b502c-1f62-4787-8979-047fc329f67f', 'women'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'artist-curawaka'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'croatian'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'huni-kuin'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'plantas'),
+  ('b9bc92f1-6a98-450e-ad07-5e6a8e476f45', 'protection'),
+  ('b9e41173-92ec-4553-875f-a0b3a4a2477c', 'artist-fiona-helmer'),
+  ('b9e41173-92ec-4553-875f-a0b3a4a2477c', 'english'),
+  ('b9e41173-92ec-4553-875f-a0b3a4a2477c', 'german'),
+  ('b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'artist-shimshai'),
+  ('b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'english'),
+  ('b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'gratitude'),
+  ('b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', 'sun'),
+  ('baf463c0-88a1-43af-85be-b0eef0c899f1', 'artist-diego-palma'),
+  ('baf463c0-88a1-43af-85be-b0eef0c899f1', 'artist-xavier-rudd'),
+  ('baf463c0-88a1-43af-85be-b0eef0c899f1', 'san-pedro'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'air'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'artist-shimshai'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'german'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'tobacco'),
+  ('bd676058-a03c-44af-ade9-4b92cd163e04', 'umbanda'),
+  ('be12121c-472c-4d67-a3cb-76e5f618f937', 'artist-traditional'),
+  ('be12121c-472c-4d67-a3cb-76e5f618f937', 'healing-limpieza'),
+  ('be12121c-472c-4d67-a3cb-76e5f618f937', 'sun'),
+  ('bf1e36f3-095f-4219-aa76-ff78fa9069d8', 'artist-santo-daime'),
+  ('c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'artist-ayla-nereo'),
+  ('c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'mountain'),
+  ('c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'plegarias'),
+  ('c02aa456-43d7-4b15-b0ba-3261c734bb3a', 'tobacco'),
+  ('c0493086-044a-44c6-9dd9-cd016e99e477', 'ayahuasca'),
+  ('c0493086-044a-44c6-9dd9-cd016e99e477', 'selva'),
+  ('c0493086-044a-44c6-9dd9-cd016e99e477', 'traditional'),
+  ('c0493086-044a-44c6-9dd9-cd016e99e477', 'women'),
+  ('c0c777b1-ead8-4235-92d1-790f9ca052a2', 'santa-maria'),
+  ('c0c777b1-ead8-4235-92d1-790f9ca052a2', 'spanish'),
+  ('c294829f-03fe-401f-bc38-30641f1f1a46', 'artist-traditional-nahuatl'),
+  ('c294829f-03fe-401f-bc38-30641f1f1a46', 'earth'),
+  ('c294829f-03fe-401f-bc38-30641f1f1a46', 'nahuatl'),
+  ('c294829f-03fe-401f-bc38-30641f1f1a46', 'women'),
+  ('c325290d-157d-4de0-aa52-918858ff922d', 'animales'),
+  ('c325290d-157d-4de0-aa52-918858ff922d', 'artist-ayla-schafer'),
+  ('c325290d-157d-4de0-aa52-918858ff922d', 'opening-closing'),
+  ('c325290d-157d-4de0-aa52-918858ff922d', 'water'),
+  ('c49dd018-d24e-45df-8bd0-d3b4ec20e75a', 'artist-test-author'),
+  ('c49dd018-d24e-45df-8bd0-d3b4ec20e75a', 'english'),
+  ('c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'artist-fiona-helmer'),
+  ('c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'bird'),
+  ('c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'icaros'),
+  ('c5f89a4b-7a78-4ff5-ba26-52e740608acf', 'plantas'),
+  ('c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'artist-diego-palma'),
+  ('c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'lakota'),
+  ('c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'sun'),
+  ('c7166ee8-1957-4295-ba45-20e4d7c5d9a8', 'water'),
+  ('c77db835-fd2b-4027-89a5-afe3338d2736', 'artist-herbert-quinteros'),
+  ('c77db835-fd2b-4027-89a5-afe3338d2736', 'santo-daime'),
+  ('c77db835-fd2b-4027-89a5-afe3338d2736', 'temazcal'),
+  ('c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'artist-shimshai'),
+  ('c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'italian'),
+  ('c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'peyote'),
+  ('c7a5ae7c-a748-4e65-9479-d2014bb2415c', 'selva'),
+  ('ca574ae0-4056-4b62-b67f-990ebec21c19', 'artist-nico-perez'),
+  ('ca574ae0-4056-4b62-b67f-990ebec21c19', 'german'),
+  ('ca574ae0-4056-4b62-b67f-990ebec21c19', 'rape'),
+  ('ca574ae0-4056-4b62-b67f-990ebec21c19', 'selva'),
+  ('ce145f5d-977f-452a-9407-1904188f7c31', 'plegarias'),
+  ('ce145f5d-977f-452a-9407-1904188f7c31', 'sun'),
+  ('cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'artist-herbert-quinteros'),
+  ('cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'fire')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('d17e8406-5a6a-444f-a73b-73f4e47c04a0', 'sun'),
-  ('d17e8406-5a6a-444f-a73b-73f4e47c04a0', 'water'),
-  ('d2ac829b-4d1c-4079-8aed-570008347392', 'artist-cari-el'),
-  ('d2ac829b-4d1c-4079-8aed-570008347392', 'huni-kuin'),
-  ('d2ac829b-4d1c-4079-8aed-570008347392', 'santa-maria'),
-  ('d64916ce-586f-4a98-9798-d53e991fa6fd', 'air'),
-  ('d64916ce-586f-4a98-9798-d53e991fa6fd', 'artist-ayla-schafer'),
-  ('d64916ce-586f-4a98-9798-d53e991fa6fd', 'spanish'),
-  ('d64916ce-586f-4a98-9798-d53e991fa6fd', 'umbanda'),
-  ('d7ecf51d-0677-4a78-b007-9da39585392a', 'english'),
-  ('d7ecf51d-0677-4a78-b007-9da39585392a', 'peyote'),
-  ('d7ecf51d-0677-4a78-b007-9da39585392a', 'quechua-kichwa'),
-  ('d7ecf51d-0677-4a78-b007-9da39585392a', 'women'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'artist-traditional-umbanda'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'quechua-kichwa'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'san-pedro'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'santo-daime'),
-  ('d8983a21-b135-4e10-8129-746980e21e4d', 'temazcal'),
-  ('d9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'artist-danit'),
-  ('d9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'german'),
-  ('d9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'protection'),
-  ('d9a53b0f-1ca3-464d-ac10-26cf37d2131e', 'sacred-pipe'),
-  ('d9e1f95d-6e04-4331-b1ba-60d5051c00d9', 'artist-traditional-umbanda'),
-  ('d9e1f95d-6e04-4331-b1ba-60d5051c00d9', 'portuguese'),
-  ('d9e1f95d-6e04-4331-b1ba-60d5051c00d9', 'umbanda'),
-  ('daa5c58a-165c-4355-a354-3af12675c168', 'artist-traditional-umbanda'),
-  ('daa5c58a-165c-4355-a354-3af12675c168', 'portuguese'),
-  ('daa5c58a-165c-4355-a354-3af12675c168', 'protection'),
-  ('daa5c58a-165c-4355-a354-3af12675c168', 'quechua-kichwa'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'artist-alain-merens'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'artist-herbert-quinteros'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'icaros'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'italian'),
-  ('dbce5509-7b40-4fbf-bf49-4456b10e02e3', 'umbanda'),
-  ('dbe93605-454c-4cbd-919e-6409d2ed99fc', 'artist-santo-daime'),
-  ('dbe93605-454c-4cbd-919e-6409d2ed99fc', 'love-heart'),
-  ('dbe93605-454c-4cbd-919e-6409d2ed99fc', 'plegarias'),
-  ('dbe93605-454c-4cbd-919e-6409d2ed99fc', 'spanish'),
-  ('dc0789f1-1a6a-4a8a-ba56-f44c76c06fc6', 'air'),
-  ('dc0789f1-1a6a-4a8a-ba56-f44c76c06fc6', 'belarusian'),
-  ('dc0789f1-1a6a-4a8a-ba56-f44c76c06fc6', 'plegarias'),
-  ('dcd12197-6614-4153-990c-2e47e6440b80', 'belarusian'),
-  ('dcd12197-6614-4153-990c-2e47e6440b80', 'croatian'),
-  ('dcd12197-6614-4153-990c-2e47e6440b80', 'santa-maria'),
-  ('dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'artist-ayla-schafer'),
-  ('dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'healing-limpieza'),
-  ('dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'protection'),
-  ('dd2fcd05-16b0-4bef-aaab-f62f97a0a161', 'sun'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'artist-nina'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'icaros'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'italian'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'love-heart'),
-  ('df9b212c-9a05-4f6f-aa8b-b3b9317e9add', 'umbanda'),
-  ('e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'artist-herbert-quinteros'),
-  ('e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'russian'),
-  ('e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'santa-maria'),
-  ('e1ea9259-89e5-4d21-b5cd-6ebd51bf3630', 'traditional'),
-  ('e2958212-7784-4505-8df1-2997511314db', 'animales'),
-  ('e2958212-7784-4505-8df1-2997511314db', 'artist-herbert-quinteros'),
-  ('e2958212-7784-4505-8df1-2997511314db', 'san-pedro'),
-  ('e2958212-7784-4505-8df1-2997511314db', 'santa-maria'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'artist-alonso-del-rio'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'artist-traditional-umbanda'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'lithuanian'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'peyote'),
-  ('e33af2d0-0ba3-4e1b-9908-d16becf13504', 'temazcal'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'artist-diego-palma'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'lithuanian'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'protection'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'sacred-pipe'),
-  ('e3c28e92-2149-4a6b-a719-9d90d51c5baa', 'temazcal'),
-  ('e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'artist-santo-daime'),
-  ('e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'san-pedro'),
-  ('e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'santa-maria'),
-  ('e4c7ac25-4c15-43dd-89ff-d267f0ccf0f2', 'water'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'artist-cari-el'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'croatian'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'german'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'icaros'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'italian'),
-  ('e60fd1a9-3a0d-4421-b6c1-a2961116682a', 'lithuanian'),
-  ('e6eae749-101c-490e-bcc3-67ab18e1e480', 'artist-curawaka'),
-  ('e877a416-3872-44be-9433-09a1dc19adea', 'artist-santo-daime'),
-  ('e877a416-3872-44be-9433-09a1dc19adea', 'bird'),
-  ('e877a416-3872-44be-9433-09a1dc19adea', 'plegarias'),
-  ('e877a416-3872-44be-9433-09a1dc19adea', 'water'),
-  ('ed028840-31be-4ee4-83af-551b14251f71', 'artist-santo-daime'),
-  ('ed028840-31be-4ee4-83af-551b14251f71', 'english'),
-  ('ed028840-31be-4ee4-83af-551b14251f71', 'water'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'artist-nico-perez'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'croatian'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'english'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'russian'),
-  ('eda86457-a70a-46bf-9945-51930a6c3894', 'tobacco'),
-  ('edef27fa-a31f-4720-a66f-4890a2582898', 'artist-traditional'),
-  ('edef27fa-a31f-4720-a66f-4890a2582898', 'earth'),
-  ('edef27fa-a31f-4720-a66f-4890a2582898', 'english'),
-  ('ee2a6364-cab6-43ab-8ed5-15ee68134133', 'animales'),
-  ('ee2a6364-cab6-43ab-8ed5-15ee68134133', 'healing-limpieza'),
-  ('ee2a6364-cab6-43ab-8ed5-15ee68134133', 'huni-kuin')
+  ('cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'healing-limpieza'),
+  ('cf985aaa-6be4-421c-9903-8d53cd4f73ab', 'spanish'),
+  ('d151ccd8-a543-4167-b8d7-7f252b4c66a7', 'sun'),
+  ('d151ccd8-a543-4167-b8d7-7f252b4c66a7', 'temazcal'),
+  ('d3942da0-ff55-4a83-b6bb-242bfb721a22', 'artist-nina'),
+  ('d3942da0-ff55-4a83-b6bb-242bfb721a22', 'italian'),
+  ('d3942da0-ff55-4a83-b6bb-242bfb721a22', 'sacred-pipe'),
+  ('d3942da0-ff55-4a83-b6bb-242bfb721a22', 'traditional'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'artist-diego-palma'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'english'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'mountain'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'sacred-pipe'),
+  ('d5916549-ce7c-4243-8a9b-6597269a4965', 'san-pedro'),
+  ('d6140b36-11ea-4550-941e-e10e1d4e1203', 'artist-nina'),
+  ('d6140b36-11ea-4550-941e-e10e1d4e1203', 'gratitude'),
+  ('d6140b36-11ea-4550-941e-e10e1d4e1203', 'peyote'),
+  ('d805b164-d49a-480a-b952-b9d4aa45d8e4', 'artist-shimshai'),
+  ('d805b164-d49a-480a-b952-b9d4aa45d8e4', 'women'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'artist-peia'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'plegarias'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'protection'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'san-pedro'),
+  ('d94f3a36-af69-4a0b-a83d-0888eae2f8ec', 'temazcal'),
+  ('d9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'air'),
+  ('d9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'artist-ayla-schafer'),
+  ('d9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'plegarias'),
+  ('d9d0b13d-d46b-4d2c-97af-0e993a6fe985', 'santo-daime'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'artist-nico-perez'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'artist-shimshai'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'english'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'quechua-kichwa'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'umbanda'),
+  ('db1e8bac-82e2-4507-93c5-27bc838c1262', 'women'),
+  ('db824ba2-2817-4def-949f-d046adb68d1f', 'artist-curawaka'),
+  ('db824ba2-2817-4def-949f-d046adb68d1f', 'vocalization'),
+  ('db824ba2-2817-4def-949f-d046adb68d1f', 'water'),
+  ('dc48e276-e871-45d3-aed1-6393db28da14', 'air'),
+  ('dc48e276-e871-45d3-aed1-6393db28da14', 'artist-alonso-del-rio'),
+  ('dc48e276-e871-45d3-aed1-6393db28da14', 'ayahuasca'),
+  ('dc48e276-e871-45d3-aed1-6393db28da14', 'santo-daime'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'artist-ayla-schafer'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'healing-limpieza'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'nahuatl'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'plegarias'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'sun'),
+  ('dd569e48-e641-4020-b834-0cbba5c21efd', 'women'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'air'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'artist-curawaka'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'artist-nico-perez'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'artist-shimshai'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'belarusian'),
+  ('e2d9edd6-7afe-4111-a0d3-9e50a79429aa', 'quechua-kichwa'),
+  ('e39f30c8-b997-4d29-9b91-00342b0b6571', 'artist-curawaka'),
+  ('e39f30c8-b997-4d29-9b91-00342b0b6571', 'gratitude'),
+  ('e39f30c8-b997-4d29-9b91-00342b0b6571', 'temazcal'),
+  ('e39f30c8-b997-4d29-9b91-00342b0b6571', 'umbanda'),
+  ('e3a30281-055d-44db-8b70-6a02d3630d74', 'artist-alonso-del-rio'),
+  ('e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'artist-traditional-camino-rojo'),
+  ('e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'bird'),
+  ('e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'plantas'),
+  ('e8ffbc15-fdb9-4e22-8f94-7e7b2cffeca1', 'water'),
+  ('ebecb3dc-8080-489f-a878-456d6455a305', 'artist-cari-el'),
+  ('ebecb3dc-8080-489f-a878-456d6455a305', 'plantas'),
+  ('ebecb3dc-8080-489f-a878-456d6455a305', 'portuguese'),
+  ('ebecb3dc-8080-489f-a878-456d6455a305', 'women'),
+  ('ec13af7a-3546-45c5-a19a-ab5421f28a89', 'artist-traditional-umbanda'),
+  ('ec13af7a-3546-45c5-a19a-ab5421f28a89', 'english'),
+  ('ec13af7a-3546-45c5-a19a-ab5421f28a89', 'icaros'),
+  ('ed8f2066-e93b-4af5-8a5a-be2d81a3423a', 'love-heart'),
+  ('ed8f2066-e93b-4af5-8a5a-be2d81a3423a', 'peyote'),
+  ('ed8f2066-e93b-4af5-8a5a-be2d81a3423a', 'quechua-kichwa'),
+  ('edf7dada-8608-4505-a94d-9fba03ef986e', 'artist-danit'),
+  ('edf7dada-8608-4505-a94d-9fba03ef986e', 'croatian'),
+  ('edf7dada-8608-4505-a94d-9fba03ef986e', 'lakota'),
+  ('edf7dada-8608-4505-a94d-9fba03ef986e', 'rape'),
+  ('f0097007-d4c1-4a61-8001-2bfc47cc68e7', 'artist-diego-palma'),
+  ('f0097007-d4c1-4a61-8001-2bfc47cc68e7', 'plantas'),
+  ('f18b2161-f506-4e48-a1c4-3796131b6c75', 'artist-danit'),
+  ('f18b2161-f506-4e48-a1c4-3796131b6c75', 'fire'),
+  ('f18b2161-f506-4e48-a1c4-3796131b6c75', 'quechua-kichwa'),
+  ('f30c1a0d-faa5-4b33-912d-9ed8bae3d580', 'air'),
+  ('f30c1a0d-faa5-4b33-912d-9ed8bae3d580', 'artist-shimshai'),
+  ('f30c1a0d-faa5-4b33-912d-9ed8bae3d580', 'selva'),
+  ('f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'artist-danit'),
+  ('f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'belarusian'),
+  ('f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'plantas'),
+  ('f4c7e8b0-006b-492d-a6aa-c72876446ba5', 'spanish'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'artist-traditional-umbanda'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'nahuatl'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'peyote'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'san-pedro'),
+  ('f4fd0edf-8bed-4b12-b7c4-63e871c2dd38', 'vocalization'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'air'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'artist-danit'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'fire'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'gratitude'),
+  ('f6673998-66d1-40b6-b225-db0a8ed30b0b', 'nahuatl'),
+  ('f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'artist-ayla-nereo'),
+  ('f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'italian'),
+  ('f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'peyote')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 INSERT INTO public.song_category_map (song_id, category_id)
 SELECT v.song_id::uuid, c.id FROM (VALUES
-  ('ee78e39f-2d1b-430b-8ef5-5f534b3f6548', 'lakota'),
-  ('ee78e39f-2d1b-430b-8ef5-5f534b3f6548', 'spanish'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'artist-alonso-del-rio'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'artist-traditional'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'ayahuasca'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'huni-kuin'),
-  ('ee82ef40-a85c-4504-8fab-8e66800879f4', 'umbanda'),
-  ('ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'air'),
-  ('ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'artist-danit'),
-  ('ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'nahuatl'),
-  ('ef675cfa-ed33-45b6-b9ab-abc4e20344fd', 'selva'),
-  ('f0368cda-0f9f-4d91-8f30-56dbae59e20f', 'artist-santo-daime'),
-  ('f0368cda-0f9f-4d91-8f30-56dbae59e20f', 'german'),
-  ('f0368cda-0f9f-4d91-8f30-56dbae59e20f', 'women'),
-  ('f23b3091-9817-4ae4-a30c-eff186bcc760', 'artist-traditional'),
-  ('f23b3091-9817-4ae4-a30c-eff186bcc760', 'gratitude'),
-  ('f23b3091-9817-4ae4-a30c-eff186bcc760', 'sacred-pipe'),
-  ('f23b3091-9817-4ae4-a30c-eff186bcc760', 'santo-daime'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'artist-herbert-quinteros'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'artist-peia'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'english'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'nahuatl'),
-  ('f5798ea3-5e89-40ef-a9ea-d77ee0eadd0a', 'plantas'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'artist-danit'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'ayahuasca'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'fire'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'mountain'),
-  ('f6e5e7bc-19aa-4b62-a5bb-a7cccb604d0b', 'portuguese'),
-  ('f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'artist-medicine-family'),
-  ('f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'earth'),
-  ('f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'santa-maria'),
-  ('f718e0e5-80cb-4613-8e45-62c74ebdbe85', 'spanish'),
-  ('f7b2d7d7-2c9a-4436-af59-77cdadc67f3c', 'artist-ayla-schafer'),
-  ('f7b2d7d7-2c9a-4436-af59-77cdadc67f3c', 'german'),
-  ('f7b2d7d7-2c9a-4436-af59-77cdadc67f3c', 'opening-closing'),
-  ('f804949e-cc34-4f4e-b95d-3170aa63af64', 'artist-santo-daime'),
-  ('f804949e-cc34-4f4e-b95d-3170aa63af64', 'huni-kuin'),
-  ('f804949e-cc34-4f4e-b95d-3170aa63af64', 'rape'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'animales'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'artist-nina'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'artist-traditional-camino-rojo'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'croatian'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'opening-closing'),
-  ('f91f8923-8fd1-4536-b6bb-4b71a873fcff', 'traditional'),
-  ('fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'artist-danit'),
-  ('fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'english'),
-  ('fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'portuguese'),
-  ('fd1e663c-8daf-4ce6-8e0a-af43aab15540', 'sacred-pipe'),
-  ('fe09b341-733c-494d-9539-f5a4f9e69d8a', 'lakota'),
-  ('fe09b341-733c-494d-9539-f5a4f9e69d8a', 'love-heart'),
-  ('fe09b341-733c-494d-9539-f5a4f9e69d8a', 'santo-daime'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'artist-ayla-nereo'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'artist-santo-daime'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'fire'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'lakota'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'plantas'),
-  ('feb70e68-d95b-4bf8-a892-ff84d967eec8', 'quechua-kichwa')
+  ('f6c1c5fa-e12f-453c-9d3c-d26498cdcc87', 'spanish'),
+  ('f7778018-26b2-4156-acd9-a790de59366f', 'artist-dario-hampi-pakari'),
+  ('f7778018-26b2-4156-acd9-a790de59366f', 'ayahuasca'),
+  ('f7778018-26b2-4156-acd9-a790de59366f', 'english'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'artist-xavier-rudd'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'bird'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'fire'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'santo-daime'),
+  ('f79d777f-4af3-4e99-b5fc-d34e63b2b065', 'water'),
+  ('f7ad3da0-b6d6-475b-b453-b169d5fe63e3', 'artist-traditional'),
+  ('f7ad3da0-b6d6-475b-b453-b169d5fe63e3', 'belarusian'),
+  ('f7ad3da0-b6d6-475b-b453-b169d5fe63e3', 'croatian'),
+  ('f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'artist-xavier-rudd'),
+  ('f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'protection'),
+  ('f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'rape'),
+  ('f7d46de1-55e9-48c2-b73d-0576b9a070d4', 'vocalization'),
+  ('f9a115da-3682-43b0-9697-c75ae7d70856', 'artist-ayla-nereo'),
+  ('f9a115da-3682-43b0-9697-c75ae7d70856', 'german'),
+  ('f9a115da-3682-43b0-9697-c75ae7d70856', 'healing-limpieza'),
+  ('f9a115da-3682-43b0-9697-c75ae7d70856', 'rape'),
+  ('fa5398a5-23ea-42b2-a8b9-529be7a8f1b9', 'artist-curawaka'),
+  ('fa5398a5-23ea-42b2-a8b9-529be7a8f1b9', 'icaros'),
+  ('fa5398a5-23ea-42b2-a8b9-529be7a8f1b9', 'portuguese'),
+  ('fa75185f-e22b-4439-94fa-900324f7136b', 'artist-nico-perez'),
+  ('fa75185f-e22b-4439-94fa-900324f7136b', 'earth'),
+  ('fa75185f-e22b-4439-94fa-900324f7136b', 'fire'),
+  ('fa75185f-e22b-4439-94fa-900324f7136b', 'italian'),
+  ('fc1837f8-b20d-4238-9da1-09d372c7d8b3', 'air'),
+  ('fc1837f8-b20d-4238-9da1-09d372c7d8b3', 'fire'),
+  ('fc1837f8-b20d-4238-9da1-09d372c7d8b3', 'santo-daime'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'artist-cari-el'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'german'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'mountain'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'opening-closing'),
+  ('fc518c64-2694-4aba-8ec2-f64d576fb795', 'santo-daime'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'air'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'artist-diego-palma'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'belarusian'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'huni-kuin'),
+  ('fd6e60d9-d90e-4f0b-bb82-4a5b30c9333d', 'santo-daime'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'artist-ayla-nereo'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'nahuatl'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'rape'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'santo-daime'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'selva'),
+  ('ff9c1d02-b84d-4636-81a7-c89ea8179da5', 'umbanda')
 ) AS v(song_id, slug) JOIN public.categories c ON c.slug = v.slug
 ON CONFLICT DO NOTHING;
 
 -- Playlists (10)
 INSERT INTO public.playlists (id, owner_id, title, description, is_public, created_at) VALUES
-  ('aaaaaaaa-0002-4000-a000-000000000002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Admin Fire Circle', 'Public playlist curated by the admin.', true, now() - interval '2374485 seconds'),
-  ('aaaaaaaa-0006-4000-a000-000000000006', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Fire Songs', 'A collection of songs for the sacred fire circle.', true, now() - interval '938597 seconds'),
-  ('aaaaaaaa-0007-4000-a000-000000000007', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'Gatekeeper Circle', 'Curated by the gatekeeper.', true, now() - interval '1673103 seconds'),
-  ('1e881f96-c3ee-476f-bf2d-a902dd07c6d5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
-  ('aaaaaaaa-0003-4000-a000-000000000003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'My Healing Practice', 'Private practice list.', false, now() - interval '2320356 seconds'),
-  ('aaaaaaaa-0004-4000-a000-000000000004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'New Moon Ceremony', 'Private playlist for the next new moon.', false, now() - interval '1417716 seconds'),
-  ('aaaaaaaa-0001-4000-a000-000000000001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Water Ceremony', 'Songs for water blessings and river ceremonies.', true, now() - interval '1886737 seconds'),
-  ('aaaaaaaa-0005-4000-a000-000000000005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Work in Progress', 'Empty playlist, nothing added yet.', false, now() - interval '2280740 seconds')
+  ('aaaaaaaa-0002-4000-a000-000000000002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Admin Fire Circle', 'Public playlist curated by the admin.', true, now() - interval '1654407 seconds'),
+  ('aaaaaaaa-0006-4000-a000-000000000006', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'Fire Songs', 'A collection of songs for the sacred fire circle.', true, now() - interval '1273073 seconds'),
+  ('aaaaaaaa-0007-4000-a000-000000000007', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'Gatekeeper Circle', 'Curated by the gatekeeper.', true, now() - interval '1682969 seconds'),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
+  ('a6466221-fa37-44e3-b34e-fbb50e629e0d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'My Favorites', 'Songs I love', false, now() - interval '0 seconds'),
+  ('aaaaaaaa-0003-4000-a000-000000000003', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'My Healing Practice', 'Private practice list.', false, now() - interval '677712 seconds'),
+  ('aaaaaaaa-0004-4000-a000-000000000004', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'New Moon Ceremony', 'Private playlist for the next new moon.', false, now() - interval '375022 seconds'),
+  ('aaaaaaaa-0001-4000-a000-000000000001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Water Ceremony', 'Songs for water blessings and river ceremonies.', true, now() - interval '1520228 seconds'),
+  ('aaaaaaaa-0005-4000-a000-000000000005', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Work in Progress', 'Empty playlist, nothing added yet.', false, now() - interval '1967181 seconds')
 ON CONFLICT (id) DO NOTHING;
 
 -- Playlist items (59)
 INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index) VALUES
-  ('1e881f96-c3ee-476f-bf2d-a902dd07c6d5', '4a82cc40-188c-4327-aea5-3c0644f31c1e', 1),
-  ('1e881f96-c3ee-476f-bf2d-a902dd07c6d5', 'a87cb758-2480-43dc-9737-6bc996c85f8b', 2),
-  ('1e881f96-c3ee-476f-bf2d-a902dd07c6d5', '79b517f3-b88c-479c-8896-9cdd85186b09', 3),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 1),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', '475ea880-d487-4585-bb65-850e3acb548c', 2),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', '72630a9e-2a16-473b-b1ad-760d13aa2ad1', 3),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', 'b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', 4),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', 'f8e761c2-bdb2-4e2b-bff5-dc89e9b7e815', 5),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', '4222d093-b702-467b-bafd-2184ea22354b', 6),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 7),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', '8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc', 8),
-  ('3826ed9a-34de-4f95-baaa-f86a80038bbd', '822bc443-01c3-4a36-b6b7-58aa0e251bb7', 9),
-  ('aaaaaaaa-0001-4000-a000-000000000001', 'b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', 1),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '72630a9e-2a16-473b-b1ad-760d13aa2ad1', 2),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '6c67d1c5-f3b6-4ff2-ba86-174b058f6e3b', 3),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '891b76e0-61e2-41c2-9677-a404f546932a', 4),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '475ea880-d487-4585-bb65-850e3acb548c', 5),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '60c463b2-41f3-4614-bff5-34d43dca5ce6', 6),
-  ('aaaaaaaa-0001-4000-a000-000000000001', '4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50', 7),
-  ('aaaaaaaa-0001-4000-a000-000000000001', 'e7212bbd-bd5f-4acb-bb23-1189c00a2bbd', 8),
-  ('aaaaaaaa-0002-4000-a000-000000000002', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 1),
-  ('aaaaaaaa-0002-4000-a000-000000000002', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 2),
-  ('aaaaaaaa-0002-4000-a000-000000000002', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 3),
-  ('aaaaaaaa-0002-4000-a000-000000000002', '8dfef137-f906-47e6-823d-f16be589d0ca', 4),
-  ('aaaaaaaa-0002-4000-a000-000000000002', '898b6eb9-b429-42ac-a189-d98464ec7973', 5),
-  ('aaaaaaaa-0002-4000-a000-000000000002', '7e85787a-7c26-42be-8ab5-b38374efaf86', 6),
-  ('aaaaaaaa-0003-4000-a000-000000000003', 'a87cb758-2480-43dc-9737-6bc996c85f8b', 1),
-  ('aaaaaaaa-0003-4000-a000-000000000003', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 2),
-  ('aaaaaaaa-0003-4000-a000-000000000003', '84a09377-371d-44b8-bc56-14aab4d14d47', 3),
-  ('aaaaaaaa-0003-4000-a000-000000000003', 'a17e738c-14fe-45ea-afa5-8c1ae30b5f99', 4),
-  ('aaaaaaaa-0003-4000-a000-000000000003', 'd65f6707-63f6-463f-a7fa-740e8b67301f', 5),
-  ('aaaaaaaa-0003-4000-a000-000000000003', '17ffba94-087c-437c-bea5-730bafea410b', 6),
-  ('aaaaaaaa-0003-4000-a000-000000000003', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 7),
-  ('aaaaaaaa-0004-4000-a000-000000000004', '8dfef137-f906-47e6-823d-f16be589d0ca', 1),
-  ('aaaaaaaa-0004-4000-a000-000000000004', '04bb84bf-bce8-49c2-93ab-925628a26788', 2),
-  ('aaaaaaaa-0004-4000-a000-000000000004', '8f86fd42-c6ad-4cb4-8108-bff2453621ba', 3),
-  ('aaaaaaaa-0004-4000-a000-000000000004', '2a162ec0-2b3f-450b-b12a-c3d79e35da7d', 4),
-  ('aaaaaaaa-0004-4000-a000-000000000004', '85214f42-a48b-4904-a6a1-0465f715636b', 5),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '0b5f092d-707c-4a14-b30d-7ab3200ad217', 1),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '4a981803-09dd-4887-a30b-4dbeeac224d1', 2),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '8dfef137-f906-47e6-823d-f16be589d0ca', 3),
-  ('aaaaaaaa-0006-4000-a000-000000000006', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 4),
-  ('aaaaaaaa-0006-4000-a000-000000000006', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 5),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '7e85787a-7c26-42be-8ab5-b38374efaf86', 6),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '898b6eb9-b429-42ac-a189-d98464ec7973', 7),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 8),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '8fffba10-c9fc-4b44-abaa-879a85badfab', 9),
-  ('aaaaaaaa-0006-4000-a000-000000000006', '66938eb0-d1fb-4969-b892-6bafa3e188f0', 10),
-  ('aaaaaaaa-0007-4000-a000-000000000007', 'f3abd6ad-945b-4159-919a-d379f8c12a35', 1),
-  ('aaaaaaaa-0007-4000-a000-000000000007', 'a14e9572-1a42-4f7c-9147-0f5ef024b0d1', 2);
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', 'b18b64af-37e5-4f3e-92a5-4c57cf45f658', 1),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', '7a623294-5c32-4d59-918c-0b08251f3306', 2),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', '9abd9a78-7ee4-422d-9040-955422ffa152', 3),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', '3e0c4132-1300-4d20-8f34-57ba23c1b585', 4),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', '8871c81d-5acc-47fa-96f3-734babe08ebc', 5),
+  ('1ff6d300-bb39-4b6a-bdfa-d4dd60bb8d73', '9a12c919-7152-45d1-9019-187ba094196b', 6),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 1),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'f1a0c7ec-422c-4619-a15b-ac69a01ee596', 2),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'b45ebfca-5fb9-4e9f-9533-65790bbef6da', 3),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', '81cbca2c-296b-4c40-945e-5f5b6586140a', 4),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', '3f1b6959-863e-4df8-8881-f6b3dccc17c6', 5),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', '870f21d1-e9a9-44be-b9ad-17c2913cf546', 6),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'b072da39-8e37-4728-977e-f6a29d552f13', 7),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 8),
+  ('4ae72c3b-b502-4804-80c0-68a3ae6ba84e', 'f91df89e-7569-48f7-bb5e-788e2becff0f', 9),
+  ('a6466221-fa37-44e3-b34e-fbb50e629e0d', 'c9cea360-48e1-4b18-b466-78a5ec825b9f', 1),
+  ('a6466221-fa37-44e3-b34e-fbb50e629e0d', 'c1efad01-99f8-4f22-9160-01db61ec2f85', 2),
+  ('a6466221-fa37-44e3-b34e-fbb50e629e0d', 'e432debb-73d7-46b3-8779-ed71817de37d', 3),
+  ('aaaaaaaa-0001-4000-a000-000000000001', 'b45ebfca-5fb9-4e9f-9533-65790bbef6da', 1),
+  ('aaaaaaaa-0001-4000-a000-000000000001', '9abd9a78-7ee4-422d-9040-955422ffa152', 2),
+  ('aaaaaaaa-0001-4000-a000-000000000001', '8eb2318b-00a4-479a-8475-2cfd1db20ca2', 3),
+  ('aaaaaaaa-0001-4000-a000-000000000001', 'f1a0c7ec-422c-4619-a15b-ac69a01ee596', 4),
+  ('aaaaaaaa-0001-4000-a000-000000000001', '463e4507-0673-4587-b46a-469c2b7ad030', 5),
+  ('aaaaaaaa-0001-4000-a000-000000000001', 'ea50fe05-8709-4248-a016-3ad5f7308911', 6),
+  ('aaaaaaaa-0001-4000-a000-000000000001', '066fd12a-14e3-46ff-beed-c4a27e00cf30', 7),
+  ('aaaaaaaa-0001-4000-a000-000000000001', '81cbca2c-296b-4c40-945e-5f5b6586140a', 8),
+  ('aaaaaaaa-0002-4000-a000-000000000002', '3e0c4132-1300-4d20-8f34-57ba23c1b585', 1),
+  ('aaaaaaaa-0002-4000-a000-000000000002', 'a808399a-cd30-4c39-a65d-14ed87ba74bf', 2),
+  ('aaaaaaaa-0002-4000-a000-000000000002', 'b730c2aa-b309-4bfd-8ba5-9078b56dde25', 3),
+  ('aaaaaaaa-0002-4000-a000-000000000002', 'cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 4),
+  ('aaaaaaaa-0002-4000-a000-000000000002', 'f6afe2cd-9b93-4fef-8edd-06dc3dd12d6a', 5),
+  ('aaaaaaaa-0002-4000-a000-000000000002', '7e720c5c-3cad-42f9-8547-e3df89980fab', 6),
+  ('aaaaaaaa-0003-4000-a000-000000000003', '870f21d1-e9a9-44be-b9ad-17c2913cf546', 1),
+  ('aaaaaaaa-0003-4000-a000-000000000003', '252c51aa-0370-436e-9783-a122bb43e623', 2),
+  ('aaaaaaaa-0003-4000-a000-000000000003', '8d07a63a-5c18-4fa3-bf58-403b451b3bba', 3),
+  ('aaaaaaaa-0003-4000-a000-000000000003', '500abf82-eb5a-400a-86f5-d95a980cd938', 4),
+  ('aaaaaaaa-0003-4000-a000-000000000003', 'f1a0c7ec-422c-4619-a15b-ac69a01ee596', 5),
+  ('aaaaaaaa-0003-4000-a000-000000000003', '0217958f-ae20-4ba8-80a9-460bfc87e25f', 6),
+  ('aaaaaaaa-0003-4000-a000-000000000003', 'eff12b9e-6e4e-4c18-981d-afc66ef660e2', 7),
+  ('aaaaaaaa-0004-4000-a000-000000000004', '7853b03d-27f5-4db5-86e9-1ad840905d50', 1),
+  ('aaaaaaaa-0004-4000-a000-000000000004', 'c2165d9d-e256-47b3-9e2b-6ba26a918216', 2),
+  ('aaaaaaaa-0004-4000-a000-000000000004', '34179a95-a530-4f7e-95fd-ca37d99b78ac', 3),
+  ('aaaaaaaa-0004-4000-a000-000000000004', '07a73684-7af2-441c-ab56-7719909ab7b0', 4),
+  ('aaaaaaaa-0004-4000-a000-000000000004', 'cad91125-1e7a-4f1f-970f-ab1a3b8f592b', 5),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '500abf82-eb5a-400a-86f5-d95a980cd938', 1),
+  ('aaaaaaaa-0006-4000-a000-000000000006', 'cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 2),
+  ('aaaaaaaa-0006-4000-a000-000000000006', 'f6afe2cd-9b93-4fef-8edd-06dc3dd12d6a', 3),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '7fb78c0f-e49f-459d-b39b-7d3c1a7fc928', 4),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '066fd12a-14e3-46ff-beed-c4a27e00cf30', 5),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '8871c81d-5acc-47fa-96f3-734babe08ebc', 6);
 INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index) VALUES
-  ('aaaaaaaa-0007-4000-a000-000000000007', 'bfea479d-1c76-4196-a6a6-8885d729c573', 3),
-  ('aaaaaaaa-0007-4000-a000-000000000007', '4776bbac-1a59-4a46-8c20-435e748212fd', 4),
-  ('aaaaaaaa-0007-4000-a000-000000000007', '593f81b5-0b32-4094-8373-9f6e934c90d5', 5),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', '9e35b32e-bd6f-4864-9ca0-232fbc3228bd', 1),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', '4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda', 2),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', 'e72c1fe6-9f01-4ef4-9b1d-609829c37ade', 3),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', '780f70c3-145c-494a-b0fd-f4a64bb4104a', 4),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', '2b422564-1fca-4eb2-bdc0-2b031758c09e', 5),
-  ('ab2fe71f-f566-481b-abca-803947c8c7b0', '04bb84bf-bce8-49c2-93ab-925628a26788', 6);
+  ('aaaaaaaa-0006-4000-a000-000000000006', 'a808399a-cd30-4c39-a65d-14ed87ba74bf', 7),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '3e0c4132-1300-4d20-8f34-57ba23c1b585', 8),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '07974a69-3c71-49d5-aa3d-df17f199a576', 9),
+  ('aaaaaaaa-0006-4000-a000-000000000006', '4fc5f288-3b64-4b46-b29b-e6f6f5c19d58', 10),
+  ('aaaaaaaa-0007-4000-a000-000000000007', 'eff12b9e-6e4e-4c18-981d-afc66ef660e2', 1),
+  ('aaaaaaaa-0007-4000-a000-000000000007', '81cbca2c-296b-4c40-945e-5f5b6586140a', 2),
+  ('aaaaaaaa-0007-4000-a000-000000000007', '977a6e8e-55fa-4467-a1f4-228017c33fea', 3),
+  ('aaaaaaaa-0007-4000-a000-000000000007', '0217958f-ae20-4ba8-80a9-460bfc87e25f', 4),
+  ('aaaaaaaa-0007-4000-a000-000000000007', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 5);
 
--- Private rehearsal recordings (metadata only, no files in storage) (418)
+-- Private rehearsal recordings (metadata only, no files in storage) (417)
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('16f0f42c-f6b6-4669-8774-e197c24f100a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '02ef089c-4d50-49b3-94f9-aa2cdb17e4b0', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/02ef089c-4d50-49b3-94f9-aa2cdb17e4b0/16f0f42c-f6b6-4669-8774-e197c24f100a.webm', 1, '1309266', 126, now() - interval '313830 seconds'),
-  ('6e0ddc5d-f9d5-4f8c-aeff-2151bf3ee731', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '02ef089c-4d50-49b3-94f9-aa2cdb17e4b0', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/02ef089c-4d50-49b3-94f9-aa2cdb17e4b0/6e0ddc5d-f9d5-4f8c-aeff-2151bf3ee731.webm', 2, '245958', 178, now() - interval '351726 seconds'),
-  ('1bc488e8-3c50-43b9-a12d-965b888911f9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '02ef089c-4d50-49b3-94f9-aa2cdb17e4b0', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/02ef089c-4d50-49b3-94f9-aa2cdb17e4b0/1bc488e8-3c50-43b9-a12d-965b888911f9.webm', 3, '3859050', 39, now() - interval '200992 seconds'),
-  ('937e93e2-6c48-4452-b004-5865fd81fa0c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '04bb84bf-bce8-49c2-93ab-925628a26788', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/04bb84bf-bce8-49c2-93ab-925628a26788/937e93e2-6c48-4452-b004-5865fd81fa0c.webm', 1, '3071846', 86, now() - interval '416713 seconds'),
-  ('71f6d822-7b7c-45c6-9e59-564b0647d44b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '04bb84bf-bce8-49c2-93ab-925628a26788', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/04bb84bf-bce8-49c2-93ab-925628a26788/71f6d822-7b7c-45c6-9e59-564b0647d44b.webm', 2, '2626485', 69, now() - interval '363121 seconds'),
-  ('f15fbf8b-1e64-4698-b645-f3d5a70e504c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '08985071-17c6-4c2b-a8b8-c1d574e5a3ec', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/08985071-17c6-4c2b-a8b8-c1d574e5a3ec/f15fbf8b-1e64-4698-b645-f3d5a70e504c.wav', 1, '3020003', 113, now() - interval '536594 seconds'),
-  ('38405622-6e97-4bd4-877a-41bff7149896', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '08985071-17c6-4c2b-a8b8-c1d574e5a3ec', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/08985071-17c6-4c2b-a8b8-c1d574e5a3ec/38405622-6e97-4bd4-877a-41bff7149896.wav', 2, '2687562', 148, now() - interval '257431 seconds'),
-  ('527efff1-09c2-4f92-aa40-d084e84c7024', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '08985071-17c6-4c2b-a8b8-c1d574e5a3ec', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/08985071-17c6-4c2b-a8b8-c1d574e5a3ec/527efff1-09c2-4f92-aa40-d084e84c7024.wav', 3, '3975582', 56, now() - interval '525603 seconds'),
-  ('2b271513-7840-4f82-9e56-77faf928aad0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0b5f092d-707c-4a14-b30d-7ab3200ad217', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0b5f092d-707c-4a14-b30d-7ab3200ad217/2b271513-7840-4f82-9e56-77faf928aad0.webm', 1, '3055131', 181, now() - interval '436705 seconds'),
-  ('d2f9dbf6-b08c-426f-b8ca-960a7447ab4d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0b5f092d-707c-4a14-b30d-7ab3200ad217', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0b5f092d-707c-4a14-b30d-7ab3200ad217/d2f9dbf6-b08c-426f-b8ca-960a7447ab4d.webm', 2, '3523126', 116, now() - interval '200049 seconds'),
-  ('44c08329-40a2-4686-9c7c-956da94cfe5a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0b5f092d-707c-4a14-b30d-7ab3200ad217', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0b5f092d-707c-4a14-b30d-7ab3200ad217/44c08329-40a2-4686-9c7c-956da94cfe5a.webm', 3, '1065221', 133, now() - interval '113782 seconds'),
-  ('c6b532ef-e731-4422-bc53-4a66682b7357', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0b809c30-77d6-494c-b9a1-079c6e9b922e', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0b809c30-77d6-494c-b9a1-079c6e9b922e/c6b532ef-e731-4422-bc53-4a66682b7357.webm', 1, '3737768', 124, now() - interval '223112 seconds'),
-  ('64531c3e-7088-411d-9c19-ea309b4e6b8c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0b809c30-77d6-494c-b9a1-079c6e9b922e', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0b809c30-77d6-494c-b9a1-079c6e9b922e/64531c3e-7088-411d-9c19-ea309b4e6b8c.webm', 2, '3706170', 155, now() - interval '170951 seconds'),
-  ('c9dbbb9d-c947-4a24-9f50-b9f47f4e2901', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0e9c3da6-65a4-4fff-a742-0e3596e891b9', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0e9c3da6-65a4-4fff-a742-0e3596e891b9/c9dbbb9d-c947-4a24-9f50-b9f47f4e2901.wav', 1, '1471725', 164, now() - interval '528004 seconds'),
-  ('b03860cb-fea5-42b8-b18a-e491ae718612', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '0ed7a375-f3d5-4593-a464-bdd783e22704', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/0ed7a375-f3d5-4593-a464-bdd783e22704/b03860cb-fea5-42b8-b18a-e491ae718612.wav', 1, '3950843', 86, now() - interval '38241 seconds'),
-  ('7cf21bd2-6351-4c4e-ad41-55b398e6948d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0f2e213e-9464-4954-bf8a-93a27c92040d', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0f2e213e-9464-4954-bf8a-93a27c92040d/7cf21bd2-6351-4c4e-ad41-55b398e6948d.webm', 1, '292753', 27, now() - interval '203678 seconds'),
-  ('e358219d-9b87-4de3-8bdb-2f466daa7bab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0f2e213e-9464-4954-bf8a-93a27c92040d', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0f2e213e-9464-4954-bf8a-93a27c92040d/e358219d-9b87-4de3-8bdb-2f466daa7bab.webm', 2, '570044', 170, now() - interval '401163 seconds'),
-  ('ddeb9593-597e-4104-85fc-b700c7a43791', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '113d8f61-407d-4009-8b8f-93e0404fd261', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/113d8f61-407d-4009-8b8f-93e0404fd261/ddeb9593-597e-4104-85fc-b700c7a43791.webm', 1, '2824000', 130, now() - interval '561491 seconds'),
-  ('ebd7c6e2-0f37-4904-bded-3fe16a686198', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '113d8f61-407d-4009-8b8f-93e0404fd261', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/113d8f61-407d-4009-8b8f-93e0404fd261/ebd7c6e2-0f37-4904-bded-3fe16a686198.webm', 2, '2586447', 92, now() - interval '116545 seconds'),
-  ('ea468841-ee5e-4ab2-ba71-e5e55c57c046', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '113d8f61-407d-4009-8b8f-93e0404fd261', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/113d8f61-407d-4009-8b8f-93e0404fd261/ea468841-ee5e-4ab2-ba71-e5e55c57c046.webm', 3, '2300895', 51, now() - interval '224362 seconds'),
-  ('2f494b75-6b99-4057-b14e-ef74a8ce16ea', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1271481d-1057-401d-8127-a1190b3d03fb', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1271481d-1057-401d-8127-a1190b3d03fb/2f494b75-6b99-4057-b14e-ef74a8ce16ea.webm', 1, '3962837', 91, now() - interval '159717 seconds'),
-  ('2121ebbb-7417-455b-93cf-da1b8050d17f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1271481d-1057-401d-8127-a1190b3d03fb', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1271481d-1057-401d-8127-a1190b3d03fb/2121ebbb-7417-455b-93cf-da1b8050d17f.webm', 2, '1566951', 109, now() - interval '62790 seconds'),
-  ('deb9546b-6dc8-4c7e-9133-9de69093b366', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/13f0f2e9-7562-4835-90eb-0f9c20f5f6f9/deb9546b-6dc8-4c7e-9133-9de69093b366.webm', 1, '2170235', 82, now() - interval '575266 seconds'),
-  ('a1544bd0-1367-437f-9e27-1a4c60f89424', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/13f0f2e9-7562-4835-90eb-0f9c20f5f6f9/a1544bd0-1367-437f-9e27-1a4c60f89424.webm', 2, '1248581', 100, now() - interval '341454 seconds'),
-  ('66522f0d-6ee1-4902-9ff5-4d23f8ec7083', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/13f0f2e9-7562-4835-90eb-0f9c20f5f6f9/66522f0d-6ee1-4902-9ff5-4d23f8ec7083.webm', 3, '437415', 106, now() - interval '487287 seconds'),
-  ('08ef61ec-c8b4-449e-9580-2da0427f3a17', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/13f0f2e9-7562-4835-90eb-0f9c20f5f6f9/08ef61ec-c8b4-449e-9580-2da0427f3a17.webm', 4, '2260106', 70, now() - interval '271111 seconds'),
-  ('b7340599-5427-4885-8a00-7f4fb3c0d6e0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '13f0f2e9-7562-4835-90eb-0f9c20f5f6f9', 'Slow practice (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/13f0f2e9-7562-4835-90eb-0f9c20f5f6f9/b7340599-5427-4885-8a00-7f4fb3c0d6e0.webm', 5, '2961769', 187, now() - interval '78389 seconds'),
-  ('d78a3bee-cbce-4f89-b209-29712171b613', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '17ffba94-087c-437c-bea5-730bafea410b', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/17ffba94-087c-437c-bea5-730bafea410b/d78a3bee-cbce-4f89-b209-29712171b613.webm', 1, '2234283', 34, now() - interval '62307 seconds'),
-  ('9ae25f51-0e96-4aad-8576-8829d126b32f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2494a4a6-d46e-4428-95ed-9f367c57a6d6', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2494a4a6-d46e-4428-95ed-9f367c57a6d6/9ae25f51-0e96-4aad-8576-8829d126b32f.webm', 1, '230391', 87, now() - interval '374042 seconds'),
-  ('afc83416-e6ef-4efb-9ead-a581f5e2b714', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2494a4a6-d46e-4428-95ed-9f367c57a6d6', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2494a4a6-d46e-4428-95ed-9f367c57a6d6/afc83416-e6ef-4efb-9ead-a581f5e2b714.webm', 2, '1125858', 52, now() - interval '327831 seconds'),
-  ('861eb989-4f2d-48b2-b775-a685562e9c6f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2494a4a6-d46e-4428-95ed-9f367c57a6d6', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2494a4a6-d46e-4428-95ed-9f367c57a6d6/861eb989-4f2d-48b2-b775-a685562e9c6f.webm', 3, '3980209', 124, now() - interval '320984 seconds'),
-  ('e4efbb06-5022-4f0d-8be1-f8383bd6006f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2494a4a6-d46e-4428-95ed-9f367c57a6d6', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2494a4a6-d46e-4428-95ed-9f367c57a6d6/e4efbb06-5022-4f0d-8be1-f8383bd6006f.webm', 4, '1878581', 106, now() - interval '395516 seconds'),
-  ('77aa65dc-1fd1-4533-bdcd-92ac97875c7e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2494a4a6-d46e-4428-95ed-9f367c57a6d6', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2494a4a6-d46e-4428-95ed-9f367c57a6d6/77aa65dc-1fd1-4533-bdcd-92ac97875c7e.webm', 5, '1449361', 99, now() - interval '458659 seconds'),
-  ('20c9c942-3a47-4fd6-84bb-fb9e07446fd5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '24f16ac5-71d1-4684-bd53-b688790c9c9c', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/24f16ac5-71d1-4684-bd53-b688790c9c9c/20c9c942-3a47-4fd6-84bb-fb9e07446fd5.webm', 1, '3203736', 51, now() - interval '17891 seconds'),
-  ('eb7bc696-2c4a-4848-b352-a3bf3caa06e1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '24f16ac5-71d1-4684-bd53-b688790c9c9c', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/24f16ac5-71d1-4684-bd53-b688790c9c9c/eb7bc696-2c4a-4848-b352-a3bf3caa06e1.webm', 2, '450769', 113, now() - interval '89838 seconds'),
-  ('e489cfa5-1ea4-4639-8f30-391be82efd52', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '24f16ac5-71d1-4684-bd53-b688790c9c9c', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/24f16ac5-71d1-4684-bd53-b688790c9c9c/e489cfa5-1ea4-4639-8f30-391be82efd52.webm', 3, '1026556', 71, now() - interval '66445 seconds'),
-  ('6ea7418b-cd50-4891-a2f7-f042245969df', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '24f16ac5-71d1-4684-bd53-b688790c9c9c', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/24f16ac5-71d1-4684-bd53-b688790c9c9c/6ea7418b-cd50-4891-a2f7-f042245969df.webm', 4, '1851826', 41, now() - interval '570730 seconds'),
-  ('7c2a441d-58f4-4e8a-8ed7-b90f9345e490', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '24f16ac5-71d1-4684-bd53-b688790c9c9c', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/24f16ac5-71d1-4684-bd53-b688790c9c9c/7c2a441d-58f4-4e8a-8ed7-b90f9345e490.webm', 5, '3626768', 188, now() - interval '506044 seconds'),
-  ('b92b81dc-367f-4d5c-ad5e-d07b7a8bab32', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2a799066-07d0-4bde-ba86-9635e6d05fc8', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2a799066-07d0-4bde-ba86-9635e6d05fc8/b92b81dc-367f-4d5c-ad5e-d07b7a8bab32.wav', 1, '3053445', 116, now() - interval '237514 seconds'),
-  ('05f7a967-056c-4e06-ae6b-d3c40eb9883f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2b422564-1fca-4eb2-bdc0-2b031758c09e', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2b422564-1fca-4eb2-bdc0-2b031758c09e/05f7a967-056c-4e06-ae6b-d3c40eb9883f.webm', 1, '2670708', 50, now() - interval '436175 seconds'),
-  ('c7b9c1ac-602b-4344-9c8f-e6f6e7efacc7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '2b530041-2291-4224-ab30-0b50de9f57a4', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/2b530041-2291-4224-ab30-0b50de9f57a4/c7b9c1ac-602b-4344-9c8f-e6f6e7efacc7.webm', 1, '2066115', 140, now() - interval '367636 seconds'),
-  ('12f85ec5-559e-480f-bfee-1a378650227e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2faf94fc-144b-466e-8a7a-9631fbe4e6e2', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2faf94fc-144b-466e-8a7a-9631fbe4e6e2/12f85ec5-559e-480f-bfee-1a378650227e.webm', 1, '455959', 173, now() - interval '211355 seconds'),
-  ('c94e90a2-55ef-44a4-90de-563910f95a53', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '31bc31a3-ea32-47a6-a86d-13345f611ecc', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/31bc31a3-ea32-47a6-a86d-13345f611ecc/c94e90a2-55ef-44a4-90de-563910f95a53.webm', 1, '2859712', 32, now() - interval '605556 seconds'),
-  ('3f7e04b7-1152-4817-a93a-2638668d8825', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '32ab9edf-9ef3-45c5-96ce-5d1b688f78f1', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/32ab9edf-9ef3-45c5-96ce-5d1b688f78f1/3f7e04b7-1152-4817-a93a-2638668d8825.webm', 1, '2569497', 37, now() - interval '198411 seconds'),
-  ('835c647e-ba57-4e34-9e01-d20da0862813', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '38981efb-5d1f-40f5-b1a0-5420a38ccf31', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/38981efb-5d1f-40f5-b1a0-5420a38ccf31/835c647e-ba57-4e34-9e01-d20da0862813.webm', 1, '2311885', 82, now() - interval '351776 seconds'),
-  ('740265aa-c54a-4227-840f-6b86843af899', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '38981efb-5d1f-40f5-b1a0-5420a38ccf31', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/38981efb-5d1f-40f5-b1a0-5420a38ccf31/740265aa-c54a-4227-840f-6b86843af899.webm', 2, '265115', 43, now() - interval '320280 seconds'),
-  ('a74d3919-fdb3-4533-b04e-153bfeb8a314', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '38981efb-5d1f-40f5-b1a0-5420a38ccf31', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/38981efb-5d1f-40f5-b1a0-5420a38ccf31/a74d3919-fdb3-4533-b04e-153bfeb8a314.webm', 3, '1258358', 101, now() - interval '329693 seconds'),
-  ('31508b7c-b6ce-4566-9102-92feba78afa4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '38981efb-5d1f-40f5-b1a0-5420a38ccf31', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/38981efb-5d1f-40f5-b1a0-5420a38ccf31/31508b7c-b6ce-4566-9102-92feba78afa4.webm', 4, '3640031', 106, now() - interval '104858 seconds'),
-  ('9856498e-21dd-4b40-afc4-632ad307863b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9/9856498e-21dd-4b40-afc4-632ad307863b.webm', 1, '3654661', 153, now() - interval '235527 seconds'),
-  ('3177b902-d862-4005-8f05-9389c7af715f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9/3177b902-d862-4005-8f05-9389c7af715f.webm', 2, '1475345', 178, now() - interval '108245 seconds');
+  ('fc98a93f-2e50-42ad-aecc-52cef08d3b27', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0123fc40-2abd-4ce5-9757-86810e8d3fe7', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0123fc40-2abd-4ce5-9757-86810e8d3fe7/fc98a93f-2e50-42ad-aecc-52cef08d3b27.wav', 1, '750519', 58, now() - interval '294037 seconds'),
+  ('9ce814bb-47ff-406e-8208-ead2f4d46145', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '0217958f-ae20-4ba8-80a9-460bfc87e25f', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/0217958f-ae20-4ba8-80a9-460bfc87e25f/9ce814bb-47ff-406e-8208-ead2f4d46145.webm', 1, '3656420', 95, now() - interval '436223 seconds'),
+  ('fffed374-aa4b-425c-88f6-0442db7b6178', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '0330d268-c66a-44f0-a8b0-6ece789c59c7', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/0330d268-c66a-44f0-a8b0-6ece789c59c7/fffed374-aa4b-425c-88f6-0442db7b6178.webm', 1, '321933', 45, now() - interval '489518 seconds'),
+  ('f1647521-a5e8-4787-b6e5-b902bd3a6dd1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '037bb445-c9bc-4dfd-8815-97fbe6d8d5bb', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/037bb445-c9bc-4dfd-8815-97fbe6d8d5bb/f1647521-a5e8-4787-b6e5-b902bd3a6dd1.webm', 1, '2446003', 41, now() - interval '306086 seconds'),
+  ('bdff472f-4136-4554-a82f-8a8abd50089e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '037bb445-c9bc-4dfd-8815-97fbe6d8d5bb', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/037bb445-c9bc-4dfd-8815-97fbe6d8d5bb/bdff472f-4136-4554-a82f-8a8abd50089e.webm', 2, '1477524', 167, now() - interval '328509 seconds'),
+  ('890e657d-1183-4f44-8724-5831c40113dd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '037bb445-c9bc-4dfd-8815-97fbe6d8d5bb', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/037bb445-c9bc-4dfd-8815-97fbe6d8d5bb/890e657d-1183-4f44-8724-5831c40113dd.webm', 3, '2624959', 117, now() - interval '346149 seconds'),
+  ('079ebc98-126c-4ee9-88b2-a46bcb6d8c66', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '05e45d08-bf77-4e5a-802c-cd5d507e78f1', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/05e45d08-bf77-4e5a-802c-cd5d507e78f1/079ebc98-126c-4ee9-88b2-a46bcb6d8c66.webm', 1, '1555171', 78, now() - interval '497786 seconds'),
+  ('b68a959f-2bae-48aa-b61a-d9a85363b75a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '05e45d08-bf77-4e5a-802c-cd5d507e78f1', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/05e45d08-bf77-4e5a-802c-cd5d507e78f1/b68a959f-2bae-48aa-b61a-d9a85363b75a.webm', 2, '1379637', 74, now() - interval '445826 seconds'),
+  ('e2afac6c-2fe5-4db2-89c5-bfe97ccf9ed6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '066fd12a-14e3-46ff-beed-c4a27e00cf30', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/066fd12a-14e3-46ff-beed-c4a27e00cf30/e2afac6c-2fe5-4db2-89c5-bfe97ccf9ed6.webm', 1, '3243596', 179, now() - interval '293461 seconds'),
+  ('b7843aaa-dc15-420a-8601-1dc6449c3592', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '07974a69-3c71-49d5-aa3d-df17f199a576', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/07974a69-3c71-49d5-aa3d-df17f199a576/b7843aaa-dc15-420a-8601-1dc6449c3592.webm', 1, '1886343', 70, now() - interval '365589 seconds'),
+  ('bdd78ae8-c303-40e4-9961-67a54fc9bcb0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '07974a69-3c71-49d5-aa3d-df17f199a576', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/07974a69-3c71-49d5-aa3d-df17f199a576/bdd78ae8-c303-40e4-9961-67a54fc9bcb0.webm', 2, '2377829', 54, now() - interval '348301 seconds'),
+  ('3b40458a-3167-4f06-934a-b00b015f3281', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '07974a69-3c71-49d5-aa3d-df17f199a576', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/07974a69-3c71-49d5-aa3d-df17f199a576/3b40458a-3167-4f06-934a-b00b015f3281.webm', 3, '1757716', 67, now() - interval '530745 seconds'),
+  ('4a30a535-4bc4-48e9-9bc4-b606a608fdb7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '07974a69-3c71-49d5-aa3d-df17f199a576', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/07974a69-3c71-49d5-aa3d-df17f199a576/4a30a535-4bc4-48e9-9bc4-b606a608fdb7.webm', 4, '1847688', 185, now() - interval '353162 seconds'),
+  ('3301f72b-7b38-4ea1-880a-46bc434c7bba', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0fa62908-1cb8-4834-b7eb-1c77b5371b37', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0fa62908-1cb8-4834-b7eb-1c77b5371b37/3301f72b-7b38-4ea1-880a-46bc434c7bba.webm', 1, '3127292', 120, now() - interval '499481 seconds'),
+  ('28411063-5966-461c-bec8-f561a9ccbea0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '0fa62908-1cb8-4834-b7eb-1c77b5371b37', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/0fa62908-1cb8-4834-b7eb-1c77b5371b37/28411063-5966-461c-bec8-f561a9ccbea0.webm', 2, '472422', 139, now() - interval '52447 seconds'),
+  ('a7c65269-6db7-4cfa-afd8-6229d542c4cd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '14f7b0a8-3f86-446e-9b58-1c743314531e', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/14f7b0a8-3f86-446e-9b58-1c743314531e/a7c65269-6db7-4cfa-afd8-6229d542c4cd.wav', 1, '845400', 94, now() - interval '537583 seconds'),
+  ('6d036f2d-0dde-413c-ac7d-91b0780c221a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1580edaa-2b0a-43df-8c27-9727cf3248e2', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1580edaa-2b0a-43df-8c27-9727cf3248e2/6d036f2d-0dde-413c-ac7d-91b0780c221a.webm', 1, '416168', 104, now() - interval '216012 seconds'),
+  ('fc30d29d-ddcb-45fe-ae77-80673075c957', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '159921ee-5a23-4067-8203-c7a8a2e05ac2', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/159921ee-5a23-4067-8203-c7a8a2e05ac2/fc30d29d-ddcb-45fe-ae77-80673075c957.webm', 1, '3196318', 164, now() - interval '39600 seconds'),
+  ('05d9b478-c8fa-4fc0-96f2-33ac74015619', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '159921ee-5a23-4067-8203-c7a8a2e05ac2', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/159921ee-5a23-4067-8203-c7a8a2e05ac2/05d9b478-c8fa-4fc0-96f2-33ac74015619.webm', 2, '1161990', 143, now() - interval '359418 seconds'),
+  ('f72d5e33-9094-4010-8659-8d151d0bb480', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '159921ee-5a23-4067-8203-c7a8a2e05ac2', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/159921ee-5a23-4067-8203-c7a8a2e05ac2/f72d5e33-9094-4010-8659-8d151d0bb480.webm', 3, '3391924', 127, now() - interval '340809 seconds'),
+  ('0f23e5dc-b4d2-4fa7-9624-8385ff81a4f3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '186232f2-85d1-4efa-9bb4-10fc690c9886', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/186232f2-85d1-4efa-9bb4-10fc690c9886/0f23e5dc-b4d2-4fa7-9624-8385ff81a4f3.webm', 1, '3535391', 96, now() - interval '290983 seconds'),
+  ('14acb39f-3e87-4a63-bac3-8564e6e8e8db', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '187306e7-6b73-49b6-a372-25f98e43c2f7', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/187306e7-6b73-49b6-a372-25f98e43c2f7/14acb39f-3e87-4a63-bac3-8564e6e8e8db.webm', 1, '3696682', 111, now() - interval '595822 seconds'),
+  ('2b1fb894-92ea-4c16-87e5-f6f2c68c2e57', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1a3766eb-e18a-47b1-b183-c0133080a328', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1a3766eb-e18a-47b1-b183-c0133080a328/2b1fb894-92ea-4c16-87e5-f6f2c68c2e57.webm', 1, '1463853', 38, now() - interval '61075 seconds'),
+  ('deae9a16-16c0-4b7f-8faa-e1e9cb48ef79', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c3e7176-55a7-440e-a0c2-e26ecf9e7523', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c3e7176-55a7-440e-a0c2-e26ecf9e7523/deae9a16-16c0-4b7f-8faa-e1e9cb48ef79.webm', 1, '1318054', 153, now() - interval '251219 seconds'),
+  ('83a6af17-dd76-44d3-adb3-0859921014b7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c3e7176-55a7-440e-a0c2-e26ecf9e7523', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c3e7176-55a7-440e-a0c2-e26ecf9e7523/83a6af17-dd76-44d3-adb3-0859921014b7.webm', 2, '636686', 177, now() - interval '536323 seconds'),
+  ('04cb0ddf-1bd5-4570-b516-234df6c6f0bc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c3e7176-55a7-440e-a0c2-e26ecf9e7523', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c3e7176-55a7-440e-a0c2-e26ecf9e7523/04cb0ddf-1bd5-4570-b516-234df6c6f0bc.webm', 3, '1586568', 142, now() - interval '191681 seconds'),
+  ('f6626d92-f5af-4018-a45c-9fb1b571897f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c3e7176-55a7-440e-a0c2-e26ecf9e7523', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c3e7176-55a7-440e-a0c2-e26ecf9e7523/f6626d92-f5af-4018-a45c-9fb1b571897f.webm', 4, '1821707', 108, now() - interval '357829 seconds'),
+  ('6e5247fa-1c60-4938-b898-090a0bf6795a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c3e7176-55a7-440e-a0c2-e26ecf9e7523', 'Slow practice (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c3e7176-55a7-440e-a0c2-e26ecf9e7523/6e5247fa-1c60-4938-b898-090a0bf6795a.webm', 5, '3717207', 108, now() - interval '419588 seconds'),
+  ('1e7fb7d4-a372-40e5-9eb6-58dabc49843e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1c8a8ccd-4e8c-43f2-8935-a170ea19156e', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1c8a8ccd-4e8c-43f2-8935-a170ea19156e/1e7fb7d4-a372-40e5-9eb6-58dabc49843e.wav', 1, '1568998', 88, now() - interval '83250 seconds'),
+  ('833b4e8b-0e63-40cb-b466-4637b35b688b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '1d35ee63-6b7a-4714-9826-87689af57629', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/1d35ee63-6b7a-4714-9826-87689af57629/833b4e8b-0e63-40cb-b466-4637b35b688b.wav', 1, '3314800', 83, now() - interval '209802 seconds'),
+  ('959d9c60-e6ba-4bb4-8657-1bcac7575e4c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '1fab20b1-b33c-480f-bc4d-37cbaf3080c5', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/1fab20b1-b33c-480f-bc4d-37cbaf3080c5/959d9c60-e6ba-4bb4-8657-1bcac7575e4c.webm', 1, '2762370', 121, now() - interval '64060 seconds'),
+  ('f6171dd2-98a2-426f-8644-4d9a024c43b7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e/f6171dd2-98a2-426f-8644-4d9a024c43b7.webm', 1, '972186', 131, now() - interval '310045 seconds'),
+  ('17066ad3-4a31-4ae7-af7a-c20fea471b75', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e/17066ad3-4a31-4ae7-af7a-c20fea471b75.webm', 2, '2373701', 178, now() - interval '67154 seconds'),
+  ('bcf1b516-edb8-4f89-a1d1-1ada31217835', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e/bcf1b516-edb8-4f89-a1d1-1ada31217835.webm', 3, '2752626', 116, now() - interval '374995 seconds'),
+  ('3570a4fe-8c6e-4c0c-9153-a0c545b536dd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e/3570a4fe-8c6e-4c0c-9153-a0c545b536dd.webm', 4, '1433016', 74, now() - interval '294152 seconds'),
+  ('0285083b-3af9-402c-8a6f-cf5276398aa8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e', 'Full run-through (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/20bd543b-32ce-4cf4-9c6d-f8bf0130dd1e/0285083b-3af9-402c-8a6f-cf5276398aa8.webm', 5, '2906099', 180, now() - interval '254330 seconds'),
+  ('96924f2d-dda5-463b-af43-4d3dbd288722', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2337b55e-27e2-497d-94ba-93a0bc0c4d7e', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2337b55e-27e2-497d-94ba-93a0bc0c4d7e/96924f2d-dda5-463b-af43-4d3dbd288722.webm', 1, '3485253', 45, now() - interval '157374 seconds'),
+  ('fb9becd8-27d4-41d8-a695-94641c0bf3e0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2337b55e-27e2-497d-94ba-93a0bc0c4d7e', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2337b55e-27e2-497d-94ba-93a0bc0c4d7e/fb9becd8-27d4-41d8-a695-94641c0bf3e0.webm', 2, '456678', 111, now() - interval '565232 seconds'),
+  ('7f91e8f0-8ab9-4d47-aea6-7d37f6836d9f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2337b55e-27e2-497d-94ba-93a0bc0c4d7e', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2337b55e-27e2-497d-94ba-93a0bc0c4d7e/7f91e8f0-8ab9-4d47-aea6-7d37f6836d9f.webm', 3, '1409606', 88, now() - interval '26389 seconds'),
+  ('c943a62a-7629-4bd7-a7e0-016cea340bb6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2337b55e-27e2-497d-94ba-93a0bc0c4d7e', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/2337b55e-27e2-497d-94ba-93a0bc0c4d7e/c943a62a-7629-4bd7-a7e0-016cea340bb6.webm', 4, '1701855', 154, now() - interval '118373 seconds'),
+  ('c1c102ce-fa34-4c59-bb04-1354347d62d8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '23ecab45-38c6-4d4c-9cb8-94da61c4f2f5', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/23ecab45-38c6-4d4c-9cb8-94da61c4f2f5/c1c102ce-fa34-4c59-bb04-1354347d62d8.webm', 1, '3400607', 134, now() - interval '590730 seconds'),
+  ('4444621c-61df-4b5d-a33b-76a0dd69495d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '23ecab45-38c6-4d4c-9cb8-94da61c4f2f5', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/23ecab45-38c6-4d4c-9cb8-94da61c4f2f5/4444621c-61df-4b5d-a33b-76a0dd69495d.webm', 2, '3361680', 104, now() - interval '605391 seconds'),
+  ('142716b8-1cac-40b7-a8a9-2a6f0051e82c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '252c51aa-0370-436e-9783-a122bb43e623', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/252c51aa-0370-436e-9783-a122bb43e623/142716b8-1cac-40b7-a8a9-2a6f0051e82c.webm', 1, '824896', 76, now() - interval '582479 seconds'),
+  ('b05a789e-239c-454d-be5e-3ccd6523d43b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2b6a0ba0-4235-4049-9b64-ba37409cdac1', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2b6a0ba0-4235-4049-9b64-ba37409cdac1/b05a789e-239c-454d-be5e-3ccd6523d43b.webm', 1, '448901', 150, now() - interval '95246 seconds'),
+  ('d243fe9e-7136-4909-8988-5a9ed5be41fe', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2b6a0ba0-4235-4049-9b64-ba37409cdac1', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2b6a0ba0-4235-4049-9b64-ba37409cdac1/d243fe9e-7136-4909-8988-5a9ed5be41fe.webm', 2, '3810311', 191, now() - interval '143665 seconds'),
+  ('1c252cb8-5f34-4f5c-a8ca-c81e7a00cf2d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2b6a0ba0-4235-4049-9b64-ba37409cdac1', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2b6a0ba0-4235-4049-9b64-ba37409cdac1/1c252cb8-5f34-4f5c-a8ca-c81e7a00cf2d.webm', 3, '2247354', 165, now() - interval '350296 seconds'),
+  ('e55e693a-fba5-4a2f-993f-708ec6c20aed', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2b6a0ba0-4235-4049-9b64-ba37409cdac1', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/2b6a0ba0-4235-4049-9b64-ba37409cdac1/e55e693a-fba5-4a2f-993f-708ec6c20aed.webm', 4, '1634944', 49, now() - interval '46837 seconds'),
+  ('e2959a4a-5100-4c6f-8b19-b06d13259ec6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '309c59cd-cbf2-4f6e-889a-8126617e6e3d', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/309c59cd-cbf2-4f6e-889a-8126617e6e3d/e2959a4a-5100-4c6f-8b19-b06d13259ec6.webm', 1, '1577461', 40, now() - interval '489352 seconds'),
+  ('183c0b7b-8bc4-4119-ae3b-097a35cb22a2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '31ea0040-5f65-4557-8e95-13c02c956ebf', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/31ea0040-5f65-4557-8e95-13c02c956ebf/183c0b7b-8bc4-4119-ae3b-097a35cb22a2.webm', 1, '422983', 84, now() - interval '415209 seconds'),
+  ('7ffd009f-bcf2-4797-aa7c-da811937094d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '31ea0040-5f65-4557-8e95-13c02c956ebf', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/31ea0040-5f65-4557-8e95-13c02c956ebf/7ffd009f-bcf2-4797-aa7c-da811937094d.webm', 2, '3307168', 140, now() - interval '589471 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('fcfe354c-ecee-4a3e-89a5-29a1730a9a7a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9/fcfe354c-ecee-4a3e-89a5-29a1730a9a7a.webm', 3, '1220800', 45, now() - interval '49851 seconds'),
-  ('99d97d52-1af1-4f71-a300-88f7a183e63f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9/99d97d52-1af1-4f71-a300-88f7a183e63f.webm', 4, '3077605', 174, now() - interval '524417 seconds'),
-  ('3d684647-2d56-4256-a2be-934b1c81ce63', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9', 'Vocal guide (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3c75d2f0-7e1e-4bd4-af0e-3a44e479a4b9/3d684647-2d56-4256-a2be-934b1c81ce63.webm', 5, '378620', 105, now() - interval '340737 seconds'),
-  ('d95cf598-15c8-4214-b4f5-55f4a83be872', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3e57e493-c323-450b-968f-7232a20953c9', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/3e57e493-c323-450b-968f-7232a20953c9/d95cf598-15c8-4214-b4f5-55f4a83be872.webm', 1, '3960062', 146, now() - interval '460982 seconds'),
-  ('8d8d4635-a4c2-46cb-adfe-10bbdf72bc0d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fabd74f-f59e-4acf-a41d-5c87439fed4f', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fabd74f-f59e-4acf-a41d-5c87439fed4f/8d8d4635-a4c2-46cb-adfe-10bbdf72bc0d.webm', 1, '2928070', 182, now() - interval '479556 seconds'),
-  ('68376b0c-5dc3-4d86-82f6-6f66cb2068e0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fabd74f-f59e-4acf-a41d-5c87439fed4f', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fabd74f-f59e-4acf-a41d-5c87439fed4f/68376b0c-5dc3-4d86-82f6-6f66cb2068e0.webm', 2, '2697982', 192, now() - interval '427680 seconds'),
-  ('226dfda2-0c0f-4c20-a615-4a55b553aa8f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fabd74f-f59e-4acf-a41d-5c87439fed4f', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fabd74f-f59e-4acf-a41d-5c87439fed4f/226dfda2-0c0f-4c20-a615-4a55b553aa8f.webm', 3, '2844788', 26, now() - interval '115181 seconds'),
-  ('e83fe731-4b32-4fc1-ae99-e3d9e5facb67', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fabd74f-f59e-4acf-a41d-5c87439fed4f', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fabd74f-f59e-4acf-a41d-5c87439fed4f/e83fe731-4b32-4fc1-ae99-e3d9e5facb67.webm', 4, '2390579', 114, now() - interval '100274 seconds'),
-  ('3e011b53-52b5-425c-aec8-a46d9769dd4f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fabd74f-f59e-4acf-a41d-5c87439fed4f', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fabd74f-f59e-4acf-a41d-5c87439fed4f/3e011b53-52b5-425c-aec8-a46d9769dd4f.webm', 5, '884512', 165, now() - interval '470036 seconds'),
-  ('fe301b6e-fd6b-4c0d-ada5-c75b301240f6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3fd208f2-4235-4642-be97-5dcff182b7d6', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3fd208f2-4235-4642-be97-5dcff182b7d6/fe301b6e-fd6b-4c0d-ada5-c75b301240f6.webm', 1, '1724167', 34, now() - interval '59101 seconds'),
-  ('98a535ca-b1cc-497e-ac3f-0baf7f0f48b5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '4222d093-b702-467b-bafd-2184ea22354b', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/4222d093-b702-467b-bafd-2184ea22354b/98a535ca-b1cc-497e-ac3f-0baf7f0f48b5.webm', 1, '2476613', 38, now() - interval '13438 seconds'),
-  ('d46d498e-a04d-4af8-82f1-b33af051ba40', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '4222d093-b702-467b-bafd-2184ea22354b', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/4222d093-b702-467b-bafd-2184ea22354b/d46d498e-a04d-4af8-82f1-b33af051ba40.webm', 2, '1045095', 109, now() - interval '473800 seconds'),
-  ('bd09ef09-b3ff-4e01-acd5-6fad5cbed81e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '4222d093-b702-467b-bafd-2184ea22354b', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/4222d093-b702-467b-bafd-2184ea22354b/bd09ef09-b3ff-4e01-acd5-6fad5cbed81e.webm', 3, '1571765', 150, now() - interval '30806 seconds'),
-  ('8686612e-b176-4f3d-a565-440285325363', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda', 'Full run-through 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda/8686612e-b176-4f3d-a565-440285325363.webm', 1, '3725122', 147, now() - interval '510275 seconds'),
-  ('01a7a69d-68d9-45af-8cc9-46f335754ef6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda', 'Full run-through 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4264eff5-d21d-4f98-b9eb-c7d9d1a1dfda/01a7a69d-68d9-45af-8cc9-46f335754ef6.webm', 2, '2667485', 93, now() - interval '127661 seconds'),
-  ('136f663e-21b5-4687-a6e9-b03f9d19de5b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4279508e-401e-4242-998e-0347fed35b34', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4279508e-401e-4242-998e-0347fed35b34/136f663e-21b5-4687-a6e9-b03f9d19de5b.webm', 1, '1657313', 135, now() - interval '345707 seconds'),
-  ('bac38534-56d2-4d3f-a4f3-e6b67d8bf947', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4279508e-401e-4242-998e-0347fed35b34', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4279508e-401e-4242-998e-0347fed35b34/bac38534-56d2-4d3f-a4f3-e6b67d8bf947.webm', 2, '2098724', 114, now() - interval '449305 seconds'),
-  ('bfa87a4e-1267-4861-88da-3dc06d47d4a1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4279508e-401e-4242-998e-0347fed35b34', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4279508e-401e-4242-998e-0347fed35b34/bfa87a4e-1267-4861-88da-3dc06d47d4a1.webm', 3, '1305268', 69, now() - interval '550686 seconds'),
-  ('6dcf8845-bebc-47d2-a341-90a32acb21be', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4279508e-401e-4242-998e-0347fed35b34', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4279508e-401e-4242-998e-0347fed35b34/6dcf8845-bebc-47d2-a341-90a32acb21be.webm', 4, '2002821', 67, now() - interval '243880 seconds'),
-  ('146d3126-a262-4d99-97c6-6cc03e5d2cf1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4279508e-401e-4242-998e-0347fed35b34', 'Vocal guide (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4279508e-401e-4242-998e-0347fed35b34/146d3126-a262-4d99-97c6-6cc03e5d2cf1.webm', 5, '1298082', 44, now() - interval '585576 seconds'),
-  ('2803d433-4908-4530-94be-b902c9409743', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '475ea880-d487-4585-bb65-850e3acb548c', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/475ea880-d487-4585-bb65-850e3acb548c/2803d433-4908-4530-94be-b902c9409743.wav', 1, '3184091', 31, now() - interval '39496 seconds'),
-  ('d63131c9-18e0-41d6-8c4f-b1237a9546c1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4776bbac-1a59-4a46-8c20-435e748212fd', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4776bbac-1a59-4a46-8c20-435e748212fd/d63131c9-18e0-41d6-8c4f-b1237a9546c1.webm', 1, '1838975', 185, now() - interval '430689 seconds'),
-  ('8b6c3466-c768-4c58-a574-af57cbb8f1eb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4776bbac-1a59-4a46-8c20-435e748212fd', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4776bbac-1a59-4a46-8c20-435e748212fd/8b6c3466-c768-4c58-a574-af57cbb8f1eb.webm', 2, '2654531', 58, now() - interval '611800 seconds'),
-  ('21d17158-a5f6-4e81-9f12-22d813bb18eb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4776bbac-1a59-4a46-8c20-435e748212fd', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4776bbac-1a59-4a46-8c20-435e748212fd/21d17158-a5f6-4e81-9f12-22d813bb18eb.webm', 3, '2768451', 164, now() - interval '592556 seconds'),
-  ('235b2dda-8ac5-4fb5-8bb4-4133874dca08', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4776bbac-1a59-4a46-8c20-435e748212fd', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4776bbac-1a59-4a46-8c20-435e748212fd/235b2dda-8ac5-4fb5-8bb4-4133874dca08.webm', 4, '1257753', 42, now() - interval '392389 seconds'),
-  ('4511dece-6810-42ad-9d44-21e7e865d564', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '479ba299-3a05-4bdd-a672-63c0334a9f63', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/479ba299-3a05-4bdd-a672-63c0334a9f63/4511dece-6810-42ad-9d44-21e7e865d564.webm', 1, '2898503', 171, now() - interval '277935 seconds'),
-  ('9f618a7f-9656-4309-9a33-2b062f04e5ae', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '479ba299-3a05-4bdd-a672-63c0334a9f63', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/479ba299-3a05-4bdd-a672-63c0334a9f63/9f618a7f-9656-4309-9a33-2b062f04e5ae.webm', 2, '684377', 138, now() - interval '85555 seconds'),
-  ('716331e1-3e32-48fc-b79b-b4bafd9b150a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '49eb9846-9636-4c6a-b8ae-55e5790cf0d9', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/49eb9846-9636-4c6a-b8ae-55e5790cf0d9/716331e1-3e32-48fc-b79b-b4bafd9b150a.webm', 1, '1459661', 112, now() - interval '381265 seconds'),
-  ('63bc4e78-208a-44c8-8473-eeabe6c71f57', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '49eb9846-9636-4c6a-b8ae-55e5790cf0d9', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/49eb9846-9636-4c6a-b8ae-55e5790cf0d9/63bc4e78-208a-44c8-8473-eeabe6c71f57.webm', 2, '1336297', 133, now() - interval '171750 seconds'),
-  ('ae2e5373-502a-450b-a9d8-70a481fd4a2f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '49eb9846-9636-4c6a-b8ae-55e5790cf0d9', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/49eb9846-9636-4c6a-b8ae-55e5790cf0d9/ae2e5373-502a-450b-a9d8-70a481fd4a2f.webm', 3, '1172914', 183, now() - interval '352736 seconds'),
-  ('6dc263c8-8333-4a51-b445-e5217d45bd86', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '49eb9846-9636-4c6a-b8ae-55e5790cf0d9', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/49eb9846-9636-4c6a-b8ae-55e5790cf0d9/6dc263c8-8333-4a51-b445-e5217d45bd86.webm', 4, '1857669', 62, now() - interval '389017 seconds'),
-  ('4d7edf8d-e312-4f70-a3ea-ae9f7cfa74a6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '49eb9846-9636-4c6a-b8ae-55e5790cf0d9', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/49eb9846-9636-4c6a-b8ae-55e5790cf0d9/4d7edf8d-e312-4f70-a3ea-ae9f7cfa74a6.webm', 5, '1897078', 164, now() - interval '127345 seconds'),
-  ('94304131-3828-4b5e-9fbd-3dba8e4e236d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '49fe7bbd-6bfa-497b-912e-f75bb701c94e', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/49fe7bbd-6bfa-497b-912e-f75bb701c94e/94304131-3828-4b5e-9fbd-3dba8e4e236d.webm', 1, '3802189', 45, now() - interval '370081 seconds'),
-  ('251dcfd3-278d-4083-b959-0bc78923e41e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '49fe7bbd-6bfa-497b-912e-f75bb701c94e', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/49fe7bbd-6bfa-497b-912e-f75bb701c94e/251dcfd3-278d-4083-b959-0bc78923e41e.webm', 2, '1244148', 174, now() - interval '71041 seconds'),
-  ('96281f08-6d00-4401-8b0f-9ea754685055', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a981803-09dd-4887-a30b-4dbeeac224d1', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a981803-09dd-4887-a30b-4dbeeac224d1/96281f08-6d00-4401-8b0f-9ea754685055.wav', 1, '1777369', 173, now() - interval '119136 seconds'),
-  ('0ecddf64-291d-4ea4-ad00-28218b1264d0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a981803-09dd-4887-a30b-4dbeeac224d1', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a981803-09dd-4887-a30b-4dbeeac224d1/0ecddf64-291d-4ea4-ad00-28218b1264d0.wav', 2, '3699458', 58, now() - interval '78988 seconds'),
-  ('d1266de7-f8df-4d37-a993-e8449b79cda1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50/d1266de7-f8df-4d37-a993-e8449b79cda1.webm', 1, '3526019', 132, now() - interval '335136 seconds'),
-  ('d36395f3-9b96-46a2-841a-ae4123b1fad5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4dee3cb0-5d58-4c29-a0e1-b4c7423b5e50/d36395f3-9b96-46a2-841a-ae4123b1fad5.webm', 2, '1011901', 29, now() - interval '408999 seconds'),
-  ('e55cdce1-a1a6-4a1f-ad09-d6c9ed0efb15', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4e8d152c-56fb-4833-8fa8-41f2851c4355/e55cdce1-a1a6-4a1f-ad09-d6c9ed0efb15.webm', 1, '2070125', 32, now() - interval '237513 seconds'),
-  ('9dff6780-a2bc-4574-bf5a-813ef1c55359', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4e8d152c-56fb-4833-8fa8-41f2851c4355/9dff6780-a2bc-4574-bf5a-813ef1c55359.webm', 2, '788946', 143, now() - interval '218524 seconds'),
-  ('d2b75474-884a-4f4f-be7b-e7e76c9492dd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4e8d152c-56fb-4833-8fa8-41f2851c4355', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4e8d152c-56fb-4833-8fa8-41f2851c4355/d2b75474-884a-4f4f-be7b-e7e76c9492dd.webm', 3, '1013905', 141, now() - interval '77590 seconds'),
-  ('69e05583-c927-4919-b354-b3653662bd6c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '51295686-70d6-4d25-acb7-943911e10833', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/51295686-70d6-4d25-acb7-943911e10833/69e05583-c927-4919-b354-b3653662bd6c.webm', 1, '700186', 149, now() - interval '567339 seconds'),
-  ('ad7ebba9-02b6-48c4-aedb-64f8f3060b0a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '51295686-70d6-4d25-acb7-943911e10833', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/51295686-70d6-4d25-acb7-943911e10833/ad7ebba9-02b6-48c4-aedb-64f8f3060b0a.webm', 2, '2136233', 94, now() - interval '378453 seconds'),
-  ('97a6daeb-df85-4ce6-8f3c-157e565f80bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '51295686-70d6-4d25-acb7-943911e10833', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/51295686-70d6-4d25-acb7-943911e10833/97a6daeb-df85-4ce6-8f3c-157e565f80bb.webm', 3, '2465280', 28, now() - interval '49487 seconds'),
-  ('93bbe41c-e1e7-47d0-8870-efd36cd06639', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '51295686-70d6-4d25-acb7-943911e10833', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/51295686-70d6-4d25-acb7-943911e10833/93bbe41c-e1e7-47d0-8870-efd36cd06639.webm', 4, '1653973', 151, now() - interval '174270 seconds'),
-  ('711c8356-4c28-4959-b96f-3371fe530499', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '51295686-70d6-4d25-acb7-943911e10833', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/51295686-70d6-4d25-acb7-943911e10833/711c8356-4c28-4959-b96f-3371fe530499.webm', 5, '1909608', 146, now() - interval '317999 seconds'),
-  ('28be1e87-a9f2-47da-84ee-4535e34fec4c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5147e181-e2e5-46ec-9bd6-fd53ad36517e', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/5147e181-e2e5-46ec-9bd6-fd53ad36517e/28be1e87-a9f2-47da-84ee-4535e34fec4c.webm', 1, '3033168', 107, now() - interval '411383 seconds'),
-  ('8c747d14-d694-4df4-a402-db3befee84de', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5147e181-e2e5-46ec-9bd6-fd53ad36517e', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/5147e181-e2e5-46ec-9bd6-fd53ad36517e/8c747d14-d694-4df4-a402-db3befee84de.webm', 2, '3485473', 150, now() - interval '285447 seconds'),
-  ('28e1f56c-b553-4f4d-b52c-62f3994d4644', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5147e181-e2e5-46ec-9bd6-fd53ad36517e', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/5147e181-e2e5-46ec-9bd6-fd53ad36517e/28e1f56c-b553-4f4d-b52c-62f3994d4644.webm', 3, '2786134', 53, now() - interval '337232 seconds'),
-  ('c1ac98d2-8aea-4ff9-ac8b-3946766c2f65', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52cbe2a9-eb00-40a0-845b-e648f0fbeb54', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/52cbe2a9-eb00-40a0-845b-e648f0fbeb54/c1ac98d2-8aea-4ff9-ac8b-3946766c2f65.wav', 1, '3104415', 105, now() - interval '76318 seconds');
+  ('f1dcd866-9cf4-4215-8194-9bd3579a3ade', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '31ea0040-5f65-4557-8e95-13c02c956ebf', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/31ea0040-5f65-4557-8e95-13c02c956ebf/f1dcd866-9cf4-4215-8194-9bd3579a3ade.webm', 3, '1751904', 43, now() - interval '227545 seconds'),
+  ('bfb60dd0-f0c8-4187-9025-e7171914945d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '327c8d23-0a16-41fe-af77-85829510ce6f', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/327c8d23-0a16-41fe-af77-85829510ce6f/bfb60dd0-f0c8-4187-9025-e7171914945d.webm', 1, '2840576', 74, now() - interval '539763 seconds'),
+  ('13d286d8-854e-478c-a9a9-34560126e4b7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '34179a95-a530-4f7e-95fd-ca37d99b78ac', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/34179a95-a530-4f7e-95fd-ca37d99b78ac/13d286d8-854e-478c-a9a9-34560126e4b7.webm', 1, '2213884', 31, now() - interval '54923 seconds'),
+  ('7acc4691-5c8a-4559-b30a-d03987bb6ebd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '34c04df2-0ef3-48a7-b47c-ee3f95ed1284', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/34c04df2-0ef3-48a7-b47c-ee3f95ed1284/7acc4691-5c8a-4559-b30a-d03987bb6ebd.webm', 1, '1718270', 54, now() - interval '72068 seconds'),
+  ('d4cacf32-77e8-488e-aaf8-0a0e2d8da731', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '34c04df2-0ef3-48a7-b47c-ee3f95ed1284', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/34c04df2-0ef3-48a7-b47c-ee3f95ed1284/d4cacf32-77e8-488e-aaf8-0a0e2d8da731.webm', 2, '1831237', 129, now() - interval '381162 seconds'),
+  ('56d3902e-700b-4b7f-83dd-b01c73aaef72', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '34c04df2-0ef3-48a7-b47c-ee3f95ed1284', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/34c04df2-0ef3-48a7-b47c-ee3f95ed1284/56d3902e-700b-4b7f-83dd-b01c73aaef72.webm', 3, '1204616', 135, now() - interval '285822 seconds'),
+  ('bd64f346-6ecf-48e4-9afe-76841433437b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '35f71d88-27d7-49ef-acd7-a49996cfec49', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/35f71d88-27d7-49ef-acd7-a49996cfec49/bd64f346-6ecf-48e4-9afe-76841433437b.webm', 1, '1898104', 184, now() - interval '262718 seconds'),
+  ('c4e8c778-16d8-4be1-85d0-19ea13eb645e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '361869ad-f4bf-46ba-acf5-2e191131655f', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/361869ad-f4bf-46ba-acf5-2e191131655f/c4e8c778-16d8-4be1-85d0-19ea13eb645e.webm', 1, '1205640', 56, now() - interval '158538 seconds'),
+  ('ca2bc8cf-dc18-4797-83f2-08416df656a9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '38b4c17e-e5e8-445c-89ef-48efae858ec4', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/38b4c17e-e5e8-445c-89ef-48efae858ec4/ca2bc8cf-dc18-4797-83f2-08416df656a9.webm', 1, '1762673', 135, now() - interval '191963 seconds'),
+  ('d17ee798-8f81-4429-adfd-10043e661d24', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '38b4c17e-e5e8-445c-89ef-48efae858ec4', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/38b4c17e-e5e8-445c-89ef-48efae858ec4/d17ee798-8f81-4429-adfd-10043e661d24.webm', 2, '2420361', 157, now() - interval '219644 seconds'),
+  ('8d1dd07f-8e5c-483a-acfd-bdb4c335805c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3c0d3add-193f-4a81-b1a4-5b320db59fb5', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/3c0d3add-193f-4a81-b1a4-5b320db59fb5/8d1dd07f-8e5c-483a-acfd-bdb4c335805c.webm', 1, '2644218', 67, now() - interval '445878 seconds'),
+  ('0c44d33a-3df5-46b1-8b98-a1552c807a22', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3c0d3add-193f-4a81-b1a4-5b320db59fb5', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/3c0d3add-193f-4a81-b1a4-5b320db59fb5/0c44d33a-3df5-46b1-8b98-a1552c807a22.webm', 2, '3539551', 52, now() - interval '496905 seconds'),
+  ('34f914ba-907a-4e8a-8339-59382a297f2c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3c0d3add-193f-4a81-b1a4-5b320db59fb5', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/3c0d3add-193f-4a81-b1a4-5b320db59fb5/34f914ba-907a-4e8a-8339-59382a297f2c.webm', 3, '3092800', 157, now() - interval '89758 seconds'),
+  ('fe3f13c3-f975-45b0-b269-09858df4cb49', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3c0d3add-193f-4a81-b1a4-5b320db59fb5', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/3c0d3add-193f-4a81-b1a4-5b320db59fb5/fe3f13c3-f975-45b0-b269-09858df4cb49.webm', 4, '342238', 44, now() - interval '209164 seconds'),
+  ('c14281cb-510b-419a-b326-33b00358564a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '3ce585cb-16cf-4277-9784-5d1a203d5081', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/3ce585cb-16cf-4277-9784-5d1a203d5081/c14281cb-510b-419a-b326-33b00358564a.webm', 1, '313240', 189, now() - interval '72834 seconds'),
+  ('6939a14c-f389-4a4e-b8cd-af0e8132e48c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3d818330-6c14-4351-a598-6cc0042e49bc', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3d818330-6c14-4351-a598-6cc0042e49bc/6939a14c-f389-4a4e-b8cd-af0e8132e48c.webm', 1, '1333225', 48, now() - interval '239469 seconds'),
+  ('75cf8dc5-6f04-497a-9997-46a2a3a880c6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3d818330-6c14-4351-a598-6cc0042e49bc', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3d818330-6c14-4351-a598-6cc0042e49bc/75cf8dc5-6f04-497a-9997-46a2a3a880c6.webm', 2, '3846464', 160, now() - interval '518831 seconds'),
+  ('f31521bc-cc85-417c-878f-32d5abed6050', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3d818330-6c14-4351-a598-6cc0042e49bc', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3d818330-6c14-4351-a598-6cc0042e49bc/f31521bc-cc85-417c-878f-32d5abed6050.webm', 3, '946318', 50, now() - interval '134789 seconds'),
+  ('f2e324af-9401-4e0a-9837-11baf26b99c1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3d818330-6c14-4351-a598-6cc0042e49bc', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3d818330-6c14-4351-a598-6cc0042e49bc/f2e324af-9401-4e0a-9837-11baf26b99c1.webm', 4, '2051403', 193, now() - interval '384410 seconds'),
+  ('6e46988d-7e89-49fd-9eea-93e31dfba41d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3d818330-6c14-4351-a598-6cc0042e49bc', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3d818330-6c14-4351-a598-6cc0042e49bc/6e46988d-7e89-49fd-9eea-93e31dfba41d.webm', 5, '430736', 47, now() - interval '63353 seconds'),
+  ('e11d3d5d-f6a2-49e6-bfed-15e741657f57', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3e0c4132-1300-4d20-8f34-57ba23c1b585', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3e0c4132-1300-4d20-8f34-57ba23c1b585/e11d3d5d-f6a2-49e6-bfed-15e741657f57.webm', 1, '739677', 60, now() - interval '456212 seconds'),
+  ('6289bb69-7457-46cc-b9bb-349e0a5c51b1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3f1b6959-863e-4df8-8881-f6b3dccc17c6', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3f1b6959-863e-4df8-8881-f6b3dccc17c6/6289bb69-7457-46cc-b9bb-349e0a5c51b1.wav', 1, '1229349', 65, now() - interval '339177 seconds'),
+  ('ae59b1f5-4a84-4b04-ade5-56fd1216a955', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3f1b6959-863e-4df8-8881-f6b3dccc17c6', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3f1b6959-863e-4df8-8881-f6b3dccc17c6/ae59b1f5-4a84-4b04-ade5-56fd1216a955.wav', 2, '3332786', 185, now() - interval '341645 seconds'),
+  ('54539a10-cc67-4057-a07e-9d202004f52f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3f1b6959-863e-4df8-8881-f6b3dccc17c6', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3f1b6959-863e-4df8-8881-f6b3dccc17c6/54539a10-cc67-4057-a07e-9d202004f52f.wav', 3, '2848925', 45, now() - interval '75150 seconds'),
+  ('89770449-398c-45ec-b786-3ebb8a433253', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3f1b6959-863e-4df8-8881-f6b3dccc17c6', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/3f1b6959-863e-4df8-8881-f6b3dccc17c6/89770449-398c-45ec-b786-3ebb8a433253.wav', 4, '1759275', 54, now() - interval '122627 seconds'),
+  ('44e12b00-ab39-40e2-a4ab-eaa3540f988e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '401beaf8-e876-4f51-a6ac-b489fa1147a3', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/401beaf8-e876-4f51-a6ac-b489fa1147a3/44e12b00-ab39-40e2-a4ab-eaa3540f988e.webm', 1, '1969070', 136, now() - interval '494914 seconds'),
+  ('53a7b4e2-60a4-42d7-a531-8658f5e28d92', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '4272b295-b2ab-4e27-8e80-8262bc54f4f4', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/4272b295-b2ab-4e27-8e80-8262bc54f4f4/53a7b4e2-60a4-42d7-a531-8658f5e28d92.wav', 1, '892858', 31, now() - interval '605113 seconds'),
+  ('28681045-6a06-4aa0-bcd4-b9686cde1312', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '43f3a7a6-4622-4870-a15c-077f5e1c01b0', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/43f3a7a6-4622-4870-a15c-077f5e1c01b0/28681045-6a06-4aa0-bcd4-b9686cde1312.webm', 1, '1744367', 41, now() - interval '165825 seconds'),
+  ('4cf427c4-6f5a-4d50-a740-4336ca507c8f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '463e4507-0673-4587-b46a-469c2b7ad030', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/463e4507-0673-4587-b46a-469c2b7ad030/4cf427c4-6f5a-4d50-a740-4336ca507c8f.webm', 1, '586336', 63, now() - interval '121166 seconds'),
+  ('64199004-4c0b-4b80-97e7-d8568770fff6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '463e4507-0673-4587-b46a-469c2b7ad030', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/463e4507-0673-4587-b46a-469c2b7ad030/64199004-4c0b-4b80-97e7-d8568770fff6.webm', 2, '1190961', 59, now() - interval '88846 seconds'),
+  ('9f905399-f29b-4999-8026-02459cef171e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '48e7e8c8-7b1d-4138-b3a8-be6540d71cd0', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/48e7e8c8-7b1d-4138-b3a8-be6540d71cd0/9f905399-f29b-4999-8026-02459cef171e.webm', 1, '653280', 94, now() - interval '246836 seconds'),
+  ('34886c36-1e0c-4125-8a42-9329f51c5fe6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '496594d9-2450-483a-a7ad-f7a61a8a6766', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/496594d9-2450-483a-a7ad-f7a61a8a6766/34886c36-1e0c-4125-8a42-9329f51c5fe6.webm', 1, '1477378', 27, now() - interval '152215 seconds'),
+  ('49c3d38e-d071-48aa-93e8-a23252b894b1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '496594d9-2450-483a-a7ad-f7a61a8a6766', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/496594d9-2450-483a-a7ad-f7a61a8a6766/49c3d38e-d071-48aa-93e8-a23252b894b1.webm', 2, '428461', 149, now() - interval '504483 seconds'),
+  ('09c443d8-e502-4bb8-96d9-2399e182d165', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '496594d9-2450-483a-a7ad-f7a61a8a6766', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/496594d9-2450-483a-a7ad-f7a61a8a6766/09c443d8-e502-4bb8-96d9-2399e182d165.webm', 3, '3474591', 169, now() - interval '162053 seconds'),
+  ('bd1e6d7b-e650-4077-a230-1304372ff247', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '496594d9-2450-483a-a7ad-f7a61a8a6766', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/496594d9-2450-483a-a7ad-f7a61a8a6766/bd1e6d7b-e650-4077-a230-1304372ff247.webm', 4, '408393', 68, now() - interval '128786 seconds'),
+  ('e5d0747b-876a-4ed3-ab06-deb0d956d56d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '496594d9-2450-483a-a7ad-f7a61a8a6766', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/496594d9-2450-483a-a7ad-f7a61a8a6766/e5d0747b-876a-4ed3-ab06-deb0d956d56d.webm', 5, '262976', 130, now() - interval '330853 seconds'),
+  ('c36f8fb9-8198-409a-b87c-86823eca9ac7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '49d864e8-8082-4eb2-a51d-18e42028af5f', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/49d864e8-8082-4eb2-a51d-18e42028af5f/c36f8fb9-8198-409a-b87c-86823eca9ac7.webm', 1, '426161', 111, now() - interval '413783 seconds'),
+  ('9850c21b-cfc3-441c-98c0-994c795e2d93', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a7d484f-1998-452d-894d-351e17789680', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a7d484f-1998-452d-894d-351e17789680/9850c21b-cfc3-441c-98c0-994c795e2d93.webm', 1, '3286044', 138, now() - interval '506205 seconds'),
+  ('1e62c901-bdd7-45a0-8447-4d02ece3ee58', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a7d484f-1998-452d-894d-351e17789680', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a7d484f-1998-452d-894d-351e17789680/1e62c901-bdd7-45a0-8447-4d02ece3ee58.webm', 2, '2817522', 136, now() - interval '294383 seconds'),
+  ('ed7114f4-53e9-4904-91ce-75c2573d74ff', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a7d484f-1998-452d-894d-351e17789680', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a7d484f-1998-452d-894d-351e17789680/ed7114f4-53e9-4904-91ce-75c2573d74ff.webm', 3, '2160688', 143, now() - interval '541050 seconds'),
+  ('ffb08e23-6ce6-4c31-9484-d11330e7e28a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a7d484f-1998-452d-894d-351e17789680', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a7d484f-1998-452d-894d-351e17789680/ffb08e23-6ce6-4c31-9484-d11330e7e28a.webm', 4, '1519716', 75, now() - interval '340202 seconds'),
+  ('c369f6f2-e664-42f5-964f-a702d92372e8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4a7d484f-1998-452d-894d-351e17789680', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4a7d484f-1998-452d-894d-351e17789680/c369f6f2-e664-42f5-964f-a702d92372e8.webm', 5, '292004', 191, now() - interval '84172 seconds'),
+  ('0a2b9f20-4969-4711-ada6-0dfafe7362fa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '4af5a091-26dd-42ff-955e-f0c8c773817f', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/4af5a091-26dd-42ff-955e-f0c8c773817f/0a2b9f20-4969-4711-ada6-0dfafe7362fa.webm', 1, '714060', 78, now() - interval '296699 seconds'),
+  ('591b82b6-a9f2-4734-92c9-6205780f4a1a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4b8c0879-2813-4807-87c7-44f52d236af4', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4b8c0879-2813-4807-87c7-44f52d236af4/591b82b6-a9f2-4734-92c9-6205780f4a1a.webm', 1, '2399813', 172, now() - interval '468348 seconds'),
+  ('f850d908-45cd-4548-a268-0975c2f26683', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '4bf799b0-bae8-497b-aa0e-ff2400bd00bb', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/4bf799b0-bae8-497b-aa0e-ff2400bd00bb/f850d908-45cd-4548-a268-0975c2f26683.webm', 1, '3191683', 127, now() - interval '401722 seconds'),
+  ('3b9ac6a8-51bc-4858-85b8-141640957da7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '4c21b5b4-37bd-4c8b-a1fa-15a8d9cdb979', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/4c21b5b4-37bd-4c8b-a1fa-15a8d9cdb979/3b9ac6a8-51bc-4858-85b8-141640957da7.webm', 1, '295592', 97, now() - interval '397468 seconds'),
+  ('3d8941c3-b2f9-472c-a0d5-fa6451d3b18e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4c8d3209-2043-4a1c-9c4a-121e639c8ae0', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4c8d3209-2043-4a1c-9c4a-121e639c8ae0/3d8941c3-b2f9-472c-a0d5-fa6451d3b18e.webm', 1, '866031', 64, now() - interval '450599 seconds'),
+  ('68317c1e-859f-4497-b110-31b764f01aec', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '4c9d588f-5b9a-4589-96c0-51a20df29319', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/4c9d588f-5b9a-4589-96c0-51a20df29319/68317c1e-859f-4497-b110-31b764f01aec.webm', 1, '516202', 46, now() - interval '222537 seconds'),
+  ('b9e745a3-d69e-46ac-9866-516859715667', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4d449eb0-1432-4549-a2c0-1ed27e1e8756', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4d449eb0-1432-4549-a2c0-1ed27e1e8756/b9e745a3-d69e-46ac-9866-516859715667.webm', 1, '3541523', 62, now() - interval '222982 seconds'),
+  ('31eadd7d-99b5-4f6a-a6ea-9b49c08ee7f8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4d449eb0-1432-4549-a2c0-1ed27e1e8756', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4d449eb0-1432-4549-a2c0-1ed27e1e8756/31eadd7d-99b5-4f6a-a6ea-9b49c08ee7f8.webm', 2, '3382625', 32, now() - interval '310445 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('a1059810-9cc1-4b8b-8694-af2715197c8a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '53efb010-d0ae-4e7e-b8ac-0f1948808a70', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/53efb010-d0ae-4e7e-b8ac-0f1948808a70/a1059810-9cc1-4b8b-8694-af2715197c8a.webm', 1, '3079356', 103, now() - interval '38752 seconds'),
-  ('8d405a7b-9340-4286-86a5-1ef9080330d5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5663ee1b-17b4-4254-ad9d-110d49df4fcd', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5663ee1b-17b4-4254-ad9d-110d49df4fcd/8d405a7b-9340-4286-86a5-1ef9080330d5.webm', 1, '2134381', 107, now() - interval '578759 seconds'),
-  ('5c728f01-b1df-4c16-b55e-7be1c2499cb2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '56eb264e-210c-4125-999c-9622016ed1b9', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/56eb264e-210c-4125-999c-9622016ed1b9/5c728f01-b1df-4c16-b55e-7be1c2499cb2.webm', 1, '1085097', 112, now() - interval '79770 seconds'),
-  ('28d41031-af2f-4eca-8924-bae3ecb3ae96', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '56eb264e-210c-4125-999c-9622016ed1b9', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/56eb264e-210c-4125-999c-9622016ed1b9/28d41031-af2f-4eca-8924-bae3ecb3ae96.webm', 2, '1621984', 158, now() - interval '76807 seconds'),
-  ('333a3dd7-bbfc-43bd-843b-8eda20a22e73', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '56eb264e-210c-4125-999c-9622016ed1b9', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/56eb264e-210c-4125-999c-9622016ed1b9/333a3dd7-bbfc-43bd-843b-8eda20a22e73.webm', 3, '216611', 27, now() - interval '61190 seconds'),
-  ('c59a8fe5-e728-43b8-a057-64111c2c4db4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '593f81b5-0b32-4094-8373-9f6e934c90d5', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/593f81b5-0b32-4094-8373-9f6e934c90d5/c59a8fe5-e728-43b8-a057-64111c2c4db4.webm', 1, '1451591', 189, now() - interval '249870 seconds'),
-  ('226ba0de-5d0a-4ce0-b5af-5a4099d0e409', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5ae584f4-e34d-4233-8303-211ace3306e2', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5ae584f4-e34d-4233-8303-211ace3306e2/226ba0de-5d0a-4ce0-b5af-5a4099d0e409.webm', 1, '2140536', 29, now() - interval '495114 seconds'),
-  ('1798666d-fa37-45bd-ab0e-397dc874a527', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5ae584f4-e34d-4233-8303-211ace3306e2', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5ae584f4-e34d-4233-8303-211ace3306e2/1798666d-fa37-45bd-ab0e-397dc874a527.webm', 2, '1177282', 187, now() - interval '383290 seconds'),
-  ('9f4e16fc-0ea8-4788-9bf3-a807c1a4d527', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5ae584f4-e34d-4233-8303-211ace3306e2', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5ae584f4-e34d-4233-8303-211ace3306e2/9f4e16fc-0ea8-4788-9bf3-a807c1a4d527.webm', 3, '1775022', 139, now() - interval '372307 seconds'),
-  ('8d3cb04b-ef50-42af-8588-c305b740ce49', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5ae584f4-e34d-4233-8303-211ace3306e2', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5ae584f4-e34d-4233-8303-211ace3306e2/8d3cb04b-ef50-42af-8588-c305b740ce49.webm', 4, '1261139', 133, now() - interval '362814 seconds'),
-  ('5d7c4007-28c2-4b36-a126-c4745b7f0092', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5cbd114f-9609-4232-8250-373e363dbfdd', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/5cbd114f-9609-4232-8250-373e363dbfdd/5d7c4007-28c2-4b36-a126-c4745b7f0092.webm', 1, '2481610', 138, now() - interval '26268 seconds'),
-  ('7087c98a-4050-40b4-a8e1-dee4310745ec', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5d494831-1073-4e9f-8dd0-4e8b875328ab', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/5d494831-1073-4e9f-8dd0-4e8b875328ab/7087c98a-4050-40b4-a8e1-dee4310745ec.webm', 1, '3744757', 84, now() - interval '159663 seconds'),
-  ('d2b656e3-827c-42f4-a602-1d585d7016cc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '60671c5c-00b4-467a-a5c4-c9e170c89d19', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/60671c5c-00b4-467a-a5c4-c9e170c89d19/d2b656e3-827c-42f4-a602-1d585d7016cc.webm', 1, '1089971', 38, now() - interval '206291 seconds'),
-  ('238c07e7-4f1d-4309-8234-082f71e780b4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '60671c5c-00b4-467a-a5c4-c9e170c89d19', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/60671c5c-00b4-467a-a5c4-c9e170c89d19/238c07e7-4f1d-4309-8234-082f71e780b4.webm', 2, '3703529', 127, now() - interval '472573 seconds'),
-  ('4dd6c3bc-6d75-4da4-ba8b-a4dc08a4a57a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '60671c5c-00b4-467a-a5c4-c9e170c89d19', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/60671c5c-00b4-467a-a5c4-c9e170c89d19/4dd6c3bc-6d75-4da4-ba8b-a4dc08a4a57a.webm', 3, '1508227', 124, now() - interval '351129 seconds'),
-  ('9cf04d6f-739c-4e22-aaaa-6896c244ee73', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '60671c5c-00b4-467a-a5c4-c9e170c89d19', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/60671c5c-00b4-467a-a5c4-c9e170c89d19/9cf04d6f-739c-4e22-aaaa-6896c244ee73.webm', 4, '241495', 181, now() - interval '264132 seconds'),
-  ('0590f46b-089a-4161-9610-afef88eb88c4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '60c463b2-41f3-4614-bff5-34d43dca5ce6', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/60c463b2-41f3-4614-bff5-34d43dca5ce6/0590f46b-089a-4161-9610-afef88eb88c4.webm', 1, '3844731', 119, now() - interval '183644 seconds'),
-  ('61f750e0-d633-4e4e-8c06-2391f0757467', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '60c463b2-41f3-4614-bff5-34d43dca5ce6', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/60c463b2-41f3-4614-bff5-34d43dca5ce6/61f750e0-d633-4e4e-8c06-2391f0757467.webm', 2, '718517', 167, now() - interval '136999 seconds'),
-  ('e4d34f14-49af-4db8-a930-917009c3c053', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '60c463b2-41f3-4614-bff5-34d43dca5ce6', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/60c463b2-41f3-4614-bff5-34d43dca5ce6/e4d34f14-49af-4db8-a930-917009c3c053.webm', 3, '3245847', 136, now() - interval '36929 seconds'),
-  ('bbcef2e6-8bda-44d2-a8bf-6d615daab33a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '60c463b2-41f3-4614-bff5-34d43dca5ce6', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/60c463b2-41f3-4614-bff5-34d43dca5ce6/bbcef2e6-8bda-44d2-a8bf-6d615daab33a.webm', 4, '1470339', 163, now() - interval '263675 seconds'),
-  ('6f2fe96d-7d45-4e4a-9d1a-dbe9f4c059e3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62b50fa0-8147-4149-84f1-cc52ba0d58b8', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62b50fa0-8147-4149-84f1-cc52ba0d58b8/6f2fe96d-7d45-4e4a-9d1a-dbe9f4c059e3.webm', 1, '646217', 166, now() - interval '196781 seconds'),
-  ('a941e8ec-23f5-42b2-8de7-cc00665f26c9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62b50fa0-8147-4149-84f1-cc52ba0d58b8', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62b50fa0-8147-4149-84f1-cc52ba0d58b8/a941e8ec-23f5-42b2-8de7-cc00665f26c9.webm', 2, '3617807', 73, now() - interval '165453 seconds'),
-  ('9be5e782-d32f-4626-ba2e-4197822df771', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62b50fa0-8147-4149-84f1-cc52ba0d58b8', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62b50fa0-8147-4149-84f1-cc52ba0d58b8/9be5e782-d32f-4626-ba2e-4197822df771.webm', 3, '1359211', 111, now() - interval '393464 seconds'),
-  ('12cb67fa-88e8-44d6-b302-fef67c0a7916', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '63d21047-05c4-4cbf-b550-25b24e0a75fc', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/63d21047-05c4-4cbf-b550-25b24e0a75fc/12cb67fa-88e8-44d6-b302-fef67c0a7916.webm', 1, '2843960', 133, now() - interval '123188 seconds'),
-  ('bebc5bbb-0e94-4667-8864-82cc86ce2d75', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '63d21047-05c4-4cbf-b550-25b24e0a75fc', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/63d21047-05c4-4cbf-b550-25b24e0a75fc/bebc5bbb-0e94-4667-8864-82cc86ce2d75.webm', 2, '1536029', 88, now() - interval '536817 seconds'),
-  ('dc54e043-a2f6-4aab-8619-93f3c6e8f29e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '63d21047-05c4-4cbf-b550-25b24e0a75fc', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/63d21047-05c4-4cbf-b550-25b24e0a75fc/dc54e043-a2f6-4aab-8619-93f3c6e8f29e.webm', 3, '2660798', 181, now() - interval '460314 seconds'),
-  ('c4c0a418-17c3-4312-802c-d10bb803d4b5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '63d21047-05c4-4cbf-b550-25b24e0a75fc', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/63d21047-05c4-4cbf-b550-25b24e0a75fc/c4c0a418-17c3-4312-802c-d10bb803d4b5.webm', 4, '2229401', 194, now() - interval '251192 seconds'),
-  ('96329828-55db-49ae-bac2-703a40b715fb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6548c2cf-697c-401b-9dea-834923c71ba2', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6548c2cf-697c-401b-9dea-834923c71ba2/96329828-55db-49ae-bac2-703a40b715fb.webm', 1, '2462645', 102, now() - interval '467053 seconds'),
-  ('40e4d8f8-b2d9-4a59-a1b1-c61d5daba3ce', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6548c2cf-697c-401b-9dea-834923c71ba2', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6548c2cf-697c-401b-9dea-834923c71ba2/40e4d8f8-b2d9-4a59-a1b1-c61d5daba3ce.webm', 2, '1108565', 91, now() - interval '270601 seconds'),
-  ('f8ca13dd-2eeb-4ac0-9c3d-0597d007e32e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '66938eb0-d1fb-4969-b892-6bafa3e188f0', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/66938eb0-d1fb-4969-b892-6bafa3e188f0/f8ca13dd-2eeb-4ac0-9c3d-0597d007e32e.webm', 1, '2039769', 64, now() - interval '466064 seconds'),
-  ('010aeab9-03ab-4b35-9f59-902a1289fbf4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '6870d0b0-7993-4524-a808-6df8934a61c8', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/6870d0b0-7993-4524-a808-6df8934a61c8/010aeab9-03ab-4b35-9f59-902a1289fbf4.webm', 1, '2114581', 132, now() - interval '49904 seconds'),
-  ('5ba0b055-2082-482a-809a-8ba8f1f4c5b6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '69af0633-fc1a-41cf-8179-5349fea0f2e7', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/69af0633-fc1a-41cf-8179-5349fea0f2e7/5ba0b055-2082-482a-809a-8ba8f1f4c5b6.webm', 1, '2312971', 57, now() - interval '560857 seconds'),
-  ('7a389215-fdfe-4062-ab5c-09ef9edc8b78', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/69eb24dc-eb3a-457c-bceb-2c6f94b98127/7a389215-fdfe-4062-ab5c-09ef9edc8b78.webm', 1, '2091035', 105, now() - interval '165272 seconds'),
-  ('970098e9-73b5-4330-af87-489cb80d004c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/69eb24dc-eb3a-457c-bceb-2c6f94b98127/970098e9-73b5-4330-af87-489cb80d004c.webm', 2, '3603350', 176, now() - interval '383245 seconds'),
-  ('7a7270df-e747-4502-8f57-b8f7ef2f43a6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/69eb24dc-eb3a-457c-bceb-2c6f94b98127/7a7270df-e747-4502-8f57-b8f7ef2f43a6.webm', 3, '3847697', 35, now() - interval '56582 seconds'),
-  ('f4a5c5b1-7f5d-4246-a6be-e938eb7b8741', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/69eb24dc-eb3a-457c-bceb-2c6f94b98127/f4a5c5b1-7f5d-4246-a6be-e938eb7b8741.webm', 4, '1615787', 55, now() - interval '513543 seconds'),
-  ('28c6d0d0-e814-4a6a-b47e-b7419fa67885', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '69eb24dc-eb3a-457c-bceb-2c6f94b98127', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/69eb24dc-eb3a-457c-bceb-2c6f94b98127/28c6d0d0-e814-4a6a-b47e-b7419fa67885.webm', 5, '325878', 67, now() - interval '577847 seconds'),
-  ('ddfe48b0-8e1f-4909-97e2-e1941b30a610', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6aa05344-0cac-4595-86e2-333a0c3c7ef8', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6aa05344-0cac-4595-86e2-333a0c3c7ef8/ddfe48b0-8e1f-4909-97e2-e1941b30a610.wav', 1, '310753', 77, now() - interval '329616 seconds'),
-  ('539a4f21-0da6-4c94-8d01-f7867ed95222', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6b117e97-cef5-42f5-acaf-4e47b8c1ce33', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6b117e97-cef5-42f5-acaf-4e47b8c1ce33/539a4f21-0da6-4c94-8d01-f7867ed95222.wav', 1, '2814457', 63, now() - interval '376062 seconds'),
-  ('06070c69-711d-445b-9fc0-ca4775f9207c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6b117e97-cef5-42f5-acaf-4e47b8c1ce33', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6b117e97-cef5-42f5-acaf-4e47b8c1ce33/06070c69-711d-445b-9fc0-ca4775f9207c.wav', 2, '2636740', 160, now() - interval '62819 seconds'),
-  ('81b1e4bb-4bb0-425f-95cb-e5cc1c3d0a8e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6b117e97-cef5-42f5-acaf-4e47b8c1ce33', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6b117e97-cef5-42f5-acaf-4e47b8c1ce33/81b1e4bb-4bb0-425f-95cb-e5cc1c3d0a8e.wav', 3, '356275', 188, now() - interval '605111 seconds'),
-  ('ec47ee73-e196-47e5-ab16-a3f2d735cb37', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6b117e97-cef5-42f5-acaf-4e47b8c1ce33', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6b117e97-cef5-42f5-acaf-4e47b8c1ce33/ec47ee73-e196-47e5-ab16-a3f2d735cb37.wav', 4, '1250055', 59, now() - interval '31578 seconds'),
-  ('372484d5-4411-45b7-8e70-293b2cdbec95', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6b117e97-cef5-42f5-acaf-4e47b8c1ce33', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6b117e97-cef5-42f5-acaf-4e47b8c1ce33/372484d5-4411-45b7-8e70-293b2cdbec95.wav', 5, '2390087', 38, now() - interval '385149 seconds'),
-  ('232083d8-2c32-4136-be9f-c0a630249826', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6b781fe2-c66f-4233-8277-0901a685f67a', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6b781fe2-c66f-4233-8277-0901a685f67a/232083d8-2c32-4136-be9f-c0a630249826.webm', 1, '1047416', 36, now() - interval '100206 seconds'),
-  ('a7f4fa21-abdd-4547-a0d2-e7af00fb329f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6b781fe2-c66f-4233-8277-0901a685f67a', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6b781fe2-c66f-4233-8277-0901a685f67a/a7f4fa21-abdd-4547-a0d2-e7af00fb329f.webm', 2, '2685983', 98, now() - interval '594263 seconds'),
-  ('88273e95-e954-4c90-8416-7811fa137ae5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '6c67d1c5-f3b6-4ff2-ba86-174b058f6e3b', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/6c67d1c5-f3b6-4ff2-ba86-174b058f6e3b/88273e95-e954-4c90-8416-7811fa137ae5.webm', 1, '3328911', 71, now() - interval '231980 seconds'),
-  ('9a114257-d343-4a25-bbb8-bcf57e921bc3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0/9a114257-d343-4a25-bbb8-bcf57e921bc3.wav', 1, '2287725', 95, now() - interval '204919 seconds'),
-  ('6f5ccbe4-45c2-4447-ac53-c63c4c8e216c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0/6f5ccbe4-45c2-4447-ac53-c63c4c8e216c.wav', 2, '956143', 190, now() - interval '560060 seconds'),
-  ('9d8997c0-d4ec-471d-86bc-b2c95153472a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0/9d8997c0-d4ec-471d-86bc-b2c95153472a.wav', 3, '2634496', 111, now() - interval '468177 seconds'),
-  ('3263e93a-895c-4dec-978d-00f9813ebef7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6d5643b3-db6a-4e00-ba8b-4c4a2a6354a0/3263e93a-895c-4dec-978d-00f9813ebef7.wav', 4, '1968270', 80, now() - interval '577011 seconds');
+  ('3b6a6b88-5fef-4fcf-99bc-cb305b6ee6c5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4d449eb0-1432-4549-a2c0-1ed27e1e8756', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4d449eb0-1432-4549-a2c0-1ed27e1e8756/3b6a6b88-5fef-4fcf-99bc-cb305b6ee6c5.webm', 3, '1331332', 83, now() - interval '188548 seconds'),
+  ('54bbe224-5c83-45f6-82fd-75ce51a1759a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4d449eb0-1432-4549-a2c0-1ed27e1e8756', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4d449eb0-1432-4549-a2c0-1ed27e1e8756/54bbe224-5c83-45f6-82fd-75ce51a1759a.webm', 4, '1807305', 156, now() - interval '518053 seconds'),
+  ('51b8a074-42c7-4e40-bbd2-bb40e1b1afc4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4d449eb0-1432-4549-a2c0-1ed27e1e8756', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4d449eb0-1432-4549-a2c0-1ed27e1e8756/51b8a074-42c7-4e40-bbd2-bb40e1b1afc4.webm', 5, '3399875', 28, now() - interval '40518 seconds'),
+  ('8da4b051-1a76-4868-b50d-884109a8ee5d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4fc5f288-3b64-4b46-b29b-e6f6f5c19d58', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4fc5f288-3b64-4b46-b29b-e6f6f5c19d58/8da4b051-1a76-4868-b50d-884109a8ee5d.webm', 1, '2401196', 147, now() - interval '17605 seconds'),
+  ('80943f3f-7d8f-46f9-bd8b-0b15cf68a3b8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4fc5f288-3b64-4b46-b29b-e6f6f5c19d58', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/4fc5f288-3b64-4b46-b29b-e6f6f5c19d58/80943f3f-7d8f-46f9-bd8b-0b15cf68a3b8.webm', 2, '238285', 186, now() - interval '264552 seconds'),
+  ('938a42fa-4ea9-4418-a404-b964aee3dd32', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '500abf82-eb5a-400a-86f5-d95a980cd938', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/500abf82-eb5a-400a-86f5-d95a980cd938/938a42fa-4ea9-4418-a404-b964aee3dd32.webm', 1, '1543351', 125, now() - interval '453938 seconds'),
+  ('88c39c26-207a-445e-af94-3c304ae8a3c7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '500abf82-eb5a-400a-86f5-d95a980cd938', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/500abf82-eb5a-400a-86f5-d95a980cd938/88c39c26-207a-445e-af94-3c304ae8a3c7.webm', 2, '885987', 124, now() - interval '53097 seconds'),
+  ('080bf3a2-423d-4532-997e-2bd8ad39ea74', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '500abf82-eb5a-400a-86f5-d95a980cd938', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/500abf82-eb5a-400a-86f5-d95a980cd938/080bf3a2-423d-4532-997e-2bd8ad39ea74.webm', 3, '3555964', 42, now() - interval '235612 seconds'),
+  ('84443863-41bb-4985-952f-c7013eb1d6aa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '54d2c838-3d99-4fcd-8d77-40bc79f7d0c0', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/54d2c838-3d99-4fcd-8d77-40bc79f7d0c0/84443863-41bb-4985-952f-c7013eb1d6aa.webm', 1, '485685', 41, now() - interval '462344 seconds'),
+  ('0fbf8372-9690-4264-a42c-f38612a6d010', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '564824cf-b4b0-4e9e-bd71-4b877667ae5e', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/564824cf-b4b0-4e9e-bd71-4b877667ae5e/0fbf8372-9690-4264-a42c-f38612a6d010.webm', 1, '239257', 183, now() - interval '540779 seconds'),
+  ('4564be8b-1c60-4149-8ae7-939d45a33544', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5814dc63-0b88-4df2-bf7e-25eddca24a92', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5814dc63-0b88-4df2-bf7e-25eddca24a92/4564be8b-1c60-4149-8ae7-939d45a33544.webm', 1, '1214110', 120, now() - interval '399642 seconds'),
+  ('a13c106c-fcc9-4f3e-ac98-1d7af32a194e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5814dc63-0b88-4df2-bf7e-25eddca24a92', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5814dc63-0b88-4df2-bf7e-25eddca24a92/a13c106c-fcc9-4f3e-ac98-1d7af32a194e.webm', 2, '1246024', 113, now() - interval '527847 seconds'),
+  ('3d2a3ee3-e3be-4131-a1a1-f8931ebd88b3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5814dc63-0b88-4df2-bf7e-25eddca24a92', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5814dc63-0b88-4df2-bf7e-25eddca24a92/3d2a3ee3-e3be-4131-a1a1-f8931ebd88b3.webm', 3, '2793139', 43, now() - interval '218167 seconds'),
+  ('831c94a4-0710-4188-86d2-799ed96dd30e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5a4978ef-cd0c-4d67-9592-ff9adf5fe103', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5a4978ef-cd0c-4d67-9592-ff9adf5fe103/831c94a4-0710-4188-86d2-799ed96dd30e.webm', 1, '1952977', 194, now() - interval '528725 seconds'),
+  ('08a6d379-d3c9-4790-b445-4a41af54be09', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5a4978ef-cd0c-4d67-9592-ff9adf5fe103', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5a4978ef-cd0c-4d67-9592-ff9adf5fe103/08a6d379-d3c9-4790-b445-4a41af54be09.webm', 2, '2302513', 56, now() - interval '511551 seconds'),
+  ('432512f6-d3e9-4bac-8535-f9d2a2800c4f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5e2b5865-aaa8-4e69-a6bc-d756f928596e', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5e2b5865-aaa8-4e69-a6bc-d756f928596e/432512f6-d3e9-4bac-8535-f9d2a2800c4f.wav', 1, '585348', 157, now() - interval '379805 seconds'),
+  ('425b7d44-9687-4edc-ac5d-3ecc2dc8c3d9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5e2b5865-aaa8-4e69-a6bc-d756f928596e', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5e2b5865-aaa8-4e69-a6bc-d756f928596e/425b7d44-9687-4edc-ac5d-3ecc2dc8c3d9.wav', 2, '2006097', 113, now() - interval '120635 seconds'),
+  ('13c7f56f-dfa9-48c5-a3ce-d24d98203971', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5e7995bf-d91c-43e2-b774-24fab07839fe', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5e7995bf-d91c-43e2-b774-24fab07839fe/13c7f56f-dfa9-48c5-a3ce-d24d98203971.webm', 1, '1584350', 106, now() - interval '460597 seconds'),
+  ('e75fe672-ee86-49c0-b43b-af5c1160bf91', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5e7995bf-d91c-43e2-b774-24fab07839fe', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5e7995bf-d91c-43e2-b774-24fab07839fe/e75fe672-ee86-49c0-b43b-af5c1160bf91.webm', 2, '3065945', 117, now() - interval '295377 seconds'),
+  ('237f4acd-f42c-46d8-ad47-4a592b6ec4ce', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5e7995bf-d91c-43e2-b774-24fab07839fe', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/5e7995bf-d91c-43e2-b774-24fab07839fe/237f4acd-f42c-46d8-ad47-4a592b6ec4ce.webm', 3, '2074815', 96, now() - interval '232158 seconds'),
+  ('c31ff984-b1c4-416c-ac25-49d71a671de3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '60655334-ace0-4fac-b42b-9312232cef36', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/60655334-ace0-4fac-b42b-9312232cef36/c31ff984-b1c4-416c-ac25-49d71a671de3.webm', 1, '2252042', 175, now() - interval '294596 seconds'),
+  ('3c5db744-ff40-4621-a07f-be30b8b98841', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '60655334-ace0-4fac-b42b-9312232cef36', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/60655334-ace0-4fac-b42b-9312232cef36/3c5db744-ff40-4621-a07f-be30b8b98841.webm', 2, '409157', 185, now() - interval '503816 seconds'),
+  ('297be31f-dc1e-4aab-a65f-55defa3de51d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3/297be31f-dc1e-4aab-a65f-55defa3de51d.webm', 1, '3734195', 79, now() - interval '20230 seconds'),
+  ('7a098221-10d3-4281-9982-a0ce0879d84a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3/7a098221-10d3-4281-9982-a0ce0879d84a.webm', 2, '3453474', 135, now() - interval '299077 seconds'),
+  ('fe9aea38-a810-44b6-9295-3177d645078c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3/fe9aea38-a810-44b6-9295-3177d645078c.webm', 3, '3917066', 60, now() - interval '475022 seconds'),
+  ('8e25ae70-cfa8-4201-8c29-3bb7202bb553', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3/8e25ae70-cfa8-4201-8c29-3bb7202bb553.webm', 4, '2407319', 112, now() - interval '531912 seconds'),
+  ('a600bd12-d906-4353-ab5a-d2e4a4c8ee56', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/61e6d9e6-c18a-4ac7-9d90-5d0389b67dd3/a600bd12-d906-4353-ab5a-d2e4a4c8ee56.webm', 5, '540901', 110, now() - interval '411784 seconds'),
+  ('a3f8ba76-ca83-4581-b23b-1e095ed9d839', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62d411ef-754a-411f-be1c-1e9fdf4ffc15', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62d411ef-754a-411f-be1c-1e9fdf4ffc15/a3f8ba76-ca83-4581-b23b-1e095ed9d839.webm', 1, '2836940', 138, now() - interval '267364 seconds'),
+  ('52be8af8-bcc3-4905-ae26-3cbb96053c30', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62d411ef-754a-411f-be1c-1e9fdf4ffc15', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62d411ef-754a-411f-be1c-1e9fdf4ffc15/52be8af8-bcc3-4905-ae26-3cbb96053c30.webm', 2, '527104', 41, now() - interval '94578 seconds'),
+  ('737e3180-f0b3-4efb-9447-986464396318', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62d411ef-754a-411f-be1c-1e9fdf4ffc15', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62d411ef-754a-411f-be1c-1e9fdf4ffc15/737e3180-f0b3-4efb-9447-986464396318.webm', 3, '580378', 148, now() - interval '197143 seconds'),
+  ('fcbd0bbb-39bd-4fc1-8f60-3e7ebcdd3a49', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '62d411ef-754a-411f-be1c-1e9fdf4ffc15', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/62d411ef-754a-411f-be1c-1e9fdf4ffc15/fcbd0bbb-39bd-4fc1-8f60-3e7ebcdd3a49.webm', 4, '1536816', 92, now() - interval '596020 seconds'),
+  ('f3b826ff-2824-4b3a-be87-8bfb8a0b1793', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6665be0b-05e2-4a2e-82e8-2714f623e515', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6665be0b-05e2-4a2e-82e8-2714f623e515/f3b826ff-2824-4b3a-be87-8bfb8a0b1793.wav', 1, '1937129', 38, now() - interval '70358 seconds'),
+  ('8df715b1-0b63-47d2-bdfd-fbc8c24bbcec', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '688cc255-dbe2-4508-8745-c930dd5c2de0', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/688cc255-dbe2-4508-8745-c930dd5c2de0/8df715b1-0b63-47d2-bdfd-fbc8c24bbcec.webm', 1, '1027241', 114, now() - interval '340940 seconds'),
+  ('2d836295-7279-4779-a856-e3cbcd40e50f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '68d97e82-659e-4d02-8f12-0effebc3f6ec', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/68d97e82-659e-4d02-8f12-0effebc3f6ec/2d836295-7279-4779-a856-e3cbcd40e50f.webm', 1, '2554905', 177, now() - interval '532880 seconds'),
+  ('7c7aea26-1405-4700-a298-2fae434ffd5d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '6b28944c-af09-40bd-af75-ca2f32ad6b55', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/6b28944c-af09-40bd-af75-ca2f32ad6b55/7c7aea26-1405-4700-a298-2fae434ffd5d.webm', 1, '1242700', 169, now() - interval '100755 seconds'),
+  ('903eb6ca-648e-45fc-8886-5fd10c6a56da', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '6e884403-fa12-4e56-a8b3-442f31c3d3bb', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/6e884403-fa12-4e56-a8b3-442f31c3d3bb/903eb6ca-648e-45fc-8886-5fd10c6a56da.webm', 1, '1008177', 51, now() - interval '539100 seconds'),
+  ('c9c88b95-4547-440a-bf24-fc8060e96950', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6ec66bce-b190-4546-995a-c21444ed98c8', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6ec66bce-b190-4546-995a-c21444ed98c8/c9c88b95-4547-440a-bf24-fc8060e96950.webm', 1, '1908902', 184, now() - interval '450959 seconds'),
+  ('6fd44b56-4efd-4e43-9cdd-8d10ec7e9c0e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6ec66bce-b190-4546-995a-c21444ed98c8', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6ec66bce-b190-4546-995a-c21444ed98c8/6fd44b56-4efd-4e43-9cdd-8d10ec7e9c0e.webm', 2, '2578945', 183, now() - interval '419370 seconds'),
+  ('2a2120bf-07b9-4136-9a97-0fab954d780b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6ec66bce-b190-4546-995a-c21444ed98c8', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/6ec66bce-b190-4546-995a-c21444ed98c8/2a2120bf-07b9-4136-9a97-0fab954d780b.webm', 3, '3724262', 154, now() - interval '544967 seconds'),
+  ('0c42c364-dc6d-40c1-aee9-426ae562734d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '6f6019d8-a3e0-49b3-9b67-c7a0b87dae2c', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/6f6019d8-a3e0-49b3-9b67-c7a0b87dae2c/0c42c364-dc6d-40c1-aee9-426ae562734d.webm', 1, '1336893', 78, now() - interval '229932 seconds'),
+  ('2992e286-cf63-4591-8dfa-26c6210be385', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '6f6019d8-a3e0-49b3-9b67-c7a0b87dae2c', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/6f6019d8-a3e0-49b3-9b67-c7a0b87dae2c/2992e286-cf63-4591-8dfa-26c6210be385.webm', 2, '1233232', 155, now() - interval '454049 seconds'),
+  ('a1132c77-90d6-4f7e-97fb-e63004795ab0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73e872dc-a530-4cdf-90b8-9b9786adcbac', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/73e872dc-a530-4cdf-90b8-9b9786adcbac/a1132c77-90d6-4f7e-97fb-e63004795ab0.webm', 1, '391704', 42, now() - interval '272324 seconds'),
+  ('f5f68e6e-6f44-4b71-b1ad-36ef8d49a8ae', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73e872dc-a530-4cdf-90b8-9b9786adcbac', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/73e872dc-a530-4cdf-90b8-9b9786adcbac/f5f68e6e-6f44-4b71-b1ad-36ef8d49a8ae.webm', 2, '1516166', 156, now() - interval '103123 seconds'),
+  ('00de30bd-8b57-42db-a5e6-0c3c725a805c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '73e872dc-a530-4cdf-90b8-9b9786adcbac', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/73e872dc-a530-4cdf-90b8-9b9786adcbac/00de30bd-8b57-42db-a5e6-0c3c725a805c.webm', 3, '2155303', 60, now() - interval '355599 seconds'),
+  ('fe3c4d2a-3e0c-4df2-af1c-d8267f7a5d77', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '76e829cc-a95a-4a66-86a1-15643a4ce3b0', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/76e829cc-a95a-4a66-86a1-15643a4ce3b0/fe3c4d2a-3e0c-4df2-af1c-d8267f7a5d77.webm', 1, '2267907', 39, now() - interval '231568 seconds'),
+  ('a22dc40f-e068-4b28-8467-2d968a234710', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7736e3be-73b9-47bf-82f6-cb2d45df209e', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7736e3be-73b9-47bf-82f6-cb2d45df209e/a22dc40f-e068-4b28-8467-2d968a234710.webm', 1, '3231798', 188, now() - interval '139986 seconds'),
+  ('3101f5e2-8f87-43d0-b1f4-d8df96174b55', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7736e3be-73b9-47bf-82f6-cb2d45df209e', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7736e3be-73b9-47bf-82f6-cb2d45df209e/3101f5e2-8f87-43d0-b1f4-d8df96174b55.webm', 2, '658130', 137, now() - interval '519400 seconds'),
+  ('25931f44-b141-436f-bb83-d5e0a2c6fcf8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7853b03d-27f5-4db5-86e9-1ad840905d50', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7853b03d-27f5-4db5-86e9-1ad840905d50/25931f44-b141-436f-bb83-d5e0a2c6fcf8.webm', 1, '3589257', 59, now() - interval '11417 seconds'),
+  ('d8e13fcc-9315-4723-9f3d-327844684b91', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7853b03d-27f5-4db5-86e9-1ad840905d50', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7853b03d-27f5-4db5-86e9-1ad840905d50/d8e13fcc-9315-4723-9f3d-327844684b91.webm', 2, '2658391', 185, now() - interval '166218 seconds'),
+  ('af67955a-9d39-4020-baa9-bb0195c54a8c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7853b03d-27f5-4db5-86e9-1ad840905d50', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7853b03d-27f5-4db5-86e9-1ad840905d50/af67955a-9d39-4020-baa9-bb0195c54a8c.webm', 3, '1353324', 83, now() - interval '599993 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('b0976ecf-2067-4d35-8db8-417cac23842e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '725aa42a-6b51-47fa-8b7a-18429d3c2fac', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/725aa42a-6b51-47fa-8b7a-18429d3c2fac/b0976ecf-2067-4d35-8db8-417cac23842e.webm', 1, '1584045', 57, now() - interval '225071 seconds'),
-  ('a809bb41-9043-41d6-86b2-55f2bc9bd620', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73884433-a000-4341-89a2-1490866c320f', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/73884433-a000-4341-89a2-1490866c320f/a809bb41-9043-41d6-86b2-55f2bc9bd620.webm', 1, '2472084', 146, now() - interval '485909 seconds'),
-  ('c9f3f048-3e49-426d-b6c6-6518d81bc022', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73884433-a000-4341-89a2-1490866c320f', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/73884433-a000-4341-89a2-1490866c320f/c9f3f048-3e49-426d-b6c6-6518d81bc022.webm', 2, '460288', 131, now() - interval '358644 seconds'),
-  ('101e87b6-3829-4c4a-bb9f-d7e0aafd6358', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73884433-a000-4341-89a2-1490866c320f', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/73884433-a000-4341-89a2-1490866c320f/101e87b6-3829-4c4a-bb9f-d7e0aafd6358.webm', 3, '1345566', 172, now() - interval '182076 seconds'),
-  ('6d474baa-7ee0-40fb-8ae5-32a928bebaef', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73884433-a000-4341-89a2-1490866c320f', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/73884433-a000-4341-89a2-1490866c320f/6d474baa-7ee0-40fb-8ae5-32a928bebaef.webm', 4, '554215', 103, now() - interval '205609 seconds'),
-  ('9568e747-30bc-48ed-9ab6-0921edadff66', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '73884433-a000-4341-89a2-1490866c320f', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/73884433-a000-4341-89a2-1490866c320f/9568e747-30bc-48ed-9ab6-0921edadff66.webm', 5, '1639309', 72, now() - interval '42769 seconds'),
-  ('93f48212-20ec-45a1-a55a-8cb73543570e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '74eb6b8e-3dcc-40e4-9865-ddb4c0720a16', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/74eb6b8e-3dcc-40e4-9865-ddb4c0720a16/93f48212-20ec-45a1-a55a-8cb73543570e.webm', 1, '1616170', 176, now() - interval '367556 seconds'),
-  ('ca372ca5-e9de-43e2-a4eb-64a23a12efff', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '74eb6b8e-3dcc-40e4-9865-ddb4c0720a16', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/74eb6b8e-3dcc-40e4-9865-ddb4c0720a16/ca372ca5-e9de-43e2-a4eb-64a23a12efff.webm', 2, '2635370', 41, now() - interval '110333 seconds'),
-  ('fdb79570-0e10-44a2-817a-519aee557317', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '74eb6b8e-3dcc-40e4-9865-ddb4c0720a16', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/74eb6b8e-3dcc-40e4-9865-ddb4c0720a16/fdb79570-0e10-44a2-817a-519aee557317.webm', 3, '3486809', 190, now() - interval '246013 seconds'),
-  ('c5ad62d5-3c87-468e-bc8f-65aada5fb98f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '780f70c3-145c-494a-b0fd-f4a64bb4104a', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/780f70c3-145c-494a-b0fd-f4a64bb4104a/c5ad62d5-3c87-468e-bc8f-65aada5fb98f.wav', 1, '678488', 58, now() - interval '508729 seconds'),
-  ('8b266c56-121a-490e-8c7f-458e600865a3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '780f70c3-145c-494a-b0fd-f4a64bb4104a', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/780f70c3-145c-494a-b0fd-f4a64bb4104a/8b266c56-121a-490e-8c7f-458e600865a3.wav', 2, '2008106', 53, now() - interval '52958 seconds'),
-  ('8339da0a-d460-427e-a761-5c0d2c70ebfd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '791128f0-14c0-4a1a-a1b3-e68e8d2c24a6', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/791128f0-14c0-4a1a-a1b3-e68e8d2c24a6/8339da0a-d460-427e-a761-5c0d2c70ebfd.webm', 1, '519248', 107, now() - interval '103618 seconds'),
-  ('ee3b668b-c362-48a4-bf0b-9fd3836f4fcc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '79827c68-5470-43a2-b6c2-fb3902324605', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/79827c68-5470-43a2-b6c2-fb3902324605/ee3b668b-c362-48a4-bf0b-9fd3836f4fcc.webm', 1, '1464249', 121, now() - interval '176475 seconds'),
-  ('2197a85b-3245-4b77-8cdb-9fae8abc83ef', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '79b517f3-b88c-479c-8896-9cdd85186b09', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/79b517f3-b88c-479c-8896-9cdd85186b09/2197a85b-3245-4b77-8cdb-9fae8abc83ef.webm', 1, '2467154', 151, now() - interval '14104 seconds'),
-  ('aaf04704-109a-4aef-b96d-8c7b70391154', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '79b517f3-b88c-479c-8896-9cdd85186b09', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/79b517f3-b88c-479c-8896-9cdd85186b09/aaf04704-109a-4aef-b96d-8c7b70391154.webm', 2, '3214407', 27, now() - interval '558492 seconds'),
-  ('0c32e76b-14cd-4b1f-8f4d-5d46832a1a44', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '79b517f3-b88c-479c-8896-9cdd85186b09', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/79b517f3-b88c-479c-8896-9cdd85186b09/0c32e76b-14cd-4b1f-8f4d-5d46832a1a44.webm', 3, '2423657', 140, now() - interval '74633 seconds'),
-  ('ed15ab57-e88a-45db-900f-c6126237fe17', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '79b517f3-b88c-479c-8896-9cdd85186b09', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/79b517f3-b88c-479c-8896-9cdd85186b09/ed15ab57-e88a-45db-900f-c6126237fe17.webm', 4, '3444110', 157, now() - interval '111018 seconds'),
-  ('0669b7a8-b623-4c00-9883-4e4691407711', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7a0c9f36-74a0-4689-8507-e38f25dea8d0', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7a0c9f36-74a0-4689-8507-e38f25dea8d0/0669b7a8-b623-4c00-9883-4e4691407711.wav', 1, '2731342', 77, now() - interval '212403 seconds'),
-  ('2bf4f329-983b-4334-9591-273e0d2d3b11', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7a0c9f36-74a0-4689-8507-e38f25dea8d0', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7a0c9f36-74a0-4689-8507-e38f25dea8d0/2bf4f329-983b-4334-9591-273e0d2d3b11.wav', 2, '2553413', 49, now() - interval '351842 seconds'),
-  ('2daeab42-8204-4398-a9ed-2bc16519a90f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7a491b9b-f671-4bdd-a8af-82095e79daa9', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7a491b9b-f671-4bdd-a8af-82095e79daa9/2daeab42-8204-4398-a9ed-2bc16519a90f.webm', 1, '2966060', 53, now() - interval '299180 seconds'),
-  ('a25e8e2a-c2ce-4668-95bc-20c4d86d3870', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7a491b9b-f671-4bdd-a8af-82095e79daa9', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7a491b9b-f671-4bdd-a8af-82095e79daa9/a25e8e2a-c2ce-4668-95bc-20c4d86d3870.webm', 2, '1781294', 27, now() - interval '566964 seconds'),
-  ('3fffdfb7-2ad7-4725-9a8b-21f881d40d2d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7a491b9b-f671-4bdd-a8af-82095e79daa9', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7a491b9b-f671-4bdd-a8af-82095e79daa9/3fffdfb7-2ad7-4725-9a8b-21f881d40d2d.webm', 3, '464671', 91, now() - interval '285310 seconds'),
-  ('a3e0addd-5ca0-470c-a6dc-73bfe4994161', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e420c06-14a0-46ab-8bd1-71829151b885', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e420c06-14a0-46ab-8bd1-71829151b885/a3e0addd-5ca0-470c-a6dc-73bfe4994161.webm', 1, '2055257', 135, now() - interval '155795 seconds'),
-  ('6d824bca-3257-4a6e-8637-f7c19f28332e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e420c06-14a0-46ab-8bd1-71829151b885', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e420c06-14a0-46ab-8bd1-71829151b885/6d824bca-3257-4a6e-8637-f7c19f28332e.webm', 2, '2730736', 76, now() - interval '87393 seconds'),
-  ('a9233f88-6024-4f1b-953d-ccbced7f0aaf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e420c06-14a0-46ab-8bd1-71829151b885', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e420c06-14a0-46ab-8bd1-71829151b885/a9233f88-6024-4f1b-953d-ccbced7f0aaf.webm', 3, '513811', 87, now() - interval '558658 seconds'),
-  ('37213364-72ed-484a-b369-26ffb3db6a64', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e420c06-14a0-46ab-8bd1-71829151b885', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e420c06-14a0-46ab-8bd1-71829151b885/37213364-72ed-484a-b369-26ffb3db6a64.webm', 4, '2650210', 89, now() - interval '71622 seconds'),
-  ('fd41b824-7fd5-4192-ab82-fe7290a13076', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7e85787a-7c26-42be-8ab5-b38374efaf86', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7e85787a-7c26-42be-8ab5-b38374efaf86/fd41b824-7fd5-4192-ab82-fe7290a13076.webm', 1, '281193', 78, now() - interval '169056 seconds'),
-  ('c44e99f1-ed31-44bf-b281-7c94105fa778', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7e85787a-7c26-42be-8ab5-b38374efaf86', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7e85787a-7c26-42be-8ab5-b38374efaf86/c44e99f1-ed31-44bf-b281-7c94105fa778.webm', 2, '3347171', 169, now() - interval '470517 seconds'),
-  ('4cc9748b-f764-40bf-91c0-2485d0c0120c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7e85787a-7c26-42be-8ab5-b38374efaf86', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7e85787a-7c26-42be-8ab5-b38374efaf86/4cc9748b-f764-40bf-91c0-2485d0c0120c.webm', 3, '2796462', 177, now() - interval '258294 seconds'),
-  ('cfdf4773-6e92-4489-85a6-11464300dbe7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '80989f0b-11e2-4ec1-988c-5ebeaed85283', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/80989f0b-11e2-4ec1-988c-5ebeaed85283/cfdf4773-6e92-4489-85a6-11464300dbe7.webm', 1, '585540', 161, now() - interval '141786 seconds'),
-  ('15f2ed49-e89b-4269-8153-f02c04025738', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '80989f0b-11e2-4ec1-988c-5ebeaed85283', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/80989f0b-11e2-4ec1-988c-5ebeaed85283/15f2ed49-e89b-4269-8153-f02c04025738.webm', 2, '1591989', 131, now() - interval '588294 seconds'),
-  ('cda92e00-cdd1-4341-9058-40e8acee8e6e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '80989f0b-11e2-4ec1-988c-5ebeaed85283', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/80989f0b-11e2-4ec1-988c-5ebeaed85283/cda92e00-cdd1-4341-9058-40e8acee8e6e.webm', 3, '1760269', 67, now() - interval '574951 seconds'),
-  ('430eda9d-1f0e-448a-b6aa-7946a6e71782', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '80989f0b-11e2-4ec1-988c-5ebeaed85283', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/80989f0b-11e2-4ec1-988c-5ebeaed85283/430eda9d-1f0e-448a-b6aa-7946a6e71782.webm', 4, '3000625', 166, now() - interval '484224 seconds'),
-  ('70505f89-3530-4c65-9840-d08ceda53e19', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '80989f0b-11e2-4ec1-988c-5ebeaed85283', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/80989f0b-11e2-4ec1-988c-5ebeaed85283/70505f89-3530-4c65-9840-d08ceda53e19.webm', 5, '1805336', 38, now() - interval '280268 seconds'),
-  ('2ee18b5d-3299-4cab-aa42-258f06e2049a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '822bc443-01c3-4a36-b6b7-58aa0e251bb7', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/822bc443-01c3-4a36-b6b7-58aa0e251bb7/2ee18b5d-3299-4cab-aa42-258f06e2049a.webm', 1, '501046', 86, now() - interval '466691 seconds'),
-  ('efee73be-206b-4efe-bb3f-d602a68b8102', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '822bc443-01c3-4a36-b6b7-58aa0e251bb7', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/822bc443-01c3-4a36-b6b7-58aa0e251bb7/efee73be-206b-4efe-bb3f-d602a68b8102.webm', 2, '286037', 140, now() - interval '276813 seconds'),
-  ('187e97e3-9407-4e6a-8342-bb7bc4045362', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '822bc443-01c3-4a36-b6b7-58aa0e251bb7', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/822bc443-01c3-4a36-b6b7-58aa0e251bb7/187e97e3-9407-4e6a-8342-bb7bc4045362.webm', 3, '2784914', 28, now() - interval '205009 seconds'),
-  ('1716bee8-4b61-4948-8711-13b6d5eb69a1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '822bc443-01c3-4a36-b6b7-58aa0e251bb7', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/822bc443-01c3-4a36-b6b7-58aa0e251bb7/1716bee8-4b61-4948-8711-13b6d5eb69a1.webm', 4, '3687385', 62, now() - interval '408724 seconds'),
-  ('d26fc2cd-9773-4d6d-883e-cf2d4f5d8ba0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84518092-efec-4c94-86d6-17c8676a357f', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84518092-efec-4c94-86d6-17c8676a357f/d26fc2cd-9773-4d6d-883e-cf2d4f5d8ba0.webm', 1, '2059846', 189, now() - interval '227287 seconds'),
-  ('d0ac0d2a-c6af-444a-af69-4b847f84b481', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84a09377-371d-44b8-bc56-14aab4d14d47', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84a09377-371d-44b8-bc56-14aab4d14d47/d0ac0d2a-c6af-444a-af69-4b847f84b481.webm', 1, '3789927', 165, now() - interval '11062 seconds'),
-  ('7e445375-ca50-4e7d-8284-b105d38440a4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f/7e445375-ca50-4e7d-8284-b105d38440a4.webm', 1, '2286256', 63, now() - interval '564608 seconds'),
-  ('20d0eb42-d554-456f-8e6a-0e482eca249d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f/20d0eb42-d554-456f-8e6a-0e482eca249d.webm', 2, '727275', 42, now() - interval '219451 seconds'),
-  ('301b55da-71bc-4629-9e88-00eb6950f01d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f/301b55da-71bc-4629-9e88-00eb6950f01d.webm', 3, '1260986', 138, now() - interval '28584 seconds'),
-  ('f306677c-bf85-42b0-b67a-ccf2e97b384f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f/f306677c-bf85-42b0-b67a-ccf2e97b384f.webm', 4, '1583994', 102, now() - interval '70461 seconds'),
-  ('b0deab85-0259-4385-a36b-0e294287b45e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f', 'Slow practice (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/84f2331c-3fb8-41b7-b8c8-d7fb1b2f985f/b0deab85-0259-4385-a36b-0e294287b45e.webm', 5, '1726091', 177, now() - interval '521474 seconds'),
-  ('4a7f7778-fb07-4b89-9cba-f8cb83e917ee', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '85159134-2065-4090-abcd-e3cf975f889b', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/85159134-2065-4090-abcd-e3cf975f889b/4a7f7778-fb07-4b89-9cba-f8cb83e917ee.webm', 1, '3307608', 54, now() - interval '362951 seconds'),
-  ('fdab4faa-3eca-4a74-a42e-5867765169c9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '85214f42-a48b-4904-a6a1-0465f715636b', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/85214f42-a48b-4904-a6a1-0465f715636b/fdab4faa-3eca-4a74-a42e-5867765169c9.webm', 1, '1105830', 59, now() - interval '135896 seconds'),
-  ('f91d6f9e-0c2d-4c23-8aa2-50a846581825', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '85214f42-a48b-4904-a6a1-0465f715636b', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/85214f42-a48b-4904-a6a1-0465f715636b/f91d6f9e-0c2d-4c23-8aa2-50a846581825.webm', 2, '3350352', 39, now() - interval '273712 seconds'),
-  ('d8d6c2b4-5564-47e4-8271-e69ed36cce3b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '85214f42-a48b-4904-a6a1-0465f715636b', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/85214f42-a48b-4904-a6a1-0465f715636b/d8d6c2b4-5564-47e4-8271-e69ed36cce3b.webm', 3, '831512', 92, now() - interval '380368 seconds'),
-  ('f376ee53-a0dd-4afd-a4b3-22b5fcbd5bab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '891b76e0-61e2-41c2-9677-a404f546932a', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/891b76e0-61e2-41c2-9677-a404f546932a/f376ee53-a0dd-4afd-a4b3-22b5fcbd5bab.wav', 1, '1532607', 179, now() - interval '220828 seconds');
+  ('f9515982-6db0-46eb-919e-e4a69419485a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7853b03d-27f5-4db5-86e9-1ad840905d50', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7853b03d-27f5-4db5-86e9-1ad840905d50/f9515982-6db0-46eb-919e-e4a69419485a.webm', 4, '3719583', 63, now() - interval '322684 seconds'),
+  ('f180a374-b078-4fb7-bf8e-8094dc8aa80d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7853b03d-27f5-4db5-86e9-1ad840905d50', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7853b03d-27f5-4db5-86e9-1ad840905d50/f180a374-b078-4fb7-bf8e-8094dc8aa80d.webm', 5, '624941', 162, now() - interval '356128 seconds'),
+  ('47b85402-12af-448f-b369-e578b6e75cfc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '79b7777a-924c-416f-8257-1e1e6d412413', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/79b7777a-924c-416f-8257-1e1e6d412413/47b85402-12af-448f-b369-e578b6e75cfc.webm', 1, '1867066', 55, now() - interval '302705 seconds'),
+  ('bb4f635b-46ee-4227-b900-abd8bafb3966', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '79b7777a-924c-416f-8257-1e1e6d412413', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/79b7777a-924c-416f-8257-1e1e6d412413/bb4f635b-46ee-4227-b900-abd8bafb3966.webm', 2, '3746142', 172, now() - interval '313321 seconds'),
+  ('5248a179-9e77-4e20-9beb-aef4964f9633', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '79b7777a-924c-416f-8257-1e1e6d412413', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/79b7777a-924c-416f-8257-1e1e6d412413/5248a179-9e77-4e20-9beb-aef4964f9633.webm', 3, '3354076', 151, now() - interval '158054 seconds'),
+  ('d6a56fbe-7616-483b-9d12-4202fcf3b4f6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '79b7777a-924c-416f-8257-1e1e6d412413', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/79b7777a-924c-416f-8257-1e1e6d412413/d6a56fbe-7616-483b-9d12-4202fcf3b4f6.webm', 4, '1051032', 126, now() - interval '349879 seconds'),
+  ('38bd6570-1610-4e12-8275-f1cbda12230c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '79b7777a-924c-416f-8257-1e1e6d412413', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/79b7777a-924c-416f-8257-1e1e6d412413/38bd6570-1610-4e12-8275-f1cbda12230c.webm', 5, '1292121', 159, now() - interval '376415 seconds'),
+  ('f024b82c-70a1-49e8-8728-b8c4753ceed5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a4925a8-903b-4a47-827c-4668a5f28f55', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7a4925a8-903b-4a47-827c-4668a5f28f55/f024b82c-70a1-49e8-8728-b8c4753ceed5.webm', 1, '2980354', 155, now() - interval '601907 seconds'),
+  ('c632a617-b69a-4013-abaa-2eb85590ca99', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a4925a8-903b-4a47-827c-4668a5f28f55', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7a4925a8-903b-4a47-827c-4668a5f28f55/c632a617-b69a-4013-abaa-2eb85590ca99.webm', 2, '3172564', 28, now() - interval '605763 seconds'),
+  ('abde27e6-84bc-465e-8ed1-e9451083574f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a623294-5c32-4d59-918c-0b08251f3306', 'Full run-through 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7a623294-5c32-4d59-918c-0b08251f3306/abde27e6-84bc-465e-8ed1-e9451083574f.webm', 1, '2936454', 155, now() - interval '218178 seconds'),
+  ('ddde501c-d4d3-49df-a377-a76e175b50ea', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a623294-5c32-4d59-918c-0b08251f3306', 'Full run-through 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7a623294-5c32-4d59-918c-0b08251f3306/ddde501c-d4d3-49df-a377-a76e175b50ea.webm', 2, '1401937', 66, now() - interval '552711 seconds'),
+  ('3e4e9f74-39ef-4dd2-9540-afe9541e9505', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7ac6d2a4-1abc-492c-ad2e-a97ecabc1472', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7ac6d2a4-1abc-492c-ad2e-a97ecabc1472/3e4e9f74-39ef-4dd2-9540-afe9541e9505.webm', 1, '3165120', 68, now() - interval '184964 seconds'),
+  ('eb471f43-669b-4ebf-9caf-9145b5b9e5ff', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7af4d9c2-cd2d-4909-a275-a9d2887e92e8', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7af4d9c2-cd2d-4909-a275-a9d2887e92e8/eb471f43-669b-4ebf-9caf-9145b5b9e5ff.webm', 1, '1495276', 70, now() - interval '495700 seconds'),
+  ('3b9d1ba6-9d34-45fe-813d-6b8779b30fb6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7af4d9c2-cd2d-4909-a275-a9d2887e92e8', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7af4d9c2-cd2d-4909-a275-a9d2887e92e8/3b9d1ba6-9d34-45fe-813d-6b8779b30fb6.webm', 2, '3008934', 55, now() - interval '400571 seconds'),
+  ('5d803552-ab17-490a-be5d-b67932ca03d9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7af4d9c2-cd2d-4909-a275-a9d2887e92e8', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7af4d9c2-cd2d-4909-a275-a9d2887e92e8/5d803552-ab17-490a-be5d-b67932ca03d9.webm', 3, '2670568', 124, now() - interval '174048 seconds'),
+  ('c5a1e42e-0288-488f-a850-28ed6dc0438f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '7af4d9c2-cd2d-4909-a275-a9d2887e92e8', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/7af4d9c2-cd2d-4909-a275-a9d2887e92e8/c5a1e42e-0288-488f-a850-28ed6dc0438f.webm', 4, '611680', 107, now() - interval '252420 seconds'),
+  ('e3a51685-987a-4bc9-9427-b757569fc211', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'Rehearsal Take 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7b8bed0f-89fe-4879-bb58-fddd9bb5edbd/e3a51685-987a-4bc9-9427-b757569fc211.webm', 1, '1865854', 26, now() - interval '383946 seconds'),
+  ('0366a1a9-8ff1-43c4-837d-d6e1e25b13ea', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'Rehearsal Take 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7b8bed0f-89fe-4879-bb58-fddd9bb5edbd/0366a1a9-8ff1-43c4-837d-d6e1e25b13ea.webm', 2, '387045', 186, now() - interval '17077 seconds'),
+  ('7b6c7e5c-cc33-468a-82b8-6b473a92895e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'Rehearsal Take 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7b8bed0f-89fe-4879-bb58-fddd9bb5edbd/7b6c7e5c-cc33-468a-82b8-6b473a92895e.webm', 3, '2433931', 166, now() - interval '50015 seconds'),
+  ('7098d525-9449-4741-a2ab-fd077f56788c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'Rehearsal Take 4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7b8bed0f-89fe-4879-bb58-fddd9bb5edbd/7098d525-9449-4741-a2ab-fd077f56788c.webm', 4, '1628343', 48, now() - interval '105639 seconds'),
+  ('b5e7aed0-7bf5-493c-9442-172b1b6f53bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7b8bed0f-89fe-4879-bb58-fddd9bb5edbd', 'Rehearsal Take 5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7b8bed0f-89fe-4879-bb58-fddd9bb5edbd/b5e7aed0-7bf5-493c-9442-172b1b6f53bb.webm', 5, '2526030', 183, now() - interval '131063 seconds'),
+  ('ad133469-9429-4f9a-bfb9-ff0ffb552aa3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7d602ece-2704-4f8d-9ab0-84812520a0f7', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7d602ece-2704-4f8d-9ab0-84812520a0f7/ad133469-9429-4f9a-bfb9-ff0ffb552aa3.webm', 1, '3722859', 119, now() - interval '238405 seconds'),
+  ('6132d472-0400-4372-a210-7f8f5fc56a72', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7d602ece-2704-4f8d-9ab0-84812520a0f7', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7d602ece-2704-4f8d-9ab0-84812520a0f7/6132d472-0400-4372-a210-7f8f5fc56a72.webm', 2, '2084616', 93, now() - interval '452935 seconds'),
+  ('79eb8dfd-286c-4ab8-b6d0-ad93b700ac19', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e720c5c-3cad-42f9-8547-e3df89980fab', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e720c5c-3cad-42f9-8547-e3df89980fab/79eb8dfd-286c-4ab8-b6d0-ad93b700ac19.webm', 1, '1418491', 150, now() - interval '79095 seconds'),
+  ('cb8ea818-93cc-47c1-8d75-64de0657fc8a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e720c5c-3cad-42f9-8547-e3df89980fab', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e720c5c-3cad-42f9-8547-e3df89980fab/cb8ea818-93cc-47c1-8d75-64de0657fc8a.webm', 2, '1030771', 67, now() - interval '164983 seconds'),
+  ('85c77940-e35b-437b-9236-9ccd9d8c1a44', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e720c5c-3cad-42f9-8547-e3df89980fab', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e720c5c-3cad-42f9-8547-e3df89980fab/85c77940-e35b-437b-9236-9ccd9d8c1a44.webm', 3, '3676707', 60, now() - interval '197589 seconds'),
+  ('95804cec-eebc-42dc-a654-3738f6df57d4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7e720c5c-3cad-42f9-8547-e3df89980fab', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7e720c5c-3cad-42f9-8547-e3df89980fab/95804cec-eebc-42dc-a654-3738f6df57d4.webm', 4, '872344', 140, now() - interval '280693 seconds'),
+  ('f3a2b8e8-a4fb-4fa8-b0d9-2384267e5827', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7fb78c0f-e49f-459d-b39b-7d3c1a7fc928', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7fb78c0f-e49f-459d-b39b-7d3c1a7fc928/f3a2b8e8-a4fb-4fa8-b0d9-2384267e5827.webm', 1, '697104', 119, now() - interval '362629 seconds'),
+  ('24dbad7c-fb95-4bbd-9f15-731527c9a482', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7fb78c0f-e49f-459d-b39b-7d3c1a7fc928', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/7fb78c0f-e49f-459d-b39b-7d3c1a7fc928/24dbad7c-fb95-4bbd-9f15-731527c9a482.webm', 2, '1117384', 66, now() - interval '559336 seconds'),
+  ('c196e92e-6e8e-48b2-8f97-3d73a1221342', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '81cbca2c-296b-4c40-945e-5f5b6586140a', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/81cbca2c-296b-4c40-945e-5f5b6586140a/c196e92e-6e8e-48b2-8f97-3d73a1221342.webm', 1, '2062034', 58, now() - interval '68636 seconds'),
+  ('a634fcfd-d83c-4b5e-87df-2cc9f4b8a37f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/a634fcfd-d83c-4b5e-87df-2cc9f4b8a37f.webm', 1, '1949320', 46, now() - interval '304091 seconds'),
+  ('eb8b07b4-db23-47c7-914d-70d77129ac39', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/eb8b07b4-db23-47c7-914d-70d77129ac39.webm', 2, '1056688', 49, now() - interval '289270 seconds'),
+  ('8677f6b8-bd83-4987-a50b-9e13aa3549f3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/8677f6b8-bd83-4987-a50b-9e13aa3549f3.webm', 3, '2188175', 117, now() - interval '488946 seconds'),
+  ('6bf66443-f93f-428a-bf83-e8b45667ae68', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/6bf66443-f93f-428a-bf83-e8b45667ae68.webm', 4, '305868', 133, now() - interval '363301 seconds'),
+  ('f7dc9cd1-28c7-4e85-918e-2cf34f9cf803', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/f7dc9cd1-28c7-4e85-918e-2cf34f9cf803.webm', 5, '3240722', 126, now() - interval '114400 seconds'),
+  ('d798b92e-c619-4c8a-ad5d-7c20d0505098', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/d798b92e-c619-4c8a-ad5d-7c20d0505098.webm', 6, '1770093', 116, now() - interval '115713 seconds'),
+  ('b837bd48-b3b9-4eec-bd26-821577ccd8f5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/b837bd48-b3b9-4eec-bd26-821577ccd8f5.webm', 7, '854124', 44, now() - interval '73339 seconds'),
+  ('0867646d-3d1a-4dcc-8491-ae29be7ffdf5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/0867646d-3d1a-4dcc-8491-ae29be7ffdf5.webm', 8, '3309385', 113, now() - interval '614928 seconds'),
+  ('1685e54e-1043-4bd0-a603-62eb3f8894eb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/1685e54e-1043-4bd0-a603-62eb3f8894eb.webm', 9, '577089', 172, now() - interval '68501 seconds'),
+  ('489dec85-574f-475d-8a80-9885940598c5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 10', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/489dec85-574f-475d-8a80-9885940598c5.webm', 10, '1787430', 112, now() - interval '69033 seconds'),
+  ('81178478-908b-4191-ab54-bbec8e11ad17', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 11', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/81178478-908b-4191-ab54-bbec8e11ad17.webm', 11, '2366308', 178, now() - interval '599671 seconds'),
+  ('e4825a2c-f775-4a34-b1a0-740853d98cfc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '82e4ec5e-1994-4a2e-a104-758bbdf74f3b', 'Practice Session 12', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/82e4ec5e-1994-4a2e-a104-758bbdf74f3b/e4825a2c-f775-4a34-b1a0-740853d98cfc.webm', 12, '1578984', 74, now() - interval '57850 seconds'),
+  ('84e86a81-0758-4373-8409-67a6be47c699', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '850e5863-98ee-46e5-a244-94873f04d45a', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/850e5863-98ee-46e5-a244-94873f04d45a/84e86a81-0758-4373-8409-67a6be47c699.webm', 1, '354556', 49, now() - interval '201398 seconds'),
+  ('a5f5a26a-ccf3-492b-8d0c-a0575869ab86', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8581ca80-dd7f-4d29-bfb7-6b9837c99e1b', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8581ca80-dd7f-4d29-bfb7-6b9837c99e1b/a5f5a26a-ccf3-492b-8d0c-a0575869ab86.webm', 1, '1714441', 133, now() - interval '320421 seconds'),
+  ('77f33cbf-8e7a-4ae8-a5ec-2203bc0b2e88', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8581ca80-dd7f-4d29-bfb7-6b9837c99e1b', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8581ca80-dd7f-4d29-bfb7-6b9837c99e1b/77f33cbf-8e7a-4ae8-a5ec-2203bc0b2e88.webm', 2, '335380', 52, now() - interval '499795 seconds'),
+  ('fc3ef379-29b0-49dc-8a1c-297d93318e6d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8581ca80-dd7f-4d29-bfb7-6b9837c99e1b', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8581ca80-dd7f-4d29-bfb7-6b9837c99e1b/fc3ef379-29b0-49dc-8a1c-297d93318e6d.webm', 3, '630255', 77, now() - interval '324007 seconds'),
+  ('9a93f248-da24-4ddf-a5b6-796e5e35fcf4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '859b2484-c6ab-4e12-a5c1-caf7a1004d86', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/859b2484-c6ab-4e12-a5c1-caf7a1004d86/9a93f248-da24-4ddf-a5b6-796e5e35fcf4.webm', 1, '1818258', 118, now() - interval '22096 seconds'),
+  ('0f987600-32fc-44c6-a49c-505320a4b379', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '859b2484-c6ab-4e12-a5c1-caf7a1004d86', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/859b2484-c6ab-4e12-a5c1-caf7a1004d86/0f987600-32fc-44c6-a49c-505320a4b379.webm', 2, '3474942', 179, now() - interval '519997 seconds'),
+  ('83a02393-f785-49e9-8ef4-16f13a7fbcd2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '859b2484-c6ab-4e12-a5c1-caf7a1004d86', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/859b2484-c6ab-4e12-a5c1-caf7a1004d86/83a02393-f785-49e9-8ef4-16f13a7fbcd2.webm', 3, '1454855', 96, now() - interval '306814 seconds'),
+  ('5709fd4e-0edd-4c57-93bc-3df37f34efed', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8d07a63a-5c18-4fa3-bf58-403b451b3bba', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8d07a63a-5c18-4fa3-bf58-403b451b3bba/5709fd4e-0edd-4c57-93bc-3df37f34efed.wav', 1, '3847928', 157, now() - interval '472092 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('8d812791-412d-4c3f-b411-d0e6ccf6e2fa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '891b76e0-61e2-41c2-9677-a404f546932a', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/891b76e0-61e2-41c2-9677-a404f546932a/8d812791-412d-4c3f-b411-d0e6ccf6e2fa.wav', 2, '3729916', 60, now() - interval '86173 seconds'),
-  ('2af561a3-a146-46b0-b239-4fec8e1793eb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '891b76e0-61e2-41c2-9677-a404f546932a', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/891b76e0-61e2-41c2-9677-a404f546932a/2af561a3-a146-46b0-b239-4fec8e1793eb.wav', 3, '369604', 116, now() - interval '127004 seconds'),
-  ('90847934-a1f7-4fea-941f-571eef4e9c0f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '891b76e0-61e2-41c2-9677-a404f546932a', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/891b76e0-61e2-41c2-9677-a404f546932a/90847934-a1f7-4fea-941f-571eef4e9c0f.wav', 4, '2922359', 50, now() - interval '491065 seconds'),
-  ('62fb4f5c-fb31-4493-b436-a14a8daf31f4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '898b6eb9-b429-42ac-a189-d98464ec7973', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/898b6eb9-b429-42ac-a189-d98464ec7973/62fb4f5c-fb31-4493-b436-a14a8daf31f4.wav', 1, '3190314', 43, now() - interval '404069 seconds'),
-  ('9a70fb7f-dde3-4570-8007-488df992588d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '898b6eb9-b429-42ac-a189-d98464ec7973', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/898b6eb9-b429-42ac-a189-d98464ec7973/9a70fb7f-dde3-4570-8007-488df992588d.wav', 2, '3390459', 157, now() - interval '610273 seconds'),
-  ('f13c9d45-84b8-4df8-a53c-f07673877818', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '898b6eb9-b429-42ac-a189-d98464ec7973', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/898b6eb9-b429-42ac-a189-d98464ec7973/f13c9d45-84b8-4df8-a53c-f07673877818.wav', 3, '275567', 104, now() - interval '539857 seconds'),
-  ('fec56072-8cf4-4113-b08c-c7d8f5ad2f6a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '898b6eb9-b429-42ac-a189-d98464ec7973', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/898b6eb9-b429-42ac-a189-d98464ec7973/fec56072-8cf4-4113-b08c-c7d8f5ad2f6a.wav', 4, '903256', 88, now() - interval '508705 seconds'),
-  ('2209a53c-1c1e-406e-85c3-7c1b31d26256', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8c175728-e81d-4234-b37f-56116c827c14', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8c175728-e81d-4234-b37f-56116c827c14/2209a53c-1c1e-406e-85c3-7c1b31d26256.webm', 1, '2740348', 87, now() - interval '532105 seconds'),
-  ('471a2cf5-c31f-4bcd-b89a-2dbe891ab060', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8c2b8fb2-df66-4b16-a66a-3f2b4336fde4', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8c2b8fb2-df66-4b16-a66a-3f2b4336fde4/471a2cf5-c31f-4bcd-b89a-2dbe891ab060.webm', 1, '3563466', 35, now() - interval '469890 seconds'),
-  ('bd81997b-de33-485a-95e2-d826964dca02', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8c2b8fb2-df66-4b16-a66a-3f2b4336fde4', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8c2b8fb2-df66-4b16-a66a-3f2b4336fde4/bd81997b-de33-485a-95e2-d826964dca02.webm', 2, '2109291', 154, now() - interval '57247 seconds'),
-  ('00230fec-a427-42c0-8cf9-eddac81eddd8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8c2b8fb2-df66-4b16-a66a-3f2b4336fde4', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8c2b8fb2-df66-4b16-a66a-3f2b4336fde4/00230fec-a427-42c0-8cf9-eddac81eddd8.webm', 3, '2011224', 168, now() - interval '381915 seconds'),
-  ('b7484b25-4dc0-4cff-b17d-e4efcd9e1ea9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8c2b8fb2-df66-4b16-a66a-3f2b4336fde4', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8c2b8fb2-df66-4b16-a66a-3f2b4336fde4/b7484b25-4dc0-4cff-b17d-e4efcd9e1ea9.webm', 4, '1184343', 130, now() - interval '227255 seconds'),
-  ('30d552e6-ba5f-45fa-87fe-9e9540e5e79f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc/30d552e6-ba5f-45fa-87fe-9e9540e5e79f.wav', 1, '1416493', 177, now() - interval '330799 seconds'),
-  ('86d45385-9835-4ff8-9684-a60c2b1e4f5e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc/86d45385-9835-4ff8-9684-a60c2b1e4f5e.wav', 2, '3952369', 162, now() - interval '106253 seconds'),
-  ('49f7544f-e286-47a8-9126-ed0e6dd8d86b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8d1e0610-8d11-43f4-a8e6-4a10c7dc00cc/49f7544f-e286-47a8-9126-ed0e6dd8d86b.wav', 3, '1523401', 106, now() - interval '416700 seconds'),
-  ('14bc6b58-8eaf-4e5e-946a-9f08148d5da6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '8e42d6f2-7e45-4e71-900d-e255b25469c3', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/8e42d6f2-7e45-4e71-900d-e255b25469c3/14bc6b58-8eaf-4e5e-946a-9f08148d5da6.webm', 1, '3694697', 134, now() - interval '133057 seconds'),
-  ('a1ab4b02-7137-4e78-86c2-ad0dd52bcb06', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8f0cb3b5-2a60-4d01-b474-2d350222c400', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8f0cb3b5-2a60-4d01-b474-2d350222c400/a1ab4b02-7137-4e78-86c2-ad0dd52bcb06.webm', 1, '947062', 174, now() - interval '228967 seconds'),
-  ('9b28c852-80d4-4488-a88f-2038a46264a8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8f86fd42-c6ad-4cb4-8108-bff2453621ba', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8f86fd42-c6ad-4cb4-8108-bff2453621ba/9b28c852-80d4-4488-a88f-2038a46264a8.webm', 1, '1430563', 73, now() - interval '469052 seconds'),
-  ('7ff2504c-8ddc-4254-9e60-6f123c10c9b2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8fffba10-c9fc-4b44-abaa-879a85badfab', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8fffba10-c9fc-4b44-abaa-879a85badfab/7ff2504c-8ddc-4254-9e60-6f123c10c9b2.webm', 1, '2640035', 98, now() - interval '592699 seconds'),
-  ('c1feca54-57a4-48cf-9d6f-f9e1599009c3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8fffba10-c9fc-4b44-abaa-879a85badfab', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8fffba10-c9fc-4b44-abaa-879a85badfab/c1feca54-57a4-48cf-9d6f-f9e1599009c3.webm', 2, '343740', 148, now() - interval '17735 seconds'),
-  ('9553633c-b81c-4e51-8d42-825349e9f0f9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8fffba10-c9fc-4b44-abaa-879a85badfab', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8fffba10-c9fc-4b44-abaa-879a85badfab/9553633c-b81c-4e51-8d42-825349e9f0f9.webm', 3, '454680', 148, now() - interval '243806 seconds'),
-  ('207e58d8-a601-41ff-a32e-68668a9d1cb7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9235ba6f-0f05-44bf-839f-921285400603', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9235ba6f-0f05-44bf-839f-921285400603/207e58d8-a601-41ff-a32e-68668a9d1cb7.webm', 1, '903028', 135, now() - interval '529168 seconds'),
-  ('f40b8ee5-530e-4d5c-a80d-4f5c8c58c982', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9355a763-04fd-4798-b6ba-3eccaea2b7dd', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9355a763-04fd-4798-b6ba-3eccaea2b7dd/f40b8ee5-530e-4d5c-a80d-4f5c8c58c982.webm', 1, '2387641', 190, now() - interval '281584 seconds'),
-  ('82560758-9641-4276-be2b-7aa91f8a23df', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '94097619-b406-459e-a0c2-809641a8f20f', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/94097619-b406-459e-a0c2-809641a8f20f/82560758-9641-4276-be2b-7aa91f8a23df.webm', 1, '869320', 108, now() - interval '283681 seconds'),
-  ('66943b11-98cc-49a9-a6cc-dc3539d162e5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '94b61c87-58ec-4196-86a0-603bbb887d2e', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/94b61c87-58ec-4196-86a0-603bbb887d2e/66943b11-98cc-49a9-a6cc-dc3539d162e5.webm', 1, '328826', 72, now() - interval '23197 seconds'),
-  ('c3309840-d393-47e6-bcb8-02cbabe903e2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '94b61c87-58ec-4196-86a0-603bbb887d2e', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/94b61c87-58ec-4196-86a0-603bbb887d2e/c3309840-d393-47e6-bcb8-02cbabe903e2.webm', 2, '2842585', 183, now() - interval '27432 seconds'),
-  ('6f51e807-4828-407b-9584-3d42a29e2650', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '94b61c87-58ec-4196-86a0-603bbb887d2e', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/94b61c87-58ec-4196-86a0-603bbb887d2e/6f51e807-4828-407b-9584-3d42a29e2650.webm', 3, '474019', 62, now() - interval '391049 seconds'),
-  ('43294617-de9e-4e92-ad44-13da670d36bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '94b61c87-58ec-4196-86a0-603bbb887d2e', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/94b61c87-58ec-4196-86a0-603bbb887d2e/43294617-de9e-4e92-ad44-13da670d36bb.webm', 4, '3845159', 154, now() - interval '16437 seconds'),
-  ('67613bc4-672b-4c23-ac7a-44134fabbbda', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '94b61c87-58ec-4196-86a0-603bbb887d2e', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/94b61c87-58ec-4196-86a0-603bbb887d2e/67613bc4-672b-4c23-ac7a-44134fabbbda.webm', 5, '339613', 117, now() - interval '193341 seconds'),
-  ('e85302e0-851e-4065-adab-4197af6b912c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9a578798-7e40-4132-95a4-d6d12c73f845', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9a578798-7e40-4132-95a4-d6d12c73f845/e85302e0-851e-4065-adab-4197af6b912c.webm', 1, '2904447', 81, now() - interval '278073 seconds'),
-  ('9cd90f08-cca6-45bd-9662-3ddc12051f71', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9aba864c-3576-4cca-ba28-0b36f7aa36d5', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9aba864c-3576-4cca-ba28-0b36f7aa36d5/9cd90f08-cca6-45bd-9662-3ddc12051f71.webm', 1, '3878800', 179, now() - interval '384698 seconds'),
-  ('06f4c5f5-1b1c-4ac9-b3ed-a135cc516b14', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9aba864c-3576-4cca-ba28-0b36f7aa36d5', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9aba864c-3576-4cca-ba28-0b36f7aa36d5/06f4c5f5-1b1c-4ac9-b3ed-a135cc516b14.webm', 2, '437045', 47, now() - interval '516657 seconds'),
-  ('cb9a8406-c1d5-48f6-98c8-fc4a9ccc019b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9d984027-9327-44c3-972f-25f932b227b9', 'Late Night run 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9d984027-9327-44c3-972f-25f932b227b9/cb9a8406-c1d5-48f6-98c8-fc4a9ccc019b.webm', 1, '2711119', 58, now() - interval '357523 seconds'),
-  ('fd0c9d8f-e357-4954-9204-5edce664f43c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9d984027-9327-44c3-972f-25f932b227b9', 'Late Night run 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9d984027-9327-44c3-972f-25f932b227b9/fd0c9d8f-e357-4954-9204-5edce664f43c.webm', 2, '3732475', 129, now() - interval '569815 seconds'),
-  ('12966543-3c5d-43cd-8ff8-73124d33e66e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9d984027-9327-44c3-972f-25f932b227b9', 'Late Night run 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9d984027-9327-44c3-972f-25f932b227b9/12966543-3c5d-43cd-8ff8-73124d33e66e.webm', 3, '3079678', 144, now() - interval '243377 seconds'),
-  ('f4b3ff45-45b9-4f9e-9e6a-8fa7fc947d28', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9e9a4b53-2d68-4ab2-b87c-807e1606a0a3', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9e9a4b53-2d68-4ab2-b87c-807e1606a0a3/f4b3ff45-45b9-4f9e-9e6a-8fa7fc947d28.webm', 1, '896829', 39, now() - interval '36322 seconds'),
-  ('46c0a473-a031-4125-9007-43a74507f314', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9e9a4b53-2d68-4ab2-b87c-807e1606a0a3', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9e9a4b53-2d68-4ab2-b87c-807e1606a0a3/46c0a473-a031-4125-9007-43a74507f314.webm', 2, '1398509', 121, now() - interval '206973 seconds'),
-  ('3fa64d39-b87a-402b-986a-974293e97be2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9ff9db93-a5d9-4bcb-b745-258f7d27d646', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9ff9db93-a5d9-4bcb-b745-258f7d27d646/3fa64d39-b87a-402b-986a-974293e97be2.webm', 1, '1270727', 44, now() - interval '220431 seconds'),
-  ('7df9d54b-7234-4fe9-85a7-c7c7f3499325', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a088b2c3-41b2-45ec-8dfc-272d57b61247', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a088b2c3-41b2-45ec-8dfc-272d57b61247/7df9d54b-7234-4fe9-85a7-c7c7f3499325.webm', 1, '2725017', 123, now() - interval '97315 seconds'),
-  ('b807467f-986a-4ea7-a43f-b2db95334641', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a088b2c3-41b2-45ec-8dfc-272d57b61247', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a088b2c3-41b2-45ec-8dfc-272d57b61247/b807467f-986a-4ea7-a43f-b2db95334641.webm', 2, '3879822', 127, now() - interval '241910 seconds'),
-  ('c73e275a-d051-4934-88c3-9fef940979b4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a088b2c3-41b2-45ec-8dfc-272d57b61247', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a088b2c3-41b2-45ec-8dfc-272d57b61247/c73e275a-d051-4934-88c3-9fef940979b4.webm', 3, '2944480', 145, now() - interval '571335 seconds'),
-  ('d5b798c8-f8af-49f2-a35a-ec073839bee5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a088b2c3-41b2-45ec-8dfc-272d57b61247', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a088b2c3-41b2-45ec-8dfc-272d57b61247/d5b798c8-f8af-49f2-a35a-ec073839bee5.webm', 4, '1500336', 169, now() - interval '512619 seconds'),
-  ('eccb5512-fc3b-42d0-99d8-a67262739244', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a17e738c-14fe-45ea-afa5-8c1ae30b5f99', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a17e738c-14fe-45ea-afa5-8c1ae30b5f99/eccb5512-fc3b-42d0-99d8-a67262739244.webm', 1, '2683677', 167, now() - interval '104830 seconds'),
-  ('f6d10dcd-c79f-4706-bc30-7f3fd46d9135', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a17e738c-14fe-45ea-afa5-8c1ae30b5f99', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a17e738c-14fe-45ea-afa5-8c1ae30b5f99/f6d10dcd-c79f-4706-bc30-7f3fd46d9135.webm', 2, '795138', 82, now() - interval '450084 seconds'),
-  ('3d30c8b3-c3c0-41ab-b825-6b49aee6b4fb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a17e738c-14fe-45ea-afa5-8c1ae30b5f99', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a17e738c-14fe-45ea-afa5-8c1ae30b5f99/3d30c8b3-c3c0-41ab-b825-6b49aee6b4fb.webm', 3, '3650348', 33, now() - interval '100617 seconds'),
-  ('d5a9a04d-d704-47b8-a723-f7ad31e04ff8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a17e738c-14fe-45ea-afa5-8c1ae30b5f99', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a17e738c-14fe-45ea-afa5-8c1ae30b5f99/d5a9a04d-d704-47b8-a723-f7ad31e04ff8.webm', 4, '2908076', 68, now() - interval '489524 seconds'),
-  ('9cc63d8c-3ca7-4d27-b46b-cf7d4cab25f5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8/9cc63d8c-3ca7-4d27-b46b-cf7d4cab25f5.webm', 1, '1360825', 194, now() - interval '376841 seconds'),
-  ('5cbafe42-a157-4ee8-b848-fcaeed48b77e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8/5cbafe42-a157-4ee8-b848-fcaeed48b77e.webm', 2, '2840977', 134, now() - interval '359883 seconds'),
-  ('84c3914b-d83f-4e01-b5ab-d8eb22c068b7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a4d4c0bd-4b8f-4dfc-85a3-da41c88701b8/84c3914b-d83f-4e01-b5ab-d8eb22c068b7.webm', 3, '2389402', 47, now() - interval '164831 seconds'),
-  ('09198815-8852-4675-9e53-3a57421a02a0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a57234f2-f449-418c-a7f6-724702ee45e0', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a57234f2-f449-418c-a7f6-724702ee45e0/09198815-8852-4675-9e53-3a57421a02a0.webm', 1, '2822525', 65, now() - interval '545119 seconds');
+  ('d47e6e39-22b9-4dd7-8b4a-c5fc37638cf7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8d07a63a-5c18-4fa3-bf58-403b451b3bba', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8d07a63a-5c18-4fa3-bf58-403b451b3bba/d47e6e39-22b9-4dd7-8b4a-c5fc37638cf7.wav', 2, '3542472', 40, now() - interval '430740 seconds'),
+  ('79d1b6fd-1dd4-4787-ac28-9ec10c53ad7d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', '8d07a63a-5c18-4fa3-bf58-403b451b3bba', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/8d07a63a-5c18-4fa3-bf58-403b451b3bba/79d1b6fd-1dd4-4787-ac28-9ec10c53ad7d.wav', 3, '1497761', 192, now() - interval '458678 seconds'),
+  ('d3ed1822-aec0-44a2-bb66-1d9603212d99', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8eb2318b-00a4-479a-8475-2cfd1db20ca2', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8eb2318b-00a4-479a-8475-2cfd1db20ca2/d3ed1822-aec0-44a2-bb66-1d9603212d99.webm', 1, '936250', 44, now() - interval '458335 seconds'),
+  ('d4bbca49-3400-4760-bd4b-a63fc8a51b61', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '8eb2318b-00a4-479a-8475-2cfd1db20ca2', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/8eb2318b-00a4-479a-8475-2cfd1db20ca2/d4bbca49-3400-4760-bd4b-a63fc8a51b61.webm', 2, '2299507', 158, now() - interval '50096 seconds'),
+  ('dc10af38-6a1a-4763-973b-ebf317990652', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9091d073-e7c5-4c7b-b06c-fc9a3f641989', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9091d073-e7c5-4c7b-b06c-fc9a3f641989/dc10af38-6a1a-4763-973b-ebf317990652.webm', 1, '1783685', 157, now() - interval '389760 seconds'),
+  ('3506e271-6501-46d9-9c1b-cc705a74f499', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9091d073-e7c5-4c7b-b06c-fc9a3f641989', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9091d073-e7c5-4c7b-b06c-fc9a3f641989/3506e271-6501-46d9-9c1b-cc705a74f499.webm', 2, '2858186', 138, now() - interval '146336 seconds'),
+  ('c5b3a2d9-d6a9-4f3a-9058-6d324749a0ec', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9091d073-e7c5-4c7b-b06c-fc9a3f641989', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9091d073-e7c5-4c7b-b06c-fc9a3f641989/c5b3a2d9-d6a9-4f3a-9058-6d324749a0ec.webm', 3, '2606903', 83, now() - interval '225984 seconds'),
+  ('339bf807-afe6-456c-9714-413e6766c4a9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9091d073-e7c5-4c7b-b06c-fc9a3f641989', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9091d073-e7c5-4c7b-b06c-fc9a3f641989/339bf807-afe6-456c-9714-413e6766c4a9.webm', 4, '3711489', 156, now() - interval '216805 seconds'),
+  ('b5658051-90f4-45f9-91d8-cae08f907132', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9091d073-e7c5-4c7b-b06c-fc9a3f641989', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9091d073-e7c5-4c7b-b06c-fc9a3f641989/b5658051-90f4-45f9-91d8-cae08f907132.webm', 5, '348357', 169, now() - interval '613677 seconds'),
+  ('97c1f138-8b4b-4250-9532-2824c2035534', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '960977b7-955b-4165-ae27-117ec7735d77', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/960977b7-955b-4165-ae27-117ec7735d77/97c1f138-8b4b-4250-9532-2824c2035534.wav', 1, '1080360', 44, now() - interval '211112 seconds'),
+  ('a81e0bc9-ab50-40f9-8f77-828f5c76bd8f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '960977b7-955b-4165-ae27-117ec7735d77', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/960977b7-955b-4165-ae27-117ec7735d77/a81e0bc9-ab50-40f9-8f77-828f5c76bd8f.wav', 2, '1323841', 99, now() - interval '368830 seconds'),
+  ('ad6a1f2e-ed64-4764-bd38-38310d9d9bac', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '969aa310-f2e6-486f-81e2-a41f829c99cc', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/969aa310-f2e6-486f-81e2-a41f829c99cc/ad6a1f2e-ed64-4764-bd38-38310d9d9bac.webm', 1, '3653068', 135, now() - interval '183562 seconds'),
+  ('01b3c256-9f4a-42c1-8a8c-6e8a2f0f6c2c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '988bfa54-345c-4824-94a5-d0ab5b6c09e0', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/988bfa54-345c-4824-94a5-d0ab5b6c09e0/01b3c256-9f4a-42c1-8a8c-6e8a2f0f6c2c.webm', 1, '725036', 183, now() - interval '16696 seconds'),
+  ('92d8cbbc-4bc2-4119-9cb0-04b7e78f30f2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '988f55e9-59e9-4256-9a83-68c61bc1fa6f', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/988f55e9-59e9-4256-9a83-68c61bc1fa6f/92d8cbbc-4bc2-4119-9cb0-04b7e78f30f2.webm', 1, '224270', 63, now() - interval '34399 seconds'),
+  ('c9222edd-d5a3-436f-877a-66138dd1919f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '988f55e9-59e9-4256-9a83-68c61bc1fa6f', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/988f55e9-59e9-4256-9a83-68c61bc1fa6f/c9222edd-d5a3-436f-877a-66138dd1919f.webm', 2, '1451370', 28, now() - interval '438358 seconds'),
+  ('f355a919-bded-4a2e-ac2a-78b7099a9b81', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '988f55e9-59e9-4256-9a83-68c61bc1fa6f', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/988f55e9-59e9-4256-9a83-68c61bc1fa6f/f355a919-bded-4a2e-ac2a-78b7099a9b81.webm', 3, '1078933', 123, now() - interval '220308 seconds'),
+  ('3e85210a-3b99-4566-842c-2a13c3d417d1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '988f55e9-59e9-4256-9a83-68c61bc1fa6f', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/988f55e9-59e9-4256-9a83-68c61bc1fa6f/3e85210a-3b99-4566-842c-2a13c3d417d1.webm', 4, '2929455', 95, now() - interval '206756 seconds'),
+  ('acf561e7-e749-4a3d-902e-a4c61e52421f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '990ea21b-4931-4595-9b99-dd254281fb84', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/990ea21b-4931-4595-9b99-dd254281fb84/acf561e7-e749-4a3d-902e-a4c61e52421f.wav', 1, '859292', 107, now() - interval '485509 seconds'),
+  ('ecc7209c-aed4-48b9-8e53-604aec7532ca', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '990ea21b-4931-4595-9b99-dd254281fb84', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/990ea21b-4931-4595-9b99-dd254281fb84/ecc7209c-aed4-48b9-8e53-604aec7532ca.wav', 2, '537883', 160, now() - interval '459463 seconds'),
+  ('f5585bf3-c7f7-4976-854b-589893d16deb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9933b5c6-74e0-4bf8-a005-31cca1ffabb0', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9933b5c6-74e0-4bf8-a005-31cca1ffabb0/f5585bf3-c7f7-4976-854b-589893d16deb.webm', 1, '3638986', 88, now() - interval '478191 seconds'),
+  ('393bb8f2-06b6-4a42-ad02-564ef8f4fc14', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9933b5c6-74e0-4bf8-a005-31cca1ffabb0', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9933b5c6-74e0-4bf8-a005-31cca1ffabb0/393bb8f2-06b6-4a42-ad02-564ef8f4fc14.webm', 2, '2210760', 172, now() - interval '552880 seconds'),
+  ('bc5f8391-ea2c-4fc8-998b-950b2c5c2ba2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9a12c919-7152-45d1-9019-187ba094196b', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9a12c919-7152-45d1-9019-187ba094196b/bc5f8391-ea2c-4fc8-998b-950b2c5c2ba2.webm', 1, '1647832', 164, now() - interval '232470 seconds'),
+  ('5e9c7390-c9ec-4199-8805-7906eb1ba9ef', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9a12c919-7152-45d1-9019-187ba094196b', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9a12c919-7152-45d1-9019-187ba094196b/5e9c7390-c9ec-4199-8805-7906eb1ba9ef.webm', 2, '3799233', 171, now() - interval '543102 seconds'),
+  ('d3160da9-a73f-4fe4-960e-64b9be17eb61', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9a12c919-7152-45d1-9019-187ba094196b', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9a12c919-7152-45d1-9019-187ba094196b/d3160da9-a73f-4fe4-960e-64b9be17eb61.webm', 3, '2825149', 28, now() - interval '513613 seconds'),
+  ('27042847-b8cc-45bb-848d-b903671ebe82', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9a12c919-7152-45d1-9019-187ba094196b', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9a12c919-7152-45d1-9019-187ba094196b/27042847-b8cc-45bb-848d-b903671ebe82.webm', 4, '1267038', 193, now() - interval '280873 seconds'),
+  ('5ab80801-c1fb-4fbe-ac06-7931a0789194', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9abd9a78-7ee4-422d-9040-955422ffa152', 'Tempo check 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9abd9a78-7ee4-422d-9040-955422ffa152/5ab80801-c1fb-4fbe-ac06-7931a0789194.webm', 1, '3406020', 76, now() - interval '297496 seconds'),
+  ('fe2b2ff2-1307-40fd-b679-4de1730e3234', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9abd9a78-7ee4-422d-9040-955422ffa152', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9abd9a78-7ee4-422d-9040-955422ffa152/fe2b2ff2-1307-40fd-b679-4de1730e3234.wav', 1, '2883800', 87, now() - interval '76041 seconds'),
+  ('cf0023e4-00ed-40f4-891c-15d993d5d919', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9abd9a78-7ee4-422d-9040-955422ffa152', 'Tempo check 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9abd9a78-7ee4-422d-9040-955422ffa152/cf0023e4-00ed-40f4-891c-15d993d5d919.webm', 2, '3634458', 188, now() - interval '368906 seconds'),
+  ('26c07dc2-41cc-46dd-ae6d-1b1bee5c36b1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', '9bd1b7f7-7156-436b-87ab-64fdabf173f2', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/9bd1b7f7-7156-436b-87ab-64fdabf173f2/26c07dc2-41cc-46dd-ae6d-1b1bee5c36b1.webm', 1, '2238732', 67, now() - interval '251977 seconds'),
+  ('779e6f90-d2c1-4a55-9f7a-7eeb9ad34e16', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9ca75552-7041-493f-881d-1f33f7dc2951', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9ca75552-7041-493f-881d-1f33f7dc2951/779e6f90-d2c1-4a55-9f7a-7eeb9ad34e16.webm', 1, '218294', 124, now() - interval '411005 seconds'),
+  ('081ff123-cf96-4753-aa60-eddd24eab24d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9ca75552-7041-493f-881d-1f33f7dc2951', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9ca75552-7041-493f-881d-1f33f7dc2951/081ff123-cf96-4753-aa60-eddd24eab24d.webm', 2, '3759679', 101, now() - interval '552709 seconds'),
+  ('8f49bfac-0733-499e-af3f-66ee919a1825', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9ca75552-7041-493f-881d-1f33f7dc2951', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9ca75552-7041-493f-881d-1f33f7dc2951/8f49bfac-0733-499e-af3f-66ee919a1825.webm', 3, '3172000', 74, now() - interval '284062 seconds'),
+  ('b98ef30b-1661-485b-ba41-b221656878c0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9ca75552-7041-493f-881d-1f33f7dc2951', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/9ca75552-7041-493f-881d-1f33f7dc2951/b98ef30b-1661-485b-ba41-b221656878c0.webm', 4, '1494733', 59, now() - interval '108589 seconds'),
+  ('c64813b8-4261-496e-93e2-20223dffe074', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9d21770c-cb76-46df-974b-cf6358aad501', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9d21770c-cb76-46df-974b-cf6358aad501/c64813b8-4261-496e-93e2-20223dffe074.webm', 1, '3303695', 54, now() - interval '388124 seconds'),
+  ('249cfac9-4b02-4da7-9503-77df8e243c03', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9d21770c-cb76-46df-974b-cf6358aad501', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9d21770c-cb76-46df-974b-cf6358aad501/249cfac9-4b02-4da7-9503-77df8e243c03.webm', 2, '840218', 58, now() - interval '496717 seconds'),
+  ('63becc4b-3c0c-4879-beb5-5c44becea572', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9d21770c-cb76-46df-974b-cf6358aad501', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/9d21770c-cb76-46df-974b-cf6358aad501/63becc4b-3c0c-4879-beb5-5c44becea572.webm', 3, '2097438', 46, now() - interval '115296 seconds'),
+  ('123cce03-01c6-4486-a107-95d2230854bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a0abcdc2-71df-4a3a-a7b4-95effada300b', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a0abcdc2-71df-4a3a-a7b4-95effada300b/123cce03-01c6-4486-a107-95d2230854bb.webm', 1, '618580', 137, now() - interval '437933 seconds'),
+  ('afd509a3-0667-4ad6-9505-1cbddc88467e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a0abcdc2-71df-4a3a-a7b4-95effada300b', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a0abcdc2-71df-4a3a-a7b4-95effada300b/afd509a3-0667-4ad6-9505-1cbddc88467e.webm', 2, '2285036', 115, now() - interval '365652 seconds'),
+  ('f5cf32c1-3369-41eb-b3dc-21c90f4e0b99', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a0abcdc2-71df-4a3a-a7b4-95effada300b', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a0abcdc2-71df-4a3a-a7b4-95effada300b/f5cf32c1-3369-41eb-b3dc-21c90f4e0b99.webm', 3, '2936067', 129, now() - interval '52880 seconds'),
+  ('95a5e69d-cf16-439f-9f6c-222bf555053c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a0abcdc2-71df-4a3a-a7b4-95effada300b', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a0abcdc2-71df-4a3a-a7b4-95effada300b/95a5e69d-cf16-439f-9f6c-222bf555053c.webm', 4, '3202171', 48, now() - interval '610009 seconds'),
+  ('ea4beae4-0f2b-4fe3-b822-fc9707e0b26a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a353641e-5af2-4ce0-a9e0-88716613c044', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/a353641e-5af2-4ce0-a9e0-88716613c044/ea4beae4-0f2b-4fe3-b822-fc9707e0b26a.webm', 1, '892350', 100, now() - interval '412442 seconds'),
+  ('e186b405-a584-401a-81e0-16d8a84e310c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a5ba12f1-8f36-48f7-bdf4-69058c703534', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/a5ba12f1-8f36-48f7-bdf4-69058c703534/e186b405-a584-401a-81e0-16d8a84e310c.wav', 1, '971298', 67, now() - interval '87934 seconds'),
+  ('3b05a2c4-b8af-42f8-85fe-5e9542cb82fa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a5ba12f1-8f36-48f7-bdf4-69058c703534', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/a5ba12f1-8f36-48f7-bdf4-69058c703534/3b05a2c4-b8af-42f8-85fe-5e9542cb82fa.wav', 2, '2866155', 49, now() - interval '264967 seconds'),
+  ('f9d209c6-e8b0-410b-9bb4-5fd379028a62', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a5ba12f1-8f36-48f7-bdf4-69058c703534', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/a5ba12f1-8f36-48f7-bdf4-69058c703534/f9d209c6-e8b0-410b-9bb4-5fd379028a62.wav', 3, '3492558', 147, now() - interval '367080 seconds'),
+  ('1e189734-e98a-4b3f-a2e4-a9467d1e3615', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'a5ba12f1-8f36-48f7-bdf4-69058c703534', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/a5ba12f1-8f36-48f7-bdf4-69058c703534/1e189734-e98a-4b3f-a2e4-a9467d1e3615.wav', 4, '3492588', 27, now() - interval '269000 seconds'),
+  ('e9036723-1675-4fd4-8a53-bb75b78ee214', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'a808399a-cd30-4c39-a65d-14ed87ba74bf', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/a808399a-cd30-4c39-a65d-14ed87ba74bf/e9036723-1675-4fd4-8a53-bb75b78ee214.webm', 1, '283969', 160, now() - interval '473694 seconds'),
+  ('c9196b0b-de5e-4888-898c-15bb3ee54c4b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a8353ee7-74d9-4079-bbd5-c221dd702afd/c9196b0b-de5e-4888-898c-15bb3ee54c4b.webm', 1, '3442486', 88, now() - interval '212712 seconds'),
+  ('a0de0346-1b93-4c90-86af-87ddc1fe0d42', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a8353ee7-74d9-4079-bbd5-c221dd702afd/a0de0346-1b93-4c90-86af-87ddc1fe0d42.webm', 2, '3799515', 127, now() - interval '586718 seconds'),
+  ('5939c94e-fa64-47a5-b306-2995b951227a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a8353ee7-74d9-4079-bbd5-c221dd702afd/5939c94e-fa64-47a5-b306-2995b951227a.webm', 3, '1560368', 169, now() - interval '113904 seconds'),
+  ('82bde229-64a4-40ef-9bd6-a23771937a64', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a8353ee7-74d9-4079-bbd5-c221dd702afd/82bde229-64a4-40ef-9bd6-a23771937a64.webm', 4, '2134382', 151, now() - interval '602259 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('0a126a1c-546b-4294-a2be-1698876546b0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a57234f2-f449-418c-a7f6-724702ee45e0', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a57234f2-f449-418c-a7f6-724702ee45e0/0a126a1c-546b-4294-a2be-1698876546b0.webm', 2, '1187846', 57, now() - interval '603999 seconds'),
-  ('51614d97-10df-4855-b74a-c5190d577f64', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a57234f2-f449-418c-a7f6-724702ee45e0', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a57234f2-f449-418c-a7f6-724702ee45e0/51614d97-10df-4855-b74a-c5190d577f64.webm', 3, '3025521', 84, now() - interval '405818 seconds'),
-  ('3cf5c77e-2aaf-4354-9a93-7d6a8d7e7fa7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a57234f2-f449-418c-a7f6-724702ee45e0', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a57234f2-f449-418c-a7f6-724702ee45e0/3cf5c77e-2aaf-4354-9a93-7d6a8d7e7fa7.webm', 4, '2711212', 52, now() - interval '541800 seconds'),
-  ('2534c7a9-3467-47e1-8340-3042d8a97169', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 'Rehearsal Take 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb/2534c7a9-3467-47e1-8340-3042d8a97169.webm', 1, '3273720', 63, now() - interval '132176 seconds'),
-  ('aeb37c9c-e1bf-4da4-a40d-5829c729483b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 'Rehearsal Take 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb/aeb37c9c-e1bf-4da4-a40d-5829c729483b.webm', 2, '2369484', 156, now() - interval '489151 seconds'),
-  ('4e51942f-a6f6-4bfe-99b4-5603c51f370e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 'Rehearsal Take 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb/4e51942f-a6f6-4bfe-99b4-5603c51f370e.webm', 3, '3561743', 134, now() - interval '203844 seconds'),
-  ('5f301103-ec4b-4351-86c1-867faae12bcf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 'Rehearsal Take 4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb/5f301103-ec4b-4351-86c1-867faae12bcf.webm', 4, '2304051', 42, now() - interval '344836 seconds'),
-  ('b91ef9a3-063d-4678-a214-65fc05f23809', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb', 'Rehearsal Take 5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a6c2bea4-ef98-4eb9-bfbd-a7e8ab761fbb/b91ef9a3-063d-4678-a214-65fc05f23809.webm', 5, '3303363', 149, now() - interval '36864 seconds'),
-  ('627fd199-f6fd-4499-aae1-58c9e9463cd3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a87cb758-2480-43dc-9737-6bc996c85f8b', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a87cb758-2480-43dc-9737-6bc996c85f8b/627fd199-f6fd-4499-aae1-58c9e9463cd3.wav', 1, '1781716', 46, now() - interval '214105 seconds'),
-  ('ce271939-2029-41e4-a47b-0957ee7b45a9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'a8e74379-1c31-4dba-b068-8da22eab544c', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/a8e74379-1c31-4dba-b068-8da22eab544c/ce271939-2029-41e4-a47b-0957ee7b45a9.wav', 1, '3409593', 148, now() - interval '564011 seconds'),
-  ('305e4212-249c-414d-94c7-fa26656dac37', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'a8e74379-1c31-4dba-b068-8da22eab544c', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/a8e74379-1c31-4dba-b068-8da22eab544c/305e4212-249c-414d-94c7-fa26656dac37.wav', 2, '1785341', 64, now() - interval '453740 seconds'),
-  ('c8c0120e-98e6-4aa8-ac65-bb722dce244d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'a8e74379-1c31-4dba-b068-8da22eab544c', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/a8e74379-1c31-4dba-b068-8da22eab544c/c8c0120e-98e6-4aa8-ac65-bb722dce244d.wav', 3, '2546120', 177, now() - interval '396392 seconds'),
-  ('27614427-543a-4958-8ecd-10f80fb8b84f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'a8e74379-1c31-4dba-b068-8da22eab544c', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/a8e74379-1c31-4dba-b068-8da22eab544c/27614427-543a-4958-8ecd-10f80fb8b84f.wav', 4, '1885515', 163, now() - interval '231651 seconds'),
-  ('e2346124-3828-40b3-afdc-0d63d3892660', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ac3748f5-75a3-41e8-921b-31224da31682', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ac3748f5-75a3-41e8-921b-31224da31682/e2346124-3828-40b3-afdc-0d63d3892660.webm', 1, '884840', 125, now() - interval '300177 seconds'),
-  ('1bbf0fd8-3f54-40f3-9441-decd462aafb0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ac3748f5-75a3-41e8-921b-31224da31682', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ac3748f5-75a3-41e8-921b-31224da31682/1bbf0fd8-3f54-40f3-9441-decd462aafb0.webm', 2, '2895148', 67, now() - interval '43364 seconds'),
-  ('f7d4f26e-6760-4cd4-a59f-1a5240add10b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ad3d042b-dada-4e74-a315-51e20586eaad', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ad3d042b-dada-4e74-a315-51e20586eaad/f7d4f26e-6760-4cd4-a59f-1a5240add10b.webm', 1, '3315460', 144, now() - interval '546467 seconds'),
-  ('dafbc9bf-94df-4ac4-ad4b-d44af121a009', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ad3d042b-dada-4e74-a315-51e20586eaad', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ad3d042b-dada-4e74-a315-51e20586eaad/dafbc9bf-94df-4ac4-ad4b-d44af121a009.webm', 2, '892884', 54, now() - interval '213833 seconds'),
-  ('98354d1d-e9aa-4bcc-8fe9-633829a010f2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ad3d042b-dada-4e74-a315-51e20586eaad', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ad3d042b-dada-4e74-a315-51e20586eaad/98354d1d-e9aa-4bcc-8fe9-633829a010f2.webm', 3, '2293595', 125, now() - interval '364427 seconds'),
-  ('bf1fd314-cf06-417c-9ebd-1dedf80b3a4f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ad3d042b-dada-4e74-a315-51e20586eaad', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ad3d042b-dada-4e74-a315-51e20586eaad/bf1fd314-cf06-417c-9ebd-1dedf80b3a4f.webm', 4, '3213769', 110, now() - interval '180428 seconds'),
-  ('960421cd-2e66-4dae-88f6-3aa28812557d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ad3d042b-dada-4e74-a315-51e20586eaad', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ad3d042b-dada-4e74-a315-51e20586eaad/960421cd-2e66-4dae-88f6-3aa28812557d.webm', 5, '1889799', 186, now() - interval '255153 seconds'),
-  ('cdfb7805-27e0-498c-a980-b5b9d41ce158', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ad4c29a9-7e40-441e-8263-df6b649722a2', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ad4c29a9-7e40-441e-8263-df6b649722a2/cdfb7805-27e0-498c-a980-b5b9d41ce158.webm', 1, '244774', 186, now() - interval '357939 seconds'),
-  ('845888cc-d077-414b-bcad-188d3c514831', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ad4c29a9-7e40-441e-8263-df6b649722a2', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ad4c29a9-7e40-441e-8263-df6b649722a2/845888cc-d077-414b-bcad-188d3c514831.webm', 2, '450044', 144, now() - interval '456043 seconds'),
-  ('4dbcf206-b703-4c03-9318-ca11407d4a27', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ad4c29a9-7e40-441e-8263-df6b649722a2', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ad4c29a9-7e40-441e-8263-df6b649722a2/4dbcf206-b703-4c03-9318-ca11407d4a27.webm', 3, '3242014', 126, now() - interval '109036 seconds'),
-  ('eb860319-fd3d-4c63-bbfe-3ebfb8957d5b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ad4c29a9-7e40-441e-8263-df6b649722a2', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ad4c29a9-7e40-441e-8263-df6b649722a2/eb860319-fd3d-4c63-bbfe-3ebfb8957d5b.webm', 4, '1202557', 40, now() - interval '529408 seconds'),
-  ('41db680f-c098-4c4d-82a0-6a29158ea3de', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ad4c29a9-7e40-441e-8263-df6b649722a2', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ad4c29a9-7e40-441e-8263-df6b649722a2/41db680f-c098-4c4d-82a0-6a29158ea3de.webm', 5, '311966', 143, now() - interval '71845 seconds'),
-  ('0b91c5e5-d521-4626-9254-53776fbaefb0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/b1b10b39-4136-4ff0-bb7c-3ee6c52f7fa5/0b91c5e5-d521-4626-9254-53776fbaefb0.webm', 1, '631063', 38, now() - interval '19525 seconds'),
-  ('2a626772-b2ba-4349-b95b-4f3a241b9146', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b1bee597-932e-430d-bb47-fe44ed780570', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b1bee597-932e-430d-bb47-fe44ed780570/2a626772-b2ba-4349-b95b-4f3a241b9146.webm', 1, '694908', 135, now() - interval '271676 seconds'),
-  ('d4afed5a-65fb-4e72-a3c5-648e19a93c90', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/d4afed5a-65fb-4e72-a3c5-648e19a93c90.webm', 1, '3451141', 130, now() - interval '132320 seconds'),
-  ('65d4721d-60e9-44c5-8248-78830bd2bbfc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/65d4721d-60e9-44c5-8248-78830bd2bbfc.webm', 2, '1720064', 118, now() - interval '309338 seconds'),
-  ('f994aa55-929e-4d14-a6ba-377b798c4448', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/f994aa55-929e-4d14-a6ba-377b798c4448.webm', 3, '3406779', 168, now() - interval '508435 seconds'),
-  ('feb0c516-ff77-4ed6-a3e3-919cd9989249', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/feb0c516-ff77-4ed6-a3e3-919cd9989249.webm', 4, '1715143', 173, now() - interval '66302 seconds'),
-  ('2fbc766f-89a9-41ce-a576-a4cbcd6aac78', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/2fbc766f-89a9-41ce-a576-a4cbcd6aac78.webm', 5, '2376604', 180, now() - interval '610319 seconds'),
-  ('2de668e8-3e86-4a00-ae40-0546f8d72e72', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/2de668e8-3e86-4a00-ae40-0546f8d72e72.webm', 6, '2279390', 182, now() - interval '351318 seconds'),
-  ('00ffdc04-0cbe-4fd6-81ca-545483a6aff0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/00ffdc04-0cbe-4fd6-81ca-545483a6aff0.webm', 7, '3287174', 194, now() - interval '31915 seconds'),
-  ('fc978712-14b4-4026-ae7c-b22ae0229d34', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/fc978712-14b4-4026-ae7c-b22ae0229d34.webm', 8, '272622', 30, now() - interval '111822 seconds'),
-  ('48456687-814c-4e46-a9ed-8a1ceeeca2d4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/48456687-814c-4e46-a9ed-8a1ceeeca2d4.webm', 9, '1256138', 157, now() - interval '400243 seconds'),
-  ('2606b5d1-9353-4999-922b-48d3041edaaf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 10', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/2606b5d1-9353-4999-922b-48d3041edaaf.webm', 10, '3775764', 189, now() - interval '315667 seconds'),
-  ('43b3cb2a-2c00-4a48-84ad-75bedd14a56d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 11', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/43b3cb2a-2c00-4a48-84ad-75bedd14a56d.webm', 11, '3374991', 119, now() - interval '475270 seconds'),
-  ('ce193a40-1d1d-4106-a9d1-bb083bd85877', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b285397b-bd7a-4f9c-9b9d-420f98a46d70', 'Practice Session 12', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b285397b-bd7a-4f9c-9b9d-420f98a46d70/ce193a40-1d1d-4106-a9d1-bb083bd85877.webm', 12, '1244224', 117, now() - interval '456362 seconds'),
-  ('bd974387-3d21-4c63-8c12-821fc3e06298', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b631dc37-e699-40de-9e43-fc9cc7eb3e13', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b631dc37-e699-40de-9e43-fc9cc7eb3e13/bd974387-3d21-4c63-8c12-821fc3e06298.webm', 1, '459394', 127, now() - interval '504005 seconds'),
-  ('0fef32ba-666b-4541-87e8-ac08699bf361', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b631dc37-e699-40de-9e43-fc9cc7eb3e13', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b631dc37-e699-40de-9e43-fc9cc7eb3e13/0fef32ba-666b-4541-87e8-ac08699bf361.webm', 2, '1944842', 137, now() - interval '530405 seconds'),
-  ('c3c1a225-6a41-4cc7-adb9-550817f64cdf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b631dc37-e699-40de-9e43-fc9cc7eb3e13', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b631dc37-e699-40de-9e43-fc9cc7eb3e13/c3c1a225-6a41-4cc7-adb9-550817f64cdf.webm', 3, '3891930', 145, now() - interval '203290 seconds'),
-  ('13babbf6-da86-49f4-9d1d-1745d6f25c71', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b631dc37-e699-40de-9e43-fc9cc7eb3e13', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b631dc37-e699-40de-9e43-fc9cc7eb3e13/13babbf6-da86-49f4-9d1d-1745d6f25c71.webm', 4, '2305685', 156, now() - interval '471242 seconds'),
-  ('d17d816b-0004-45d0-8e7f-793e947a0f80', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b96dca96-bbd0-4af4-a80e-d1823cbdb2c3', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b96dca96-bbd0-4af4-a80e-d1823cbdb2c3/d17d816b-0004-45d0-8e7f-793e947a0f80.webm', 1, '3419746', 33, now() - interval '581045 seconds'),
-  ('bf20d506-2adf-4df4-a4a2-7772a0cabf49', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b96dca96-bbd0-4af4-a80e-d1823cbdb2c3', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b96dca96-bbd0-4af4-a80e-d1823cbdb2c3/bf20d506-2adf-4df4-a4a2-7772a0cabf49.webm', 2, '1167759', 154, now() - interval '188314 seconds'),
-  ('f0591800-6118-43ad-b860-77fe781f03dc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b96dca96-bbd0-4af4-a80e-d1823cbdb2c3', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b96dca96-bbd0-4af4-a80e-d1823cbdb2c3/f0591800-6118-43ad-b860-77fe781f03dc.webm', 3, '1590079', 39, now() - interval '137806 seconds'),
-  ('759997da-d59b-4af0-9bda-1d5113728058', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba284156-3dd4-41ac-b6c1-01eb1d1825df', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba284156-3dd4-41ac-b6c1-01eb1d1825df/759997da-d59b-4af0-9bda-1d5113728058.webm', 1, '3911856', 64, now() - interval '533299 seconds'),
-  ('afede527-e7cb-480e-b24d-980a9b58786f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'bbc7b140-6ca2-48fa-a3a9-899e595762cb', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/bbc7b140-6ca2-48fa-a3a9-899e595762cb/afede527-e7cb-480e-b24d-980a9b58786f.wav', 1, '700663', 32, now() - interval '264459 seconds'),
-  ('a659c69c-d28e-41a6-99c1-039eeea189b3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'bbc7b140-6ca2-48fa-a3a9-899e595762cb', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/bbc7b140-6ca2-48fa-a3a9-899e595762cb/a659c69c-d28e-41a6-99c1-039eeea189b3.wav', 2, '756850', 81, now() - interval '120581 seconds'),
-  ('e5aac45a-bf4f-43f9-95bf-456ae0d87d07', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'bbc7b140-6ca2-48fa-a3a9-899e595762cb', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/bbc7b140-6ca2-48fa-a3a9-899e595762cb/e5aac45a-bf4f-43f9-95bf-456ae0d87d07.wav', 3, '1519516', 174, now() - interval '497242 seconds');
+  ('1e6610c3-15bc-412a-b90a-f6ffc1e063d4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a8353ee7-74d9-4079-bbd5-c221dd702afd', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/a8353ee7-74d9-4079-bbd5-c221dd702afd/1e6610c3-15bc-412a-b90a-f6ffc1e063d4.webm', 5, '2455043', 148, now() - interval '567078 seconds'),
+  ('7f8d1e37-fa8e-4d32-bfb0-3d46287b55d8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'af746fbd-6560-423e-b117-c3d7e3b786e6', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/af746fbd-6560-423e-b117-c3d7e3b786e6/7f8d1e37-fa8e-4d32-bfb0-3d46287b55d8.webm', 1, '1992525', 130, now() - interval '524228 seconds'),
+  ('da0da7a5-d5af-4b2b-b472-6835b9f4af24', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'af746fbd-6560-423e-b117-c3d7e3b786e6', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/af746fbd-6560-423e-b117-c3d7e3b786e6/da0da7a5-d5af-4b2b-b472-6835b9f4af24.webm', 2, '1719255', 95, now() - interval '180640 seconds'),
+  ('eab23fdc-e54b-470c-ae2a-7d1056999b59', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'af746fbd-6560-423e-b117-c3d7e3b786e6', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/af746fbd-6560-423e-b117-c3d7e3b786e6/eab23fdc-e54b-470c-ae2a-7d1056999b59.webm', 3, '2185722', 40, now() - interval '31766 seconds'),
+  ('60f1899c-e0be-4edc-9b75-4c08623fcf8b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'af746fbd-6560-423e-b117-c3d7e3b786e6', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/af746fbd-6560-423e-b117-c3d7e3b786e6/60f1899c-e0be-4edc-9b75-4c08623fcf8b.webm', 4, '3519637', 93, now() - interval '334854 seconds'),
+  ('159e9cb6-e85b-4fe2-a7eb-6d7d1a29d614', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'af746fbd-6560-423e-b117-c3d7e3b786e6', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/af746fbd-6560-423e-b117-c3d7e3b786e6/159e9cb6-e85b-4fe2-a7eb-6d7d1a29d614.webm', 5, '3513706', 148, now() - interval '236686 seconds'),
+  ('5ee3c4ab-b83e-4c9c-a56d-d04585e2988c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'b046af91-79cf-45b8-9adf-7ae6037d2947', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/b046af91-79cf-45b8-9adf-7ae6037d2947/5ee3c4ab-b83e-4c9c-a56d-d04585e2988c.wav', 1, '784155', 69, now() - interval '423026 seconds'),
+  ('0e595580-7e07-481e-a3a3-fdfeab548af4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'b072da39-8e37-4728-977e-f6a29d552f13', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/b072da39-8e37-4728-977e-f6a29d552f13/0e595580-7e07-481e-a3a3-fdfeab548af4.webm', 1, '3366922', 119, now() - interval '154646 seconds'),
+  ('dd644b52-0029-4367-a480-0068f201c6a9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b11b6563-8430-41eb-8b89-39ba3b699890', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b11b6563-8430-41eb-8b89-39ba3b699890/dd644b52-0029-4367-a480-0068f201c6a9.webm', 1, '2070650', 121, now() - interval '354946 seconds'),
+  ('cb00a8b4-1ffa-4969-8f7a-29294b42257b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b11b6563-8430-41eb-8b89-39ba3b699890', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b11b6563-8430-41eb-8b89-39ba3b699890/cb00a8b4-1ffa-4969-8f7a-29294b42257b.webm', 2, '830790', 99, now() - interval '447291 seconds'),
+  ('886f2ee0-189a-42b5-b665-576be11deeae', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b11b6563-8430-41eb-8b89-39ba3b699890', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b11b6563-8430-41eb-8b89-39ba3b699890/886f2ee0-189a-42b5-b665-576be11deeae.webm', 3, '467187', 65, now() - interval '143122 seconds'),
+  ('791a83af-8e5a-4606-89ed-e645f4727a39', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b11b6563-8430-41eb-8b89-39ba3b699890', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b11b6563-8430-41eb-8b89-39ba3b699890/791a83af-8e5a-4606-89ed-e645f4727a39.webm', 4, '3060027', 45, now() - interval '516570 seconds'),
+  ('f7e96798-4615-4cc1-b996-d77253159d21', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b11b6563-8430-41eb-8b89-39ba3b699890', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/b11b6563-8430-41eb-8b89-39ba3b699890/f7e96798-4615-4cc1-b996-d77253159d21.webm', 5, '504092', 161, now() - interval '425367 seconds'),
+  ('b398d9ec-8785-41a2-bc93-09e92e418bd0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'b145d91a-f71e-41d9-9e10-4ebc9a9bf647', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/b145d91a-f71e-41d9-9e10-4ebc9a9bf647/b398d9ec-8785-41a2-bc93-09e92e418bd0.webm', 1, '325468', 173, now() - interval '123327 seconds'),
+  ('549e2cc6-a77c-47cb-8d3a-f13a88bd5c3a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'b145d91a-f71e-41d9-9e10-4ebc9a9bf647', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/b145d91a-f71e-41d9-9e10-4ebc9a9bf647/549e2cc6-a77c-47cb-8d3a-f13a88bd5c3a.webm', 2, '3971367', 115, now() - interval '338595 seconds'),
+  ('dce2f017-c8c7-437a-b352-1d07baa3b133', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'b730c2aa-b309-4bfd-8ba5-9078b56dde25', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/b730c2aa-b309-4bfd-8ba5-9078b56dde25/dce2f017-c8c7-437a-b352-1d07baa3b133.webm', 1, '938812', 94, now() - interval '388202 seconds'),
+  ('081820c8-0b5c-411e-8bcb-bc08d06d77d5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ba17aef7-bfa3-4e81-82b4-ffb6402c7886', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ba17aef7-bfa3-4e81-82b4-ffb6402c7886/081820c8-0b5c-411e-8bcb-bc08d06d77d5.webm', 1, '2813910', 128, now() - interval '318892 seconds'),
+  ('43b6a2bd-d860-49f3-8bfb-c990a2201a83', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ba17aef7-bfa3-4e81-82b4-ffb6402c7886', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ba17aef7-bfa3-4e81-82b4-ffb6402c7886/43b6a2bd-d860-49f3-8bfb-c990a2201a83.webm', 2, '855860', 78, now() - interval '43974 seconds'),
+  ('ae23ec6b-5d40-43df-a62f-adb2e64079c7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ba17aef7-bfa3-4e81-82b4-ffb6402c7886', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ba17aef7-bfa3-4e81-82b4-ffb6402c7886/ae23ec6b-5d40-43df-a62f-adb2e64079c7.webm', 3, '2324222', 52, now() - interval '452700 seconds'),
+  ('cdb8ec2e-87c9-4535-ac7f-322cc2f309ef', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'ba17aef7-bfa3-4e81-82b4-ffb6402c7886', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/ba17aef7-bfa3-4e81-82b4-ffb6402c7886/cdb8ec2e-87c9-4535-ac7f-322cc2f309ef.webm', 4, '661547', 82, now() - interval '414434 seconds'),
+  ('7e8bf7c7-b2a4-44bf-b25c-1651cb294847', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba328e7f-5941-435e-9a47-597fee784f40', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba328e7f-5941-435e-9a47-597fee784f40/7e8bf7c7-b2a4-44bf-b25c-1651cb294847.webm', 1, '852563', 174, now() - interval '108140 seconds'),
+  ('d5165fc3-2a25-47b7-8fcd-ab86af9faab6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba328e7f-5941-435e-9a47-597fee784f40', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba328e7f-5941-435e-9a47-597fee784f40/d5165fc3-2a25-47b7-8fcd-ab86af9faab6.webm', 2, '3464269', 107, now() - interval '288164 seconds'),
+  ('6c826a84-6552-45c7-bb89-820cf9bd63f0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba328e7f-5941-435e-9a47-597fee784f40', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba328e7f-5941-435e-9a47-597fee784f40/6c826a84-6552-45c7-bb89-820cf9bd63f0.webm', 3, '3916820', 109, now() - interval '498920 seconds'),
+  ('fb225761-5947-4176-a86b-d82e71780bbc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba328e7f-5941-435e-9a47-597fee784f40', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba328e7f-5941-435e-9a47-597fee784f40/fb225761-5947-4176-a86b-d82e71780bbc.webm', 4, '3902061', 64, now() - interval '187417 seconds'),
+  ('5b78284f-a543-49ef-a624-9dc49ac03962', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba328e7f-5941-435e-9a47-597fee784f40', 'Slow practice (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba328e7f-5941-435e-9a47-597fee784f40/5b78284f-a543-49ef-a624-9dc49ac03962.webm', 5, '1134188', 194, now() - interval '129803 seconds'),
+  ('e80e20b1-6224-4d3b-8d02-dc4ec4cceae9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba57c75a-142d-41b9-8563-1fe1fbfc71af', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba57c75a-142d-41b9-8563-1fe1fbfc71af/e80e20b1-6224-4d3b-8d02-dc4ec4cceae9.webm', 1, '826781', 135, now() - interval '393623 seconds'),
+  ('5277b905-021e-45b3-a8de-8b5cf160d7c7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba57c75a-142d-41b9-8563-1fe1fbfc71af', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba57c75a-142d-41b9-8563-1fe1fbfc71af/5277b905-021e-45b3-a8de-8b5cf160d7c7.webm', 2, '2227652', 153, now() - interval '379119 seconds'),
+  ('54639887-144a-48f3-a35b-d59155f994e7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba5dba80-4337-4a3e-a484-575b818756ce', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba5dba80-4337-4a3e-a484-575b818756ce/54639887-144a-48f3-a35b-d59155f994e7.webm', 1, '3452744', 83, now() - interval '119467 seconds'),
+  ('ab9bf660-ef09-436a-a9fc-c2d55f33d6cb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba5dba80-4337-4a3e-a484-575b818756ce', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba5dba80-4337-4a3e-a484-575b818756ce/ab9bf660-ef09-436a-a9fc-c2d55f33d6cb.webm', 2, '1832639', 93, now() - interval '354694 seconds'),
+  ('6c68595c-69b5-4ba2-b4e7-f550683c632c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba5dba80-4337-4a3e-a484-575b818756ce', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba5dba80-4337-4a3e-a484-575b818756ce/6c68595c-69b5-4ba2-b4e7-f550683c632c.webm', 3, '1250179', 188, now() - interval '85107 seconds'),
+  ('2cf573a5-9c8a-4eb2-bd24-8ec047aa1a9e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba5dba80-4337-4a3e-a484-575b818756ce', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba5dba80-4337-4a3e-a484-575b818756ce/2cf573a5-9c8a-4eb2-bd24-8ec047aa1a9e.webm', 4, '3663811', 57, now() - interval '165304 seconds'),
+  ('cea07f95-5735-4391-8dcf-26c58a727775', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ba5dba80-4337-4a3e-a484-575b818756ce', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ba5dba80-4337-4a3e-a484-575b818756ce/cea07f95-5735-4391-8dcf-26c58a727775.webm', 5, '1981378', 70, now() - interval '59914 seconds'),
+  ('3c8b2937-14d9-4e27-834e-b29172a13890', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4/3c8b2937-14d9-4e27-834e-b29172a13890.webm', 1, '1901299', 115, now() - interval '206147 seconds'),
+  ('9e016d79-8502-4f06-80da-658391e17d07', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4/9e016d79-8502-4f06-80da-658391e17d07.webm', 2, '1686908', 119, now() - interval '280912 seconds'),
+  ('df7b50b0-ab49-4380-a4ce-25799ec6820f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ba7db7d5-bf7c-4cdf-a3f5-84ddff9e60b4/df7b50b0-ab49-4380-a4ce-25799ec6820f.webm', 3, '2967479', 69, now() - interval '87535 seconds'),
+  ('9cf72d55-37d0-496c-9a69-8b89d041ee7b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bb31256d-9a32-4a5e-8b82-ae9cae6e8acc', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bb31256d-9a32-4a5e-8b82-ae9cae6e8acc/9cf72d55-37d0-496c-9a69-8b89d041ee7b.webm', 1, '1214035', 181, now() - interval '283322 seconds'),
+  ('9fd4cde3-0807-459e-8149-ecca0669f9be', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bb31256d-9a32-4a5e-8b82-ae9cae6e8acc', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bb31256d-9a32-4a5e-8b82-ae9cae6e8acc/9fd4cde3-0807-459e-8149-ecca0669f9be.webm', 2, '3285096', 78, now() - interval '66992 seconds'),
+  ('0fee34b8-178c-4d50-a651-8b8722f135b4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bb31256d-9a32-4a5e-8b82-ae9cae6e8acc', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bb31256d-9a32-4a5e-8b82-ae9cae6e8acc/0fee34b8-178c-4d50-a651-8b8722f135b4.webm', 3, '3842749', 123, now() - interval '219610 seconds'),
+  ('170ac22b-5075-4235-b915-da3c0985ce51', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bd0526c3-335d-4521-910f-f50884c3661d', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bd0526c3-335d-4521-910f-f50884c3661d/170ac22b-5075-4235-b915-da3c0985ce51.webm', 1, '2299842', 134, now() - interval '459504 seconds'),
+  ('1754b88f-9cb5-4b80-b433-d5e9646e953f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bd0526c3-335d-4521-910f-f50884c3661d', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bd0526c3-335d-4521-910f-f50884c3661d/1754b88f-9cb5-4b80-b433-d5e9646e953f.webm', 2, '2586288', 122, now() - interval '398088 seconds'),
+  ('bda51cef-b769-482f-9a3c-ac0e7641456c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bd0526c3-335d-4521-910f-f50884c3661d', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bd0526c3-335d-4521-910f-f50884c3661d/bda51cef-b769-482f-9a3c-ac0e7641456c.webm', 3, '3862069', 168, now() - interval '258932 seconds'),
+  ('ad42e8df-b128-4394-b23e-0efaa7805597', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bd0526c3-335d-4521-910f-f50884c3661d', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bd0526c3-335d-4521-910f-f50884c3661d/ad42e8df-b128-4394-b23e-0efaa7805597.webm', 4, '440147', 175, now() - interval '197580 seconds'),
+  ('a6e0e7d0-ca18-4411-a672-54e316a4d0dc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c073bf59-37c7-4dff-bdaa-facf86e71602', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c073bf59-37c7-4dff-bdaa-facf86e71602/a6e0e7d0-ca18-4411-a672-54e316a4d0dc.webm', 1, '1078409', 51, now() - interval '355651 seconds'),
+  ('3d13556c-89e3-4c23-b26a-3642a8aa66fc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c090f834-cd53-4f92-b459-c3ea812fb4ff', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c090f834-cd53-4f92-b459-c3ea812fb4ff/3d13556c-89e3-4c23-b26a-3642a8aa66fc.webm', 1, '2727424', 121, now() - interval '145982 seconds'),
+  ('f8fe2362-acb7-49c4-9458-92993fc33044', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c090f834-cd53-4f92-b459-c3ea812fb4ff', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c090f834-cd53-4f92-b459-c3ea812fb4ff/f8fe2362-acb7-49c4-9458-92993fc33044.webm', 2, '1939107', 66, now() - interval '358936 seconds'),
+  ('4d230666-260d-4ee3-b32b-b9cb58c2ebe3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c090f834-cd53-4f92-b459-c3ea812fb4ff', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c090f834-cd53-4f92-b459-c3ea812fb4ff/4d230666-260d-4ee3-b32b-b9cb58c2ebe3.webm', 3, '1908214', 162, now() - interval '222712 seconds'),
+  ('3b4ac293-4ce9-4710-8144-3826fa0ded7a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c090f834-cd53-4f92-b459-c3ea812fb4ff', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c090f834-cd53-4f92-b459-c3ea812fb4ff/3b4ac293-4ce9-4710-8144-3826fa0ded7a.webm', 4, '2263901', 53, now() - interval '294398 seconds'),
+  ('b1007424-b7a6-43a4-9748-8a1d69e98031', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c16e8340-84b2-46e6-acaf-a4ad0d895f43', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c16e8340-84b2-46e6-acaf-a4ad0d895f43/b1007424-b7a6-43a4-9748-8a1d69e98031.webm', 1, '2085641', 192, now() - interval '315828 seconds'),
+  ('886319d6-009c-4a5a-a751-26b1bc7bd668', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c16e8340-84b2-46e6-acaf-a4ad0d895f43', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c16e8340-84b2-46e6-acaf-a4ad0d895f43/886319d6-009c-4a5a-a751-26b1bc7bd668.webm', 2, '2540630', 107, now() - interval '581878 seconds'),
+  ('eac94cfb-4de5-4d27-961a-347148421101', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c16e8340-84b2-46e6-acaf-a4ad0d895f43', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c16e8340-84b2-46e6-acaf-a4ad0d895f43/eac94cfb-4de5-4d27-961a-347148421101.webm', 3, '3506717', 121, now() - interval '26373 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('9e783746-672b-4bfe-a734-3297f3e0dbd3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bc3d5cca-d09e-45c4-8753-8ce3efd16c03', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bc3d5cca-d09e-45c4-8753-8ce3efd16c03/9e783746-672b-4bfe-a734-3297f3e0dbd3.webm', 1, '985791', 193, now() - interval '428323 seconds'),
-  ('95584c71-c123-4af4-a942-83af703e0033', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bc3d5cca-d09e-45c4-8753-8ce3efd16c03', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bc3d5cca-d09e-45c4-8753-8ce3efd16c03/95584c71-c123-4af4-a942-83af703e0033.webm', 2, '3256017', 174, now() - interval '152260 seconds'),
-  ('18bff150-b341-4f95-9ff7-fe1ed5d9ea98', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'bc3d5cca-d09e-45c4-8753-8ce3efd16c03', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/bc3d5cca-d09e-45c4-8753-8ce3efd16c03/18bff150-b341-4f95-9ff7-fe1ed5d9ea98.webm', 3, '2064871', 192, now() - interval '80673 seconds'),
-  ('67808419-9e69-4f8c-aadd-1ca40e781469', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'bfee650f-3906-4490-9c1b-4f6685b63dbb', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/bfee650f-3906-4490-9c1b-4f6685b63dbb/67808419-9e69-4f8c-aadd-1ca40e781469.webm', 1, '2921192', 83, now() - interval '3632 seconds'),
-  ('fd3c1b6c-27c0-47f9-85a6-961986361071', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c33e7564-66ac-46db-99e1-43daaecab72e', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c33e7564-66ac-46db-99e1-43daaecab72e/fd3c1b6c-27c0-47f9-85a6-961986361071.webm', 1, '1781747', 131, now() - interval '141207 seconds'),
-  ('bcbe704f-6049-412d-acf2-cb267b8ec1bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c33e7564-66ac-46db-99e1-43daaecab72e', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c33e7564-66ac-46db-99e1-43daaecab72e/bcbe704f-6049-412d-acf2-cb267b8ec1bb.webm', 2, '3488833', 175, now() - interval '577191 seconds'),
-  ('b0e7fd1a-91c4-4bdc-aa63-f1a10bd373c5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c33e7564-66ac-46db-99e1-43daaecab72e', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c33e7564-66ac-46db-99e1-43daaecab72e/b0e7fd1a-91c4-4bdc-aa63-f1a10bd373c5.webm', 3, '3312145', 144, now() - interval '588912 seconds'),
-  ('93bc2c8a-64a6-49aa-b2e5-7a6534085b7c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c33e7564-66ac-46db-99e1-43daaecab72e', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c33e7564-66ac-46db-99e1-43daaecab72e/93bc2c8a-64a6-49aa-b2e5-7a6534085b7c.webm', 4, '280735', 72, now() - interval '403229 seconds'),
-  ('ac2298fb-4ccf-4d56-b077-588035632647', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c33e7564-66ac-46db-99e1-43daaecab72e', 'Vocal guide (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c33e7564-66ac-46db-99e1-43daaecab72e/ac2298fb-4ccf-4d56-b077-588035632647.webm', 5, '2154712', 194, now() - interval '365797 seconds'),
-  ('033c85d8-ae10-495d-be14-ccb2774de9af', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c47ee5a7-a553-45ec-bc53-0a878d0bdec3', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c47ee5a7-a553-45ec-bc53-0a878d0bdec3/033c85d8-ae10-495d-be14-ccb2774de9af.webm', 1, '3526063', 142, now() - interval '103958 seconds'),
-  ('a2029112-26a7-4e98-b376-a76a1f8512a9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c47ee5a7-a553-45ec-bc53-0a878d0bdec3', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c47ee5a7-a553-45ec-bc53-0a878d0bdec3/a2029112-26a7-4e98-b376-a76a1f8512a9.webm', 2, '2396781', 161, now() - interval '358075 seconds'),
-  ('c684610a-e618-4240-a968-e83ded849881', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c47ee5a7-a553-45ec-bc53-0a878d0bdec3', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c47ee5a7-a553-45ec-bc53-0a878d0bdec3/c684610a-e618-4240-a968-e83ded849881.webm', 3, '1649029', 87, now() - interval '489194 seconds'),
-  ('b302679c-435f-47be-bf7a-1e0a5eaa9c0c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c7dde718-870b-4889-b9be-9b3aeabe2295', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c7dde718-870b-4889-b9be-9b3aeabe2295/b302679c-435f-47be-bf7a-1e0a5eaa9c0c.webm', 1, '2779746', 92, now() - interval '334526 seconds'),
-  ('25f6cc34-fdb8-4ebf-a1c3-d7aa6cfcae37', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c7dde718-870b-4889-b9be-9b3aeabe2295', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c7dde718-870b-4889-b9be-9b3aeabe2295/25f6cc34-fdb8-4ebf-a1c3-d7aa6cfcae37.webm', 2, '3842905', 32, now() - interval '229774 seconds'),
-  ('aaad4908-d726-4273-aca1-1f4817dd7af2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c7dde718-870b-4889-b9be-9b3aeabe2295', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c7dde718-870b-4889-b9be-9b3aeabe2295/aaad4908-d726-4273-aca1-1f4817dd7af2.webm', 3, '2448924', 141, now() - interval '43852 seconds'),
-  ('c33ce926-20ee-420a-b81b-3f49a51e2a53', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c7dde718-870b-4889-b9be-9b3aeabe2295', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c7dde718-870b-4889-b9be-9b3aeabe2295/c33ce926-20ee-420a-b81b-3f49a51e2a53.webm', 4, '3229407', 126, now() - interval '298521 seconds'),
-  ('11d185e4-3178-478f-97d9-87f620879712', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c84b2095-d040-4fa8-b4c3-681a0d21f187', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c84b2095-d040-4fa8-b4c3-681a0d21f187/11d185e4-3178-478f-97d9-87f620879712.webm', 1, '1244597', 179, now() - interval '25773 seconds'),
-  ('9bcf17d5-1aff-41e9-bca6-6a29893c7353', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c84b2095-d040-4fa8-b4c3-681a0d21f187', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c84b2095-d040-4fa8-b4c3-681a0d21f187/9bcf17d5-1aff-41e9-bca6-6a29893c7353.webm', 2, '3973340', 74, now() - interval '240484 seconds'),
-  ('3865c6c1-75cd-4b0b-9498-c222aac24b9d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c8e83c48-a423-4f8a-bfc4-13aacd495e2a', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c8e83c48-a423-4f8a-bfc4-13aacd495e2a/3865c6c1-75cd-4b0b-9498-c222aac24b9d.wav', 1, '2400090', 70, now() - interval '329379 seconds'),
-  ('bff347eb-8176-4a9b-9f93-758a423a927f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c8e83c48-a423-4f8a-bfc4-13aacd495e2a', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c8e83c48-a423-4f8a-bfc4-13aacd495e2a/bff347eb-8176-4a9b-9f93-758a423a927f.wav', 2, '2497982', 172, now() - interval '250900 seconds'),
-  ('3636492a-0644-4c55-a5e1-e56fc10e92d9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c8e83c48-a423-4f8a-bfc4-13aacd495e2a', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c8e83c48-a423-4f8a-bfc4-13aacd495e2a/3636492a-0644-4c55-a5e1-e56fc10e92d9.wav', 3, '3439537', 109, now() - interval '77681 seconds'),
-  ('d09b1f19-61ef-4e95-a540-c9cd76949302', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c8e83c48-a423-4f8a-bfc4-13aacd495e2a', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c8e83c48-a423-4f8a-bfc4-13aacd495e2a/d09b1f19-61ef-4e95-a540-c9cd76949302.wav', 4, '2589556', 38, now() - interval '127308 seconds'),
-  ('a7bf9845-207f-4726-b3ae-e99b3d88f502', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c8e83c48-a423-4f8a-bfc4-13aacd495e2a', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c8e83c48-a423-4f8a-bfc4-13aacd495e2a/a7bf9845-207f-4726-b3ae-e99b3d88f502.wav', 5, '2885637', 146, now() - interval '552534 seconds'),
-  ('8cf6d603-a831-4143-a422-d4953e5e9734', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c9049933-2edb-4745-9208-519be5234c0e', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c9049933-2edb-4745-9208-519be5234c0e/8cf6d603-a831-4143-a422-d4953e5e9734.webm', 1, '2369710', 189, now() - interval '324551 seconds'),
-  ('d9ed78fe-77c9-4d74-bad5-c672dc07f121', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'cd7e0fc3-2836-4b99-b6e7-d8ad75c4bc80', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/cd7e0fc3-2836-4b99-b6e7-d8ad75c4bc80/d9ed78fe-77c9-4d74-bad5-c672dc07f121.webm', 1, '1773495', 50, now() - interval '359377 seconds'),
-  ('1bf15d2c-0dd7-4174-a779-51a6b06d18d9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ce17ceb8-69fc-4cab-a667-957b554f8018', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ce17ceb8-69fc-4cab-a667-957b554f8018/1bf15d2c-0dd7-4174-a779-51a6b06d18d9.webm', 1, '3113362', 121, now() - interval '493483 seconds'),
-  ('6b300de5-0c69-421d-bb17-bf5d7bc6a89e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ce17ceb8-69fc-4cab-a667-957b554f8018', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ce17ceb8-69fc-4cab-a667-957b554f8018/6b300de5-0c69-421d-bb17-bf5d7bc6a89e.webm', 2, '1703276', 50, now() - interval '117975 seconds'),
-  ('61786449-fe0c-44f6-a9ac-84f6edfb6ae2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ce17ceb8-69fc-4cab-a667-957b554f8018', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ce17ceb8-69fc-4cab-a667-957b554f8018/61786449-fe0c-44f6-a9ac-84f6edfb6ae2.webm', 3, '3900112', 181, now() - interval '412563 seconds'),
-  ('f9097220-2c61-49af-921c-46668af154cc', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ce17ceb8-69fc-4cab-a667-957b554f8018', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ce17ceb8-69fc-4cab-a667-957b554f8018/f9097220-2c61-49af-921c-46668af154cc.webm', 4, '3184187', 42, now() - interval '370184 seconds'),
-  ('582b6a18-d077-4a45-9f28-1ebd101bc0f7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'cf278214-65e0-4775-a9ce-e45b297f51ab', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/cf278214-65e0-4775-a9ce-e45b297f51ab/582b6a18-d077-4a45-9f28-1ebd101bc0f7.webm', 1, '2857600', 35, now() - interval '32373 seconds'),
-  ('3fdfce87-3ffd-4317-904e-7e4e8b7e8179', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd0abc46c-d2b2-4ec2-889d-67812e6f3776', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d0abc46c-d2b2-4ec2-889d-67812e6f3776/3fdfce87-3ffd-4317-904e-7e4e8b7e8179.webm', 1, '3155043', 184, now() - interval '484161 seconds'),
-  ('c3ce4b42-7250-4271-b9d8-e932c0908134', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd0c590bb-0f42-49b6-91a8-7b8e43d1b0df', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d0c590bb-0f42-49b6-91a8-7b8e43d1b0df/c3ce4b42-7250-4271-b9d8-e932c0908134.webm', 1, '233953', 56, now() - interval '599494 seconds'),
-  ('d065b5ed-ada4-4b74-9ac3-112961c2448d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd0c590bb-0f42-49b6-91a8-7b8e43d1b0df', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d0c590bb-0f42-49b6-91a8-7b8e43d1b0df/d065b5ed-ada4-4b74-9ac3-112961c2448d.webm', 2, '1377503', 122, now() - interval '24178 seconds'),
-  ('2caebfd4-b331-471a-9fac-c6d2a011461a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd0c590bb-0f42-49b6-91a8-7b8e43d1b0df', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d0c590bb-0f42-49b6-91a8-7b8e43d1b0df/2caebfd4-b331-471a-9fac-c6d2a011461a.webm', 3, '1407591', 187, now() - interval '105089 seconds'),
-  ('34fb32d7-8c67-4e87-8e17-ebe7acdf6ef5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd0c590bb-0f42-49b6-91a8-7b8e43d1b0df', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d0c590bb-0f42-49b6-91a8-7b8e43d1b0df/34fb32d7-8c67-4e87-8e17-ebe7acdf6ef5.webm', 4, '905230', 49, now() - interval '328518 seconds'),
-  ('d7ebdd66-5570-4dc1-bafb-3aba1740a444', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd193f0a8-9361-4a78-b67d-f1b212b25b01', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d193f0a8-9361-4a78-b67d-f1b212b25b01/d7ebdd66-5570-4dc1-bafb-3aba1740a444.webm', 1, '3482834', 64, now() - interval '530947 seconds'),
-  ('c11e5b83-02d1-44ec-8ef8-d974f935d9ad', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd193f0a8-9361-4a78-b67d-f1b212b25b01', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d193f0a8-9361-4a78-b67d-f1b212b25b01/c11e5b83-02d1-44ec-8ef8-d974f935d9ad.webm', 2, '630534', 57, now() - interval '80899 seconds'),
-  ('aad6a771-4a2b-4647-a2ae-e614b7e8555a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'd231e9ea-ed95-4f3e-8b1e-d78bd286b09f', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/d231e9ea-ed95-4f3e-8b1e-d78bd286b09f/aad6a771-4a2b-4647-a2ae-e614b7e8555a.webm', 1, '2938829', 167, now() - interval '175587 seconds'),
-  ('5e73dd89-199e-4c25-b324-4398372c12a4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd2cfb7a0-2832-48a0-9bd1-8e1fc9e70f65', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d2cfb7a0-2832-48a0-9bd1-8e1fc9e70f65/5e73dd89-199e-4c25-b324-4398372c12a4.wav', 1, '3046567', 29, now() - interval '472346 seconds'),
-  ('3f96eae6-5a21-408b-9ec6-b268eaef73d5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3fab812-319b-4a17-85d9-1793788b3b7b/3f96eae6-5a21-408b-9ec6-b268eaef73d5.webm', 1, '3507830', 50, now() - interval '433980 seconds'),
-  ('e8838c45-e26b-4ae3-aa79-b3a2de69a51c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3fab812-319b-4a17-85d9-1793788b3b7b/e8838c45-e26b-4ae3-aa79-b3a2de69a51c.webm', 2, '2911962', 119, now() - interval '198771 seconds'),
-  ('3c0632bb-90f8-4cf4-8a14-0bd6ed9c6285', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3fab812-319b-4a17-85d9-1793788b3b7b/3c0632bb-90f8-4cf4-8a14-0bd6ed9c6285.webm', 3, '2389058', 114, now() - interval '157165 seconds'),
-  ('68a2b0ed-4137-47c3-adfa-071ff2c147ac', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3fab812-319b-4a17-85d9-1793788b3b7b/68a2b0ed-4137-47c3-adfa-071ff2c147ac.webm', 4, '3846647', 194, now() - interval '559427 seconds'),
-  ('e7f3d192-27f4-4847-a6f0-1d02aad2cf7d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3fab812-319b-4a17-85d9-1793788b3b7b', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3fab812-319b-4a17-85d9-1793788b3b7b/e7f3d192-27f4-4847-a6f0-1d02aad2cf7d.webm', 5, '2891275', 46, now() - interval '34197 seconds'),
-  ('8f7be0d9-ed27-458f-a84c-927fcf277428', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd615a166-9b54-437b-b169-9d49beee7f1d', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d615a166-9b54-437b-b169-9d49beee7f1d/8f7be0d9-ed27-458f-a84c-927fcf277428.webm', 1, '2059187', 104, now() - interval '12245 seconds'),
-  ('4f56dae8-7020-4672-bbf7-46db73a2cc54', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd615a166-9b54-437b-b169-9d49beee7f1d', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d615a166-9b54-437b-b169-9d49beee7f1d/4f56dae8-7020-4672-bbf7-46db73a2cc54.webm', 2, '2633940', 154, now() - interval '544253 seconds'),
-  ('6d993b1d-115b-4f7e-a6ba-5db8e60e43ae', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd615a166-9b54-437b-b169-9d49beee7f1d', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d615a166-9b54-437b-b169-9d49beee7f1d/6d993b1d-115b-4f7e-a6ba-5db8e60e43ae.webm', 3, '2672087', 42, now() - interval '59982 seconds'),
-  ('bf88b322-6426-4470-b96f-e40d54ea0ca3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd615a166-9b54-437b-b169-9d49beee7f1d', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d615a166-9b54-437b-b169-9d49beee7f1d/bf88b322-6426-4470-b96f-e40d54ea0ca3.webm', 4, '2447589', 32, now() - interval '520114 seconds'),
-  ('78ee9291-4675-4bf8-9da0-d2e2b76d6cc6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd7ef45f4-2620-4fce-b6bc-d9275f59961d', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d7ef45f4-2620-4fce-b6bc-d9275f59961d/78ee9291-4675-4bf8-9da0-d2e2b76d6cc6.webm', 1, '1931462', 178, now() - interval '252963 seconds'),
-  ('d330e49b-8c87-426d-907a-360afd4fc712', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd7ef45f4-2620-4fce-b6bc-d9275f59961d', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d7ef45f4-2620-4fce-b6bc-d9275f59961d/d330e49b-8c87-426d-907a-360afd4fc712.webm', 2, '1188538', 115, now() - interval '260727 seconds');
+  ('cc11e4a9-e8fc-4c5a-9e93-12d48ca40448', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c16e8340-84b2-46e6-acaf-a4ad0d895f43', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c16e8340-84b2-46e6-acaf-a4ad0d895f43/cc11e4a9-e8fc-4c5a-9e93-12d48ca40448.webm', 4, '335990', 106, now() - interval '340782 seconds'),
+  ('5bde04c0-e380-4ac0-a728-4bd0d68f7617', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c16e8340-84b2-46e6-acaf-a4ad0d895f43', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c16e8340-84b2-46e6-acaf-a4ad0d895f43/5bde04c0-e380-4ac0-a728-4bd0d68f7617.webm', 5, '457896', 45, now() - interval '573192 seconds'),
+  ('30c766b2-b40c-47f0-9e86-e0722c5bb7a2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c1efad01-99f8-4f22-9160-01db61ec2f85', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c1efad01-99f8-4f22-9160-01db61ec2f85/30c766b2-b40c-47f0-9e86-e0722c5bb7a2.webm', 1, '2177372', 29, now() - interval '68738 seconds'),
+  ('feb3c734-dd4c-488c-b056-14f94030b109', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c1efad01-99f8-4f22-9160-01db61ec2f85', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c1efad01-99f8-4f22-9160-01db61ec2f85/feb3c734-dd4c-488c-b056-14f94030b109.webm', 2, '1749239', 178, now() - interval '18999 seconds'),
+  ('dc11781f-4fcc-41d4-9419-5ce6a8559992', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c1efad01-99f8-4f22-9160-01db61ec2f85', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c1efad01-99f8-4f22-9160-01db61ec2f85/dc11781f-4fcc-41d4-9419-5ce6a8559992.webm', 3, '3628220', 164, now() - interval '15242 seconds'),
+  ('64d2b4f8-6e20-4e2a-92cb-4f02876b56f3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c2165d9d-e256-47b3-9e2b-6ba26a918216', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c2165d9d-e256-47b3-9e2b-6ba26a918216/64d2b4f8-6e20-4e2a-92cb-4f02876b56f3.wav', 1, '1917970', 171, now() - interval '242592 seconds'),
+  ('31927334-b8a8-474a-bccf-825d2cb87a85', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c2165d9d-e256-47b3-9e2b-6ba26a918216', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c2165d9d-e256-47b3-9e2b-6ba26a918216/31927334-b8a8-474a-bccf-825d2cb87a85.wav', 2, '607951', 187, now() - interval '372245 seconds'),
+  ('40711a2c-9a32-4562-aee0-648579046840', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c2165d9d-e256-47b3-9e2b-6ba26a918216', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c2165d9d-e256-47b3-9e2b-6ba26a918216/40711a2c-9a32-4562-aee0-648579046840.wav', 3, '1525507', 77, now() - interval '337377 seconds'),
+  ('9527d328-adee-4894-89a3-ce57bcd1ee58', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c2165d9d-e256-47b3-9e2b-6ba26a918216', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c2165d9d-e256-47b3-9e2b-6ba26a918216/9527d328-adee-4894-89a3-ce57bcd1ee58.wav', 4, '3631385', 146, now() - interval '525296 seconds'),
+  ('75a9000c-e6d9-491a-bc61-1e6400959a09', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2603040-cc95-4721-9693-da51e037cb94', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c2603040-cc95-4721-9693-da51e037cb94/75a9000c-e6d9-491a-bc61-1e6400959a09.webm', 1, '348632', 190, now() - interval '402416 seconds'),
+  ('6c5e0e12-414d-43a0-8ffc-eca4879dc51e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2603040-cc95-4721-9693-da51e037cb94', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c2603040-cc95-4721-9693-da51e037cb94/6c5e0e12-414d-43a0-8ffc-eca4879dc51e.webm', 2, '3124670', 46, now() - interval '141436 seconds'),
+  ('fd25617c-61ef-4bca-bf65-133c2c3236f4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2603040-cc95-4721-9693-da51e037cb94', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c2603040-cc95-4721-9693-da51e037cb94/fd25617c-61ef-4bca-bf65-133c2c3236f4.webm', 3, '752925', 138, now() - interval '463964 seconds'),
+  ('0b4967af-3503-48bc-a26d-430b0b01a64d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2603040-cc95-4721-9693-da51e037cb94', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c2603040-cc95-4721-9693-da51e037cb94/0b4967af-3503-48bc-a26d-430b0b01a64d.webm', 4, '2353265', 138, now() - interval '233857 seconds'),
+  ('af588681-9207-4b1a-a107-89b66f5b4559', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c2603040-cc95-4721-9693-da51e037cb94', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c2603040-cc95-4721-9693-da51e037cb94/af588681-9207-4b1a-a107-89b66f5b4559.webm', 5, '1104476', 118, now() - interval '218303 seconds'),
+  ('000cb639-6713-4f41-a6ce-80e6b2d83f7c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c4e5fd3f-eed0-434e-a7ae-977807d74b7a', 'Late Night run 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c4e5fd3f-eed0-434e-a7ae-977807d74b7a/000cb639-6713-4f41-a6ce-80e6b2d83f7c.webm', 1, '1822533', 54, now() - interval '38832 seconds'),
+  ('2232bc48-3ad3-4652-86ad-826a25e68bfe', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c4e5fd3f-eed0-434e-a7ae-977807d74b7a', 'Late Night run 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c4e5fd3f-eed0-434e-a7ae-977807d74b7a/2232bc48-3ad3-4652-86ad-826a25e68bfe.webm', 2, '1716025', 105, now() - interval '231639 seconds'),
+  ('f07a18f2-cb6a-4847-a88d-ac491691a9ff', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'c4e5fd3f-eed0-434e-a7ae-977807d74b7a', 'Late Night run 3', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/c4e5fd3f-eed0-434e-a7ae-977807d74b7a/f07a18f2-cb6a-4847-a88d-ac491691a9ff.webm', 3, '2181577', 85, now() - interval '558023 seconds'),
+  ('88863257-2802-4b23-b67d-66addc5525e1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c7f5ae06-fc7f-44d3-a393-8aaaaf9cd731', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/c7f5ae06-fc7f-44d3-a393-8aaaaf9cd731/88863257-2802-4b23-b67d-66addc5525e1.webm', 1, '1001938', 55, now() - interval '538387 seconds'),
+  ('8cc1124e-b514-4191-8375-ba0a1e4fc17c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c8a5456d-2f02-4dbf-bbe9-e9d649ed2565/8cc1124e-b514-4191-8375-ba0a1e4fc17c.webm', 1, '1374829', 128, now() - interval '203021 seconds'),
+  ('f8770473-0608-4833-93c1-f1a2a5a7b8bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c8a5456d-2f02-4dbf-bbe9-e9d649ed2565/f8770473-0608-4833-93c1-f1a2a5a7b8bb.webm', 2, '1409951', 25, now() - interval '218032 seconds'),
+  ('12a2d1c5-7f14-4a83-9dac-b2da278d4bfd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c8a5456d-2f02-4dbf-bbe9-e9d649ed2565/12a2d1c5-7f14-4a83-9dac-b2da278d4bfd.webm', 3, '3835528', 66, now() - interval '478719 seconds'),
+  ('b2990c18-b2b6-4fd1-bcb4-eb100f0f9d1a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c8a5456d-2f02-4dbf-bbe9-e9d649ed2565/b2990c18-b2b6-4fd1-bcb4-eb100f0f9d1a.webm', 4, '3784036', 177, now() - interval '129288 seconds'),
+  ('cc25e0ab-1971-43cb-b7dd-77d6cacd7d27', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'c8a5456d-2f02-4dbf-bbe9-e9d649ed2565', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/c8a5456d-2f02-4dbf-bbe9-e9d649ed2565/cc25e0ab-1971-43cb-b7dd-77d6cacd7d27.webm', 5, '1833779', 125, now() - interval '436346 seconds'),
+  ('cae11ac2-f89b-4cd2-b4fd-c97876d8f00d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'c8a9e8e2-14b7-400e-aa79-89031509ed80', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/c8a9e8e2-14b7-400e-aa79-89031509ed80/cae11ac2-f89b-4cd2-b4fd-c97876d8f00d.webm', 1, '2352173', 86, now() - interval '25490 seconds'),
+  ('118ddfaf-7a31-43a1-8ace-4152b9f62c34', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'cad91125-1e7a-4f1f-970f-ab1a3b8f592b', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/cad91125-1e7a-4f1f-970f-ab1a3b8f592b/118ddfaf-7a31-43a1-8ace-4152b9f62c34.webm', 1, '200544', 77, now() - interval '46197 seconds'),
+  ('975280d0-8381-4d4a-9a24-05921271abfa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'cad91125-1e7a-4f1f-970f-ab1a3b8f592b', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/cad91125-1e7a-4f1f-970f-ab1a3b8f592b/975280d0-8381-4d4a-9a24-05921271abfa.webm', 2, '962621', 178, now() - interval '419474 seconds'),
+  ('d966292d-38e9-4665-9f7d-30848c060381', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc50bff4-6314-4c64-b3da-096330f1876e', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc50bff4-6314-4c64-b3da-096330f1876e/d966292d-38e9-4665-9f7d-30848c060381.webm', 1, '361161', 175, now() - interval '95827 seconds'),
+  ('393c59f4-6436-4570-a3f0-94ae81a629fe', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc50bff4-6314-4c64-b3da-096330f1876e', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc50bff4-6314-4c64-b3da-096330f1876e/393c59f4-6436-4570-a3f0-94ae81a629fe.webm', 2, '523413', 36, now() - interval '489496 seconds'),
+  ('f9b23877-9876-42dd-b44d-d9a2d317646d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc50bff4-6314-4c64-b3da-096330f1876e', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc50bff4-6314-4c64-b3da-096330f1876e/f9b23877-9876-42dd-b44d-d9a2d317646d.webm', 3, '3801358', 163, now() - interval '467736 seconds'),
+  ('8c0793f6-d847-423c-81c6-61cade4c0f35', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc8e1c4a-068d-4f17-ad04-29ef7924c4bd/8c0793f6-d847-423c-81c6-61cade4c0f35.webm', 1, '802499', 30, now() - interval '79107 seconds'),
+  ('070c7cb8-c5ad-4be9-8f1c-9e0d0fe49583', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc8e1c4a-068d-4f17-ad04-29ef7924c4bd/070c7cb8-c5ad-4be9-8f1c-9e0d0fe49583.webm', 2, '1505397', 193, now() - interval '495883 seconds'),
+  ('f3309e20-61dc-4f86-be7f-94c543fa4e5c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cc8e1c4a-068d-4f17-ad04-29ef7924c4bd', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/cc8e1c4a-068d-4f17-ad04-29ef7924c4bd/f3309e20-61dc-4f86-be7f-94c543fa4e5c.webm', 3, '2332356', 154, now() - interval '278126 seconds'),
+  ('aa593718-a8f3-439d-a49b-7efcf3d5d9d0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6/aa593718-a8f3-439d-a49b-7efcf3d5d9d0.wav', 1, '695607', 49, now() - interval '88689 seconds'),
+  ('732a66f6-d4e1-4ec1-aff7-cd794bca9e25', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6/732a66f6-d4e1-4ec1-aff7-cd794bca9e25.wav', 2, '3831677', 136, now() - interval '147189 seconds'),
+  ('f484c00a-0159-4b27-8f97-3f8b5be574e0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ceb97aef-cf48-4cd6-8ed4-792c46c0f3e6/f484c00a-0159-4b27-8f97-3f8b5be574e0.wav', 3, '1163377', 147, now() - interval '142954 seconds'),
+  ('5b9dd0eb-6726-47c9-9c75-286aa4fc913b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'cfa6eee4-e3b8-4071-9e27-86263d1ed524', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/cfa6eee4-e3b8-4071-9e27-86263d1ed524/5b9dd0eb-6726-47c9-9c75-286aa4fc913b.webm', 1, '2361914', 42, now() - interval '483384 seconds'),
+  ('2c95a335-e536-46d1-8879-c33a0a7f30af', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd021d4fa-86ce-47f9-ac5b-75df629ef96b', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d021d4fa-86ce-47f9-ac5b-75df629ef96b/2c95a335-e536-46d1-8879-c33a0a7f30af.webm', 1, '3683358', 105, now() - interval '38195 seconds'),
+  ('7c389e93-f882-4273-a339-cb2717c2b4bd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd021d4fa-86ce-47f9-ac5b-75df629ef96b', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d021d4fa-86ce-47f9-ac5b-75df629ef96b/7c389e93-f882-4273-a339-cb2717c2b4bd.webm', 2, '650691', 26, now() - interval '108612 seconds'),
+  ('dd884079-5f7f-4a94-bc91-7ece3d982e30', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd16f2adb-f633-42a3-8a3e-2e24ae58d51e', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d16f2adb-f633-42a3-8a3e-2e24ae58d51e/dd884079-5f7f-4a94-bc91-7ece3d982e30.wav', 1, '3191040', 75, now() - interval '33267 seconds'),
+  ('d72f51e2-3b4b-49d0-8996-ade4700958f5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd16f2adb-f633-42a3-8a3e-2e24ae58d51e', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d16f2adb-f633-42a3-8a3e-2e24ae58d51e/d72f51e2-3b4b-49d0-8996-ade4700958f5.wav', 2, '1548052', 30, now() - interval '464345 seconds'),
+  ('3720c294-2564-4457-9ee2-c63ea9dbcb4b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd16f2adb-f633-42a3-8a3e-2e24ae58d51e', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d16f2adb-f633-42a3-8a3e-2e24ae58d51e/3720c294-2564-4457-9ee2-c63ea9dbcb4b.wav', 3, '907539', 69, now() - interval '214263 seconds'),
+  ('c8615fc2-794f-4144-8656-ed2c1dccca1e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd16f2adb-f633-42a3-8a3e-2e24ae58d51e', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d16f2adb-f633-42a3-8a3e-2e24ae58d51e/c8615fc2-794f-4144-8656-ed2c1dccca1e.wav', 4, '284743', 41, now() - interval '580173 seconds'),
+  ('ea78bc87-4ebe-4012-8715-e2104f8106fd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'd16f2adb-f633-42a3-8a3e-2e24ae58d51e', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/d16f2adb-f633-42a3-8a3e-2e24ae58d51e/ea78bc87-4ebe-4012-8715-e2104f8106fd.wav', 5, '2897919', 181, now() - interval '113546 seconds'),
+  ('33b70885-f4be-47c8-a557-e4587487bb9c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd302cb64-dbbc-44c2-9ff8-3bb328789d0a', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d302cb64-dbbc-44c2-9ff8-3bb328789d0a/33b70885-f4be-47c8-a557-e4587487bb9c.webm', 1, '3990650', 150, now() - interval '412968 seconds'),
+  ('4017b984-d801-4d2b-afa8-f0a2bd274234', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd302cb64-dbbc-44c2-9ff8-3bb328789d0a', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d302cb64-dbbc-44c2-9ff8-3bb328789d0a/4017b984-d801-4d2b-afa8-f0a2bd274234.webm', 2, '3643678', 68, now() - interval '58089 seconds'),
+  ('be12dd8a-9b02-4e3a-9602-95161137ba61', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd302cb64-dbbc-44c2-9ff8-3bb328789d0a', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d302cb64-dbbc-44c2-9ff8-3bb328789d0a/be12dd8a-9b02-4e3a-9602-95161137ba61.webm', 3, '1644304', 93, now() - interval '89353 seconds'),
+  ('3983e8cc-f351-4d7b-ab17-850b71393173', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd302cb64-dbbc-44c2-9ff8-3bb328789d0a', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d302cb64-dbbc-44c2-9ff8-3bb328789d0a/3983e8cc-f351-4d7b-ab17-850b71393173.webm', 4, '3269405', 147, now() - interval '474727 seconds'),
+  ('6ccaef36-160c-4e51-9427-d792b5cb7e09', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3f699eb-5c57-4ed6-afbb-9ec459112115', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3f699eb-5c57-4ed6-afbb-9ec459112115/6ccaef36-160c-4e51-9427-d792b5cb7e09.wav', 1, '2459625', 154, now() - interval '323251 seconds'),
+  ('c6fa122a-87b1-479e-8460-42093f6f044a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3f699eb-5c57-4ed6-afbb-9ec459112115', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3f699eb-5c57-4ed6-afbb-9ec459112115/c6fa122a-87b1-479e-8460-42093f6f044a.wav', 2, '2685303', 126, now() - interval '509901 seconds'),
+  ('956f9e9e-854a-45ce-994a-d679d83a9804', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd3f699eb-5c57-4ed6-afbb-9ec459112115', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d3f699eb-5c57-4ed6-afbb-9ec459112115/956f9e9e-854a-45ce-994a-d679d83a9804.wav', 3, '1621269', 46, now() - interval '15284 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('027cdaa9-4d5f-4f24-81db-64267331c690', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd7ef45f4-2620-4fce-b6bc-d9275f59961d', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d7ef45f4-2620-4fce-b6bc-d9275f59961d/027cdaa9-4d5f-4f24-81db-64267331c690.webm', 3, '569247', 111, now() - interval '563371 seconds'),
-  ('191dcbc6-93e5-469c-9385-6c84e3f67d39', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd7ef45f4-2620-4fce-b6bc-d9275f59961d', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d7ef45f4-2620-4fce-b6bc-d9275f59961d/191dcbc6-93e5-469c-9385-6c84e3f67d39.webm', 4, '1733618', 75, now() - interval '26339 seconds'),
-  ('fafdeed5-6346-4cfd-a536-4f7e8161e1c1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd82483de-ea8b-494e-8dff-456ec41eceb4', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d82483de-ea8b-494e-8dff-456ec41eceb4/fafdeed5-6346-4cfd-a536-4f7e8161e1c1.webm', 1, '3987078', 28, now() - interval '202346 seconds'),
-  ('bb58c23d-4fa3-4536-a500-610e5bb65a81', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd82483de-ea8b-494e-8dff-456ec41eceb4', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d82483de-ea8b-494e-8dff-456ec41eceb4/bb58c23d-4fa3-4536-a500-610e5bb65a81.webm', 2, '698315', 137, now() - interval '45507 seconds'),
-  ('0d36e477-768e-4086-8322-e09802886f7f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd82483de-ea8b-494e-8dff-456ec41eceb4', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d82483de-ea8b-494e-8dff-456ec41eceb4/0d36e477-768e-4086-8322-e09802886f7f.webm', 3, '2350056', 131, now() - interval '568352 seconds'),
-  ('b690ece4-15ac-481a-bb0c-d84bd661693e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd82483de-ea8b-494e-8dff-456ec41eceb4', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d82483de-ea8b-494e-8dff-456ec41eceb4/b690ece4-15ac-481a-bb0c-d84bd661693e.webm', 4, '1698580', 65, now() - interval '121143 seconds'),
-  ('7b366ef6-2a1b-4066-a4e6-519129749d3c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd82483de-ea8b-494e-8dff-456ec41eceb4', 'Acoustic draft (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d82483de-ea8b-494e-8dff-456ec41eceb4/7b366ef6-2a1b-4066-a4e6-519129749d3c.webm', 5, '2479369', 181, now() - interval '24123 seconds'),
-  ('cc19faf8-de1b-4448-9524-612fb2bb0786', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'd959909a-1acc-4297-8da2-741bb330ecab', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/d959909a-1acc-4297-8da2-741bb330ecab/cc19faf8-de1b-4448-9524-612fb2bb0786.webm', 1, '3921843', 153, now() - interval '272125 seconds'),
-  ('ac24893d-646e-4efd-91c0-e2107ec42f63', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd9edcf75-81c9-4911-bab9-6fc89009f135', 'Tempo check', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d9edcf75-81c9-4911-bab9-6fc89009f135/ac24893d-646e-4efd-91c0-e2107ec42f63.wav', 1, '2025712', 92, now() - interval '265746 seconds'),
-  ('376f6e7a-0a4c-4fc7-9f86-b3eece6c562c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/da5f291b-4971-4566-93ea-6dcf483e36b8/376f6e7a-0a4c-4fc7-9f86-b3eece6c562c.webm', 1, '1549035', 114, now() - interval '61871 seconds'),
-  ('d01d6ee9-2997-45d3-86f4-00c8253ea355', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/da5f291b-4971-4566-93ea-6dcf483e36b8/d01d6ee9-2997-45d3-86f4-00c8253ea355.webm', 2, '2123499', 91, now() - interval '277748 seconds'),
-  ('3d5d1eae-501c-4df5-a49a-b5cc1fd803a2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/da5f291b-4971-4566-93ea-6dcf483e36b8/3d5d1eae-501c-4df5-a49a-b5cc1fd803a2.webm', 3, '2126990', 169, now() - interval '19394 seconds'),
-  ('2a0fbdcf-5ffb-45ec-95fd-76b04ff6f056', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'da5f291b-4971-4566-93ea-6dcf483e36b8', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/da5f291b-4971-4566-93ea-6dcf483e36b8/2a0fbdcf-5ffb-45ec-95fd-76b04ff6f056.webm', 4, '496863', 172, now() - interval '543566 seconds'),
-  ('150d2905-5519-463b-a8f5-e17178ed1ec6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'dfdc0c0f-2c1a-46ea-b2c1-205dc639510c', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/dfdc0c0f-2c1a-46ea-b2c1-205dc639510c/150d2905-5519-463b-a8f5-e17178ed1ec6.webm', 1, '784370', 156, now() - interval '75669 seconds'),
-  ('e49fe251-0555-4234-81ff-b54163951226', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e10afcee-a127-47ca-ae2a-87a996ddfb8e', 'Vocal guide', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e10afcee-a127-47ca-ae2a-87a996ddfb8e/e49fe251-0555-4234-81ff-b54163951226.wav', 1, '3752361', 67, now() - interval '270866 seconds'),
-  ('c6e0793a-1549-4689-983b-b107131f611b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'e175bd47-5ed0-4190-89f1-9ee8f63666a6', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/e175bd47-5ed0-4190-89f1-9ee8f63666a6/c6e0793a-1549-4689-983b-b107131f611b.webm', 1, '1754939', 122, now() - interval '364725 seconds'),
-  ('423a317a-31f5-437c-9fd2-1216a76ab52a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e41f7687-7330-4f9b-a9f5-d1e633a6a174', 'Vocal guide (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e41f7687-7330-4f9b-a9f5-d1e633a6a174/423a317a-31f5-437c-9fd2-1216a76ab52a.webm', 1, '2113338', 52, now() - interval '210787 seconds'),
-  ('f141e1d5-7f88-4775-9695-a246786071be', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e41f7687-7330-4f9b-a9f5-d1e633a6a174', 'Vocal guide (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e41f7687-7330-4f9b-a9f5-d1e633a6a174/f141e1d5-7f88-4775-9695-a246786071be.webm', 2, '1022255', 80, now() - interval '159406 seconds'),
-  ('59299e22-1b43-40c1-9c8f-588d32adbf02', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e41f7687-7330-4f9b-a9f5-d1e633a6a174', 'Vocal guide (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e41f7687-7330-4f9b-a9f5-d1e633a6a174/59299e22-1b43-40c1-9c8f-588d32adbf02.webm', 3, '362544', 83, now() - interval '549394 seconds'),
-  ('1e31fef7-4be6-4d22-bc04-d90afea1c627', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e41f7687-7330-4f9b-a9f5-d1e633a6a174', 'Vocal guide (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e41f7687-7330-4f9b-a9f5-d1e633a6a174/1e31fef7-4be6-4d22-bc04-d90afea1c627.webm', 4, '539486', 48, now() - interval '54186 seconds'),
-  ('d544876f-b83f-4bd1-9164-7fd1f595d445', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e488dbd4-c4bd-4950-be44-1144f45952d3', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e488dbd4-c4bd-4950-be44-1144f45952d3/d544876f-b83f-4bd1-9164-7fd1f595d445.webm', 1, '3836371', 179, now() - interval '211110 seconds'),
-  ('95666f27-24ea-4068-96cd-b8ccea1d7804', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e488dbd4-c4bd-4950-be44-1144f45952d3', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e488dbd4-c4bd-4950-be44-1144f45952d3/95666f27-24ea-4068-96cd-b8ccea1d7804.webm', 2, '3814264', 59, now() - interval '71935 seconds'),
-  ('e042f3fa-a5cc-4a4e-9c6c-1a14f3ebd66e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e5e4455d-114f-44dc-b7d6-5119431646eb', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e5e4455d-114f-44dc-b7d6-5119431646eb/e042f3fa-a5cc-4a4e-9c6c-1a14f3ebd66e.webm', 1, '1074727', 120, now() - interval '526359 seconds'),
-  ('abc0c6f7-fd36-4981-af30-4fec3009260a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e5e4455d-114f-44dc-b7d6-5119431646eb', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e5e4455d-114f-44dc-b7d6-5119431646eb/abc0c6f7-fd36-4981-af30-4fec3009260a.webm', 2, '3423991', 160, now() - interval '563689 seconds'),
-  ('cdf6d7c8-7bdc-4434-9167-c582413a88c4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e5e4455d-114f-44dc-b7d6-5119431646eb', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e5e4455d-114f-44dc-b7d6-5119431646eb/cdf6d7c8-7bdc-4434-9167-c582413a88c4.webm', 3, '2540883', 125, now() - interval '432734 seconds'),
-  ('749e5f96-ffe6-4534-9de4-83162f0b1a50', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e5e4455d-114f-44dc-b7d6-5119431646eb', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e5e4455d-114f-44dc-b7d6-5119431646eb/749e5f96-ffe6-4534-9de4-83162f0b1a50.webm', 4, '2224040', 45, now() - interval '499520 seconds'),
-  ('1a5b2887-5b63-4918-abbe-8de942bf988f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e6448965-e872-4ce0-85b1-121b3896dece', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e6448965-e872-4ce0-85b1-121b3896dece/1a5b2887-5b63-4918-abbe-8de942bf988f.webm', 1, '2043589', 184, now() - interval '479157 seconds'),
-  ('6cc03450-9b04-4655-99de-90f510b150fa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e6448965-e872-4ce0-85b1-121b3896dece', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e6448965-e872-4ce0-85b1-121b3896dece/6cc03450-9b04-4655-99de-90f510b150fa.webm', 2, '2453103', 131, now() - interval '122393 seconds'),
-  ('9e86c89d-d4a6-4dac-bdce-c87632d22bf4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e7212bbd-bd5f-4acb-bb23-1189c00a2bbd', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e7212bbd-bd5f-4acb-bb23-1189c00a2bbd/9e86c89d-d4a6-4dac-bdce-c87632d22bf4.wav', 1, '301477', 110, now() - interval '318376 seconds'),
-  ('90c8e209-0100-4dd6-bbb0-61e926665a94', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'e72c1fe6-9f01-4ef4-9b1d-609829c37ade', 'Tempo check 1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/e72c1fe6-9f01-4ef4-9b1d-609829c37ade/90c8e209-0100-4dd6-bbb0-61e926665a94.webm', 1, '763233', 185, now() - interval '598011 seconds'),
-  ('f6fd25c4-f3cb-4ac0-812c-4bde8358f9b7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e72c1fe6-9f01-4ef4-9b1d-609829c37ade', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e72c1fe6-9f01-4ef4-9b1d-609829c37ade/f6fd25c4-f3cb-4ac0-812c-4bde8358f9b7.wav', 1, '3644097', 63, now() - interval '23202 seconds'),
-  ('3c11961c-9eb7-4b4d-8ae8-110b51e76d2b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'e72c1fe6-9f01-4ef4-9b1d-609829c37ade', 'Tempo check 2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/e72c1fe6-9f01-4ef4-9b1d-609829c37ade/3c11961c-9eb7-4b4d-8ae8-110b51e76d2b.webm', 2, '328862', 141, now() - interval '99444 seconds'),
-  ('816fda1f-e338-4de3-b1e2-e10f0834512d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e8b82f25-4b2c-4096-a896-cf104bc97ffc/816fda1f-e338-4de3-b1e2-e10f0834512d.webm', 1, '486690', 50, now() - interval '397860 seconds'),
-  ('c878e6ac-c79d-4307-9fb1-df5ec1dfdee1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e8b82f25-4b2c-4096-a896-cf104bc97ffc/c878e6ac-c79d-4307-9fb1-df5ec1dfdee1.webm', 2, '1633255', 113, now() - interval '350954 seconds'),
-  ('ece1f583-fafd-4789-8939-daa175465620', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e8b82f25-4b2c-4096-a896-cf104bc97ffc/ece1f583-fafd-4789-8939-daa175465620.webm', 3, '3966000', 128, now() - interval '554497 seconds'),
-  ('80fc369f-fd3a-403f-8576-e0d51eee93bd', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e8b82f25-4b2c-4096-a896-cf104bc97ffc/80fc369f-fd3a-403f-8576-e0d51eee93bd.webm', 4, '3681794', 96, now() - interval '554534 seconds'),
-  ('f27199cb-a286-4655-855f-5b691dabf5a0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e8b82f25-4b2c-4096-a896-cf104bc97ffc', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e8b82f25-4b2c-4096-a896-cf104bc97ffc/f27199cb-a286-4655-855f-5b691dabf5a0.webm', 5, '2771774', 26, now() - interval '599807 seconds'),
-  ('5739fbd1-11d8-43f3-a083-873cf7e4d399', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648/5739fbd1-11d8-43f3-a083-873cf7e4d399.webm', 1, '665342', 54, now() - interval '375072 seconds'),
-  ('3ce20e46-2f0c-4a2c-b320-ca633b4bdfc2', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648/3ce20e46-2f0c-4a2c-b320-ca633b4bdfc2.webm', 2, '2107273', 100, now() - interval '72038 seconds'),
-  ('ae8454ac-9617-4fea-a037-299a497e4d5e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ea02e9f4-ee0e-4146-b0c0-0ec9a3d0f648/ae8454ac-9617-4fea-a037-299a497e4d5e.webm', 3, '3761451', 86, now() - interval '346101 seconds'),
-  ('81cf7e92-a05f-439f-9843-db0827547ec0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ebf68078-5ddf-4737-b249-d4ecde8ae989', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ebf68078-5ddf-4737-b249-d4ecde8ae989/81cf7e92-a05f-439f-9843-db0827547ec0.wav', 1, '573584', 147, now() - interval '151891 seconds'),
-  ('edf1e664-04df-40a1-8913-71beddfba30c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f1505419-bc11-4471-a20a-b27aace5b28d', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f1505419-bc11-4471-a20a-b27aace5b28d/edf1e664-04df-40a1-8913-71beddfba30c.webm', 1, '1056039', 93, now() - interval '368410 seconds'),
-  ('d4c95fbc-f6f7-4d54-9538-bbd4ef9bd56a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f1505419-bc11-4471-a20a-b27aace5b28d', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f1505419-bc11-4471-a20a-b27aace5b28d/d4c95fbc-f6f7-4d54-9538-bbd4ef9bd56a.webm', 2, '2022894', 79, now() - interval '505354 seconds'),
-  ('243b0cc0-8e2d-459b-8317-ae4aa95ec7ef', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f1505419-bc11-4471-a20a-b27aace5b28d', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f1505419-bc11-4471-a20a-b27aace5b28d/243b0cc0-8e2d-459b-8317-ae4aa95ec7ef.webm', 3, '1529231', 109, now() - interval '252737 seconds'),
-  ('62cd573a-f650-46b7-9c59-411db3bfba37', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f1505419-bc11-4471-a20a-b27aace5b28d', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f1505419-bc11-4471-a20a-b27aace5b28d/62cd573a-f650-46b7-9c59-411db3bfba37.webm', 4, '745379', 141, now() - interval '387812 seconds'),
-  ('d1a1c0ab-811c-4084-a3e7-e2044a235a1d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f1505419-bc11-4471-a20a-b27aace5b28d', 'Slow practice (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f1505419-bc11-4471-a20a-b27aace5b28d/d1a1c0ab-811c-4084-a3e7-e2044a235a1d.webm', 5, '1652042', 131, now() - interval '472408 seconds'),
-  ('8a6e9b4d-b0d3-489f-8671-7b9a2f7d1ccb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f1f2687a-a6e3-4f28-9c0a-68235a7c174e', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f1f2687a-a6e3-4f28-9c0a-68235a7c174e/8a6e9b4d-b0d3-489f-8671-7b9a2f7d1ccb.wav', 1, '3763069', 51, now() - interval '477186 seconds'),
-  ('5e4c13c9-8ef6-451d-a7a7-4beb88824226', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f1f2687a-a6e3-4f28-9c0a-68235a7c174e', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f1f2687a-a6e3-4f28-9c0a-68235a7c174e/5e4c13c9-8ef6-451d-a7a7-4beb88824226.wav', 2, '3995740', 181, now() - interval '382277 seconds'),
-  ('83b50341-c938-4edf-b057-7fe3f1f20c21', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f1f2687a-a6e3-4f28-9c0a-68235a7c174e', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f1f2687a-a6e3-4f28-9c0a-68235a7c174e/83b50341-c938-4edf-b057-7fe3f1f20c21.wav', 3, '1948631', 117, now() - interval '342780 seconds'),
-  ('e8aa24a7-683f-4321-a807-573ce6c52cca', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f1f2687a-a6e3-4f28-9c0a-68235a7c174e', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f1f2687a-a6e3-4f28-9c0a-68235a7c174e/e8aa24a7-683f-4321-a807-573ce6c52cca.wav', 4, '3151330', 102, now() - interval '609700 seconds');
+  ('c5ee8df4-8509-43bc-a6b4-c32539d8a0a6', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'd6fdacac-7176-4504-8a72-f26aeddb026a', 'Acoustic draft', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/d6fdacac-7176-4504-8a72-f26aeddb026a/c5ee8df4-8509-43bc-a6b4-c32539d8a0a6.webm', 1, '1535685', 91, now() - interval '193696 seconds'),
+  ('5ffce1b5-6567-420b-8c1e-fa3a56a2c03f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e432debb-73d7-46b3-8779-ed71817de37d', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e432debb-73d7-46b3-8779-ed71817de37d/5ffce1b5-6567-420b-8c1e-fa3a56a2c03f.wav', 1, '361358', 34, now() - interval '460007 seconds'),
+  ('3f257654-036f-4fb5-b0fe-64c4839a72aa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e432debb-73d7-46b3-8779-ed71817de37d', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e432debb-73d7-46b3-8779-ed71817de37d/3f257654-036f-4fb5-b0fe-64c4839a72aa.wav', 2, '3601165', 75, now() - interval '255346 seconds'),
+  ('866991a7-287f-4f6c-82ce-0e962180d0bb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e432debb-73d7-46b3-8779-ed71817de37d', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e432debb-73d7-46b3-8779-ed71817de37d/866991a7-287f-4f6c-82ce-0e962180d0bb.wav', 3, '3279457', 37, now() - interval '268348 seconds'),
+  ('6f9199c2-9e33-434c-a51c-c2f5749ab055', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e432debb-73d7-46b3-8779-ed71817de37d', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e432debb-73d7-46b3-8779-ed71817de37d/6f9199c2-9e33-434c-a51c-c2f5749ab055.wav', 4, '3791022', 140, now() - interval '181905 seconds'),
+  ('11ce5cf4-ac9a-4854-b7b2-c24db6f92fcf', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e432debb-73d7-46b3-8779-ed71817de37d', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e432debb-73d7-46b3-8779-ed71817de37d/11ce5cf4-ac9a-4854-b7b2-c24db6f92fcf.wav', 5, '3782916', 32, now() - interval '149159 seconds'),
+  ('916b4273-de66-477d-aa95-bff33731fe8b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e62874ff-6692-45e2-b718-812615cc9fc6', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e62874ff-6692-45e2-b718-812615cc9fc6/916b4273-de66-477d-aa95-bff33731fe8b.webm', 1, '3168227', 179, now() - interval '557944 seconds'),
+  ('5d75bf98-348b-488f-adda-770ce669b59b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e62874ff-6692-45e2-b718-812615cc9fc6', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e62874ff-6692-45e2-b718-812615cc9fc6/5d75bf98-348b-488f-adda-770ce669b59b.webm', 2, '1699662', 58, now() - interval '131401 seconds'),
+  ('d0d73a90-fba0-4209-a05b-d94d764ae087', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e62874ff-6692-45e2-b718-812615cc9fc6', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e62874ff-6692-45e2-b718-812615cc9fc6/d0d73a90-fba0-4209-a05b-d94d764ae087.webm', 3, '2606361', 129, now() - interval '40024 seconds'),
+  ('b3ad146e-64b4-40f9-8b66-cca832fa0da5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'e62874ff-6692-45e2-b718-812615cc9fc6', 'Acoustic draft (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/e62874ff-6692-45e2-b718-812615cc9fc6/b3ad146e-64b4-40f9-8b66-cca832fa0da5.webm', 4, '3075036', 168, now() - interval '116986 seconds'),
+  ('ea66d57c-d7c8-463a-8305-78a56377c280', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e71db556-4a2a-4887-b36a-7b9fa8ec8c9a', 'Slow practice (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e71db556-4a2a-4887-b36a-7b9fa8ec8c9a/ea66d57c-d7c8-463a-8305-78a56377c280.wav', 1, '1384084', 117, now() - interval '235041 seconds'),
+  ('0a519ced-59e4-47cb-9e64-e53afda7c684', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e71db556-4a2a-4887-b36a-7b9fa8ec8c9a', 'Slow practice (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e71db556-4a2a-4887-b36a-7b9fa8ec8c9a/0a519ced-59e4-47cb-9e64-e53afda7c684.wav', 2, '3685881', 65, now() - interval '577286 seconds'),
+  ('0ad67831-e178-470c-8f5a-0980960aebd0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e71db556-4a2a-4887-b36a-7b9fa8ec8c9a', 'Slow practice (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e71db556-4a2a-4887-b36a-7b9fa8ec8c9a/0ad67831-e178-470c-8f5a-0980960aebd0.wav', 3, '1800403', 182, now() - interval '162435 seconds'),
+  ('981302a9-03f9-4430-a823-59166ac748b1', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'e71db556-4a2a-4887-b36a-7b9fa8ec8c9a', 'Slow practice (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/e71db556-4a2a-4887-b36a-7b9fa8ec8c9a/981302a9-03f9-4430-a823-59166ac748b1.wav', 4, '728427', 162, now() - interval '271973 seconds'),
+  ('fd5776f5-1d63-4a4a-af19-978244023084', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ea50fe05-8709-4248-a016-3ad5f7308911', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ea50fe05-8709-4248-a016-3ad5f7308911/fd5776f5-1d63-4a4a-af19-978244023084.webm', 1, '1948257', 133, now() - interval '78716 seconds'),
+  ('b3a09849-4bb8-4cbc-880e-baed9e9d9e31', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'eaf5ec3c-5636-493e-b302-691d6ae41492', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/eaf5ec3c-5636-493e-b302-691d6ae41492/b3a09849-4bb8-4cbc-880e-baed9e9d9e31.webm', 1, '3581789', 187, now() - interval '90048 seconds'),
+  ('aaa8c744-7571-469d-8dec-904cf2a66cee', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ec3c2762-ed41-4c15-baee-2098b00c7faa', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ec3c2762-ed41-4c15-baee-2098b00c7faa/aaa8c744-7571-469d-8dec-904cf2a66cee.webm', 1, '2954577', 49, now() - interval '207340 seconds'),
+  ('1e43f2c5-b93d-4b68-9fb9-20c04db7c31b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ec3c2762-ed41-4c15-baee-2098b00c7faa', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ec3c2762-ed41-4c15-baee-2098b00c7faa/1e43f2c5-b93d-4b68-9fb9-20c04db7c31b.webm', 2, '2142788', 177, now() - interval '164544 seconds'),
+  ('6af1ddac-1091-4119-9e1b-5ff501c48eab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ec3c2762-ed41-4c15-baee-2098b00c7faa', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ec3c2762-ed41-4c15-baee-2098b00c7faa/6af1ddac-1091-4119-9e1b-5ff501c48eab.webm', 3, '3265771', 53, now() - interval '268767 seconds'),
+  ('233c6ba6-3097-4d45-8fdf-1ec9d74f53c5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ec3c2762-ed41-4c15-baee-2098b00c7faa', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/ec3c2762-ed41-4c15-baee-2098b00c7faa/233c6ba6-3097-4d45-8fdf-1ec9d74f53c5.webm', 4, '2426119', 184, now() - interval '197563 seconds'),
+  ('268e30e1-5eaa-42b7-ae53-c9424dbdc9c5', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f1a0c7ec-422c-4619-a15b-ac69a01ee596', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f1a0c7ec-422c-4619-a15b-ac69a01ee596/268e30e1-5eaa-42b7-ae53-c9424dbdc9c5.wav', 1, '3664714', 119, now() - interval '599802 seconds'),
+  ('76f14846-e3a4-4b5a-8fc4-9bc4a507ed8d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f37489cf-6bc8-4594-8fa1-82028618bb8f', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f37489cf-6bc8-4594-8fa1-82028618bb8f/76f14846-e3a4-4b5a-8fc4-9bc4a507ed8d.webm', 1, '2863144', 112, now() - interval '569058 seconds'),
+  ('e9bceb2d-8787-41c8-ac3d-7c2813bcd118', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3d7b700-0a0f-4d33-951a-6217c60e6353', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3d7b700-0a0f-4d33-951a-6217c60e6353/e9bceb2d-8787-41c8-ac3d-7c2813bcd118.webm', 1, '1055682', 174, now() - interval '43155 seconds'),
+  ('971b723a-527a-4ecf-81b0-33aadf485792', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3d7b700-0a0f-4d33-951a-6217c60e6353', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3d7b700-0a0f-4d33-951a-6217c60e6353/971b723a-527a-4ecf-81b0-33aadf485792.webm', 2, '2187968', 77, now() - interval '240091 seconds'),
+  ('9722229f-02d7-48bb-bb2b-576eefcc068a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3d7b700-0a0f-4d33-951a-6217c60e6353', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3d7b700-0a0f-4d33-951a-6217c60e6353/9722229f-02d7-48bb-bb2b-576eefcc068a.webm', 3, '3256797', 194, now() - interval '279607 seconds'),
+  ('421b4fc6-52e8-43cb-bb51-26b372206a3c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3d7b700-0a0f-4d33-951a-6217c60e6353', 'Tempo check (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3d7b700-0a0f-4d33-951a-6217c60e6353/421b4fc6-52e8-43cb-bb51-26b372206a3c.webm', 4, '869575', 124, now() - interval '119804 seconds'),
+  ('30d23e30-0363-47f1-821a-127c95141a24', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3d7b700-0a0f-4d33-951a-6217c60e6353', 'Tempo check (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3d7b700-0a0f-4d33-951a-6217c60e6353/30d23e30-0363-47f1-821a-127c95141a24.webm', 5, '2539728', 187, now() - interval '314284 seconds'),
+  ('884a8e79-dbde-43d4-a51c-44941a177458', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f559f2e7-9fd4-44e3-b446-5a91c9df179e', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f559f2e7-9fd4-44e3-b446-5a91c9df179e/884a8e79-dbde-43d4-a51c-44941a177458.webm', 1, '1767465', 176, now() - interval '331943 seconds'),
+  ('6c419dcb-0646-4d94-bd1e-23ff7b395135', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f559f2e7-9fd4-44e3-b446-5a91c9df179e', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f559f2e7-9fd4-44e3-b446-5a91c9df179e/6c419dcb-0646-4d94-bd1e-23ff7b395135.webm', 2, '3001547', 84, now() - interval '534521 seconds'),
+  ('c1f48fc4-f6a5-44c8-97c1-ba8d282857d0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f559f2e7-9fd4-44e3-b446-5a91c9df179e', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f559f2e7-9fd4-44e3-b446-5a91c9df179e/c1f48fc4-f6a5-44c8-97c1-ba8d282857d0.webm', 3, '1177962', 167, now() - interval '88018 seconds'),
+  ('38a5bf27-610f-40f9-9a17-b964bc1e06ed', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f559f2e7-9fd4-44e3-b446-5a91c9df179e', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f559f2e7-9fd4-44e3-b446-5a91c9df179e/38a5bf27-610f-40f9-9a17-b964bc1e06ed.webm', 4, '2762160', 37, now() - interval '502544 seconds'),
+  ('2260f31c-3efd-4757-84f8-965ecf36beab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f559f2e7-9fd4-44e3-b446-5a91c9df179e', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f559f2e7-9fd4-44e3-b446-5a91c9df179e/2260f31c-3efd-4757-84f8-965ecf36beab.webm', 5, '1490680', 32, now() - interval '437269 seconds'),
+  ('643deb1d-936a-43bb-ab32-a3795103997b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f5ce431f-8284-483c-a38e-6e6d95fe705f/643deb1d-936a-43bb-ab32-a3795103997b.webm', 1, '836067', 61, now() - interval '550878 seconds'),
+  ('2e67a469-db9a-4e29-a98f-29bfd4e2ca4e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f5ce431f-8284-483c-a38e-6e6d95fe705f/2e67a469-db9a-4e29-a98f-29bfd4e2ca4e.webm', 2, '1466684', 67, now() - interval '387529 seconds'),
+  ('70186ed8-7521-460b-8ac6-9bebab01114d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f5ce431f-8284-483c-a38e-6e6d95fe705f/70186ed8-7521-460b-8ac6-9bebab01114d.webm', 3, '3478089', 154, now() - interval '590600 seconds'),
+  ('66cbb8ad-9844-4c8c-ac94-c78c638b61d9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f5ce431f-8284-483c-a38e-6e6d95fe705f/66cbb8ad-9844-4c8c-ac94-c78c638b61d9.webm', 4, '1618168', 184, now() - interval '218587 seconds'),
+  ('f81094bb-2c8a-4677-b972-0d3f98ebfd42', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f5ce431f-8284-483c-a38e-6e6d95fe705f', 'Late Night run (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f5ce431f-8284-483c-a38e-6e6d95fe705f/f81094bb-2c8a-4677-b972-0d3f98ebfd42.webm', 5, '3327642', 40, now() - interval '362169 seconds'),
+  ('de925f8f-115d-4c8e-804f-a7eff82628e9', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f8d0e948-1d08-48e5-8c31-8eb558cd774e', 'Full run-through (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f8d0e948-1d08-48e5-8c31-8eb558cd774e/de925f8f-115d-4c8e-804f-a7eff82628e9.webm', 1, '3337737', 190, now() - interval '415408 seconds'),
+  ('d76a93d8-760d-4c1f-98e5-95cc0180c813', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f8d0e948-1d08-48e5-8c31-8eb558cd774e', 'Full run-through (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f8d0e948-1d08-48e5-8c31-8eb558cd774e/d76a93d8-760d-4c1f-98e5-95cc0180c813.webm', 2, '921116', 158, now() - interval '173931 seconds'),
+  ('0d3784b5-2926-4590-ae61-8ad00737dc6a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f8d0e948-1d08-48e5-8c31-8eb558cd774e', 'Full run-through (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f8d0e948-1d08-48e5-8c31-8eb558cd774e/0d3784b5-2926-4590-ae61-8ad00737dc6a.webm', 3, '981586', 184, now() - interval '59701 seconds'),
+  ('39a3f40a-e097-468a-b774-99a7357c26e7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'f8d0e948-1d08-48e5-8c31-8eb558cd774e', 'Full run-through (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/f8d0e948-1d08-48e5-8c31-8eb558cd774e/39a3f40a-e097-468a-b774-99a7357c26e7.webm', 4, '372085', 64, now() - interval '29399 seconds'),
+  ('ac9fb5f7-4d9f-421c-a735-918c2d10a0f0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f91df89e-7569-48f7-bb5e-788e2becff0f', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f91df89e-7569-48f7-bb5e-788e2becff0f/ac9fb5f7-4d9f-421c-a735-918c2d10a0f0.webm', 1, '1405089', 126, now() - interval '230894 seconds'),
+  ('0bb11ca6-265c-4f62-9cad-0bfe8240429b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f91df89e-7569-48f7-bb5e-788e2becff0f', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f91df89e-7569-48f7-bb5e-788e2becff0f/0bb11ca6-265c-4f62-9cad-0bfe8240429b.webm', 2, '2380560', 103, now() - interval '229623 seconds'),
+  ('80869e30-7cd5-4eac-b706-126c6f72da79', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f91df89e-7569-48f7-bb5e-788e2becff0f', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f91df89e-7569-48f7-bb5e-788e2becff0f/80869e30-7cd5-4eac-b706-126c6f72da79.webm', 3, '3480522', 191, now() - interval '420073 seconds'),
+  ('d503c540-8b66-49e3-8300-18acba37648c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'faf5235d-7fe4-483e-a28c-43d60f2af5aa', 'First Take (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/faf5235d-7fe4-483e-a28c-43d60f2af5aa/d503c540-8b66-49e3-8300-18acba37648c.webm', 1, '2368973', 50, now() - interval '489905 seconds'),
+  ('95497f5e-9079-449e-85c7-58746896bd6c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'faf5235d-7fe4-483e-a28c-43d60f2af5aa', 'First Take (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/faf5235d-7fe4-483e-a28c-43d60f2af5aa/95497f5e-9079-449e-85c7-58746896bd6c.webm', 2, '2540472', 101, now() - interval '262232 seconds'),
+  ('9e2f8c9c-933e-4135-846e-09dbdf2bb033', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'faf5235d-7fe4-483e-a28c-43d60f2af5aa', 'First Take (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/faf5235d-7fe4-483e-a28c-43d60f2af5aa/9e2f8c9c-933e-4135-846e-09dbdf2bb033.webm', 3, '3438360', 69, now() - interval '583007 seconds'),
+  ('5583ad4a-f247-4acf-b6b2-73de45f1b3fa', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'faf5235d-7fe4-483e-a28c-43d60f2af5aa', 'First Take (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/faf5235d-7fe4-483e-a28c-43d60f2af5aa/5583ad4a-f247-4acf-b6b2-73de45f1b3fa.webm', 4, '1198940', 42, now() - interval '154970 seconds'),
+  ('5a50ff04-039a-42d4-a8fd-b2280dccb24c', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'faf5235d-7fe4-483e-a28c-43d60f2af5aa', 'First Take (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/faf5235d-7fe4-483e-a28c-43d60f2af5aa/5a50ff04-039a-42d4-a8fd-b2280dccb24c.webm', 5, '2002783', 58, now() - interval '191375 seconds'),
+  ('deaabb08-1d47-4d45-aa59-347a0b06a87d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'fc738316-25ee-4325-8004-6a92690c9f02', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/fc738316-25ee-4325-8004-6a92690c9f02/deaabb08-1d47-4d45-aa59-347a0b06a87d.webm', 1, '1537860', 181, now() - interval '357052 seconds');
 INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, position, file_size_bytes, duration_seconds, created_at) VALUES
-  ('4c9c3c70-8d11-43e4-8d80-2ce361524ccb', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f202d165-a33d-48cb-913b-8373c9c70096', 'Full run-through', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f202d165-a33d-48cb-913b-8373c9c70096/4c9c3c70-8d11-43e4-8d80-2ce361524ccb.webm', 1, '228559', 114, now() - interval '112583 seconds'),
-  ('283d4377-b722-4f17-aaa3-ef9e158cb6c8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f34402cd-ee93-4b63-858b-f8054feb20b9', 'Acoustic draft (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f34402cd-ee93-4b63-858b-f8054feb20b9/283d4377-b722-4f17-aaa3-ef9e158cb6c8.webm', 1, '299675', 108, now() - interval '407028 seconds'),
-  ('508c742a-104f-4afa-9a4b-164d43a91926', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f34402cd-ee93-4b63-858b-f8054feb20b9', 'Acoustic draft (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f34402cd-ee93-4b63-858b-f8054feb20b9/508c742a-104f-4afa-9a4b-164d43a91926.webm', 2, '3447384', 89, now() - interval '274735 seconds'),
-  ('8f2ae822-82b0-4737-9eb0-22d51c2fadab', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f34402cd-ee93-4b63-858b-f8054feb20b9', 'Acoustic draft (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f34402cd-ee93-4b63-858b-f8054feb20b9/8f2ae822-82b0-4737-9eb0-22d51c2fadab.webm', 3, '3889873', 113, now() - interval '519632 seconds'),
-  ('68d9af7b-bda3-4ea8-9691-89eff50f984f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3abd6ad-945b-4159-919a-d379f8c12a35', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3abd6ad-945b-4159-919a-d379f8c12a35/68d9af7b-bda3-4ea8-9691-89eff50f984f.webm', 1, '1508087', 164, now() - interval '225777 seconds'),
-  ('2d1a7fc1-327d-4600-9039-d302e86cc6e4', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3abd6ad-945b-4159-919a-d379f8c12a35', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3abd6ad-945b-4159-919a-d379f8c12a35/2d1a7fc1-327d-4600-9039-d302e86cc6e4.webm', 2, '3136759', 35, now() - interval '490312 seconds'),
-  ('55aff61d-0700-479d-af84-81faa8776232', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', 'f3abd6ad-945b-4159-919a-d379f8c12a35', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/f3abd6ad-945b-4159-919a-d379f8c12a35/55aff61d-0700-479d-af84-81faa8776232.webm', 3, '2979450', 110, now() - interval '427634 seconds'),
-  ('2ca5f74d-d978-41a2-b185-30440e39d680', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14', 'f40a99de-c4ea-4cd9-a6cc-2f30120bef40', 'First Take', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14/f40a99de-c4ea-4cd9-a6cc-2f30120bef40/2ca5f74d-d978-41a2-b185-30440e39d680.webm', 1, '2718297', 117, now() - interval '383024 seconds'),
-  ('c0b38498-4a09-4595-8b03-21069bc5b69f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f8c302b5-270f-4a1e-b611-a62efe2e1e7a', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f8c302b5-270f-4a1e-b611-a62efe2e1e7a/c0b38498-4a09-4595-8b03-21069bc5b69f.webm', 1, '2819456', 169, now() - interval '529817 seconds'),
-  ('aadd7477-88e7-4a20-ad00-c6090cb48107', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f8c302b5-270f-4a1e-b611-a62efe2e1e7a', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f8c302b5-270f-4a1e-b611-a62efe2e1e7a/aadd7477-88e7-4a20-ad00-c6090cb48107.webm', 2, '2828001', 153, now() - interval '434366 seconds'),
-  ('da399b5e-9d6f-495f-849e-810ef5f96d1b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f8c302b5-270f-4a1e-b611-a62efe2e1e7a', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/f8c302b5-270f-4a1e-b611-a62efe2e1e7a/da399b5e-9d6f-495f-849e-810ef5f96d1b.webm', 3, '3643211', 64, now() - interval '250728 seconds'),
-  ('65e0a35e-12a8-4d3e-ad8a-cbad1627dc2a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'fa01a117-3f4b-4098-bd90-b83f8e5fc379', 'Practice Session', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/fa01a117-3f4b-4098-bd90-b83f8e5fc379/65e0a35e-12a8-4d3e-ad8a-cbad1627dc2a.webm', 1, '3923553', 168, now() - interval '120623 seconds'),
-  ('40215aa2-7b9e-424f-babc-53ce84c41d24', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'fd936d40-6757-437d-a935-6eb0d7cbcf6a', 'Slow practice', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/fd936d40-6757-437d-a935-6eb0d7cbcf6a/40215aa2-7b9e-424f-babc-53ce84c41d24.webm', 1, '2109679', 172, now() - interval '87778 seconds'),
-  ('091449e8-c056-4577-878f-a099d890fa3d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da/091449e8-c056-4577-878f-a099d890fa3d.wav', 1, '2616311', 189, now() - interval '168397 seconds'),
-  ('ea265726-ea3a-4fc5-a57d-37a84d9eab6e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da/ea265726-ea3a-4fc5-a57d-37a84d9eab6e.wav', 2, '619981', 111, now() - interval '389367 seconds'),
-  ('8a02dcf1-873d-457b-a504-badc9b6e1759', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da/8a02dcf1-873d-457b-a504-badc9b6e1759.wav', 3, '1815696', 151, now() - interval '364610 seconds'),
-  ('dfc51775-59fb-4242-b300-8936296f7ec0', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da/dfc51775-59fb-4242-b300-8936296f7ec0.wav', 4, '2198416', 160, now() - interval '458855 seconds'),
-  ('83c62cd2-c710-4629-8506-8ffaba75677a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/ff9271d7-7c6d-45d2-9fe1-8a4d2115f6da/83c62cd2-c710-4629-8506-8ffaba75677a.wav', 5, '2947740', 163, now() - interval '254543 seconds');
+  ('68fec2c3-9c5e-408c-a946-e5f24c620c2d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c', 'Late Night run (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c/68fec2c3-9c5e-408c-a946-e5f24c620c2d.webm', 1, '3120969', 99, now() - interval '449988 seconds'),
+  ('41224358-5d5c-4971-8d6a-538884a23e22', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c', 'Late Night run (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c/41224358-5d5c-4971-8d6a-538884a23e22.webm', 2, '615493', 103, now() - interval '335573 seconds'),
+  ('f894db9f-9d4a-456c-9555-1691a277d396', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c', 'Late Night run (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c/f894db9f-9d4a-456c-9555-1691a277d396.webm', 3, '2005477', 35, now() - interval '451213 seconds'),
+  ('ea2f67b6-b324-4b5d-971f-20bad50958ad', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c', 'Late Night run (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd1f56c0-f8d2-4cbc-afd0-9cd397afdf5c/ea2f67b6-b324-4b5d-971f-20bad50958ad.webm', 4, '1134645', 28, now() - interval '93081 seconds'),
+  ('0bfd35a5-861b-4784-99cc-a0835931000a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd4ef6c7-fffc-4652-a309-89dc0fbe9321', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd4ef6c7-fffc-4652-a309-89dc0fbe9321/0bfd35a5-861b-4784-99cc-a0835931000a.webm', 1, '295526', 77, now() - interval '33484 seconds'),
+  ('3243febe-9b5e-4aa8-89bf-77075912109a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd4ef6c7-fffc-4652-a309-89dc0fbe9321', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd4ef6c7-fffc-4652-a309-89dc0fbe9321/3243febe-9b5e-4aa8-89bf-77075912109a.webm', 2, '1632261', 183, now() - interval '48636 seconds'),
+  ('666f76ad-770e-45ab-a07b-e5344ac0669f', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd4ef6c7-fffc-4652-a309-89dc0fbe9321', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd4ef6c7-fffc-4652-a309-89dc0fbe9321/666f76ad-770e-45ab-a07b-e5344ac0669f.webm', 3, '269472', 31, now() - interval '331058 seconds'),
+  ('9ae2628d-fb12-40f2-9f93-a8fc174c718e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd4ef6c7-fffc-4652-a309-89dc0fbe9321', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd4ef6c7-fffc-4652-a309-89dc0fbe9321/9ae2628d-fb12-40f2-9f93-a8fc174c718e.webm', 4, '2679119', 193, now() - interval '437336 seconds'),
+  ('16c9ff22-76ae-4c8c-91d1-2d86ca20eed8', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd5ce190-433d-4085-bb25-def2074980f8', 'Tempo check (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd5ce190-433d-4085-bb25-def2074980f8/16c9ff22-76ae-4c8c-91d1-2d86ca20eed8.wav', 1, '2392029', 81, now() - interval '451375 seconds'),
+  ('2b693d75-4990-417d-bcdd-6b7aa0c9e24d', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd5ce190-433d-4085-bb25-def2074980f8', 'Tempo check (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd5ce190-433d-4085-bb25-def2074980f8/2b693d75-4990-417d-bcdd-6b7aa0c9e24d.wav', 2, '1040682', 31, now() - interval '105367 seconds'),
+  ('00e43607-9bfd-4698-ac25-59d54c0b7c2e', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fd5ce190-433d-4085-bb25-def2074980f8', 'Tempo check (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fd5ce190-433d-4085-bb25-def2074980f8/00e43607-9bfd-4698-ac25-59d54c0b7c2e.wav', 3, '628761', 47, now() - interval '280073 seconds'),
+  ('0756aeb6-be41-4f56-a398-295819976f8a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'fe3f3df2-3b1d-4be2-8ba0-129b42fe5251', 'Late Night run', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/fe3f3df2-3b1d-4be2-8ba0-129b42fe5251/0756aeb6-be41-4f56-a398-295819976f8a.webm', 1, '3445871', 136, now() - interval '274774 seconds'),
+  ('cd962d33-b796-416d-9404-cd4d233f093a', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fea006d1-b1b8-4422-9c13-b8353eda2dae', 'Practice Session (Take 1)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fea006d1-b1b8-4422-9c13-b8353eda2dae/cd962d33-b796-416d-9404-cd4d233f093a.webm', 1, '3661981', 88, now() - interval '588442 seconds'),
+  ('a2dc4c48-5a2d-40e0-985f-cff630776a22', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fea006d1-b1b8-4422-9c13-b8353eda2dae', 'Practice Session (Take 2)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fea006d1-b1b8-4422-9c13-b8353eda2dae/a2dc4c48-5a2d-40e0-985f-cff630776a22.webm', 2, '3697248', 129, now() - interval '175305 seconds'),
+  ('cb4c7925-9a63-45ec-b504-4aeab4a7e3f7', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fea006d1-b1b8-4422-9c13-b8353eda2dae', 'Practice Session (Take 3)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fea006d1-b1b8-4422-9c13-b8353eda2dae/cb4c7925-9a63-45ec-b504-4aeab4a7e3f7.webm', 3, '3545938', 174, now() - interval '158406 seconds'),
+  ('7e010664-cee7-4d32-b87f-4416ca874e55', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fea006d1-b1b8-4422-9c13-b8353eda2dae', 'Practice Session (Take 4)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fea006d1-b1b8-4422-9c13-b8353eda2dae/7e010664-cee7-4d32-b87f-4416ca874e55.webm', 4, '1424777', 107, now() - interval '413782 seconds'),
+  ('aa4ddf24-3b99-4e4d-97ea-b295fc061d1b', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'fea006d1-b1b8-4422-9c13-b8353eda2dae', 'Practice Session (Take 5)', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11/fea006d1-b1b8-4422-9c13-b8353eda2dae/aa4ddf24-3b99-4e4d-97ea-b295fc061d1b.webm', 5, '2640813', 80, now() - interval '300016 seconds');
 
--- Recently viewed (23)
+-- Recently viewed (22)
 INSERT INTO public.song_views (user_id, song_id, viewed_at) VALUES
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', now() - interval '679487 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '2db9c970-bf02-4f9a-b74b-da286cfd2ff0', now() - interval '537813 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '379a01a8-552c-4688-8afc-dfe44591bb9e', now() - interval '613024 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '3cabe193-ac88-4619-9bab-28d29bb7afe7', now() - interval '104779 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5de03246-cbfc-454e-ab0e-24cc3bea5366', now() - interval '36694 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ab02b3b9-1cee-4eef-b76e-513211075d31', now() - interval '92980 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'ee2a6364-cab6-43ab-8ed5-15ee68134133', now() - interval '459266 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '2358a04a-e7aa-43d2-b0db-9d2ec523bbc6', now() - interval '217890 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '37951bb6-96cc-4907-a6a8-516ba082c510', now() - interval '401970 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3cabe193-ac88-4619-9bab-28d29bb7afe7', now() - interval '738158 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3faac046-e8db-4354-b779-6c9a9c945224', now() - interval '459662 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '43f033ce-9715-4346-9ac1-1a55182ae6f3', now() - interval '799249 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '542d4011-057f-46c4-8362-233e5b63fef3', now() - interval '182115 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6f06959c-c905-4afb-a53e-810b8b1892eb', now() - interval '624693 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '737c7840-44d5-4434-a57f-8c7e121e07ba', now() - interval '163513 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a80f369-7869-4a99-a1c2-310a018bbf5d', now() - interval '72895 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9919e38c-3fcf-4b6a-b0fe-7c4c94c801c3', now() - interval '386488 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b882d663-3c59-40c8-8385-7b3852aa72c8', now() - interval '515686 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'c592bba5-19a4-4aaa-b822-1bddf3880efa', now() - interval '513302 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ca7bba27-3b15-4eaa-87a3-20def74c53af', now() - interval '379303 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'ed028840-31be-4ee4-83af-551b14251f71', now() - interval '662309 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'edef27fa-a31f-4720-a66f-4890a2582898', now() - interval '114976 seconds'),
-  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'f718e0e5-80cb-4613-8e45-62c74ebdbe85', now() - interval '601305 seconds')
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '0c094272-7a6d-4968-a920-be710c114e43', now() - interval '757836 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '5424ef8e-16cf-455f-9476-5579c6c138a6', now() - interval '689804 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '54730987-2550-4624-bc21-53fbb3c91762', now() - interval '52229 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '86226484-e557-4270-953d-a525050afee7', now() - interval '324908 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '9a1729ba-3c2d-4fa8-b28c-02fae4925b2c', now() - interval '504469 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'cf985aaa-6be4-421c-9903-8d53cd4f73ab', now() - interval '636585 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'db824ba2-2817-4def-949f-d046adb68d1f', now() - interval '522028 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '25b6d08f-6dd7-4464-b5da-1b905f408f3d', now() - interval '287032 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '26ed4a25-4cda-45c0-82ff-75e3995ced7c', now() - interval '447423 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '29fd8ea4-c33a-4129-bda4-5ff65a405a5d', now() - interval '192131 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '3712fcf8-6abc-440c-a438-4d535704fec5', now() - interval '17417 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '4b60dba6-1dc6-4ab7-a009-f6bec29cf738', now() - interval '484596 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '542259af-72ae-4628-8b05-854e1d71e85a', now() - interval '584617 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '5d894c26-6998-4a00-abef-1c8ae4903b1f', now() - interval '522785 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '638bd7bb-9d6b-49f7-932b-b3e64aad84f9', now() - interval '303382 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '6f39a974-3da9-4d95-a462-2843f05988b9', now() - interval '160516 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '7a1295da-fa6c-4c26-8a41-ced5fca739f9', now() - interval '74687 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '9b0e7c39-8842-4e07-8f3b-c2958d3ff997', now() - interval '556668 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'a37f9bf4-1c19-4600-9a69-d7d15b82b382', now() - interval '41364 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'b9eb72c9-03c7-4dc8-ab31-373f3ac2782d', now() - interval '509980 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'cf985aaa-6be4-421c-9903-8d53cd4f73ab', now() - interval '747962 seconds'),
+  ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'db824ba2-2817-4def-949f-d046adb68d1f', now() - interval '345667 seconds')
 ON CONFLICT (user_id, song_id) DO NOTHING;
 

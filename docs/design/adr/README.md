@@ -1,12 +1,13 @@
 # Architecture Decision Records
 
-**Version:** 1.0 | **Date:** Nov 5, 2026
+**Version:** 1.1 | **Date:** Dec 5, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
 | 1.0 | Nov 5, 2026 | Created the ADR index with the UX v2 owner decisions UXD-1 to UXD-7 (Epic 6.1, #375). |
+| 1.1 | Dec 5, 2026 | Issue #724: added ADR 0008 (`0008-ux-research-screenshots-pruned.md`) recording the owner decision to prune `docs/ux-research/screenshots/` to referenced images only instead of migrating to Git LFS. |
 
 Owner decisions that shape the architecture or the product. Agent-level choices during UX v2 are logged as ADR-lite entries in `docs/ux-research/ux-v2-decisions.md`.
 

@@ -1,13 +1,24 @@
 # Software Development Life Cycle (SDLC) & CI/CD Workflow
 
-**Version:** 2.6
+**Version:** 2.17
 **Status:** Living Document
-**Date:** Dec 5, 2026
+**Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **2.17** | Dec 8, 2026 | The list of required checks names `db`. |
+| **2.16** | Dec 7, 2026 | §7: `npm run docs:release -- --dry-run` previews every step and writes nothing; before, only the last step saw the option and the others really released. Any other option after the `--` is refused. A real release first checks every step, so an invalid session file also stops it before anything is written. |
+| **2.15** | Dec 7, 2026 | §3 (#694): a raised mutation break value stays about one point under the measured score, as room for new code. |
+| **2.14** | Dec 7, 2026 | §3 (#694): mutation check on the changed lines of a pull request: where the warnings are, how to run it locally, measured times and limits. |
+| **2.13** | Dec 6, 2026 | §1 step 3 (#822): the self-host stack needs its own `JWT_SECRET` in `.env` and stops with a message without it. |
+| **2.12** | Dec 6, 2026 | Chore 9.1 (#821): `docs/design/db-schema.sql` is generated (`npm run db:schema`), carries no version, date or changelog, and a pending fragment that targets it is skipped by `npm run docs:release`. |
+| **2.11** | Dec 6, 2026 | #791: `npm run docs:release` checks every changelog fragment before any step writes, and a contract test rejects a malformed fragment on the PR that adds it. |
+| **2.10** | Dec 6, 2026 | §4 and §7 (#784): story fragments (`docs/logbook/stories.d/`) for new story table rows and progress bullets; the release step, the promotion check and the guard cover them. |
+| **2.9** | Dec 6, 2026 | §3 (#696): the unit-test coverage ratchet, how to run it and how to raise a threshold. |
+| **2.8** | Dec 6, 2026 | §3 (#694): nightly mutation testing (Stryker), where to read the report and how to raise the break value. |
+| **2.7** | Dec 5, 2026 | Issue #670: §3 step 1 and §4: a work branch writes a logbook session file and changelog fragments, never the generated `master-*.md` files or a version bump; the docs fragments are released into `develop` (`npm run docs:release`) before `develop2main.sh` promotes it. New §7 *Docs fragments*: what a branch writes, what is generated at release, the release step, the guard, the one-line-per-story status convention. |
 | **2.6** | Dec 5, 2026 | §3 step 3: `pr-policy` also runs a warning-only TDD trail check (annotation + step summary, never fails): PRs touching `app/`, `lib/`, `components/` or `supabase/` should show a `test(…): red – …` commit before the first `green – …` commit, or carry a `TDD: exempt – <reason>` line in the description. |
 | **2.5** | Dec 5, 2026 | §1 step 4: red → green TDD commits, one behaviour at a time (rules in `AGENTS.md`). |
 | **2.4** | Dec 5, 2026 | §1 step 3: the local auth e-mails use the UX v3 templates in `docs/design/emails/` (wired in `supabase/config.toml`); restart the CLI stack after changing one; regenerate with `npm run emails:build`; self-hosters: `docs/design/emails/README.md` (#632). |
@@ -70,7 +81,7 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 1. **Artifact Sync**: run `/sync-artifacts` (writes ONE new file `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md`) and `/update-doc-changelog` for every versioned `docs/**` file you changed (writes a `docs/<area>/changelog.d/<issue>-<slug>.md` fragment, no version number), and commit them on the branch *before* opening the PR. Never edit the generated `master-*.md` files or a `**Version:**` header on a work branch (§7).
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
-3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
+3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
 
 ### Unit-test coverage ratchet (#696)
@@ -89,7 +100,7 @@ Thresholds only go up. If the check fails, add tests; do not lower a threshold o
 
 Mutation testing (Stryker) tells whether the unit tests of the pure logic in `lib/` could have failed: it mutates the code and expects a test to catch each change. It is slow (95 minutes with three workers, 49 with six on another machine), so the **full** run is not a PR check: `.github/workflows/mutation.yml` runs it every night on `develop` and on `workflow_dispatch`, and uploads the `mutation-report` artifact (open `mutation.html`). The run fails when the score drops below `thresholds.break` in `stryker.config.json`. To check a change locally, run one file: `npm run test:mutation -- --mutate lib/songs/stanzas.ts --concurrency 2` (seconds to a few minutes; the HTML report is `reports/mutation/mutation.html`). A one-file run also exits with code 1 when that file scores below the break value, as some files do today; compare the file's score before and after your change.
 
-**Raise the break value** after a full run (`npm run test:mutation`, nightly artifact or local) that measured at least a point more: round the new total score down into `thresholds.break` in `stryker.config.json` (raise `thresholds.low` too, it may not be under `break`), and in `testing/contracts/vitest/ci/mutation.test.ts` set `BREAK_FLOOR` to the same number and `BASELINE` to the measured score, all together. If the nightly run fails, add or sharpen tests for the surviving mutants of the report; do not lower the value.
+**Raise the break value** after a full run (`npm run test:mutation`, nightly artifact or local) that measured at least two points above it: take one point off the new total score as room for new code, round down (86.40% gives 85) and put that into `thresholds.break` in `stryker.config.json` (raise `thresholds.low` too, it may not be under `break`), and in `testing/contracts/vitest/ci/mutation.test.ts` set `BREAK_FLOOR` to the same number and `BASELINE` to the measured score, all together. If the nightly run fails, add or sharpen tests for the surviving mutants of the report; do not lower the value.
 
 ### Mutation check on pull requests (#694)
 

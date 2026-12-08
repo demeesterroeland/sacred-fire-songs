@@ -1,11 +1,12 @@
 # UX v2: Agent Decisions (ADR-lite)
 
-**Version:** 1.45 | **Date:** Nov 24, 2026 | **Epic:** 6.1 (#375)
+**Version:** 1.46 | **Date:** Dec 6, 2026 | **Epic:** 6.1 (#375)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.46 | Dec 6, 2026 | #830: the list of 404 pages in §6.11 adds the playlist page ("Playlist not found"), which is the same for a private and a missing playlist; UXA-011 records the owner decision. |
 | 1.45 | Nov 24, 2026 | #573: setlist renamed to playlist in the decision text and identifiers (`fetchFavoritesPlaylistId`); the changelog rows above keep the old word. |
 | 1.44 | Nov 24, 2026 | UXA-019 follow-up: tag and category emoji dropped everywhere, no greyscale emoji fallback (owner decision, #485). |
 | 1.43 | Nov 9, 2026 | UXA-071: validation round 4 (Library tabs, playlist sections, PDF in the row menu, private songs lighter, categories in two columns, tags always links, reader tools above the versions). |

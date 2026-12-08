@@ -15,3 +15,22 @@ Feature: Every @e2e scenario is proven by a Playwright test
   Scenario: The allowlist only shrinks
     Given a scenario on the allowlist that a Playwright test now links to
     Then the traceability contract fails until the scenario is removed from the allowlist
+
+  @story-10.1.17 @ci-contract
+  Scenario: A file-level quarantine proves nothing
+    Given an "@e2e" scenario linked only from a spec file with a file-level "test.fixme"
+    And the scenario is not on the allowlist
+    When the traceability contract runs
+    Then it fails and names the scenario and the quarantine issue
+
+  @story-10.1.17 @ci-contract
+  Scenario: A scenario with two ids fails the build
+    Given an "@e2e" scenario with two "@scenario:" tags
+    When the traceability contract runs
+    Then it fails and names the scenario
+
+  @story-10.1.17 @ci-contract
+  Scenario: A pull request that grows the allowlist is reported
+    Given a pull request that raises the count of unlinked scenarios
+    When the pull request policy runs
+    Then it reports the old and the new count

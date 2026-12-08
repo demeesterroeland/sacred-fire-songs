@@ -149,7 +149,7 @@ describe('saveSingerAttribution: when the mail cannot go out', () => {
 
   it.each(['refused', 'unreachable'] as const)('records the invitation as failed when the server definitely did not take the mail (%s)', async (mailFails) => {
     const { world, deps } = makeWorld({ processResult: RESERVED, mailFails });
-    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_failed' });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_failed', inviteNotSent: true });
     expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toEqual([
       { fn: 'fn_finish_singer_invite', args: { p_invitation_id: RESERVED.invitation_id, p_sent: false } },
     ]);
@@ -159,7 +159,7 @@ describe('saveSingerAttribution: when the mail cannot go out', () => {
   // for 30 days) and is never shown as failed: a missing mail is better than repeated mail to a stranger.
   it.each(['hangs', 'afterConnect', 'unknown'] as const)('leaves the record reserved when the outcome is unclear (%s)', async (mailFails) => {
     const { world, deps } = makeWorld({ processResult: RESERVED, mailFails, sendTimeoutMs: 20 });
-    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_unclear' });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'send_unclear', inviteNotSent: true });
     expect(world.take.singer_name).toBe('Ana');
     expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toEqual([]);
     expect(world.logs.join('\n')).not.toMatch(/@|example\.org/);
@@ -167,13 +167,13 @@ describe('saveSingerAttribution: when the mail cannot go out', () => {
 
   it('retries the finish call once when the status update is lost, and keeps the result', async () => {
     const { world, deps } = makeWorld({ processResult: RESERVED, finishFailures: 1 });
-    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent' });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent', inviteNotSent: false });
     expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toHaveLength(2);
   });
 
   it('tries the finish call only twice, then gives up quietly (the record stays reserved and blocks the address)', async () => {
     const { world, deps } = makeWorld({ processResult: RESERVED, finishFailures: 5 });
-    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent' });
+    expect(await saveSingerAttribution(deps, credit)).toEqual({ success: true, invite: 'sent', inviteNotSent: false });
     expect(world.rpcCalls.filter((c) => c.fn === 'fn_finish_singer_invite')).toHaveLength(2);
     expect(world.logs.length).toBeGreaterThan(0);
   });
@@ -188,6 +188,78 @@ describe('saveSingerAttribution: when the mail cannot go out', () => {
   it('treats an unreadable answer of the database function as "nothing to send"', async () => {
     const { world, deps } = makeWorld({ processResult: { outcome: 'reserved' } }); // no invitation id, no address
     expect(await saveSingerAttribution(deps, credit)).toMatchObject({ success: true });
+    expect(world.sent).toEqual([]);
+  });
+});
+
+// #880: the owner learns that no invitation went out (never why).
+describe('saveSingerAttribution: telling the owner that no invitation was sent', () => {
+  it.each(['limit', 'suppressed', 'skipped', 'none'])('reports it when the database answers "%s"', async (outcome) => {
+    const { deps } = makeWorld({ processResult: { outcome } });
+    expect(await saveSingerAttribution(deps, credit)).toMatchObject({ success: true, inviteNotSent: true });
+  });
+
+  it.each(['throws', 'hangs'] as const)('reports it when the send is not confirmed (%s)', async (mailFails) => {
+    const { deps } = makeWorld({ processResult: RESERVED, mailFails, sendTimeoutMs: 20 });
+    expect(await saveSingerAttribution(deps, credit)).toMatchObject({ success: true, inviteNotSent: true });
+  });
+
+  it('reports it when the database call fails or the server has no secret key', async () => {
+    expect(await saveSingerAttribution(makeWorld({ processError: true }).deps, credit)).toMatchObject({ success: true, inviteNotSent: true });
+    expect(await saveSingerAttribution(makeWorld({ noAdminClient: true }).deps, credit)).toMatchObject({ success: true, inviteNotSent: true });
+  });
+
+  it.each([
+    ['the mail went out', RESERVED],
+    ['the address belongs to a member', { outcome: 'linked' }],
+    ['this singer was already invited for this recording', { outcome: 'unchanged' }],
+  ])('reports nothing when %s', async (_why, processResult) => {
+    const { deps } = makeWorld({ processResult });
+    expect(await saveSingerAttribution(deps, credit)).toMatchObject({ success: true, inviteNotSent: false });
+  });
+
+  it('reports nothing when no address was given or a member was picked', async () => {
+    expect(await saveSingerAttribution(makeWorld().deps, { ...credit, singerEmail: null })).toMatchObject({ success: true, inviteNotSent: false });
+    expect(await saveSingerAttribution(makeWorld().deps, { ...credit, singerProfileId: 'profile-bo' })).toMatchObject({ success: true, inviteNotSent: false });
+  });
+});
+
+// Story 4.6.12 (#892): the owner decides whether the singer can hear the recording.
+describe('saveSingerAttribution: letting the singer listen', () => {
+  it.each([true, false])('saves the choice (%s) together with the singer', async (singerCanListen) => {
+    const { world, deps } = makeWorld({ processResult: { outcome: 'linked' } });
+    await saveSingerAttribution(deps, { ...credit, singerCanListen });
+    expect(world.updates).toHaveLength(1);
+    expect(world.updates[0]).toMatchObject({ singer_name: 'Ana', singer_can_listen: singerCanListen });
+  });
+
+  it('leaves the stored choice alone when none was given', async () => {
+    const { world, deps } = makeWorld();
+    await saveSingerAttribution(deps, credit);
+    expect(world.updates[0]).not.toHaveProperty('singer_can_listen');
+    expect(world.endedShares).toEqual([]);
+  });
+
+  it('ends a share with the picked member when they may not listen, also one made by hand', async () => {
+    const { world, deps } = makeWorld();
+    expect(await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: false })).toMatchObject({ success: true });
+    expect(world.endedShares).toEqual([{ recordingId: TAKE_ID, profileId: 'profile-bo' }]);
+  });
+
+  it('ends no share when the member may listen', async () => {
+    const { world, deps } = makeWorld();
+    await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: true });
+    expect(world.endedShares).toEqual([]);
+  });
+
+  it('does not say "saved" when the share could not be ended', async () => {
+    const { deps } = makeWorld({ endShareFails: true });
+    expect(await saveSingerAttribution(deps, { ...credit, singerProfileId: 'profile-bo', singerCanListen: false })).toMatchObject({ success: false });
+  });
+
+  it('says that no invitation was sent because the singer cannot hear the recording', async () => {
+    const { world, deps } = makeWorld({ processResult: { outcome: 'private' } });
+    expect(await saveSingerAttribution(deps, { ...credit, singerCanListen: false })).toMatchObject({ success: true, inviteNotSent: true, invite: 'private' });
     expect(world.sent).toEqual([]);
   });
 });

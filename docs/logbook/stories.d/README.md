@@ -1,14 +1,15 @@
 # Story fragments
 
-**Version:** 1.0
+**Version:** 1.1
 **Status:** Living Document
-**Date:** Dec 6, 2026
+**Date:** Dec 7, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
 | **1.0** | Dec 6, 2026 | First version (#784): new story rows and design progress bullets come from one file per story. |
+| **1.1** | Dec 7, 2026 | "What the release does" (#852): an existing bullet stops the release only when it is in the section the fragment targets; a description of the story in another section does not. |
 
 ## Why
 

@@ -10,10 +10,10 @@
 # Each scenario names the test that covers it, following the testing pyramid of
 # testing/bdd/features/songs/song.feature (epic #262):
 #   @unit – Cucumber steps in testing/bdd/steps/offline/offline.steps.ts (npm run test:bdd)
-#           mirrored by vitest in testing/unit/tests/offlineFallback.test.ts
+#           mirrored by vitest in testing/unit/tests/lib/i18n/offlineFallback.test.ts
 #           (npm test). Both run public/sw.js and the script of
 #           public/offline.html in a Node vm sandbox: no browser, milliseconds.
-#   @e2e  – Playwright spec e2e/tests/offline.spec.ts (npm run test:e2e -- offline)
+#   @e2e  – Playwright spec testing/e2e/tests/offline/offline.spec.ts (npm run test:e2e -- offline)
 #
 # Out of scope: reading songs offline (cached content) – the second scenario of
 # Story 4.5.1.

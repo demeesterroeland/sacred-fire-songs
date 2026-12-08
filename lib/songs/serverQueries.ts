@@ -5,7 +5,7 @@ import type { TaxonomyNode } from "@/lib/taxonomyUtils";
 import { songsQuery, fetchAllSongRows, mapCompositionToSong, recentlyAddedQuery, RECENTLY_ADDED_LIMIT, type CompositionRow } from './queries';
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
-import { fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
+import { fetchFavoriteSongIds, fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
 
 const PAGE_SIZE = 20;
 
@@ -13,19 +13,7 @@ async function fetchFavoriteIds(supabase: SupabaseClient) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Set<string>();
 
-    const playlistId = await fetchFavoritesPlaylistId(supabase, user.id);
-
-    if (!playlistId) return new Set<string>();
-
-    const { data: items } = await supabase
-        .from('playlist_items')
-        .select('song_versions(composition_id)')
-        .eq('playlist_id', playlistId);
-
-    return new Set<string>(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (items || []).map((i: any) => i.song_versions?.composition_id).filter(Boolean)
-    );
+    return fetchFavoriteSongIds(supabase, user.id);
 }
 
 /**

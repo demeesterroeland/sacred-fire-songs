@@ -1,11 +1,12 @@
 # UX v2: Phone Validation Script
 
-**Version:** 1.45 | **Date:** Nov 23, 2026 | **Epic:** 6.1 (#375) | **Branch:** `feat/ux-v2`
+**Version:** 1.46 | **Date:** Dec 6, 2026 | **Epic:** 6.1 (#375) | **Branch:** `feat/ux-v2`
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.46 | Dec 6, 2026 | Chore 10.1.15 (#798): step 6 of #395 says that tapping a version rewrites the address in place (the first version has none), as the app and `variant-slot` do since validation round 2; it said the address stays. |
 | 1.45 | Nov 23, 2026 | Precondition note: the screen reader pass (steps 6 and 7) was validated by the owner (#418). |
 | 1.44 | Nov 9, 2026 | UXA-071: new section Validation round 4; #407, #391, #388 and #395 steps follow it (five Library tabs, tags always links, two category columns, reader tools above the versions). |
 | 1.43 | Nov 8, 2026 | UXA-070: the song details button reads "Show details"; desktop titles wrap. |

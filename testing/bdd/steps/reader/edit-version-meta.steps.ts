@@ -1,7 +1,7 @@
 // Story 6.2.20 / G5.3 (#523) — testing/bdd/features/reader/edit-version-meta.feature
 // @unit: the real helpers the edit form uses (lib/songs/versionMeta.ts, versionUpdate.ts) and the real display code
 // (technicalItems, songNoteParagraphs, formatSourceLines). The rendered form itself is covered at L3 in
-// testing/unit/tests/songs/songFormVersionMeta.test.tsx. @seed: the same payload as SQL, run as the real roles.
+// testing/unit/tests/components/song/songFormVersionMeta.test.tsx. @seed: the same payload as SQL, run as the real roles.
 import assert from 'node:assert/strict';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Given, Then, When } from '@cucumber/cucumber';

@@ -18,6 +18,8 @@ interface SeedState {
   member?: { id: string; email: string };
   other?: { take: string; outcome?: string };
   failedAttempts?: number;
+  /** INVITE_PLUS_ALIASES_SEPARATELY on the server (#880). */
+  separateAliases?: boolean;
 }
 
 const state = new WeakMap<object, SeedState>();
@@ -28,7 +30,9 @@ function getState(world: object): SeedState {
 
 async function songVersionId(): Promise<string> {
   const db = await seedDb();
-  const { rows } = await db.query<{ id: string }>('SELECT id FROM public.song_versions ORDER BY id LIMIT 1');
+  const { rows } = await db.query<{ id: string }>(
+    'SELECT sv.id FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id WHERE c.is_public ORDER BY sv.id LIMIT 1',
+  );
   if (!rows[0]) throw new Error('No seeded song version. Run: npx supabase db reset');
   return rows[0].id;
 }
@@ -38,8 +42,8 @@ async function addTake(ownerEmail: string, name: string | null, email: string | 
   const db = await seedDb();
   const id = randomUUID();
   await db.query(
-    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
-     VALUES ($1, $2, $3, 'Take', $4, $5, $6)`,
+    `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email, singer_can_listen)
+     VALUES ($1, $2, $3, 'Take', $4, $5, $6, true)`,
     [id, owner, await songVersionId(), `${owner}/bdd-${id}.webm`, name, email],
   );
   return id;
@@ -49,12 +53,12 @@ async function addTake(ownerEmail: string, name: string | null, email: string | 
  * The app's decision, as trusted server code runs it. Called directly (these steps write, and the role
  * helpers roll their work back); who may execute the functions is checked in the pgTAP file.
  */
-async function decide(ownerEmail: string, take: string, canSend = true): Promise<{ outcome: string; invitation_id?: string }> {
+async function decide(ownerEmail: string, take: string, canSend = true, separateAliases = false): Promise<{ outcome: string; invitation_id?: string }> {
   const owner = await profileIdByEmail(ownerEmail);
   const db = await seedDb();
   const { rows } = await db.query<{ res: { outcome: string; invitation_id?: string } }>(
-    'SELECT public.fn_process_singer_invite($1, $2, $3) AS res',
-    [owner, take, canSend],
+    'SELECT public.fn_process_singer_invite($1, $2, $3, $4) AS res',
+    [owner, take, canSend, separateAliases],
   );
   return rows[0].res;
 }
@@ -119,6 +123,10 @@ Given('another owner was sent an invitation to {string} {int} days ago', async f
   );
 });
 
+Given('the server counts + aliases as different addresses', function (this: object) {
+  getState(this).separateAliases = true;
+});
+
 Given('the invitation for that address is reserved and then failed', async function (this: object) {
   const s = getState(this);
   const result = await decide(ME, s.takes[0]);
@@ -180,7 +188,7 @@ When('that member deletes their account', async function (this: object) {
 
 When('the app decides about an invitation for that take', async function (this: object) {
   const s = getState(this);
-  s.outcomes.push((await decide(ME, s.takes[0])).outcome);
+  s.outcomes.push((await decide(ME, s.takes[0], true, s.separateAliases)).outcome);
 });
 
 When('the app decides about all six', async function (this: object) {

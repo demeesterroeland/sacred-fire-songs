@@ -6,7 +6,7 @@
 # Layering:
 #   @unit – steps in testing/bdd/steps/design/dialog-stacking.steps.ts check the rule in the sources (the content
 #           is rendered inside its overlay); rendered tests: testing/unit/tests/components/ui/dialogStacking.test.tsx.
-#   @e2e  – e2e/tests/admin/invite-flow.spec.ts, in a real browser.
+#   @e2e  – testing/e2e/tests/admin/invite-flow.spec.ts, in a real browser.
 
 Feature: Dialogs stay usable when the page's DOM order changes
   As an Admin with a password manager, I want to type in a dialog so that I can invite users.

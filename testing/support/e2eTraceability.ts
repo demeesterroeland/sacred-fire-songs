@@ -14,7 +14,7 @@ import ts from 'typescript';
 import { QUARANTINE_REASON } from './vacuousAssertions';
 
 export const FEATURES_DIR = 'testing/bdd/features';
-export const SPECS_DIR = 'e2e/tests';
+export const SPECS_DIR = 'testing/e2e/tests';
 export const E2E_TAG = '@e2e';
 export const SCENARIO_TAG_PREFIX = '@scenario:';
 /** Lowercase, digits, dots and dashes: no `@`, so an id never matches `--grep @smoke` or `/@headed/`. */

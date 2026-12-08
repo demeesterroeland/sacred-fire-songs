@@ -29,6 +29,7 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
     if (entry.action === 'user_reactivated') return t('admin.audit.userReactivated', { actor });
     if (entry.action === 'otp_regenerated') return t('admin.audit.otpRegenerated', { actor });
     if (entry.action === 'user_invite_resent') return t('admin.audit.inviteResent', { actor });
+    if (entry.action === 'singer_invitation_address_viewed') return t('admin.audit.singerAddressViewed', { actor });
     // Unknown actions never show their raw identifier (no untranslated UX strings).
     return t('admin.audit.other', { actor });
   };

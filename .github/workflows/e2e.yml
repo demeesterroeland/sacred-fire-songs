@@ -51,8 +51,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
+
       - name: Start local Supabase
+        id: supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: Show what holds the Supabase ports
+        if: failure() && steps.supabase.outcome == 'failure'
+        run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
 
       - name: Reset database and seed fixtures
         run: supabase db reset
@@ -70,8 +81,27 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run @smoke E2E tests against local Supabase
-        run: npx playwright test --grep @smoke
+      # Both smoke runs below set E2E_REUSE_DB=1: the desktop run cannot reach the database to set it up itself.
+      - name: Seed the E2E data
+        id: seed
+        run: node scripts/db/setup-test-db.mjs
+
+      # The smoke tests also run against a deployed site, desktop only, where the runner has no database (#898).
+      # So DATABASE_URL points at a closed port here. The app itself keeps its Supabase connection.
+      - name: Run desktop @smoke E2E tests without a database
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:1/postgres
+          E2E_REUSE_DB: '1'
+          # A folder per run: the second run would overwrite the report of the first.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright/html/desktop
+        run: npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed
+
+      - name: Run mobile @smoke E2E tests against local Supabase
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        env:
+          E2E_REUSE_DB: '1'
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright/html/mobile
+        run: npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
@@ -106,8 +136,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
+      - name: Reserve the Supabase ports
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
+
       - name: Start local Supabase
+        id: supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: Show what holds the Supabase ports
+        if: failure() && steps.supabase.outcome == 'failure'
+        run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
 
       - name: Reset database and seed fixtures
         run: supabase db reset

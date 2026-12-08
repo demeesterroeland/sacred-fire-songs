@@ -10,7 +10,7 @@
  * paint by the inline script in app/layout.tsx; "system" resolves there).
  *
  * Documented in docs/design/design-tokens.md. The unit test
- * testing/unit/tests/design/designTokens.test.ts keeps both in sync and checks
+ * testing/unit/tests/lib/design/designTokens.test.ts keeps both in sync and checks
  * contrast (>= 4.5:1 for text) and the 12 px minimum.
  */
 

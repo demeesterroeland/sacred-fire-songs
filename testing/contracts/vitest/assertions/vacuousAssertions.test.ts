@@ -14,14 +14,13 @@ const REPO_ROOT = path.resolve(__dirname, '../../../..');
  * missing song, row or account: assert it with a message, so the run fails instead of passing vacuously.
  */
 const ENVIRONMENT_SKIPS: Record<string, string[]> = {
-  'e2e/tests/admin/invite-flow.spec.ts': [
+  'testing/e2e/tests/admin/invite-flow.spec.ts': [
     'no local mail catcher',
     'the app under test has no SUPABASE_SECRET_KEY / SITE_URL',
     'the local stack still renders the default invite template: restart it (npx supabase stop && npx supabase start)',
   ],
-  'e2e/tests/auth/magic-link-proxy.spec.ts': ['no local mail catcher'],
-  'e2e/tests/profile/role-badge.spec.ts': ['needs the local Supabase URL and publishable key'], // CI asserts both first
-  'e2e/tests/recording/recording.spec.ts': ['PREVIEW_URL is not set'],
+  'testing/e2e/tests/auth/magic-link-proxy.spec.ts': ['no local mail catcher'],
+  'testing/e2e/tests/profile/role-badge.spec.ts': ['needs the local Supabase URL and publishable key'], // CI asserts both first
 };
 
 function sources(dir: string): { file: string; source: string }[] {
@@ -71,7 +70,9 @@ describe('data-dependent Playwright skips', () => {
   });
 
   it('no E2E spec skips because of missing data', () => {
-    const violations = sources('e2e').flatMap(({ file, source }) =>
+    const specs = sources('testing/e2e');
+    expect(specs.length, 'the scan found no Playwright files').toBeGreaterThan(50);
+    const violations = specs.flatMap(({ file, source }) =>
       findDataSkips(file, source, ENVIRONMENT_SKIPS[file]).map((v) => `${file}:${v.line} ${v.detail}`),
     );
     expect(violations, 'assert the precondition with a message instead of test.skip').toEqual([]);
@@ -112,14 +113,14 @@ describe('weak presence assertions', () => {
     expect(findWeakPresence('a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
   });
 
-  it('does not exempt Playwright locators in e2e, which never throw', () => {
+  it('does not exempt Playwright locators in testing/e2e, which never throw', () => {
     const spec = `
       expect(page.getByRole('button')).toBeTruthy();`;
-    expect(findWeakPresence('e2e/tests/a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
+    expect(findWeakPresence('testing/e2e/tests/a.spec.ts', spec).map((v) => v.line)).toEqual([2]);
   });
 
   it('no test uses toBeTruthy or toBeDefined where it could assert a value', () => {
-    const violations = [...sources('testing'), ...sources('e2e')]
+    const violations = sources('testing')
       .flatMap(({ file, source }) => findWeakPresence(file, source).map((v) => `${file}:${v.line} ${v.detail}`));
     expect(violations, 'assert the value, type or shape (toBe, toMatch, toBeInstanceOf, not.toBeNull)').toEqual([]);
   }, SCAN_TIMEOUT);
@@ -143,7 +144,7 @@ describe('tautological assertions', () => {
   });
 
   it('no test asserts a tautology', () => {
-    const violations = [...sources('testing'), ...sources('e2e')].flatMap(({ file, source }) =>
+    const violations = sources('testing').flatMap(({ file, source }) =>
       findTautologies(file, source).map((v) => `${file}:${v.line} ${v.detail}`),
     );
     expect(violations).toEqual([]);

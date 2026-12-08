@@ -53,6 +53,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "member@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am not told anything about an invitation
     And the answer is the same as for an address that has no account
 
   @unit
@@ -61,6 +62,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am told that no invitation was sent
 
   @unit
   Scenario: Daily limit
@@ -68,6 +70,7 @@ Feature: Invite a credited singer by e-mail
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then no invitation e-mail is sent
     And my attribution is saved
+    And I am told that no invitation was sent
 
   @unit
   Scenario: The mail server fails
@@ -75,6 +78,7 @@ Feature: Invite a credited singer by e-mail
     And the mail server fails
     When I credit the singer "Ana" with the e-mail "singer@example.org"
     Then my attribution is saved
+    And I am told that no invitation was sent
     And the invitation is recorded as failed
     And no log line contains an e-mail address
 
@@ -233,6 +237,22 @@ Feature: Invite a credited singer by e-mail
     When the app decides about an invitation for that take
     Then no invitation is recorded as reserved or sent
     And my take shows "Pending invite"
+
+  @seed
+  Scenario: A test server that counts + aliases separately invites each alias once
+    Given another owner was sent an invitation to "ana+one@example.org" 3 days ago
+    And the server counts + aliases as different addresses
+    And I own a recording credited to "Ana" with the e-mail "ana+two@example.org"
+    When the app decides about an invitation for that take
+    Then an invitation is reserved for that take
+
+  @seed
+  Scenario: A test server that counts + aliases separately still invites one exact address only once
+    Given another owner was sent an invitation to "ana+one@example.org" 3 days ago
+    And the server counts + aliases as different addresses
+    And I own a recording credited to "Ana" with the e-mail "Ana+One@example.org"
+    When the app decides about an invitation for that take
+    Then no invitation is recorded as reserved or sent
 
   @seed
   Scenario: A send whose outcome is not known blocks the address for 30 days

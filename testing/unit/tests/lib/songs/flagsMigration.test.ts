@@ -3,7 +3,8 @@
 // in one transaction that is rolled back, so the shared database is never changed.
 import fs from 'node:fs';
 import path from 'node:path';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../support/localDatabase';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hasChords } from '@/lib/chordProParsing';
@@ -14,7 +15,7 @@ const SQL = fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations/202
 
 let client: pg.Client | null = null;
 async function connect(): Promise<pg.Client | null> {
-  const c = new pg.Client({ connectionString: DATABASE_URL, connectionTimeoutMillis: 1500 });
+  const c = localClient({ connectionString: DATABASE_URL, connectionTimeoutMillis: 1500 });
   try {
     await c.connect();
     return c;
@@ -137,9 +138,16 @@ describe.skipIf(process.env.CI === 'true')('recompute_song_flags migration', () 
         has_melody: false,
       });
 
-      // Second run: nothing differs, nothing is written.
-      const second = await client!.query(SQL);
-      expect(Array.isArray(second) ? second.at(-1)?.rowCount : second.rowCount).toBe(0);
+      // Second run: nothing differs, so none of these songs is written again (a written row gets a new ctid). Other
+      // songs in the local database may differ: the rule has changed since this migration (#799).
+      const rowsOnDisk = async () =>
+        (await client!.query('select id, ctid::text from public.compositions where id = any($1) order by id', [
+          [wrong, stale, notation, right, empty],
+        ])).rows;
+      const before = await rowsOnDisk();
+      expect(before).toHaveLength(5);
+      await client!.query(SQL);
+      expect(await rowsOnDisk()).toEqual(before);
     } finally {
       await client.query('rollback');
     }

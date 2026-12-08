@@ -1,14 +1,15 @@
 # Logbook session fragments
 
-**Version:** 1.0
+**Version:** 1.1
 **Status:** Living Document
-**Date:** Dec 5, 2026
+**Date:** Dec 6, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
 | **1.0** | Dec 5, 2026 | First version (#670): one file per session instead of editing the three `master-*.md` files. |
+| **1.1** | Dec 6, 2026 | #784: points to `docs/logbook/stories.d/` for new story table rows and design progress bullets, folded in by `npm run docs:release`. |
 
 ## Why
 

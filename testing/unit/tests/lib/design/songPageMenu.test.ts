@@ -1,4 +1,4 @@
-// Validation 2, items 5, 6, 7, 10, 11 on the song page (structure guards; the behaviour is in e2e/tests/ux-v2-validation-2.spec.ts).
+// Validation 2, items 5, 6, 7, 10, 11 on the song page (structure guards; the behaviour is in testing/e2e/tests/song/version-address.spec.ts, testing/e2e/tests/song/title-and-actions.spec.ts and testing/e2e/tests/song/menu.spec.ts).
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { countPaletteClasses } from '@/lib/design/paletteAudit';

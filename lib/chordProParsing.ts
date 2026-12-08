@@ -11,7 +11,7 @@ export interface ParsedChordPro {
  * (m, maj, min, dim, aug, sus, add, M, +, −, °, ø, digits, #/b, brackets), then an optional /bass.
  * Section labels such as `Chorus`, `Coro` or `Coda` do not match, so they are never shifted, and a bracketed
  * label like `[Chorus]` does not make a version "have chords". The transposer, the Chords switch and the
- * database rule `public.fn_has_chords` (migration `20261206150000_song_flags_rule.sql`, which derives
+ * database rule `public.fn_has_chords` (the newest migration that defines it; it derives
  * `compositions.has_chords`, #551) all use this one grammar; keep them in step
  * (testing/unit/tests/lib/songs/songFlagsParity.test.ts compares the SQL with this file).
  */
@@ -64,8 +64,7 @@ export function splitAlternativeChords(token: string): string[] | null {
 
 /**
  * `isChordToken` plus alternative chords. The transposer and `hasChords` (which also takes `BARE_LINE_CHORD` below) use
- * this one, and so does the database rule (`public.fn_split_alternative_chords`, migration
- * `20261206150000_song_flags_rule.sql`).
+ * this one, and so does the database rule (`public.fn_split_alternative_chords`).
  */
 export function isChordOrAlternative(token: string): boolean {
     return isChordToken(token) || splitAlternativeChords(token) !== null;
@@ -79,7 +78,13 @@ const LINE_CHORD = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)
  */
 const BARE_LINE_CHORD = /^[A-G][#b♯♭]?(?:m|min|maj|ma(?=\d)|dim|aug|sus|add)?\d*(?:\/[A-G][#b♯♭]?)?$/;
 
-/** More than half of the tokens of the line are chords of `chordPattern` (or `|`). */
+/** The signs of a bar chart around its chords: bars (`|`, `||`, `|:`, `:|`), "repeat" `%`, "no chord" `N.C.`, a beat `/`. */
+const BAR_SIGN = /^(?:[|:]*\|[|:]*|%|N\.?C\.?|\/)$/;
+
+/**
+ * More than half of the tokens of the line are chords of `chordPattern`. Words in parentheses and bar signs are not
+ * counted at all (#799): `| C | G |` and `|: C | % :|` are chord lines, a lone `|` or `| some |` is not.
+ */
 function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     const trimmed = line.trim();
     if (trimmed.length === 0) return false;
@@ -87,17 +92,16 @@ function isLineOfChords(line: string, chordPattern: RegExp): boolean {
     // Split by whitespace
     const tokens = trimmed.split(/\s+/);
 
-    // Filter out tokens that are effectively comments (in parentheses)
-    // e.g. "G (intro)" -> "G" is the only relevant token
-    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')'));
+    // Filter out tokens that are effectively comments (in parentheses) and bar signs
+    // e.g. "| G | (intro)" -> "G" is the only relevant token
+    const relevantTokens = tokens.filter(t => !t.startsWith('(') && !t.endsWith(')') && !BAR_SIGN.test(t));
 
     if (relevantTokens.length === 0) return false;
 
     // If more than 50% of *relevant* tokens look like chords, treat as chord line
-    // Also allow common separators like "|"
     // An alternative (A7/C7) counts when every part is a real chord of the narrow pattern: AM/FM alone is not a chord line.
     const isAlternative = (t: string) => splitAlternativeChords(t)?.every(p => chordPattern.test(p)) ?? false;
-    const validChords = relevantTokens.filter(t => chordPattern.test(t) || t === '|' || isAlternative(t)).length;
+    const validChords = relevantTokens.filter(t => chordPattern.test(t) || isAlternative(t)).length;
 
     return validChords > relevantTokens.length * 0.5;
 }
@@ -122,7 +126,7 @@ export function hasChords(text: string): boolean {
     // 2. Check for Chords-over-Lyrics heuristic
     const lines = text.split('\n');
     // The wider rule, so that whatever the conversion turns into brackets counts before and after it. The database
-    // rule (`public.fn_has_chords`, migration 20261206180000_song_flags_rule_spellings.sql) says the same.
+    // rule (`public.fn_has_chords`, migration 20261207050000_song_flags_rule_bars.sql) says the same.
     return lines.some(line => isLineOfChords(line, BARE_LINE_CHORD));
 }
 

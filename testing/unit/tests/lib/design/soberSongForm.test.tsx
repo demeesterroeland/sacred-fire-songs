@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.1.35 (#485), group 7 — testing/bdd/features/ux-v2-sober-song-form.feature. The Add / Edit song form, the media
+// Story 6.1.35 (#485), group 7 — testing/bdd/features/songs/sober-song-form.feature. The Add / Edit song form, the media
 // embeds and the song skeleton use semantic tokens only: no palette classes, one accent button (Publish),
 // "Save as private" is a neutral secondary, link icons carry no brand colour.
 import fs from 'node:fs';

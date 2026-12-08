@@ -1,8 +1,8 @@
 # Importing Songbooks
 
-**Version:** 1.5
+**Version:** 1.8
 **Status:** Living Document
-**Date:** Nov 13, 2026
+**Date:** Dec 6, 2026
 
 ## Changelog
 
@@ -14,6 +14,9 @@
 | **1.3** | Nov 12, 2026 | Story 6.2.13 (#516, language switch): rule 4 changes. Importers write translations to `song_translations` only, no longer as `song_versions` rows with `version_kind = 'translation'`; the language switch reads `song_translations`, and migration `20261112140000_translation_versions_to_translations.sql` moves the interim translation versions there. Review of PR #535: importers must write translations to `song_translations` before that migration runs on real data (deleting a version also deletes its `catalog_source_id`, so an importer that still writes translations as versions would re-create them, and they are not migrated again); the migration leaves a translation version in place when it has chords and its key, capo or tuning differs from the original's, its lyrics are blank, it holds a melody, note, beats, media link or votes of its own, or it is lyrics-only in another key while a playlist transposes it, and it reports the contributor of a version it deletes; a playlist entry that opened the translation opens the original language afterwards. Changelog rows in ascending order. |
 | **1.4** | Nov 12, 2026 | Story 6.2.21 (#524): new section *Corrections made in the app* — the database marks catalog songs and versions corrected in the app (`edited_in_app`, `edited_at`, `edited_fields`; migration `20261112160000_protect_catalog_app_edits.sql`); the importer contract (read the markers, skip and report marked rows, write as the service role), what counts as an app edit, the admin export and how to clear a marker. Rule 5 points there. Review of PR #540 (Nov 13, 2026): the export and clear RPCs are for signed-in admins only, not the service role (importers read and clear the markers with plain SQL); clearing takes the `edited_at` that was downloaded, so a newer correction stays marked; removing a catalog key in the app counts; a moved version exports its new song's slug; new *What the markers do not protect* (rows deleted in the app, songs merged in the app and their redirects). |
 | **1.5** | Nov 13, 2026 | Re-check of PR #540 (#524) after the link-song merge (#536): *What the markers do not protect* resolves every slug with `fn_song_id_for_catalog_slug` and covers the 'moved' and 'redirect' cases (no song-level writes for a redirected slug, only its versions under the target; a version whose colliding key was cleared is not findable by it); only `catalog_slug` is editable in the app, `catalog_source_id` changes only through `SECURITY DEFINER` functions; read `edited_at` as text before clearing a marker. |
+| **1.6** | Dec 5, 2026 | Updated the executable Gherkin feature reference to testing/bdd/features. |
+| **1.7** | Dec 6, 2026 | Story 7.1.1 (#551): importers no longer set has_chords / has_melody; the database derives them from the versions and replaces a written value. |
+| **1.8** | Dec 6, 2026 | Updated the executable Gherkin reference to the reader capability folder. |
 
 ## Purpose
 

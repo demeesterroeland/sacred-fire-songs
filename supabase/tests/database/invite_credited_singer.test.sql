@@ -34,9 +34,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT has_function_privilege('anon', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE')
-  AND has_function_privilege('service_role', 'public.fn_process_singer_invite(uuid, uuid, boolean)', 'EXECUTE'),
+  NOT has_function_privilege('anon', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_process_singer_invite(uuid, uuid, boolean, boolean)', 'EXECUTE'),
   'fn_process_singer_invite: only the server role can execute it'
 );
 
@@ -57,7 +57,7 @@ SELECT ok(
   NOT EXISTS (
     SELECT 1
     FROM pg_proc p, LATERAL aclexplode(p.proacl) a
-    WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+    WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean, boolean)'::regprocedure,
                     'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
                     'public.own_recording_singer_invited(uuid[])'::regprocedure)
       AND a.grantee = 0
@@ -68,7 +68,7 @@ SELECT ok(
 SELECT ok(
   (SELECT bool_and(p.prosecdef AND p.proconfig @> ARRAY['search_path=""'])
    FROM pg_proc p
-   WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean)'::regprocedure,
+   WHERE p.oid IN ('public.fn_process_singer_invite(uuid, uuid, boolean, boolean)'::regprocedure,
                    'public.fn_finish_singer_invite(uuid, boolean)'::regprocedure,
                    'public.own_recording_singer_invited(uuid[])'::regprocedure)),
   'all three functions are SECURITY DEFINER with an empty search_path'
@@ -84,9 +84,9 @@ VALUES ('72222222-2222-4222-8222-222222220001', '71111111-1111-4111-8111-1111111
 -- Bart (member) and Eva (expert) own takes; both are seeded profiles.
 CREATE FUNCTION pg_temp.take(p_id uuid, p_owner uuid, p_name text, p_email text) RETURNS void
 LANGUAGE sql AS $$
-  INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email)
+  INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, singer_name, singer_email, singer_can_listen)
   VALUES (p_id, p_owner, '72222222-2222-4222-8222-222222220001', 'Take',
-          p_owner || '/pgtap-invite-' || p_id || '.webm', p_name, p_email);
+          p_owner || '/pgtap-invite-' || p_id || '.webm', p_name, p_email, true);
 $$;
 
 CREATE FUNCTION pg_temp.process(p_owner uuid, p_take uuid, p_can_send boolean DEFAULT true) RETURNS jsonb

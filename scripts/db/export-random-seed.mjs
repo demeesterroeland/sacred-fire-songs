@@ -14,7 +14,7 @@
  * The generator runs inside a transaction that is rolled back, so the database
  * it connects to is left untouched. Timestamps are exported relative to now().
  */
-import pg from 'pg';
+import { localClient } from './lib/localDatabase.mjs';
 import fs from 'fs';
 import path from 'path';
 import { seedRandomData, ANCHOR_SONGS } from './random-seeder.mjs';
@@ -44,7 +44,7 @@ function block(title, table, columns, rows, { onConflict = '', batch = 50 } = {}
   return out + '\n';
 }
 
-const client = new pg.Client({ connectionString });
+const client = localClient({ connectionString });
 await client.connect();
 try {
   await client.query('BEGIN');
@@ -84,7 +84,7 @@ try {
 -- GENERATED FILE – do not edit by hand. Regenerate with:
 --   npm run seed:generate            (or: node scripts/db/export-random-seed.mjs ${count})
 -- Source generator: scripts/db/random-seeder.mjs (${ANCHOR_SONGS.length} deterministic anchor songs +
--- randomized songs covering every shape in testing/bdd/features/song.feature).
+-- randomized songs covering every shape in testing/bdd/features/songs/song.feature).
 -- Generated: ${new Date().toISOString()}
 --
 -- Depends on 01_auth_users.sql + 02_profiles.sql (owner ids) and the category

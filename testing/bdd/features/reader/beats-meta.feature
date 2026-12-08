@@ -28,7 +28,7 @@ Feature: Beats in the song page meta line
   Scenario: Every language names the beats
     Then all languages have a beats label with the value placeholder
 
-  # Playwright: e2e/tests/ux-v2-song-meta.spec.ts ("the technical line keeps the beats on screen on a phone").
+  # Playwright: testing/e2e/tests/song/meta.spec.ts ("the technical line keeps the beats on screen on a phone").
   @e2e @bug-601
   @scenario:bug-601-long-values-never-cut-off
   Scenario: Long values never cut off the beats on a phone

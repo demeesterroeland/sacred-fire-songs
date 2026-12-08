@@ -13,7 +13,7 @@ SELECT ok(
                   ('public.fn_guard_singer_link()'),
                   ('public.fn_guard_recording_share()'),
                   ('public.fn_link_credited_recordings(uuid)'),
-                  ('public.fn_process_singer_invite(uuid, uuid, boolean)')) AS f(fn)),
+                  ('public.fn_process_singer_invite(uuid, uuid, boolean, boolean)')) AS f(fn)),
   'the guards and the linking functions are not callable by anon or authenticated'
 );
 

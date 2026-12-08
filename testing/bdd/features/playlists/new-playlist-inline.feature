@@ -4,7 +4,7 @@
 #
 # @unit – Cucumber steps in testing/bdd/steps/playlists/new-playlist-inline.steps.ts (lib/playlists/inlineCreate.ts).
 # The DOM behaviour (focus kept on Create, blur towards Create) is covered by
-# testing/unit/tests/playlists/CreatePlaylistInput.test.tsx.
+# testing/unit/tests/components/playlists/CreatePlaylistInput.test.tsx.
 @bug-604
 Feature: The inline New playlist field never creates a playlist by accident
   As a Member

@@ -3,6 +3,7 @@
 // card counts recordings (with their own public/private state), not songs.
 import { describe, expect, it } from 'vitest';
 import { fetchLibrarySummary, summarizeRecordings } from '@/lib/library/summary';
+import { readFileSync } from 'node:fs';
 
 type Call = { table: string; filters: [string, unknown][] };
 
@@ -141,5 +142,11 @@ describe('Home getLibrarySummary', () => {
     expect(calls).toContainEqual({ table: 'recording_shares', filters: [['shared_with_user_id', 'user-1']] });
     expect(calls).toContainEqual({ table: 'recording_shares', filters: [['user_recordings.user_id', 'user-1']] });
     vi.doUnmock('@/lib/supabase/server');
+  });
+});
+
+describe('the Your library cells', () => {
+  it('the Your library labels wrap instead of running into the next cell', () => {
+    expect(readFileSync('components/home/LibrarySummary.tsx', 'utf8')).toMatch(/text-caption text-fg-muted break-words/);
   });
 });

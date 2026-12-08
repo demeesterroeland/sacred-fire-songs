@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { loadWorkflow } from '../../../support/workflowContract';
+import { loadWorkflow, readRepoJson } from '../../../support/workflowContract';
 
 const FEATURE = 'testing/bdd/features/example.feature';
 const name = (n: number) => `scenario ${String(n).padStart(3, '0')}`;
@@ -72,3 +72,16 @@ Then('the bdd job fails and names the new pending scenario', function () {
   assert.equal(status, 1, output);
   assert.ok(output?.includes(`new pending: ${FEATURE} :: ${name(pending!)}`), output);
 });
+
+Given('the pending baseline is 0 for every profile', function () {
+  const baseline = readRepoJson<Record<string, unknown>>('testing/bdd/pending-baseline.json');
+  for (const [profile, entry] of Object.entries(baseline)) assert.deepEqual(entry, { count: 0, scenarios: [] }, profile);
+});
+
+Then(
+  'every profile in {string} sets {string} to true, except {string}',
+  function (file: string, setting: string, except: string) {
+    const profiles = readRepoJson<Record<string, Record<string, unknown>>>(file);
+    assert.deepEqual(Object.keys(profiles).filter((name) => profiles[name][setting] !== true), [except]);
+  },
+);

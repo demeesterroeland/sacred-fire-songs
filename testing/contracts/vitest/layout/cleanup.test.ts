@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // Layout & entry-point contract tests for Epic 10.1, Chore 10.1.1 (#721):
 // - Only root playwright.config.ts exists in tracked files
-// - testing/e2e/ and pr_issue-237.txt are gone; moved docs live in e2e/docs/
+// - pr_issue-237.txt is gone; TESTING.md replaced the moved docs (#732). testing/e2e/ now holds the browser tests (#896)
 // - Every npm test script in package.json is distinct and its paths resolve
 
 const ROOT = resolve(__dirname, '../../../..');
@@ -80,20 +80,22 @@ describe('Chore 10.1.1 (#721): E2E layout & stale files', () => {
     expect(configs).toEqual(['playwright.config.ts']);
   });
 
-  it('removes testing/e2e/ and stray pr_issue-237.txt', () => {
-    const files = trackedFiles();
-    expect(files.filter((file) => file.startsWith('testing/e2e/'))).toEqual([]);
-    expect(files).not.toContain('pr_issue-237.txt');
-    expect(existsSync(resolve(ROOT, 'testing/e2e'))).toBe(false);
+  it('removes stray pr_issue-237.txt', () => {
+    expect(trackedFiles()).not.toContain('pr_issue-237.txt');
     expect(existsSync(resolve(ROOT, 'pr_issue-237.txt'))).toBe(false);
   });
 
-  it('keeps the moved E2E docs under e2e/docs/', () => {
-    const files = trackedFiles();
-    expect(files).toContain('e2e/docs/e2e-overview.md');
-    expect(files).toContain('e2e/docs/test-matrix.md');
-    expect(existsSync(resolve(ROOT, 'e2e/docs/e2e-overview.md'))).toBe(true);
-    expect(existsSync(resolve(ROOT, 'e2e/docs/test-matrix.md'))).toBe(true);
+  // #732: TESTING.md replaced these; the hand-kept matrix went stale next to the @e2e traceability contract.
+  it('keeps the replaced test docs and the hand-kept matrix removed', () => {
+    const replaced = [
+      'testing/e2e/doc/e2e-overview.md',
+      'testing/e2e/doc/test-matrix.md',
+      'testing/e2e/docs/e2e-overview.md',
+      'testing/e2e/docs/test-matrix.md',
+      'docs/testing/e2e-test-overview.md',
+      'SUMMARY.md',
+    ];
+    expect(replaced.filter((file) => existsSync(resolve(ROOT, file)))).toEqual([]);
   });
 });
 
@@ -160,13 +162,16 @@ describe('Chore 10.1.1 (#721): npm test scripts are distinct and resolve', () =>
 
   it('does not leave stale references in live docs or ignore rules', () => {
     const liveFiles = [
+      'TESTING.md',
       'testing/README.md',
+      'testing/test-rules.md',
+      'testing/e2e/README.md',
       'testing/bdd/features/offline/offline.feature',
       'testing/bdd/features/i18n/i18n.feature',
       '.gitignore',
     ];
     const stalePattern =
-      /testing\/e2e\/|pr_issue-237\.txt|test:e2e:smart|test:e2e:laptop|test:unit/;
+      /pr_issue-237\.txt|test:e2e:smart|test:e2e:laptop|test:unit/;
 
     for (const relPath of liveFiles) {
       const content = readFileSync(resolve(ROOT, relPath), 'utf8');

@@ -176,6 +176,14 @@ describe('sign-up-success', () => {
     render(<SignUpSuccessPage />);
     expect(screen.getByText('a@example.org')).toBeTruthy();
   });
+  it('asks for no code, because the confirmation e-mail has only a link', () => {
+    query = 'email=a%40example.org&next=%2Fsongs';
+    render(<SignUpSuccessPage />);
+    expect(screen.getByText(dict['auth.signUpSuccess.description'])).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('link', { name: dict['auth.signUpSuccess.returnToLogin'] }).getAttribute('href')).toBe('/auth/login?next=%2Fsongs');
+  });
 });
 
 describe('redirect routes carry a known code only', () => {

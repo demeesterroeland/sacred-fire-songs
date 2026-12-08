@@ -1,11 +1,17 @@
 # Practice: Listen, Record & Recordings (draft)
 
-**Version:** 0.14 | **Date:** Nov 15, 2026
+**Version:** 0.20 | **Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.20 | Dec 8, 2026 | Naming the singer: the switch *Let the singer listen to this recording*, how to stop it, and when no invitation is sent (#892). |
+| 0.19 | Dec 7, 2026 | Inviting the singer by e-mail: a warning after saving when no e-mail went out, and what the singer can do (#880). |
+| 0.18 | Dec 7, 2026 | Making a recording private (or withdrawing a share) also takes effect on pages that are already open (#849). |
+| 0.17 | Dec 7, 2026 | Naming the singer uses the new wording: **Who is singing?**, **Save singer**, **Remove singer** and the label *Singer has no account*, including when that label can show for a member's address (#846). |
+| 0.16 | Dec 6, 2026 | Naming the singer: a singer credited by e-mail is linked automatically when they sign up with that address and confirm it (#675). |
+| 0.15 | Dec 6, 2026 | Naming the singer: a singer you credit with an e-mail address that has no account gets one invitation e-mail (5 a day, one per address every 30 days); the recording shows *Pending invite* when one went out and *Singer not linked* otherwise; what the e-mail contains, and what the app keeps (#674). |
 | 0.14 | Nov 15, 2026 | The Share dialog no longer says shared recordings cannot be downloaded; it asks you to have recipients treat the recording with respect (#603). |
 | 0.13 | Nov 10, 2026 | The Share and Singer dialogs find a member by name, or by their complete e-mail address; they show names only, never e-mail addresses. |
 | 0.12 | Nov 7, 2026 | The audio item is a **recording** everywhere (validation round 2, item 8): Save Recording, Delete recording, My recordings, Recordings chip, Your recordings; the toggle in the recorder is **Record**; the ⋮ menu on the song page is the one menu (Share, Edit, Delete, Transpose, Auto-scroll speed, Screen stays on). |
@@ -107,20 +113,33 @@ Without the tick the button stays grey and the recording stays private. **Cancel
 1. ⋯ → **Who is singing?**.
 2. Search a **registered musician or user** — their name links to their profile, and the recording shows the grey label *Verified musician* when they are one.
 3. Or tick **Singer does not have an account yet** and type their name (and optionally e-mail). Without an e-mail address the recording shows the grey label *Singer has no account*. With one, see *Inviting the singer by e-mail* below.
-4. **Save singer**. **Remove singer** clears it.
+4. Leave **Let the singer listen to this recording** on, or turn it off (see *Letting the singer listen* below).
+5. **Save singer**. **Remove singer** clears it.
+
+### Letting the singer listen
+
+The switch is on when you add a new singer. The recording is then shared with the singer: at once when they have an account, otherwise as soon as they sign up with the e-mail address you typed and confirm it. They get a message in the app and find the recording on their profile page and under **Shared with me**. It stays private for everyone else.
+
+- **To stop it:** turn the switch off, use **Revoke** in the Share dialog (on a public song), or choose another singer or no singer.
+- **Switch off on a private recording:** the singer's name is saved, but they cannot hear the recording and get no invitation e-mail.
+- **Private song:** a recording of a private song cannot be shared, so the singer cannot hear it and no invitation is sent. The dialog says so. Make the song public first, then turn the switch on and save. If you make a song private later, a singer who could already hear the recording still can; turn the switch off to stop that.
+- **Public recording:** everyone can hear it already. With the switch on, the singer can still hear it if you make it private later.
+- Recordings that had a singer before this switch existed are not shared by themselves. Open **Who is singing?**, turn the switch on and save.
 
 ### Inviting the singer by e-mail
 
-If you type an e-mail address and nobody has an account with it, the app sends that address **one** e-mail that invites the person to sign up, with a link to the normal sign-up page. The e-mail names you (by your name, if you have set one) and the song. It never contains an e-mail address or the recording, and it says why it was sent and that it can be ignored. No account is created for the person. The singer is always saved, whatever happens to the e-mail.
+If you type an e-mail address, nobody has an account with it and the singer will be able to hear the recording, the app sends that address **one** e-mail that invites the person to sign up, with a link to the normal sign-up page. The e-mail names you (by your name, if you have set one) and the song. It never contains an e-mail address or the recording, and it says why it was sent and that it can be ignored. No account is created for the person. The singer is always saved, whatever happens to the e-mail.
+
+If no e-mail goes out, you see a warning after saving. It says so when the singer could not hear the recording; for every other reason it does not say why. The reasons are below. Tell the singer yourself: when they sign up with this address, the recording is linked to them all the same.
 
 - You can send at most **5 invitations a day**. A lookup of an address of someone who already has an account counts as one too.
-- An address is invited **once in 30 days**, whoever credits it. A tag such as `+choir` does not make it a new address. Another member may have invited the address already: then no second e-mail goes out, and the recording looks the same to you as if it had.
+- An address is invited **once in 30 days**, whoever credits it. A tag such as `+choir` does not make it a new address. Another member may have invited the address already: then no second e-mail goes out, you see the warning, and the recording shows *Pending invite*.
 - If the address already belongs to a member, the recording is linked to them at once and no e-mail is sent. If the mail server is not set up, nothing is sent, and the recording shows *Singer has no account*.
 - Only a name or title with letters is used in the e-mail. A name that looks like a link, an e-mail address or a long number, and a name written like `St.Germain` or `J.Smith` (no space after the dot), is replaced by neutral wording ("A member", "a song"). Write `St. Germain` or `J. Smith` with a space to keep the name.
 - Only one plain address is used. A value such as `<a@b.org>` or two addresses separated by a comma is saved as typed, but nobody is invited.
 - The app keeps a record of who invited which address, and when, for about a year. Members cannot read it. It is removed when the invited person's account, or yours, is deleted.
 
-When a singer you credited with an e-mail address signs up with that address and confirms it, their recordings are linked to their new account by themselves: *Pending invite* or *Singer has no account* disappears and you get one notification. Capitals and spaces around the address do not matter. Nothing else about the recording changes: a private recording stays private, and linking is not the singer's consent to publish it.
+When a singer you credited with an e-mail address signs up with that address and confirms it, their recordings are linked to their new account by themselves: *Pending invite* or *Singer has no account* disappears and you get one notification. Capitals and spaces around the address do not matter. If you let the singer listen, the recording is shared with them at that moment. It stays private for everyone else, and linking is not the singer's consent to publish it.
 
 ## What the labels under a recording mean
 
@@ -132,13 +151,13 @@ Each recording can show small grey labels with an icon and words (nothing needs 
 | **Shared · 2** | You shared it with 2 people (only you see this number). |
 | **Verified musician** | The singer is a verified musician with a profile. |
 | **Pending invite** | The singer has no account yet and an invitation e-mail went to that address (also when another member invited it first). Only you, the owner, see this label. |
-| **Singer has no account** | The recording is not linked to an account and no invitation went out (no e-mail address, the daily limit, or no mail server). After the daily limit the app has not looked the address up, so the person may have an account after all. Only you, the owner, see this label. |
+| **Singer has no account** | The recording is not linked to an account and no invitation went out (no e-mail address, a recording the singer could not hear, the daily limit, or no mail server). After the daily limit the app has not looked the address up, so the person may have an account after all. Only you, the owner, see this label. |
 
 A private recording that nobody has seen has no label. A public recording shared with two people shows both **Public** and **Shared · 2**.
 
 ## Questions people will ask (FAQ seeds)
 
-- *Who can hear my recordings?* Only you, unless you share or publish them.
+- *Who can hear my recordings?* Only you, unless you share or publish them or let the singer listen.
 - *Can the person I shared with keep a copy?* Not through the app (no download button). It is "DRM-lite": it does not stop screen recording.
 - *Why can't I share a recording?* The song is private and you are not its owner.
 - *My recording stopped by itself.* The 3-minute limit.

@@ -3,7 +3,7 @@
 #
 # Layering:
 #   @unit – steps in testing/bdd/steps/admin/admin-invite-users.steps.ts drive lib/admin/inviteUser.ts with an
-#           in-memory admin client; mirrored by testing/unit/tests/admin/inviteUser.test.ts (Vitest).
+#           in-memory admin client; mirrored by testing/unit/tests/lib/admin/inviteUser.test.ts (Vitest).
 #   @seed – the same steps against the local Supabase database (rolled-back transaction): the audit log
 #           and the "Invited" marker (migration 20261205120000_admin_invite_users.sql).
 # The invitation e-mail itself is the UX v3 template docs/design/emails/invite.html (Story 6.2.27, #632).

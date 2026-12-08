@@ -24,7 +24,7 @@ function repo(files: { features?: Record<string, string>; specs?: Record<string,
     }
   };
   write('testing/bdd/features', files.features);
-  write('e2e/tests', files.specs);
+  write('testing/e2e/tests', files.specs);
   return root;
 }
 
@@ -99,7 +99,7 @@ test('renamed scenario', { tag: '@scenario:demo-was-renamed' }, async () => {});
     const violations = checkTraceability(root, []);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain('e2e/tests/demo/demo.spec.ts:5');
+    expect(violations[0]).toContain('testing/e2e/tests/demo/demo.spec.ts:5');
     expect(violations[0]).toContain('@scenario:demo-was-renamed');
   });
 });
@@ -257,8 +257,8 @@ test('constant', { tag: TAG }, async () => {});
     const violations = checkTraceability(root, []);
 
     expect(violations).toHaveLength(2);
-    expect(violations[0]).toContain('e2e/tests/demo.spec.ts:5');
-    expect(violations[1]).toContain('e2e/tests/demo.spec.ts:7');
+    expect(violations[0]).toContain('testing/e2e/tests/demo.spec.ts:5');
+    expect(violations[1]).toContain('testing/e2e/tests/demo.spec.ts:7');
     expect(violations.join('\n')).toMatch(/string literal/);
   });
 });
@@ -281,7 +281,7 @@ describe('a call that passes its body after the third argument', () => {
     const violations = checkTraceability(root, []).filter((violation) => violation.includes('argument 4'));
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain(`e2e/tests/demo.spec.ts:2 passes the body of ${callee}(...)`);
+    expect(violations[0]).toContain(`testing/e2e/tests/demo.spec.ts:2 passes the body of ${callee}(...)`);
   });
 });
 
@@ -471,7 +471,7 @@ describe('the repository: every @e2e scenario is proven by a Playwright test', (
   // is written here as well: growing the list takes a visible change to this constant, which review can refuse, and
   // the `pr-policy` job warns about it (scripts/cicd/lib/e2eAllowlistWarning.mjs). Shrinking lowers it again.
   // 25 when the list was first written; the review of #823 moved 7 scenarios whose links were false or partial to it.
-  const CEILING = 31;
+  const CEILING = 1;
 
   it('does not grow: the list is exactly as long as the ceiling above', () => {
     expect(allowlist.scenarios.length, 'the allowlist grew: write the test instead of listing the scenario').toBeLessThanOrEqual(CEILING);
@@ -513,4 +513,19 @@ describe('the acceptance scenarios run in the ci-gate profile', () => {
   it('specifies "The allowlist only shrinks"', () => {
     expect(feature()).toMatch(tagged('The allowlist only shrinks'));
   });
+
+  // Chore 10.1.17 (#838): the acceptance scenarios of the gaps found in the review of #823.
+  it.each([
+    'A file-level quarantine proves nothing',
+    'A scenario with two ids fails the build',
+    'A pull request that grows the allowlist is reported',
+  ])(
+    'specifies "%s" in the ci-gate profile',
+    (name) => {
+      const profiles = readRepoJson<Record<string, { tags?: string }>>('cucumber.json');
+
+      expect(profiles['ci-gate'].tags).toContain('@story-10.1.17');
+      expect(feature()).toContain(`@story-10.1.17 @ci-contract\n  Scenario: ${name}\n`);
+    },
+  );
 });

@@ -1,7 +1,7 @@
 // Story 6.1.27 / G6.2 (#411) — testing/bdd/features/auth/guest-draft.feature
 // Source-level checks; the rendered banner is covered by
-// testing/unit/tests/songs/guestDraftBanner.test.tsx and the round trip by
-// e2e/tests/ux-v2-guest-draft.spec.ts.
+// testing/unit/tests/components/song/guestDraftBanner.test.tsx and the round trip by
+// testing/e2e/tests/auth/guest-draft.spec.ts.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -78,8 +78,8 @@ Then('a guest who saves is sent to sign in with a way back to Add Song', functio
 
 // #607: shared devices. The draft helper runs for real against an in-memory
 // Storage, and the sign-out step checks that useAuth calls it. The rendered
-// behaviour is covered by testing/unit/tests/auth/useAuthDraftCleanup.test.tsx
-// (logout, SIGNED_OUT) and testing/unit/tests/songs/songFormDraftOwner.test.tsx
+// behaviour is covered by testing/unit/tests/hooks/useAuthDraftCleanup.test.tsx
+// (logout, SIGNED_OUT) and testing/unit/tests/components/song/songFormDraftOwner.test.tsx
 // (form emptied at sign-out, guest draft adopted, typing during load kept).
 Given('I am signed in as {string} and have an unsaved draft on Add Song', function (this: World, member: string) {
   this.storage = memoryStorage();

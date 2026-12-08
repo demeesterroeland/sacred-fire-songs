@@ -21,6 +21,12 @@ describe('buildSingerInviteEmail', () => {
     expect(b.subject).toBe(a.subject);
   });
 
+  // Story 4.6.12 (#892): only a singer who will be able to hear the recording is invited.
+  it('says that the singer can listen after confirming the address', () => {
+    const mail = buildSingerInviteEmail({ ownerName: 'Bart', songTitle: 'Wachuma Song', signUpLink: LINK }, 'en');
+    expect(mail.text).toContain('You can then listen to the recording on your profile page.');
+  });
+
   it('says why the stranger received it and that they can ignore it', () => {
     const mail = buildSingerInviteEmail({ ownerName: 'Bart', songTitle: 'Song', signUpLink: LINK }, 'en');
     expect(mail.text).toContain('someone entered your address');

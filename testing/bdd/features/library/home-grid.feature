@@ -9,7 +9,7 @@ Feature: UX v2 Home grid
   I want the recently added songs on Home in the same columns as the categories and the song list
   So that the page reads as one tidy grid
 
-  # @e2e: e2e/tests/ux-v2-home-grid.spec.ts (390, 768 and 1280 px)
+  # @e2e: testing/e2e/tests/home/grid.spec.ts (390, 768 and 1280 px)
 
   @e2e
   @scenario:6.1.36-ten-recently-added-songs-two
@@ -39,7 +39,7 @@ Feature: UX v2 Home grid
     Given I am a signed-in member
     When I open the home page
     Then "Your library" comes first, then "Recently added", then the categories
-    And "Your library" shows Favorites, Drafts, My songs, My recordings, Shared with me and Shared by me
+    And "Your library" shows Favorites, Private, Your Songs, Your recordings, Shared with me and Shared by me
     And "New songs" is not shown
     And on a screen at least 768 px wide the six counts are one row, three on each song column
     And on a phone they are two rows of three and nothing scrolls sideways

@@ -7,7 +7,7 @@
 #           and lib/player/refreshOnReturn.ts; the audio provider, the lists and the profile page are
 #           covered by Vitest in testing/unit/tests/.
 #   @seed – the storage read policy against the local Supabase database.
-#   @e2e  – e2e/tests/recording/guest-takes.spec.ts (guest, 390 px, real storage).
+#   @e2e  – testing/e2e/tests/recording/guest-takes.spec.ts (guest, 390 px, real storage).
 @story-4.6.11
 Feature: Making a recording private takes effect immediately
   As a recording owner
