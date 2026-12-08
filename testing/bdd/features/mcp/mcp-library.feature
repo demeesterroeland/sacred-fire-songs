@@ -36,3 +36,21 @@ Feature: An AI assistant reads and builds my playlists and favourites
       | role   |
       | member |
       | admin  |
+
+  @seed @mcp-library
+  Scenario: A client creates a playlist, private unless it asks otherwise
+    Given a library member whose client has the scopes "library:write"
+    When the client creates the playlist "Saturday circle" described as "Full moon"
+    Then I have a private playlist "Saturday circle" described as "Full moon"
+    And the answer links to the playlist "Saturday circle"
+    When the client creates a public playlist "Open circle"
+    Then "Open circle" is stored as public
+    When the client creates the playlist "My Favorites"
+    Then the tool answers "invalid input: this name is used by the app itself"
+
+  @seed @mcp-library
+  Scenario: Read scope cannot write
+    Given a library member whose client has the scopes "library:read"
+    When the client creates the playlist "Saturday circle"
+    Then the call is refused for its scope
+    And I have no playlist

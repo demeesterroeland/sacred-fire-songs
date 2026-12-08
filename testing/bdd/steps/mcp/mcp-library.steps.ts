@@ -214,3 +214,53 @@ Then('the tool answers {string}', function (this: object, text: string) {
   const { answer } = st(this);
   assert.deepEqual({ isError: answer!.isError, text: answer!.text }, { isError: true, text });
 });
+
+// ---- create_playlist ------------------------------------------------------------------------------------------------
+
+/** Calls create_playlist and remembers the id of the new playlist under its name. */
+async function create(s: LibraryState, args: { name: string; description?: string; visibility?: string }): Promise<void> {
+  const answer = await call(s, 'create_playlist', args);
+  if (!answer.isError) s.playlists.set(args.name, (JSON.parse(answer.text) as OpenPlaylist).playlist.id);
+}
+
+const myPlaylists = (s: LibraryState) =>
+  db<{ title: string; description: string | null; is_public: boolean }>(
+    'SELECT title, description, is_public FROM public.playlists WHERE owner_id = $1 ORDER BY title',
+    [s.me]
+  );
+
+When('the client creates the playlist {string}', async function (this: object, name: string) {
+  await create(st(this), { name });
+});
+
+When(
+  'the client creates the playlist {string} described as {string}',
+  async function (this: object, name: string, description: string) {
+    await create(st(this), { name, description });
+  }
+);
+
+When('the client creates a public playlist {string}', async function (this: object, name: string) {
+  await create(st(this), { name, visibility: 'public' });
+});
+
+Then(
+  'I have a private playlist {string} described as {string}',
+  async function (this: object, name: string, description: string) {
+    assert.deepEqual(await myPlaylists(st(this)), [{ title: name, description, is_public: false }]);
+  }
+);
+
+Then('{string} is stored as public', async function (this: object, name: string) {
+  assert.equal((await myPlaylists(st(this))).find((row) => row.title === name)?.is_public, true);
+});
+
+Then('the call is refused for its scope', function (this: object) {
+  const { answer } = st(this);
+  assert.equal(answer!.status, 403, answer!.text);
+  assert.match(answer!.text, /insufficient scope/);
+});
+
+Then('I have no playlist', async function (this: object) {
+  assert.deepEqual(await myPlaylists(st(this)), []);
+});
