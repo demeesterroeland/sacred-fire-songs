@@ -4,7 +4,7 @@ import { Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { parseArtists, slugifyArtist } from '@/lib/songs/artistUtils';
 import { seedDb } from '../../support/db';
-import { generatedSongs, hasLyricsIn, seededSongs, type SeededSong } from '../../support/seededSongs';
+import { assertAbout, generatedSongs, hasLyricsIn, seededSongs, type SeededSong } from '../../support/seededSongs';
 
 const tagsOf = (song: SeededSong) => song.categories.filter((c) => c.parentSlug && c.parentSlug !== 'artists');
 
@@ -78,6 +78,12 @@ Then(
     }
   }
 );
+
+// #878: the share within half a standard deviation of the middle, so it also notices a spread that is too narrow.
+Then('about {int}% of the randomly generated songs with tags carry exactly {int}', async function (percent: number, tags: number) {
+  const counts = (await generatedSongs()).map((s) => tagsOf(s).length).filter((n) => n > 0);
+  assertAbout(counts.filter((n) => n === tags).length, counts.length, percent / 100, `songs with exactly ${tags} tags`);
+});
 
 Then('a few songs, at most about one in twenty, carry no tag at all', async function () {
   assert.ok((await seededSongs()).some((s) => tagsOf(s).length === 0), 'every seeded song has a tag');
