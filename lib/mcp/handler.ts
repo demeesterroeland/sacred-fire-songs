@@ -8,6 +8,7 @@ import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
 import { linkOrigin } from './links';
+import { MCP_PROMPTS } from './prompts';
 import { MCP_RESOURCES } from './resources';
 import { requireScope, type PatScope } from './scopes';
 import { createMcpServer } from './server';
@@ -46,7 +47,7 @@ function isForeignOrigin(request: Request, siteOrigin: string | null | undefined
   return !URL.canParse(origin) || new URL(origin).host !== request.headers.get('host');
 }
 
-/** The scope needed by the tool or resource a message asks for; undefined for any other message. */
+/** The scope needed by the tool, resource or prompt a message asks for; undefined for any other message. */
 function scopeOf(message: unknown, tools: readonly McpTool[]): PatScope | undefined {
   const { method, params } = (message ?? {}) as { method?: unknown; params?: { name?: unknown; uri?: unknown } };
   if (method === 'tools/call') return tools.find(({ name }) => name === params?.name)?.scope;
@@ -54,6 +55,7 @@ function scopeOf(message: unknown, tools: readonly McpTool[]): PatScope | undefi
   if (method === 'resources/read' && typeof uri === 'string') {
     return MCP_RESOURCES.find(({ uriTemplate }) => new UriTemplate(uriTemplate).match(uri))?.scope;
   }
+  if (method === 'prompts/get') return MCP_PROMPTS.find(({ name }) => name === params?.name)?.scope;
   return undefined;
 }
 

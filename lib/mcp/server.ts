@@ -1,6 +1,7 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import packageJson from '@/package.json';
 import type { McpCaller } from './auth';
+import { MCP_PROMPTS } from './prompts';
 import { MCP_RESOURCES } from './resources';
 import { hasScope } from './scopes';
 import { readResource, runTool } from './toolResult';
@@ -10,8 +11,8 @@ import type { McpTool, McpToolContext } from './tools/tool';
 export function createMcpServer(caller: McpCaller, tools: readonly McpTool[], context: McpToolContext): McpServer {
   const server = new McpServer(
     { name: packageJson.name, version: packageJson.version },
-    // Declared here, so a caller without any tool or resource gets an empty list instead of "method not found".
-    { capabilities: { tools: {}, resources: {} } }
+    // Declared here, so a caller without any of one kind gets an empty list instead of "method not found".
+    { capabilities: { tools: {}, resources: {}, prompts: {} } }
   );
   for (const tool of tools) {
     if (!hasScope(caller, tool.scope)) continue;
@@ -35,6 +36,13 @@ export function createMcpServer(caller: McpCaller, tools: readonly McpTool[], co
       { title, description, mimeType },
       (uri, variables) => readResource(resource, uri, variables, caller, context)
     );
+  }
+  for (const prompt of MCP_PROMPTS) {
+    if (!hasScope(caller, prompt.scope)) continue;
+    const { title, description, argsSchema } = prompt;
+    server.registerPrompt(prompt.name, { title, description, argsSchema }, (args) => ({
+      messages: [{ role: 'user', content: { type: 'text', text: prompt.text(args) } }],
+    }));
   }
   return server;
 }
