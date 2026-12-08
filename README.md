@@ -127,6 +127,22 @@ The answer of the daily call has only numbers, for example `{"deleted":1,"failed
 
 Deleted accounts stay in the database backups you made before. Remove old backups after a fixed period.
 
+### Cleaning up recording files
+
+When a song is deleted, its recordings go too, but their audio files stay in the storage. A second daily call finds such files. It needs the same `CRON_SECRET` and `SUPABASE_SECRET_KEY` as above:
+
+```bash
+curl -sS --fail-with-body -X POST -H "Authorization: Bearer $CRON_SECRET" https://songs.example.org/api/cron/recording-cleanup
+```
+
+By default the call only reports, for example `{"leftoverFiles":4,"leftoverBytes":5242880,"recordingsWithoutFile":0,"removed":0,"overLimit":false}`. Files of the last day do not count, because an upload may still be running.
+
+To remove the files, set `RECORDING_CLEANUP_MAX` in `.env` to the number of files one run may remove (at most 1000), for example `50`. Look at a report first. Removed files cannot be brought back without a backup of the storage.
+
+- **More files than the limit:** the run removes nothing and answers with status 500 and `"overLimit":true`. Find out why before you raise the limit.
+- **After you put back a database backup:** set `RECORDING_CLEANUP_MAX=0` first. Recordings made after that backup are no longer in the database, so their files look left behind.
+- **`recordingsWithoutFile`:** recordings whose audio is missing. They are only counted, never removed.
+
 ### Self-host stack: JWT secret and API keys
 
 `docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.

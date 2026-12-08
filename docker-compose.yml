@@ -40,6 +40,8 @@ services:
       - INVITE_PLUS_ALIASES_SEPARATELY=${INVITE_PLUS_ALIASES_SEPARATELY:-false}
       # Lets your scheduler start the daily deletion of accounts (#912). Empty: accounts cannot be deleted in the app.
       - CRON_SECRET=${CRON_SECRET:-}
+      # How many leftover audio files one clean-up call may remove (#753). 0: it only reports.
+      - RECORDING_CLEANUP_MAX=${RECORDING_CLEANUP_MAX:-0}
       - OPERATOR_NAME=${OPERATOR_NAME:-}
       - OPERATOR_CONTACT_EMAIL=${OPERATOR_CONTACT_EMAIL:-}
       - MCP_ENABLED=${MCP_ENABLED:-}
