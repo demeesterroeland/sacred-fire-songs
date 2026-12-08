@@ -9,7 +9,7 @@ import { openPracticeRecordTab } from '../../fixtures/songActions';
  * a private song, and changes nothing until the owner confirms.
  * Gherkin: testing/bdd/features/ux-v2-share-explain.feature.
  *
- * The member owns a private song with one take (fixed ids, removed by e2e/global-teardown.ts).
+ * The member owns a private song with one take (fixed ids, removed by testing/e2e/global-teardown.ts).
  * The journey turns the song public, so it runs on the mobile project only: two projects on the
  * same rows would race.
  */

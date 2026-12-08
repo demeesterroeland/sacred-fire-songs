@@ -55,7 +55,7 @@ async function storedObjects(storagePath: string): Promise<number> {
  * for song versions, only when the song has more than one version.
  * Gherkin: testing/bdd/features/ux-v2-variant-slot.feature (@e2e).
  *
- * Fixed-id public fixtures, removed by e2e/global-teardown.ts. Most tests only read them, so desktop
+ * Fixed-id public fixtures, removed by testing/e2e/global-teardown.ts. Most tests only read them, so desktop
  * and mobile projects can share them; the edit round trip writes to its own song (flags*).
  */
 const DATABASE_URL =
@@ -270,7 +270,7 @@ test.describe('a take in progress survives a tap on another version', () => {
     await page.getByRole('button', { name: 'Upload File' }).click({ force: true });
     const chooser = page.waitForEvent('filechooser');
     await page.locator('text=Click to select an audio file').click();
-    await (await chooser).setFiles('e2e/fixtures/dummy-audio.wav');
+    await (await chooser).setFiles('testing/e2e/fixtures/dummy-audio.wav');
     const nameInput = page.locator('input[placeholder="Recording Name (e.g. Recording 1)"]');
     await nameInput.fill('E2E keep me');
 
@@ -352,7 +352,7 @@ test.describe('a playing take does not outlive its version', () => {
     await expect(pick).toBeVisible();
     const chooser = page.waitForEvent('filechooser');
     await pick.click();
-    await (await chooser).setFiles('e2e/fixtures/dummy-audio.wav');
+    await (await chooser).setFiles('testing/e2e/fixtures/dummy-audio.wav');
     const name = `E2E Practice - ${Date.now()}`;
     let storagePath: string | null = null;
     try {

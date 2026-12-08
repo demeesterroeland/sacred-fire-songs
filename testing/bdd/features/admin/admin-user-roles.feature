@@ -8,10 +8,10 @@
 #           mirrored by vitest in testing/unit/tests/adminRoleChange.test.ts and adminUserRoleControl.test.tsx.
 #   @seed – steps against the local Supabase database (admin_set_user_role, admin_audit_log, RLS). Writes run
 #           in a rolled-back transaction.
-#   @e2e  – Playwright spec e2e/tests/admin-user-roles.spec.ts. It only reads: it never changes a seeded
+#   @e2e  – Playwright spec testing/e2e/tests/admin-user-roles.spec.ts. It only reads: it never changes a seeded
 #           account's role, so the desktop and mobile projects cannot disturb each other or other specs.
 #
-# Run: npm run test:bdd:unit, npm run test:bdd:seed, npx playwright test e2e/tests/admin-user-roles.spec.ts
+# Run: npm run test:bdd:unit, npm run test:bdd:seed, npx playwright test testing/e2e/tests/admin-user-roles.spec.ts
 #
 # Notes
 #   - "Takes effect on the next request": the role is read from profiles on every request (no role claim

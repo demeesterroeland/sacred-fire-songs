@@ -10,7 +10,7 @@ import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  *
  * The member owns a public take that is shared with two people and attributed to a
  * singer without an account, with an e-mail address that was sent an invitation ("Pending invite" is only
- * shown for an invitation that really went out, Story 3.6.7, #674). Fixed ids; e2e/global-teardown.ts removes
+ * shown for an invitation that really went out, Story 3.6.7, #674). Fixed ids; testing/e2e/global-teardown.ts removes
  * the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });

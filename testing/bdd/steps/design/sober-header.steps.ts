@@ -1,6 +1,6 @@
 // Story 6.1.35 (#485), group 4 — testing/bdd/features/design/sober-header.feature (@unit scenarios). The rendered user
 // menu and bell are covered in testing/unit/tests/design/soberHeader.test.tsx; the @e2e scenario in
-// e2e/tests/ux-v2-sober-header.spec.ts.
+// testing/e2e/tests/ux-v2-sober-header.spec.ts.
 import { Given, Then } from '@cucumber/cucumber';
 import type { DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';

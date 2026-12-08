@@ -2,10 +2,10 @@ import path from 'path';
 
 /**
  * Storage-state directory for per-role authenticated sessions.
- * Populated by e2e/auth.setup.ts and git-ignored.
+ * Populated by testing/e2e/auth.setup.ts and git-ignored.
  * Resolved from the repo root (Playwright runs from there).
  */
-export const STORAGE_DIR = path.join(process.cwd(), 'e2e', '.auth');
+export const STORAGE_DIR = path.join(process.cwd(), 'testing', 'e2e', '.auth');
 
 /**
  * Seeded local-dev accounts (see supabase/seeds/01_auth_users.sql &

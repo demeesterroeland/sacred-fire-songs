@@ -12,7 +12,7 @@ const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 // Fixed ids so both projects (desktop + mobile) upsert the same fixture rows.
-// e2e/global-teardown.ts deletes them after the run (Story 6.1.33, #417).
+// testing/e2e/global-teardown.ts deletes them after the run (Story 6.1.33, #417).
 const SONG_ID = ADMIN_USERS_FIXTURE_IDS.song;
 const VERSION_ID = ADMIN_USERS_FIXTURE_IDS.version;
 const PLAYLIST_ID = ADMIN_USERS_FIXTURE_IDS.playlist;

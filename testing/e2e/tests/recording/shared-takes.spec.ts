@@ -10,7 +10,7 @@ import { SHARED_TAKES_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  *
  * No seeded account has received a shared take, so the spec inserts one under
  * fixed ids (gatekeeper owns it and shares it with the member). Both projects
- * upsert the same rows; e2e/global-teardown.ts removes them.
+ * upsert the same rows; testing/e2e/global-teardown.ts removes them.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ timeout: 90_000 });

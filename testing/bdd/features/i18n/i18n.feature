@@ -7,7 +7,7 @@
 #   @unit   – Cucumber steps in testing/bdd/steps/i18n/i18n.steps.ts (npm run test:bdd)
 #             mirrored by vitest in testing/unit/tests/i18n.test.ts and
 #             testing/unit/tests/localePersistence.test.ts (npm test)
-#   @e2e    – Playwright spec e2e/tests/i18n/i18n.spec.ts (npm run test:e2e -- i18n)
+#   @e2e    – Playwright spec testing/e2e/tests/i18n/i18n.spec.ts (npm run test:e2e -- i18n)
 #   @static – enforced by the TypeScript compiler (npx tsc --noEmit)
 # There are no @seed scenarios: the language choice lives in the browser
 # (localStorage + cookie), not in the database.
@@ -250,7 +250,7 @@ Feature: Interface language
       When the guest opens "/songs"
       Then the sidebar shows "History"
       And the html lang attribute is "en"
-      # e2e/tests/i18n/i18n.spec.ts
+      # testing/e2e/tests/i18n/i18n.spec.ts
 
     @e2e @i18n
     @scenario:i18n-02-dutch-browser-gets

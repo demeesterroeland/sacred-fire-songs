@@ -7,7 +7,7 @@ export default async function globalSetup(): Promise<void> {
     return;
   }
 
-  const root = path.resolve(__dirname, '..');
+  const root = path.resolve(__dirname, '../..');
   console.log('[e2e globalSetup] Running setup-test-db.mjs...');
   
   execSync('node scripts/db/setup-test-db.mjs', {

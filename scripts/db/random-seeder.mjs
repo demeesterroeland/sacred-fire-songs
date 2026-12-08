@@ -8,7 +8,7 @@
  *
  * The generated data deliberately covers every song situation exercised by the
  * unit tests (testing/unit/tests) and the Playwright suite
- * (e2e/tests). The catalogue of those situations lives in
+ * (testing/e2e/tests). The catalogue of those situations lives in
  * testing/bdd/features/song.feature – keep the two in sync.
  *
  * Two layers:
@@ -20,7 +20,7 @@
 
 const USERS = {
   admin: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-  expert: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', // "musician" role key in e2e/fixtures/roles.ts
+  expert: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12', // "musician" role key in testing/e2e/fixtures/roles.ts
   member: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13',
   gatekeeper: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14',
 };
@@ -417,7 +417,7 @@ Tierra que sostiene, viento que murmura` },
 ];
 
 const PLAYLISTS = [
-  // ids match e2e/tests/public-playlist-curation.spec.ts and the former 08_playlists.sql seed
+  // ids match testing/e2e/tests/public-playlist-curation.spec.ts and the former 08_playlists.sql seed
   { id: 'aaaaaaaa-0001-4000-a000-000000000001', owner: 'member', title: 'Water Ceremony', description: 'Songs for water blessings and river ceremonies.', is_public: true, tag: 'water', count: 8 },
   { id: 'aaaaaaaa-0002-4000-a000-000000000002', owner: 'admin', title: 'Admin Fire Circle', description: 'Public playlist curated by the admin.', is_public: true, tag: 'fire', count: 6 },
   { id: 'aaaaaaaa-0003-4000-a000-000000000003', owner: 'member', title: 'My Healing Practice', description: 'Private practice list.', is_public: false, tag: null, count: 7 },

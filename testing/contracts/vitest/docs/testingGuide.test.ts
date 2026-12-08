@@ -96,7 +96,7 @@ const missingScripts = (markdown: string) => namedScripts(markdown).filter((name
 
 describe('the checks of the test guide can fail', () => {
   const stale = [
-    'Tests live in `testing/unit/doc/` and `testing/scripts/*.bats`, see [the matrix](e2e/docs/nothing.md).',
+    'Tests live in `testing/unit/doc/` and `testing/scripts/*.bats`, see [the matrix](testing/e2e/docs/nothing.md).',
     '```bash',
     'npm run test:unit',
     'k6 run testing/performance/tests/load.js',
@@ -112,7 +112,7 @@ describe('the checks of the test guide can fail', () => {
       'testing/bdd/features/<domain>/*.spec.ts',
       'no-such-config.json',
     ]);
-    expect(linkTargets(stale)).toEqual(['e2e/docs/nothing.md']);
+    expect(linkTargets(stale)).toEqual(['testing/e2e/docs/nothing.md']);
     expect(missingScripts(stale)).toEqual(['test:unit']);
   });
 
@@ -122,7 +122,7 @@ describe('the checks of the test guide can fail', () => {
   });
 
   it('accepts real paths, globs, placeholders and ignored output', () => {
-    const real = '`testing/unit/tests/**/*.test.{ts,tsx,mjs}` `testing/bdd/features/<domain>/` `*.property.test.ts` `reports/coverage/` `e2e/.auth/` `npm test`';
+    const real = '`testing/unit/tests/**/*.test.{ts,tsx,mjs}` `testing/bdd/features/<domain>/` `*.property.test.ts` `reports/coverage/` `testing/e2e/.auth/` `npm test`';
     expect(namedPaths(real)).toHaveLength(5);
     expect(missingPaths(real)).toEqual([]);
     expect(missingScripts(real)).toEqual([]);
@@ -132,7 +132,7 @@ describe('the checks of the test guide can fail', () => {
 describe('TESTING.md matches the repo (#732)', () => {
   it('names the test folders and scripts, so the checks below do not run on an empty list', () => {
     expect(namedPaths(read(GUIDE))).toEqual(
-      expect.arrayContaining(['testing/unit/tests', 'testing/contracts/vitest', 'testing/bdd/features', 'e2e/tests', 'supabase/tests/database']),
+      expect.arrayContaining(['testing/unit/tests', 'testing/contracts/vitest', 'testing/bdd/features', 'testing/e2e/tests', 'supabase/tests/database']),
     );
     expect(namedScripts(read(GUIDE))).toEqual(
       expect.arrayContaining(['test', 'test:bdd:unit', 'test:bdd:seed', 'test:db', 'test:scripts', 'test:e2e', 'lint', 'typecheck']),
@@ -170,7 +170,7 @@ describe('TESTING.md matches the repo (#732)', () => {
   });
 });
 
-const TEST_HOMES = ['testing/unit', 'testing/contracts', 'testing/bdd', 'testing/fixtures', 'testing/support', 'testing/performance', 'e2e', 'supabase/tests'];
+const TEST_HOMES = ['testing/unit', 'testing/contracts', 'testing/bdd', 'testing/fixtures', 'testing/support', 'testing/performance', 'testing/e2e', 'supabase/tests'];
 
 /** Splits at headings; a `#` line inside a code block is not a heading. */
 function sections(markdown: string): string[] {
@@ -185,7 +185,7 @@ function sections(markdown: string): string[] {
 }
 
 /**
- * A document describes the test layout when it draws a tree of `testing/` or `e2e/`, or when one section names most of
+ * A document describes the test layout when it draws a tree of `testing/` or `testing/e2e/`, or when one section names most of
  * the test folders. Naming single test files (as the design document does) is not a layout.
  */
 function describesTestLayout(markdown: string): boolean {
@@ -204,8 +204,8 @@ describe('one source of truth for the test layout (#732)', () => {
     expect(describesTestLayout('```\ntesting/\n├── unit/\n```')).toBe(true);
     expect(describesTestLayout('```\n.\n├── testing/\n│   ├── unit/\n```')).toBe(true);
     expect(describesTestLayout('```\ne2e/   # specs\n  tests/\n```')).toBe(true);
-    expect(describesTestLayout('`testing/unit/tests/` `testing/bdd/` `testing/fixtures/` `e2e/tests/` `supabase/tests/database/`')).toBe(true);
-    expect(describesTestLayout('`testing/unit/tests/a.test.ts` `testing/bdd/features/x/a.feature` `testing/support/a.ts` `e2e/tests/a/a.spec.ts` `supabase/tests/database/a.test.sql`')).toBe(false);
+    expect(describesTestLayout('`testing/unit/tests/` `testing/bdd/` `testing/fixtures/` `testing/e2e/tests/` `supabase/tests/database/`')).toBe(true);
+    expect(describesTestLayout('`testing/unit/tests/a.test.ts` `testing/bdd/features/x/a.feature` `testing/support/a.ts` `testing/e2e/tests/a/a.spec.ts` `supabase/tests/database/a.test.sql`')).toBe(false);
   });
 
   it('TESTING.md describes the layout', () => {
@@ -218,7 +218,10 @@ describe('one source of truth for the test layout (#732)', () => {
     expect(others.filter((p) => describesTestLayout(read(p)))).toEqual([]);
   });
 
-  it.each(['testing/README.md', 'e2e/README.md'])('%s points to TESTING.md', (readme) => {
-    expect(linkTargets(read(readme))).toContain('../TESTING.md');
+  it.each([
+    ['testing/README.md', '../TESTING.md'],
+    ['testing/e2e/README.md', '../../TESTING.md'],
+  ])('%s points to TESTING.md', (readme, target) => {
+    expect(linkTargets(read(readme))).toContain(target);
   });
 });

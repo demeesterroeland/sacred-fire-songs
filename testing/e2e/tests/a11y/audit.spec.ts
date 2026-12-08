@@ -18,7 +18,7 @@ import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * changes are announced.
  *
  * The member owns a public song with one private and one public take. Fixed ids;
- * e2e/global-teardown.ts removes the rows. Nothing is saved while the tests run.
+ * testing/e2e/global-teardown.ts removes the rows. Nothing is saved while the tests run.
  */
 test.use({
   viewport: { width: 390, height: 844 },

@@ -60,5 +60,5 @@ export function withoutTakes<T>(songId: string, fn: (db: pg.Client) => Promise<T
   });
 }
 
-/** For e2e/global-teardown.ts: put back what a killed worker left parked. */
+/** For testing/e2e/global-teardown.ts: put back what a killed worker left parked. */
 export const restoreLeftoverTakes = () => withDbLock(LOCK, restoreParkedTakes);

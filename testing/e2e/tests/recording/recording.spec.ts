@@ -31,7 +31,7 @@ const takeName = (page: Page) => page.getByRole('textbox', { name: 'Recording Na
 const takeRow = (page: Page, name: string) =>
   page.getByRole('heading', { name, exact: true }).locator('xpath=ancestor::div[contains(@class, "group")][1]');
 
-/** A name that e2e/global-teardown.ts recognises, different in each worker. */
+/** A name that testing/e2e/global-teardown.ts recognises, different in each worker. */
 const uniqueName = (kind: 'Practice' | 'Uploaded File' | 'Continuity Test') =>
   `E2E ${kind} - ${Date.now()}${test.info().parallelIndex}`;
 
@@ -312,7 +312,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
     test('Can explicitly upload a file from disk and play it back', { tag: '@scenario:song-uploading-audio-file-recording' }, async ({ page }) => {
       await trackTakeAudio(page);
       await openRecorder(page, IDS.song);
-      await chooseFile(page, 'e2e/fixtures/dummy-audio.wav');
+      await chooseFile(page, 'testing/e2e/fixtures/dummy-audio.wav');
 
       // Then the recording name defaults to the file name without its extension
       await expect(takeName(page)).toHaveValue('dummy-audio');

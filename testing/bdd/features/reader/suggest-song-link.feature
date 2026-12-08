@@ -9,7 +9,7 @@
 #   @seed – Cucumber steps in testing/bdd/steps/reader/suggest-song-link.steps.ts running as
 #           the real database roles against the local Supabase database. Every scenario runs
 #           in a transaction that is rolled back, so nothing it creates stays.
-#   @e2e  – Playwright journey in e2e/tests/song/suggest-link.spec.ts (CI only).
+#   @e2e  – Playwright journey in testing/e2e/tests/song/suggest-link.spec.ts (CI only).
 #
 # Run: npm run test:bdd:unit · npm run test:bdd:seed
 #

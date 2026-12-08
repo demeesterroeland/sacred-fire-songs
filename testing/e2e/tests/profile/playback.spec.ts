@@ -11,7 +11,7 @@ import { PROFILE_PLAYBACK_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * the song with that take. Gherkin: testing/bdd/features/ux-v2-profile-playback.feature (@e2e).
  *
  * The spec inserts two takes of the member attributed to the musician under fixed ids and
- * uploads a sample MP3 for each as the member (own folder); e2e/global-teardown.ts removes the rows.
+ * uploads a sample MP3 for each as the member (own folder); testing/e2e/global-teardown.ts removes the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 // Serial: one worker runs beforeAll once, so parallel workers don't race on the fixture inserts.

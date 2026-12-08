@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import en from '../../../messages/en';
+import en from '../../../../messages/en';
 
 /**
  * #578: malformed [id] links render the not-found page (never a database UUID error),

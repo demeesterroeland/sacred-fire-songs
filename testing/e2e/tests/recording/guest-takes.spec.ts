@@ -11,7 +11,7 @@ import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * Listen tab, read only. Gherkin: testing/bdd/features/ux-v2-publish-consent.feature (@e2e).
  *
  * The member owns a public song with one public take; its audio is uploaded through the Storage
- * API into the member's own folder and removed again afterwards. Fixed ids; e2e/global-teardown.ts
+ * API into the member's own folder and removed again afterwards. Fixed ids; testing/e2e/global-teardown.ts
  * removes the rows.
  */
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });
@@ -41,7 +41,7 @@ test.beforeAll(async ({}, testInfo) => {
   storageKey = `${member}/e2e-guest-takes-${IDS.guestTake}.wav`;
   const upload = await api.storage
     .from('rehearsals')
-    .upload(storageKey, fs.readFileSync('e2e/fixtures/dummy-audio.wav'), { contentType: 'audio/wav', upsert: true });
+    .upload(storageKey, fs.readFileSync('testing/e2e/fixtures/dummy-audio.wav'), { contentType: 'audio/wav', upsert: true });
   if (upload.error) throw new Error(`Upload failed: ${upload.error.message}`);
 
   const client = new pg.Client({ connectionString: DATABASE_URL });

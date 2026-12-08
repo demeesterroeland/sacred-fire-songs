@@ -4,7 +4,7 @@ import { ROLES, STORAGE_DIR, passwordFor, type RoleKey } from './fixtures/roles'
 
 /**
  * Authenticates once per seeded role and saves the session (cookies +
- * localStorage) to e2e/.auth/<role>.json. Specs then opt into a role via
+ * localStorage) to testing/e2e/.auth/<role>.json. Specs then opt into a role via
  *   test.use({ storageState: ROLES.member.storage })
  * Guest specs use no storageState.
  *

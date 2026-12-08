@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import pg from 'pg';
 import { ROLES } from '../../fixtures/roles';
 import { VALIDATION_1_REVIEW_FIXTURE_IDS as IDS } from '../../fixtures/ids';
-import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../lib/i18n';
+import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
 
 /**
  * UX v2 validation round 1, review round: findings B1 and H1 (search suggestions panel).

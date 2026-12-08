@@ -8,7 +8,7 @@ import { NO_ARTIST_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * "No artist", never "Traditional". Gherkin: testing/bdd/features/ux-v2-private-and-no-artist.feature (@e2e).
  *
  * The spec upserts one public song of the member without an author under fixed ids;
- * e2e/global-teardown.ts removes it.
+ * testing/e2e/global-teardown.ts removes it.
  */
 test.describe.configure({ mode: 'serial' });
 

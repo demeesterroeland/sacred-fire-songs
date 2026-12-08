@@ -21,7 +21,7 @@ that does not exist.
 | Row-level security, grants, triggers, SQL functions | L4 | `supabase/tests/database/` | `*.test.sql` (pgTAP) | `npm run test:db` |
 | The repo itself: workflows, docs, layout, migrations | L4 | `testing/contracts/vitest/` | `*.test.ts` | `npm test` |
 | Shell scripts | L4 | `testing/contracts/scripts/` | `*.bats` | `npm run test:scripts` |
-| A user journey in a real browser | L5 | `e2e/tests/<domain>/` | `*.spec.ts` | `npm run test:e2e` |
+| A user journey in a real browser | L5 | `testing/e2e/tests/<domain>/` | `*.spec.ts` | `npm run test:e2e` |
 
 Extra steps for some tests:
 
@@ -29,12 +29,15 @@ Extra steps for some tests:
 - **Cucumber scenario:** its steps go in `testing/bdd/steps/<domain>/` as `*.steps.ts`.
 - **pgTAP suite or database contract** (`testing/contracts/vitest/db/`): add the file name to the list in
   `testing/contracts/vitest/layout/db.test.ts`.
-- **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `e2e/nightly-only.txt`.
+- **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `testing/e2e/nightly-only.txt`.
 - **`@e2e` scenario:** link it to its Playwright test ([rules](testing/test-rules.md#e2e-scenario-traceability)).
 
-`typecheck` does not cover `testing/` and `e2e/` (see `tsconfig.json`); `lint` does.
+`typecheck` does not cover `testing/` (see `tsconfig.json`); `lint` does.
 
 ## Folder map
+
+Test code lives under `testing/`, with one exception: the pgTAP suites stay in `supabase/tests/database/`. Plain
+`supabase test db` looks there by default, and the suites sit next to the migrations they check.
 
 | Folder | Holds |
 | --- | --- |
@@ -48,10 +51,10 @@ Extra steps for some tests:
 | `testing/support/` | Helpers and fakes shared by test suites |
 | `testing/performance/` | Benchmark scripts |
 | `supabase/tests/database/` | pgTAP suites |
-| `e2e/tests/` | Playwright specs, one folder per product domain |
-| `e2e/fixtures/` | Playwright helpers: accounts, fixed ids, page actions |
+| `testing/e2e/tests/` | Playwright specs, one folder per product domain |
+| `testing/e2e/fixtures/` | Playwright helpers: accounts, fixed ids, page actions |
 
-Playwright also uses `e2e/auth.setup.ts`, `e2e/global-setup.ts`, `e2e/global-teardown.ts` and `playwright.config.ts`.
+Playwright also uses `testing/e2e/auth.setup.ts`, `testing/e2e/global-setup.ts`, `testing/e2e/global-teardown.ts` and `playwright.config.ts`.
 Database seeds are in `supabase/seeds/`. The other configs are `vitest.config.ts`, `cucumber.json` and
 `stryker.config.json`.
 
@@ -59,7 +62,7 @@ Database seeds are in `supabase/seeds/`. The other configs are `vitest.config.ts
 
 - Folders follow the product domain. File names say what behaviour they test.
 - No release or review-round names (`ux-v2`, `validation-1`, `review-1`, `repro`) in spec, feature or step files.
-- No test file directly in `testing/unit/tests/` or `e2e/tests/`.
+- No test file directly in `testing/unit/tests/` or `testing/e2e/tests/`.
 - `testing/unit/tests/` holds only test files. Test data goes in `testing/fixtures/`. A unit test does not read
   `.github/`, `scripts/` or `package.json`: that is a contract test.
 - Name the story or issue in a comment at the top of a test file.
@@ -140,9 +143,9 @@ npm run test:e2e:ui           # interactive mode
 
 - Playwright builds and starts a production build on `PORT` (default 3000). Locally, it uses a server that already
   answers on that port instead, so stop your dev server first. Set `E2E_BASE_URL` to test a server elsewhere.
-- **Roles:** `e2e/auth.setup.ts` signs in every role of `e2e/fixtures/roles.ts`. A spec picks one with
+- **Roles:** `testing/e2e/auth.setup.ts` signs in every role of `testing/e2e/fixtures/roles.ts`. A spec picks one with
   `test.use({ storageState: ROLES.member.storage })`. A guest spec sets no `storageState`. Sessions are saved in
-  `e2e/.auth/`.
+  `testing/e2e/.auth/`.
 - **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties the database
   that your database variables point at (the local one when they are not set). The clean-up after the run still deletes
   test rows through `DATABASE_URL`. Keep remote specs read-only.

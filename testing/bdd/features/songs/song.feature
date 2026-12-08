@@ -3,7 +3,7 @@
 #
 # Living Gherkin description of every song situation that the automated tests
 # exercise. Each scenario names the test that covers it (unit = vitest files in
-# testing/unit/tests; e2e = Playwright specs in e2e/tests;
+# testing/unit/tests; e2e = Playwright specs in testing/e2e/tests;
 # manual = docs/design/test-cases.md). The test database is seeded by
 # scripts/db/random-seeder.mjs, whose deterministic "anchor" songs are referenced
 # by title below; the seeder must keep producing every shape listed here.
@@ -397,7 +397,7 @@ Feature: Songs
   # ---------------------------------------------------------------------------
   Rule: Playlists and favorites
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-gatekeeper-curates-public-playlists-other
     Scenario: A gatekeeper curates public playlists of other users
@@ -408,7 +408,7 @@ Feature: Songs
       When the gatekeeper opens it
       Then "Playlist not found" is shown
 
-    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `e2e/tests/public-playlist-curation.spec.ts`
+    # @e2e is documentation only (plain Playwright, no playwright-bdd). Covered by: `testing/e2e/tests/public-playlist-curation.spec.ts`
     @e2e @public-playlist-curation
     @scenario:song-member-can-view-but-not
     Scenario: A member can view but not curate an admin's public playlist

@@ -9,7 +9,7 @@ import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * Gherkin: testing/bdd/features/ux-v2-publish-consent.feature (@e2e).
  *
  * The member owns private takes on a public song and on a private song. Fixed ids;
- * e2e/global-teardown.ts removes the rows.
+ * testing/e2e/global-teardown.ts removes the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ timeout: 90_000, mode: 'serial' });

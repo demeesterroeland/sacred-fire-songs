@@ -10,7 +10,7 @@ import { openSongMenu, songMenuButton } from '../../fixtures/songMenu';
 /**
  * UX v2 validation round 2 (batch 2): the owner's second phone and desktop run.
  * Gherkin: testing/bdd/features/ux-v2-validation-2.feature (@e2e). Read-only on seeded data; the one fixture song has a
- * fixed id and is removed by e2e/global-teardown.ts.
+ * fixed id and is removed by testing/e2e/global-teardown.ts.
  */
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const LONG_TITLE =

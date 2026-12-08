@@ -10,7 +10,7 @@ import { SHARED_WITH_ME_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  *
  * The gatekeeper owns a take and shares it with the member (inserted under fixed ids; the share
  * trigger creates the member's unread notification). The tests change the member's notification
- * state, so they run in order and only in the phone project. e2e/global-teardown.ts removes the rows.
+ * state, so they run in order and only in the phone project. testing/e2e/global-teardown.ts removes the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ mode: 'serial', timeout: 90_000 });

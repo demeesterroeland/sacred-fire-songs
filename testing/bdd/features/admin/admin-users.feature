@@ -13,10 +13,10 @@
 #           default postgresql://postgres:postgres@127.0.0.1:54322/postgres):
 #           seeded accounts, schema contract, RLS. Writes run in a rolled-back
 #           transaction.
-#   @e2e  – Playwright spec e2e/tests/admin-users.spec.ts.
+#   @e2e  – Playwright spec testing/e2e/tests/admin-users.spec.ts.
 #
 # Run: npm run test:bdd (all @unit + @seed), npm run test:bdd:unit,
-#      npm run test:bdd:seed, npx playwright test e2e/tests/admin-users.spec.ts
+#      npm run test:bdd:seed, npx playwright test testing/e2e/tests/admin-users.spec.ts
 #
 # Out of scope: the story lists "comments/flags" as an example contribution.
 # The data model has no comments or flags yet, so they are not shown or tested.

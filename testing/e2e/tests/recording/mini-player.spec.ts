@@ -56,7 +56,7 @@ test('a playing take shows the bar, never covers the last row, and does not foll
   await upload.click({ force: true });
   const chooser = page.waitForEvent('filechooser');
   await page.locator('text=Click to select an audio file').click();
-  await (await chooser).setFiles('e2e/fixtures/dummy-audio.wav');
+  await (await chooser).setFiles('testing/e2e/fixtures/dummy-audio.wav');
   const name = `E2E Practice - ${Date.now()}`;
   // From here on a take may exist: the finally block always removes it.
   try {

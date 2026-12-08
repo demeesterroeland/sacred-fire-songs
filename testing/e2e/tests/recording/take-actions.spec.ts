@@ -8,7 +8,7 @@ import { TAKE_ACTIONS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
  * Story 6.1.17 / G4.4 (#401): the actions of a take open as a grouped bottom sheet.
  * Gherkin: testing/bdd/features/ux-v2-take-actions.feature (@e2e).
  *
- * The member owns one private take. Fixed ids; e2e/global-teardown.ts removes the rows.
+ * The member owns one private take. Fixed ids; testing/e2e/global-teardown.ts removes the rows.
  */
 test.use({ storageState: ROLES.member.storage, viewport: { width: 390, height: 844 } });
 test.describe.configure({ timeout: 90_000 });

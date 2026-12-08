@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import pg from 'pg';
-import en from '../../../messages/en';
+import en from '../../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 
 /**

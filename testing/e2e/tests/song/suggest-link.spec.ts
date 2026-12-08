@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
-import en from '../../../messages/en';
+import en from '../../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 import {
   SUGGEST_BADGE_FIXTURE_IDS as BADGE,
