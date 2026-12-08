@@ -16,6 +16,9 @@ export type McpCatalog = {
 /** `a.lt.x,and(a.eq.x,b.lt.y)`: the keyset condition of `songsQuery`. */
 const KEYSET = /^(\w+)\.lt\.([^,]+),and\(\1\.eq\.\2,(\w+)\.lt\.([^)]+)\)$/;
 
+/** The data API gives at most this many rows per request (`max_rows`). */
+const MAX_ROWS = 1000;
+
 const compare = (a: unknown, b: unknown) => String(a ?? '').localeCompare(String(b ?? ''), 'en');
 
 class Query implements PromiseLike<{ data: unknown; error: null }> {
@@ -80,7 +83,7 @@ class Query implements PromiseLike<{ data: unknown; error: null }> {
       }
       return 0;
     });
-    const page = sorted.slice(this.from, this.to);
+    const page = sorted.slice(this.from, Math.min(this.to, this.from + MAX_ROWS));
     return Promise.resolve({ data: this.single ? (page[0] ?? null) : page, error: null }).then(onfulfilled, onrejected);
   }
 }
