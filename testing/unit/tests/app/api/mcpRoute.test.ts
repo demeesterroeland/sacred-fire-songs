@@ -24,3 +24,17 @@ describe('/api/mcp without MCP configuration', () => {
     expect(await response.text()).toBe('');
   });
 });
+
+describe('/api/mcp with MCP_ENABLED=true', () => {
+  it('is there: it asks a GET for a POST and refuses a malformed token', async () => {
+    vi.stubEnv('MCP_ENABLED', 'true');
+    const route = await loadRoute();
+    const get = await route.GET(new Request('http://localhost/api/mcp'));
+    expect(get.status).toBe(405);
+    const post = await route.POST(
+      new Request('http://localhost/api/mcp', { method: 'POST', headers: { authorization: 'Bearer junk' }, body: '{}' })
+    );
+    expect(post.status).toBe(401);
+    expect(post.headers.get('www-authenticate')).toMatch(/^Bearer /);
+  });
+});
