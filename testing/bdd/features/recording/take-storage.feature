@@ -28,9 +28,20 @@ Feature: The audio file of a recording belongs to its owner
       | in another member's folder                    |
       | outside any folder                            |
       | that leaves their own folder through ".."     |
+      | that hides ".." as "%2e%2e"                   |
+      | that hides ".." behind a backslash            |
+      | that hides ".." with a tab                    |
 
   @seed
   Scenario: An existing recording cannot be moved to someone else's file
     Given a member registers a recording with a file in their own folder
     When the member points that recording at a file in another member's folder
     Then the database refuses the file location
+
+  @seed
+  Scenario: Deleting a recording gives its own file location to its owner only
+    Given a member registers a recording with a file in their own folder
+    When another member deletes that recording
+    Then no file location comes back and the recording is still there
+    When the owner deletes that recording
+    Then the file location of that recording comes back and the recording is gone

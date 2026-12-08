@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { profileIdByEmail, seedDb } from '../../support/db';
 
-interface Attempt { id: string; error: { code?: string; constraint?: string } | null }
+interface Attempt { id: string; path: string; returned?: { storage_path: string }[]; error: { code?: string; constraint?: string } | null }
 const attempts = new WeakMap<object, Attempt>();
 
 const ownerId = () => profileIdByEmail('member@sfs.example');
@@ -37,7 +37,7 @@ async function register(world: object, path: string) {
      VALUES ($1, $2, $3, 'Take', $4)`,
     [id, await ownerId(), rows[0].id, path],
   );
-  attempts.set(world, { id, error });
+  attempts.set(world, { id, path, error });
 }
 
 Given('a member registers a recording with a file in their own folder', async function (this: object) {
@@ -55,6 +55,14 @@ When('a member registers a recording with a file outside any folder', async func
 
 When('a member registers a recording with a file that leaves their own folder through ".."', async function (this: object) {
   await register(this, `${await ownerId()}/../${await otherId()}/${randomUUID()}.webm`);
+});
+
+// A browser reads each of these as ".." when it builds the address of the file.
+const HIDDEN_DOTS: Record<string, string> = { 'as "%2e%2e"': '%2e%2e/', 'behind a backslash': '..\\', 'with a tab': '.\t./' };
+
+When(/^a member registers a recording with a file that hides "\.\." (.+)$/, async function (this: object, how: string) {
+  assert.ok(HIDDEN_DOTS[how], `unknown way: ${how}`);
+  await register(this, `${await ownerId()}/${HIDDEN_DOTS[how]}${await otherId()}/${randomUUID()}.webm`);
 });
 
 When("the member points that recording at a file in another member's folder", async function (this: object) {
@@ -75,4 +83,42 @@ Then('the database refuses the file location', function (this: object) {
   const { error } = attempts.get(this)!;
   assert.equal(error?.code, '23514', 'expected a check violation');
   assert.equal(error?.constraint, 'user_recordings_path_in_owner_folder');
+});
+
+/** The delete of `deleteUserRecording`, with the row policies and column grants of a signed-in member. */
+async function deleteAs(world: object, userId: string) {
+  const db = await seedDb();
+  const attempt = attempts.get(world)!;
+  await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: userId, role: 'authenticated' })]);
+  await db.query('SET LOCAL ROLE authenticated');
+  const { rows } = await db.query<{ storage_path: string }>(
+    'DELETE FROM public.user_recordings WHERE id = $1 RETURNING storage_path',
+    [attempt.id],
+  );
+  await db.query('RESET ROLE');
+  attempt.returned = rows;
+}
+
+async function stillThere(world: object) {
+  const db = await seedDb();
+  return (await db.query('SELECT 1 FROM public.user_recordings WHERE id = $1', [attempts.get(world)!.id])).rowCount === 1;
+}
+
+When('another member deletes that recording', async function (this: object) {
+  await deleteAs(this, await otherId());
+});
+
+When('the owner deletes that recording', async function (this: object) {
+  await deleteAs(this, await ownerId());
+});
+
+Then('no file location comes back and the recording is still there', async function (this: object) {
+  assert.deepEqual(attempts.get(this)!.returned, []);
+  assert.equal(await stillThere(this), true);
+});
+
+Then('the file location of that recording comes back and the recording is gone', async function (this: object) {
+  const { path, returned } = attempts.get(this)!;
+  assert.deepEqual(returned, [{ storage_path: path }]);
+  assert.equal(await stillThere(this), false);
 });
