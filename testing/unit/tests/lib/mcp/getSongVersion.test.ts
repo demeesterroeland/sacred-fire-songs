@@ -84,3 +84,74 @@ describe('get_song_version', () => {
     expect(text).toMatch(new RegExp(`Input validation error.*${field}`, 's'));
   });
 });
+
+/** A song with every notation the formats have to deal with. */
+const FULL = `{title: Agua de estrellas}
+{key: G}
+{c: Intro}
+[G] [C] [D]
+
+{start_of_chorus}
+[G]Agua de las es[C]trellas
+{start_of_repeat}
+[Am]ven a [D7]mí
+{end_of_repeat: x2}
+{end_of_chorus}
+
+[Bridge]
+Em     C
+Lluvia fina
+{start_of_tab}
+e|--0--3--|
+{end_of_tab}
+G  C  D`;
+const full = songWith(version(ORIGINAL_ID, { content_chordpro: FULL }));
+
+describe('get_song_version with a format', () => {
+  it('"text" puts every chord above the syllable it belongs to, without directives', async () => {
+    const answer = await answerOf({ format: 'text' }, full);
+    expect(answer.format).toBe('text');
+    expect(answer.content).toBe(
+      [
+        'Intro',
+        'G C D',
+        '',
+        'Chorus',
+        'G             C',
+        'Agua de las estrellas',
+        '   Am    D7',
+        '‖: ven a mí :‖ ×2',
+        '',
+        'Bridge',
+        'Em     C',
+        'Lluvia fina',
+        '',
+        'e|--0--3--|',
+        '',
+        'G  C  D',
+      ].join('\n')
+    );
+  });
+
+  it('"lyrics-only" has no chords, no directives and no tablature', async () => {
+    const answer = await answerOf({ format: 'lyrics-only' }, full);
+    expect(answer.format).toBe('lyrics-only');
+    expect(answer.content).toBe(
+      ['Intro', '', 'Chorus', 'Agua de las estrellas', '‖: ven a mí :‖ ×2', '', 'Bridge', 'Lluvia fina'].join('\n')
+    );
+  });
+
+  it('shows no chord row for a version without chords', async () => {
+    const songs = songWith(version(ORIGINAL_ID, { content_chordpro: 'Agua de luz [x2]\n\nLuz de agua' }));
+    expect(await answerOf({ format: 'text' }, songs)).toMatchObject({
+      hasChords: false,
+      content: 'Agua de luz\n\nLuz de agua',
+    });
+  });
+
+  it('refuses an unknown format', async () => {
+    const { isError, text } = await ask({ format: 'pdf' });
+    expect(isError).toBe(true);
+    expect(text).toMatch(/Input validation error.*format/s);
+  });
+});
