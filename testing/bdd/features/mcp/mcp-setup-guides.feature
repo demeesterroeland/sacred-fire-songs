@@ -22,9 +22,9 @@ Feature: Guides to set up an AI client and to host MCP
     And all URLs use a generic placeholder like "<your-host>"
 
   @unit
-  Scenario: The client guide names only tools and scopes the server has
+  Scenario: The client guide names the tools and scopes the server has
     When a member opens the MCP client set-up guide
-    Then every tool in its tool table is a tool of the server
+    Then its tool table names exactly the tools of the server
     And it names the scopes "songs:read", "library:read" and "library:write"
 
   @unit
@@ -32,6 +32,17 @@ Feature: Guides to set up an AI client and to host MCP
     When a self-hoster opens the MCP self-hosting guide
     Then it explains the settings "MCP_ENABLED", "SUPABASE_JWT_SECRET", "SUPABASE_SECRET_KEY", "MCP_TRUST_PROXY" and "SITE_URL"
     And it says that without "MCP_ENABLED=true" the endpoint answers 404
+
+  @unit
+  Scenario: The self-hosting guide names no private host
+    When a self-hoster opens the MCP self-hosting guide
+    Then all URLs use a generic placeholder like "<your-host>"
+
+  @unit
+  Scenario: A self-hoster can tell that the JWT secret does not fit the database
+    When a self-hoster opens the MCP self-hosting guide
+    Then its token check calls the tool "list_songbooks"
+    And it says that "internal error" in that answer can mean "SUPABASE_JWT_SECRET" is wrong
 
   @unit
   Scenario: A self-hoster learns the rate limits the server applies

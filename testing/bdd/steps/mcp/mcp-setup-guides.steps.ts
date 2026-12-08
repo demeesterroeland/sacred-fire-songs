@@ -8,6 +8,10 @@ import { MCP_TOOLS } from '@/lib/mcp/tools';
 const CLIENT_GUIDE = 'docs/guides/mcp-client-setup.md';
 const HOSTING_GUIDE = 'docs/guides/mcp-self-hosting.md';
 
+/** Public addresses the guides may name. Any other address must be on the placeholder host. */
+const PUBLIC_URLS = ['https://modelcontextprotocol.io', 'https://www.npmjs.com/package/mcp-remote', 'http://localhost:3000'];
+const PUBLIC_REPOSITORY = /^https:\/\/github\.com\/demeesterroeland\/sacred-fire-songs(\/|$)/;
+
 const guides = new WeakMap<object, string>();
 const guide = (world: object) => guides.get(world)!;
 
@@ -41,16 +45,32 @@ Then('it shows configuration examples for Claude Code, Cursor and Claude Desktop
 });
 
 Then('all URLs use a generic placeholder like {string}', function (placeholder: string) {
-  const urls = guide(this).match(/https?:\/\/[^\s"'`)]*\/api\/mcp/g) ?? [];
-  assert.ok(urls.length > 0, 'no endpoint address in the guide');
-  for (const url of urls) assert.equal(new URL(url.replace(placeholder, 'placeholder')).hostname, 'placeholder', url);
+  const urls = [...guide(this).matchAll(/https?:\/\/[^\s"'`)|]+/g)].map((match) => match[0].replace(/[.,;:]+$/, ''));
+  const own = urls.filter((url) => !PUBLIC_URLS.includes(url) && !PUBLIC_REPOSITORY.test(url));
+  assert.ok(own.length > 0, 'no server address in the guide');
+  for (const url of own) assert.equal(new URL(url.replace(placeholder, 'placeholder')).hostname, 'placeholder', url);
 });
 
-Then('every tool in its tool table is a tool of the server', function () {
+Then('its tool table names exactly the tools of the server', function () {
   const named = [...section(guide(this), 'What your assistant can do').matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
-  assert.ok(named.length > 0, 'the tool table is empty');
-  const offered = MCP_TOOLS.map((tool) => tool.name);
-  for (const name of named) assert.ok(offered.includes(name), `the server has no tool "${name}"`);
+  assert.deepEqual(named.sort(), MCP_TOOLS.map((tool) => tool.name).sort());
+});
+
+Then('its token check calls the tool {string}', function (name: string) {
+  assert.ok(MCP_TOOLS.some((tool) => tool.name === name), `the server has no tool "${name}"`);
+  const withToken = codeBlocks(section(guide(this), 'Check it')).filter((block) => block.includes('Authorization: Bearer'));
+  assert.equal(withToken.length, 1, 'no single example that checks a token');
+  const body = JSON.parse(/-d '(\{.*\})'/.exec(withToken[0])?.[1] ?? 'null');
+  assert.equal(body?.method, 'tools/call');
+  assert.equal(body.params.name, name);
+});
+
+Then('it says that {string} in that answer can mean {string} is wrong', function (answer: string, setting: string) {
+  const lines = section(guide(this), 'Check it').split('\n');
+  assert.ok(
+    lines.some((line) => ['isError', answer, setting].every((word) => line.includes(word))),
+    `no line that ties isError and "${answer}" to ${setting}`
+  );
 });
 
 Then('it names the scopes {string}, {string} and {string}', function (a: string, b: string, c: string) {
