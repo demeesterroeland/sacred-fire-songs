@@ -38,6 +38,8 @@ services:
       - SMTP_FROM=${SMTP_FROM:-}
       # true only on a test server: + aliases of one mailbox each get a singer invitation (#880).
       - INVITE_PLUS_ALIASES_SEPARATELY=${INVITE_PLUS_ALIASES_SEPARATELY:-false}
+      # Lets your scheduler start the daily deletion of accounts (#912). Empty: accounts cannot be deleted in the app.
+      - CRON_SECRET=${CRON_SECRET:-}
       - OPERATOR_NAME=${OPERATOR_NAME:-}
       - OPERATOR_CONTACT_EMAIL=${OPERATOR_CONTACT_EMAIL:-}
       - MCP_ENABLED=${MCP_ENABLED:-}
