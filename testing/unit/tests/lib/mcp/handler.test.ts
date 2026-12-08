@@ -64,3 +64,46 @@ describe('a client lists the tools it may use', () => {
     });
   });
 });
+
+/** A raw JSON-RPC request, to see the HTTP status and headers. */
+function post(body: unknown, headers: Record<string, string> = {}): Request {
+  return new Request('http://localhost/api/mcp', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
+const call = (name: string, id: number | string = 7) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: {} } });
+
+describe('a tool outside the scopes of the caller', () => {
+  it('answers 401 with WWW-Authenticate: Bearer to a caller without a token', async () => {
+    const response = await handlerFor(anonymous)(post(call('write_library')));
+    expect(response.status).toBe(401);
+    expect(response.headers.get('www-authenticate')).toBe('Bearer realm="sacred-fire-songs", scope="library:write"');
+    expect(await response.json()).toEqual({
+      jsonrpc: '2.0',
+      id: 7,
+      error: { code: -32000, message: 'authentication required: library:write', data: { code: 'unauthorized' } },
+    });
+  });
+
+  it('answers 403 insufficient_scope to a token without the scope', async () => {
+    const response = await handlerFor(tokenWith('songs:read'))(post(call('write_library')));
+    expect(response.status).toBe(403);
+    expect(response.headers.get('www-authenticate')).toBe(
+      'Bearer realm="sacred-fire-songs", error="insufficient_scope", scope="library:write"'
+    );
+    expect(await response.json()).toMatchObject({
+      id: 7,
+      error: { message: 'insufficient scope: library:write required', data: { code: 'insufficient_scope' } },
+    });
+  });
+
+  it('never runs the tool', async () => {
+    let ran = false;
+    const tools = [{ ...TOOLS[2], run: async () => ((ran = true), {}) }];
+    await handlerFor(tokenWith('songs:read'), { tools })(post(call('write_library')));
+    await handlerFor(anonymous, { tools })(post(call('write_library')));
+    expect(ran).toBe(false);
+  });
+});
