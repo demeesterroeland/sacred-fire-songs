@@ -1,4 +1,4 @@
-import pg from 'pg';
+import { assertLocalDatabase, localClient } from '../../scripts/db/lib/localDatabase.mjs';
 import { ACTION_BAR_FIXTURE_IDS, A11Y_AUDIT_FIXTURE_IDS, NO_ARTIST_FIXTURE_IDS, PROFILE_PLAYBACK_FIXTURE_IDS, ADMIN_USERS_FIXTURE_IDS, PUBLISH_CONSENT_FIXTURE_IDS, SHARED_TAKES_FIXTURE_IDS, SHARED_WITH_ME_FIXTURE_IDS, SHARE_EXPLAIN_FIXTURE_IDS, TAKE_ACTIONS_FIXTURE_IDS, TAKE_STATUS_FIXTURE_IDS, VALIDATION_1_FIXTURE_IDS, VALIDATION_1_REVIEW_FIXTURE_IDS, VALIDATION_2_FIXTURE_IDS, VARIANT_SLOT_FIXTURE_IDS, VERSION_LABELS_FIXTURE_IDS, SUGGEST_LINK_FIXTURE_IDS, SUGGEST_LINK_TITLES, SUGGEST_BADGE_FIXTURE_IDS, SUGGEST_BADGE_TITLES, RECORDING_FIXTURE_IDS, FIRST_CARD_FIXTURE_IDS, SLOW_PROFILE_FIXTURE_IDS } from './fixtures/ids';
 import { restoreLeftoverTakes } from './fixtures/parkedTakes';
 
@@ -11,6 +11,7 @@ import { restoreLeftoverTakes } from './fixtures/parkedTakes';
  * Removes the admin-users fixtures by id, plus timestamped smoke playlists and
  * E2E practice takes older than ten minutes (a concurrent run against the same
  * database keeps its in-flight rows). Clean-up never fails the test run.
+ * It only touches a database on this machine (#907): with E2E_REUSE_DB=1 no setup checked the address before.
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
@@ -18,7 +19,14 @@ const DATABASE_URL =
 const STALE = "created_at < now() - interval '10 minutes'";
 
 export default async function globalTeardown(): Promise<void> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  try {
+    assertLocalDatabase(DATABASE_URL, 'delete test rows');
+  } catch (err) {
+    // The message only: it names the host, never the password or the address.
+    console.warn(`[e2e globalTeardown] skipping clean-up: ${(err as Error).message}`);
+    return;
+  }
+  const client = localClient({ connectionString: DATABASE_URL });
   try {
     await client.connect();
   } catch (err) {

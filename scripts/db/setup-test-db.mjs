@@ -1,7 +1,6 @@
-import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
-import { assertLocalDatabase, testDatabaseUrl } from './lib/localDatabase.mjs';
+import { assertLocalDatabase, localClient, testDatabaseUrl } from './lib/localDatabase.mjs';
 
 // Load environment variables from .env.test if it exists
 try {
@@ -24,15 +23,13 @@ try {
   console.warn('[setup-test-db] Warning: Failed to load .env.test:', e.message);
 }
 
-const { Client } = pg;
-
 async function main() {
   console.log('[setup-test-db] Starting database setup...');
 
   const connectionString = testDatabaseUrl(process.env);
   assertLocalDatabase(connectionString, 'empty the database');
 
-  const client = new Client({ connectionString });
+  const client = localClient({ connectionString });
   console.log(`[setup-test-db] Connecting to ${client.host}:${client.port}/${client.database}`);
   await client.connect();
 

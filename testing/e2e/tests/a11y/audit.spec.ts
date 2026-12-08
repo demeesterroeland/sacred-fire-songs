@@ -1,7 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { songMenuButton } from '../../fixtures/songMenu';
 import AxeBuilder from '@axe-core/playwright';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { clickPractice, expectPracticeStaysOpen } from '../../fixtures/songActions';
 import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -44,7 +45,7 @@ test.beforeEach(({}, testInfo) => {
 
 test.beforeAll(async ({}, testInfo) => {
   if (!/mobile/.test(testInfo.project.name)) return;
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // Workers run this in parallel: one at a time, so the fixed rows are not inserted twice.
@@ -111,7 +112,7 @@ async function settle(page: Page) {
 }
 
 async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     return await fn(client);

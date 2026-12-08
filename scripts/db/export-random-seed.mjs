@@ -14,7 +14,7 @@
  * The generator runs inside a transaction that is rolled back, so the database
  * it connects to is left untouched. Timestamps are exported relative to now().
  */
-import pg from 'pg';
+import { localClient } from './lib/localDatabase.mjs';
 import fs from 'fs';
 import path from 'path';
 import { seedRandomData, ANCHOR_SONGS } from './random-seeder.mjs';
@@ -44,7 +44,7 @@ function block(title, table, columns, rows, { onConflict = '', batch = 50 } = {}
   return out + '\n';
 }
 
-const client = new pg.Client({ connectionString });
+const client = localClient({ connectionString });
 await client.connect();
 try {
   await client.query('BEGIN');

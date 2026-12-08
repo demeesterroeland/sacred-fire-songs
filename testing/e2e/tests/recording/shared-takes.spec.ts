@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
 import { SHARED_TAKES_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -22,7 +22,7 @@ const OWN_TAKE = 'E2E My Own Take';
 const SHARED_TAKE = 'E2E Gatekeeper Take';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const profile = async (email: string) => {

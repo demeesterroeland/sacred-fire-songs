@@ -3,7 +3,8 @@
 // in one transaction that is rolled back, so the shared database is never changed.
 import fs from 'node:fs';
 import path from 'node:path';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../support/localDatabase';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hasChords } from '@/lib/chordProParsing';
@@ -14,7 +15,7 @@ const SQL = fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations/202
 
 let client: pg.Client | null = null;
 async function connect(): Promise<pg.Client | null> {
-  const c = new pg.Client({ connectionString: DATABASE_URL, connectionTimeoutMillis: 1500 });
+  const c = localClient({ connectionString: DATABASE_URL, connectionTimeoutMillis: 1500 });
   try {
     await c.connect();
     return c;

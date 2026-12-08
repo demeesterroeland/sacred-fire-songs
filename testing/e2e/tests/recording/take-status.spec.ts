@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
 import { TAKE_STATUS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -23,7 +23,7 @@ const TAKE = 'E2E Status Take';
 const SINGER_EMAIL = 'e2e-status-ana@sfs.example';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const profile = async (email: string) => {

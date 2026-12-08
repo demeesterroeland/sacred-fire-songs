@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { ROLES } from '../../fixtures/roles';
 
@@ -19,7 +19,7 @@ const ACCOUNTS = { admin: ROLES.admin, gatekeeper: ROLES.gatekeeper, expert: ROL
 const ids: Record<keyof typeof ACCOUNTS, string> = { admin: '', gatekeeper: '', expert: '' };
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     for (const key of Object.keys(ids) as (keyof typeof ids)[]) {

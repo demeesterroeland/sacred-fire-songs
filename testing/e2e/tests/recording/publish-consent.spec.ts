@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
 import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -24,7 +25,7 @@ const PRIVATE_TAKE = 'E2E Private Song Take';
 const GUESTS = 'Everyone visiting this song, including guests, will be able to listen.';
 
 async function withDb<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     return await fn(client);

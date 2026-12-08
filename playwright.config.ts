@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { LOCAL_DATABASE_URL, isLocalUrl } from './scripts/db/lib/localDatabase.mjs';
 
 // Load environment variables from .env.test if it exists
 try {
@@ -26,8 +27,8 @@ try {
 // Specs that seed data directly (pg) need DATABASE_URL. Against a local
 // Supabase stack it is always the CLI default, so derive it.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
-if (!process.env.DATABASE_URL && /127\.0\.0\.1|localhost/.test(supabaseUrl)) {
-  process.env.DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+if (!process.env.DATABASE_URL && isLocalUrl(supabaseUrl)) {
+  process.env.DATABASE_URL = LOCAL_DATABASE_URL;
 }
 
 /**

@@ -1,4 +1,4 @@
-import pg from 'pg';
+import { localClient } from '../../../scripts/db/lib/localDatabase.mjs';
 import type { Page } from '@playwright/test';
 import { openSongControls } from './songControls';
 import { ROLES } from './roles';
@@ -16,7 +16,7 @@ const LINES = Array.from({ length: 60 }, (_, i) => `[E]Fire number ${i + 1} in t
 const LABEL_LINES = Array.from({ length: 60 }, (_, i) => `Fire number ${i + 1} in the night`).join('\n');
 
 export async function seedVersionedSong(): Promise<void> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query(

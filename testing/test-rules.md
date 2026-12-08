@@ -6,6 +6,7 @@ The detail behind [TESTING.md](../TESTING.md): what a test must do to count.
 - [Strict Cucumber profiles and the pending-scenario ratchet](#strict-cucumber-profiles-and-the-pending-scenario-ratchet)
 - [@e2e scenario traceability](#e2e-scenario-traceability)
 - [Smoke tests and a deployed site](#smoke-tests-and-a-deployed-site)
+- [Database connections](#database-connections)
 - [Property tests](#property-tests)
 - [Mutation tests](#mutation-tests)
 - [Coverage](#coverage)
@@ -123,6 +124,26 @@ A desktop `@smoke` test also runs against a deployed site, which has other data 
 - Stay away from rows that a parallel test moves or counts (`testing/e2e/fixtures/parkedTakes.ts`).
 
 [TESTING.md](../TESTING.md#smoke-tests-work-without-a-database) says how the pull request checks this.
+
+## Database connections
+
+Scripts and tests only open a database on this machine (#907). Take the client or pool from
+`scripts/db/lib/localDatabase.mjs`; it refuses another host before it connects:
+
+```ts
+const client = localClient({ connectionString: DATABASE_URL }); // localPool(…) for a pool
+await client.connect();
+```
+
+- Make the client where you connect, not when the file is loaded: smoke tests load every spec without a database.
+- A Playwright spec can use `withDb` of `testing/e2e/fixtures/database.ts` instead.
+- A test in `testing/unit/tests/` imports `localClient` from `testing/support/localDatabase.ts`.
+- `import type pg from 'pg'` is fine. Loading the driver itself is not: no `import pg from 'pg'`, `require('pg')` or
+  `import('pg')`.
+
+`testing/contracts/vitest/layout/databaseConnections.test.ts` (logic: `testing/support/pgDriver.ts`) names every file in
+`scripts/` or `testing/` that loads the driver. It reads JavaScript and TypeScript; it does not see a shell script that
+runs `psql`.
 
 ## Property tests
 

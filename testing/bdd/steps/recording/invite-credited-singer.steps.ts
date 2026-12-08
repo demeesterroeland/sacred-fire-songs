@@ -1,7 +1,8 @@
 import { Given, When, Then, After } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import pg from 'pg';
+import type pg from 'pg';
+import { localPool } from '../../../../scripts/db/lib/localDatabase.mjs';
 
 // Story 3.6.7 (#674): the concurrent @seed scenarios. They need several connections that see each other's
 // data, so their fixtures are committed and removed again in the After hook below.
@@ -29,7 +30,7 @@ function getState(world: object): ConcurrentState {
 
 function pool(world: object): pg.Pool {
   const s = getState(world);
-  s.pool ??= new pg.Pool({ connectionString: process.env.DATABASE_URL ?? DEFAULT_URL, max: 12 });
+  s.pool ??= localPool({ connectionString: process.env.DATABASE_URL ?? DEFAULT_URL, max: 12 });
   return s.pool;
 }
 

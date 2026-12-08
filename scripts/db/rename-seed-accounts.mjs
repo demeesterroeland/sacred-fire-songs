@@ -7,9 +7,8 @@
 //   npm run seed:rename-accounts
 //   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run seed:rename-accounts
 
-import pg from 'pg';
 import { pathToFileURL } from 'node:url';
-import { LOCAL_DATABASE_URL, assertLocalDatabase } from './lib/localDatabase.mjs';
+import { LOCAL_DATABASE_URL, assertLocalDatabase, localClient } from './lib/localDatabase.mjs';
 
 export const SEED_ACCOUNTS = Object.freeze({
   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11': 'admin@sfs.example',
@@ -33,7 +32,7 @@ export function renameSql(id, email) {
 async function main() {
   const connectionString = process.env.DATABASE_URL || LOCAL_DATABASE_URL;
   assertLocalDatabase(connectionString, 'rename the seeded accounts');
-  const client = new pg.Client({ connectionString });
+  const client = localClient({ connectionString });
   await client.connect();
   try {
     await client.query('BEGIN');

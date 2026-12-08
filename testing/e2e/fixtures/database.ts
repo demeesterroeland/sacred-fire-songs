@@ -1,4 +1,5 @@
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Direct database access for specs that arrange a Given or check a result against the stored rows (#838).
@@ -7,7 +8,7 @@ import pg from 'pg';
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 export async function withDb<T>(fn: (db: pg.Client) => Promise<T>): Promise<T> {
-  const db = new pg.Client({ connectionString: DATABASE_URL });
+  const db = localClient({ connectionString: DATABASE_URL });
   await db.connect();
   try {
     return await fn(db);

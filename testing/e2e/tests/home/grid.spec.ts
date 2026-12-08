@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -171,7 +171,7 @@ test.describe('Shared by me', () => {
   // shares one of the member's seeded takes with the gatekeeper and removes the share afterwards (the delete trigger
   // also removes the notification).
   test('the Home count matches the rows on the Shared by me page, each naming the song and the member', { tag: '@scenario:6.1.36-shared-by-me' }, async ({ page }) => {
-    const db = new pg.Client({ connectionString: DATABASE_URL });
+    const db = localClient({ connectionString: DATABASE_URL });
     await db.connect();
     // The desktop and phone projects run this test at the same time against the same member:
     // one share at a time, so the Home count and the page see exactly this test's share.
