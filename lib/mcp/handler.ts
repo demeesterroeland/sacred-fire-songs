@@ -1,5 +1,6 @@
 import { readRequestBody } from '@modelcontextprotocol/sdk/server/requestBody.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { configuredOrigin } from '@/lib/auth/siteRedirect';
 import { authenticateMcpRequest, type McpCaller } from './auth';
 import { effectiveFeatures } from './enabled';
 import { errorName } from './errorName';
@@ -18,6 +19,8 @@ export type McpHandlerDeps = {
   enabled: boolean;
   authenticate(request: Request): Promise<McpCaller>;
   tools: readonly McpTool[];
+  /** Origin of `SITE_URL`, or null when it is not set. */
+  siteOrigin?: string | null;
   /** Spreads the retries of refused clients; `Math.random` unless a test fixes it. */
   random?: () => number;
 };
@@ -26,7 +29,19 @@ export const defaultMcpHandlerDeps = (): McpHandlerDeps => ({
   enabled: effectiveFeatures().mcp,
   authenticate: (request) => authenticateMcpRequest(request),
   tools: MCP_TOOLS,
+  siteOrigin: configuredOrigin(process.env.SITE_URL),
 });
+
+/**
+ * The MCP transport rules ask a server to check Origin (DNS rebinding). Only browsers send it, so AI
+ * clients pass; a page passes when it is this site: `SITE_URL`, or without it the requested host.
+ */
+function isForeignOrigin(request: Request, siteOrigin: string | null | undefined): boolean {
+  const origin = request.headers.get('origin');
+  if (origin === null) return false;
+  if (siteOrigin) return origin !== siteOrigin;
+  return !URL.canParse(origin) || new URL(origin).host !== request.headers.get('host');
+}
 
 /**
  * Refuses a call of a tool outside the caller's scopes before the MCP server sees it: the server
@@ -57,6 +72,9 @@ export async function handleMcpRequest(
   if (!deps.enabled) return new Response(null, { status: 404 });
   // Stateless: no stream to open with GET and no session to end with DELETE.
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  if (isForeignOrigin(request, deps.siteOrigin)) {
+    return jsonRpcErrorResponse(403, { code: JSON_RPC.refused, message: 'origin not allowed' });
+  }
   try {
     return await answer(request, deps);
   } catch (error) {
