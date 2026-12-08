@@ -25,6 +25,7 @@ const PG_TAP_SUITES = [
   'link_suggestions.test.sql',
   'mcp_switch.test.sql',
   'pat_catalog_writes.test.sql',
+  'pat_member_limits.test.sql',
   'pat_session_guards.test.sql',
   'pat_sessions.test.sql',
   'playlists.test.sql',

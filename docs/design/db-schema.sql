@@ -689,8 +689,13 @@ CREATE FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) RETURNS boolean
     WHERE s.id = p_playlist_id
       AND (
         s.owner_id = auth.uid()
-        OR p.role = 'admin'::public.user_role
-        OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+        OR (
+          NOT public.fn_is_pat_session()
+          AND (
+            p.role = 'admin'::public.user_role
+            OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+          )
+        )
       )
   );
 $$;
@@ -1473,6 +1478,31 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.fn_guard_last_active_admin() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_guard_pat_song_visibility()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_pat_song_visibility() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  changes_visibility boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    changes_visibility := NEW.is_public IS TRUE;
+  ELSE
+    changes_visibility := NEW.is_public IS DISTINCT FROM OLD.is_public;
+  END IF;
+  IF changes_visibility THEN
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_pat_song_visibility() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_guard_profile_fields()
@@ -3812,6 +3842,8 @@ CREATE TRIGGER trg_derive_song_flags BEFORE INSERT OR UPDATE OF has_chords, has_
 
 CREATE TRIGGER trg_guard_catalog_slug BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_catalog_slug();
 
+CREATE TRIGGER trg_guard_pat_song_visibility BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
+
 CREATE TRIGGER trg_hide_public_takes_when_composition_private AFTER UPDATE OF is_public ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_hide_public_takes_when_composition_private();
 
 CREATE TRIGGER trg_track_catalog_edit BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_track_catalog_edit('catalog_slug', 'title', 'original_author', 'aliases', 'authors');
@@ -4108,6 +4140,10 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.playlists AS RESTRICT
 
 CREATE POLICY "Suspended accounts cannot update" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete playlists" ON public.playlists AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions update only own playlists" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
+
 GRANT SELECT ON TABLE public.playlists TO anon;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO authenticated;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO service_role;
@@ -4173,6 +4209,8 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.profiles AS RESTRICTI
 
 CREATE POLICY "Suspended accounts cannot update" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions update only own profile" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid))));
+
 CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT TO authenticated USING ((id = auth.uid()));
 
 CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO authenticated USING ((id = auth.uid())) WITH CHECK ((id = auth.uid()));
@@ -4235,6 +4273,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.recording_shares AS R
 CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON public.recording_shares AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
@@ -4846,6 +4890,7 @@ CREATE TABLE public.user_recordings (
     singer_name text,
     singer_email text,
     singer_can_listen boolean DEFAULT false NOT NULL,
+    CONSTRAINT user_recordings_path_in_owner_folder CHECK ((starts_with(storage_path, ((user_id)::text || '/'::text)) AND (storage_path !~ '(^|/)\.\.?(/|$)'::text) AND (storage_path !~ '[\\%?#[:cntrl:]]'::text))),
     CONSTRAINT user_recordings_public_requires_consent CHECK (((NOT is_public) OR singer_consent_confirmed))
 );
 
@@ -4908,6 +4953,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete" ON public.user_recordings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.user_recordings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
@@ -4954,6 +5005,8 @@ GRANT SELECT(user_id) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO authenticated;
 
 COMMENT ON COLUMN public.user_recordings.singer_can_listen IS 'The owner lets the singer listen: the recording is shared with singer_profile_id as soon as there is one (#892).';
+
+COMMENT ON CONSTRAINT user_recordings_path_in_owner_folder ON public.user_recordings IS 'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments, also not in a hidden form (#753).';
 
 -- -----------------------------------------------------------------------------
 -- View public.category_details
@@ -5049,6 +5102,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON storage.objects AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 -- -----------------------------------------------------------------------------
 -- Storage buckets created by the migrations (rows of storage.buckets)

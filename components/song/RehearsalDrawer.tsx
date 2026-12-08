@@ -76,7 +76,7 @@ function SortableRecordingItem({
   deletingId: string | null;
   downloadingId: string | null;
   handleTogglePlay: (id: string, url: string | undefined) => void;
-  handleDelete: (id: string, path: string) => void;
+  handleDelete: (id: string) => void;
   handleDownload: (recording: UserRecording) => void;
   handleRename: (id: string, newName: string) => void;
   handleShare?: (recording: UserRecording) => void;
@@ -282,7 +282,7 @@ function SortableRecordingItem({
               singer: () => handleAttribution?.(rec),
               visibility: () => handlePublish?.(rec),
               copyLink: handleCopyLink ? () => handleCopyLink(rec) : undefined,
-              delete: () => handleDelete(rec.id, rec.storage_path),
+              delete: () => handleDelete(rec.id),
             }}
           />
         </>
@@ -1072,7 +1072,7 @@ export default function RehearsalDrawer({
     }
   };
 
-  const handleDelete = async (recordingId: string, storagePath: string) => {
+  const handleDelete = async (recordingId: string) => {
     setDeletingId(recordingId);
     try {
       // Pause if currently playing
@@ -1080,7 +1080,7 @@ export default function RehearsalDrawer({
         stopActiveRecording();
       }
 
-      const success = await deleteUserRecording(recordingId, storagePath);
+      const success = await deleteUserRecording(recordingId);
       if (success) {
         setRecordings((prev) => prev.filter((r) => r.id !== recordingId));
         toast.success(t('rehearsal.recording.delete.success'));
@@ -1784,7 +1784,7 @@ export default function RehearsalDrawer({
         onClose={() => setPendingDelete(null)}
         onConfirm={async () => {
           if (!pendingDelete) return;
-          await handleDelete(pendingDelete.id, pendingDelete.storage_path);
+          await handleDelete(pendingDelete.id);
           setPendingDelete(null);
         }}
         title={t('rehearsal.recording.delete.confirmTitle')}

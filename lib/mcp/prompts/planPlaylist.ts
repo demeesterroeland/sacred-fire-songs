@@ -1,20 +1,9 @@
 import { z } from 'zod';
-import type { PatScope } from './scopes';
-
-/** A task a person can pick in their client; it only puts words in their message, it reads nothing. */
-export type McpPrompt = {
-  name: string;
-  title: string;
-  description: string;
-  scope: PatScope;
-  /** Prompt arguments are strings; the shape checks and describes them. */
-  argsSchema: Record<string, z.ZodType<string | undefined>>;
-  text(args: Record<string, string | undefined>): string;
-};
+import { definePrompt } from './prompt';
 
 const DEFAULT_LENGTH = 8;
 
-const planPlaylist: McpPrompt = {
+export const planPlaylist = definePrompt({
   name: 'plan_playlist',
   title: 'Plan a playlist',
   description: 'Propose songs for a circle or ceremony around a theme.',
@@ -28,7 +17,7 @@ const planPlaylist: McpPrompt = {
       .describe(`How many songs (default ${DEFAULT_LENGTH}).`),
     languages: z.string().trim().max(200).optional().describe('Languages, comma separated, for example "es, en".'),
   },
-  text: ({ theme, length, languages }) =>
+  build: async ({ theme, length, languages }) =>
     [
       `Propose a playlist of ${length ?? DEFAULT_LENGTH} songs from Sacred Fire Songs around the theme "${theme}", ` +
         `in ${languages ? `these languages: ${languages}` : 'any language'}.`,
@@ -40,8 +29,4 @@ const planPlaylist: McpPrompt = {
         'authors, language, key, one line on why it fits and its web link. Say so when you found fewer songs than ' +
         'asked. Only save the list as a playlist when I ask for it.',
     ].join('\n'),
-};
-
-export const MCP_PROMPTS: readonly McpPrompt[] = [
-  planPlaylist,
-];
+});

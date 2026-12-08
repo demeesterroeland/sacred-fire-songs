@@ -76,7 +76,13 @@ export function parseRepeatTimes(value: string | undefined): number | undefined 
     return times >= 2 && times <= MAX_REPEAT_TIMES ? times : undefined;
 }
 
+/** The sections the song page shows; none for a text the parser cannot read. */
 export function parseChordProForDisplay(content: string): ChordProSection[] {
+    return readChordProSections(content) ?? [];
+}
+
+/** As `parseChordProForDisplay`, but null for a text the parser cannot read, so a caller can tell it from an empty one. */
+export function readChordProSections(content: string): ChordProSection[] | null {
     const parser = new ChordSheetJS.ChordProParser();
     const chordProContent = convertChordsOverLyricsToChordPro(content);
 
@@ -250,6 +256,6 @@ export function parseChordProForDisplay(content: string): ChordProSection[] {
         return sections;
     } catch (error) {
         console.error('Error parsing ChordPro content:', error);
-        return [];
+        return null;
     }
 }

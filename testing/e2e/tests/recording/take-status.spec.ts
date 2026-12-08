@@ -53,7 +53,7 @@ test.beforeAll(async () => {
           is_public, singer_consent_confirmed, singer_name, singer_email)
        VALUES ($1, $2, $3, $4, $5, 42, true, true, 'E2E Ana', $6)
        ON CONFLICT (id) DO UPDATE SET is_public = true, singer_name = 'E2E Ana', singer_email = $6, recording_name = EXCLUDED.recording_name`,
-      [IDS.take, member, IDS.version, TAKE, `e2e-take-status/${IDS.take}.webm`, SINGER_EMAIL]
+      [IDS.take, member, IDS.version, TAKE, `${member}/e2e-take-status/${IDS.take}.webm`, SINGER_EMAIL]
     );
     // An invitation that really went out, decided the way the app decides it (records of earlier runs first).
     await client.query('DELETE FROM public.singer_invitations WHERE email_norm = $1', [SINGER_EMAIL]);

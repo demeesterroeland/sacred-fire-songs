@@ -69,7 +69,7 @@ test.beforeAll(async ({}, testInfo) => {
            (id, user_id, song_version_id, recording_name, storage_path, duration_seconds, is_public, singer_consent_confirmed)
          VALUES ($1, $2, $3, $4, $5, 42, false, false)
          ON CONFLICT (id) DO UPDATE SET is_public = false, singer_consent_confirmed = false, recording_name = EXCLUDED.recording_name`,
-        [id, member, version, name, `e2e-publish-consent/${id}.webm`]
+        [id, member, version, name, `${member}/e2e-publish-consent/${id}.webm`]
       );
     };
     await song(IDS.song, IDS.version, SONG_TITLE, true);
