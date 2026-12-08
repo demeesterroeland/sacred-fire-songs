@@ -9,6 +9,7 @@ import {
     fetchSongVersions,
     findSongItems,
     insertPlaylist,
+    reorderPlaylistItems,
 } from '@/lib/playlists/mutations';
 import { isSmartPlaylist } from '@/lib/playlists/smartPlaylists';
 import { uuid, playlistTitle, playlistDescription, safeParse } from '@/lib/validation/schemas';
@@ -300,16 +301,8 @@ export async function reorderPlaylistSongs(
     const hasAccess = await checkPlaylistModifyAccess(supabase, user, playlist);
     if (!hasAccess) return { error: 'Access denied: not your playlist or unauthorized' };
 
-    const results = await Promise.all(
-        itemIdsParsed.data.map((id, index) =>
-            supabase.from('playlist_items')
-                .update({ order_index: index })
-                .eq('id', id)
-                .eq('playlist_id', playlistParsed.data)
-        )
-    );
-    const failed = results.find(r => r.error);
-    if (failed) return { error: failed.error!.message };
+    const { error } = await reorderPlaylistItems(supabase, playlistParsed.data, itemIdsParsed.data);
+    if (error) return { error: error.message };
     return {};
 }
 
