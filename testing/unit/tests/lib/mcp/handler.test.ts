@@ -216,6 +216,8 @@ describe('a tool that fails', () => {
 });
 
 describe('what the stateless endpoint does not accept', () => {
+  const listTools = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+
   it.each(['GET', 'DELETE', 'PUT', 'PATCH', 'OPTIONS'])('answers 405 to %s without using up the rate limit', async (method) => {
     const authenticate = vi.fn(async () => anonymous);
     const response = await handlerFor(anonymous, { authenticate })(
@@ -224,5 +226,22 @@ describe('what the stateless endpoint does not accept', () => {
     expect(response.status).toBe(405);
     expect(response.headers.get('allow')).toBe('POST');
     expect(authenticate).not.toHaveBeenCalled();
+  });
+
+  it('refuses a batch, which would count as one call for the rate limit', async () => {
+    const response = await handlerFor(anonymous)(post([listTools, { ...listTools, id: 2 }]));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: -32600, message: expect.stringContaining('batch') } });
+  });
+
+  it('refuses a body over 256 KB', async () => {
+    const response = await handlerFor(anonymous)(post({ ...listTools, params: { pad: 'x'.repeat(256 * 1024) } }));
+    expect(response.status).toBe(413);
+  });
+
+  it('answers 400 to a body that is not JSON', async () => {
+    const response = await handlerFor(anonymous)(post('{'));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: -32700 } });
   });
 });
