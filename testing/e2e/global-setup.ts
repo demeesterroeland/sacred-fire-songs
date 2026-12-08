@@ -1,10 +1,12 @@
 import { execSync } from 'child_process';
 import path from 'path';
+import globalTeardown from './global-teardown';
 
-export default async function globalSetup(): Promise<void> {
+/** Returns the clean-up, so Playwright only runs it after a setup that worked. */
+export default async function globalSetup(): Promise<typeof globalTeardown> {
   if (process.env.E2E_REUSE_DB === '1') {
     console.log('[e2e globalSetup] E2E_REUSE_DB=1 — skipping database setup.');
-    return;
+    return globalTeardown;
   }
 
   const root = path.resolve(__dirname, '../..');
@@ -17,4 +19,5 @@ export default async function globalSetup(): Promise<void> {
   });
   
   console.log('[e2e globalSetup] Database setup complete.');
+  return globalTeardown;
 }

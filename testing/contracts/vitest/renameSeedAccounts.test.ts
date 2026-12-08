@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { SEED_ACCOUNTS, assertLocalDatabase, renameSql } from '../../../scripts/db/rename-seed-accounts.mjs';
+import { assertLocalDatabase } from '../../../scripts/db/lib/localDatabase.mjs';
+import { SEED_ACCOUNTS, renameSql } from '../../../scripts/db/rename-seed-accounts.mjs';
 
 const seed = (file: string) => readFileSync(path.resolve('supabase/seeds', file), 'utf8');
 
@@ -39,5 +40,10 @@ describe('rename-seed-accounts', () => {
     expect(() => assertLocalDatabase('postgresql://postgres:postgres@127.0.0.1:54322/postgres')).not.toThrow();
     expect(() => assertLocalDatabase('postgresql://postgres:postgres@localhost:54322/postgres')).not.toThrow();
     expect(() => assertLocalDatabase('postgresql://u:p@db.example.org:5432/postgres')).toThrow(/local/);
+  });
+
+  // #877: pg connects to the host in `?host=`, whatever stands before it.
+  it('sees the host that pg connects to, also when the address hides it in a parameter', () => {
+    expect(() => assertLocalDatabase('postgresql://u:p@127.0.0.1:5432/postgres?host=db.example.org')).toThrow(/db\.example\.org/);
   });
 });
