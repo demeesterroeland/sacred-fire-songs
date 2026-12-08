@@ -6,7 +6,7 @@
 #   @seed – which files count as left behind, against the local Supabase database. The privileges of the function are
 #           in supabase/tests/database/recording_cleanup.test.sql.
 #   The run itself (report only, the limit, removing) and the endpoint are covered by Vitest in
-#   testing/unit/tests/lib/recorder/recordingCleanup.test.ts and testing/unit/tests/app/api/recordingCleanupRoute.test.ts.
+#   testing/unit/tests/lib/admin/recordingCleanup.test.ts and testing/unit/tests/app/api/recordingCleanupRoute.test.ts.
 @story-7.1.14
 Feature: No audio is left behind after deletion
   As a singer
