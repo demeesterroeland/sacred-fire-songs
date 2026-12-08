@@ -5,6 +5,7 @@
 - [x] One shared check for a local database, also for a host hidden in `?host=` (red, then green)
 - [x] `setup-test-db.mjs` stops before it connects to another host (red, then green)
 - [x] No database derived from a Supabase URL elsewhere; the code for a hosted test project removed (red, then green)
+- [x] No clean-up in a database that the setup refused (review finding; red, then green)
 - [x] `TESTING.md`, `.env.test.example`, scripts README, design document and changelog fragment
 - [ ] CI and full browser run green, review, owner merge
 
@@ -18,7 +19,9 @@ The check asks `pg` which host it will connect to, because `?host=` in the addre
 
 The tests start the real script against a fake server on a random port, in an empty folder, so they cannot reach a real database. The choice of the default database is tested as a function only.
 
-Limit: the script cannot see where a tunnel on `localhost` ends.
+Review found that Playwright runs a `globalTeardown` from its config also after a failed setup, so the clean-up still deleted test rows in the refused database. The setup now returns the clean-up, and Playwright runs that only after a setup that worked.
+
+Limit: every database on this machine is accepted, also a tunnel on `localhost` or a self-hosted copy.
 
 ## Time
 

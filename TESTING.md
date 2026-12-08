@@ -141,17 +141,17 @@ npm run test:e2e:ui           # interactive mode
 
 > **Warning:** every run first empties and reseeds the database (`scripts/db/setup-test-db.mjs`), so with the setup
 > above you lose your local development data. `E2E_REUSE_DB=1` skips that step. `E2E_BASE_URL` does **not** skip it.
-> The setup refuses a database that is not on this machine, before it connects. It cannot see where a tunnel on
-> `localhost` ends: never run the tests while one to real data is open.
+> The setup refuses a database that is not on this machine, before it connects. It accepts every
+> database on this machine: never let `DATABASE_URL` name a tunnel to real data or a self-hosted copy that you use.
 
 - Playwright builds and starts a production build on `PORT` (default 3000). Locally, it uses a server that already
   answers on that port instead, so stop your dev server first. Set `E2E_BASE_URL` to test a server elsewhere.
 - **Roles:** `testing/e2e/auth.setup.ts` signs in every role of `testing/e2e/fixtures/roles.ts`. A spec picks one with
   `test.use({ storageState: ROLES.member.storage })`. A guest spec sets no `storageState`. Sessions are saved in
   `testing/e2e/.auth/`.
-- **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run still empties your
-  local database. The clean-up after the run still deletes
-  test rows through `DATABASE_URL`. A remote spec only reads, or removes what it created itself.
+- **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties your local
+  database, or stops when your database variables name another host. With `E2E_REUSE_DB=1` the clean-up after the run
+  still deletes test rows through `DATABASE_URL`. A remote spec only reads, or removes what it created itself.
 - **Passwords there:** the environment needs the seeded accounts, with private passwords. `E2E_PASSWORD_ADMIN`,
   `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN` and `E2E_PASSWORD_MEMBER` tell the tests which password an account
   already has; they do not set it. A role without its own variable uses `NEXT_PUBLIC_DEV_TEST_PASSWORD`. Never use the
