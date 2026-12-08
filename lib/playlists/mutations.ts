@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sortVersions } from '@/lib/songs/versionOrder';
+import { FAVORITES_TITLE, fetchFavoritesPlaylistId } from './favorites';
 import { toIsPublic } from './visibility';
 
 export type NewPlaylist = { ownerId: string; title: string; isPublic: boolean; description?: string | null };
@@ -67,4 +68,12 @@ export async function reorderPlaylistItems(supabase: SupabaseClient, playlistId:
     )
   );
   return { error: results.find((result) => result.error)?.error ?? null };
+}
+
+/** The user's "My Favorites" playlist, made on the first favourite. */
+export async function ensureFavoritesPlaylist(supabase: SupabaseClient, userId: string) {
+  const id = await fetchFavoritesPlaylistId(supabase, userId);
+  if (id) return { id, error: null };
+  const { data, error } = await insertPlaylist(supabase, { ownerId: userId, title: FAVORITES_TITLE, isPublic: false });
+  return { id: data?.id as string | undefined, error };
 }
