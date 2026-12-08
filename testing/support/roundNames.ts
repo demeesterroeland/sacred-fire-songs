@@ -4,7 +4,7 @@
  */
 const NUMBER = /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|first|second|third|fourth|fifth)$/;
 
-/** `validationRound3Review.test.tsx` → `['validation', 'round', '3', 'review', 'test', 'tsx']` */
+/** `validationRound3Review` → `['validation', 'round', '3', 'review']` */
 function words(name: string): string[] {
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
