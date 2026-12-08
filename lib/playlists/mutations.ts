@@ -4,6 +4,7 @@
  * is validated by the callers with `lib/validation/schemas.ts`.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { sortVersions } from '@/lib/songs/versionOrder';
 import { toIsPublic } from './visibility';
 
 export type NewPlaylist = { ownerId: string; title: string; isPublic: boolean; description?: string | null };
@@ -19,4 +20,41 @@ export async function insertPlaylist(supabase: SupabaseClient, { ownerId, title,
     })
     .select('id')
     .maybeSingle();
+}
+
+/**
+ * All versions of a song, first version first, in the order of the song page (original, variants, translations; each
+ * oldest first: lib/songs/versionOrder.ts, #509). A playlist "holds the song" when it holds any of them (#414), and a
+ * new add uses the first one. Empty when this session cannot see the song.
+ */
+export async function fetchSongVersions(supabase: SupabaseClient, compositionId: string) {
+  const { data } = await supabase
+    .from('song_versions')
+    .select('id, created_at, version_kind')
+    .eq('composition_id', compositionId);
+  return sortVersions(data);
+}
+
+/** The playlist's items that hold any of these versions: the song, in whichever version. */
+export async function findSongItems(supabase: SupabaseClient, playlistId: string, versionIds: string[]) {
+  return supabase.from('playlist_items').select('id').eq('playlist_id', playlistId).in('song_version_id', versionIds);
+}
+
+/** Adds the version after the last item. */
+export async function appendPlaylistItem(supabase: SupabaseClient, playlistId: string, versionId: string) {
+  const { data: last } = await supabase
+    .from('playlist_items')
+    .select('order_index')
+    .eq('playlist_id', playlistId)
+    .order('order_index', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return supabase
+    .from('playlist_items')
+    .insert({ playlist_id: playlistId, song_version_id: versionId, order_index: (last?.order_index ?? -1) + 1 });
+}
+
+export async function deletePlaylistItems(supabase: SupabaseClient, itemIds: string[]) {
+  return supabase.from('playlist_items').delete().in('id', itemIds);
 }

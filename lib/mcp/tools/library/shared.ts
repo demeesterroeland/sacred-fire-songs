@@ -7,10 +7,11 @@ import {
   type PlaylistItemRow,
   type PlaylistRow,
 } from '@/lib/playlists/queries';
+import { fetchSongVersions } from '@/lib/playlists/mutations';
 import { songAuthorNames } from '@/lib/songs/authors';
 import type { McpCaller, McpTokenCaller } from '../../auth';
 import { McpAuthError, toolNotFound } from '../../errors';
-import { paginate } from '../../pagination';
+import { MCP_PAGE_SIZE, paginate } from '../../pagination';
 
 /** The library tools need a token (their scopes are never given to anonymous callers); this types that. */
 export function owner(caller: McpCaller): McpTokenCaller {
@@ -73,4 +74,18 @@ export async function playlistPage(
     items: page.items.map(songEntry),
     nextCursor: page.nextCursor,
   };
+}
+
+export const songIds = z
+  .array(z.guid())
+  .min(1)
+  .max(MCP_PAGE_SIZE.max)
+  .describe('Ids of songs (not of versions).');
+
+/** Every version of each song, in the order given and each song once; "not found" before anything is changed. */
+export async function songVersions(caller: McpTokenCaller, ids: readonly string[]) {
+  const unique = [...new Set(ids)];
+  const versions = await Promise.all(unique.map((id) => fetchSongVersions(caller.supabase, id)));
+  if (versions.some((list) => list.length === 0)) throw toolNotFound('song');
+  return versions.map((list) => list.map((version) => version.id));
 }
