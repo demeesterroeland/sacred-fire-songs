@@ -43,3 +43,19 @@ describe('the desktop @smoke tests run without a database in the pull request jo
     expect(smokeRuns().map((step) => step.env?.E2E_REUSE_DB)).toEqual(['1', '1']);
   });
 });
+
+describe('both smoke runs count (#898)', () => {
+  it('runs the mobile tests also when the desktop tests failed, once the data is seeded', () => {
+    const seed = prSteps().find((step) => step.run === 'node scripts/db/setup-test-db.mjs');
+    expect(seed?.id).toBe('seed');
+    expect(runOf('mobile')?.if).toBe("${{ !cancelled() && steps.seed.outcome == 'success' }}");
+  });
+
+  it('fails the job when either run fails', () => {
+    expect(smokeRuns()).toHaveLength(2);
+    for (const step of smokeRuns()) {
+      expect(step['continue-on-error'], step.name).toBeUndefined();
+      expect(step.run, step.name).not.toContain('||');
+    }
+  });
+});
