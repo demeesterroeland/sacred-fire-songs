@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { McpCaller } from '@/lib/mcp/auth';
 import { handleMcpRequest, type McpHandlerDeps } from '@/lib/mcp/handler';
+import { MCP_PROMPTS } from '@/lib/mcp/prompts';
 import { MCP_RESOURCES } from '@/lib/mcp/resources';
 import { MCP_TOOLS } from '@/lib/mcp/tools';
 import { connectMcpClient } from './mcpClient';
@@ -26,7 +27,14 @@ export function songsOnlyCaller(songs: Record<string, unknown>): McpCaller {
 /** The handler dependencies of such a session, with everything that is registered. */
 export const songDeps = (songs: Record<string, unknown>, overrides: Partial<McpHandlerDeps> = {}): McpHandlerDeps => {
   const caller = songsOnlyCaller(songs);
-  return { enabled: true, authenticate: async () => caller, tools: MCP_TOOLS, resources: MCP_RESOURCES, ...overrides };
+  return {
+    enabled: true,
+    authenticate: async () => caller,
+    tools: MCP_TOOLS,
+    resources: MCP_RESOURCES,
+    prompts: MCP_PROMPTS,
+    ...overrides,
+  };
 };
 
 export const connectSongClient = (songs: Record<string, unknown>) =>
