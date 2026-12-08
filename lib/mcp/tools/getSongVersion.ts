@@ -22,10 +22,17 @@ export const getSongVersion = defineTool({
       .union([z.number().int().min(MIN_SEMITONES).max(MAX_SEMITONES), z.string().regex(TARGET_KEY)])
       .optional()
       .describe('Semitones (-11 to 11), or the key to play in, such as "A" or "F#m". The stored song does not change.'),
+    capo: z
+      .number()
+      .int()
+      .min(0)
+      .max(11)
+      .optional()
+      .describe('Fret for a capo (0 for none): the chords become the shapes to play there, with the same sound.'),
   }),
-  async run({ id, versionId, format, transpose }, { supabase }) {
+  async run({ id, versionId, format, transpose, capo }, { supabase }) {
     const { song, version } = await readSongVersion(supabase, id, versionId);
-    const { content, ...rendered } = renderSong(version, { format, transpose });
+    const { content, ...rendered } = renderSong(version, { format, transpose, capo });
     return {
       id,
       title: song.title,
