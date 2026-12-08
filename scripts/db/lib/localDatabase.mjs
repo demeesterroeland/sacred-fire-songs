@@ -39,6 +39,17 @@ export function localClient(config) {
 }
 
 /**
+ * The same for a pool: it has no connection until the first query.
+ *
+ * @param {import('pg').PoolConfig} config
+ * @returns {import('pg').Pool}
+ */
+export function localPool(config) {
+  checkHost(config, 'connect to this database');
+  return new pg.Pool(config);
+}
+
+/**
  * The database that the test setup empties: DATABASE_URL, or else the local stack. A Supabase URL elsewhere without
  * DATABASE_URL is a mistake in the settings: the app would use one database and the setup would empty another.
  */
