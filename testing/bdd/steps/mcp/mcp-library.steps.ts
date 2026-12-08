@@ -309,3 +309,10 @@ Then('I have a private playlist {string} holding {string}', async function (this
 Then('{string} still holds {string}', async function (this: object, name: string, titles: string) {
   assert.deepEqual(await storedSongs(st(this), name), names(titles));
 });
+
+// ---- remove_from_playlist -------------------------------------------------------------------------------------------
+
+When('the client removes {string} from {string}', async function (this: object, titles: string, name: string) {
+  const s = st(this);
+  await change(s, 'remove_from_playlist', name, songIds(s, titles));
+});

@@ -95,3 +95,15 @@ Feature: An AI assistant reads and builds my playlists and favourites
       | role   |
       | member |
       | admin  |
+
+  @seed @mcp-library
+  Scenario: A client removes songs from my playlist
+    Given a library member whose client has the scopes "library:write"
+    And my playlist "Saturday circle" holds the songs "Agua, Fuego, Tierra"
+    And another member has the public playlist "Shared" with the songs "Agua"
+    When the client removes "Fuego" from "Saturday circle"
+    Then it gets the songs "Agua, Tierra" in that order
+    And the answer links to the playlist "Saturday circle"
+    When the client removes "Agua" from "Shared"
+    Then the tool answers "not allowed: this playlist belongs to another member and is read-only"
+    And "Shared" still holds "Agua"
