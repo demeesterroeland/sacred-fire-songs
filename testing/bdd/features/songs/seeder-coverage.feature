@@ -14,12 +14,12 @@ Feature: A small seed keeps every listed song shape
     And recordings exist for the member, the admin, the musician and the gatekeeper
 
     Examples:
-      | seed   | a shape this draw used to miss          |
-      | 0.002  | one of the keys                         |
-      | 0.011  | "Pachamama" inside a longer title       |
-      | 0.086  | a second version besides the anchor one |
-      | 0.114  | the highest capo                        |
-      | 0.7622 | a recording of the musician             |
+      | seed   | a shape this draw misses if not forced  |
+      | 0.0002 | one of the keys                         |
+      | 0.0008 | "Pachamama" inside a longer title       |
+      | 0.0029 | a second version besides the anchor one |
+      | 0.0036 | the highest capo                        |
+      | 0.0021 | a recording of the musician             |
 
   # The shares of song.feature, on a sample large enough to notice a wrong probability: at 80 or 200 songs the
   # tolerance is too wide to tell 5% drafts from 15%.
