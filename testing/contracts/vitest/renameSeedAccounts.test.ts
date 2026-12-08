@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { SEED_ACCOUNTS, assertLocalDatabase, renameSql } from '../../../scripts/db/rename-seed-accounts.mjs';
+import { assertLocalDatabase } from '../../../scripts/db/lib/localDatabase.mjs';
+import { SEED_ACCOUNTS, renameSql } from '../../../scripts/db/rename-seed-accounts.mjs';
 
 const seed = (file: string) => readFileSync(path.resolve('supabase/seeds', file), 'utf8');
 

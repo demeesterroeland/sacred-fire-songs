@@ -1,5 +1,6 @@
 import { After, AfterAll } from '@cucumber/cucumber';
 import pg from 'pg';
+import { LOCAL_DATABASE_URL, assertLocalDatabase as assertLocal } from '../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Direct Postgres access for @seed scenarios. Uses DATABASE_URL, falling back
@@ -9,17 +10,14 @@ import pg from 'pg';
  * rolled back, so scenarios may insert fixtures without touching the seed.
  */
 
-const DEFAULT_URL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-
 let pool: pg.Pool | null = null;
 let scenarioClient: pg.PoolClient | null = null;
 
-const databaseUrl = () => process.env.DATABASE_URL ?? DEFAULT_URL;
+const databaseUrl = () => process.env.DATABASE_URL ?? LOCAL_DATABASE_URL;
 
 /** For steps that delete seeded rows: even inside a rolled-back transaction, only ever on a local database. */
 export function assertLocalDatabase(): void {
-  const host = new URL(databaseUrl()).hostname;
-  if (!['127.0.0.1', 'localhost'].includes(host)) throw new Error('Refusing to reseed: DATABASE_URL is not a local database.');
+  assertLocal(databaseUrl(), 'reseed');
 }
 
 function getPool(): pg.Pool {
