@@ -103,7 +103,28 @@ curl -i -X POST https://<your-host>/api/mcp \
 | 404 | `MCP_ENABLED` is not `true` in the app's environment (or the address is wrong). |
 | 429 | The anonymous limit is used up; wait. |
 
-Then create a token in **Settings → Access tokens** and repeat the call with `-H 'Authorization: Bearer sfs_pat_...'`. A 200 means tokens work; 503 `not_configured` means a secret is missing or shorter than 32 characters; 401 means the token is not accepted. A token that you typed on a command line stays in your shell history: revoke this test token afterwards.
+This does not test tokens: `tools/list` never reads the database with a token, so it answers 200 also when `SUPABASE_JWT_SECRET` does not fit your database.
+
+To test them, create a token with `songs:read` in **Settings → Access tokens** and call a tool that reads the database:
+
+```bash
+curl -i -X POST https://<your-host>/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'Authorization: Bearer sfs_pat_...' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_songbooks","arguments":{}}}'
+```
+
+**Read the response body, not only the status:** a tool that fails also answers 200.
+
+| Answer | Meaning |
+| ----- | ----- |
+| 200, a result without `isError` | Tokens work. |
+| 200, `"isError": true` with `internal error` | The tool failed. This can mean that `SUPABASE_JWT_SECRET` is not the secret of your database; check the app log (`[mcp] tool failed`). |
+| 401 | The token is not accepted. |
+| 503 `not_configured` | A secret is missing, or the JWT secret is shorter than 32 characters. |
+
+A token that you typed on a command line stays in your shell history: revoke this test token afterwards.
 
 ## Switch it off, revoke tokens
 

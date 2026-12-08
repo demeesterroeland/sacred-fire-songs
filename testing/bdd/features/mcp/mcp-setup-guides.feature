@@ -3,7 +3,8 @@
 #
 # The guides a member and a self-hoster follow (Epic 8.1 #681). The @unit steps in
 # testing/bdd/steps/mcp/mcp-setup-guides.steps.ts read the Markdown files and compare what they promise with the
-# code (tool names, scopes, rate limits), so the guides cannot drift from the server unnoticed.
+# code (tool names, scopes, rate limits), so the guides cannot drift from the server unnoticed. They also
+# check that no guide names a private host and that the token check reads the database.
 #
 # Run: npm run test:bdd:unit
 #

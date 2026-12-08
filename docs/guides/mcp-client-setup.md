@@ -68,7 +68,7 @@ Set `SFS_TOKEN` to your token in the environment that starts Cursor. You can als
 
 ## Claude Desktop
 
-Claude Desktop starts MCP servers as programs on your computer, so a small bridge connects it to the songbook: the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) package. You need Node.js 18 or later. The bridge is made by others and sees your token; the example therefore names an exact version.
+Claude Desktop starts MCP servers as programs on your computer, so a small bridge connects it to the songbook: the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) package. You need Node.js 20.18.1 or later. The bridge is made by others and sees your token; the example therefore names an exact version.
 
 Open **Settings → Developer → Edit Config** and add this to `claude_desktop_config.json`:
 
