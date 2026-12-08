@@ -3,8 +3,8 @@ import { fetchFavoritesPlaylistId } from '@/lib/playlists/favorites';
 import {
   appendPlaylistItem,
   deletePlaylistItems,
-  ensureFavoritesPlaylist,
   findSongItems,
+  insertFavoritesPlaylist,
 } from '@/lib/playlists/mutations';
 import { defineTool } from '../tool';
 import { ownPlaylist, owner, playlistPage, songVersions } from './shared';
@@ -26,9 +26,9 @@ export const setFavorite = defineTool({
     let id = await fetchFavoritesPlaylistId(me.supabase, me.ownerId);
     if (!id) {
       if (!favorite) return { favorite, playlist: null, items: [], nextCursor: null };
-      const made = await ensureFavoritesPlaylist(me.supabase, me.ownerId);
-      if (made.error) throw made.error;
-      id = made.id!;
+      const { data: created, error } = await insertFavoritesPlaylist(me.supabase, me.ownerId);
+      if (error) throw error;
+      id = created!.id as string;
     }
 
     const { data: held, error: readError } = await findSongItems(me.supabase, id, versionIds);
