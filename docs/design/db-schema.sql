@@ -1186,6 +1186,7 @@ CREATE FUNCTION public.fn_finish_account_deletion(p_user_id uuid) RETURNS boolea
 DECLARE
   v_deletion public.account_deletions%ROWTYPE;
   v_new_owner uuid;
+  v_email text;
 BEGIN
   -- The admin who gets the playlists stays an active admin until the end of this transaction.
   PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
@@ -1197,6 +1198,7 @@ BEGIN
   IF NOT FOUND THEN
     RETURN false;
   END IF;
+  SELECT lower(btrim(p.email)) INTO v_email FROM public.profiles p WHERE p.id = p_user_id;
 
   -- Songs and versions stay, without the person.
   UPDATE public.compositions SET owner_id = NULL WHERE owner_id = p_user_id;
@@ -1216,6 +1218,18 @@ BEGIN
   UPDATE public.playlists
      SET owner_id = v_new_owner
    WHERE owner_id = p_user_id AND is_public AND title <> 'My Favorites';
+
+  -- Recordings of others in which the person sings, linked to the account or credited by address: no name, and
+  -- private. The consent goes too, so publishing it again asks for it. The person's own recordings go with the profile.
+  UPDATE public.user_recordings
+     SET singer_profile_id = NULL,
+         singer_name = NULL,
+         singer_email = NULL,
+         singer_can_listen = false,
+         is_public = false,
+         singer_consent_confirmed = false
+   WHERE user_id <> p_user_id
+     AND (singer_profile_id = p_user_id OR lower(btrim(singer_email)) = v_email);
 
   -- The profile and everything that belongs to it goes with the sign-in account.
   DELETE FROM auth.users WHERE id = p_user_id;
