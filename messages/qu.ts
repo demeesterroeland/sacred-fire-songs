@@ -1530,6 +1530,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "email.accountDeletion.byMember": "Sacred Fire Songs nisqapi cuentaykita qichuyta mañakurqanki. Kunanqa wichqasqa kachkan, manam yaykuyta atinkichu. Wiñaypaq qichusqa kanqa kay punchawpi: {date}.",
   "email.accountDeletion.byAdmin": "Huk admin Sacred Fire Songs nisqapi cuentaykita qichuyta mañakurqa. Kunanqa wichqasqa kachkan, manam yaykuyta atinkichu. Wiñaypaq qichusqa kanqa kay punchawpi: {date}.",
   "email.accountDeletion.undo": "¿Cuentaykita waqaychayta munankichu, icha pantaychu? Manaraq kay punchaw chayamuchkaptin huk adminwan rimay: {date}. Chaykamaqa huk admin kutichiyta atin. Chaymantaqa manañam atikunqachu.",
+  "email.accountDeletion.undoButton": "¿Cuentaykita waqaychayta munankichu, icha pantaychu? Manaraq kay punchaw chayamuchkaptin uraypi botonta ñitiy: {date}. Chaymantaqa manañam kutichiy atikunqachu.",
+  "email.accountDeletion.keep": "Cuentayta waqaychay",
   "email.accountDeletion.contact": "Rimanapaq: {contact}",
   "email.accountDeletion.footer": "Kay correoqa chayamusunki, kay direccionqa Sacred Fire Songs nisqapi huk cuentapa kaptin.",
   "deletion.badge": "Qichukuchkan",

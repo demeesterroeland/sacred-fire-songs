@@ -9,7 +9,7 @@ type Env = Record<string, string | undefined>;
 
 const MIN_LENGTH = 32;
 
-function schedulerSecret(env: Env): string | null {
+export function schedulerSecret(env: Env): string | null {
   const secret = env.CRON_SECRET?.trim() ?? '';
   return secret.length >= MIN_LENGTH ? secret : null;
 }

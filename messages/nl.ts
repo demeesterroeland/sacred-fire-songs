@@ -1522,6 +1522,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "email.accountDeletion.byMember": "Je hebt gevraagd om je account op Sacred Fire Songs te verwijderen. Het is nu geblokkeerd, dus je kunt niet inloggen. Op {date} wordt het definitief verwijderd.",
   "email.accountDeletion.byAdmin": "Een admin heeft gevraagd om je account op Sacred Fire Songs te verwijderen. Het is nu geblokkeerd, dus je kunt niet inloggen. Op {date} wordt het definitief verwijderd.",
   "email.accountDeletion.undo": "Wil je je account houden, of is dit een vergissing? Neem vóór {date} contact op met een admin. Tot dan kan een admin de verwijdering ongedaan maken. Daarna kan dat niet meer.",
+  "email.accountDeletion.undoButton": "Wil je je account houden, of is dit een vergissing? Gebruik vóór {date} de knop hieronder. Daarna kan het niet meer ongedaan worden gemaakt.",
+  "email.accountDeletion.keep": "Mijn account houden",
   "email.accountDeletion.contact": "Contact: {contact}",
   "email.accountDeletion.footer": "Je krijgt deze e-mail omdat dit adres bij een account op Sacred Fire Songs hoort.",
   "deletion.badge": "Wordt verwijderd",

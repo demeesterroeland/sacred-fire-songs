@@ -1525,6 +1525,8 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "email.accountDeletion.byMember": "Поступил твой запрос на удаление аккаунта в Sacred Fire Songs. Сейчас аккаунт заблокирован, войти нельзя. Дата окончательного удаления: {date}.",
   "email.accountDeletion.byAdmin": "Администратор запросил удаление твоего аккаунта в Sacred Fire Songs. Сейчас аккаунт заблокирован, войти нельзя. Дата окончательного удаления: {date}.",
   "email.accountDeletion.undo": "Хочешь сохранить аккаунт или это ошибка? Свяжись с администратором до этой даты: {date}. До неё администратор может отменить удаление. Потом это будет невозможно.",
+  "email.accountDeletion.undoButton": "Хочешь сохранить аккаунт или это ошибка? Нажми кнопку ниже до этой даты: {date}. Потом отменить удаление будет невозможно.",
+  "email.accountDeletion.keep": "Сохранить мой аккаунт",
   "email.accountDeletion.contact": "Контакт: {contact}",
   "email.accountDeletion.footer": "Это письмо пришло, потому что этот адрес принадлежит аккаунту в Sacred Fire Songs.",
   "deletion.badge": "Удаляется",

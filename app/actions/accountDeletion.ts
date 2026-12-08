@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { after } from 'next/server';
 import { DEFAULT_LOCALE } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
@@ -15,7 +16,9 @@ import {
   type CancelDeletionResult,
   type RequestDeletionResult,
 } from '@/lib/admin/accountDeletion';
+import { keepAccountLink } from '@/lib/admin/keepAccount';
 import { accountDeletionEnabled } from '@/lib/admin/scheduler';
+import { resolveSiteOrigin } from '@/lib/admin/siteOrigin';
 import { isUuid } from '@/lib/validation/uuid';
 
 /**
@@ -52,9 +55,14 @@ async function run<T extends { ok: boolean }>(
  * Tells the person how to stop the deletion, after the response: the request stands whatever happens to the mail.
  * Profiles store no language, so only somebody who asks for their own account is written to in their language.
  */
-async function mailThePerson(address: string, byMember: boolean, deleteAfter: string): Promise<void> {
+async function mailThePerson(address: string, userId: string, byMember: boolean, deleteAfter: string): Promise<void> {
   const locale = byMember ? await getServerLocale() : DEFAULT_LOCALE;
-  const mail = buildAccountDeletionEmail({ byMember, deleteAfter, operator: readOperator() }, locale);
+  // Only somebody who asked for it themselves can undo it themselves.
+  const origin = byMember
+    ? resolveSiteOrigin({ siteUrl: process.env.SITE_URL, nodeEnv: process.env.NODE_ENV, headers: await headers() })
+    : null;
+  const keepLink = keepAccountLink(origin, userId, deleteAfter);
+  const mail = buildAccountDeletionEmail({ byMember, deleteAfter, operator: readOperator(), keepLink }, locale);
   after(async () => {
     try {
       if (!(await sendMail({ to: { name: '', address }, ...mail }))) console.warn('[accountDeletion] no mail server is set; no e-mail sent');
@@ -80,7 +88,7 @@ export async function requestAccountDeletionAction(
     if (!result.ok) return result;
 
     // The database accepted what was typed as the address of the account.
-    await mailThePerson(String(confirmEmail).trim(), id === callerId, result.deleteAfter).catch((error) =>
+    await mailThePerson(String(confirmEmail).trim(), id, id === callerId, result.deleteAfter).catch((error) =>
       console.error('[accountDeletion] preparing the e-mail failed', error),
     );
     if (id === callerId) {

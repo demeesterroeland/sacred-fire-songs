@@ -1522,6 +1522,8 @@ const pt: Partial<Record<TranslationKey, string>> = {
   "email.accountDeletion.byMember": "Você pediu para excluir a sua conta no Sacred Fire Songs. Ela está bloqueada agora e você não consegue entrar. Em {date} ela será excluída definitivamente.",
   "email.accountDeletion.byAdmin": "Um administrador pediu para excluir a sua conta no Sacred Fire Songs. Ela está bloqueada agora e você não consegue entrar. Em {date} ela será excluída definitivamente.",
   "email.accountDeletion.undo": "Quer manter a sua conta, ou isto é um engano? Fale com um administrador antes de {date}. Até lá, um administrador pode desfazer a exclusão. Depois não será mais possível.",
+  "email.accountDeletion.undoButton": "Quer manter a sua conta, ou isto é um engano? Use o botão abaixo antes de {date}. Depois não será mais possível desfazer.",
+  "email.accountDeletion.keep": "Manter a minha conta",
   "email.accountDeletion.contact": "Contato: {contact}",
   "email.accountDeletion.footer": "Você recebe este e-mail porque este endereço pertence a uma conta no Sacred Fire Songs.",
   "deletion.badge": "Em exclusão",

@@ -1521,6 +1521,8 @@ const en = {
   "email.accountDeletion.byMember": "You asked to delete your account on Sacred Fire Songs. It is blocked now, so you cannot sign in. On {date} it is deleted for good.",
   "email.accountDeletion.byAdmin": "An admin asked to delete your account on Sacred Fire Songs. It is blocked now, so you cannot sign in. On {date} it is deleted for good.",
   "email.accountDeletion.undo": "Do you want to keep your account, or is this a mistake? Contact an admin before {date}. An admin can undo the deletion until then. After that date it cannot be undone.",
+  "email.accountDeletion.undoButton": "Do you want to keep your account, or is this a mistake? Use the button below before {date}. After that date it cannot be undone.",
+  "email.accountDeletion.keep": "Keep my account",
   "email.accountDeletion.contact": "Contact: {contact}",
   "email.accountDeletion.footer": "You receive this e-mail because this address belongs to an account on Sacred Fire Songs.",
   "deletion.badge": "Being deleted",
