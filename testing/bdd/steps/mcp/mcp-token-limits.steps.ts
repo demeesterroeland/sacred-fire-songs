@@ -8,8 +8,6 @@ type Fixture = { me: string; other: string; song: string; version: string; their
 
 /** Each change returns the rows it changed. */
 const CHANGES: Record<string, (f: Fixture) => string> = {
-  "rename another member's playlist": (f) =>
-    `UPDATE public.playlists SET title = 'Changed' WHERE id = '${f.theirPlaylist}' RETURNING id`,
   "rename another member's public playlist": (f) =>
     `UPDATE public.playlists SET title = 'Changed' WHERE id = '${f.theirPlaylist}' RETURNING id`,
   "add a song to another member's playlist": (f) =>

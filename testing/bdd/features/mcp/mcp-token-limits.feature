@@ -25,7 +25,7 @@ Feature: A personal access token never acts on others or publishes for its owner
 
     Examples:
       | email                  | change                                      |
-      | admin@sfs.example      | rename another member's playlist            |
+      | admin@sfs.example      | rename another member's public playlist     |
       | admin@sfs.example      | add a song to another member's playlist     |
       | gatekeeper@sfs.example | rename another member's public playlist     |
       | gatekeeper@sfs.example | add a song to another member's public playlist |

@@ -643,8 +643,13 @@ CREATE FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) RETURNS boolean
     WHERE s.id = p_playlist_id
       AND (
         s.owner_id = auth.uid()
-        OR p.role = 'admin'::public.user_role
-        OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+        OR (
+          NOT public.fn_is_pat_session()
+          AND (
+            p.role = 'admin'::public.user_role
+            OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+          )
+        )
       )
   );
 $$;
@@ -3739,6 +3744,10 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.playlists AS RESTRICT
 CREATE POLICY "Suspended accounts cannot insert" ON public.playlists AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete playlists" ON public.playlists AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions update only own playlists" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
 
 GRANT SELECT ON TABLE public.playlists TO anon;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO authenticated;
