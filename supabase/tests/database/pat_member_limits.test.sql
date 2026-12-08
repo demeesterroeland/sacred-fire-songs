@@ -1,0 +1,109 @@
+-- Token sessions never act on other members or publish for their owner (#713; owner decisions of Dec 8, 2026 in
+-- epic #681 §6). The same account in the browser keeps exactly its rights.
+BEGIN;
+
+SELECT plan(20);
+
+\set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+\set member 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
+\set gatekeeper 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14'
+\set admin_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated","sfs_pat":{"id":"71300000-0000-4000-8000-0000000000f1","scopes":["songs:read","library:read","library:write","songs:write"]}}'
+\set admin_browser '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11","role":"authenticated"}'
+\set gatekeeper_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14","role":"authenticated","sfs_pat":{"id":"71300000-0000-4000-8000-0000000000f2","scopes":["library:read","library:write"]}}'
+\set gatekeeper_browser '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14","role":"authenticated"}'
+
+INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES
+  ('71300000-0000-4000-8000-000000000001', 'PAT 713 song', :'member', true);
+INSERT INTO public.song_versions (id, composition_id, content_chordpro, contributor_id) VALUES
+  ('71300000-0000-4000-8000-000000000011', '71300000-0000-4000-8000-000000000001', 'one', :'member');
+
+-- Playlists: 21 private and 22 public of the member, 23 of the admin, 24 of the gatekeeper.
+INSERT INTO public.playlists (id, owner_id, title, is_public) VALUES
+  ('71300000-0000-4000-8000-000000000021', :'member', 'Member private', false),
+  ('71300000-0000-4000-8000-000000000022', :'member', 'Member public', true),
+  ('71300000-0000-4000-8000-000000000023', :'admin', 'Admin own', false),
+  ('71300000-0000-4000-8000-000000000024', :'gatekeeper', 'Gatekeeper own', false);
+INSERT INTO public.playlist_items (id, playlist_id, song_version_id, order_index) VALUES
+  ('71300000-0000-4000-8000-000000000031', '71300000-0000-4000-8000-000000000021', '71300000-0000-4000-8000-000000000011', 0),
+  ('71300000-0000-4000-8000-000000000032', '71300000-0000-4000-8000-000000000022', '71300000-0000-4000-8000-000000000011', 0);
+
+-- 1. Playlists of other members ----------------------------------------------------------------------
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+SET LOCAL ROLE authenticated;
+
+SELECT is_empty(
+  $$UPDATE public.playlists SET title = 'Changed' WHERE id = '71300000-0000-4000-8000-000000000021' RETURNING id$$,
+  'admin token: cannot rename a member''s private playlist');
+SELECT is_empty(
+  $$UPDATE public.playlists SET title = 'Changed' WHERE id = '71300000-0000-4000-8000-000000000022' RETURNING id$$,
+  'admin token: cannot rename a member''s public playlist');
+SELECT throws_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('71300000-0000-4000-8000-000000000021', '71300000-0000-4000-8000-000000000011', 1)$$,
+  '42501', NULL, 'admin token: cannot add to a member''s playlist');
+SELECT is_empty(
+  $$UPDATE public.playlist_items SET order_index = 9 WHERE id = '71300000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin token: cannot reorder a member''s playlist');
+SELECT is_empty(
+  $$DELETE FROM public.playlist_items WHERE id = '71300000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin token: cannot remove from a member''s playlist');
+SELECT throws_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('71300000-0000-4000-8000-000000000023', '71300000-0000-4000-8000-000000000011', 0),
+           ('71300000-0000-4000-8000-000000000022', '71300000-0000-4000-8000-000000000011', 1)$$,
+  '42501', NULL, 'admin token: cannot add to a member''s public playlist');
+SELECT lives_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('71300000-0000-4000-8000-000000000023', '71300000-0000-4000-8000-000000000011', 0)$$,
+  'admin token: adds to the own playlist');
+SELECT isnt_empty(
+  $$UPDATE public.playlists SET title = 'Admin renamed' WHERE id = '71300000-0000-4000-8000-000000000023' RETURNING id$$,
+  'admin token: renames the own playlist');
+SELECT isnt_empty(
+  $$DELETE FROM public.playlist_items WHERE playlist_id = '71300000-0000-4000-8000-000000000023' RETURNING id$$,
+  'admin token: removes from the own playlist');
+SELECT is_empty(
+  $$DELETE FROM public.playlists WHERE id = '71300000-0000-4000-8000-000000000023' RETURNING id$$,
+  'admin token: cannot delete a playlist, not even the own one');
+
+SELECT set_config('request.jwt.claims', :'gatekeeper_token', true);
+SELECT is_empty(
+  $$UPDATE public.playlists SET title = 'Changed' WHERE id = '71300000-0000-4000-8000-000000000022' RETURNING id$$,
+  'gatekeeper token: cannot rename a member''s public playlist');
+SELECT throws_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('71300000-0000-4000-8000-000000000022', '71300000-0000-4000-8000-000000000011', 1)$$,
+  '42501', NULL, 'gatekeeper token: cannot add to a member''s public playlist');
+SELECT is_empty(
+  $$DELETE FROM public.playlist_items WHERE id = '71300000-0000-4000-8000-000000000032' RETURNING id$$,
+  'gatekeeper token: cannot remove from a member''s public playlist');
+SELECT is(
+  public.fn_can_edit_playlist('71300000-0000-4000-8000-000000000022'), false,
+  'gatekeeper token: fn_can_edit_playlist is false for another member''s playlist');
+SELECT is(
+  public.fn_can_edit_playlist('71300000-0000-4000-8000-000000000024'), true,
+  'gatekeeper token: fn_can_edit_playlist is true for the own playlist');
+
+-- The browser keeps the role-based rights.
+SELECT set_config('request.jwt.claims', :'gatekeeper_browser', true);
+SELECT isnt_empty(
+  $$UPDATE public.playlists SET title = 'Curated' WHERE id = '71300000-0000-4000-8000-000000000022' RETURNING id$$,
+  'gatekeeper browser: renames a public playlist');
+SELECT lives_ok(
+  $$INSERT INTO public.playlist_items (playlist_id, song_version_id, order_index)
+    VALUES ('71300000-0000-4000-8000-000000000022', '71300000-0000-4000-8000-000000000011', 1)$$,
+  'gatekeeper browser: adds to a public playlist');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+SELECT isnt_empty(
+  $$UPDATE public.playlist_items SET order_index = 5 WHERE id = '71300000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin browser: reorders a member''s private playlist');
+SELECT isnt_empty(
+  $$DELETE FROM public.playlist_items WHERE id = '71300000-0000-4000-8000-000000000031' RETURNING id$$,
+  'admin browser: removes from a member''s private playlist');
+SELECT isnt_empty(
+  $$DELETE FROM public.playlists WHERE id = '71300000-0000-4000-8000-000000000023' RETURNING id$$,
+  'admin browser: deletes the own playlist');
+
+SELECT * FROM finish();
+ROLLBACK;
