@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { Given, Then, When } from '@cucumber/cucumber';
+import type { QueryResultRow } from 'pg';
+import type { SongBddWorld } from '../../support/world';
+import { profileIdByEmail, seedDb } from '../../support/db';
+
+/**
+ * Steps for testing/bdd/features/admin/delete-account.feature (Story 3.6.14, #912): the database functions, called
+ * as the real database roles inside the scenario's rolled-back transaction.
+ */
+
+const EMAILS = {
+  admin: 'admin@sfs.example',
+  musician: 'expert@sfs.example',
+  member: 'member@sfs.example',
+  gatekeeper: 'gatekeeper@sfs.example',
+} as const;
+type Account = keyof typeof EMAILS;
+
+interface State {
+  /** Ids looked up before the account is gone. */
+  ids: Partial<Record<Account, string>>;
+  hint?: string | null;
+}
+
+const states = new WeakMap<object, State>();
+
+function state(world: SongBddWorld): State {
+  let s = states.get(world);
+  if (!s) {
+    s = { ids: {} };
+    states.set(world, s);
+  }
+  return s;
+}
+
+async function idOf(world: SongBddWorld, who: Account): Promise<string> {
+  const { ids } = state(world);
+  return (ids[who] ??= await profileIdByEmail(EMAILS[who]));
+}
+
+/** As the database owner, a trusted context. */
+async function asOwner<T extends QueryResultRow>(sql: string, params: unknown[] = []): Promise<T[]> {
+  return (await (await seedDb()).query<T>(sql, params)).rows;
+}
+
+/** Runs `sql` as `who` and keeps its effect. The `hint` of a refusal is stored; an error without one is thrown. */
+async function callAs(world: SongBddWorld, who: Account | 'service', sql: string, params: unknown[]): Promise<void> {
+  const db = await seedDb();
+  const claims = who === 'service'
+    ? { role: 'service_role' }
+    : { sub: await idOf(world, who), role: 'authenticated' };
+  state(world).hint = null;
+  await db.query('SAVEPOINT deletion_call');
+  try {
+    await db.query(`SELECT set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
+    await db.query(`SET LOCAL ROLE ${who === 'service' ? 'service_role' : 'authenticated'}`);
+    await db.query(sql, params);
+  } catch (error) {
+    await db.query('ROLLBACK TO SAVEPOINT deletion_call');
+    const { hint } = error as { hint?: string };
+    if (!hint) throw error;
+    state(world).hint = hint;
+  }
+  await db.query('RESET ROLE');
+  await db.query(`SELECT set_config('request.jwt.claims', '', true)`);
+}
+
+const REQUEST_SQL = 'SELECT public.fn_request_account_deletion($1, $2)';
+
+When(
+  /^the (admin|gatekeeper|musician) asks to delete the account of the member$/,
+  async function (this: SongBddWorld, who: Account) {
+    await callAs(this, who, REQUEST_SQL, [await idOf(this, 'member'), EMAILS.member]);
+  },
+);
+
+When(/^the (admin|member) asks to delete their own account$/, async function (this: SongBddWorld, who: Account) {
+  await callAs(this, who, REQUEST_SQL, [await idOf(this, who), EMAILS[who]]);
+});
+
+When('the admin asks to delete the account of the member but types another address', async function (this: SongBddWorld) {
+  await callAs(this, 'admin', REQUEST_SQL, [await idOf(this, 'member'), EMAILS.musician]);
+});
+
+Given(
+  /^the (admin|member) asked (\d+) days ago to delete the account of the member$/,
+  async function (this: SongBddWorld, who: Account, days: string) {
+    await callAs(this, who, REQUEST_SQL, [await idOf(this, 'member'), EMAILS.member]);
+    assert.equal(state(this).hint, null);
+    await asOwner(
+      `UPDATE public.account_deletions
+          SET requested_at = requested_at - make_interval(days => $2), delete_after = delete_after - make_interval(days => $2)
+        WHERE user_id = $1`,
+      [await idOf(this, 'member'), Number(days)],
+    );
+  },
+);
+
+async function statusOfMember(world: SongBddWorld): Promise<string> {
+  const [row] = await asOwner<{ status: string }>('SELECT status FROM public.profiles WHERE id = $1', [
+    await idOf(world, 'member'),
+  ]);
+  return row.status;
+}
+
+Then('the account of the member is blocked', async function (this: SongBddWorld) {
+  assert.equal(state(this).hint, null);
+  assert.equal(await statusOfMember(this), 'suspended');
+});
+
+Then('the account of the member is not blocked', async function (this: SongBddWorld) {
+  assert.equal(await statusOfMember(this), 'active');
+});
+
+Then('it will be deleted in {int} days', async function (this: SongBddWorld, days: number) {
+  const rows = await asOwner<{ days: number }>(
+    `SELECT (extract(epoch FROM delete_after - now()) / 86400)::float8 AS days FROM public.account_deletions WHERE user_id = $1`,
+    [await idOf(this, 'member')],
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].days, days);
+});
+
+Then('the request is refused with {string}', function (this: SongBddWorld, hint: string) {
+  assert.equal(state(this).hint, hint);
+});
