@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { ROLES } from '../../fixtures/roles';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
@@ -38,8 +39,11 @@ async function recordingAction(page: Page, row: Locator, name: string) {
 async function deleteTake(page: Page, name: string) {
   await (await recordingAction(page, takeRow(page, name), 'Delete recording')).click();
   await page.getByRole('button', { name: 'Yes, delete' }).click();
-  // The row goes only when the server has deleted the take.
-  await expect(takeHeading(page, name)).toHaveCount(0, { timeout: 10_000 });
+  // The dialog stays until the server has answered, and hides the list from role locators meanwhile: without this wait
+  // the next check passes at once and the page can close halfway the delete.
+  await expect(page.getByTestId('delete-confirmation')).toHaveCount(0, { timeout: 15_000 });
+  // After a refused delete the row is still there.
+  await expect(takeHeading(page, name)).toHaveCount(0);
   leftover = undefined;
 }
 
@@ -70,12 +74,13 @@ test.afterEach(async ({ page }) => {
   await page.goto(song);
   await openPracticeRecordTab(page);
   const saved = await takeHeading(page, name)
-    .waitFor({ timeout: 10_000 })
+    .waitFor({ timeout: 15_000 })
     .then(
       () => true,
       () => false,
     );
   if (saved) await deleteTake(page, name);
+  else console.warn(`[record-play-delete] No take "${name}" to remove on ${song}: not saved, or the list did not load.`);
 });
 
 // Full record, save, play and delete flows: slower than the default timeout on a phone.
@@ -107,9 +112,11 @@ test('records a take, then plays, downloads and deletes it @smoke', async ({ pag
   await row.locator('button[title="Play"]').click();
   await expect.poll(async () => (await playingTakes(page))[0]?.position ?? 0).toBeGreaterThan(0.2);
 
-  const download = page.waitForEvent('download');
+  const downloading = page.waitForEvent('download');
   await (await recordingAction(page, row, 'Download recording')).click();
-  expect((await download).suggestedFilename()).toMatch(/\.webm$/);
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/\.webm$/);
+  expect((await fs.stat(await download.path())).size, 'bytes in the downloaded take').toBeGreaterThan(0);
 
   await deleteTake(page, name);
 });
