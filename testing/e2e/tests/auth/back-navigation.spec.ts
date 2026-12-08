@@ -3,7 +3,7 @@ import pg from 'pg';
 
 /**
  * Story 6.1.25 / G5.4 (#409): auth pages have no fake ✕; "Back" returns to the page the
- * guest came from, else Home. Gherkin: testing/bdd/features/ux-v2-auth-back.feature (@e2e).
+ * guest came from, else Home. Gherkin: testing/bdd/features/auth/auth-back.feature (@e2e).
  * Seeded ids change on reseed, so the spec looks up a public song.
  */
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });

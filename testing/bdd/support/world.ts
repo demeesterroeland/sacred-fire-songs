@@ -26,7 +26,7 @@ export class SongBddWorld extends World {
   public access?: AccessBddState;
   /** Scenario state for testing/bdd/features/songs/songbook-data-model.feature (see songbook-data-model.steps.ts). */
   public songbook?: SongbookBddState;
-  /** Scenario state for testing/bdd/features/reader/protect-app-edits.feature (see ux-v3-protect-app-edits.steps.ts). */
+  /** Scenario state for testing/bdd/features/reader/protect-app-edits.feature (see protect-app-edits.steps.ts). */
   public protectEdits?: ProtectEditsBddState;
 
   constructor(options: IWorldOptions) {

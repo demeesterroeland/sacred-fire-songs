@@ -4,7 +4,7 @@ import en from '../../../../messages/en';
 /**
  * #578: malformed [id] links render the not-found page (never a database UUID error),
  * and a real song load failure shows the translated message instead of raw error.message.
- * Gherkin: testing/bdd/features/ux-v2-broken-song-links.feature (@e2e).
+ * Gherkin: testing/bdd/features/reader/broken-song-links.feature (@e2e).
  */
 const MISSING_UUID = '00000000-0000-4000-8000-000000000000';
 

@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import SongCard from '@/components/home/SongCard';
+import { readFileSync } from 'node:fs';
 
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({
@@ -124,3 +125,8 @@ describe('SongCard has no delete button', () => {
   });
 });
 
+describe('Song rows', () => {
+  it('private songs are a little lighter so they stand out in any list', () => {
+    expect(readFileSync('components/home/SongCard.tsx', 'utf8')).toMatch(/isPublic \? 'text-fg' : 'text-fg-subtle'/);
+  });
+});

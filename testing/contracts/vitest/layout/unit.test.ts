@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { namesARound } from '../../../support/roundNames';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const UNIT_DIR = path.join(REPO_ROOT, 'testing/unit/tests');
@@ -33,6 +34,13 @@ describe('unit test layout', () => {
       .filter((name) => statSync(path.join(UNIT_DIR, name)).isFile())
       .sort();
     expect(rootFiles.filter((name) => TEST_FILE_RE.test(name))).toEqual([]);
+  });
+
+  it('names every unit test file and folder after behaviour, not after a release or review round', () => {
+    const offending = walkFiles(UNIT_DIR)
+      .map((file) => relFrom(UNIT_DIR, file))
+      .filter((rel) => rel.split('/').some(namesARound));
+    expect(offending).toEqual([]);
   });
 
   it('does not use both singular and plural folder names', () => {

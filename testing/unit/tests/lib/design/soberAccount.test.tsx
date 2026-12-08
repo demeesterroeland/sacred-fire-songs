@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Story 6.1.35 (#485), group 5 — testing/bdd/features/ux-v2-sober-account.feature. Account settings tabs and forms
+// Story 6.1.35 (#485), group 5 — testing/bdd/features/auth/sober-account.feature. Account settings tabs and forms
 // use semantic tokens only: no palette classes, at most one primary button per tab, 44 px targets, translated security labels.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';

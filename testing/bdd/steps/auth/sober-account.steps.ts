@@ -1,6 +1,6 @@
 // Story 6.1.35 (#485), group 5 — testing/bdd/features/auth/sober-account.feature (@unit scenarios). The rendered tabs and
-// forms are covered in testing/unit/tests/design/soberAccount.test.tsx; the @e2e scenario in
-// testing/e2e/tests/ux-v2-sober-account.spec.ts.
+// forms are covered in testing/unit/tests/lib/design/soberAccount.test.tsx; the @e2e scenario in
+// testing/e2e/tests/profile/account-settings-theme.spec.ts.
 import { Given, Then } from '@cucumber/cucumber';
 import type { DataTable } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';

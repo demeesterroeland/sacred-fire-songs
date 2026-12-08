@@ -3,7 +3,7 @@
  *
  * Reads `.github/workflows/*.yml` (and other repo files) as data so that
  * Vitest contract tests and the Cucumber `ci` profile
- * (testing/bdd/features/gitflow-cicd.feature, @ci-contract) can assert the shape of
+ * (testing/bdd/features/cicd/gitflow-cicd.feature, @ci-contract) can assert the shape of
  * the pipeline without running GitHub Actions.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

@@ -63,7 +63,7 @@ Feature: Playlist PDF Export for Ceremony Printing
     And an alert or message should inform me that maximum 200 songs can be exported
     And no PDF file should be generated
 
-  # Story 4.2.3 (#303) – vitest: testing/unit/tests/pdfExport.test.ts › footer site URL and QR code
+  # Story 4.2.3 (#303) – vitest: testing/unit/tests/lib/export/pdfExport.test.ts › footer site URL and QR code
   @unit @pdfExport
   Scenario: Footer shows only the site URL and a QR code to the song
     Given the playlist is exported from "https://songbook.example.org"
@@ -74,7 +74,7 @@ Feature: Playlist PDF Export for Ceremony Printing
     And continuation pages of a song reuse that song's QR code
     And pages without a song URL show no QR code
 
-  # Story 4.2.4 (#304) – vitest: testing/unit/tests/pdfCache.test.ts
+  # Story 4.2.4 (#304) – vitest: testing/unit/tests/lib/export/pdfCache.test.ts
   @unit @pdfExport
   Scenario: An unchanged playlist reuses the previous PDF
     Given I exported the playlist to PDF

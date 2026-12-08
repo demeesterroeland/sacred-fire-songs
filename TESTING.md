@@ -62,7 +62,10 @@ Database seeds are in `supabase/seeds/`. The other configs are `vitest.config.ts
 ## Naming and tags
 
 - Folders follow the product domain. File names say what behaviour they test.
-- No release or review-round names (`ux-v2`, `validation-1`, `review-1`, `repro`) in spec, feature or step files.
+- No release or review-round names (`ux-v2`, `validation-1`, `round-two`, `repro`) in feature, step, browser or unit
+  test files.
+- A comment or current document that names a test file names one that exists:
+  `testing/contracts/vitest/layout/testReferences.test.ts` fails with the file, the line and the missing path.
 - No test file directly in `testing/unit/tests/` or `testing/e2e/tests/`.
 - `testing/unit/tests/` holds only test files. Test data goes in `testing/fixtures/`. A unit test does not read
   `.github/`, `scripts/` or `package.json`: that is a contract test.

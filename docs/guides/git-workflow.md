@@ -132,12 +132,12 @@ ln -s ../../.env.local .worktrees/issue-261/.env.local
 ### Step 3: Work With Granular, Focused Commits
 
 ```bash
-git add lib/admin/serverQueries.ts testing/unit/tests/adminQueries.test.ts
+git add lib/admin/serverQueries.ts testing/unit/tests/lib/admin/adminQueries.test.ts
 git commit -m "feat(admin): add server queries for user contributions"
 ```
 
 Before each meaningful commit:
-* Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/adminQueries.test.ts`).
+* Run the unit tests: `npx vitest run` (or a single file: `npx vitest run testing/unit/tests/lib/admin/adminQueries.test.ts`).
 * Keep docs in sync (see `CLAUDE.md`):
   * new `supabase/migrations/*.sql` → regenerate `docs/design/db-schema.sql` with `npm run db:schema` (`/update-schema`); the file is generated, never edited by hand and without a changelog fragment,
   * changed versioned `docs/**` files → add a changelog fragment, no version bump (`/update-doc-changelog`); the logbook goes into one new `docs/logbook/sessions/…` file (`/sync-artifacts`); see `docs/guides/development-workflow.md` §7,
@@ -179,7 +179,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    | `develop` | `feat/…`, `fix/…`, `chore/…`, `docs/…`, `dependabot/…`, `main` (back-merge) |
    | `main` | `develop` (release), `hotfix/…`, `release-please--branches--main…` |
 
-   Editing the PR title re-runs the check. Logic and tests: `scripts/cicd/lib/prPolicy.mjs`, `testing/unit/tests/ci/prPolicy.test.ts`.
+   Editing the PR title re-runs the check. Logic and tests: `scripts/cicd/lib/prPolicy.mjs`, `testing/contracts/vitest/ci/prPolicy.test.ts`.
 
 ### Step 6: Merge Into `develop`, Then Promote to Production
 

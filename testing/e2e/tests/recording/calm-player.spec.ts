@@ -4,7 +4,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.13 / G3.2 (#397): the player and the reference tab are calm and exact.
- * Gherkin: testing/bdd/features/ux-v2-calm-player.feature (@e2e).
+ * Gherkin: testing/bdd/features/reader/calm-player.feature (@e2e).
  * Mocks the song (like media-player.spec.ts) so the links are known; guests may listen.
  */
 test.use({ viewport: { width: 390, height: 844 } });

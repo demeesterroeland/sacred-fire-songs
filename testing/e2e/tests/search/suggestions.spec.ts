@@ -3,7 +3,7 @@ import { listedSong, listedSongIds, publicSongIdsInCategory } from '../../fixtur
 
 /**
  * Story 6.1.29 / G7.1 (#413): recent searches and category chips when the search field is focused.
- * Gherkin: testing/bdd/features/ux-v2-search-suggestions.feature (@e2e).
+ * Gherkin: testing/bdd/features/search/search-suggestions.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: { cookies: [], origins: [] } });
 

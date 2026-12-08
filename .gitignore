@@ -17,6 +17,8 @@
 # Sessions that an older checkout saved before the tests moved (#896).
 /e2e/.auth
 /reports/
+# default folder of a hand-run `vitest --reporter=json`
+/.vitest/
 /.stryker-tmp/
 
 # next.js

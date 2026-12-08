@@ -27,7 +27,7 @@ Then('the proxy redirects to the login page', function (this: object) {
   assert.equal(shouldRedirectToLogin(get(this).path!, false), true);
 });
 
-// Copy only: the rendered page and its HTTP behaviour are asserted in testing/e2e/tests/real-404.spec.ts.
+// Copy only: the rendered page and its HTTP behaviour are asserted in testing/e2e/tests/navigation/real-404.spec.ts.
 Then('the "Page not found" copy and a "Go home" label exist in all 8 locales', function () {
   assert.equal(tWithLocale('en', 'feedback.notFound.page.title'), 'Page not found');
   assert.equal(tWithLocale('en', 'feedback.notFound.page.home'), 'Go home');
@@ -40,7 +40,7 @@ Then('the "Page not found" copy and a "Go home" label exist in all 8 locales', f
 });
 
 Given('the song and recording not-found pages', function () {
-  // Pages are exercised in testing/unit/tests/notFoundPages.test.ts; copy keys are checked here.
+  // Pages are exercised in testing/unit/tests/app/notFoundPages.test.ts; copy keys are checked here.
 });
 
 Then('each uses its own title, distinct from {string}', function (genericTitle: string) {

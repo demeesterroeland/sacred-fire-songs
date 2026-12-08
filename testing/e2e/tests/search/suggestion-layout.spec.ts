@@ -6,9 +6,10 @@ import { ROLES } from '../../fixtures/roles';
 import { VALIDATION_1_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
- * UX v2 validation round 1, fixes 3 to 7 (fixes 1 and 2 live in ux-v2-reader-tools / ux-v2-song-meta).
- * Gherkin: testing/bdd/features/ux-v2-validation-1.feature (@e2e). Read-only on seeded data; the one fixture song
- * has a fixed id and is removed by testing/e2e/global-teardown.ts.
+ * UX v2 validation round 1, fixes 3 to 7 (fixes 1 and 2 live in testing/e2e/tests/reader/tools.spec.ts and testing/e2e/tests/song/meta.spec.ts).
+ * Gherkin (@e2e): testing/bdd/features/search/suggestion-panel.feature, testing/bdd/features/search/search-options.feature,
+ * testing/bdd/features/design/text-field-focus.feature and testing/bdd/features/songs/version-chords.feature.
+ * Read-only on seeded data; the one fixture song has a fixed id and is removed by testing/e2e/global-teardown.ts.
  */
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const FIXTURE_TITLE = 'E2E Validation 1 Flags';

@@ -1,7 +1,7 @@
 // Story 6.1.31 / G8.2 (#415) — testing/bdd/features/reader/add-song-preview.feature
 // Source-level checks; the rendered preview is covered by
-// testing/unit/tests/songs/chordPreview.test.tsx and the journey by
-// testing/e2e/tests/ux-v2-add-song-preview.spec.ts.
+// testing/unit/tests/components/song/chordPreview.test.tsx and the journey by
+// testing/e2e/tests/song/add-song-preview.spec.ts.
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

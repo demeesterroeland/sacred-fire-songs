@@ -6,7 +6,7 @@ import { ROLES } from '../../fixtures/roles';
  * Story 3.6.2 (#275), review of PR #679: the whole invite journey in a real browser.
  * Admin invites -> the mail in the local mail catcher -> the link signs the invited user in on
  * /auth/finish-registration -> they choose a name and a password -> they are signed in as a Member.
- * Gherkin: testing/bdd/features/admin-invite-users.feature.
+ * Gherkin: testing/bdd/features/admin/admin-invite-users.feature.
  *
  * Needs the local Supabase stack with its mail catcher (supabase/config.toml [local_smtp]) restarted
  * after `npm run emails:build`, so it renders docs/design/emails/invite.html, and the app started with

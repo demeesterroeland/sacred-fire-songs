@@ -10,7 +10,7 @@
  *
  * The release step itself (`chore/docs-release-*`, the promotion from `develop`, `main`, Release Please) is exempt.
  * Pure function: used by scripts/docs/check-docs-guard.mjs (run by .github/workflows/pr-lint.yml, warning-only
- * unless DOCS_GUARD_STRICT=1) and tested by testing/unit/tests/docs/docsGuard.test.ts.
+ * unless DOCS_GUARD_STRICT=1) and tested by testing/contracts/vitest/docs/docsGuard.test.ts.
  */
 
 import { GENERATED_DOC_FILES, isGeneratedDocFile } from './changelog.mjs';

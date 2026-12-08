@@ -8,8 +8,8 @@
 #   @seed – Cucumber steps against the local Supabase database: notification trigger,
 #           row-level security and the claim_recording_share_email RPC. Writes run in a
 #           rolled-back transaction.
-# Server action and share wiring: testing/unit/tests/shareNotifications.test.ts and
-# testing/unit/tests/recordingSharing.test.ts (Vitest).
+# Server action and share wiring: testing/unit/tests/lib/notifications/shareNotifications.test.ts and
+# testing/unit/tests/lib/actions/recordingSharing.test.ts (Vitest).
 #
 # Run: npm run test:bdd:unit, npm run test:bdd:seed
 #

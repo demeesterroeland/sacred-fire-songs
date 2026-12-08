@@ -366,7 +366,7 @@ test.describe('Practice Media Player E2E Tests', () => {
     expect(bodyPad).toBeGreaterThanOrEqual(barHeight);
 
     // Scrolled to the end, the last visible block of the drawer ends above the bar
-    // (reference-track bar: no seeded take with audio in this mocked song; the take case is in ux-v2-mini-player.spec.ts).
+    // (reference-track bar: no seeded take with audio in this mocked song; the take case is in recording/mini-player.spec.ts).
     const body = page.locator('[data-testid="rehearsal-drawer-body"]');
     await body.evaluate((el) => { el.scrollTop = el.scrollHeight; });
     await expect

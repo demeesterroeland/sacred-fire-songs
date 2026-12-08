@@ -6,7 +6,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.10 / G2.5 (#394): auto-scroll and transpose live in the reader toolbar (phones, 390 px).
- * Gherkin: testing/bdd/features/ux-v2-reader-tools.feature (@e2e). Read-only: seeded public songs only.
+ * Gherkin: testing/bdd/features/reader/reader-tools.feature (@e2e). Read-only: seeded public songs only.
  */
 const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
@@ -270,7 +270,7 @@ test.describe('Guest @story-6.1.10', () => {
   });
 });
 
-test.describe('Auto-scroll only when the song does not fit @validation-1', () => {
+test.describe('Auto-scroll only when the song does not fit', () => {
   test('a song that fits the screen has no ▶ for a guest, but still the ⋮ menu; shrinking the window brings ▶ back', { tag: '@scenario:validation-1-auto-scroll-follows-size-lyrics' }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 5000 });
     await openSong(page, longSong);

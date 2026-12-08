@@ -1,4 +1,4 @@
-// Story 3.6.11 (#766) — docs/testing/admin-regenerate-otp.feature
+// Story 3.6.11 (#766) — testing/bdd/features/admin/admin-regenerate-otp.feature
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { regenerateUserOtp, type RegenerateOtpDeps } from '../../../../lib/admin/regenerateOtp';

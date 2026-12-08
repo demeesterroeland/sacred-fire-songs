@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { Clock } from 'lucide-react';
+import { Clock, Mic2 } from 'lucide-react';
 import { LibrarySubpageHeading } from '@/components/library/LibrarySubpageHeading';
 
 afterEach(cleanup);
@@ -35,5 +35,18 @@ describe('Library sub-pages', () => {
   it('the Artists heading is translated, not hard-coded English', () => {
     const src = readFileSync('app/library/artists/page.tsx', 'utf8');
     expect(src).toContain("t('artists.pageTitle')");
+  });
+});
+
+describe('Library sub-page heading level', () => {
+  it('is an h2 on tab pages, where the Library h1 is already there', () => {
+    render(<LibrarySubpageHeading icon={Mic2} title="Artists" />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Artists' })).toBeTruthy();
+  });
+
+  it('is the h1 on a page without tabs', () => {
+    render(<LibrarySubpageHeading icon={Mic2} title="Shared" level={1} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Shared' })).toBeTruthy();
+    expect(readFileSync('app/library/shared/page.tsx', 'utf8')).toMatch(/LibrarySubpageHeading[^\n]*level=\{1\}/);
   });
 });

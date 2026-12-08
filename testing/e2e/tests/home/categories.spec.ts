@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * Story 6.1.4 / G1.4 (#388): calm category grid, every link a 44 px target.
- * Gherkin: testing/bdd/features/ux-v2-calm-categories.feature (@e2e).
+ * Gherkin: testing/bdd/features/design/calm-categories.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 }, storageState: { cookies: [], origins: [] } });
 

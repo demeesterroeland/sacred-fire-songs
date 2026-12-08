@@ -4,7 +4,7 @@ import { viewFirstSong } from '../../fixtures/recentlyViewed';
 
 /**
  * Story 6.1.2 / G1.2 (#386): compact song rows — title plus one grey meta line.
- * Gherkin: testing/bdd/features/ux-v2-song-rows.feature (@e2e).
+ * Gherkin: testing/bdd/features/library/song-rows.feature (@e2e).
  */
 test.use({ viewport: { width: 390, height: 844 } });
 

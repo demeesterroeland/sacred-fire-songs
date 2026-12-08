@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * #574: old /explore links land on /songs with a permanent redirect, query string kept.
- * Gherkin: testing/bdd/features/ux-v2-explore-redirect.feature (@e2e).
+ * Gherkin: testing/bdd/features/navigation/explore-redirect.feature (@e2e).
  */
 test('/explore redirects permanently to /songs', { tag: '@scenario:issue-574-old-link' }, async ({ request }) => {
   const res = await request.get('/explore', { maxRedirects: 0 });

@@ -198,7 +198,7 @@ When('I open the page of a songbook that does not exist', function (this: object
   w(this).detail = buildSongbookDetail(null);
 });
 
-// The route turns this into notFound() (testing/unit/tests/songbooks/songbookPages.test.tsx); the data layer answers null.
+// The route turns this into notFound() (testing/unit/tests/app/songbooks/songbookPages.test.tsx); the data layer answers null.
 Then('the page answers {string}', function (this: object, answer: string) {
   assert.equal(answer, 'not found');
   assert.equal(w(this).detail, null);

@@ -6,7 +6,7 @@ import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
  * Story 6.1.21 / G4.8 (#405): the publish dialog names the song and says who will hear the take.
- * Gherkin: testing/bdd/features/ux-v2-publish-consent.feature (@e2e).
+ * Gherkin: testing/bdd/features/library/publish-consent.feature (@e2e).
  *
  * The member owns private takes on a public song and on a private song. Fixed ids;
  * testing/e2e/global-teardown.ts removes the rows.

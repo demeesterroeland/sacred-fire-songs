@@ -10,7 +10,7 @@ import pt from '../../../../messages/pt';
 import { ROLES, passwordFor } from '../../fixtures/roles';
 
 /**
- * Story 3.7.1 (#246) – @e2e scenarios of testing/bdd/features/i18n.feature.
+ * Story 3.7.1 (#246) – @e2e scenarios of testing/bdd/features/i18n/i18n.feature.
  * Expected texts come from the dictionaries, so copy changes don't break the spec.
  */
 

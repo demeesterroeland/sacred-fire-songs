@@ -20,3 +20,10 @@ describe('libraryTabs', () => {
     expect(libraryTabs({ ...FEATURES, albums: true }).map((t) => t.href).at(-1)).toBe('/library/albums');
   });
 });
+
+describe('Library', () => {
+  it('has the tabs Playlists | Smart | History | New | Artists | Songbooks, in that order', () => {
+    const hrefs = libraryTabs({ ...FEATURES, albums: false }).map((tab) => tab.href);
+    expect(hrefs).toEqual(['/library/playlists', '/library/smart', '/library/recently-viewed', '/library/new', '/library/artists', '/songbooks']);
+  });
+});

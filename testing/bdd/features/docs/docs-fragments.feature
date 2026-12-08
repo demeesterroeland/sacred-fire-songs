@@ -8,7 +8,7 @@ Feature: Parallel sessions never conflict in docs/
   I want each session to write its logbook and changelog notes to its own file
   So that parallel branches never touch the same lines and merging into develop needs no manual conflict resolution
 
-  # Executable: testing/unit/tests/docs/parallelBranches.test.ts (real git, throw-away repositories)
+  # Executable: testing/contracts/vitest/docs/parallelBranches.test.ts (real git, throw-away repositories)
   @vitest
   Scenario: Two parallel sessions sync their logbook without a conflict
     Given two work branches created from the same develop commit
@@ -17,7 +17,7 @@ Feature: Parallel sessions never conflict in docs/
     Then git reports no conflict in docs/logbook/
     And each session has its own file under docs/logbook/sessions/
 
-  # Executable: testing/unit/tests/docs/logbookMasters.test.ts, buildLogbookCli.test.ts, logbookMigration.test.ts
+  # Executable: testing/contracts/vitest/docs/logbookMasters.test.ts, buildLogbookCli.test.ts, logbookMigration.test.ts
   @vitest
   Scenario: Master logbook files are generated, not hand-edited
     Given session fragments under docs/logbook/sessions/
@@ -26,7 +26,7 @@ Feature: Parallel sessions never conflict in docs/
     And the time total equals the sum of all rows
     And running the script twice gives the same output
 
-  # Executable: testing/unit/tests/docs/changelogApply.test.ts (every versioned file of docs/), releaseChangelogsCli.test.ts
+  # Executable: testing/contracts/vitest/docs/changelogApply.test.ts (every versioned file of docs/), releaseChangelogsCli.test.ts
   @vitest
   Scenario: Changes to versioned docs files do not fight over the version number
     Given two branches that both change docs/design/application-analysis&design.md
@@ -35,7 +35,7 @@ Feature: Parallel sessions never conflict in docs/
     Then git reports no conflict in the design doc header or changelog table
     And the promotion of develop to main assigns one version per fragment and writes the changelog rows
 
-  # Executable: testing/unit/tests/docs/parallelBranches.test.ts, storyStatusLines.test.ts
+  # Executable: testing/contracts/vitest/docs/parallelBranches.test.ts, storyStatusLines.test.ts
   @vitest
   Scenario: Two stories of the same epic merge without a docs conflict
     Given two work branches that each implement a story of the same epic
@@ -65,7 +65,7 @@ Feature: Parallel sessions never conflict in docs/
     When scripts/cicd/develop2main.sh runs
     Then it stops and asks for npm run docs:release first
 
-  # Executable: testing/unit/tests/docs/docsGuard.test.ts, checkDocsGuardCli.test.ts
+  # Executable: testing/contracts/vitest/docs/docsGuard.test.ts, checkDocsGuardCli.test.ts
   @vitest
   Scenario: A guard flags a work branch that edits a generated master file
     Given a work branch that edits docs/logbook/master-tasks.md or a "**Version:**" header

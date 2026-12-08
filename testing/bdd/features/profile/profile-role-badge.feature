@@ -5,8 +5,8 @@
 # Layering:
 #   @unit – Cucumber steps over lib/users/roleBadge.ts
 #           (testing/bdd/steps/profile/profile-role-badge.steps.ts); the badge itself is covered by
-#           testing/unit/tests/profile/roleBadge.test.tsx (Vitest, RTL).
-#   @e2e  – testing/e2e/tests/ux-v2-profile-role-badge.spec.ts (member, 390 px).
+#           testing/unit/tests/components/profile/roleBadge.test.tsx (Vitest, RTL).
+#   @e2e  – testing/e2e/tests/profile/role-badge.spec.ts (member, 390 px).
 #
 # Decision (Nov 12, 2026): every signed-in member sees every role; a guest gets no role
 # from public_profiles (the profile page itself is members-only).

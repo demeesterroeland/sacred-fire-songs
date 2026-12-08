@@ -4,7 +4,7 @@ import { ROLES } from '../../fixtures/roles';
 
 /**
  * Story 6.1.30 / G8.1 (#414): Add to playlist is a bottom sheet with "New playlist"
- * first and check marks. Gherkin: testing/bdd/features/ux-v2-playlist-sheet.feature (@e2e).
+ * first and check marks. Gherkin: testing/bdd/features/playlists/playlist-sheet.feature (@e2e).
  *
  * Seeded ids change on every reseed, so the spec looks up a public song and the
  * member, creates two playlists of its own and removes them again.
