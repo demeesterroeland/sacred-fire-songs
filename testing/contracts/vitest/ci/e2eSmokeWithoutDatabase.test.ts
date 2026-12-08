@@ -91,6 +91,7 @@ const databaseCodeIn = (file: string) => importsOf(file).filter((module) => DATA
 const BROWSER_ONLY: [string, string, string][] = [
   ['recording a take, then playing, downloading and deleting it', 'testing/e2e/tests/recording/record-play-delete.spec.ts', 'records a take'],
   ['playback that goes on while the drawer is toggled', 'testing/e2e/tests/recording/record-play-delete.spec.ts', 'keeps playing while the drawer'],
+  ['the song list of a guest', 'testing/e2e/tests/smoke/guest-song-list.spec.ts', 'guest sees the song library'],
 ];
 
 describe('the journeys that a deployed site must pass need only the browser (#898)', () => {
