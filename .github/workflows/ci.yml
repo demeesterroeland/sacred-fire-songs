@@ -54,10 +54,12 @@ jobs:
         run: npm run test:db
       - name: Run seeded BDD scenarios
         run: |
-          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+          eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY|JWT_SECRET)=')"
           export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
           # Local stack only (throwaway CI database): the forced-password-change scenarios (#719) call the auth admin API.
           export SUPABASE_SECRET_KEY="$SECRET_KEY"
+          # Also the local stack's own: the MCP endpoint scenarios (#710) sign token sessions with it.
+          export SUPABASE_JWT_SECRET="$JWT_SECRET"
           export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
           export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
           # The schema reference scenarios build their own throwaway stack (#821); reuse the pulled images.
