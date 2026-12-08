@@ -59,3 +59,14 @@ describe('both smoke runs count (#898)', () => {
     }
   });
 });
+
+describe('the uploaded report holds both smoke runs (#898)', () => {
+  it('writes each run to a folder of its own inside the uploaded one', () => {
+    const upload = prSteps().find((step) => step.uses?.startsWith('actions/upload-artifact@'));
+    const folders = smokeRuns().map((step) => String(step.env?.PLAYWRIGHT_HTML_OUTPUT_DIR));
+
+    expect(upload?.with?.path).toBe('reports/playwright/html/');
+    expect(upload?.if).toBe('${{ !cancelled() }}');
+    expect(folders).toEqual(['reports/playwright/html/desktop', 'reports/playwright/html/mobile']);
+  });
+});
