@@ -127,6 +127,12 @@ function transposed(content: string, semitones: number, key: string | null): str
   );
 }
 
+/** The fret of a `{capo:}` directive, or 0 when its text is not one. */
+function directiveCapo(value: string | undefined): number {
+  const fret = Number(value);
+  return Number.isInteger(fret) && fret >= 0 && fret <= 11 ? fret : 0;
+}
+
 /** The `{capo:}` directive names the fret the chords are written for now. */
 function withCapo(content: string, capo: number): string {
   return content.replace(/\{capo\s*:[^}]*\}/gi, `{capo: ${capo}}`);
@@ -144,8 +150,10 @@ export function renderSong(version: RenderableVersion, options: RenderOptions = 
   const { format = 'chordpro', transpose = 0 } = options;
   const stored = (version.content_chordpro ?? '').replace(/\r\n?/g, '\n');
   const hasChords = versionHasChords(version);
-  const key = version.key?.trim() || parseChordPro(stored).key || null;
-  const storedCapo = version.capo ?? 0;
+  // The columns of the version come first; a directive in the text stands in for an empty one.
+  const written = parseChordPro(stored);
+  const key = version.key?.trim() || written.key || null;
+  const storedCapo = version.capo || directiveCapo(written.capo);
   // Without chords there is nothing to move (the song page offers no transpose either).
   const capo = hasChords ? (options.capo ?? storedCapo) : storedCapo;
   const semitones = hasChords ? shapeShift(transpose, key, storedCapo, capo) : 0;
