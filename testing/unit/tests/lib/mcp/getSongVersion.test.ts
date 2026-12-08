@@ -180,6 +180,27 @@ describe('get_song_version with a format', () => {
     }
   );
 
+  it.each([
+    ['a chord grid without directives', 'uno\n| G . . . | C . . . |\ndos', 'uno\ndos'],
+    ['a chord grid that is never closed', 'uno\n{sog}\n| G . . . | C . . . |\n\ndos', 'uno\n\ndos'],
+    ['grid rows with repeats and a note', 'uno\n|: Am7 / / / | % :| x2\n|| D/F# . | N.C. . || (twice)\ndos', 'uno\ndos'],
+    ['a grid with chords in brackets', 'uno\n| [G] . . . | [C] . . . |\ndos', 'uno\ndos'],
+    ['chords written above a grid row', 'G    C\n| . . | . . |\nuno', 'uno'],
+    ['a muted string written as X', 'uno\nE|--X--3--|\ndos', 'uno\ndos'],
+    ['words after a tablature line', 'uno\ne|--0--3--| (repeat)\nB|--1--| let ring\ndos', 'uno\ndos'],
+  ])('"lyrics-only" gives no grid or tablature row for %s', async (_name, content_chordpro, expected) => {
+    const songs = songWith(version(ORIGINAL_ID, { content_chordpro }));
+    expect((await answerOf({ format: 'lyrics-only' }, songs)).content).toBe(expected);
+  });
+
+  it.each(['| Agua de luz |', '|: ven a mí :| (dos veces)', '| A mí . . . |', '|-- Am I the river --|', 'Agua . . . luz'])(
+    '"lyrics-only" keeps the sung line "%s"',
+    async (line) => {
+      const songs = songWith(version(ORIGINAL_ID, { content_chordpro: `uno\n${line}\ndos` }));
+      expect((await answerOf({ format: 'lyrics-only' }, songs)).content).toBe(`uno\n${line}\ndos`);
+    }
+  );
+
   it('shows no chord row for a version without chords', async () => {
     const songs = songWith(version(ORIGINAL_ID, { content_chordpro: 'Agua de luz [x2]\n\nLuz de agua' }));
     expect(await answerOf({ format: 'text' }, songs)).toMatchObject({
