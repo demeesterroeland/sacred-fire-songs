@@ -1,5 +1,6 @@
 import { getSong } from './getSong';
 import { getSongbook } from './getSongbook';
+import { listArtists } from './listArtists';
 import { listCategories } from './listCategories';
 import { listSongbooks } from './listSongbooks';
 import { searchSongs } from './searchSongs';
@@ -12,4 +13,5 @@ export const MCP_TOOLS: readonly McpTool[] = [
   listCategories,
   listSongbooks,
   getSongbook,
+  listArtists,
 ];
