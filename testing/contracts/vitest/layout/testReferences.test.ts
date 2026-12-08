@@ -48,15 +48,6 @@ const MADE_UP: Record<string, { reason: string; names: string[] }> = {
     reason: 'example feature in a fake report',
     names: ['testing/bdd/features/example.feature'],
   },
-  // TODO (#903): remove both entries when PR #901, which corrects this path, is in develop.
-  'scripts/db/export-random-seed.mjs': {
-    reason: 'corrected by PR #901',
-    names: ['testing/bdd/features/song.feature'],
-  },
-  'supabase/seeds/03_songs_random_generated.sql': {
-    reason: 'corrected by PR #901',
-    names: ['testing/bdd/features/song.feature'],
-  },
 };
 
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
