@@ -1,15 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import DeleteAccountDialog from "@/components/account/DeleteAccountDialog";
 import { useLocale } from "@/context/LocaleContext";
+import { hardNavigate } from "@/lib/auth/hardNavigate";
 import { ACCOUNT_DELETION_NOTICE } from "@/lib/auth/notice";
 
 /** A member deletes their own account (Story 3.6.14, #912). The server has signed them out when this leaves the page. */
 export default function DeleteOwnAccount({ userId, email }: { userId: string; email: string }) {
   const { t } = useLocale();
-  const router = useRouter();
 
   return (
     <div className="space-y-4">
@@ -25,7 +24,7 @@ export default function DeleteOwnAccount({ userId, email }: { userId: string; em
         title={t("settings.privacy.deleteAccount")}
         intro={t("deletion.member.intro")}
         details={[t("deletion.member.keeps"), t("deletion.member.removes")]}
-        onRequested={() => router.replace(`/auth/login?message=${ACCOUNT_DELETION_NOTICE}`)}
+        onRequested={() => hardNavigate(`/auth/login?message=${ACCOUNT_DELETION_NOTICE}`)}
         testId="delete-own-account"
       />
     </div>
