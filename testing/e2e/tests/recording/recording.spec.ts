@@ -259,7 +259,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       test.slow();
     });
 
-    test('Records a take on the first song, then plays, downloads and deletes it @smoke', { tag: '@scenario:song-recording-playing-downloading-deleting-take' }, async ({ page, isMobile }) => {
+    test('Records a take on the first song, then plays, downloads and deletes it', { tag: '@scenario:song-recording-playing-downloading-deleting-take' }, async ({ page, isMobile }) => {
       await trackTakeAudio(page);
       await page.goto('/songs');
       const firstRow = page.getByTestId('song-list').getByTestId('song-row').first();
