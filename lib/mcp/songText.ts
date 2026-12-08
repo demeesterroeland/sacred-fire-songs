@@ -2,7 +2,9 @@
  * The text of a song version for an AI client (Story 8.1.6, #712). It uses the parser and the transposer of the
  * reader, so a client gets what the song page shows. Pure: no I/O.
  */
-import { convertChordsOverLyricsToChordPro } from '@/lib/chordProParsing';
+import { convertChordsOverLyricsToChordPro, isBareChordLine } from '@/lib/chordProParsing';
+import { parseChordProForDisplay, type ChordProLine, type ChordProSection } from '@/lib/chordUtils';
+import { REPEAT_START, repeatEndText } from '@/lib/songs/repeatMarks';
 import { versionHasChords } from '@/lib/songs/versionFlags';
 
 export const SONG_FORMATS = ['chordpro', 'text', 'lyrics-only'] as const;
@@ -21,14 +23,80 @@ export type RenderedSong = {
 
 export type RenderableVersion = { content_chordpro: string | null; key: string | null; capo: number | null };
 
-export function renderSong(version: RenderableVersion): RenderedSong {
+/** Tablature and chord grids, from their start directive to their end (or the end of the song). */
+const TAB_OR_GRID = /\{(?:start_of_tab|sot|start_of_grid|sog)\b[^}]*\}[\s\S]*?(?:\{(?:end_of_tab|eot|end_of_grid|eog)\}|$)/gi;
+
+/** What is left to sing: no tablature, no grids and no chord lines that stand without a lyric line. */
+function sungText(chordPro: string): string {
+  return chordPro
+    .replace(TAB_OR_GRID, '')
+    .split('\n')
+    .filter((line) => !isBareChordLine(line))
+    .join('\n');
+}
+
+type TextOptions = {
+  /** A row of chords above each lyric line. */
+  chords: boolean;
+  /** Also leave out comments that are a line of chords ("Intro: G D"). */
+  lyricsOnly: boolean;
+};
+
+/** One line of the song page as plain text: the chord row (when asked) and the lyric row, with the repeat signs. */
+function textRows({ items, repeat }: ChordProLine, options: TextOptions): string[] {
+  let chords = '';
+  let lyrics = '';
+  for (const item of items) {
+    if (item.comment !== undefined) {
+      if (!options.lyricsOnly || !isBareChordLine(item.comment)) lyrics += `${item.comment} `;
+      continue;
+    }
+    if (options.chords && item.chords) {
+      // Above its syllable, or just after the chord before it: words are never pulled apart.
+      const column = Math.max(lyrics.length, chords ? chords.length + 1 : 0);
+      chords = chords.padEnd(column) + item.chords;
+    }
+    lyrics += item.lyrics ?? '';
+  }
+  lyrics = lyrics.trimEnd();
+  if (repeat) {
+    const gutter = `${REPEAT_START} `;
+    const indent = ' '.repeat(gutter.length);
+    if (chords) chords = indent + chords;
+    lyrics = (repeat.start ? gutter : indent) + lyrics + (repeat.end ? ` ${repeatEndText(repeat.times)}` : '');
+  }
+  return [chords, lyrics].map((row) => row.trimEnd()).filter((row) => row !== '');
+}
+
+function textSection({ label, lines }: ChordProSection, options: TextOptions): string {
+  const rows = lines.flatMap((line) => textRows(line, options));
+  if (rows.length === 0) return '';
+  return (label ? [label, ...rows] : rows).join('\n');
+}
+
+/** The stanzas of the song page, one blank line apart; no directives. */
+function plainText(chordPro: string, options: TextOptions): string {
+  return parseChordProForDisplay(chordPro)
+    .map((section) => textSection(section, options))
+    .filter((text) => text !== '')
+    .join('\n\n');
+}
+
+function contentIn(format: SongFormat, chordPro: string, hasChords: boolean): string {
+  if (format === 'chordpro') return chordPro;
+  if (format === 'text') return plainText(chordPro, { chords: hasChords, lyricsOnly: false });
+  return plainText(sungText(chordPro), { chords: false, lyricsOnly: true });
+}
+
+export function renderSong(version: RenderableVersion, { format = 'chordpro' }: { format?: SongFormat } = {}): RenderedSong {
   const stored = (version.content_chordpro ?? '').replace(/\r\n?/g, '\n');
+  const hasChords = versionHasChords(version);
   return {
-    format: 'chordpro',
+    format,
     key: version.key?.trim() || null,
     capo: version.capo ?? 0,
-    hasChords: versionHasChords(version),
+    hasChords,
     semitones: 0,
-    content: convertChordsOverLyricsToChordPro(stored),
+    content: contentIn(format, convertChordsOverLyricsToChordPro(stored), hasChords),
   };
 }

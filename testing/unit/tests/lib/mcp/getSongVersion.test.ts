@@ -126,8 +126,7 @@ describe('get_song_version with a format', () => {
         'Em     C',
         'Lluvia fina',
         '',
-        'e|--0--3--|',
-        '',
+        // The song page shows no tablature, so neither does "text"; "chordpro" keeps it.
         'G  C  D',
       ].join('\n')
     );
