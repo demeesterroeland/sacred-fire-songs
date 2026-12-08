@@ -2,8 +2,14 @@
  * The text of a song version for an AI client (Story 8.1.6, #712). It uses the parser and the transposer of the
  * reader, so a client gets what the song page shows. Pure: no I/O.
  */
-import { convertChordsOverLyricsToChordPro, isBareChordLine, parseChordPro } from '@/lib/chordProParsing';
-import { parseChordProForDisplay, type ChordProLine, type ChordProSection } from '@/lib/chordUtils';
+import {
+  convertChordsOverLyricsToChordPro,
+  isBareChordLine,
+  isChordOrAlternative,
+  isReadableChord,
+  parseChordPro,
+} from '@/lib/chordProParsing';
+import { readChordProSections, type ChordProLine, type ChordProSection } from '@/lib/chordUtils';
 import { readKey, semitonesBetween, transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import { REPEAT_START, repeatEndText } from '@/lib/songs/repeatMarks';
 import { versionHasChords } from '@/lib/songs/versionFlags';
@@ -25,18 +31,39 @@ export type RenderedSong = {
 
 export type RenderableVersion = { content_chordpro: string | null; key: string | null; capo: number | null };
 
-/** What is left to sing: no chord lines that stand without a lyric line. */
+/** A tablature or chord grid block, with its line break. */
+const NOTATION_BLOCK =
+  /\{(?:start_of_tab|sot|start_of_grid|sog)\b[^{}\n]*\}[\s\S]*?\{(?:end_of_tab|eot|end_of_grid|eog)\b[^{}\n]*\}\n?/gi;
+
+/** A string of a tablature: perhaps its name, a bar, then only frets and playing signs ("e|--0--3h5--|"). */
+const TAB_LINE = /^\s*(?:[A-Ga-g][#b]?\s*)?\|(?=.*-)[-|\d\s/\\^~=<>().*+hpbrstvx]*$/;
+
+/** Chords merged into a tablature line (from a chord line above it) do not hide it. */
+const isTabLine = (line: string) => TAB_LINE.test(line.replace(/\[[^\][]*\]/g, ''));
+
+/** What is left to sing: no tablature or grid, and no chord lines that stand without a lyric line. */
 function sungText(chordPro: string): string {
   return chordPro
+    .replace(NOTATION_BLOCK, '')
     .split('\n')
-    .filter((line) => !isBareChordLine(line))
+    .filter((line) => !isBareChordLine(line) && !isTabLine(line))
     .join('\n');
+}
+
+/** A comment or section label without its chords in brackets; other bracketed words such as "[x2]" stay. */
+function withoutChords(text: string): string {
+  return text
+    .replace(/\[([^\][]*)\]/g, (marker, word: string) =>
+      isChordOrAlternative(word.trim()) || isReadableChord(word.trim()) ? '' : marker
+    )
+    .replace(/ {2,}/g, ' ')
+    .trim();
 }
 
 type TextOptions = {
   /** A row of chords above each lyric line. */
   chords: boolean;
-  /** Also leave out comments that are a line of chords ("Intro: G D"). */
+  /** Also leave the chords out of comments and labels, and comments that are a line of chords ("Intro: G D"). */
   lyricsOnly: boolean;
 };
 
@@ -46,7 +73,8 @@ function textRows({ items, repeat }: ChordProLine, options: TextOptions): string
   let lyrics = '';
   for (const item of items) {
     if (item.comment !== undefined) {
-      if (!options.lyricsOnly || !isBareChordLine(item.comment)) lyrics += `${item.comment} `;
+      const comment = options.lyricsOnly ? withoutChords(item.comment) : item.comment;
+      if (comment && !(options.lyricsOnly && isBareChordLine(comment))) lyrics += `${comment} `;
       continue;
     }
     if (options.chords && item.chords) {
@@ -69,7 +97,8 @@ function textRows({ items, repeat }: ChordProLine, options: TextOptions): string
 function textSection({ label, lines }: ChordProSection, options: TextOptions): string {
   const rows = lines.flatMap((line) => textRows(line, options));
   if (rows.length === 0) return '';
-  return (label ? [label, ...rows] : rows).join('\n');
+  const name = label && options.lyricsOnly ? withoutChords(label) : label;
+  return (name ? [name, ...rows] : rows).join('\n');
 }
 
 /**
@@ -83,10 +112,12 @@ function strippedText(chordPro: string, { chords }: TextOptions): string {
 
 /** The stanzas of the song page, one blank line apart; no directives. */
 function plainText(chordPro: string, options: TextOptions): string {
-  const stanzas = parseChordProForDisplay(chordPro)
+  const sections = readChordProSections(chordPro);
+  if (!sections) return strippedText(chordPro, options);
+  return sections
     .map((section) => textSection(section, options))
-    .filter((text) => text !== '');
-  return stanzas.length > 0 ? stanzas.join('\n\n') : strippedText(chordPro, options);
+    .filter((text) => text !== '')
+    .join('\n\n');
 }
 
 function contentIn(format: SongFormat, chordPro: string, hasChords: boolean): string {
