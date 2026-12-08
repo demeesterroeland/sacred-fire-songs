@@ -53,7 +53,7 @@ const getGitCommit = (): string => {
 };
 
 // Create results directory
-const resultsDir = 'testing/e2e/performance-results';
+const resultsDir = 'reports/performance/browser';
 if (!fs.existsSync(resultsDir)) {
   fs.mkdirSync(resultsDir, { recursive: true });
 }
