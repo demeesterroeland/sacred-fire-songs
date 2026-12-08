@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import packageJson from '@/package.json';
 import type { McpCaller } from './auth';
 import { hasScope } from './scopes';
+import { runTool } from './toolResult';
 import type { McpTool } from './tools/tool';
 
 /** The MCP server for one request: it knows only the tools this caller's scopes allow. */
@@ -21,9 +22,7 @@ export function createMcpServer(caller: McpCaller, tools: readonly McpTool[]): M
         inputSchema: tool.inputSchema,
         annotations: { readOnlyHint: tool.readOnly },
       },
-      async (input: unknown) => ({
-        content: [{ type: 'text' as const, text: JSON.stringify(await tool.run(input, caller)) }],
-      })
+      (input: unknown) => runTool(tool, input, caller)
     );
   }
   return server;
