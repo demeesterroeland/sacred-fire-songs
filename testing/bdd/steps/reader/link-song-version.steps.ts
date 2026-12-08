@@ -252,7 +252,7 @@ Given('the second song has a take and is in a playlist', async function () {
   const { rows: rec } = await db.query<{ id: string }>(
     `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path)
      VALUES ($1, $2, 'BDD take', $3) RETURNING id`,
-    [member, s.secondVersion, `bdd/link/${s.secondVersion}.webm`]
+    [member, s.secondVersion, `${member}/bdd-link-${s.secondVersion}.webm`]
   );
   s.recordingId = rec[0].id;
   const { rows: list } = await db.query<{ id: string }>(

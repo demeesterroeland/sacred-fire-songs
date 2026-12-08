@@ -83,7 +83,7 @@ test.beforeAll(async ({}, testInfo) => {
            (id, user_id, song_version_id, recording_name, storage_path, duration_seconds, is_public, singer_consent_confirmed)
          VALUES ($1, $2, $3, $4, $5, 42, $6, $6)
          ON CONFLICT (id) DO UPDATE SET is_public = EXCLUDED.is_public, singer_consent_confirmed = EXCLUDED.is_public, recording_name = EXCLUDED.recording_name`,
-        [id, member, IDS.version, name, `e2e-a11y-audit/${id}.webm`, isPublic]
+        [id, member, IDS.version, name, `${member}/e2e-a11y-audit/${id}.webm`, isPublic]
       );
     await take(IDS.privateTake, PRIVATE_TAKE, false);
     await take(IDS.publicTake, PUBLIC_TAKE, true);
