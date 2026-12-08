@@ -1,5 +1,6 @@
 // Story 8.1.6 (#712): get_song_version, through the endpoint with the SDK client.
 import { describe, expect, it } from 'vitest';
+import { transposeChordPro } from '@/lib/reader/transpose';
 import { callSongTool } from '../../../../support/mcpSongSession';
 
 const SONG_ID = '11111111-1111-1111-1111-111111111111';
@@ -152,5 +153,86 @@ describe('get_song_version with a format', () => {
     const { isError, text } = await ask({ format: 'pdf' });
     expect(isError).toBe(true);
     expect(text).toMatch(/Input validation error.*format/s);
+  });
+});
+
+describe('get_song_version with transpose', () => {
+  const songIn = (content_chordpro: string, key: string | null = 'G') =>
+    songWith(version(ORIGINAL_ID, { content_chordpro, key }));
+  const GCD = songIn('{key: G}\n[G]uno [C]dos [D]tres');
+
+  it.each([
+    ['a target key', 'A'],
+    ['semitones', 2],
+  ])('moves chords, key and {key:} directive by %s', async (_name, transpose) => {
+    expect(await answerOf({ transpose }, GCD)).toMatchObject({
+      key: 'A',
+      semitones: 2,
+      content: '{key: A}\n[A]uno [D]dos [E]tres',
+    });
+  });
+
+  it('takes the shorter way to a key and spells it as the reader does (flats in F)', async () => {
+    expect(await answerOf({ transpose: 'F' }, GCD)).toMatchObject({
+      key: 'F',
+      semitones: -2,
+      content: '{key: F}\n[F]uno [Bb]dos [C]tres',
+    });
+  });
+
+  it('gives the same chords as the song page for the same shift', async () => {
+    const content = '[G]a [A7/C7]b [B♭]c [D/F#]d [N.C.]e [Chorus]';
+    const answer = await answerOf({ transpose: 3 }, songIn(content));
+    expect(answer.content).toBe(transposeChordPro(content, 3, { key: 'G' }));
+  });
+
+  it('transposes chords written above the lyrics, also in "text"', async () => {
+    const songs = songIn('G     C\nAgua de luz');
+    expect((await answerOf({ transpose: 'A', format: 'text' }, songs)).content).toBe('A     D\nAgua de luz');
+  });
+
+  it.each([
+    ['a minor key', 'Em', 'Am', '[Am]a', 5],
+    ['a key with sharps and flats', 'Bb', 'C#', '[Eb]a', 3],
+  ])('moves from %s', async (_name, key, transpose, content, semitones) => {
+    const chord = key === 'Em' ? '[Em]a' : '[C]a';
+    expect(await answerOf({ transpose }, songIn(chord, key))).toMatchObject({ content, semitones });
+  });
+
+  it('reads the key from the {key:} directive when the version has none stored', async () => {
+    expect(await answerOf({ transpose: 'A' }, songIn('{key: G}\n[G]a', null))).toMatchObject({
+      key: 'A',
+      content: '{key: A}\n[A]a',
+    });
+  });
+
+  it.each([
+    ['without a key', null, '[G]a', 'A', /no key.*semitones/],
+    ['whose key it cannot read', 'Do mayor', '[G]a', 'A', /no key.*semitones/],
+    ['in a minor key, to a major one', 'Em', '[Em]a', 'A', /minor.*Am/],
+    ['in a major key, to a minor one', 'G', '[G]a', 'Am', /major.*A\b/],
+  ])('refuses a target key for a version %s', async (_name, key, content, transpose, why) => {
+    const { isError, text } = await ask({ transpose }, songIn(content, key));
+    expect(isError).toBe(true);
+    expect(text).toMatch(/^invalid input: /);
+    expect(text).toMatch(why);
+  });
+
+  it('still moves a version without a key by semitones', async () => {
+    expect(await answerOf({ transpose: -2 }, songIn('[G]a', null))).toMatchObject({ key: null, content: '[F]a' });
+  });
+
+  it('leaves a version without chords as it is', async () => {
+    expect(await answerOf({ transpose: 'A' }, songIn('Agua de luz', null))).toMatchObject({
+      hasChords: false,
+      semitones: 0,
+      content: 'Agua de luz',
+    });
+  });
+
+  it.each([['H'], ['A major'], [12], [-12], [1.5]])('refuses transpose %s', async (transpose) => {
+    const { isError, text } = await ask({ transpose }, GCD);
+    expect(isError).toBe(true);
+    expect(text).toMatch(/Input validation error.*transpose/s);
   });
 });
