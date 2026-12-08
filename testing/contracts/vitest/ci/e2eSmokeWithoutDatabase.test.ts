@@ -53,11 +53,13 @@ describe('both smoke runs count (#898)', () => {
   });
 
   it('fails the job when either run fails', () => {
-    expect(smokeRuns()).toHaveLength(2);
-    for (const step of smokeRuns()) {
-      expect(step['continue-on-error'], step.name).toBeUndefined();
-      expect(step.run, step.name).not.toContain('||');
-    }
+    // The exact commands: nothing that drops tests (--grep-invert) or hides the exit code (|| true, ; true).
+    expect(smokeRuns().map((step) => step.run)).toEqual([
+      'npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed',
+      'npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed',
+    ]);
+    expect(runOf('desktop')?.if, 'the desktop run has no condition').toBeUndefined();
+    for (const step of smokeRuns()) expect(step['continue-on-error'], step.name).toBeUndefined();
   });
 });
 
