@@ -1,0 +1,88 @@
+-- Story 3.6.14 (#912): delete a user account, by an admin or by the member.
+--
+-- 1. A request blocks the account at once (a suspension, Story 3.6.3) and sets a date 14 days ahead.
+-- 2. Until that date an admin can undo it.
+-- 3. After that date the server removes the person's files and then calls fn_finish_account_deletion, which does
+--    everything in the database in one transaction.
+
+CREATE TABLE public.account_deletions (
+  user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  -- The member, or the admin who deletes the member. That admin gets the public playlists.
+  requested_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  -- Kept apart from requested_by, which becomes NULL when that admin is deleted.
+  by_member boolean NOT NULL,
+  requested_at timestamptz NOT NULL DEFAULT now(),
+  delete_after timestamptz NOT NULL DEFAULT now() + interval '14 days',
+  -- An account that was suspended before the request stays suspended after an undo.
+  was_suspended boolean NOT NULL,
+  -- Set when the server starts to remove the files. From then on there is no undo.
+  started_at timestamptz
+);
+
+CREATE INDEX account_deletions_requested_by_idx ON public.account_deletions (requested_by);
+
+ALTER TABLE public.account_deletions ENABLE ROW LEVEL SECURITY;
+
+-- Written by the functions below only.
+REVOKE ALL ON TABLE public.account_deletions FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON TABLE public.account_deletions TO authenticated, service_role;
+
+CREATE POLICY "Admins can read account deletions" ON public.account_deletions
+  FOR SELECT TO authenticated USING ((SELECT public.fn_is_admin()));
+
+SELECT public.fn_suspension_write_guard_policies('public.account_deletions');
+
+-- Ask for a deletion. p_confirm_email is what the person typed: it must be the address of the account.
+CREATE FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text)
+RETURNS timestamptz
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_caller uuid := auth.uid();
+  v_profile public.profiles%ROWTYPE;
+  v_delete_after timestamptz;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF v_caller IS NULL OR public.fn_is_suspended()
+    OR NOT (coalesce(p_target = v_caller, false) OR public.fn_is_admin())
+  THEN
+    RAISE EXCEPTION 'You cannot delete this account' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  -- Same lock as a role change and a suspension, taken before any row lock.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_profile FROM public.profiles p WHERE p.id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'User not found' USING ERRCODE = 'P0002', HINT = 'not_found';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = p_target) THEN
+    RAISE EXCEPTION 'This account is already being deleted' USING ERRCODE = 'P0001', HINT = 'already_requested';
+  END IF;
+  IF lower(btrim(coalesce(p_confirm_email, ''))) <> lower(btrim(v_profile.email)) THEN
+    RAISE EXCEPTION 'The typed address is not the address of this account'
+      USING ERRCODE = 'P0001', HINT = 'confirmation';
+  END IF;
+
+  IF v_profile.status <> 'suspended' THEN
+    -- trg_guard_last_active_admin refuses the last active admin (hint last_admin).
+    UPDATE public.profiles
+       SET status = 'suspended', suspended_at = now(), suspended_by = v_caller, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.account_deletions (user_id, requested_by, by_member, was_suspended)
+  VALUES (p_target, v_caller, p_target = v_caller, v_profile.status = 'suspended')
+  RETURNING delete_after INTO v_delete_after;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (v_caller, p_target, 'account_deletion_requested');
+
+  RETURN v_delete_after;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_request_account_deletion(uuid, text) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.fn_request_account_deletion(uuid, text) TO authenticated;

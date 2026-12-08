@@ -2465,6 +2465,62 @@ REVOKE ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) FROM PUB
 GRANT ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_request_account_deletion(uuid, text)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) RETURNS timestamp with time zone
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_caller uuid := auth.uid();
+  v_profile public.profiles%ROWTYPE;
+  v_delete_after timestamptz;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF v_caller IS NULL OR public.fn_is_suspended()
+    OR NOT (coalesce(p_target = v_caller, false) OR public.fn_is_admin())
+  THEN
+    RAISE EXCEPTION 'You cannot delete this account' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  -- Same lock as a role change and a suspension, taken before any row lock.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_profile FROM public.profiles p WHERE p.id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'User not found' USING ERRCODE = 'P0002', HINT = 'not_found';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = p_target) THEN
+    RAISE EXCEPTION 'This account is already being deleted' USING ERRCODE = 'P0001', HINT = 'already_requested';
+  END IF;
+  IF lower(btrim(coalesce(p_confirm_email, ''))) <> lower(btrim(v_profile.email)) THEN
+    RAISE EXCEPTION 'The typed address is not the address of this account'
+      USING ERRCODE = 'P0001', HINT = 'confirmation';
+  END IF;
+
+  IF v_profile.status <> 'suspended' THEN
+    -- trg_guard_last_active_admin refuses the last active admin (hint last_admin).
+    UPDATE public.profiles
+       SET status = 'suspended', suspended_at = now(), suspended_by = v_caller, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.account_deletions (user_id, requested_by, by_member, was_suspended)
+  VALUES (p_target, v_caller, p_target = v_caller, v_profile.status = 'suspended')
+  RETURNING delete_after INTO v_delete_after;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (v_caller, p_target, 'account_deletion_requested');
+
+  RETURN v_delete_after;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_require_active_account(uuid)
 -- -----------------------------------------------------------------------------
 
@@ -3285,6 +3341,44 @@ $$;
 REVOKE ALL ON FUNCTION public.search_users_for_sharing(search_term text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.search_users_for_sharing(search_term text) TO authenticated;
 GRANT ALL ON FUNCTION public.search_users_for_sharing(search_term text) TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Table public.account_deletions
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.account_deletions (
+    user_id uuid NOT NULL,
+    requested_by uuid,
+    by_member boolean NOT NULL,
+    requested_at timestamp with time zone DEFAULT now() NOT NULL,
+    delete_after timestamp with time zone DEFAULT (now() + '14 days'::interval) NOT NULL,
+    was_suspended boolean NOT NULL,
+    started_at timestamp with time zone
+);
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_pkey PRIMARY KEY (user_id);
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+CREATE INDEX account_deletions_requested_by_idx ON public.account_deletions USING btree (requested_by);
+
+ALTER TABLE public.account_deletions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Admins can read account deletions" ON public.account_deletions FOR SELECT TO authenticated USING (( SELECT public.fn_is_admin() AS fn_is_admin));
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.account_deletions AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.account_deletions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.account_deletions AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+GRANT SELECT ON TABLE public.account_deletions TO authenticated;
+GRANT SELECT ON TABLE public.account_deletions TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Table public.admin_audit_log
