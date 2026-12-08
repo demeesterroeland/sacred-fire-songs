@@ -1,6 +1,7 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { addressBucket } from './clientAddress';
+import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
 import {
@@ -163,8 +164,9 @@ export async function authenticateMcpRequest(
   let supabase: SupabaseClient;
   try {
     supabase = deps.createTokenClient(jwt);
-  } catch {
-    // The original error is dropped on purpose: it could quote the JWT.
+  } catch (error) {
+    // Only the name: the message could quote the JWT, so it is neither logged nor passed on.
+    console.error('[mcp] session client failed', errorName(error));
     throw new McpAuthError(503, 'not_configured', 'the database connection is not configured on this server');
   }
   return { kind: 'token', tokenId: token.tokenId, ownerId: token.ownerId, scopes, supabase };
