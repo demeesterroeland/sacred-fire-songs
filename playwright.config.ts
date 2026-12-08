@@ -54,8 +54,8 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: './testing/e2e',
   outputDir: 'reports/playwright/artifacts',
+  // Also returns the clean-up after the run. Not `globalTeardown` here: that runs after a refused setup too (#877).
   globalSetup: './testing/e2e/global-setup.ts',
-  globalTeardown: './testing/e2e/global-teardown.ts',
   // Per-file parallelism; auth setup runs first via project dependency.
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
