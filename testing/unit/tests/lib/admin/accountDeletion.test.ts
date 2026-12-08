@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  accountDeletionEnabled,
   accountDeletionErrorKey,
   cancelAccountDeletion,
-  isSchedulerRequest,
   requestAccountDeletion,
   runDueAccountDeletions,
   type AccountDeletionDeps,
 } from '@/lib/admin/accountDeletion';
+import { accountDeletionEnabled, isSchedulerRequest } from '@/lib/admin/scheduler';
 import { SUSPENDED_BAN_DURATION } from '@/lib/admin/userSuspension';
 import en from '@/messages/en';
 
