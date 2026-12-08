@@ -241,6 +241,6 @@ it('has a text for every error code', () => {
   for (const code of [
     'not_allowed', 'not_configured', 'not_found', 'already_requested', 'not_requested', 'confirmation', 'last_admin', 'started', 'failed',
   ] as const) {
-    expect(en[accountDeletionErrorKey(code)]).toBeTruthy();
+    expect(en[accountDeletionErrorKey(code)], code).toMatch(/\w+\.$/);
   }
 });

@@ -24,7 +24,7 @@ const pages = import.meta.glob<PageModule>('/app/auth/keep-account/page.tsx');
 
 async function loadPage(): Promise<PageModule> {
   const load = pages['/app/auth/keep-account/page.tsx'];
-  expect(load, 'the page /auth/keep-account').toBeDefined();
+  expect(load, 'the page /auth/keep-account').toBeTypeOf('function');
   return load();
 }
 

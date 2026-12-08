@@ -28,22 +28,24 @@ describe('createAdminClient', () => {
     expect(createAdminClient({ NODE_ENV: 'development', NEXT_PUBLIC_SUPABASE_URL_DEV: 'http://127.0.0.1:54321', SUPABASE_SECRET_KEY: 'k' })).not.toBeNull();
   });
 
-  it('is imported only by the share e-mail, the singer invitation, the user suspension, the admin user server actions and the admin user page', () => {
+  it('is imported only by the share e-mail, the singer invitation, the user suspension and deletion, the admin user server actions and the admin user page', () => {
     // The secret key bypasses row-level security: every new caller needs a review.
     const importers = ['app', 'components', 'hooks', 'context', 'lib']
       .flatMap((d) => sourceFiles(join(root, d)))
       .filter((f) => /from\s+['"](@\/lib\/supabase\/admin|\.{1,2}\/(supabase\/)?admin)['"]/.test(readFileSync(f, 'utf8')))
       .map((f) => relative(root, f));
     expect(importers).toEqual([
+      'app/actions/accountDeletion.ts',
       'app/actions/userSuspension.ts',
       'app/admin/users/[id]/page.tsx',
+      'app/api/cron/account-deletions/route.ts',
       'app/auth/update-password/submit/route.ts',
       'lib/actions/adminUsers.ts',
       'lib/actions/notifications.ts',
       'lib/actions/singerAttribution.ts',
       'lib/mcp/auth.ts',
     ]);
-    const notServerActionModules = ['lib/mcp/auth.ts', 'app/admin/users/[id]/page.tsx', 'app/auth/update-password/submit/route.ts'];
+    const notServerActionModules = ['lib/mcp/auth.ts', 'app/admin/users/[id]/page.tsx', 'app/api/cron/account-deletions/route.ts', 'app/auth/update-password/submit/route.ts'];
     for (const f of importers.filter((f) => !notServerActionModules.includes(f))) {
       expect(readFileSync(join(root, f), 'utf8'), f).toMatch(/^'use server';/);
     }

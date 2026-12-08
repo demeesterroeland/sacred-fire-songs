@@ -104,7 +104,8 @@ describe('e-mail about the deletion of an account', () => {
       mocks.send.mockClear();
       mocks.request.mockResolvedValue({ ok: true, deleteAfter: '2026-12-23T10:00:00Z' });
       const [second] = await mailsAfterRequest(ME);
-      expect(first?.text.match(LINK)?.[2]).toBeTruthy();
+      expect(first?.text).toMatch(LINK);
+      expect(second?.text).toMatch(LINK);
       expect(second?.text.match(LINK)?.[2]).not.toBe(first?.text.match(LINK)?.[2]);
     });
 
