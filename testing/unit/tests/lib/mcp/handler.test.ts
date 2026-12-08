@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { McpCaller } from '@/lib/mcp/auth';
-import { McpAuthError } from '@/lib/mcp/errors';
+import { McpAuthError, toolInvalidInput, toolNotFound } from '@/lib/mcp/errors';
 import { handleMcpRequest, type McpHandlerDeps } from '@/lib/mcp/handler';
 import { lookupUnavailable } from '@/lib/mcp/lookupGate';
 import type { PatScope } from '@/lib/mcp/scopes';
@@ -161,5 +161,56 @@ describe('a request that is refused before any tool', () => {
     } finally {
       log.mockRestore();
     }
+  });
+});
+
+describe('a tool that fails', () => {
+  const failing = (error: unknown) =>
+    handlerFor(anonymous, { tools: [{ ...TOOLS[0], run: async () => Promise.reject(error) }] });
+  const callFailing = async (error: unknown) => {
+    const client = await connectMcpClient(failing(error));
+    return client.callTool({ name: 'read_songs', arguments: {} });
+  };
+
+  it.each([
+    ['not found', toolNotFound('song'), 'not found: song', 'not_found'],
+    ['invalid input', toolInvalidInput('unknown cursor'), 'invalid input: unknown cursor', 'invalid_input'],
+    [
+      'rate limited',
+      new McpAuthError(429, 'rate_limited', 'rate limited: retry after 3 seconds', { retryAfterSeconds: 3 }),
+      'rate limited: retry after 3 seconds',
+      'rate_limited',
+    ],
+  ])('tells the client: %s', async (_name, error, text, code) => {
+    expect(await callFailing(error)).toMatchObject({
+      isError: true,
+      content: [{ type: 'text', text }],
+      structuredContent: { error: { code } },
+    });
+  });
+
+  it.each([
+    ['an exception', new TypeError('invalid session eyJhbGciOi.eyJzdWIi.sig'), ['TypeError', undefined]],
+    ['a database error', { code: 'PGRST301', message: 'JWT eyJhbGciOi.eyJzdWIi.sig' }, ['object', 'PGRST301']],
+  ])('hides the message of %s and logs its name and code only', async (_name, error, logged) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await callFailing(error);
+      expect(result).toMatchObject({
+        isError: true,
+        content: [{ type: 'text', text: 'internal error' }],
+        structuredContent: { error: { code: 'internal' } },
+      });
+      expect(log.mock.calls).toEqual([['[mcp] tool failed', 'read_songs', ...logged]]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('names the wrong field when the input does not fit the schema', async () => {
+    const client = await connectMcpClient(handlerFor(anonymous));
+    const result = await client.callTool({ name: 'read_songs', arguments: { text: 5 } });
+    expect(result.isError).toBe(true);
+    expect((result.content as { text: string }[])[0].text).toMatch(/Input validation error.*text/s);
   });
 });
