@@ -9,6 +9,8 @@ import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
 import { MCP_RESOURCES } from './resources';
 import type { McpResource } from './resources/resource';
+import { MCP_PROMPTS } from './prompts';
+import type { McpPrompt } from './prompts/prompt';
 import { requireScope, type PatScope } from './scopes';
 import { createMcpServer } from './server';
 import { MCP_TOOLS } from './tools';
@@ -23,6 +25,7 @@ export type McpHandlerDeps = {
   authenticate(request: Request): Promise<McpCaller>;
   tools: readonly McpTool[];
   resources?: readonly McpResource[];
+  prompts?: readonly McpPrompt[];
   /** Origin of `SITE_URL`, or null when it is not set. */
   siteOrigin?: string | null;
   /** Spreads the retries of refused clients; `Math.random` unless a test fixes it. */
@@ -34,6 +37,7 @@ export const defaultMcpHandlerDeps = (): McpHandlerDeps => ({
   authenticate: (request) => authenticateMcpRequest(request),
   tools: MCP_TOOLS,
   resources: MCP_RESOURCES,
+  prompts: MCP_PROMPTS,
   siteOrigin: configuredOrigin(process.env.SITE_URL),
 });
 
@@ -48,10 +52,11 @@ function isForeignOrigin(request: Request, siteOrigin: string | null | undefined
   return !URL.canParse(origin) || new URL(origin).host !== request.headers.get('host');
 }
 
-/** The scope of the tool or resource a message asks for, or undefined when it asks for none. */
+/** The scope of the tool, resource or prompt a message asks for, or undefined when it asks for none. */
 function scopeAskedBy(message: unknown, deps: McpHandlerDeps): PatScope | undefined {
   const { method, params } = (message ?? {}) as { method?: unknown; params?: { name?: unknown; uri?: unknown } };
   if (method === 'tools/call') return deps.tools.find(({ name }) => name === params?.name)?.scope;
+  if (method === 'prompts/get') return deps.prompts?.find(({ name }) => name === params?.name)?.scope;
   if (method === 'resources/read') {
     const uri = params?.uri;
     if (typeof uri !== 'string') return undefined;
@@ -125,7 +130,7 @@ async function answer(request: Request, deps: McpHandlerDeps): Promise<Response>
   const refusal = refuseOutsideScopes(message, caller, deps);
   if (refusal) return refusal;
 
-  const server = createMcpServer(caller, deps.tools, deps.resources);
+  const server = createMcpServer(caller, deps.tools, deps.resources, deps.prompts);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

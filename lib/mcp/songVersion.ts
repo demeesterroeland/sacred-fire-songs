@@ -5,6 +5,8 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { songByIdQuery } from '@/lib/songs/songSelect';
+import type { SongTranslation } from '@/lib/songs/translations';
+import type { VersionSourceRow } from '@/lib/songs/versionSources';
 import { firstVersion, sortVersions } from '@/lib/songs/versionOrder';
 import { toolNotFound } from './errors';
 
@@ -17,12 +19,18 @@ export type McpVersionRow = {
   key: string | null;
   capo: number | null;
   tuning: string | null;
+  song_note?: string | null;
+  song_version_sources?: VersionSourceRow[] | null;
 };
 
 /** The part of `SONG_SELECT` read here. */
 export type McpSongRow = {
   title: string;
+  original_author?: string | null;
+  authors?: string[] | null;
   song_versions: McpVersionRow[];
+  song_translations?: SongTranslation[] | null;
+  song_category_map?: { categories: { name: string; parent: { name: string } | null } | null }[] | null;
 };
 
 /**
