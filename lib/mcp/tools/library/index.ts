@@ -1,0 +1,6 @@
+import type { McpTool } from '../tool';
+import { getPlaylist } from './getPlaylist';
+import { listPlaylists } from './listPlaylists';
+
+/** Tier 2, "my library" (Story 8.1.7, #713). None of these tools deletes a playlist. */
+export const LIBRARY_TOOLS: readonly McpTool[] = [listPlaylists, getPlaylist];
