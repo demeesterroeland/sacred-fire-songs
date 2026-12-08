@@ -267,6 +267,21 @@ describe('get_song_version with a capo', () => {
     expect(answer).toMatchObject({ content: '{capo: 4}\n[F]uno', capo: 4, key: 'F' });
   });
 
+  it.each([[0], [null]])('takes the capo from the {capo:} directive when the stored one is %s', async (stored) => {
+    const songs = songWithCapo(stored, '{capo: 2}\n[G]uno [C]dos [D]tres');
+    expect(await answerOf({}, songs)).toMatchObject({ capo: 2, semitones: 0 });
+    expect(await answerOf({ capo: 0 }, songs)).toMatchObject({
+      capo: 0,
+      semitones: 2,
+      content: '{capo: 0}\n[A]uno [D]dos [E]tres',
+    });
+    expect(await answerOf({ transpose: 'A' }, songs)).toMatchObject({ capo: 2, key: 'G', semitones: 0 });
+  });
+
+  it('reads no capo from a {capo:} directive that names no fret', async () => {
+    expect(await answerOf({}, songWithCapo(null, '{capo: none}\n[G]uno'))).toMatchObject({ capo: 0 });
+  });
+
   it('leaves the capo of a version without chords', async () => {
     expect(await answerOf({ capo: 3 }, songWithCapo(null, 'Agua de luz'))).toMatchObject({ capo: 0, semitones: 0 });
   });
