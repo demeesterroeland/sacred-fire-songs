@@ -5,6 +5,7 @@
 - [x] Migration `20261208030000_delete_accounts.sql`: request, undo, start and finish of a deletion
 - [x] Removal of all files of one user (from #753), daily run endpoint, server actions
 - [x] Panel, badge and history on the admin pages; *Delete My Account* in Settings, Security
+- [x] E-mail to the person with the date and how to stop it (asked by the owner)
 - [x] Texts and privacy page in 8 languages
 - [x] BDD, pgTAP, Vitest, design doc, manuals, README
 - [ ] Review, owner check and merge
