@@ -6,8 +6,8 @@ import type { User } from '@supabase/supabase-js';
 import { DICTIONARIES, interpolate } from '@/lib/i18n';
 import { authNoticeKey } from '@/lib/auth/notice';
 
-const replace = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
+const leave = vi.fn();
+vi.mock('@/lib/auth/hardNavigate', () => ({ hardNavigate: (href: string) => leave(href) }));
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({
     locale: 'en',
@@ -31,7 +31,8 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe('deleting your own account', () => {
-  it('asks for the e-mail address, then goes to sign-in with a notice', async () => {
+  // A full page load: nothing of the account stays in the memory of the browser tab.
+  it('asks for the e-mail address, then loads the sign-in page with a notice', async () => {
     request.mockResolvedValue({ ok: true, deleteAfter: '2026-12-22T10:00:00Z' });
     show(true);
     fireEvent.click(screen.getByTestId('delete-own-account'));
@@ -43,10 +44,10 @@ describe('deleting your own account', () => {
 
     fireEvent.change(screen.getByLabelText('Type mia@sfs.example to confirm'), { target: { value: 'mia@sfs.example' } });
     fireEvent.click(screen.getByTestId('delete-account-confirm'));
-    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    await waitFor(() => expect(leave).toHaveBeenCalledOnce());
     expect(request).toHaveBeenCalledExactlyOnceWith('u1', 'mia@sfs.example');
 
-    const target = new URL(replace.mock.calls[0][0], 'https://songs.example.org');
+    const target = new URL(leave.mock.calls[0][0], 'https://songs.example.org');
     expect(target.pathname).toBe('/auth/login');
     expect(authNoticeKey(target.searchParams.get('message'))).toBe('auth.notice.accountDeletion');
   });
