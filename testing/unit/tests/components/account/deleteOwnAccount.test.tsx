@@ -37,7 +37,7 @@ describe('deleting your own account', () => {
     show(true);
     fireEvent.click(screen.getByTestId('delete-own-account'));
     const dialog = await screen.findByRole('dialog');
-    expect(dialog.textContent).toContain('Until then, you can undo it with the button in the e-mail you get, or ask an admin.');
+    expect(dialog.textContent).toContain('Until then, an admin can undo it. If this server sends e-mail, you also get a button to undo it yourself.');
     expect(dialog.textContent).toContain('without your name');
     expect(dialog.textContent).toContain('the recordings you uploaded are deleted');
     expect(request).not.toHaveBeenCalled();
