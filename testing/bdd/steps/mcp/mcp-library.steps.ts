@@ -323,3 +323,34 @@ When('the client reorders {string} as {string}', async function (this: object, n
   const s = st(this);
   await change(s, 'reorder_playlist', name, songIds(s, titles));
 });
+
+// ---- favourites -----------------------------------------------------------------------------------------------------
+
+const setFavorite = (s: LibraryState, title: string, favorite: boolean) =>
+  call(s, 'set_favorite', { song_id: s.songs.get(title), favorite });
+
+When('the client marks {string} as a favourite', async function (this: object, title: string) {
+  await setFavorite(st(this), title, true);
+});
+
+When('the client unmarks {string} as a favourite', async function (this: object, title: string) {
+  await setFavorite(st(this), title, false);
+});
+
+When('the client lists the favourites', async function (this: object) {
+  await call(st(this), 'list_favorites');
+});
+
+Then('the favourites are {string}', function (this: object, titles: string) {
+  assert.deepEqual(data<{ items: { title: string }[] }>(st(this)).items.map((item) => item.title), names(titles));
+});
+
+Then('the answer links to my favourites', async function (this: object) {
+  const s = st(this);
+  const rows = await db<{ id: string }>(`SELECT id FROM public.playlists WHERE owner_id = $1 AND title = 'My Favorites'`, [
+    s.me,
+  ]);
+  assert.equal(rows.length, 1);
+  const { url } = data<OpenPlaylist>(s).playlist;
+  assert.ok(url.endsWith(`/library/playlists/${rows[0].id}`), url);
+});

@@ -118,3 +118,19 @@ Feature: An AI assistant reads and builds my playlists and favourites
     When the client reorders "Saturday circle" as "Agua, Fuego"
     Then the tool answers "invalid input: song_ids must list every song of the playlist exactly once"
     And "Saturday circle" still holds "Tierra, Agua, Fuego"
+
+  @seed @mcp-library
+  Scenario: A client marks and reads favourites
+    Given a library member whose client has the scopes "library:read,library:write"
+    And the songs "Agua, Fuego" exist
+    When the client lists the favourites
+    Then the favourites are ""
+    When the client marks "Agua" as a favourite
+    And the client marks "Fuego" as a favourite
+    And the client marks "Agua" as a favourite
+    Then the answer links to my favourites
+    When the client lists the favourites
+    Then the favourites are "Agua, Fuego"
+    When the client unmarks "Agua" as a favourite
+    And the client lists the favourites
+    Then the favourites are "Fuego"
