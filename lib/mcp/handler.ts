@@ -51,6 +51,8 @@ export async function handleMcpRequest(
   deps: McpHandlerDeps = defaultMcpHandlerDeps()
 ): Promise<Response> {
   if (!deps.enabled) return new Response(null, { status: 404 });
+  // Stateless: no stream to open with GET and no session to end with DELETE.
+  if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   try {
     return await answer(request, deps);
   } catch (error) {
