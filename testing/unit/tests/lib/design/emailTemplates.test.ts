@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_COLORS } from '@/lib/design/emailTokens';
 import { contrastRatio, parseCssBlock } from '@/lib/design/tokens';
-import { AUTH_EMAIL_TEMPLATES, configContentPath, RECORDING_SHARED_REFERENCE, SINGER_INVITE_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
+import { ACCOUNT_DELETION_REFERENCES, AUTH_EMAIL_TEMPLATES, configContentPath, RECORDING_SHARED_REFERENCE, SINGER_INVITE_REFERENCE, renderTemplate } from '@/lib/notifications/emailTemplates';
+import { buildAccountDeletionEmail } from '@/lib/notifications/accountDeletionEmail';
 import { buildRecordingSharedEmail } from '@/lib/notifications/email';
 import { buildSingerInviteEmail } from '@/lib/notifications/singerInviteEmail';
 import { SUPPORTED_LOCALES } from '@/lib/i18n';
@@ -28,6 +29,13 @@ const allMails: Array<{ name: string; html: string }> = [
   { name: 'recording-shared.html', html: read('docs/design/emails/recording-shared.html') },
   { name: 'singer-invite.html', html: read('docs/design/emails/singer-invite.html') },
   { name: 'buildSingerInviteEmail', html: buildSingerInviteEmail({ ownerName: 'Bart', songTitle: 'Song', signUpLink: 'https://x.example/auth/sign-up' }, 'en').html },
+  ...['https://x.example/auth/keep-account?account=a&token=b', null].map((keepLink) => ({
+    name: `buildAccountDeletionEmail ${keepLink ? 'with' : 'without'} button`,
+    html: buildAccountDeletionEmail(
+      { byMember: !!keepLink, deleteAfter: '2026-12-22T10:00:00Z', operator: { name: 'Circle', email: 'help@example.org' }, keepLink },
+      'en',
+    ).html,
+  })),
   {
     name: 'buildRecordingSharedEmail',
     html: buildRecordingSharedEmail(
@@ -94,6 +102,15 @@ describe('every e-mail follows the shared UX v3 layout', () => {
     }
     expect(read('docs/design/emails/recording-shared.html')).toBe(RECORDING_SHARED_REFERENCE);
     expect(read('docs/design/emails/singer-invite.html')).toBe(SINGER_INVITE_REFERENCE);
+  });
+
+  it('has a reference of the e-mail about the deletion of an account, with the button and without', () => {
+    for (const [file, hasButton] of [['account-deletion.html', true], ['account-deletion-by-admin.html', false]] as const) {
+      expect(existsSync(join(root, 'docs/design/emails', file)), file).toBe(true);
+      const html = read(`docs/design/emails/${file}`);
+      expect(html).toBe(ACCOUNT_DELETION_REFERENCES[file]);
+      expect(button(html).includes('href="{{ keepLink }}"')).toBe(hasButton);
+    }
   });
 });
 
