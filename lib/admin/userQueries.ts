@@ -95,14 +95,17 @@ export async function fetchAdminUsersList(
     return [];
   }
 
-  const [songs, versions, playlists] = await Promise.all([
+  const [songs, versions, playlists, deletions] = await Promise.all([
     supabase.from('compositions').select('owner_id'),
     supabase.from('song_versions').select('contributor_id'),
     supabase.from('playlists').select('owner_id, is_public'),
+    supabase.from('account_deletions').select('user_id'),
   ]);
   logQueryError('fetchAdminUsersList:compositions', songs.error);
   logQueryError('fetchAdminUsersList:song_versions', versions.error);
   logQueryError('fetchAdminUsersList:playlists', playlists.error);
+  logQueryError('fetchAdminUsersList:account_deletions', deletions.error);
+  const beingDeleted = new Set(((deletions.data ?? []) as { user_id: string }[]).map((row) => row.user_id));
 
   type OwnerRow = { owner_id: string | null };
   type ContributorRow = { contributor_id: string | null };
@@ -128,6 +131,7 @@ export async function fetchAdminUsersList(
     versions_count: versionsCount.get(p.id) ?? 0,
     playlists_count: playlistsCount.get(p.id) ?? 0,
     public_playlists_count: publicPlaylistsCount.get(p.id) ?? 0,
+    deletion_planned: beingDeleted.has(p.id),
   }));
 }
 
@@ -153,7 +157,7 @@ export async function fetchAdminUserDetails(
     return null;
   }
 
-  const [songsResult, versionsResult, playlistsResult] = await Promise.all([
+  const [songsResult, versionsResult, playlistsResult, deletionResult] = await Promise.all([
     supabase
       .from('compositions')
       .select('id, title, original_author, created_at')
@@ -169,10 +173,13 @@ export async function fetchAdminUserDetails(
       .select('id, title, is_public, created_at')
       .eq('owner_id', userId)
       .order('created_at', { ascending: false }),
+    supabase.from('account_deletions').select('delete_after, started_at').eq('user_id', userId).maybeSingle(),
   ]);
   logQueryError('fetchAdminUserDetails:compositions', songsResult.error);
   logQueryError('fetchAdminUserDetails:song_versions', versionsResult.error);
   logQueryError('fetchAdminUserDetails:playlists', playlistsResult.error);
+  logQueryError('fetchAdminUserDetails:account_deletions', deletionResult.error);
+  const deletion = deletionResult.data as { delete_after: string; started_at: string | null } | null;
 
   type SongRow = { id: string; title: string; original_author: string | null; created_at: string };
   type VersionRow = {
@@ -213,6 +220,7 @@ export async function fetchAdminUserDetails(
     status: statusOf(p),
     suspended_at: p.suspended_at ?? null,
     suspension_reason: p.suspension_reason ?? null,
+    deletion: deletion && { delete_after: deletion.delete_after, started: deletion.started_at !== null },
     full_name: p.full_name,
     avatar_url: p.avatar_url,
     created_at: p.created_at,
