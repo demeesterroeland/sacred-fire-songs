@@ -125,3 +125,54 @@ Then('it will be deleted in {int} days', async function (this: SongBddWorld, day
 Then('the request is refused with {string}', function (this: SongBddWorld, hint: string) {
   assert.equal(state(this).hint, hint);
 });
+
+// ── Undo ──
+
+Given('the member was suspended for {string}', async function (this: SongBddWorld, reason: string) {
+  await callAs(this, 'admin', 'SELECT public.fn_admin_set_user_suspension($1, true, $2)', [
+    await idOf(this, 'member'),
+    reason,
+  ]);
+  assert.equal(state(this).hint, null);
+});
+
+Given('the server has started to delete the member', async function (this: SongBddWorld) {
+  await asOwner('UPDATE public.account_deletions SET started_at = now() WHERE user_id = $1', [await idOf(this, 'member')]);
+});
+
+When(/^the (admin|gatekeeper) undoes the deletion of the member$/, async function (this: SongBddWorld, who: Account) {
+  await callAs(this, who, 'SELECT public.fn_cancel_account_deletion($1)', [await idOf(this, 'member')]);
+});
+
+When('the admin reactivates the member instead', async function (this: SongBddWorld) {
+  await callAs(this, 'admin', 'SELECT public.fn_admin_set_user_suspension($1, false)', [await idOf(this, 'member')]);
+});
+
+async function suspensionOfMember(world: SongBddWorld) {
+  const [row] = await asOwner('SELECT status, suspended_at, suspended_by, suspension_reason FROM public.profiles WHERE id = $1', [
+    await idOf(world, 'member'),
+  ]);
+  return row;
+}
+
+Then('the account of the member is active again', async function (this: SongBddWorld) {
+  assert.equal(state(this).hint, null);
+  assert.deepEqual(await suspensionOfMember(this), {
+    status: 'active',
+    suspended_at: null,
+    suspended_by: null,
+    suspension_reason: null,
+  });
+});
+
+Then('the member is suspended for {string}', async function (this: SongBddWorld, reason: string) {
+  assert.equal(state(this).hint, null);
+  const row = await suspensionOfMember(this);
+  assert.equal(row.status, 'suspended');
+  assert.equal(row.suspension_reason, reason);
+});
+
+Then('no deletion is planned for the member', async function (this: SongBddWorld) {
+  const rows = await asOwner('SELECT 1 FROM public.account_deletions WHERE user_id = $1', [await idOf(this, 'member')]);
+  assert.equal(rows.length, 0);
+});

@@ -55,3 +55,39 @@ Feature: Delete a user account
       When the admin asks to delete the account of the member
       Then the request is refused with "already_requested"
       And it will be deleted in 9 days
+
+  Rule: Until the date an admin can undo it
+
+    @seed
+    Scenario: An admin undoes the deletion
+      Given the member asked 5 days ago to delete the account of the member
+      When the admin undoes the deletion of the member
+      Then the account of the member is active again
+      And no deletion is planned for the member
+
+    @seed
+    Scenario: An account that was suspended before stays suspended
+      Given the member was suspended for "Spam"
+      And the admin asked 5 days ago to delete the account of the member
+      When the admin undoes the deletion of the member
+      Then the member is suspended for "Spam"
+      And no deletion is planned for the member
+
+    @seed
+    Scenario: Only an admin can undo it
+      Given the admin asked 5 days ago to delete the account of the member
+      When the gatekeeper undoes the deletion of the member
+      Then the request is refused with "not_allowed"
+
+    @seed
+    Scenario: No undo once the files are being removed
+      Given the admin asked 14 days ago to delete the account of the member
+      And the server has started to delete the member
+      When the admin undoes the deletion of the member
+      Then the request is refused with "started"
+
+    @seed
+    Scenario: Reactivating is not a way around the undo
+      Given the admin asked 5 days ago to delete the account of the member
+      When the admin reactivates the member instead
+      Then the request is refused with "deletion_pending"
