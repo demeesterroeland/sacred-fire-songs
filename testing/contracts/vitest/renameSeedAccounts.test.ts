@@ -40,4 +40,9 @@ describe('rename-seed-accounts', () => {
     expect(() => assertLocalDatabase('postgresql://postgres:postgres@localhost:54322/postgres')).not.toThrow();
     expect(() => assertLocalDatabase('postgresql://u:p@db.example.org:5432/postgres')).toThrow(/local/);
   });
+
+  // #877: pg connects to the host in `?host=`, whatever stands before it.
+  it('sees the host that pg connects to, also when the address hides it in a parameter', () => {
+    expect(() => assertLocalDatabase('postgresql://u:p@127.0.0.1:5432/postgres?host=db.example.org')).toThrow(/db\.example\.org/);
+  });
 });
