@@ -70,7 +70,7 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 1. **Artifact Sync**: run `/sync-artifacts` (writes ONE new file `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md`) and `/update-doc-changelog` for every versioned `docs/**` file you changed (writes a `docs/<area>/changelog.d/<issue>-<slug>.md` fragment, no version number), and commit them on the branch *before* opening the PR. Never edit the generated `master-*.md` files or a `**Version:**` header on a work branch (§7).
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
-3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
+3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
 
 ### Unit-test coverage ratchet (#696)
