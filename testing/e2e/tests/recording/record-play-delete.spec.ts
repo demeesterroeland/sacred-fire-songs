@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { ROLES } from '../../fixtures/roles';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
-import { playingTakes, trackTakeAudio } from '../../fixtures/takeAudio';
+import { playingTakes, silentWav, trackTakeAudio } from '../../fixtures/takeAudio';
 
 /**
  * Story 4.6.1, #898: the recording journeys that also run against a deployed site, where the runner reaches only the
@@ -110,6 +110,40 @@ test('records a take, then plays, downloads and deletes it @smoke', async ({ pag
   const download = page.waitForEvent('download');
   await (await recordingAction(page, row, 'Download recording')).click();
   expect((await download).suggestedFilename()).toMatch(/\.webm$/);
+
+  await deleteTake(page, name);
+});
+
+test('a take keeps playing while the drawer is closed and reopened @smoke', async ({ page }) => {
+  await trackTakeAudio(page);
+  const song = await lastSongPath(page);
+  await page.goto(song);
+  await openPracticeRecordTab(page);
+
+  await page.getByRole('button', { name: 'Upload File' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Click to select an audio file/ }).click();
+  // A minute of silence: still playing after the steps below.
+  await (await chooser).setFiles({ name: 'silence.wav', mimeType: 'audio/wav', buffer: silentWav(60) });
+  await expect(takeName(page)).toHaveValue('silence');
+  const name = await saveTake(page, song);
+  const row = takeRow(page, name);
+
+  await row.locator('button[title="Play"]').click();
+  await expect.poll(async () => (await playingTakes(page))[0]?.position ?? 0).toBeGreaterThan(0.2);
+  const [before] = await playingTakes(page);
+
+  await closeDrawer(page);
+  await expect(page.getByTestId('practice-drawer')).toBeHidden();
+  await expect(page.getByTestId('bottom-mini-player')).toBeVisible();
+  await page.getByTestId('mini-expand-btn').click();
+  await expect(page.getByTestId('practice-drawer')).toBeVisible();
+
+  await expect(row.locator('svg.lucide-pause')).toBeVisible();
+  // The same audio element, further on: not started again.
+  await expect
+    .poll(async () => (await playingTakes(page)).find((take) => take.index === before.index)?.position ?? 0)
+    .toBeGreaterThan(before.position);
 
   await deleteTake(page, name);
 });

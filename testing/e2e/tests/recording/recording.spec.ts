@@ -391,7 +391,7 @@ test.describe('Private Rehearsal Audio Recording (Story 4.6.1)', () => {
       await expect(page.getByRole('button', { name: 'Save Recording' })).toHaveCount(0);
     });
 
-    test('Playback continues when drawer toggles @smoke', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
+    test('Playback continues when drawer toggles', { tag: '@scenario:song-mini-player-keeps-playing-while' }, async ({ page }) => {
       await trackTakeAudio(page);
       await openRecorder(page, IDS.song);
       await chooseFile(page, { name: 'silence.wav', mimeType: 'audio/wav', buffer: silentWav(60) });
