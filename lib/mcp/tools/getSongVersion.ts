@@ -2,13 +2,14 @@ import { z } from 'zod';
 import { MAX_SEMITONES, MIN_SEMITONES, TARGET_KEY } from '@/lib/reader/transpose';
 import { renderSong, SONG_FORMATS } from '../songText';
 import { readSongVersion } from '../songVersion';
+import { requireTranspose } from '../transposeAccess';
 import { defineTool } from './tool';
 
 export const getSongVersion = defineTool({
   name: 'get_song_version',
   title: 'Get lyrics and chords',
   description:
-    'Lyrics and chords of one version of a song. Without versionId it gives the first version of the song page; get_song lists the versions.',
+    'Lyrics and chords of one version of a song. Without versionId it gives the first version of the song page; get_song lists the versions. As on the song page, transpose and capo need the token of a musician, expert or admin.',
   scope: 'songs:read',
   readOnly: true,
   inputSchema: z.object({
@@ -34,8 +35,10 @@ export const getSongVersion = defineTool({
         'Fret for a capo (0 for none); leave out to keep the stored one. The chords become the shapes to play there, with the same sound.'
       ),
   }),
-  async run({ id, versionId, format, transpose, capo }, { supabase }) {
-    const { song, version } = await readSongVersion(supabase, id, versionId);
+  async run({ id, versionId, format, transpose, capo }, caller) {
+    // Before the song is read, so the refusal says nothing about it.
+    if (transpose !== undefined || capo !== undefined) await requireTranspose(caller);
+    const { song, version } = await readSongVersion(caller.supabase, id, versionId);
     const { content, ...rendered } = renderSong(version, { format, transpose, capo });
     return {
       id,
