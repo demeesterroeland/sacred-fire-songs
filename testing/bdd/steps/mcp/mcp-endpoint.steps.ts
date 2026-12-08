@@ -29,7 +29,7 @@ interface EndpointState {
   env?: Record<string, string | undefined>;
 }
 const states = new WeakMap<object, EndpointState>();
-const st = (world: object): EndpointState => {
+export const st = (world: object): EndpointState => {
   let s = states.get(world);
   if (!s) states.set(world, (s = { responses: [] }));
   return s;
@@ -44,13 +44,13 @@ const post = (body: object) =>
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...body }),
   });
 
-async function callTool(client: Client, name: string, args: Record<string, unknown>) {
+export async function callTool(client: Client, name: string, args: Record<string, unknown>) {
   const result = await client.callTool({ name, arguments: args });
   return { isError: result.isError === true, text: (result.content as { text: string }[])[0].text };
 }
 
 /** Commits: the API reads over its own connection and cannot see the scenario's rolled-back transaction. */
-async function commit(sql: string, params: unknown[]): Promise<void> {
+export async function commit(sql: string, params: unknown[]): Promise<void> {
   const db = localClient({ connectionString: process.env.DATABASE_URL ?? LOCAL_DATABASE_URL });
   await db.connect();
   try {
