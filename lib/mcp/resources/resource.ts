@@ -1,5 +1,6 @@
 import type { McpCaller } from '../auth';
 import type { PatScope } from '../scopes';
+import type { McpToolContext } from '../tools/tool';
 
 /**
  * One MCP resource template. A caller without `scope` does not see it and cannot read it. `read` follows the rules of a
@@ -15,5 +16,5 @@ export type McpResource = {
   uriTemplate: string;
   scope: PatScope;
   /** The text of the resource whose address holds these values. */
-  read(variables: Record<string, string | string[]>, caller: McpCaller): Promise<string>;
+  read(variables: Record<string, string | string[]>, caller: McpCaller, context: McpToolContext): Promise<string>;
 };

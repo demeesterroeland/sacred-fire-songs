@@ -191,7 +191,7 @@ function enableMcp(world: object): void {
   process.env.MCP_ENABLED = 'true';
 }
 
-After({ tags: '@story-8.1.4 and @seed' }, async function (this: object) {
+After({ tags: '@mcp and @seed' }, async function (this: object) {
   const s = st(this);
   for (const [name, value] of Object.entries(s.env ?? {})) {
     if (value === undefined) delete process.env[name];

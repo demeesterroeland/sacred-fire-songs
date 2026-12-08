@@ -1,8 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { McpCaller } from '@/lib/mcp/auth';
 import { handleMcpRequest, type McpHandlerDeps } from '@/lib/mcp/handler';
-import { MCP_PROMPTS } from '@/lib/mcp/prompts';
-import { MCP_RESOURCES } from '@/lib/mcp/resources';
 import { MCP_TOOLS } from '@/lib/mcp/tools';
 import { connectMcpClient } from './mcpClient';
 
@@ -44,8 +42,6 @@ export const songDeps = (
     enabled: true,
     authenticate: async () => caller,
     tools: MCP_TOOLS,
-    resources: MCP_RESOURCES,
-    prompts: MCP_PROMPTS,
     ...overrides,
   };
 };

@@ -24,6 +24,7 @@ describe('the song version resource', () => {
   it('is offered as a template and lists no songs (no bulk export)', async () => {
     const client = await connectSongClient(songs());
     expect((await client.listResourceTemplates()).resourceTemplates).toMatchObject([
+      { name: 'song' },
       { uriTemplate: 'sfs://songs/{id}/versions/{versionId}', mimeType: 'text/plain' },
     ]);
     expect((await client.listResources()).resources).toEqual([]);

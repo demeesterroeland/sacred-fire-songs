@@ -304,3 +304,32 @@ describe('suspended accounts (Story 3.6.3)', () => {
     expect(details).toMatchObject({ status: 'active', suspended_at: null, suspension_reason: null });
   });
 });
+
+describe('planned account deletions (Story 3.6.14)', () => {
+  const DELETE_AFTER = '2026-12-22T10:00:00Z';
+
+  function withDeletion(startedAt: string | null = null, overrides: Partial<FakeSupabaseState> = {}) {
+    const state = seededState(overrides);
+    state.tables.account_deletions = [{ user_id: MEMBER, delete_after: DELETE_AFTER, started_at: startedAt }];
+    return createFakeSupabase(state);
+  }
+
+  it('marks in the list which accounts are being deleted', async () => {
+    const users = await fetchAdminUsersList(withDeletion().client);
+    const byId = Object.fromEntries(users!.map((u) => [u.id, u.deletion_planned]));
+    expect(byId).toEqual({ [MEMBER]: true, [EXPERT]: false, [GATEKEEPER]: false, [ADMIN]: false });
+  });
+
+  it('gives the date in the details, and whether the deletion has started', async () => {
+    expect((await fetchAdminUserDetails(withDeletion().client, MEMBER))!.deletion).toEqual({ delete_after: DELETE_AFTER, started: false });
+    expect((await fetchAdminUserDetails(withDeletion('2026-12-22T11:00:00Z').client, MEMBER))!.deletion).toEqual({ delete_after: DELETE_AFTER, started: true });
+    expect((await fetchAdminUserDetails(withDeletion().client, EXPERT))!.deletion).toBeNull();
+  });
+
+  it('still lists the users when the planned deletions cannot be read', async () => {
+    const fake = withDeletion(null, { failingTables: ['account_deletions'] });
+    expect(await fetchAdminUsersList(fake.client)).toHaveLength(4);
+    expect((await fetchAdminUserDetails(fake.client, MEMBER))!.deletion).toBeNull();
+    expect(errorSpy).toHaveBeenCalled();
+  });
+});

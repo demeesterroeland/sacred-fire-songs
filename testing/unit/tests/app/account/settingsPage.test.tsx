@@ -55,4 +55,14 @@ describe('settings page', () => {
     list.mockRejectedValue(new Error('boom'));
     await expect(props()).resolves.toMatchObject({ initialTab: 'tokens', tokens: null });
   });
+
+  it.each([
+    ['offers', 'x'.repeat(32), true],
+    ['does not offer', '', false],
+  ])('%s to delete the account when the scheduler secret is "%s"', async (_, secret, enabled) => {
+    vi.stubEnv('CRON_SECRET', secret);
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'test-key');
+    await expect(props()).resolves.toMatchObject({ deletionEnabled: enabled });
+    vi.unstubAllEnvs();
+  });
 });

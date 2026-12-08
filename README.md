@@ -110,6 +110,23 @@ When you change `SFS_API_PORT`, set the same port in `NEXT_PUBLIC_SUPABASE_URL` 
 
 **Upgrading a server that others use:** check `SITE_URL` before you update. The redirect after an e-mail link now goes to `SITE_URL`; before, it followed the address of the request. `docker-compose.yml` uses `http://localhost:3000` when it is not set, which would send members to their own computer. Use one public address: a sign-in is stored for the address that was opened, so a member who opens a link on a second address arrives on `SITE_URL` without being signed in.
 
+### Deleting accounts
+
+A member can delete their own account, and an admin can delete any account. The account is blocked at once and deleted for good after 14 days. That last step needs a scheduler on your server, so the app offers it only when you set this up:
+
+1. Set `CRON_SECRET` in `.env` to a random value of at least 32 characters (`openssl rand -hex 32`). `SUPABASE_SECRET_KEY` must be set too.
+2. Let a scheduler call the app once a day, for example with cron:
+
+   ```bash
+   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://songs.example.org/api/cron/account-deletions
+   ```
+
+When a mail server is set (`SMTP_HOST`), the person gets an e-mail with the date and how to stop the deletion. Somebody who asked for it themselves gets a button to keep the account; that needs `SITE_URL`. Set `OPERATOR_CONTACT_EMAIL` so that the e-mail says whom to contact. If you change `CRON_SECRET`, the buttons in e-mails sent before stop working; an admin can still undo those deletions.
+
+The answer of the daily call has only numbers, for example `{"deleted":1,"failed":0}`. It is an error (status 500) when an account could not be deleted; that account stays blocked and the next call tries again. Calling it more often does no harm.
+
+Deleted accounts stay in the database backups you made before. Remove old backups after a fixed period.
+
 ### Self-host stack: JWT secret and API keys
 
 `docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.

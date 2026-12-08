@@ -126,7 +126,7 @@ A song that comes from a printed songbook has a **Songbook details** section (ta
 **Account Settings** has tabs:
 
 - **Profile:** display name. E-mail changes go via support.
-- **Security:** change password, log out from all devices.
+- **Security:** change password, log out from all devices, and (if your server offers it) **Delete My Account**. Type your e-mail address to confirm. Your account is blocked right away and deleted for good after 14 days; until then you can change your mind: open the e-mail you get, tap **Keep my account** and confirm on the page that opens. An admin can undo it too. Songs and versions you added stay, without your name, and your public playlists go to an admin. Your private playlists, your Favorites and the recordings you uploaded are deleted. In recordings of others in which you sing, your name is removed and the recording becomes private.
 - **Preferences:** appearance, language, keep screen awake, auto-hide navigation on song pages and e-mail notifications (text size is set on the song page with A− / A+, auto-scroll with ▶ next to them; musicians transpose with the **− n +** stepper next to the **Chords** switch, and the scroll speed and **Screen stays on** are in the ⋮ menu at the top of the song page; transpose moves alternative chords such as **A7/C7** together and keeps the bass of a slash chord such as **C/E**).
 
 ## Public profile

@@ -135,8 +135,8 @@ async function rollBack(
 
 type AuthBanResult = { ok: true } | { ok: false; error: unknown };
 
-async function updateAuthBan(
-  adminClient: NonNullable<SuspensionDeps['adminClient']>,
+export async function updateAuthBan(
+  adminClient: Pick<SupabaseClient, 'auth'>,
   targetId: string,
   banned: boolean,
 ): Promise<AuthBanResult> {
@@ -162,8 +162,8 @@ async function repairBan(adminClient: NonNullable<SuspensionDeps['adminClient']>
  * fails the reactivation: it tries twice (a recording that is being saved is locked for a moment) and
  * answers false when both fail. Only a code is logged.
  */
-async function linkCreditedRecordings(
-  adminClient: NonNullable<SuspensionDeps['adminClient']>,
+export async function linkCreditedRecordings(
+  adminClient: Pick<SupabaseClient, 'rpc'>,
   targetId: string,
 ): Promise<boolean> {
   let code = 'error';

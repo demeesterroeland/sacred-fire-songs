@@ -56,8 +56,8 @@ describe('the prompt explain_song', () => {
   it('is offered with the song id and optionally a version and a language', async () => {
     const client = await connectSongClient(FULL);
     const { prompts } = await client.listPrompts();
-    expect(prompts.map(({ name }) => name)).toEqual(['explain_song']);
-    expect(prompts[0].arguments?.map(({ name, required }) => [name, required])).toEqual([
+    expect(prompts.map(({ name }) => name)).toEqual(['plan_playlist', 'explain_song']);
+    expect(prompts[1].arguments?.map(({ name, required }) => [name, required])).toEqual([
       ['id', true],
       ['versionId', false],
       ['language', false],

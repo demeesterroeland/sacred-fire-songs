@@ -1,24 +1,19 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import packageJson from '@/package.json';
 import type { McpCaller } from './auth';
-import type { McpPrompt } from './prompts/prompt';
+import { MCP_PROMPTS } from './prompts';
 import { answerOrProtocolError } from './protocolError';
-import type { McpResource } from './resources/resource';
+import { MCP_RESOURCES } from './resources';
 import { hasScope } from './scopes';
 import { runTool } from './toolResult';
-import type { McpTool } from './tools/tool';
+import type { McpTool, McpToolContext } from './tools/tool';
 
 /** The MCP server for one request: it knows only what this caller's scopes allow. */
-export function createMcpServer(
-  caller: McpCaller,
-  tools: readonly McpTool[],
-  resources: readonly McpResource[] = [],
-  prompts: readonly McpPrompt[] = []
-): McpServer {
+export function createMcpServer(caller: McpCaller, tools: readonly McpTool[], context: McpToolContext): McpServer {
   const server = new McpServer(
     { name: packageJson.name, version: packageJson.version },
-    // Declared here, so a caller without any tool gets an empty list instead of "method not found".
-    { capabilities: { tools: {} } }
+    // Declared here, so a caller without any of one kind gets an empty list instead of "method not found".
+    { capabilities: { tools: {}, resources: {}, prompts: {} } }
   );
   for (const tool of tools) {
     if (!hasScope(caller, tool.scope)) continue;
@@ -30,10 +25,10 @@ export function createMcpServer(
         inputSchema: tool.inputSchema,
         annotations: { readOnlyHint: tool.readOnly },
       },
-      (input: unknown) => runTool(tool, input, caller)
+      (input: unknown) => runTool(tool, input, caller, context)
     );
   }
-  for (const resource of resources) {
+  for (const resource of MCP_RESOURCES) {
     if (!hasScope(caller, resource.scope)) continue;
     const { name, title, description, mimeType } = resource;
     server.registerResource(
@@ -42,11 +37,11 @@ export function createMcpServer(
       { title, description, mimeType },
       (uri, variables) =>
         answerOrProtocolError('resource', name, async () => ({
-          contents: [{ uri: uri.href, mimeType, text: await resource.read(variables, caller) }],
+          contents: [{ uri: uri.href, mimeType, text: await resource.read(variables, caller, context) }],
         }))
     );
   }
-  for (const prompt of prompts) {
+  for (const prompt of MCP_PROMPTS) {
     if (!hasScope(caller, prompt.scope)) continue;
     const { name, title, description, argsSchema } = prompt;
     server.registerPrompt(name, { title, description, argsSchema }, (args: unknown) =>

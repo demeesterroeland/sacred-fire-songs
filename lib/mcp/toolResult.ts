@@ -2,7 +2,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { McpCaller } from './auth';
 import { errorName } from './errorName';
 import { McpAuthError, McpToolError } from './errors';
-import type { McpTool } from './tools/tool';
+import type { McpTool, McpToolContext } from './tools/tool';
 
 const failure = (code: string, message: string): CallToolResult => ({
   isError: true,
@@ -17,9 +17,14 @@ export function databaseCode(error: unknown): string | undefined {
 }
 
 /** Runs a tool. Only errors meant for the client reach it; any other is logged without its message. */
-export async function runTool(tool: McpTool, input: unknown, caller: McpCaller): Promise<CallToolResult> {
+export async function runTool(
+  tool: McpTool,
+  input: unknown,
+  caller: McpCaller,
+  context: McpToolContext
+): Promise<CallToolResult> {
   try {
-    return { content: [{ type: 'text', text: JSON.stringify(await tool.run(input, caller)) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(await tool.run(input, caller, context)) }] };
   } catch (error) {
     if (error instanceof McpToolError || error instanceof McpAuthError) return failure(error.code, error.message);
     console.error('[mcp] tool failed', tool.name, errorName(error), databaseCode(error));
