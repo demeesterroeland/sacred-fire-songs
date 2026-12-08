@@ -46,4 +46,13 @@ CREATE POLICY "Token sessions cannot delete playlists" ON public.playlists
   AS RESTRICTIVE FOR DELETE TO authenticated
   USING (NOT (SELECT public.fn_is_pat_session()));
 
+-- 2. Profiles ----------------------------------------------------------------------------------------
+-- An admin changes other members' name, avatar and notification setting in the browser only.
+
+DROP POLICY IF EXISTS "Token sessions update only own profile" ON public.profiles;
+CREATE POLICY "Token sessions update only own profile" ON public.profiles
+  AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (NOT (SELECT public.fn_is_pat_session()) OR id = (SELECT auth.uid()))
+  WITH CHECK (NOT (SELECT public.fn_is_pat_session()) OR id = (SELECT auth.uid()));
+
 COMMIT;
