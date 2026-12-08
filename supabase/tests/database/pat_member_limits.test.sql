@@ -2,7 +2,7 @@
 -- epic #681 §6). The same account in the browser keeps exactly its rights.
 BEGIN;
 
-SELECT plan(25);
+SELECT plan(31);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set member 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
@@ -124,6 +124,37 @@ SELECT isnt_empty(
   $$UPDATE public.profiles SET full_name = 'By admin', email_notifications = false
      WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
   'admin browser: changes a member''s profile');
+
+-- 3. Publishing stays a browser action ----------------------------------------------------------------
+-- Song 2 is the admin's private draft, song 3 the admin's published song.
+RESET ROLE;
+INSERT INTO public.compositions (id, title, owner_id, is_public) VALUES
+  ('71300000-0000-4000-8000-000000000002', 'PAT 713 draft', :'admin', false),
+  ('71300000-0000-4000-8000-000000000003', 'PAT 713 published', :'admin', true);
+SELECT set_config('request.jwt.claims', :'admin_token', true);
+SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+  $$UPDATE public.compositions SET is_public = true WHERE id = '71300000-0000-4000-8000-000000000002'$$,
+  '42501', 'Not allowed with a personal access token', 'token: cannot publish the own song');
+SELECT throws_ok(
+  $$INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('Public', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', true)$$,
+  '42501', 'Not allowed with a personal access token', 'token: cannot add a published song');
+SELECT throws_ok(
+  $$INSERT INTO public.compositions (title, owner_id) VALUES ('Default', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')$$,
+  '42501', 'Not allowed with a personal access token', 'token: cannot add a song that is public by default');
+-- Making a song private also hides its public takes, so a token does not do that either.
+SELECT throws_ok(
+  $$UPDATE public.compositions SET is_public = false WHERE id = '71300000-0000-4000-8000-000000000003'$$,
+  '42501', 'Not allowed with a personal access token', 'token: cannot unpublish the own song');
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET title = 'Retitled' WHERE id = '71300000-0000-4000-8000-000000000003' RETURNING id$$,
+  'token: still edits the own published song');
+
+SELECT set_config('request.jwt.claims', :'admin_browser', true);
+SELECT isnt_empty(
+  $$UPDATE public.compositions SET is_public = true WHERE id = '71300000-0000-4000-8000-000000000002' RETURNING id$$,
+  'browser: publishes the own song');
 
 SELECT * FROM finish();
 ROLLBACK;

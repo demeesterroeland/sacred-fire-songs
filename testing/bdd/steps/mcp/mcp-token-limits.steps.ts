@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 
 /** The rows of the scenario: another member's things (`other`) and the token owner's own ones (`mine`). */
-type Fixture = { me: string; other: string; song: string; version: string; theirPlaylist: string; myPlaylist: string };
+type Fixture = {
+  me: string; other: string; song: string; version: string; theirPlaylist: string; myPlaylist: string;
+  myDraft: string; mySong: string;
+};
 
 /** Each change returns the rows it changed. */
 const CHANGES: Record<string, (f: Fixture) => string> = {
@@ -19,6 +22,8 @@ const CHANGES: Record<string, (f: Fixture) => string> = {
   "change another member's name": (f) => `UPDATE public.profiles SET full_name = 'Changed' WHERE id = '${f.other}' RETURNING id`,
   "change another member's notifications": (f) =>
     `UPDATE public.profiles SET email_notifications = NOT email_notifications WHERE id = '${f.other}' RETURNING id`,
+  'publish their own song': (f) => `UPDATE public.compositions SET is_public = true WHERE id = '${f.myDraft}' RETURNING id`,
+  'unpublish their own song': (f) => `UPDATE public.compositions SET is_public = false WHERE id = '${f.mySong}' RETURNING id`,
   'delete their own playlist': (f) => `DELETE FROM public.playlists WHERE id = '${f.myPlaylist}' RETURNING id`,
 };
 
@@ -34,7 +39,9 @@ async function fixture(me: string, change: string): Promise<Fixture> {
   const db = await seedDb();
   const one = async (sql: string, params: unknown[]) => (await db.query<{ id: string }>(sql, params)).rows[0].id;
   const other = await profileIdByEmail('expert@sfs.example');
-  const song = await one(`INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('BDD 713', $1, true) RETURNING id`, [other]);
+  const songOf = (owner: string, isPublic: boolean) =>
+    one(`INSERT INTO public.compositions (title, owner_id, is_public) VALUES ('BDD 713', $1, $2) RETURNING id`, [owner, isPublic]);
+  const song = await songOf(other, true);
   const version = await one(
     `INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id) VALUES ($1, 'bdd', $2) RETURNING id`,
     [song, other]
@@ -48,6 +55,8 @@ async function fixture(me: string, change: string): Promise<Fixture> {
     version,
     theirPlaylist: await playlist(other, change.includes('public')),
     myPlaylist: await playlist(me, false),
+    myDraft: await songOf(me, false),
+    mySong: await songOf(me, true),
   };
 }
 
