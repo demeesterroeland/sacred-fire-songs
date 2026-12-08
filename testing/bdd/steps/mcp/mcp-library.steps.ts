@@ -316,3 +316,10 @@ When('the client removes {string} from {string}', async function (this: object, 
   const s = st(this);
   await change(s, 'remove_from_playlist', name, songIds(s, titles));
 });
+
+// ---- reorder_playlist -----------------------------------------------------------------------------------------------
+
+When('the client reorders {string} as {string}', async function (this: object, name: string, titles: string) {
+  const s = st(this);
+  await change(s, 'reorder_playlist', name, songIds(s, titles));
+});

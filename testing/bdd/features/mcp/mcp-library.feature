@@ -107,3 +107,14 @@ Feature: An AI assistant reads and builds my playlists and favourites
     When the client removes "Agua" from "Shared"
     Then the tool answers "not allowed: this playlist belongs to another member and is read-only"
     And "Shared" still holds "Agua"
+
+  @seed @mcp-library
+  Scenario: A client reorders my playlist
+    Given a library member whose client has the scopes "library:write"
+    And my playlist "Saturday circle" holds the songs "Agua, Fuego, Tierra"
+    When the client reorders "Saturday circle" as "Tierra, Agua, Fuego"
+    Then it gets the songs "Tierra, Agua, Fuego" in that order
+    And "Saturday circle" still holds "Tierra, Agua, Fuego"
+    When the client reorders "Saturday circle" as "Agua, Fuego"
+    Then the tool answers "invalid input: song_ids must list every song of the playlist exactly once"
+    And "Saturday circle" still holds "Tierra, Agua, Fuego"
