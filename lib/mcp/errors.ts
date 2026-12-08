@@ -28,7 +28,7 @@ export class McpAuthError extends Error {
   }
 }
 
-export type McpToolErrorCode = 'not_found' | 'invalid_input';
+export type McpToolErrorCode = 'not_found' | 'invalid_input' | 'not_allowed';
 
 /** An answer a tool gives on purpose: its message goes to the client, so it holds no internal detail. */
 export class McpToolError extends Error {
@@ -44,3 +44,4 @@ export class McpToolError extends Error {
 /** Also for a row the caller may not see: the answer never tells the two apart. */
 export const toolNotFound = (what: string) => new McpToolError('not_found', `not found: ${what}`);
 export const toolInvalidInput = (why: string) => new McpToolError('invalid_input', `invalid input: ${why}`);
+export const toolNotAllowed = (why: string) => new McpToolError('not_allowed', `not allowed: ${why}`);

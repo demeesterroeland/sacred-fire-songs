@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { appendPlaylistItem, findSongItems } from '@/lib/playlists/mutations';
 import { defineTool } from '../tool';
-import { owner, playlistId, playlistPage, songIds, songVersions, visiblePlaylist } from './shared';
+import { ownPlaylist, owner, playlistId, playlistPage, songIds, songVersions } from './shared';
 
 export const addToPlaylist = defineTool({
   name: 'add_to_playlist',
@@ -14,7 +14,7 @@ export const addToPlaylist = defineTool({
   inputSchema: z.object({ playlist_id: playlistId, song_ids: songIds }),
   async run({ playlist_id, song_ids }, caller) {
     const me = owner(caller);
-    const playlist = await visiblePlaylist(me, playlist_id);
+    const playlist = await ownPlaylist(me, playlist_id);
     // One after the other: each add goes after the one before.
     for (const versionIds of await songVersions(me, song_ids)) {
       const { data: held, error: readError } = await findSongItems(me.supabase, playlist.id, versionIds);

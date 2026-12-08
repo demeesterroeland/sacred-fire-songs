@@ -10,7 +10,7 @@ import {
 import { fetchSongVersions } from '@/lib/playlists/mutations';
 import { songAuthorNames } from '@/lib/songs/authors';
 import type { McpCaller, McpTokenCaller } from '../../auth';
-import { McpAuthError, toolNotFound } from '../../errors';
+import { McpAuthError, toolNotAllowed, toolNotFound } from '../../errors';
 import { MCP_PAGE_SIZE, paginate } from '../../pagination';
 
 /** The library tools need a token (their scopes are never given to anonymous callers); this types that. */
@@ -56,6 +56,15 @@ export function songEntry(item: PlaylistItemRow) {
 export async function visiblePlaylist(caller: McpTokenCaller, id: string): Promise<PlaylistRow> {
   const playlist = await fetchPlaylist(caller.supabase, caller.ownerId, id);
   if (!playlist) throw toolNotFound('playlist');
+  return playlist;
+}
+
+/** The caller's own playlist: only its owner changes a playlist through a token, whatever the owner's role. */
+export async function ownPlaylist(caller: McpTokenCaller, id: string): Promise<PlaylistRow> {
+  const playlist = await visiblePlaylist(caller, id);
+  if (playlist.owner_id !== caller.ownerId) {
+    throw toolNotAllowed('this playlist belongs to another member and is read-only');
+  }
   return playlist;
 }
 
