@@ -75,7 +75,8 @@ export async function seededSongs(): Promise<SeededSong[]> {
 
   const missing = new Set(ANCHOR_SONGS.map((a) => `${a.title}\n${a.author}`));
   const songs = rows.map((row) => ({ ...row, anchor: missing.delete(`${row.title}\n${row.author}`) }));
-  assert.deepEqual([...missing], [], 'anchor songs missing from the database. Run: npx supabase db reset');
+  const titles = [...missing].map((key) => key.split('\n')[0]);
+  assert.ok(titles.length === 0, `anchor songs missing from the database: ${titles.join(', ')}. Run: npx supabase db reset`);
   return songs;
 }
 
