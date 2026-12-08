@@ -25,13 +25,9 @@ export type RenderedSong = {
 
 export type RenderableVersion = { content_chordpro: string | null; key: string | null; capo: number | null };
 
-/** Tablature and chord grids, from their start directive to their end (or the end of the song). */
-const TAB_OR_GRID = /\{(?:start_of_tab|sot|start_of_grid|sog)\b[^}]*\}[\s\S]*?(?:\{(?:end_of_tab|eot|end_of_grid|eog)\}|$)/gi;
-
-/** What is left to sing: no tablature, no grids and no chord lines that stand without a lyric line. */
+/** What is left to sing: no chord lines that stand without a lyric line. */
 function sungText(chordPro: string): string {
   return chordPro
-    .replace(TAB_OR_GRID, '')
     .split('\n')
     .filter((line) => !isBareChordLine(line))
     .join('\n');
@@ -76,12 +72,21 @@ function textSection({ label, lines }: ChordProSection, options: TextOptions): s
   return (label ? [label, ...rows] : rows).join('\n');
 }
 
+/**
+ * For a text the parser cannot read (a bracket or brace left open): the song page shows nothing then, but a client
+ * would take an empty answer for a song without words. Takes the directives and, unless asked, the chords out by hand.
+ */
+function strippedText(chordPro: string, { chords }: TextOptions): string {
+  const text = chordPro.replace(/\{[^{}\n]*\}/g, '');
+  return (chords ? text : text.replace(/\[[^\][\n]*\]|\[\S*/g, '')).trim();
+}
+
 /** The stanzas of the song page, one blank line apart; no directives. */
 function plainText(chordPro: string, options: TextOptions): string {
-  return parseChordProForDisplay(chordPro)
+  const stanzas = parseChordProForDisplay(chordPro)
     .map((section) => textSection(section, options))
-    .filter((text) => text !== '')
-    .join('\n\n');
+    .filter((text) => text !== '');
+  return stanzas.length > 0 ? stanzas.join('\n\n') : strippedText(chordPro, options);
 }
 
 function contentIn(format: SongFormat, chordPro: string, hasChords: boolean): string {

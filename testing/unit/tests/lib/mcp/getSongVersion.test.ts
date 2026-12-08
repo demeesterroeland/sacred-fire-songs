@@ -270,11 +270,14 @@ describe('get_song_version with a capo', () => {
 describe('get_song_version with a song text that is not clean ChordPro', () => {
   const songs = (content_chordpro: string) => songWith(version(ORIGINAL_ID, { content_chordpro }));
 
-  it.each(['text', 'lyrics-only'])('still gives the words of a song with a bracket left open, as "%s"', async (format) => {
+  it.each([
+    // "text" keeps the chords where they are written; they cannot be set above the words.
+    ['text', '[G]uno [C dos\ntres'],
+    ['lyrics-only', 'uno  dos\ntres'],
+  ])('still gives the words of a song with a bracket left open, as "%s"', async (format, expected) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const { content } = await answerOf({ format }, songs('{soc}\n[G]uno [C dos\ntres\n{eoc}'));
-      expect(content).toBe('uno  dos\ntres');
+      expect((await answerOf({ format }, songs('{soc}\n[G]uno [C dos\ntres\n{eoc}'))).content).toBe(expected);
     } finally {
       vi.restoreAllMocks();
     }
