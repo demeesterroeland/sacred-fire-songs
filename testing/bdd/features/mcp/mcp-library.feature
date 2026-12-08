@@ -81,3 +81,17 @@ Feature: An AI assistant reads and builds my playlists and favourites
     When the client adds "Fuego" and an unknown song to "Saturday circle"
     Then the tool answers "not found: song"
     And I have a private playlist "Saturday circle" holding "Agua"
+
+  @seed @mcp-library
+  Scenario Outline: Someone else's playlist is read-only
+    Given a library <role> whose client has the scopes "library:write"
+    And another member has the public playlist "Shared" with the songs "Tierra"
+    And the songs "Agua" exist
+    When the client adds "Agua" to "Shared"
+    Then the tool answers "not allowed: this playlist belongs to another member and is read-only"
+    And "Shared" still holds "Tierra"
+
+    Examples:
+      | role   |
+      | member |
+      | admin  |

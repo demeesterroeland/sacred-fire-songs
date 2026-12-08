@@ -305,3 +305,7 @@ Then('I have a private playlist {string} holding {string}', async function (this
   assert.equal(mine?.is_public, false);
   assert.deepEqual(await storedSongs(s, name), names(titles));
 });
+
+Then('{string} still holds {string}', async function (this: object, name: string, titles: string) {
+  assert.deepEqual(await storedSongs(st(this), name), names(titles));
+});
