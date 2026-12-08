@@ -3904,6 +3904,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS R
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete" ON public.recording_shares AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
 GRANT SELECT ON TABLE public.recording_shares TO service_role;
@@ -4576,6 +4582,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete" ON public.user_recordings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.user_recordings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
@@ -4717,6 +4729,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON storage.objects AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 -- -----------------------------------------------------------------------------
 -- Storage buckets created by the migrations (rows of storage.buckets)

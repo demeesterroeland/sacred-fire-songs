@@ -88,4 +88,26 @@ CREATE TRIGGER trg_guard_pat_song_visibility
   BEFORE INSERT OR UPDATE ON public.compositions
   FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
 
+-- 4. Recordings ---------------------------------------------------------------------------------------
+-- A token session never writes recordings, their shares or any stored file (audio and avatars): no token tool
+-- uploads, and removing or replacing the audio file would delete or change the recording behind the table's back.
+
+DO $$
+DECLARE
+  target text;
+BEGIN
+  FOREACH target IN ARRAY ARRAY['public.user_recordings', 'public.recording_shares', 'storage.objects'] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS "Token sessions cannot insert" ON %s', target);
+    EXECUTE format('CREATE POLICY "Token sessions cannot insert" ON %s AS RESTRICTIVE FOR INSERT TO authenticated
+      WITH CHECK (NOT (SELECT public.fn_is_pat_session()))', target);
+    EXECUTE format('DROP POLICY IF EXISTS "Token sessions cannot update" ON %s', target);
+    EXECUTE format('CREATE POLICY "Token sessions cannot update" ON %s AS RESTRICTIVE FOR UPDATE TO authenticated
+      USING (NOT (SELECT public.fn_is_pat_session()))', target);
+    EXECUTE format('DROP POLICY IF EXISTS "Token sessions cannot delete" ON %s', target);
+    EXECUTE format('CREATE POLICY "Token sessions cannot delete" ON %s AS RESTRICTIVE FOR DELETE TO authenticated
+      USING (NOT (SELECT public.fn_is_pat_session()))', target);
+  END LOOP;
+END;
+$$;
+
 COMMIT;
