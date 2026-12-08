@@ -23,6 +23,8 @@ function world(opts: {
   bans?: boolean[];
   planned?: Array<{ user_id: string; was_suspended: boolean; started_at?: string | null }>;
   files?: (userId: string) => void;
+  /** An undo while the daily run goes on: the row is gone once the list was read, and the profile has this status. */
+  undoneDuringRun?: 'active' | 'suspended';
 } = {}) {
   const calls: string[] = [];
   const bans = [...(opts.bans ?? [])];
@@ -32,12 +34,15 @@ function world(opts: {
     return { data: null, error: null, ...(typeof reply === 'function' ? reply(args) : reply) };
   };
   const from = (table: string) => {
+    if (table === 'profiles') {
+      return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { status: opts.undoneDuringRun }, error: null }) }) }) };
+    }
     expect(table).toBe('account_deletions');
     const rows = opts.planned ?? [];
     return {
       select: () => ({
         eq: (_column: string, id: string) => ({
-          maybeSingle: async () => ({ data: rows.find((row) => row.user_id === id) ?? null, error: null }),
+          maybeSingle: async () => ({ data: (!opts.undoneDuringRun && rows.find((row) => row.user_id === id)) || null, error: null }),
         }),
         is: async () => ({ data: rows.filter((row) => !row.started_at), error: null }),
       }),
@@ -209,6 +214,15 @@ describe('runDueAccountDeletions', () => {
     });
     await expect(run()).resolves.toEqual({ deleted: 0, failed: 0 });
     expect(calls).toEqual(['fn_start_due_account_deletions', `ban ${MEMBER} ${SUSPENDED_BAN_DURATION}`]);
+  });
+
+  it.each([
+    ['lifts the ban again when the account was restored meanwhile', 'active', [`ban ${MEMBER} none`]],
+    ['keeps the ban of a restored account that is suspended', 'suspended', []],
+  ] as const)('%s', async (_what, undoneDuringRun, after) => {
+    const { calls, run } = world({ planned: [{ user_id: MEMBER, was_suspended: false }], undoneDuringRun });
+    await run();
+    expect(calls).toEqual(['fn_start_due_account_deletions', `ban ${MEMBER} ${SUSPENDED_BAN_DURATION}`, ...after]);
   });
 
   it('throws when the list cannot be read', async () => {
