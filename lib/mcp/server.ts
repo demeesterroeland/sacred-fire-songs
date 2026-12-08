@@ -1,12 +1,18 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import packageJson from '@/package.json';
 import type { McpCaller } from './auth';
+import { answerOrProtocolError } from './protocolError';
+import type { McpResource } from './resources/resource';
 import { hasScope } from './scopes';
 import { runTool } from './toolResult';
 import type { McpTool } from './tools/tool';
 
-/** The MCP server for one request: it knows only the tools this caller's scopes allow. */
-export function createMcpServer(caller: McpCaller, tools: readonly McpTool[]): McpServer {
+/** The MCP server for one request: it knows only what this caller's scopes allow. */
+export function createMcpServer(
+  caller: McpCaller,
+  tools: readonly McpTool[],
+  resources: readonly McpResource[] = []
+): McpServer {
   const server = new McpServer(
     { name: packageJson.name, version: packageJson.version },
     // Declared here, so a caller without any tool gets an empty list instead of "method not found".
@@ -23,6 +29,19 @@ export function createMcpServer(caller: McpCaller, tools: readonly McpTool[]): M
         annotations: { readOnlyHint: tool.readOnly },
       },
       (input: unknown) => runTool(tool, input, caller)
+    );
+  }
+  for (const resource of resources) {
+    if (!hasScope(caller, resource.scope)) continue;
+    const { name, title, description, mimeType } = resource;
+    server.registerResource(
+      name,
+      new ResourceTemplate(resource.uriTemplate, { list: undefined }),
+      { title, description, mimeType },
+      (uri, variables) =>
+        answerOrProtocolError('resource', name, async () => ({
+          contents: [{ uri: uri.href, mimeType, text: await resource.read(variables, caller) }],
+        }))
     );
   }
   return server;

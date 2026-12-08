@@ -1,4 +1,5 @@
 import { readRequestBody } from '@modelcontextprotocol/sdk/server/requestBody.js';
+import { UriTemplate } from '@modelcontextprotocol/sdk/shared/uriTemplate.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { configuredOrigin } from '@/lib/auth/siteRedirect';
 import { authenticateMcpRequest, type McpCaller } from './auth';
@@ -6,7 +7,9 @@ import { effectiveFeatures } from './enabled';
 import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
-import { requireScope } from './scopes';
+import { MCP_RESOURCES } from './resources';
+import type { McpResource } from './resources/resource';
+import { requireScope, type PatScope } from './scopes';
 import { createMcpServer } from './server';
 import { MCP_TOOLS } from './tools';
 import type { McpTool } from './tools/tool';
@@ -19,6 +22,7 @@ export type McpHandlerDeps = {
   enabled: boolean;
   authenticate(request: Request): Promise<McpCaller>;
   tools: readonly McpTool[];
+  resources?: readonly McpResource[];
   /** Origin of `SITE_URL`, or null when it is not set. */
   siteOrigin?: string | null;
   /** Spreads the retries of refused clients; `Math.random` unless a test fixes it. */
@@ -29,6 +33,7 @@ export const defaultMcpHandlerDeps = (): McpHandlerDeps => ({
   enabled: effectiveFeatures().mcp,
   authenticate: (request) => authenticateMcpRequest(request),
   tools: MCP_TOOLS,
+  resources: MCP_RESOURCES,
   siteOrigin: configuredOrigin(process.env.SITE_URL),
 });
 
@@ -43,20 +48,30 @@ function isForeignOrigin(request: Request, siteOrigin: string | null | undefined
   return !URL.canParse(origin) || new URL(origin).host !== request.headers.get('host');
 }
 
+/** The scope of the tool or resource a message asks for, or undefined when it asks for none. */
+function scopeAskedBy(message: unknown, deps: McpHandlerDeps): PatScope | undefined {
+  const { method, params } = (message ?? {}) as { method?: unknown; params?: { name?: unknown; uri?: unknown } };
+  if (method === 'tools/call') return deps.tools.find(({ name }) => name === params?.name)?.scope;
+  if (method === 'resources/read') {
+    const uri = params?.uri;
+    if (typeof uri !== 'string') return undefined;
+    return deps.resources?.find(({ uriTemplate }) => new UriTemplate(uriTemplate).match(uri))?.scope;
+  }
+  return undefined;
+}
+
 /**
- * Refuses a call of a tool outside the caller's scopes before the MCP server sees it: the server
- * answers every call with HTTP 200, but a client needs the 401 or 403 to know what to do.
+ * Refuses a call outside the caller's scopes before the MCP server sees it: the server answers every call with HTTP
+ * 200, but a client needs the 401 or 403 to know what to do.
  */
-function refuseToolOutsideScopes(message: unknown, caller: McpCaller, tools: readonly McpTool[]): Response | null {
-  const { id, method, params } = (message ?? {}) as { id?: JsonRpcId; method?: unknown; params?: { name?: unknown } };
-  if (method !== 'tools/call') return null;
-  const tool = tools.find(({ name }) => name === params?.name);
-  if (!tool) return null;
+function refuseOutsideScopes(message: unknown, caller: McpCaller, deps: McpHandlerDeps): Response | null {
+  const scope = scopeAskedBy(message, deps);
+  if (!scope) return null;
   try {
-    requireScope(caller, tool.scope);
+    requireScope(caller, scope);
     return null;
   } catch (error) {
-    if (error instanceof McpAuthError) return authErrorResponse(error, { id });
+    if (error instanceof McpAuthError) return authErrorResponse(error, { id: (message as { id?: JsonRpcId }).id });
     throw error;
   }
 }
@@ -107,10 +122,10 @@ async function answer(request: Request, deps: McpHandlerDeps): Promise<Response>
       message: 'invalid request: batches are not supported, send one message per request',
     });
   }
-  const refusal = refuseToolOutsideScopes(message, caller, deps.tools);
+  const refusal = refuseOutsideScopes(message, caller, deps);
   if (refusal) return refusal;
 
-  const server = createMcpServer(caller, deps.tools);
+  const server = createMcpServer(caller, deps.tools, deps.resources);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

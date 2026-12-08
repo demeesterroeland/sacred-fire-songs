@@ -11,7 +11,7 @@ const failure = (code: string, message: string): CallToolResult => ({
 });
 
 /** The code of a database error (`PGRST301`, `42501`); it holds no data, unlike the message. */
-function databaseCode(error: unknown): string | undefined {
+export function databaseCode(error: unknown): string | undefined {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' && /^\w{1,20}$/.test(code) ? code : undefined;
 }
