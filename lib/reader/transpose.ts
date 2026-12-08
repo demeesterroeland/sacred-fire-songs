@@ -100,6 +100,21 @@ export function transposeKey<T extends string | null | undefined>(key: T, semito
   return `${GLYPH.test(m[2]) ? withGlyphs(name) : name}${m[4]}` as T;
 }
 
+/** A key to ask for by name: A–G, an optional sharp or flat, and `m` for minor. */
+export const TARGET_KEY = /^[A-G][#b♯♭]?m?$/;
+
+/** Pitch and mode of a key such as "G", "F#m" or "Bbm7"; null for text that is not one ("Do mayor"). */
+export function readKey(key: string): { pitch: number; minor: boolean } | null {
+  const trimmed = key.trim();
+  const m = isReadableChord(trimmed) ? trimmed.match(KEY_PARTS) : null;
+  return m ? { pitch: pitchClass(m[1], m[2]), minor: !!m[3] } : null;
+}
+
+/** The shortest shift from one pitch to another: −5 to +6 semitones. */
+export function semitonesBetween(from: number, to: number): number {
+  return shiftPc(to - from, 5) - 5;
+}
+
 export interface TransposeOptions {
   /** The key written on the song; chords are spelled to suit the key it moves to (A# in G, Bb in F). */
   key?: string | null;

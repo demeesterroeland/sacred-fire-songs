@@ -491,7 +491,7 @@ Each note stood as `--` comment lines in front of the statement named in its hea
 > Categories: admins curate them in the browser. What every member may add stays open: the group "Artists" and an
 > artist in it, the same condition as "Users can add artist categories" (a new song creates its artists).
 
-### policies "Token sessions ..." and trigger `trg_guard_pat_song_visibility` (#713, migration 20261208040000_pat_member_limits.sql)
+### policies "Token sessions ..." and trigger `trg_guard_pat_song_visibility` (#713, migration 20261208050000_pat_member_limits.sql)
 
 > Owner decisions of Dec 8, 2026: a token session never has an admin's or gatekeeper's rights over another member
 > (playlists, profiles), never publishes or unpublishes a song and never writes recordings, their shares or stored

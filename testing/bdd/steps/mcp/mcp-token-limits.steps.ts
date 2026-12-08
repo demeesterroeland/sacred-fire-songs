@@ -63,8 +63,9 @@ async function fixture(me: string, change: string): Promise<Fixture> {
   );
   const myRecording = await one(
     `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path)
-     VALUES ($1, $2, 'BDD 713', 'bdd-713/' || gen_random_uuid()) RETURNING id`,
-    [me, myVersion]
+     VALUES ($1, $2, 'BDD 713', $3) RETURNING id`,
+    // The file of a recording is in its owner's folder (#753).
+    [me, myVersion, `${me}/bdd-713.webm`]
   );
   return {
     me,
