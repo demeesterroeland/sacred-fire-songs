@@ -1176,6 +1176,57 @@ GRANT ALL ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) TO serv
 COMMENT ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) IS 'Story 7.1.12 (#751): find or create the artist sub-categories for the given names (in order, blanks skipped); raises instead of dropping a name.';
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_finish_account_deletion(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_finish_account_deletion(p_user_id uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_deletion public.account_deletions%ROWTYPE;
+  v_new_owner uuid;
+BEGIN
+  -- The admin who gets the playlists stays an active admin until the end of this transaction.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_deletion
+    FROM public.account_deletions d
+   WHERE d.user_id = p_user_id AND d.started_at IS NOT NULL AND d.delete_after <= now()
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  -- Songs and versions stay, without the person.
+  UPDATE public.compositions SET owner_id = NULL WHERE owner_id = p_user_id;
+  UPDATE public.song_versions SET contributor_id = NULL WHERE contributor_id = p_user_id;
+
+  -- Public playlists go to the admin who deleted the member, otherwise to the active admin with the oldest account.
+  -- Private ones go with the profile. So does "My Favorites", public or not: the app finds somebody's Favorites by
+  -- that title, so the admin would get a second one.
+  SELECT p.id INTO v_new_owner
+    FROM public.profiles p
+   WHERE p.role = 'admin' AND p.status = 'active' AND p.id <> p_user_id
+   ORDER BY (p.id = v_deletion.requested_by) IS TRUE DESC, p.created_at, p.id
+   LIMIT 1;
+  IF v_new_owner IS NULL THEN
+    RAISE EXCEPTION 'No active admin to take over the playlists' USING ERRCODE = 'P0001', HINT = 'last_admin';
+  END IF;
+  UPDATE public.playlists
+     SET owner_id = v_new_owner
+   WHERE owner_id = p_user_id AND is_public AND title <> 'My Favorites';
+
+  -- The profile and everything that belongs to it goes with the sign-in account.
+  DELETE FROM auth.users WHERE id = p_user_id;
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_finish_account_deletion(p_user_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_finish_account_deletion(p_user_id uuid) TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_finish_singer_invite(uuid, boolean)
 -- -----------------------------------------------------------------------------
 
@@ -3007,6 +3058,23 @@ end;
 $_$;
 
 REVOKE ALL ON FUNCTION public.fn_split_alternative_chords(token text) FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_start_due_account_deletions()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_start_due_account_deletions() RETURNS SETOF uuid
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  UPDATE public.account_deletions d
+     SET started_at = coalesce(d.started_at, now())
+   WHERE d.delete_after <= now()
+  RETURNING d.user_id;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_start_due_account_deletions() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_start_due_account_deletions() TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_suggest_song_link(uuid, uuid, text)
