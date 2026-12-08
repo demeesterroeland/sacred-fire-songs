@@ -5,6 +5,7 @@ import type { TaxonomyNode } from "@/lib/taxonomyUtils";
 import { songsQuery, fetchAllSongRows, mapCompositionToSong, recentlyAddedQuery, RECENTLY_ADDED_LIMIT, type CompositionRow } from './queries';
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
+import { recentViewsQuery } from "./recentViews";
 import { fetchFavoriteSongIds, fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
 
 const PAGE_SIZE = 20;
@@ -282,12 +283,7 @@ export async function getRecentlyViewed(userId: string, limit = 10): Promise<Son
 export async function getRecentlyViewedLight(userId: string, limit = 50): Promise<Pick<Song, 'id' | 'title' | 'author'>[]> {
     const supabase = await createClient();
 
-    const { data, error } = await supabase
-        .from('song_views')
-        .select('compositions(id, title, original_author)')
-        .eq('user_id', userId)
-        .order('viewed_at', { ascending: false })
-        .limit(limit);
+    const { data, error } = await recentViewsQuery(supabase, userId, limit);
 
     if (error || !data) return [];
 
