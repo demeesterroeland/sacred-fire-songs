@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { VERSION_LABELS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
 /**
@@ -21,7 +21,7 @@ const BOOKS = [
 ] as const;
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query(

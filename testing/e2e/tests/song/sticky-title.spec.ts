@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Story 6.1.8 / G2.3 (#392): the sticky song title truncates at the end. Validation 2 (item 6): it is a copy that only
@@ -12,7 +12,7 @@ const DATABASE_URL =
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('long title in the sticky bar (after scrolling past the full title) shows its beginning and an ellipsis', { tag: '@scenario:6.1.8-long-title-sticky-header' }, async ({ page }) => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   const {
     rows: [song],

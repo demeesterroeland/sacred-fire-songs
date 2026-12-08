@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -17,7 +17,7 @@ const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres
 
 /** The member's stored role and the audit entries about them. */
 async function storedState(email: string): Promise<{ role: string; entries: string[] }> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const profile = await client.query<{ id: string; role: string }>('SELECT id, role FROM public.profiles WHERE email = $1', [email]);

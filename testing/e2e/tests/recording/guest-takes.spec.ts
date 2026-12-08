@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES, passwordFor } from '../../fixtures/roles';
 import { clickPractice } from '../../fixtures/songActions';
 import { PUBLISH_CONSENT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -44,7 +44,7 @@ test.beforeAll(async ({}, testInfo) => {
     .upload(storageKey, fs.readFileSync('testing/e2e/fixtures/dummy-audio.wav'), { contentType: 'audio/wav', upsert: true });
   if (upload.error) throw new Error(`Upload failed: ${upload.error.message}`);
 
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const song = async (id: string, version: string, title: string) => {
@@ -115,7 +115,7 @@ test('a guest sees a public take on the Listen tab, read only, and can play it',
 
 test('a take made private while the page is open does not play and leaves the list', { tag: '@scenario:4.6.11-guest-play-after-private' }, async ({ page }) => {
   const setPublic = async (isPublic: boolean) => {
-    const client = new pg.Client({ connectionString: DATABASE_URL });
+    const client = localClient({ connectionString: DATABASE_URL });
     await client.connect();
     try {
       await client.query('UPDATE public.user_recordings SET is_public = $2, singer_consent_confirmed = true WHERE id = $1', [IDS.guestTake, isPublic]);

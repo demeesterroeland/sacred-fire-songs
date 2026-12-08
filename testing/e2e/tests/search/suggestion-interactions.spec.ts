@@ -2,7 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
 import { songMenuButton } from '../../fixtures/songMenu';
 import AxeBuilder from '@axe-core/playwright';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { VALIDATION_1_REVIEW_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 import { DICTIONARIES, SUPPORTED_LOCALES } from '../../../../lib/i18n';
@@ -164,7 +164,7 @@ for (const [label, path, role] of [
 
 // ── fixture: a chord Original of eight lines, and a lyrics-only version with only a "[Chorus]" label ──────────
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query('SELECT pg_advisory_lock(3700001)');

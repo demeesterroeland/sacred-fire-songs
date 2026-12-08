@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { SHARE_EXPLAIN_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 import { openPracticeRecordTab } from '../../fixtures/songActions';
@@ -22,7 +23,7 @@ const SONG_TITLE = 'E2E Share Explain Song';
 const TAKE = 'E2E Share Explain Take';
 
 async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     return await fn(client);

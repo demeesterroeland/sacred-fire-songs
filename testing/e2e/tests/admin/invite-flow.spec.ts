@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -33,7 +33,7 @@ async function inviteMailBody(address: string): Promise<string> {
 }
 
 async function cleanup(email: string) {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query(`DELETE FROM public.admin_audit_log WHERE details->>'email' = $1`, [email]);
