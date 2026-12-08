@@ -79,6 +79,21 @@ Feature: Delete a user account
       When the gatekeeper undoes the deletion of the member
       Then the request is refused with "not_allowed"
 
+    # The button in the e-mail: the server has checked the link.
+    @seed
+    Scenario: A member who asked for it themselves undoes it from the e-mail
+      Given the member asked 5 days ago to delete the account of the member
+      When the server undoes the deletion of the member
+      Then the account of the member is active again
+      And no deletion is planned for the member
+      And the history says that the member undid it
+
+    @seed
+    Scenario: The e-mail cannot undo what an admin asked for
+      Given the admin asked 5 days ago to delete the account of the member
+      When the server undoes the deletion of the member
+      Then the request is refused with "not_allowed"
+
     @seed
     Scenario: No undo once the files are being removed
       Given the admin asked 14 days ago to delete the account of the member

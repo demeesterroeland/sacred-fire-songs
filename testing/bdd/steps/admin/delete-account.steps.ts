@@ -144,8 +144,17 @@ Given('the server has started to delete the member', async function (this: SongB
   await asOwner('UPDATE public.account_deletions SET started_at = now() WHERE user_id = $1', [await idOf(this, 'member')]);
 });
 
-When(/^the (admin|gatekeeper) undoes the deletion of the member$/, async function (this: SongBddWorld, who: Account) {
-  await callAs(this, who, 'SELECT public.fn_cancel_account_deletion($1)', [await idOf(this, 'member')]);
+When(/^the (admin|gatekeeper|server) undoes the deletion of the member$/, async function (this: SongBddWorld, who: Account | 'server') {
+  await callAs(this, who === 'server' ? 'service' : who, 'SELECT public.fn_cancel_account_deletion($1)', [await idOf(this, 'member')]);
+});
+
+Then('the history says that the member undid it', async function (this: SongBddWorld) {
+  const id = await idOf(this, 'member');
+  const rows = await asOwner(
+    `SELECT actor_id FROM public.admin_audit_log WHERE target_user_id = $1 AND action = 'account_deletion_cancelled'`,
+    [id],
+  );
+  assert.deepEqual(rows, [{ actor_id: id }]);
 });
 
 When('the admin reactivates the member instead', async function (this: SongBddWorld) {

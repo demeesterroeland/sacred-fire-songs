@@ -6,10 +6,11 @@ SELECT plan(8);
 -- this file covers privileges, personal access token sessions, and that no user column is forgotten.
 
 SELECT ok(
-  (SELECT bool_and(has_function_privilege('authenticated', f, 'EXECUTE') AND NOT has_function_privilege('anon', f, 'EXECUTE')
-                   AND NOT has_function_privilege('service_role', f, 'EXECUTE'))
-     FROM unnest(ARRAY['public.fn_request_account_deletion(uuid, text)', 'public.fn_cancel_account_deletion(uuid)']) f),
-  'only signed-in users can call the request and the undo'
+  (SELECT bool_and(has_function_privilege('authenticated', f, 'EXECUTE') AND NOT has_function_privilege('anon', f, 'EXECUTE'))
+     FROM unnest(ARRAY['public.fn_request_account_deletion(uuid, text)', 'public.fn_cancel_account_deletion(uuid)']) f)
+  AND NOT has_function_privilege('service_role', 'public.fn_request_account_deletion(uuid, text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.fn_cancel_account_deletion(uuid)', 'EXECUTE'),
+  'signed-in users can call the request and the undo, the server only the undo'
 );
 
 SELECT ok(
