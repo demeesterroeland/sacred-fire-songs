@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { loadWorkflow, readRepoFile, type WorkflowStep } from '../../../support/workflowContract';
+
+// #898: the `@smoke` tests also run against a deployed site, where the runner reaches the website and not the database.
+// That run uses the desktop project. So the pull request job runs the desktop smoke tests without a database.
+
+const prSteps = (): WorkflowStep[] => loadWorkflow('e2e.yml').jobs['e2e']?.steps ?? [];
+const smokeRuns = () => prSteps().filter((step) => step.run?.includes('npx playwright test --grep @smoke'));
+const projectsOf = (step: WorkflowStep | undefined) =>
+  [...(step?.run ?? '').matchAll(/--project=([\w-]+)/g)].map((match) => match[1]).sort();
+const runOf = (kind: 'desktop' | 'mobile') =>
+  smokeRuns().find((step) => projectsOf(step).some((project) => project.includes(kind)));
+
+/** The test projects of playwright.config.ts, without the sign-in `setup` they depend on. */
+const configProjects = () =>
+  [...readRepoFile('playwright.config.ts').matchAll(/^\s*name: '([\w-]+)'/gm)]
+    .map((match) => match[1])
+    .filter((name) => name !== 'setup')
+    .sort();
+
+describe('the desktop @smoke tests run without a database in the pull request job (#898)', () => {
+  it('runs every project of the configuration, desktop and mobile apart', () => {
+    expect(configProjects()).toContain('chromium-desktop-headless');
+    expect(projectsOf(runOf('desktop'))).toEqual(configProjects().filter((name) => name.includes('desktop')));
+    expect(projectsOf(runOf('mobile'))).toEqual(configProjects().filter((name) => name.includes('mobile')));
+    expect(smokeRuns()).toHaveLength(2);
+  });
+
+  it('points the desktop run at a closed port instead of the database', () => {
+    expect(runOf('desktop')?.env?.DATABASE_URL).toBe('postgresql://postgres:postgres@127.0.0.1:1/postgres');
+  });
+
+  it('leaves the mobile run its database: the phone-only audit seeds its rows there', () => {
+    expect(runOf('mobile'), 'mobile smoke run').toHaveProperty('run');
+    expect(runOf('mobile')?.env?.DATABASE_URL).toBeUndefined();
+  });
+
+  it('seeds the data in a step of its own, so neither run needs the Playwright database setup', () => {
+    const steps = prSteps();
+    const seed = steps.findIndex((step) => step.run === 'node scripts/db/setup-test-db.mjs');
+    expect(seed, 'seed step').toBeGreaterThan(-1);
+    expect(seed).toBeLessThan(steps.indexOf(smokeRuns()[0]));
+    expect(smokeRuns().map((step) => step.env?.E2E_REUSE_DB)).toEqual(['1', '1']);
+  });
+});
