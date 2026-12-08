@@ -87,7 +87,14 @@ describe('Chore 10.1.1 (#721): E2E layout & stale files', () => {
 
   // #732: TESTING.md replaced these; the hand-kept matrix went stale next to the @e2e traceability contract.
   it('keeps the replaced test docs and the hand-kept matrix removed', () => {
-    const replaced = ['testing/e2e/docs/e2e-overview.md', 'testing/e2e/docs/test-matrix.md', 'docs/testing/e2e-test-overview.md', 'SUMMARY.md'];
+    const replaced = [
+      'testing/e2e/doc/e2e-overview.md',
+      'testing/e2e/doc/test-matrix.md',
+      'testing/e2e/docs/e2e-overview.md',
+      'testing/e2e/docs/test-matrix.md',
+      'docs/testing/e2e-test-overview.md',
+      'SUMMARY.md',
+    ];
     expect(replaced.filter((file) => existsSync(resolve(ROOT, file)))).toEqual([]);
   });
 });
