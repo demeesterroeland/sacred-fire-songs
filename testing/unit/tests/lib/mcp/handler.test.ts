@@ -1,9 +1,11 @@
 // Story 8.1.4 (#710): the /api/mcp handler, driven by the SDK client and by raw requests.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import type { McpCaller } from '@/lib/mcp/auth';
+import { McpAuthError } from '@/lib/mcp/errors';
 import { handleMcpRequest, type McpHandlerDeps } from '@/lib/mcp/handler';
+import { lookupUnavailable } from '@/lib/mcp/lookupGate';
 import type { PatScope } from '@/lib/mcp/scopes';
 import packageJson from '@/package.json';
 import { connectMcpClient } from '../../../../support/mcpClient';
@@ -105,5 +107,59 @@ describe('a tool outside the scopes of the caller', () => {
     await handlerFor(tokenWith('songs:read'), { tools })(post(call('write_library')));
     await handlerFor(anonymous, { tools })(post(call('write_library')));
     expect(ran).toBe(false);
+  });
+});
+
+describe('a request that is refused before any tool', () => {
+  const listTools = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+  const refusedWith = (error: unknown, overrides: Record<string, unknown> = {}) =>
+    handlerFor(anonymous, { authenticate: async () => Promise.reject(error), ...overrides })(post(listTools));
+
+  it('answers 401 invalid_token to a token that does not work', async () => {
+    const response = await refusedWith(new McpAuthError(401, 'invalid_token', 'invalid, expired or revoked access token'));
+    expect(response.status).toBe(401);
+    expect(response.headers.get('www-authenticate')).toBe('Bearer realm="sacred-fire-songs", error="invalid_token"');
+    expect(await response.json()).toMatchObject({ id: null, error: { data: { code: 'invalid_token' } } });
+  });
+
+  it('answers 429 with the time until the window resets', async () => {
+    const response = await refusedWith(
+      new McpAuthError(429, 'rate_limited', 'rate limited: retry after 42 seconds', { retryAfterSeconds: 42 })
+    );
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('42');
+    expect(response.headers.has('www-authenticate')).toBe(false);
+    expect(await response.json()).toMatchObject({ error: { data: { code: 'rate_limited' } } });
+  });
+
+  it.each([
+    [0, '1'],
+    [0.5, '2'],
+    [0.999, '3'],
+  ])('answers 503 when a token cannot be checked, and spreads the retries (random %d)', async (random, retryAfter) => {
+    const response = await refusedWith(lookupUnavailable(), { random: () => random });
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).toBe(retryAfter);
+    const { error } = await response.json();
+    expect(error.data.code).toBe('unavailable');
+    expect(error.message).not.toMatch(/\d/);
+  });
+
+  it('answers 503 without a retry time when the server is not configured', async () => {
+    const response = await refusedWith(new McpAuthError(503, 'not_configured', 'access tokens are not configured'));
+    expect(response.status).toBe(503);
+    expect(response.headers.has('retry-after')).toBe(false);
+  });
+
+  it('answers 500 to an unexpected error and logs its name only', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const response = await refusedWith(new RangeError('secret detail'));
+      expect(response.status).toBe(500);
+      expect(await response.text()).not.toContain('secret detail');
+      expect(log.mock.calls).toEqual([['[mcp] request failed', 'RangeError']]);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
