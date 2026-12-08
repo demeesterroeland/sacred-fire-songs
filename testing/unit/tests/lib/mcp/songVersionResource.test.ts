@@ -45,7 +45,8 @@ describe('the song version resource', () => {
     ['a version the song does not have', `sfs://songs/${SONG_ID}/versions/${SONG_ID}`, songs(), 'not found: song version'],
     ['an id that is not a UUID', `sfs://songs/1/versions/${VERSION_ID}`, songs(), 'not found: song version'],
   ])('answers "not found" for %s', async (_name, uri, rows, message) => {
-    await expect(read(uri, rows)).rejects.toThrow(message);
+    // The whole text a client shows: the error code once, then the reason.
+    await expect(read(uri, rows)).rejects.toMatchObject({ message: `MCP error -32602: ${message}` });
   });
 
   it('hides the message of an unexpected error and logs its name and code only', async () => {

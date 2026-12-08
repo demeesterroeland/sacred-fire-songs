@@ -99,7 +99,7 @@ describe('the prompt explain_song', () => {
     ['a song the session cannot see', {}, {}, 'not found: song'],
     ['a version the song does not have', { versionId: SONG_ID }, FULL, 'not found: song version'],
   ])('answers "not found" for %s', async (_name, args, songs, message) => {
-    await expect(promptText(args, songs)).rejects.toThrow(message);
+    await expect(promptText(args, songs)).rejects.toMatchObject({ message: `MCP error -32602: ${message}` });
   });
 
   it('refuses an id that is not a UUID', async () => {
