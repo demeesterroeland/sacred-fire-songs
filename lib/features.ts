@@ -11,8 +11,9 @@
  * - plannedPreferences: the Preferences rows for auto-scroll, default chord display and offline mode
  *   (not implemented; offline mode ships with the Offline Library epic).
  * - melodyNotation: the "Melody notation" section of the song form.
- * - mcp: the MCP server for AI clients and the Settings "Access tokens" tab (Epic 8.1, #681). Also needs the
- *   server env `MCP_ENABLED=true` (lib/mcp/enabled.ts). Stays off until the `/api/mcp` endpoint exists (#710).
+ * - mcp: the MCP server for AI clients and the Settings "Access tokens" tab (Epic 8.1, #681). Built
+ *   in since #710, but off on every server without the env `MCP_ENABLED=true`: ask `effectiveFeatures()`
+ *   (lib/mcp/enabled.ts), never this switch alone.
  */
 export type Features = {
   albums: boolean;
@@ -29,5 +30,5 @@ export const FEATURES: Features = {
   privacySettings: false,
   plannedPreferences: false,
   melodyNotation: false,
-  mcp: false,
+  mcp: true,
 };
