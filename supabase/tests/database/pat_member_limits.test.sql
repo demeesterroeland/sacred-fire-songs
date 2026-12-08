@@ -2,7 +2,7 @@
 -- epic #681 §6). The same account in the browser keeps exactly its rights.
 BEGIN;
 
-SELECT plan(31);
+SELECT plan(44);
 
 \set admin 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
 \set member 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'
@@ -155,6 +155,67 @@ SELECT set_config('request.jwt.claims', :'admin_browser', true);
 SELECT isnt_empty(
   $$UPDATE public.compositions SET is_public = true WHERE id = '71300000-0000-4000-8000-000000000002' RETURNING id$$,
   'browser: publishes the own song');
+
+-- 4. Recordings: a token never changes, publishes, shares or deletes them ------------------------------
+RESET ROLE;
+\set member_token '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated","sfs_pat":{"id":"71300000-0000-4000-8000-0000000000f3","scopes":["songs:read","library:read","library:write","songs:write"]}}'
+\set member_browser '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}'
+INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path) VALUES
+  ('71300000-0000-4000-8000-000000000041', :'member', '71300000-0000-4000-8000-000000000011', 'Take',
+   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pat-713.webm');
+INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES
+  ('71300000-0000-4000-8000-000000000041', :'admin');
+INSERT INTO storage.objects (bucket_id, name) VALUES ('rehearsals', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pat-713.webm');
+SELECT set_config('request.jwt.claims', :'member_token', true);
+SET LOCAL ROLE authenticated;
+-- Storage refuses a plain DELETE by trigger unless the storage API sets this, as it does for its own requests.
+SELECT set_config('storage.allow_delete_query', 'true', true);
+
+SELECT throws_ok(
+  $$INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path)
+    VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '71300000-0000-4000-8000-000000000011', 'New', 'x/new.webm')$$,
+  '42501', NULL, 'token: cannot add a recording');
+SELECT is_empty(
+  $$UPDATE public.user_recordings SET recording_name = 'Changed' WHERE id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'token: cannot change the own recording');
+SELECT is_empty(
+  $$UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true
+     WHERE id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'token: cannot publish the own recording');
+SELECT throws_ok(
+  $$INSERT INTO public.recording_shares (recording_id, shared_with_user_id)
+    VALUES ('71300000-0000-4000-8000-000000000041', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a14')$$,
+  '42501', NULL, 'token: cannot share the own recording');
+SELECT is_empty(
+  $$DELETE FROM public.recording_shares WHERE recording_id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'token: cannot end a share');
+SELECT is_empty(
+  $$DELETE FROM public.user_recordings WHERE id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'token: cannot delete the own recording');
+SELECT throws_ok(
+  $$INSERT INTO storage.objects (bucket_id, name) VALUES ('rehearsals', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/new.webm')$$,
+  '42501', NULL, 'token: cannot upload audio');
+SELECT is_empty(
+  $$UPDATE storage.objects SET name = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/moved.webm'
+     WHERE name = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pat-713.webm' RETURNING id$$,
+  'token: cannot overwrite or move the audio of a recording');
+SELECT is_empty(
+  $$DELETE FROM storage.objects WHERE name = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pat-713.webm' RETURNING id$$,
+  'token: cannot delete the audio of a recording');
+
+SELECT set_config('request.jwt.claims', :'member_browser', true);
+SELECT isnt_empty(
+  $$UPDATE public.user_recordings SET recording_name = 'Renamed' WHERE id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'browser: renames the own recording');
+SELECT isnt_empty(
+  $$DELETE FROM public.recording_shares WHERE recording_id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'browser: ends a share');
+SELECT isnt_empty(
+  $$DELETE FROM storage.objects WHERE name = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pat-713.webm' RETURNING id$$,
+  'browser: deletes the audio');
+SELECT isnt_empty(
+  $$DELETE FROM public.user_recordings WHERE id = '71300000-0000-4000-8000-000000000041' RETURNING id$$,
+  'browser: deletes the own recording');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -6,7 +6,7 @@ import { profileIdByEmail, queryAsUser, seedDb } from '../../support/db';
 /** The rows of the scenario: another member's things (`other`) and the token owner's own ones (`mine`). */
 type Fixture = {
   me: string; other: string; song: string; version: string; theirPlaylist: string; myPlaylist: string;
-  myDraft: string; mySong: string;
+  myDraft: string; mySong: string; myRecording: string;
 };
 
 /** Each change returns the rows it changed. */
@@ -24,6 +24,14 @@ const CHANGES: Record<string, (f: Fixture) => string> = {
     `UPDATE public.profiles SET email_notifications = NOT email_notifications WHERE id = '${f.other}' RETURNING id`,
   'publish their own song': (f) => `UPDATE public.compositions SET is_public = true WHERE id = '${f.myDraft}' RETURNING id`,
   'unpublish their own song': (f) => `UPDATE public.compositions SET is_public = false WHERE id = '${f.mySong}' RETURNING id`,
+  'rename their own recording': (f) =>
+    `UPDATE public.user_recordings SET recording_name = 'Changed' WHERE id = '${f.myRecording}' RETURNING id`,
+  'publish their own recording': (f) =>
+    `UPDATE public.user_recordings SET is_public = true, singer_consent_confirmed = true
+      WHERE id = '${f.myRecording}' RETURNING id`,
+  'share their own recording': (f) =>
+    `INSERT INTO public.recording_shares (recording_id, shared_with_user_id) VALUES ('${f.myRecording}', '${f.other}') RETURNING id`,
+  'delete their own recording': (f) => `DELETE FROM public.user_recordings WHERE id = '${f.myRecording}' RETURNING id`,
   'delete their own playlist': (f) => `DELETE FROM public.playlists WHERE id = '${f.myPlaylist}' RETURNING id`,
 };
 
@@ -48,6 +56,16 @@ async function fixture(me: string, change: string): Promise<Fixture> {
   );
   const playlist = (owner: string, isPublic: boolean) =>
     one(`INSERT INTO public.playlists (owner_id, title, is_public) VALUES ($1, 'BDD 713', $2) RETURNING id`, [owner, isPublic]);
+  const mySong = await songOf(me, true);
+  const myVersion = await one(
+    `INSERT INTO public.song_versions (composition_id, content_chordpro, contributor_id) VALUES ($1, 'bdd', $2) RETURNING id`,
+    [mySong, me]
+  );
+  const myRecording = await one(
+    `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path)
+     VALUES ($1, $2, 'BDD 713', 'bdd-713/' || gen_random_uuid()) RETURNING id`,
+    [me, myVersion]
+  );
   return {
     me,
     other,
@@ -56,7 +74,8 @@ async function fixture(me: string, change: string): Promise<Fixture> {
     theirPlaylist: await playlist(other, change.includes('public')),
     myPlaylist: await playlist(me, false),
     myDraft: await songOf(me, false),
-    mySong: await songOf(me, true),
+    mySong,
+    myRecording,
   };
 }
 

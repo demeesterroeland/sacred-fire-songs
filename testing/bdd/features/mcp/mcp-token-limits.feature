@@ -34,3 +34,7 @@ Feature: A personal access token never acts on others or publishes for its owner
       | admin@sfs.example      | change another member's notifications       |
       | member@sfs.example     | publish their own song                      |
       | member@sfs.example     | unpublish their own song                    |
+      | member@sfs.example     | rename their own recording                  |
+      | member@sfs.example     | publish their own recording                 |
+      | member@sfs.example     | share their own recording                   |
+      | member@sfs.example     | delete their own recording                  |
