@@ -189,3 +189,18 @@ describe('the privacy text names the singer invitation (Story 3.6.7)', () => {
     expect(text).not.toMatch(/exactly|immediately|never kept|guarantee/i);
   });
 });
+
+describe('Terms and Privacy say what the app does', () => {
+  it.each(SUPPORTED_LOCALES)('%s: no favourites kept for guests', (locale) => {
+    const d = DICTIONARIES[locale] as Record<string, string>;
+    const english = DICTIONARIES.en as Record<string, string>;
+    expect(d['legal.privacy.stored.p5']).not.toBe('');
+    expect(english['legal.privacy.stored.p5']).not.toMatch(/favourite/i);
+    expect(english['legal.privacy.browser.p2']).not.toMatch(/favourite/i);
+    if (locale === 'qu') expect(d['legal.privacy.browser.p2']).toBe(english['legal.privacy.browser.p2']);
+  });
+
+  it('do not promise that a shared recording cannot be saved', () => {
+    expect((DICTIONARIES.en as Record<string, string>)['legal.privacy.visible.p4']).not.toMatch(/cannot download/i);
+  });
+});

@@ -174,3 +174,21 @@ describe('words and chords on a line', () => {
     });
 });
 
+describe('chord tokens alone on a line', () => {
+  it('a long bracketed token is handled in bounded time', () => {
+    const start = performance.now();
+    parseChordProForDisplay(`[C${'/b'.repeat(26)}X]\n`);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it.each(['C6/9', 'Bb/D', 'F♯m7/C♯', 'C/b', 'Am7'])('%s alone on a line stays a chord', (chord) => {
+    const items = parseChordProForDisplay(`[${chord}]\n`).flatMap((s) => s.lines).flatMap((l) => l.items);
+    expect(items.some((i) => i.chords === chord)).toBe(true);
+  });
+
+  it('a very long bracket is a label, not a chord', () => {
+    const label = `C${'m'.repeat(40)}`;
+    const items = parseChordProForDisplay(`[${label}]\n`).flatMap((s) => s.lines).flatMap((l) => l.items);
+    expect(items.some((i) => i.comment === label)).toBe(true);
+  });
+});

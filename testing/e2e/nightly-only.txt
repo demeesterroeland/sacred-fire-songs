@@ -4,6 +4,7 @@
 # spec file has at least one @smoke test or is listed here, so the PR smoke
 # set never shrinks by accident. Add a file here only on purpose; remove it
 # when it gains a @smoke test. One repo-relative path per line, sorted.
+testing/e2e/tests/a11y/main-landmark.spec.ts
 testing/e2e/tests/admin/suspend-users.spec.ts
 testing/e2e/tests/admin/user-roles.spec.ts
 testing/e2e/tests/admin/users.spec.ts
@@ -11,16 +12,22 @@ testing/e2e/tests/auth/back-navigation.spec.ts
 testing/e2e/tests/auth/guest-draft.spec.ts
 testing/e2e/tests/auth/hydration.spec.ts
 testing/e2e/tests/auth/magic-link-proxy.spec.ts
+testing/e2e/tests/auth/sign-in-button.spec.ts
+testing/e2e/tests/auth/translated-messages.spec.ts
 testing/e2e/tests/home/categories.spec.ts
+testing/e2e/tests/home/category-counts.spec.ts
 testing/e2e/tests/home/grid.spec.ts
 testing/e2e/tests/home/welcome.spec.ts
 testing/e2e/tests/i18n/i18n.spec.ts
+testing/e2e/tests/library/own-drafts-and-favourites.spec.ts
+testing/e2e/tests/library/pages.spec.ts
 testing/e2e/tests/library/shared-with-me.spec.ts
 testing/e2e/tests/library/tabs.spec.ts
 testing/e2e/tests/navigation/bottom-bar.spec.ts
 testing/e2e/tests/navigation/explore-redirect.spec.ts
 testing/e2e/tests/navigation/header-theme.spec.ts
 testing/e2e/tests/navigation/hide-unfinished.spec.ts
+testing/e2e/tests/navigation/legal-pages.spec.ts
 testing/e2e/tests/navigation/real-404.spec.ts
 testing/e2e/tests/offline/offline.spec.ts
 testing/e2e/tests/performance/performance.spec.ts
@@ -54,12 +61,14 @@ testing/e2e/tests/search/suggestions.spec.ts
 testing/e2e/tests/song/action-bar.spec.ts
 testing/e2e/tests/song/add-song-preview.spec.ts
 testing/e2e/tests/song/broken-links.spec.ts
+testing/e2e/tests/song/menu.spec.ts
 testing/e2e/tests/song/meta.spec.ts
-testing/e2e/tests/song/round-two-layout.spec.ts
 testing/e2e/tests/song/song-form-theme.spec.ts
 testing/e2e/tests/song/sticky-title.spec.ts
 testing/e2e/tests/song/suggest-link.spec.ts
 testing/e2e/tests/song/tag-picker-theme.spec.ts
 testing/e2e/tests/song/timeouts.spec.ts
+testing/e2e/tests/song/title-and-actions.spec.ts
+testing/e2e/tests/song/version-address.spec.ts
 testing/e2e/tests/song/version-labels.spec.ts
 testing/e2e/tests/song/versions.spec.ts
