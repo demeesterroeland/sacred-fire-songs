@@ -45,6 +45,12 @@ Feature: Delete a user account
       And the account of the member is not blocked
 
     @seed
+    Scenario: The address the member signs in with counts, also when the profile has an older one
+      Given the member signs in with "new@sfs.example" while the profile has an older address
+      When the member confirms the deletion of their own account with "new@sfs.example"
+      Then the account of the member is blocked
+
+    @seed
     Scenario: The last active admin stays
       When the admin asks to delete their own account
       Then the request is refused with "last_admin"
@@ -207,3 +213,13 @@ Feature: Delete a user account
       And the admin asked 14 days ago to delete the account of the member
       When the server deletes the accounts that are due
       Then the sign-in log only has the entry of the musician
+
+    @seed
+    Scenario: Both addresses of the person are forgotten when they differ
+      Given the member signs in with "new@sfs.example" while the profile has an older address
+      And the musician has a public recording with "new@sfs.example" as the address of the singer
+      And the sign-in log has a failed sign-in of "new@sfs.example"
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the recording of the musician is private and names no singer
+      And the sign-in log does not have "new@sfs.example"

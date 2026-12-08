@@ -422,3 +422,30 @@ Then('the sign-in log only has the entry of the musician', async function () {
   const rows = await asOwner(`SELECT payload->>'actor_username' AS who FROM auth.audit_log_entries`);
   assert.deepEqual(rows, [{ who: EMAILS.musician }]);
 });
+
+// ── Two addresses: changed in the sign-in service only ──
+
+Given('the member signs in with {string} while the profile has an older address', async function (this: SongBddWorld, address: string) {
+  const id = await idOf(this, 'member');
+  await asOwner('UPDATE auth.users SET email = $2 WHERE id = $1', [id, address]);
+  const [profile] = await asOwner<{ email: string }>('SELECT email FROM public.profiles WHERE id = $1', [id]);
+  assert.equal(profile.email, EMAILS.member);
+});
+
+When('the member confirms the deletion of their own account with {string}', async function (this: SongBddWorld, address: string) {
+  await callAs(this, 'member', REQUEST_SQL, [await idOf(this, 'member'), address]);
+});
+
+Given('the musician has a public recording with {string} as the address of the singer', async function (this: SongBddWorld, email: string) {
+  await addRecording(this, 'musician', { name: 'The Member', email });
+});
+
+Given('the sign-in log has a failed sign-in of {string}', async function (address: string) {
+  await asOwner('INSERT INTO auth.audit_log_entries (id, payload, created_at) VALUES (gen_random_uuid(), $1::json, now())', [
+    JSON.stringify({ action: 'login_failed', actor_username: address }),
+  ]);
+});
+
+Then('the sign-in log does not have {string}', async function (address: string) {
+  assert.deepEqual(await asOwner('SELECT payload FROM auth.audit_log_entries WHERE payload::text LIKE $1', [`%${address}%`]), []);
+});
