@@ -10,7 +10,9 @@ ALTER TABLE public.user_recordings
   ADD CONSTRAINT user_recordings_path_in_owner_folder CHECK (
     starts_with(storage_path, user_id::text || '/')
     AND storage_path !~ '(^|/)\.\.?(/|$)'
+    -- A browser can read these as ".." or cut the path when it builds the address of the file.
+    AND storage_path !~ '[\\%?#[:cntrl:]]'
   );
 
 COMMENT ON CONSTRAINT user_recordings_path_in_owner_folder ON public.user_recordings IS
-  'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments (#753).';
+  'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments, also not in a hidden form (#753).';

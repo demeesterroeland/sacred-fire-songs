@@ -4757,7 +4757,7 @@ CREATE TABLE public.user_recordings (
     singer_name text,
     singer_email text,
     singer_can_listen boolean DEFAULT false NOT NULL,
-    CONSTRAINT user_recordings_path_in_owner_folder CHECK ((starts_with(storage_path, ((user_id)::text || '/'::text)) AND (storage_path !~ '(^|/)\.\.?(/|$)'::text))),
+    CONSTRAINT user_recordings_path_in_owner_folder CHECK ((starts_with(storage_path, ((user_id)::text || '/'::text)) AND (storage_path !~ '(^|/)\.\.?(/|$)'::text) AND (storage_path !~ '[\\%?#[:cntrl:]]'::text))),
     CONSTRAINT user_recordings_public_requires_consent CHECK (((NOT is_public) OR singer_consent_confirmed))
 );
 
@@ -4867,7 +4867,7 @@ GRANT SELECT(user_id) ON TABLE public.user_recordings TO authenticated;
 
 COMMENT ON COLUMN public.user_recordings.singer_can_listen IS 'The owner lets the singer listen: the recording is shared with singer_profile_id as soon as there is one (#892).';
 
-COMMENT ON CONSTRAINT user_recordings_path_in_owner_folder ON public.user_recordings IS 'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments (#753).';
+COMMENT ON CONSTRAINT user_recordings_path_in_owner_folder ON public.user_recordings IS 'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments, also not in a hidden form (#753).';
 
 -- -----------------------------------------------------------------------------
 -- View public.category_details
