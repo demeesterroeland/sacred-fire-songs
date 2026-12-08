@@ -1,5 +1,5 @@
 # Sacred Fire Songs – MCP: lyrics and chords of a song version (Story 8.1.6, issue #712)
-# Version: 1.0 | Date: Dec 8, 2026
+# Version: 1.1 | Date: Dec 8, 2026
 #
 # Living Gherkin description of what an AI client gets of a song (Epic 8.1 #681). Layering:
 #   @unit – Cucumber steps in testing/bdd/steps/mcp/mcp-song-version.steps.ts over lib/mcp/handler.ts with an
@@ -11,6 +11,7 @@
 # Run: npm run test:bdd:unit, npm run test:bdd:seed
 #
 # Changelog
+#   1.1 – Dec 8, 2026 – Transpose and capo are for musicians, experts and admins, as on the song page.
 #   1.0 – Dec 8, 2026 – Initial catalogue for the Story 8.1.6 acceptance criteria.
 
 @mcp @story-8.1.6
@@ -21,6 +22,7 @@ Feature: An AI client fetches lyrics and chords
   @unit
   Scenario: Transposed chords
     Given a public song in G with chords G C D
+    And the client belongs to a user with the role "musician"
     When a client calls "get_song_version" with transpose to "A"
     Then the chords are A D E
 
@@ -33,8 +35,40 @@ Feature: An AI client fetches lyrics and chords
   @unit
   Scenario: Shapes for a capo
     Given a public song in G with chords G C D
+    And the client belongs to a user with the role "musician"
     When a client calls "get_song_version" with transpose to "A" and a capo on fret 2
     Then the chords are G C D
+
+  @unit
+  Scenario Outline: Transposing is for musicians
+    Given a public song in G with chords G C D
+    And the client belongs to a user with the role "<role>"
+    When that client asks to transpose by 2 semitones
+    Then the transpose is refused as "forbidden"
+
+    Examples:
+      | role       |
+      | member     |
+      | gatekeeper |
+
+  @unit
+  Scenario: Transposing needs a token
+    Given a public song in G with chords G C D
+    And a client without a token
+    When that client asks to transpose by 2 semitones
+    Then the transpose is refused as "forbidden"
+
+  @seed
+  Scenario: A musician's token may transpose
+    Given MCP is enabled and "expert@sfs.example" connects a client with the scopes "songs:read"
+    When the client asks for a public song transposed by 2 semitones
+    Then the transposed song is given
+
+  @seed
+  Scenario: A member's token may not transpose
+    Given MCP is enabled and "member@sfs.example" connects a client with the scopes "songs:read"
+    When the client asks for a public song transposed by 2 semitones
+    Then the answer is "forbidden: transpose and capo are for musicians, experts and admins; leave them out to get the song as stored"
 
   @seed
   Scenario: Private versions stay private

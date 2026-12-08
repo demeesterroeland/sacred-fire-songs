@@ -28,8 +28,9 @@ const SONGS = songWith(
   version(ORIGINAL_ID, {})
 );
 
-const ask = (args: Record<string, unknown>, songs: Record<string, unknown> = SONGS) =>
-  callSongTool(songs, 'get_song_version', { id: SONG_ID, ...args });
+/** Asks as a musician, who may transpose; "who may transpose" below covers the other callers. */
+const ask = (args: Record<string, unknown>, songs: Record<string, unknown> = SONGS, role: string | null = 'musician') =>
+  callSongTool(songs, 'get_song_version', { id: SONG_ID, ...args }, role);
 
 async function answerOf(args: Record<string, unknown>, songs: Record<string, unknown> = SONGS) {
   const { isError, text } = await ask(args, songs);
@@ -330,5 +331,37 @@ describe('get_song_version with a song text that is not clean ChordPro', () => {
   it('keeps the words after a tablature that is never closed', async () => {
     const { content } = await answerOf({ format: 'lyrics-only' }, songs('antes\n{sot}\ne|--0--|\n\ndespues'));
     expect(content).toContain('despues');
+  });
+});
+
+describe('get_song_version: who may transpose', () => {
+  const GCD = songWith(version(ORIGINAL_ID, { content_chordpro: '[G]uno [C]dos [D]tres' }));
+  /** null is a caller without a token. */
+  const others = [null, 'member', 'gatekeeper'];
+
+  it.each(['musician', 'expert', 'admin'])('lets the role "%s" transpose and set a capo', async (role) => {
+    expect((await ask({ transpose: 2 }, GCD, role)).isError).toBe(false);
+    expect((await ask({ capo: 2 }, GCD, role)).isError).toBe(false);
+  });
+
+  it.each(others.flatMap((role) => [[role, { transpose: 2 }], [role, { transpose: 'A' }], [role, { capo: 2 }]] as const))(
+    'refuses the caller with role %s who asks %j',
+    async (role, args) => {
+      expect(await ask(args, GCD, role)).toEqual({
+        isError: true,
+        text: 'forbidden: transpose and capo are for musicians, experts and admins; leave them out to get the song as stored',
+      });
+    }
+  );
+
+  it('does not tell a refused caller whether the song exists', async () => {
+    expect((await ask({ transpose: 2 }, {}, 'member')).text).toMatch(/^forbidden: /);
+  });
+
+  it.each(others)('gives the caller with role %s the song as stored, in every format', async (role) => {
+    for (const format of ['chordpro', 'text', 'lyrics-only']) {
+      const { isError, text } = await ask({ format }, GCD, role);
+      expect(isError, text).toBe(false);
+    }
   });
 });

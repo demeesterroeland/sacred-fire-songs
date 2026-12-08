@@ -23,6 +23,9 @@ const SONG = {
 interface VersionState {
   songs?: Record<string, unknown>;
   content?: string;
+  /** The role of the token owner; without it the client has no token. */
+  role?: string;
+  refusal?: string;
   version?: { songId: string; versionId: string };
   views?: string[];
 }
@@ -41,10 +44,29 @@ Given('a public song in G with chords G C D', function (this: object) {
 
 async function askVersion(world: object, name: string, args: Record<string, unknown>): Promise<void> {
   const s = state(world);
-  const { isError, text } = await callSongTool(s.songs!, name, { id: SONG_ID, ...args });
+  const { isError, text } = await callSongTool(s.songs!, name, { id: SONG_ID, ...args }, s.role);
   assert.equal(isError, false, text);
   s.content = (JSON.parse(text) as { content: string }).content;
 }
+
+Given('the client belongs to a user with the role {string}', function (this: object, role: string) {
+  state(this).role = role;
+});
+
+When('that client asks to transpose by {int} semitones', async function (this: object, semitones: number) {
+  const s = state(this);
+  const { isError, text } = await callSongTool(s.songs!, 'get_song_version', { id: SONG_ID, transpose: semitones }, s.role);
+  assert.equal(isError, true, text);
+  s.refusal = text;
+});
+
+Given('a client without a token', function (this: object) {
+  delete state(this).role;
+});
+
+Then('the transpose is refused as {string}', function (this: object, code: string) {
+  assert.ok(state(this).refusal!.startsWith(`${code}: `), state(this).refusal);
+});
 
 When('a client calls {string} with transpose to {string}', async function (this: object, name: string, key: string) {
   await askVersion(this, name, { transpose: key });
@@ -118,6 +140,15 @@ async function viewsOf(email: string): Promise<string[]> {
   );
   return rows.map(({ view }) => view);
 }
+
+When('the client asks for a public song transposed by {int} semitones', async function (this: object, semitones: number) {
+  const { songId, versionId } = await seededVersion(this, "c.is_public AND v.content_chordpro LIKE '%[%'");
+  st(this).answer = await callTool(st(this).client!, 'get_song_version', { id: songId, versionId, transpose: semitones });
+});
+
+Then('the transposed song is given', function (this: object) {
+  assert.equal(st(this).answer!.isError, false, st(this).answer!.text);
+});
 
 When('the client reads a version of a public song as a tool, a resource and a prompt', async function (this: object) {
   const s = state(this);
