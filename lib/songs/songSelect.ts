@@ -10,6 +10,7 @@ import { VERSION_SOURCES_SELECT } from '@/lib/songs/versionSources';
 
 export const SONG_SELECT = `
           title,
+          aliases,
           original_author,
           authors,
           owner_id,

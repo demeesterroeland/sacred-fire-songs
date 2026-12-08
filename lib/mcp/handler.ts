@@ -1,4 +1,5 @@
 import { readRequestBody } from '@modelcontextprotocol/sdk/server/requestBody.js';
+import { UriTemplate } from '@modelcontextprotocol/sdk/shared/uriTemplate.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { configuredOrigin } from '@/lib/auth/siteRedirect';
 import { authenticateMcpRequest, type McpCaller } from './auth';
@@ -6,7 +7,10 @@ import { effectiveFeatures } from './enabled';
 import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
-import { requireScope } from './scopes';
+import { linkOrigin } from './links';
+import { MCP_PROMPTS } from './prompts';
+import { MCP_RESOURCES } from './resources';
+import { requireScope, type PatScope } from './scopes';
 import { createMcpServer } from './server';
 import { MCP_TOOLS } from './tools';
 import type { McpTool } from './tools/tool';
@@ -43,20 +47,30 @@ function isForeignOrigin(request: Request, siteOrigin: string | null | undefined
   return !URL.canParse(origin) || new URL(origin).host !== request.headers.get('host');
 }
 
+/** The scope needed by the tool, resource or prompt a message asks for; undefined for any other message. */
+function scopeOf(message: unknown, tools: readonly McpTool[]): PatScope | undefined {
+  const { method, params } = (message ?? {}) as { method?: unknown; params?: { name?: unknown; uri?: unknown } };
+  if (method === 'tools/call') return tools.find(({ name }) => name === params?.name)?.scope;
+  const uri = params?.uri;
+  if (method === 'resources/read' && typeof uri === 'string') {
+    return MCP_RESOURCES.find(({ uriTemplate }) => new UriTemplate(uriTemplate).match(uri))?.scope;
+  }
+  if (method === 'prompts/get') return MCP_PROMPTS.find(({ name }) => name === params?.name)?.scope;
+  return undefined;
+}
+
 /**
- * Refuses a call of a tool outside the caller's scopes before the MCP server sees it: the server
- * answers every call with HTTP 200, but a client needs the 401 or 403 to know what to do.
+ * Refuses a message outside the caller's scopes before the MCP server sees it: the server answers every
+ * message with HTTP 200, but a client needs the 401 or 403 to know what to do.
  */
-function refuseToolOutsideScopes(message: unknown, caller: McpCaller, tools: readonly McpTool[]): Response | null {
-  const { id, method, params } = (message ?? {}) as { id?: JsonRpcId; method?: unknown; params?: { name?: unknown } };
-  if (method !== 'tools/call') return null;
-  const tool = tools.find(({ name }) => name === params?.name);
-  if (!tool) return null;
+function refuseOutsideScopes(message: unknown, caller: McpCaller, tools: readonly McpTool[]): Response | null {
+  const scope = scopeOf(message, tools);
+  if (!scope) return null;
   try {
-    requireScope(caller, tool.scope);
+    requireScope(caller, scope);
     return null;
   } catch (error) {
-    if (error instanceof McpAuthError) return authErrorResponse(error, { id });
+    if (error instanceof McpAuthError) return authErrorResponse(error, { id: (message as { id?: JsonRpcId }).id });
     throw error;
   }
 }
@@ -107,10 +121,10 @@ async function answer(request: Request, deps: McpHandlerDeps): Promise<Response>
       message: 'invalid request: batches are not supported, send one message per request',
     });
   }
-  const refusal = refuseToolOutsideScopes(message, caller, deps.tools);
+  const refusal = refuseOutsideScopes(message, caller, deps.tools);
   if (refusal) return refusal;
 
-  const server = createMcpServer(caller, deps.tools);
+  const server = createMcpServer(caller, deps.tools, { siteOrigin: linkOrigin(request, deps.siteOrigin) });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
