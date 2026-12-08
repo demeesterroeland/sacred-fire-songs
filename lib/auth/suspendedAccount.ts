@@ -14,6 +14,13 @@ export const USER_BANNED_CODE = 'user_banned';
 export const ACCOUNT_SUSPENDED_PATH = '/auth/login';
 export const ACCOUNT_SUSPENDED_HREF = `${ACCOUNT_SUSPENDED_PATH}?message=${ACCOUNT_SUSPENDED_NOTICE}`;
 
+/** Pages a blocked person can open: sign-in, and where they keep the account they asked to delete (#912). */
+const OPEN_TO_BLOCKED: readonly string[] = [ACCOUNT_SUSPENDED_PATH, '/auth/keep-account'];
+
+export function isOpenToBlockedAccount(pathname: string): boolean {
+  return OPEN_TO_BLOCKED.includes(pathname);
+}
+
 /** Name of the session cookie (also `.0`, `.1` ... chunks); see `cookieOptions.name` in the proxy. */
 export const AUTH_COOKIE_NAME = 'sb-auth-token';
 
