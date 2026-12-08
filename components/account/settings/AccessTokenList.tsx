@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { revokeAccessTokenAction } from "@/app/actions/accessTokens";
+import { adminRevokeAccessTokenAction } from "@/app/actions/adminAccessTokens";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,14 +19,25 @@ import { LOCALE_DATE_TAGS } from "@/lib/i18n";
 import { tokenStatus } from "@/lib/tokens/status";
 import type { AccessToken } from "@/lib/tokens/types";
 
-/** The member's tokens: only metadata, the token itself can never be shown again (Story 8.1.2, #708). */
-export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | null }) {
+type ListedToken = AccessToken & {
+  /** Set in the admin view, where the tokens belong to different members. */
+  owner?: { id: string; name: string };
+};
+
+/**
+ * Tokens as metadata only: a token can never be shown again. The member's own (Story 8.1.2, #708),
+ * or with `admin` every member's (Story 8.1.9, #915).
+ */
+export default function AccessTokenList({ tokens, admin = false }: { tokens: ListedToken[] | null; admin?: boolean }) {
   const { t, locale } = useLocale();
   // A fixed time zone, so the server render and the browser agree on the day.
   const format = new Intl.DateTimeFormat(LOCALE_DATE_TAGS[locale], { dateStyle: "medium", timeZone: "UTC" });
   const date = (iso: string) => format.format(new Date(iso));
   const router = useRouter();
-  const [revoking, setRevoking] = useState<AccessToken | null>(null);
+  const [revoking, setRevoking] = useState<ListedToken | null>(null);
+  const list = admin ? "admin.tokens.list" : "settings.tokens.list";
+  const Heading = admin ? "h2" : "h3";
+  const revoke = admin ? adminRevokeAccessTokenAction : revokeAccessTokenAction;
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -43,7 +56,7 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
     if (!revoking || pending) return;
     setPending(true);
     setFailed(false);
-    const result = await revokeAccessTokenAction(revoking.id).catch(() => ({ ok: false }));
+    const result = await revoke(revoking.id).catch(() => ({ ok: false }));
     setPending(false);
     if (result.ok) {
       revoked.current = true;
@@ -56,11 +69,11 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
 
   return (
     <div className="space-y-3">
-      <h3 ref={heading} tabIndex={-1} className="text-row font-semibold text-fg">{t("settings.tokens.list.heading")}</h3>
+      <Heading ref={heading} tabIndex={-1} className="text-row font-semibold text-fg">{t(`${list}.heading`)}</Heading>
       {tokens === null ? (
-        <p role="alert" className="text-meta text-danger">{t("settings.tokens.list.error")}</p>
+        <p role="alert" className="text-meta text-danger">{t(`${list}.error`)}</p>
       ) : tokens.length === 0 ? (
-        <p className="text-meta text-fg-muted">{t("settings.tokens.list.empty")}</p>
+        <p className="text-meta text-fg-muted">{t(`${list}.empty`)}</p>
       ) : (
         <ul className="space-y-2">
           {tokens.map((token) => {
@@ -73,6 +86,13 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
                     {t(`settings.tokens.status.${status}`)}
                   </span>
                 </div>
+                {token.owner && (
+                  <p className="text-meta text-fg-muted break-words">
+                    <Link href={`/admin/users/${token.owner.id}`} className="underline underline-offset-2 hover:text-fg">
+                      {t("admin.tokens.list.owner", { name: token.owner.name })}
+                    </Link>
+                  </p>
+                )}
                 <p className="text-caption text-fg-muted break-all">
                   <code>{token.prefix}…</code> · <code>{token.scopes.join(" ")}</code>
                 </p>
@@ -94,7 +114,11 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
                       opener.current = event.currentTarget;
                       setRevoking(token);
                     }}
-                    aria-label={t("settings.tokens.revoke.named", { name: token.name })}
+                    aria-label={
+                      token.owner
+                        ? t("admin.tokens.revoke.named", { name: token.name, owner: token.owner.name })
+                        : t("settings.tokens.revoke.named", { name: token.name })
+                    }
                     className="text-danger hover:text-danger"
                   >
                     {t("settings.tokens.revoke.action")}
@@ -122,7 +146,9 @@ export default function AccessTokenList({ tokens }: { tokens: AccessToken[] | nu
           <DialogHeader>
             <DialogTitle className="text-row font-semibold text-fg">{t("settings.tokens.revoke.title")}</DialogTitle>
             <DialogDescription className="text-body text-fg-muted">
-              {t("settings.tokens.revoke.body", { name: revoking?.name ?? "" })}
+              {revoking?.owner
+                ? t("admin.tokens.revoke.body", { name: revoking.name, owner: revoking.owner.name })
+                : t("settings.tokens.revoke.body", { name: revoking?.name ?? "" })}
             </DialogDescription>
           </DialogHeader>
           {failed && <p role="alert" className="text-meta text-danger">{t("settings.tokens.revoke.error")}</p>}

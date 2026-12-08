@@ -1,6 +1,9 @@
 // Story 8.1.4 (#710): /api/mcp behind its two switches.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// No database here: the admin's global switch (Story 8.1.9) is on.
+vi.mock('@/lib/mcp/killSwitch', () => ({ createMcpSwitch: () => async () => true }));
+
 type Handler = (request: Request) => Promise<Response>;
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as const;
 

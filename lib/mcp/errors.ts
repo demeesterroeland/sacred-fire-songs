@@ -4,6 +4,8 @@ export type McpAuthErrorCode =
   | 'insufficient_scope'
   | 'rate_limited'
   | 'not_configured'
+  /** An admin switched MCP off for everyone (503). */
+  | 'mcp_disabled'
   /** The token could not be checked in time (503); it says nothing about the token itself. */
   | 'unavailable';
 

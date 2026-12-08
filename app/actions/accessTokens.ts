@@ -11,6 +11,7 @@ import { isUuid } from '@/lib/validation/uuid';
 const ERROR_BY_HINT: Record<string, CreateTokenError> = {
   active_token_limit: 'limit',
   account_not_active: 'inactive',
+  mcp_switched_off: 'switchedOff',
 };
 
 function isValid(input: CreateTokenInput): boolean {

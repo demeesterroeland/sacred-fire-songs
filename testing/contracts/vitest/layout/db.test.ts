@@ -23,6 +23,7 @@ const PG_TAP_SUITES = [
   'invite_credited_singer.test.sql',
   'link_credited_recordings.test.sql',
   'link_suggestions.test.sql',
+  'mcp_switch.test.sql',
   'pat_catalog_writes.test.sql',
   'pat_member_limits.test.sql',
   'pat_session_guards.test.sql',

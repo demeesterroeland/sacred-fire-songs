@@ -348,6 +348,33 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_account_addresses(p_user_id uuid) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_admin_set_mcp_switch(boolean)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF auth.uid() IS NULL OR public.fn_is_suspended() OR NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can switch MCP on or off' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+  IF p_on IS NULL THEN
+    RAISE EXCEPTION 'The switch is on or off' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.mcp_settings (id, switched_on, changed_at, changed_by)
+  VALUES (true, p_on, now(), auth.uid())
+  ON CONFLICT (id) DO UPDATE
+    SET switched_on = excluded.switched_on, changed_at = excluded.changed_at, changed_by = excluded.changed_by;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb)
 -- -----------------------------------------------------------------------------
 
@@ -2076,6 +2103,22 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_link_song_as_version_core(p_source uuid, p_target uuid, p_suggestion uuid) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_mcp_switched_on()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_mcp_switched_on() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce((SELECT s.switched_on FROM public.mcp_settings s), true);
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_mcp_switched_on() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO anon;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO authenticated;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_merge_song_names(text[], text)
 -- -----------------------------------------------------------------------------
 
@@ -2567,6 +2610,24 @@ REVOKE ALL ON FUNCTION public.fn_refuse_pat_session() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO anon;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_refuse_pat_while_mcp_off()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_refuse_pat_while_mcp_off() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NOT public.fn_mcp_switched_on() THEN
+    RAISE EXCEPTION 'MCP is switched off' USING ERRCODE = 'P0001', HINT = 'mcp_switched_off';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_refuse_pat_while_mcp_off() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_remove_recording_share_notification()
@@ -3826,6 +3887,32 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO authenticated;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Table public.mcp_settings
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.mcp_settings (
+    id boolean DEFAULT true NOT NULL,
+    switched_on boolean DEFAULT true NOT NULL,
+    changed_at timestamp with time zone,
+    changed_by uuid,
+    CONSTRAINT mcp_settings_id_check CHECK (id)
+);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+ALTER TABLE public.mcp_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.mcp_settings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.mcp_settings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.mcp_settings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+-- -----------------------------------------------------------------------------
 -- Table public.notifications
 -- -----------------------------------------------------------------------------
 
@@ -3909,6 +3996,8 @@ ALTER TABLE ONLY public.personal_access_tokens
     ADD CONSTRAINT personal_access_tokens_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
 CREATE INDEX personal_access_tokens_owner_active_idx ON public.personal_access_tokens USING btree (owner_id, expires_at) WHERE (revoked_at IS NULL);
+
+CREATE TRIGGER trg_pat_refused_while_mcp_off BEFORE INSERT ON public.personal_access_tokens FOR EACH ROW EXECUTE FUNCTION public.fn_refuse_pat_while_mcp_off();
 
 CREATE TRIGGER trg_pat_revocation_write_once BEFORE UPDATE ON public.personal_access_tokens FOR EACH ROW WHEN ((new.revoked_at IS DISTINCT FROM old.revoked_at)) EXECUTE FUNCTION public.fn_pat_revocation_write_once();
 
