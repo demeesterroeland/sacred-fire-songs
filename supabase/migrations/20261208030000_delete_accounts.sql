@@ -100,7 +100,7 @@ DECLARE
   v_deletion public.account_deletions%ROWTYPE;
 BEGIN
   PERFORM public.fn_refuse_pat_session();
-  IF NOT v_by_server AND NOT public.fn_is_admin() THEN
+  IF NOT v_by_server AND (public.fn_is_suspended() OR NOT public.fn_is_admin()) THEN
     RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
   END IF;
 
