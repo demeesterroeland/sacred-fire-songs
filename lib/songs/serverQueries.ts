@@ -2,6 +2,7 @@ import { countSharedTakes } from '@/lib/library/sharedByMe';
 import { createClient } from "@/lib/supabase/server";
 import type { Song } from "@/lib/songUtils";
 import type { TaxonomyNode } from "@/lib/taxonomyUtils";
+import { buildCategoryTree, CATEGORY_SELECT, type CategoryRecord } from "@/lib/taxonomy/categoryTree";
 import { songsQuery, fetchAllSongRows, mapCompositionToSong, recentlyAddedQuery, RECENTLY_ADDED_LIMIT, type CompositionRow } from './queries';
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
@@ -373,7 +374,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     const { data: categories, error } = await supabase
         .from('categories')
-        .select('id, name, slug, emoji, icon_name, parent_id')
+        .select(CATEGORY_SELECT)
         .order('name');
 
     if (error) {
@@ -383,15 +384,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     if (!categories) return [];
 
-    const parents = categories.filter(c => !c.parent_id);
-    const children = categories.filter(c => c.parent_id);
-
-    return parents.map(parent => ({
-        ...parent,
-        children: children
-            .filter(child => child.parent_id === parent.id)
-            .map(child => ({ ...child, children: [] }))
-    }));
+    return buildCategoryTree(categories as unknown as CategoryRecord[]);
 }
 
 /* ── Artists aggregation ─────────────────────────────────── */
