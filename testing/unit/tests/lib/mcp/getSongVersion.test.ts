@@ -141,6 +141,24 @@ describe('get_song_version with a format', () => {
     );
   });
 
+  it.each([
+    ['chords and a tablature block', '[G] [C]\n{start_of_tab}\ne|--0--3--|\n{end_of_tab}', ''],
+    ['nothing but a tablature block', '{sot}\ne|--0--3--|\nB|--1-----|\n{eot}', ''],
+    ['a chord grid', '[G] [C]\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}', ''],
+    ['a tablature that is never closed', 'antes\n{sot}\ne|--0--|\n\ndespues', 'antes\n\ndespues'],
+    ['tablature without directives', 'uno\ne|--0--3h5p3--|\nG#|--1/3~--(2)--| x2\ndos', 'uno\ndos'],
+    // The chord line is merged into the tablature line when the text is read as ChordPro.
+    ['chords written above a tablature line', 'G    C\ne|--0--3--|\nuno', 'uno'],
+    ['a block inside a stanza', 'uno\n{sot}\ne|--0--|\n{eot}\ndos', 'uno\ndos'],
+    ['a chord in a comment', '{c: [Am] soft}\nuno', 'soft\nuno'],
+    ['a comment of chords only', '{c: [Am] [G]}\n{ci: [Am] D G}\nuno', 'uno'],
+    ['a chord in a section label', '{soc: Chorus [A7/C7]}\nuno\n{eoc}', 'Chorus\nuno'],
+    ['a bracketed word that is no chord', '{c: softly [x2]}\nuno', 'softly [x2]\nuno'],
+  ])('"lyrics-only" gives no chord or tablature for %s', async (_name, content_chordpro, expected) => {
+    const songs = songWith(version(ORIGINAL_ID, { content_chordpro }));
+    expect((await answerOf({ format: 'lyrics-only' }, songs)).content).toBe(expected);
+  });
+
   it('shows no chord row for a version without chords', async () => {
     const songs = songWith(version(ORIGINAL_ID, { content_chordpro: 'Agua de luz [x2]\n\nLuz de agua' }));
     expect(await answerOf({ format: 'text' }, songs)).toMatchObject({
