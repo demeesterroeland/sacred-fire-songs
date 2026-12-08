@@ -90,6 +90,7 @@ const databaseCodeIn = (file: string) => importsOf(file).filter((module) => DATA
 // A journey, the spec that holds its browser-only smoke test and words from that test's title.
 const BROWSER_ONLY: [string, string, string][] = [
   ['recording a take, then playing, downloading and deleting it', 'testing/e2e/tests/recording/record-play-delete.spec.ts', 'records a take'],
+  ['playback that goes on while the drawer is toggled', 'testing/e2e/tests/recording/record-play-delete.spec.ts', 'keeps playing while the drawer'],
 ];
 
 describe('the journeys that a deployed site must pass need only the browser (#898)', () => {
