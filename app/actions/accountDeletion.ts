@@ -1,6 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { DEFAULT_LOCALE } from '@/lib/i18n';
+import { getServerLocale } from '@/lib/i18n/server';
+import { readOperator } from '@/lib/legal/operator';
+import { buildAccountDeletionEmail } from '@/lib/notifications/accountDeletionEmail';
+import { sendMail } from '@/lib/notifications/mailer';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -42,6 +48,23 @@ async function run<T extends { ok: boolean }>(
   }
 }
 
+/**
+ * Tells the person how to stop the deletion, after the response: the request stands whatever happens to the mail.
+ * Profiles store no language, so only somebody who asks for their own account is written to in their language.
+ */
+async function mailThePerson(address: string, byMember: boolean, deleteAfter: string): Promise<void> {
+  const locale = byMember ? await getServerLocale() : DEFAULT_LOCALE;
+  const mail = buildAccountDeletionEmail({ byMember, deleteAfter, operator: readOperator() }, locale);
+  after(async () => {
+    try {
+      if (!(await sendMail({ to: { name: '', address }, ...mail }))) console.warn('[accountDeletion] no mail server is set; no e-mail sent');
+    } catch (error) {
+      // The message of a mail error can hold the address: only the code is logged.
+      console.error('[accountDeletion] the e-mail failed', (error as { code?: unknown } | null)?.code ?? 'error');
+    }
+  });
+}
+
 export async function requestAccountDeletionAction(
   targetId: unknown,
   confirmEmail: unknown,
@@ -54,7 +77,13 @@ export async function requestAccountDeletionAction(
       targetId: id,
       confirmEmail,
     });
-    if (result.ok && id === callerId) {
+    if (!result.ok) return result;
+
+    // The database accepted what was typed as the address of the account.
+    await mailThePerson(String(confirmEmail).trim(), id === callerId, result.deleteAfter).catch((error) =>
+      console.error('[accountDeletion] preparing the e-mail failed', error),
+    );
+    if (id === callerId) {
       // Clears the session cookies. The account is blocked already, so a failure changes nothing.
       await supabase.auth.signOut().catch((error) => console.error('[accountDeletion] sign-out failed', error));
     }

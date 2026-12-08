@@ -61,7 +61,7 @@ describe('e-mail about the deletion of an account', () => {
     for (const part of [
       'You asked to delete your account',
       'December 22, 2026',
-      'can undo the deletion',
+      'can undo the deletion until then',
       'Fire Circle, help@example.org',
       'without your name',
       'recordings you uploaded',
