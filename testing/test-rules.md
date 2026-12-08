@@ -131,14 +131,13 @@ Scripts and tests only open a database on this machine (#907). Take the client o
 `scripts/db/lib/localDatabase.mjs`; it refuses another host before it connects:
 
 ```ts
-import { localClient } from '<path to>/scripts/db/lib/localDatabase.mjs';
-
 const client = localClient({ connectionString: DATABASE_URL }); // localPool(…) for a pool
 await client.connect();
 ```
 
 - Make the client where you connect, not when the file is loaded: smoke tests load every spec without a database.
 - A Playwright spec can use `withDb` of `testing/e2e/fixtures/database.ts` instead.
+- A test in `testing/unit/tests/` imports `localClient` from `testing/support/localDatabase.ts`.
 - `import type pg from 'pg'` is fine. Loading the driver itself is not: no `import pg from 'pg'`, `require('pg')` or
   `import('pg')`.
 
