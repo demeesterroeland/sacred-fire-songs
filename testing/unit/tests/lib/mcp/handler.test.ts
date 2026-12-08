@@ -245,3 +245,19 @@ describe('what the stateless endpoint does not accept', () => {
     expect(await response.json()).toMatchObject({ error: { code: -32700 } });
   });
 });
+
+describe('a request from a web page (Origin header)', () => {
+  const listTools = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+  const from = (origin: string, siteOrigin: string | null) =>
+    handlerFor(anonymous, { siteOrigin })(post(listTools, { origin, host: 'localhost' }));
+
+  it.each([
+    ['another site', 'https://evil.example', 'https://songs.example', 403],
+    ['a sandboxed page', 'null', 'https://songs.example', 403],
+    ['the site itself', 'https://songs.example', 'https://songs.example', 200],
+    ['another site, no SITE_URL', 'https://evil.example', null, 403],
+    ['the address it asked for, no SITE_URL', 'http://localhost', null, 200],
+  ])('%s', async (_name, origin, siteOrigin, status) => {
+    expect((await from(origin, siteOrigin)).status).toBe(status);
+  });
+});
