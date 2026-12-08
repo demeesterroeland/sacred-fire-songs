@@ -1,7 +1,10 @@
-import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import { errorName } from './errorName';
 import { McpAuthError, McpToolError } from './errors';
 import { databaseCode } from './toolResult';
+
+/** Not `McpError`: it puts the code in the message, and the client would add it a second time. */
+const protocolError = (code: ErrorCode, message: string) => Object.assign(new Error(message), { code });
 
 /**
  * Runs the handler of a resource or prompt. They have no tool result to put an error in, so a failure is a protocol
@@ -12,9 +15,9 @@ export async function answerOrProtocolError<T>(kind: 'resource' | 'prompt', name
     return await run();
   } catch (error) {
     if (error instanceof McpToolError || error instanceof McpAuthError) {
-      throw new McpError(ErrorCode.InvalidParams, error.message);
+      throw protocolError(ErrorCode.InvalidParams, error.message);
     }
     console.error(`[mcp] ${kind} failed`, name, errorName(error), databaseCode(error));
-    throw new McpError(ErrorCode.InternalError, 'internal error');
+    throw protocolError(ErrorCode.InternalError, 'internal error');
   }
 }
