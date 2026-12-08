@@ -145,3 +145,22 @@ Feature: Delete a user account
       And the admin asked 14 days ago to delete the account of the member
       When the server deletes the accounts that are due
       Then the member's playlist "My Favorites" no longer exists
+
+    @seed
+    Scenario: Recordings the person uploaded are deleted
+      Given the member uploaded a public recording
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the recording no longer exists
+
+    @seed
+    Scenario Outline: Somebody else's recording loses the singer and becomes private
+      Given the musician has a public recording with the member as singer <how>
+      And the admin asked 14 days ago to delete the account of the member
+      When the server deletes the accounts that are due
+      Then the recording of the musician is private and names no singer
+
+      Examples:
+        | how                     |
+        | through their account   |
+        | through their address   |

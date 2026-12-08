@@ -23,6 +23,7 @@ interface State {
   hint?: string | null;
   songId?: string;
   versionId?: string;
+  recordingId?: string;
   playlists: Record<string, string>;
 }
 
@@ -281,4 +282,56 @@ Then(/^the (?:member's )?playlist "([^"]+)" no longer exists$/, async function (
   const id = state(this).playlists[title];
   assert.ok(id);
   assert.equal((await asOwner('SELECT 1 FROM public.playlists WHERE id = $1', [id])).length, 0);
+});
+
+async function addRecording(world: SongBddWorld, owner: Account, singer: { id?: string; name?: string; email?: string }) {
+  const id = await idOf(world, owner);
+  const [row] = await asOwner<{ id: string }>(
+    `INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path, is_public,
+                                         singer_consent_confirmed, singer_profile_id, singer_name, singer_email, singer_can_listen)
+     SELECT $1::uuid, sv.id, 'Take', ($1::uuid)::text || '/delete-account.webm', true, true, $2, $3, $4, true
+       FROM public.song_versions sv JOIN public.compositions c ON c.id = sv.composition_id
+      WHERE c.is_public ORDER BY sv.id LIMIT 1
+     RETURNING id`,
+    [id, singer.id ?? null, singer.name ?? null, singer.email ?? null],
+  );
+  state(world).recordingId = row.id;
+}
+
+Given('the member uploaded a public recording', async function (this: SongBddWorld) {
+  await addRecording(this, 'member', {});
+});
+
+Given(
+  /^the musician has a public recording with the member as singer through their (account|address)$/,
+  async function (this: SongBddWorld, how: string) {
+    await addRecording(this, 'musician', {
+      name: 'The Member',
+      ...(how === 'account' ? { id: await idOf(this, 'member') } : { email: ` ${EMAILS.member.toUpperCase()}` }),
+    });
+  },
+);
+
+Then('the recording no longer exists', async function (this: SongBddWorld) {
+  assert.equal((await asOwner('SELECT 1 FROM public.user_recordings WHERE id = $1', [state(this).recordingId])).length, 0);
+});
+
+Then('the recording of the musician is private and names no singer', async function (this: SongBddWorld) {
+  const rows = await asOwner(
+    `SELECT user_id, recording_name, is_public, singer_consent_confirmed, singer_profile_id, singer_name, singer_email, singer_can_listen
+       FROM public.user_recordings WHERE id = $1`,
+    [state(this).recordingId],
+  );
+  assert.deepEqual(rows, [
+    {
+      user_id: await idOf(this, 'musician'),
+      recording_name: 'Take',
+      is_public: false,
+      singer_consent_confirmed: false,
+      singer_profile_id: null,
+      singer_name: null,
+      singer_email: null,
+      singer_can_listen: false,
+    },
+  ]);
 });
