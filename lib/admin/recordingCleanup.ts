@@ -24,6 +24,11 @@ interface Check {
   recordings_without_file: number;
 }
 
+export function cleanupLimit(env: Record<string, string | undefined> = process.env): number {
+  void env;
+  return 0;
+}
+
 export async function runRecordingCleanup(admin: CleanupClient, maxFiles: number): Promise<CleanupResult> {
   const { data, error } = await admin.rpc('fn_check_recording_files', { p_limit: maxFiles });
   if (error) throw new Error(`Checking the recording files failed: ${error.message}`);
