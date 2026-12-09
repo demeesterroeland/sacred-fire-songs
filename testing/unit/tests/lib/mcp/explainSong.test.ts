@@ -95,6 +95,13 @@ describe('the prompt explain_song', () => {
     expect(dataIn(await promptText({}, BARE))).toMatchObject({ authors: [], about: null, sources: [], translations: [] });
   });
 
+  it('explains the song that an old id was linked into', async () => {
+    const OLD_ID = '55555555-5555-5555-5555-555555555555';
+    const client = await connectSongClient(FULL, null, { [OLD_ID]: SONG_ID });
+    const { messages } = await client.getPrompt({ name: 'explain_song', arguments: { id: OLD_ID } });
+    expect(dataIn((messages[0].content as { text: string }).text)).toMatchObject({ title: 'Agua de estrellas' });
+  });
+
   it.each([
     ['a song the session cannot see', {}, {}, 'not found: song'],
     ['a version the song does not have', { versionId: SONG_ID }, FULL, 'not found: song version'],
