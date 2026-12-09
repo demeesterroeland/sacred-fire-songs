@@ -2791,6 +2791,24 @@ REVOKE ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) FROM PUB
 GRANT ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_reorder_playlist_items(uuid, uuid[])
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_reorder_playlist_items(p_playlist_id uuid, p_item_ids uuid[]) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  UPDATE public.playlist_items i
+     SET order_index = wanted.position - 1
+    FROM unnest(p_item_ids) WITH ORDINALITY AS wanted(id, position)
+   WHERE i.id = wanted.id
+     AND i.playlist_id = p_playlist_id;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_reorder_playlist_items(p_playlist_id uuid, p_item_ids uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_reorder_playlist_items(p_playlist_id uuid, p_item_ids uuid[]) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_request_account_deletion(uuid, text)
 -- -----------------------------------------------------------------------------
 
