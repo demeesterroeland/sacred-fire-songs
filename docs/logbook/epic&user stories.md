@@ -1,8 +1,8 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.63
+**Version:** 2.71
 **Status:** Living Document
-**Date:** Dec 8, 2026
+**Date:** Dec 9, 2026
 
 ## Changelog
 
@@ -162,6 +162,14 @@
 | **2.61** | Dec 7, 2026 | Story 3.6.7: the owner sees a warning when no invitation is sent; a test server can count `+` aliases separately (#880). |
 | **2.62** | Dec 7, 2026 | Story 3.6.13 (#887) implemented: admins see which singers members invited. |
 | **2.63** | Dec 8, 2026 | Story 4.6.12 (#892): the singer can hear the recording they are added to. |
+| **2.64** | Dec 8, 2026 | Story 8.1.4 (#710) implemented: the MCP endpoint `/api/mcp`, off without `MCP_ENABLED`. Story 8.1.2 (#708) no longer waits for it. |
+| **2.65** | Dec 8, 2026 | Story 8.1.5 (#711) implemented: an AI assistant searches and browses the songbook over MCP. |
+| **2.66** | Dec 8, 2026 | Story 8.1.6 (#712) implemented: an AI client gets lyrics and chords of a song version, in the key and with the capo asked. |
+| **2.67** | Dec 8, 2026 | Story 8.1.7 (#713) implemented: MCP tools for playlists, favourites and recently viewed songs, off without `MCP_ENABLED`. |
+| **2.68** | Dec 8, 2026 | Story 3.6.14 (#912) implemented: an admin deletes a user account and a member deletes their own, with 14 days to undo it. |
+| **2.69** | Dec 9, 2026 | Story 7.1.14 (#753) implemented: the file of a recording stays with its owner, and files that no recording uses are found and can be removed. |
+| **2.70** | Dec 9, 2026 | Story 8.1.9 (#915) implemented: an admin views and revokes any access token and switches MCP off globally. |
+| **2.71** | Dec 9, 2026 | Story 8.1.10 (#916) implemented: guides to connect Claude Code, Cursor and Claude Desktop and to host the MCP server. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -2812,6 +2820,7 @@ Business rules that must hold under failure and concurrency: one user action tha
 | 7.1.4 | #554 | `D2.2` | B | **[Planned, not started]** As a Member, I want a song to appear at most once in a playlist, in a stable order, so that a double tap or two devices never create duplicates | #553 |
 | 7.1.8 | #558 | `D5.1` | A | **[Implemented]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
 | 7.1.12 | #751 | `D1.5` | A | **[Implemented]** As a Contributor, I want every artist I add to be saved, also when a similar name exists, so that no artist silently disappears from a song | — |
+| 7.1.14 | #753 | `D5.2` | B | **[Implemented]** As a singer, I want every take file tied to its owner and cleaned up with its take so that no audio is left behind or reachable after deletion | — |
 
 Priority **A** = start first, **B** = after its blocker. Acceptance criteria (Gherkin) live in each GitHub issue and move to an executable feature file when a story starts.
 

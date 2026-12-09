@@ -1,12 +1,13 @@
 # Database schema reference: notes and history
 
-**Version:** 1.0 | **Date:** Dec 6, 2026 | **Issue:** #821 | **Epic:** 9.1 (#682)
+**Version:** 1.1 | **Date:** Dec 8, 2026 | **Issue:** #821 | **Epic:** 9.1 (#682)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
 | 1.0 | Dec 6, 2026 | First version: what the hand-kept `db-schema.sql` carried that a generated file cannot (explanations, change history and the changelog fragments that were still pending when the file became generated, #821). |
+| 1.1 | Dec 8, 2026 | Story 8.1.7 (#713): note on the token session limits of migration `20261208050000_pat_member_limits.sql`. |
 
 ## 1. What this is
 
