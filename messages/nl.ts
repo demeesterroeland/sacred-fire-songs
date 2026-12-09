@@ -710,6 +710,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.error': "Het token kon niet worden ingetrokken. Probeer het opnieuw.",
   'settings.tokens.connect.heading': "Zo maak je verbinding",
   'settings.tokens.connect.body': "Voeg in je AI-client een externe MCP-server toe met dit adres en stuur je token mee in deze header.",
+  'settings.tokens.connect.guide': "Handleiding voor Claude Code, Cursor en Claude Desktop (in het Engels)",
 
   'settings.profile.heading': 'Profiel',
   'settings.profile.displayName': 'Weergavenaam',

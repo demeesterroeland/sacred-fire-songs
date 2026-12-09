@@ -708,6 +708,7 @@ const en = {
   'settings.tokens.revoke.error': "Could not revoke the token. Try again.",
   'settings.tokens.connect.heading': "How to connect",
   'settings.tokens.connect.body': "Add a remote MCP server in your AI client with this address, and send your token in this header.",
+  'settings.tokens.connect.guide': "Set-up guide for Claude Code, Cursor and Claude Desktop",
 
   'settings.profile.heading': 'Profile',
   'settings.profile.displayName': 'Display Name',

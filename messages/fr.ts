@@ -710,6 +710,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'settings.tokens.revoke.error': "Impossible de révoquer le jeton. Réessayez.",
   'settings.tokens.connect.heading': "Comment se connecter",
   'settings.tokens.connect.body': "Ajoutez dans votre client IA un serveur MCP distant avec cette adresse et envoyez votre jeton dans cet en-tête.",
+  'settings.tokens.connect.guide': "Guide de configuration pour Claude Code, Cursor et Claude Desktop (en anglais)",
 
   'settings.profile.heading': "Profil",
   'settings.profile.displayName': "Nom affiché",

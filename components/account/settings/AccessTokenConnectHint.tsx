@@ -1,9 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ExternalLink } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 
 const subscribe = () => () => {};
+
+/** `main` holds the released version of the guide. */
+const GUIDE_URL = "https://github.com/demeesterroeland/sacred-fire-songs/blob/main/docs/guides/mcp-client-setup.md";
 
 /** The address an AI client needs. Taken from the page's own origin, so every install shows its own. */
 export default function AccessTokenConnectHint() {
@@ -17,6 +21,15 @@ export default function AccessTokenConnectHint() {
       <p className="text-meta text-fg-muted">{t("settings.tokens.connect.body")}</p>
       <code className={code}>{`${origin}/api/mcp`}</code>
       <code className={code}>{"Authorization: Bearer <your-token>"}</code>
+      <a
+        href={GUIDE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-tap items-center gap-1.5 text-meta text-fg underline underline-offset-4"
+      >
+        {t("settings.tokens.connect.guide")}
+        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </a>
     </div>
   );
 }
