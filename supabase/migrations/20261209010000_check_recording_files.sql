@@ -10,7 +10,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
   WITH left_behind AS (
-    SELECT o.name, coalesce((o.metadata ->> 'size')::bigint, 0) AS bytes, o.created_at
+    SELECT o.name, CASE WHEN o.metadata ->> 'size' ~ '^[0-9]{1,18}$' THEN (o.metadata ->> 'size')::bigint ELSE 0 END AS bytes, o.created_at
       FROM storage.objects o
      WHERE o.bucket_id = 'rehearsals'
        AND greatest(o.created_at, o.updated_at) < now() - interval '1 day'
