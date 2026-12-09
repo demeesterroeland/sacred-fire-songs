@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(4);
+SELECT plan(5);
 
 -- Story 7.1.14 (#753): which files count as left behind is in testing/bdd/features/recording/recording-cleanup.feature;
 -- this file covers who may ask, and the limit on the list.
@@ -26,6 +26,14 @@ SELECT ok(
   (SELECT jsonb_array_length(c -> 'files') = 2 AND (c ->> 'file_count')::int >= 3
      FROM (SELECT public.fn_check_recording_files(2) AS c) AS x),
   'the list stops at the limit, the count does not'
+);
+
+-- The dashboard keeps an empty folder with this file; it belongs to no recording but is not audio either.
+INSERT INTO storage.objects (bucket_id, name, created_at, updated_at)
+VALUES ('rehearsals', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/.emptyFolderPlaceholder', now() - interval '9 years', now() - interval '9 years');
+SELECT ok(
+  NOT (public.fn_check_recording_files(100000) -> 'files') ? 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/.emptyFolderPlaceholder',
+  'a folder placeholder is not a leftover file'
 );
 
 SELECT * FROM finish();
