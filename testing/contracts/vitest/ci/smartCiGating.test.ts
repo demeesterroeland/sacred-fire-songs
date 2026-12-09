@@ -14,6 +14,16 @@ const GUARD = "steps.scope.outputs.heavy != 'false'";
 
 type Job = WorkflowJob & { name?: string };
 
+/** The only conditions a step after the classifier may have: GUARD, alone or after a status check. */
+const ALLOWED_IFS = [
+  GUARD,
+  `always() && ${GUARD}`,
+  `failure() && steps.supabase.outcome == 'failure' && ${GUARD}`,
+  `\${{ !cancelled() && ${GUARD} }}`,
+  `\${{ !cancelled() && steps.seed.outcome == 'success' && ${GUARD} }}`,
+  `${GUARD} && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v'))`,
+];
+
 const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
 const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
 const scopeStep = (job: WorkflowJob | undefined) => steps(job)[scopeIndex(job)];
@@ -42,7 +52,13 @@ function expectGated(wf: Workflow, jobId: string, skipOn: string, heavy: RegExp[
     for (const pattern of heavy) expect(s.run ?? '', label(s)).not.toMatch(pattern);
     if (s.uses?.startsWith('actions/setup-node@')) expect(s.with?.cache, label(s)).toBeUndefined();
   }
-  for (const s of after(job)) expect(s.if ?? '', `${jobId}: "${label(s)}" is guarded`).toContain(GUARD);
+  // Exact conditions (review S2): a guard that only contains GUARD would accept `GUARD && false`.
+  for (const s of after(job)) expect(ALLOWED_IFS, `${jobId}: "${label(s)}" has the condition ${s.if}`).toContain(s.if);
+
+  // A skipped or failed need, or an allowed failure, would let the required check pass without its run (review S2).
+  expect(job?.needs, `${jobId} needs`).toBeUndefined();
+  expect((job as Record<string, unknown>)['continue-on-error'], `${jobId} continue-on-error`).toBeUndefined();
+  for (const s of steps(job)) expect(s['continue-on-error'], `${jobId}: "${label(s)}" continue-on-error`).toBeUndefined();
 
   const later = after(job).map((s) => s.run ?? '').join('\n');
   for (const pattern of heavy) expect(later).toMatch(pattern);
