@@ -65,6 +65,14 @@ describe('runRecordingCleanup with a limit', () => {
     await expect(runRecordingCleanup(admin, 2)).resolves.toMatchObject({ leftoverFiles: 2, removed: 1 });
   });
 
+  it('removes a limit above 1000 files in parts the storage accepts', async () => {
+    const files = Array.from({ length: 2500 }, (_, n) => `a/${n}.webm`);
+    leftBehind(files);
+
+    await expect(runRecordingCleanup(admin, 5000)).resolves.toMatchObject({ leftoverFiles: 2500, removed: 2500 });
+    expect(remove.mock.calls.map(([paths]) => paths.length)).toEqual([1000, 1000, 500]);
+  });
+
   it('fails when the storage fails', async () => {
     leftBehind(['a/1.webm']);
     remove.mockResolvedValue({ data: null, error: { message: 'storage is down' } });
@@ -83,7 +91,9 @@ describe('cleanupLimit', () => {
     ['50 files', 0],
     [' 50 ', 50],
     ['1000', 1000],
-    ['99999', 1000],
+    ['5000', 5000],
+    ['100000', 100000],
+    ['999999', 100000],
   ])('RECORDING_CLEANUP_MAX=%s removes at most %i files', (value, limit) => {
     expect(cleanupLimit({ RECORDING_CLEANUP_MAX: value })).toBe(limit);
   });
