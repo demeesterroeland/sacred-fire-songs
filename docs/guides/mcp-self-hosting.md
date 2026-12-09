@@ -8,7 +8,7 @@
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
-| **1.0** | Dec 9, 2026 | First version (Story 8.1.10, #916): switch MCP on, the settings it needs, the reverse proxy, the rate limits, a check and how to switch it off. |
+| **1.0** | Dec 9, 2026 | First version (Story 8.1.10, #916): switch MCP on, the settings it needs, the reverse proxy, the rate limits, a check, how to switch it off, and the admin page with the global MCP switch. |
 
 ## Purpose
 
@@ -101,6 +101,8 @@ curl -i -X POST https://<your-host>/api/mcp \
 | ----- | ----- |
 | 200 | MCP is on. |
 | 404 | `MCP_ENABLED` is not `true` in the app's environment (or the address is wrong). |
+| 503 `mcp_disabled` | An admin switched MCP off (see below). |
+| 503 `unavailable` | The app could not read the MCP switch from the database; check that the migrations are applied. |
 | 429 | The anonymous limit is used up; wait. |
 
 This does not test tokens: `tools/list` never reads the database with a token, so it answers 200 also when `SUPABASE_JWT_SECRET` does not fit your database.
@@ -128,9 +130,19 @@ A token that you typed on a command line stays in your shell history: revoke thi
 
 ## Switch it off, revoke tokens
 
-Remove `MCP_ENABLED` (or set another value) and restart the app. `/api/mcp` answers 404 again and the tab is hidden. Tokens stay stored and work again when you switch MCP back on. Members may still create tokens directly through the data API while it is off; they open nothing until MCP is on.
+There are two switches.
 
-Members revoke their own tokens in Settings. This version has no admin screen for other members' tokens. In an emergency, revoke all of them in the database:
+**In the app, without a restart.** An admin opens **Administration → Access tokens** (`/admin/access-tokens`) and turns *MCP access* off. This is the quick answer to abuse:
+
+- `/api/mcp` answers 503 `mcp_disabled` to every caller, with or without a token, from the next request on;
+- no new token can be created, also not through the data API;
+- existing tokens are kept and work again when the switch is turned on. Members can still list and revoke them.
+
+The switch is on by default.
+
+**On the server.** Remove `MCP_ENABLED` (or set another value) and restart the app. `/api/mcp` answers 404, and the settings tab and the admin page are gone. Tokens stay stored and work again when you switch MCP back on. Members may still create tokens directly through the data API while it is off this way; they open nothing until MCP is on.
+
+**Revoking.** Members revoke their own tokens in Settings. The admin page lists the tokens of all members, with owner, permissions and last use, and revokes any active one. In an emergency, revoke all of them at once in the database:
 
 ```sql
 UPDATE public.personal_access_tokens SET revoked_at = now() WHERE revoked_at IS NULL;
@@ -140,4 +152,4 @@ A revoked token cannot be brought back. Changing the JWT secret does **not** rev
 
 ## What a token can do
 
-Row-level security of the database stays the only gatekeeper: a call runs as the owner of the token, or as an anonymous visitor. The permissions of a token only narrow that. A token never changes roles, suspends accounts, links songs or creates tokens, also when its owner is an admin. Details: section 7.15 of the [application design](../design/application-analysis&design.md).
+Row-level security of the database stays the only gatekeeper: a call runs as the owner of the token, or as an anonymous visitor. The permissions of a token only narrow that. A token never changes roles, suspends accounts, links songs or creates tokens, also when its owner is an admin. It changes only its owner's playlists and profile, never deletes a playlist, never publishes or unpublishes a song, and never writes recordings or stored files. Details: section 7.15 of the [application design](../design/application-analysis&design.md).
