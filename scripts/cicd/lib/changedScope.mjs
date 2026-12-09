@@ -23,14 +23,18 @@ const RUNTIME_DIRS = ['app/', 'lib/', 'components/', 'context/', 'hooks/', 'publ
 /** Files under docs/ that are not documentation: generated from the migrations, or read by supabase/config.toml and the app. */
 const DOCS_NOT_DOCUMENTATION = ['docs/design/db-schema.sql', 'docs/design/emails/'];
 
+/** The pipeline itself: a change here, even to Markdown, always runs everything (#934 review). */
+const PIPELINE_DIRS = ['.github/', 'scripts/cicd/'];
+
 const startsWithAny = (file, prefixes) => prefixes.some((prefix) => (prefix.endsWith('/') ? file.startsWith(prefix) : file === prefix));
 
 /**
  * Documentation: anything under docs/ except the generated schema reference and the e-mail templates,
- * and any Markdown file outside the folders of the app and the database.
+ * and any Markdown file outside the folders of the app, the database and the pipeline.
  */
 export function isDocsFile(file) {
   if (typeof file !== 'string' || file === '') return false;
+  if (startsWithAny(file, PIPELINE_DIRS)) return false;
   if (startsWithAny(file, DOCS_NOT_DOCUMENTATION)) return false;
   if (file.startsWith('docs/')) return true;
   return file.endsWith('.md') && !startsWithAny(file, RUNTIME_DIRS);
@@ -49,7 +53,7 @@ const APP_PATHS = [
   'tsconfig.json',
   'postcss.config.mjs',
 ];
-const WORKFLOW_PATHS = ['.github/workflows/', '.github/actions/', 'scripts/cicd/'];
+const WORKFLOW_PATHS = PIPELINE_DIRS;
 
 /** What a list of changed files touches. Informational, except `docsOnly`, which drives the decision. */
 export function scopeOf(files) {
