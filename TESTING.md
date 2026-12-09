@@ -210,7 +210,7 @@ All workflows are in `.github/workflows/`.
 
 | Workflow | Job | Runs | When |
 | --- | --- | --- | --- |
-| `ci.yml` | `lint` | `npm run lint` | every push, PRs into `develop` and `main` |
+| `ci.yml` | `lint` | `npm run lint` | PRs into `develop` and `main`, push to `develop` and `main`, by hand |
 | `ci.yml` | `typecheck` | `npm run typecheck` | same |
 | `ci.yml` | `unit` | `npm run test:coverage` (unit and contract tests) | same |
 | `ci.yml` | `bdd` | `npm run test:bdd:unit` and the pending-scenario ratchet | same |
