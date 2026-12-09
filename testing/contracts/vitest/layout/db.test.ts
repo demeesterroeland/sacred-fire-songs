@@ -30,6 +30,7 @@ const PG_TAP_SUITES = [
   'pat_sessions.test.sql',
   'playlists.test.sql',
   'profiles.test.sql',
+  'recording_cleanup.test.sql',
   'recordings.test.sql',
   'singer_can_listen.test.sql',
   'singer_notifications.test.sql',

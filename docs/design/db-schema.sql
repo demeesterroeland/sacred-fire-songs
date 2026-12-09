@@ -807,6 +807,42 @@ REVOKE ALL ON FUNCTION public.fn_catalog_edits_export() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_catalog_edits_export() TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_check_recording_files(integer)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_check_recording_files(p_limit integer) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+  WITH left_behind AS (
+    SELECT o.name, CASE WHEN o.metadata ->> 'size' ~ '^[0-9]{1,18}$' THEN (o.metadata ->> 'size')::bigint ELSE 0 END AS bytes, o.created_at
+      FROM storage.objects o
+     WHERE o.bucket_id = 'rehearsals'
+       AND greatest(o.created_at, o.updated_at) < now() - interval '1 day'
+       AND o.name !~ '(^|/)\.emptyFolderPlaceholder$'
+       AND NOT EXISTS (SELECT 1 FROM public.user_recordings r WHERE r.storage_path = o.name)
+  ), listed AS (
+    SELECT l.name, l.created_at FROM left_behind l ORDER BY l.created_at, l.name LIMIT greatest(p_limit, 0)
+  )
+  SELECT jsonb_build_object(
+    'files', (SELECT coalesce(jsonb_agg(l.name ORDER BY l.created_at, l.name), '[]'::jsonb) FROM listed l),
+    'file_count', (SELECT count(*) FROM left_behind),
+    'bytes', (SELECT coalesce(sum(l.bytes), 0) FROM left_behind l),
+    'recordings_without_file', (
+      SELECT count(*)
+        FROM public.user_recordings r
+       WHERE r.created_at < now() - interval '1 day'
+         AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'rehearsals' AND o.name = r.storage_path)
+    )
+  );
+$_$;
+
+REVOKE ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) TO service_role;
+
+COMMENT ON FUNCTION public.fn_check_recording_files(p_limit integer) IS 'Audio files older than a day that no recording uses (at most p_limit names, with the full count and size), and how many recordings have no file. Server only (#753).';
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_check_singer_can_listen()
 -- -----------------------------------------------------------------------------
 
