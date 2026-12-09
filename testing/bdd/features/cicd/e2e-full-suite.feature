@@ -1,6 +1,7 @@
 # Full Playwright suite in CI — Chore 10.1.14 (#797)
-# Version: 1.0 | Date: Dec 6, 2026
+# Version: 1.1 | Date: Dec 9, 2026
 # Changelog: 1.0 (Dec 6, 2026) first version: the full suite runs against a local Supabase stack, sharded; pull requests keep @smoke.
+#            1.1 (Dec 9, 2026) #933: the full suite runs on push to main instead of on every push to develop.
 #
 # Tags: @story-10.1.14 maps the scenario to the chore; @ci-contract parses .github/workflows/e2e.yml (Cucumber profiles "ci" and "ci-gate").
 
@@ -12,7 +13,8 @@ Feature: Full Playwright suite in CI
   @story-10.1.14 @ci-contract
   Scenario: The full suite runs without hosted secrets
     Given the workflow "e2e.yml"
-    Then a job runs "playwright test" without "--grep @smoke" on schedule, on workflow_dispatch and on push to develop
+    Then a job runs "playwright test" without "--grep @smoke" on schedule, on workflow_dispatch and on push to main
+    And a push to "develop" starts no run of this workflow
     And that job starts a local Supabase stack and reads no deployment or hosted-database secret
 
   @story-10.1.14 @ci-contract

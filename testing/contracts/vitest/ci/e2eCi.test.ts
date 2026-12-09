@@ -70,11 +70,12 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   const merge = wf.jobs['merge-reports'] as MatrixJob | undefined;
   const fullScripts = jobScripts(full);
 
-  it('runs on schedule, on workflow_dispatch and on push to develop', () => {
+  // #933: nightly, on demand and on release; not on every push to develop.
+  it('runs on schedule, on workflow_dispatch and on push to main, not on push to develop', () => {
     expect(hasTrigger(wf, 'schedule')).toBe(true);
     expect(hasTrigger(wf, 'workflow_dispatch')).toBe(true);
-    expect(triggersOnBranch(wf, 'push', 'develop')).toBe(true);
-    expect(triggersOnBranch(wf, 'push', 'main')).toBe(false);
+    expect(triggersOnBranch(wf, 'push', 'main')).toBe(true);
+    expect(triggersOnBranch(wf, 'push', 'develop')).toBe(false);
     expect(triggersOnBranch(wf, 'push', 'feat/x')).toBe(false);
   });
 
@@ -133,7 +134,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
     expect(String(upload?.with?.path)).toMatch(/^reports\/playwright\/html\/?$/);
   });
 
-  it('cancels only an older develop push run; schedule and manual runs are never cancelled', () => {
+  it('cancels only an older pull request run; main push, schedule and manual runs are never cancelled', () => {
     const doc = parse(wf.raw) as { concurrency?: { group?: string; 'cancel-in-progress'?: unknown } };
     // Schedule and dispatch runs get a group of their own (run_id), so no newer
     // run can cancel them, not even while they are still pending.
@@ -141,7 +142,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
       "e2e-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.run_id || 'latest' }}",
     );
     expect(doc.concurrency?.['cancel-in-progress']).toBe(
-      "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop') }}",
+      "${{ github.event_name == 'pull_request' }}",
     );
   });
 });

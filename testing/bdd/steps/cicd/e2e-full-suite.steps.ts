@@ -44,20 +44,25 @@ function fullJobs(wf: Workflow): string[] {
 }
 
 Then(
-  'a job runs {string} without {string} on schedule, on workflow_dispatch and on push to develop',
+  'a job runs {string} without {string} on schedule, on workflow_dispatch and on push to main',
   function (this: SongBddWorld, cmd: string, filter: string) {
     const s = e2e(this);
     const { wf } = s;
     for (const event of ['schedule', 'workflow_dispatch']) {
       assert.ok(Object.prototype.hasOwnProperty.call(wf.on, event), `${wf.file} has no ${event} trigger`);
     }
-    assert.ok(triggersOnBranch(wf, 'push', 'develop'), `${wf.file} does not run on push to develop`);
+    assert.ok(triggersOnBranch(wf, 'push', 'main'), `${wf.file} does not run on push to main`);
     const [job] = fullJobs(wf);
     assert.ok(job, `${wf.file} has no non-PR job running "${cmd}" without a grep filter`);
     assert.ok(!playwrightRun(wf.jobs[job]).includes(filter), `${job} still filters with "${filter}"`);
     s.job = job;
   },
 );
+
+Then('a push to {string} starts no run of this workflow', function (this: SongBddWorld, branch: string) {
+  const { wf } = e2e(this);
+  assert.ok(!triggersOnBranch(wf, 'push', branch), `${wf.file} still runs on push to ${branch}`);
+});
 
 Then(
   'that job starts a local Supabase stack and reads no deployment or hosted-database secret',
