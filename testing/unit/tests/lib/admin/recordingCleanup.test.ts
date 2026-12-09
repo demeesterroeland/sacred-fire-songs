@@ -66,11 +66,23 @@ describe('runRecordingCleanup with a limit', () => {
   });
 
   it('removes a limit above 1000 files in parts the storage accepts', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
     const files = Array.from({ length: 2500 }, (_, n) => `a/${n}.webm`);
     leftBehind(files);
 
     await expect(runRecordingCleanup(admin, 5000)).resolves.toMatchObject({ leftoverFiles: 2500, removed: 2500 });
     expect(remove.mock.calls.map(([paths]) => paths.length)).toEqual([1000, 1000, 500]);
+    info.mockRestore();
+  });
+
+  it('logs at most 100 removed files per line, so a line stays below the 16 KiB a log driver keeps whole', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    leftBehind(Array.from({ length: 250 }, (_, n) => `a/${n}.webm`));
+
+    await runRecordingCleanup(admin, 1000);
+
+    expect(info.mock.calls.map(([line]) => (line as string).match(/removed (\d+) files/)?.[1])).toEqual(['100', '100', '50']);
+    info.mockRestore();
   });
 
   it('writes every removed file to the server log, so a removal can be traced', async () => {
@@ -80,7 +92,17 @@ describe('runRecordingCleanup with a limit', () => {
 
     await runRecordingCleanup(admin, 2);
 
-    expect(info).toHaveBeenCalledWith('[recordingCleanup] removed', ['a/1.webm']);
+    expect(info.mock.calls).toEqual([['[recordingCleanup] removed 1 file: ["a/1.webm"]']]);
+    info.mockRestore();
+  });
+
+  it('writes the removed files on one log line, so a log collector keeps the whole list', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    leftBehind(['a/1.webm', 'b/2.webm']);
+
+    await runRecordingCleanup(admin, 2);
+
+    expect(info.mock.calls).toEqual([['[recordingCleanup] removed 2 files: ["a/1.webm","b/2.webm"]']]);
     info.mockRestore();
   });
 
