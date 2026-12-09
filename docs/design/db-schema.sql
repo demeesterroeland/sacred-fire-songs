@@ -355,6 +355,8 @@ CREATE FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
+DECLARE
+  v_was boolean;
 BEGIN
   PERFORM public.fn_refuse_pat_session();
   IF auth.uid() IS NULL OR public.fn_is_suspended() OR NOT public.fn_is_admin() THEN
@@ -364,10 +366,19 @@ BEGIN
     RAISE EXCEPTION 'The switch is on or off' USING ERRCODE = '22023';
   END IF;
 
+  -- Locked, so two changes at the same moment record what really happened.
+  SELECT s.switched_on INTO v_was FROM public.mcp_settings s WHERE s.id FOR UPDATE;
+
   INSERT INTO public.mcp_settings (id, switched_on, changed_at, changed_by)
   VALUES (true, p_on, now(), auth.uid())
   ON CONFLICT (id) DO UPDATE
     SET switched_on = excluded.switched_on, changed_at = excluded.changed_at, changed_by = excluded.changed_by;
+
+  -- Without a row the switch counts as on (fn_mcp_switched_on).
+  IF p_on <> coalesce(v_was, true) THEN
+    INSERT INTO public.admin_audit_log (actor_id, action, details)
+    VALUES (auth.uid(), 'mcp_switch_changed', jsonb_build_object('switched_on', p_on));
+  END IF;
 END;
 $$;
 
@@ -673,6 +684,26 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.fn_assert_can_review_link(p_source uuid, p_target uuid) FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_audit_pat_revocation()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_audit_pat_revocation() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  -- Row-level security lets only the owner and an admin revoke; without a user it is server work.
+  IF auth.uid() IS NOT NULL AND auth.uid() <> NEW.owner_id THEN
+    INSERT INTO public.admin_audit_log (actor_id, target_user_id, action, details)
+    VALUES (auth.uid(), NEW.owner_id, 'access_token_revoked', jsonb_build_object('token_id', NEW.id, 'name', NEW.name));
+  END IF;
+  RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_audit_pat_revocation() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_can_edit_playlist(uuid)
@@ -4034,6 +4065,8 @@ ALTER TABLE ONLY public.personal_access_tokens
 CREATE INDEX personal_access_tokens_owner_active_idx ON public.personal_access_tokens USING btree (owner_id, expires_at) WHERE (revoked_at IS NULL);
 
 CREATE TRIGGER trg_pat_refused_while_mcp_off BEFORE INSERT ON public.personal_access_tokens FOR EACH ROW EXECUTE FUNCTION public.fn_refuse_pat_while_mcp_off();
+
+CREATE TRIGGER trg_pat_revocation_audit AFTER UPDATE ON public.personal_access_tokens FOR EACH ROW WHEN (((old.revoked_at IS NULL) AND (new.revoked_at IS NOT NULL))) EXECUTE FUNCTION public.fn_audit_pat_revocation();
 
 CREATE TRIGGER trg_pat_revocation_write_once BEFORE UPDATE ON public.personal_access_tokens FOR EACH ROW WHEN ((new.revoked_at IS DISTINCT FROM old.revoked_at)) EXECUTE FUNCTION public.fn_pat_revocation_write_once();
 
