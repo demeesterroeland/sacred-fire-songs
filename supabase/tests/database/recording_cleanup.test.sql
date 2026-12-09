@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(5);
+SELECT plan(6);
 
 -- Story 7.1.14 (#753): which files count as left behind is in testing/bdd/features/recording/recording-cleanup.feature;
 -- this file covers who may ask, and the limit on the list.
@@ -35,6 +35,12 @@ SELECT ok(
   NOT (public.fn_check_recording_files(100000) -> 'files') ? 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/.emptyFolderPlaceholder',
   'a folder placeholder is not a leftover file'
 );
+
+-- A size the storage did not write as a whole number must not stop the whole check.
+INSERT INTO storage.objects (bucket_id, name, created_at, updated_at, metadata)
+VALUES ('rehearsals', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/pgtap-odd-size.webm', now() - interval '9 years', now() - interval '9 years', '{"size": "12.5"}');
+PREPARE odd_size AS SELECT public.fn_check_recording_files(100000);
+SELECT lives_ok('odd_size', 'a size that is not a whole number counts as 0');
 
 SELECT * FROM finish();
 ROLLBACK;
