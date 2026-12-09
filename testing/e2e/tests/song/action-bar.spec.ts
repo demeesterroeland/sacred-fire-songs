@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { ACTION_BAR_FIXTURE_IDS as OWNED } from '../../fixtures/ids';
 import { openSongMenu } from '../../fixtures/songMenu';
@@ -22,7 +22,7 @@ let withMedia = '';
 let withoutMedia = '';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const pick = async (hasMedia: boolean) => {

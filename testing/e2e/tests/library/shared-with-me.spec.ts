@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { clickPractice } from '../../fixtures/songActions';
 import { SHARED_WITH_ME_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -24,7 +25,7 @@ const LOCALE_KEY = 'sacred-fire-songs-locale';
 let memberId = '';
 
 async function withDb<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     return await fn(client);
@@ -69,8 +70,8 @@ test.beforeAll(async ({}, testInfo) => {
     await client.query(
       `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, duration_seconds)
        VALUES ($1, $2, $3, $4, $5, 42)
-       ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, recording_name = EXCLUDED.recording_name`,
-      [IDS.take, owner, IDS.version, TAKE_NAME, `e2e-shared-with-me/${IDS.take}.webm`]
+       ON CONFLICT (id) DO UPDATE SET user_id = EXCLUDED.user_id, storage_path = EXCLUDED.storage_path, recording_name = EXCLUDED.recording_name`,
+      [IDS.take, owner, IDS.version, TAKE_NAME, `${owner}/e2e-shared-with-me/${IDS.take}.webm`]
     );
   });
   await shareFresh();

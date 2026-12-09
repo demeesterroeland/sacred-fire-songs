@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { After, Given, Then, When } from '@cucumber/cucumber';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import type { SongBddWorld } from '../../support/world';
 import { profileIdByEmail, seedDb } from '../../support/db';
 import { OTHER_MEMBER_ID, SEEDED_EMAILS } from '../admin/access-policies.steps';
@@ -172,7 +173,7 @@ interface ConcurrentState {
 const concurrentStates = new WeakMap<SongBddWorld, ConcurrentState>();
 
 async function withConnection<T>(work: (db: pg.Client) => Promise<T>): Promise<T> {
-  const db = new pg.Client({ connectionString: DATABASE_URL });
+  const db = localClient({ connectionString: DATABASE_URL });
   await db.connect();
   try {
     return await work(db);
@@ -214,8 +215,8 @@ async function insertCommittedSong(world: SongBddWorld, first: string, second: s
  * commits after A. This is the READ COMMITTED interleaving in which B's statement snapshot misses A's write.
  */
 async function interleave(a: { sql: string; params: unknown[] }, b: { sql: string; params: unknown[] }): Promise<void> {
-  const ca = new pg.Client({ connectionString: DATABASE_URL });
-  const cb = new pg.Client({ connectionString: DATABASE_URL });
+  const ca = localClient({ connectionString: DATABASE_URL });
+  const cb = localClient({ connectionString: DATABASE_URL });
   await ca.connect();
   await cb.connect();
   try {

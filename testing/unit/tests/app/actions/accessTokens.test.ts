@@ -63,6 +63,7 @@ describe('createAccessTokenAction', () => {
   it.each([
     [{ message: 'x', hint: 'active_token_limit' }, 'limit'],
     [{ message: 'x', hint: 'account_not_active' }, 'inactive'],
+    [{ message: 'x', hint: 'mcp_switched_off' }, 'switchedOff'],
     [{ message: 'x' }, 'failed'],
   ])('names the database refusal %o', async (dbError, error) => {
     const { createAccessTokenAction } = await loadActions();

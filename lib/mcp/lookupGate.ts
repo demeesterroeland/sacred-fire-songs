@@ -19,12 +19,18 @@ export type LookupGate = {
 
 /** A token that could not be checked: the lookup found no slot in time, hung or failed. */
 export const lookupUnavailable = () =>
-  new McpAuthError(503, 'unavailable', 'access tokens cannot be checked right now: retry after 1 second', {
+  new McpAuthError(503, 'unavailable', 'access tokens cannot be checked right now: try again shortly', {
     retryAfterSeconds: 1,
   });
 
+/** Why a lookup got no slot: the queue was full, or the wait took too long. */
+export type LookupRefusal = 'full' | 'timeout';
+
 /** Caps how many token lookups run at the same time; the others wait for a slot, within bounds. */
-export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: LookupGateRule): LookupGate {
+export function createLookupGate(
+  { maxConcurrent, maxWaiting, maxWaitMs }: LookupGateRule,
+  onRefused: (reason: LookupRefusal) => void = () => {}
+): LookupGate {
   let running = 0;
   /** Waiting lookups in order of arrival; calling one hands it a slot. */
   const waiting = new Set<() => void>();
@@ -34,7 +40,10 @@ export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: Looku
       running += 1;
       return;
     }
-    if (waiting.size >= maxWaiting) throw lookupUnavailable();
+    if (waiting.size >= maxWaiting) {
+      onRefused('full');
+      throw lookupUnavailable();
+    }
     await new Promise<void>((resolve, reject) => {
       const start = () => {
         clearTimeout(timer);
@@ -43,6 +52,7 @@ export function createLookupGate({ maxConcurrent, maxWaiting, maxWaitMs }: Looku
       };
       const timer = setTimeout(() => {
         waiting.delete(start);
+        onRefused('timeout');
         reject(lookupUnavailable());
       }, maxWaitMs);
       waiting.add(start);
@@ -87,11 +97,28 @@ export const PAT_LOOKUP_LANES: Record<keyof LookupLanes, LookupGateRule> = {
 /** A running lookup is given up after this long. */
 export const PAT_LOOKUP_TIMEOUT_MS = 5_000;
 
+/** A flood of junk tokens writes at most one warning per lane and reason in this time (#710). */
+const REFUSAL_WARNING_INTERVAL_MS = 60_000;
+
+/** Warns about refused lookups: the first at once, then at most once per interval with the number since. */
+function refusalWarning(lane: keyof LookupLanes): (reason: LookupRefusal) => void {
+  const warnedAt: Partial<Record<LookupRefusal, number>> = {};
+  const refused: Record<LookupRefusal, number> = { full: 0, timeout: 0 };
+  return (reason) => {
+    refused[reason] += 1;
+    const last = warnedAt[reason];
+    if (last !== undefined && Date.now() - last < REFUSAL_WARNING_INTERVAL_MS) return;
+    console.warn('[mcp] token lookups refused', { lane, reason, refused: refused[reason] });
+    warnedAt[reason] = Date.now();
+    refused[reason] = 0;
+  };
+}
+
 export function createLookupLanes(rules = PAT_LOOKUP_LANES): LookupLanes {
   return {
-    known: createLookupGate(rules.known),
-    normal: createLookupGate(rules.normal),
-    throttled: createLookupGate(rules.throttled),
+    known: createLookupGate(rules.known, refusalWarning('known')),
+    normal: createLookupGate(rules.normal, refusalWarning('normal')),
+    throttled: createLookupGate(rules.throttled, refusalWarning('throttled')),
   };
 }
 

@@ -4,12 +4,16 @@ import type { ReactElement } from 'react';
 
 let mcp = true;
 const list = vi.fn();
+const mcpSwitch = vi.fn();
 
 vi.mock('@/lib/mcp/enabled', async () => {
   const { FEATURES } = await import('@/lib/features');
   return { effectiveFeatures: () => ({ ...FEATURES, mcp }) };
 });
-vi.mock('@/lib/tokens/serverQueries', () => ({ listAccessTokens: (...a: unknown[]) => list(...a) }));
+vi.mock('@/lib/tokens/serverQueries', () => ({
+  listAccessTokens: (...a: unknown[]) => list(...a),
+  fetchMcpSwitch: () => mcpSwitch(),
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'owner-1' } } }) },
@@ -32,6 +36,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mcp = true;
   list.mockResolvedValue([{ id: 't1' }]);
+  mcpSwitch.mockResolvedValue(true);
 });
 
 describe('settings page', () => {
@@ -54,5 +59,25 @@ describe('settings page', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     list.mockRejectedValue(new Error('boom'));
     await expect(props()).resolves.toMatchObject({ initialTab: 'tokens', tokens: null });
+  });
+
+  // Story 8.1.9 (#915): the page only says "off" when it knows; the database refuses a new token anyway.
+  it.each([
+    [true, false],
+    [false, true],
+    [null, false],
+  ])('with the global switch read as %s says switched off: %s', async (read, switchedOff) => {
+    mcpSwitch.mockResolvedValue(read);
+    await expect(props()).resolves.toMatchObject({ mcpSwitchedOff: switchedOff });
+  });
+
+  it.each([
+    ['offers', 'x'.repeat(32), true],
+    ['does not offer', '', false],
+  ])('%s to delete the account when the scheduler secret is "%s"', async (_, secret, enabled) => {
+    vi.stubEnv('CRON_SECRET', secret);
+    vi.stubEnv('SUPABASE_SECRET_KEY', 'test-key');
+    await expect(props()).resolves.toMatchObject({ deletionEnabled: enabled });
+    vi.unstubAllEnvs();
   });
 });

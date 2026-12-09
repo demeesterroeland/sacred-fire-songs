@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Story 6.1.7 / G2.2 (#391): tags and Key · Capo · Tuning on one grey line each,
@@ -14,7 +14,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 let songs: { id: string; title: string }[] = [];
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // Five public songs with lyrics, including the ones with the most tags.
@@ -119,7 +119,7 @@ test('author and tags are links in both states; the chevron adds the rest', { ta
 
 // #601 (#510): on a 390 px phone the open technical line shows every value whole, the beats (last) included.
 test('the technical line keeps the beats on screen on a phone', { tag: '@scenario:bug-601-long-values-never-cut-off' }, async ({ page }) => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   // The random E2E seed sets no beats: give the public version with the longest Key · Capo · Tuning text long beats
   // for this test, and put its old value back afterwards.

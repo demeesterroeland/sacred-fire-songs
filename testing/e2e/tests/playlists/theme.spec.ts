@@ -2,7 +2,7 @@
 // the context menu and Add Songs sheet for colour contrast in both themes without changing saved data.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 const THEMES = ['light', 'dark'] as const;
@@ -19,7 +19,7 @@ test.describe.configure({ mode: 'serial', timeout: 60_000 });
 test.beforeAll(async () => {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is not set in E2E test context.');
-  const client = new pg.Client({ connectionString });
+  const client = localClient({ connectionString });
   await client.connect();
   try {
     const member = await client.query<{ id: string }>(
@@ -56,7 +56,7 @@ test.afterAll(async () => {
   if (!playlistId && !publicPlaylistId) return;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is not set in E2E test context.');
-  const client = new pg.Client({ connectionString });
+  const client = localClient({ connectionString });
   await client.connect();
   try {
     const ids = [playlistId, publicPlaylistId].filter(Boolean);

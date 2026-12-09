@@ -1,4 +1,4 @@
-import pg from 'pg';
+import { localClient } from '../../../scripts/db/lib/localDatabase.mjs';
 import type { Page } from '@playwright/test';
 import { openSongControls } from './songControls';
 import { ROLES } from './roles';
@@ -16,7 +16,7 @@ const LINES = Array.from({ length: 60 }, (_, i) => `[E]Fire number ${i + 1} in t
 const LABEL_LINES = Array.from({ length: 60 }, (_, i) => `Fire number ${i + 1} in the night`).join('\n');
 
 export async function seedVersionedSong(): Promise<void> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query(
@@ -39,14 +39,14 @@ export async function seedVersionedSong(): Promise<void> {
     // A recording of the member on the Original (the first version).
     await client.query(
       `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, is_public)
-       SELECT $1::uuid, p.id, $2::uuid, 'E2E Validation 2 Recording', 'e2e-validation-2/' || $1::text || '.webm', false
+       SELECT $1::uuid, p.id, $2::uuid, 'E2E Validation 2 Recording', p.id::text || '/e2e-validation-2/' || $1::text || '.webm', false
          FROM public.profiles p WHERE p.email = $3
        ON CONFLICT (id) DO NOTHING`,
       [IDS.recording, IDS.original, ROLES.member.email],
     );
     await client.query(
       `INSERT INTO public.user_recordings (id, user_id, song_version_id, recording_name, storage_path, is_public, singer_consent_confirmed)
-       SELECT $1::uuid, p.id, $2::uuid, 'E2E Validation 2 Public Recording', 'e2e-validation-2/' || $1::text || '.webm', true, true
+       SELECT $1::uuid, p.id, $2::uuid, 'E2E Validation 2 Public Recording', p.id::text || '/e2e-validation-2/' || $1::text || '.webm', true, true
          FROM public.profiles p WHERE p.email = $3
        ON CONFLICT (id) DO UPDATE SET is_public = true, singer_consent_confirmed = true`,
       [IDS.publicRecording, IDS.original, ROLES.member.email],

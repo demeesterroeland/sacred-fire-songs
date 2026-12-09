@@ -110,6 +110,46 @@ When you change `SFS_API_PORT`, set the same port in `NEXT_PUBLIC_SUPABASE_URL` 
 
 **Upgrading a server that others use:** check `SITE_URL` before you update. The redirect after an e-mail link now goes to `SITE_URL`; before, it followed the address of the request. `docker-compose.yml` uses `http://localhost:3000` when it is not set, which would send members to their own computer. Use one public address: a sign-in is stored for the address that was opened, so a member who opens a link on a second address arrives on `SITE_URL` without being signed in.
 
+### Deleting accounts
+
+A member can delete their own account, and an admin can delete any account. The account is blocked at once and deleted for good after 14 days. That last step needs a scheduler on your server, so the app offers it only when you set this up:
+
+1. Set `CRON_SECRET` in `.env` to a random value of at least 32 characters (`openssl rand -hex 32`). `SUPABASE_SECRET_KEY` must be set too.
+2. Let a scheduler call the app once a day, for example with cron:
+
+   ```bash
+   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://songs.example.org/api/cron/account-deletions
+   ```
+
+When a mail server is set (`SMTP_HOST`), the person gets an e-mail with the date and how to stop the deletion. Somebody who asked for it themselves gets a button to keep the account; that needs `SITE_URL`. Set `OPERATOR_CONTACT_EMAIL` so that the e-mail says whom to contact. If you change `CRON_SECRET`, the buttons in e-mails sent before stop working; an admin can still undo those deletions.
+
+The answer of the daily call has only numbers, for example `{"deleted":1,"failed":0}`. It is an error (status 500) when an account could not be deleted; that account stays blocked and the next call tries again. Calling it more often does no harm.
+
+Deleted accounts stay in the database backups you made before. Remove old backups after a fixed period.
+
+### Cleaning up recording files
+
+When a song is deleted, its recordings go too, but their audio files stay in the storage. A second daily call finds such files. It needs the same `CRON_SECRET` and `SUPABASE_SECRET_KEY` as above:
+
+```bash
+curl -sS --fail-with-body -X POST -H "Authorization: Bearer $CRON_SECRET" https://songs.example.org/api/cron/recording-cleanup
+```
+
+By default the call only reports, for example `{"leftoverFiles":4,"leftoverBytes":5242880,"recordingsWithoutFile":0,"removed":0,"overLimit":false}`. Files of the last day do not count, because an upload may still be running.
+
+To remove the files, set `RECORDING_CLEANUP_MAX` in `.env` to the number of files one run may remove (at most 100000), for example `50`. Look at a report first. Removed files cannot be brought back without a backup of the storage. The server log lists every removed file (`[recordingCleanup] removed`).
+
+- **More files than the limit:** the run removes nothing and answers with status 500 and `"overLimit":true`. Find out why before you raise the limit.
+- **After you put back a database backup:** set `RECORDING_CLEANUP_MAX=0` first. Recordings made after that backup are no longer in the database, so their files look left behind. The limit only stops a run with more files than the limit: with a limit of 50 and 10 lost recordings, the next run removes their audio for good.
+- **`recordingsWithoutFile`:** recordings whose audio is missing. They are only counted, never removed.
+
+### AI assistants (MCP)
+
+Members can connect Claude Code, Cursor or Claude Desktop to the songbook with a personal access token. It is **off by default**: `/api/mcp` answers 404 until you set `MCP_ENABLED=true`.
+
+- Running a server: [Host the MCP server](docs/guides/mcp-self-hosting.md)
+- Connecting a client: [Connect an AI assistant](docs/guides/mcp-client-setup.md)
+
 ### Self-host stack: JWT secret and API keys
 
 `docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.

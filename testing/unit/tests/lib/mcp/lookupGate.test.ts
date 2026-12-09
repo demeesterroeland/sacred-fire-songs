@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createKnownTokens, createLookupGate } from '@/lib/mcp/lookupGate';
+import { createKnownTokens, createLookupGate, createLookupLanes } from '@/lib/mcp/lookupGate';
 
 /** A lookup that stays in flight until `finish` is called. */
 function heldLookup() {
@@ -63,6 +63,55 @@ describe('createLookupGate: a bounded wait (#808)', () => {
     const gate = createLookupGate({ maxConcurrent: 1, maxWaiting: 1, maxWaitMs: 2_000 });
     await expect(gate.run(() => Promise.reject(new Error('database down')))).rejects.toThrow('database down');
     await expect(gate.run(async () => 'next')).resolves.toBe('next');
+  });
+});
+
+describe('createLookupLanes: an operator sees a flood of junk tokens (#710)', () => {
+  const rule = { maxConcurrent: 1, maxWaiting: 1, maxWaitMs: 2_000 };
+  const lanes = () => createLookupLanes({ known: rule, normal: rule, throttled: rule });
+  const refused = async (run: Promise<unknown>) => expect(await run.catch((error: unknown) => error)).toMatchObject(unavailable);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('warns once a minute that a lane is full, with the number of refusals since', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { throttled } = lanes();
+    const held = heldLookup();
+    void throttled.run(held.lookup);
+    void throttled.run(async () => 'waits').catch(() => {});
+
+    for (let i = 0; i < 5; i += 1) await refused(throttled.run(async () => 'refused'));
+    expect(warn.mock.calls).toEqual([['[mcp] token lookups refused', { lane: 'throttled', reason: 'full', refused: 1 }]]);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    void throttled.run(async () => 'waits').catch(() => {});
+    await refused(throttled.run(async () => 'refused'));
+    expect(warn.mock.calls.at(-1)).toEqual([
+      '[mcp] token lookups refused',
+      { lane: 'throttled', reason: 'full', refused: 5 },
+    ]);
+  });
+
+  it('warns when a wait times out, apart from a full lane and from the other lanes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { known, normal } = lanes();
+    void normal.run(heldLookup().lookup);
+    const late = normal.run(async () => 'late').catch((error: unknown) => error);
+    await refused(normal.run(async () => 'refused'));
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await late).toMatchObject(unavailable);
+    await known.run(async () => 'served');
+
+    expect(warn.mock.calls.map(([, details]) => details)).toEqual([
+      { lane: 'normal', reason: 'full', refused: 1 },
+      { lane: 'normal', reason: 'timeout', refused: 1 },
+    ]);
   });
 });
 

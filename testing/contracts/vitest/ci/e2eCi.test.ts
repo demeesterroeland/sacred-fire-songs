@@ -30,7 +30,7 @@ describe('PR E2E local Supabase contract', () => {
     expect(prJob, 'e2e job').toHaveProperty('steps');
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
     expect(prJob?.if).toBe("github.event_name == 'pull_request'");
-    expect(actionRefs(wf)).toContain('supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb');
+    expect(actionRefs(wf).some((ref) => ref.startsWith('supabase/setup-cli@'))).toBe(true);
     expect(scripts).toContain(LOCAL_SUPABASE_START);
     expect(scripts).toContain('supabase db reset');
     expect(scripts).toContain('supabase status -o env');

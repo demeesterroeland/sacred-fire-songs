@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * What the song list shows, against what the database holds: for tests that prove the list is filtered
@@ -24,7 +24,7 @@ export async function listedSongIds(page: Page): Promise<string[]> {
 }
 
 async function ids(sql: string, params: unknown[]): Promise<Set<string>> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ id: string }>(sql, params);

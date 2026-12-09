@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -16,7 +16,7 @@ const PRIVATE_NAME = `E2E Private ${RUN}`;
 const PUBLIC_NAME = `E2E Public ${RUN}`;
 
 async function visibilityOf(title: string): Promise<boolean | undefined> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ is_public: boolean }>(
@@ -30,7 +30,7 @@ async function visibilityOf(title: string): Promise<boolean | undefined> {
 }
 
 test.afterAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query(

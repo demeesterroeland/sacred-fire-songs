@@ -1,9 +1,8 @@
 // Before/after states for UX v2 validation round 1 (fixes 1 to 7), at 390 px.
 // Usage (via capture-validation-1.sh): UX_BASE_URL=... UX_OUT=... UX_SCHEME=light|dark node scripts/dev/ux/capture-validation-1.mjs
 // Needs the local Supabase stack (it creates, and removes again, one two-version fixture song for fix 7).
-import { chromium, BASE, SONGS, newContext, settle, shot, createRequire_pg } from './lib.mjs';
+import { chromium, BASE, SONGS, newContext, settle, shot, localClient } from './lib.mjs';
 
-const pg = createRequire_pg();
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const FIXTURE_TITLE = 'UX validation 1 fixture';
 const vp = 'mobile';
@@ -11,7 +10,7 @@ const vp = 'mobile';
 const reviewRound = process.env.UX_PHASE !== 'before';
 
 async function withFixture(fn) {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   let id;
   try {

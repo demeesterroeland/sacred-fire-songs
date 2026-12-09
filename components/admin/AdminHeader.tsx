@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Users, FilePenLine, MailPlus, Settings as SettingsIcon, ChevronRight } from 'lucide-react';
+import { Users, FilePenLine, KeyRound, MailPlus, Settings as SettingsIcon, ChevronRight } from 'lucide-react';
 
 import { useLocale } from '@/context/LocaleContext';
 import type { TranslationKey } from '@/lib/i18n';
@@ -10,6 +10,7 @@ const tabs: { labelKey: TranslationKey; href: string; icon: typeof Users; planne
   { labelKey: 'admin.tab.users', href: '/admin/users', icon: Users, planned: false },
   { labelKey: 'admin.tab.singerInvitations', href: '/admin/singer-invitations', icon: MailPlus, planned: false },
   { labelKey: 'admin.tab.catalogEdits', href: '/admin/catalog-edits', icon: FilePenLine, planned: false },
+  { labelKey: 'admin.tab.accessTokens', href: '/admin/access-tokens', icon: KeyRound, planned: false },
   { labelKey: 'admin.tab.configuration', href: '/admin/configuration', icon: SettingsIcon, planned: true },
 ];
 
@@ -17,7 +18,7 @@ const tabs: { labelKey: TranslationKey; href: string; icon: typeof Users; planne
  * Admin area heading, following the Library pattern (app/library/LibraryTabs.tsx):
  * list pages get a title and pill tabs, detail pages a breadcrumb.
  */
-export default function AdminHeader() {
+export default function AdminHeader({ mcpEnabled = false }: { mcpEnabled?: boolean }) {
   const { t } = useLocale();
   const pathname = usePathname();
   const parentTab = tabs.find((t) => pathname?.startsWith(t.href + '/'));
@@ -50,7 +51,7 @@ export default function AdminHeader() {
       </header>
       <nav aria-label={t('admin.nav.label')} className="relative mb-8">
         <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1 -mx-4 px-4 md:mx-0 md:px-0">
-          {tabs.map(({ labelKey, href, icon: Icon, planned }) => {
+          {tabs.filter((tab) => mcpEnabled || tab.href !== '/admin/access-tokens').map(({ labelKey, href, icon: Icon, planned }) => {
             const isActive = pathname === href;
             if (planned) {
               return (

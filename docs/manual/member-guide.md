@@ -1,11 +1,12 @@
 # Member Guide (draft)
 
-**Version:** 0.42 | **Date:** Dec 7, 2026
+**Version:** 0.43 | **Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.43 | Dec 8, 2026 | Settings, Security: **Delete My Account** (#912). |
 | 0.42 | Dec 7, 2026 | Profile page: the singer's name on a recording links to it (plain wording, #846). |
 | 0.41 | Nov 24, 2026 | The Playlists section is titled **Playlists** (the word *setlists* is gone from the guide). |
 | 0.39 | Nov 13, 2026 | Song page: musicians transpose with the **− n +** stepper right after the **Chords** switch in the toolbar (it is not in the ⋮ menu any more) and it shows only while chords are on. **Key**, **Capo** and non-standard **Tuning** (named, e.g. `Key E · Tuning: Drop D`) show only while chords are on; after a transpose the line shows the new key; standard tuning is omitted completely (on the song page and in the PDF); the **Beats** stay (UX v3, #566). |
@@ -126,7 +127,7 @@ A song that comes from a printed songbook has a **Songbook details** section (ta
 **Account Settings** has tabs:
 
 - **Profile:** display name. E-mail changes go via support.
-- **Security:** change password, log out from all devices.
+- **Security:** change password, log out from all devices, and (if your server offers it) **Delete My Account**. Type your e-mail address to confirm. Your account is blocked right away and deleted for good after 14 days; until then you can change your mind: open the e-mail you get, tap **Keep my account** and confirm on the page that opens. An admin can undo it too. Songs and versions you added stay, without your name, and your public playlists go to an admin. Your private playlists, your Favorites and the recordings you uploaded are deleted. In recordings of others in which you sing, your name is removed and the recording becomes private.
 - **Preferences:** appearance, language, keep screen awake, auto-hide navigation on song pages and e-mail notifications (text size is set on the song page with A− / A+, auto-scroll with ▶ next to them; musicians transpose with the **− n +** stepper next to the **Chords** switch, and the scroll speed and **Screen stays on** are in the ⋮ menu at the top of the song page; transpose moves alternative chords such as **A7/C7** together and keeps the bass of a slash chord such as **C/E**).
 
 ## Public profile

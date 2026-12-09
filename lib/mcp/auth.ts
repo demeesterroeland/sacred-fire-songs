@@ -1,6 +1,8 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { addressBucket } from './clientAddress';
+import { fetchWithDatabaseTimeout } from './databaseTimeout';
+import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { MIN_JWT_SECRET_LENGTH, mintPatSessionJwt } from './jwt';
 import {
@@ -163,8 +165,9 @@ export async function authenticateMcpRequest(
   let supabase: SupabaseClient;
   try {
     supabase = deps.createTokenClient(jwt);
-  } catch {
-    // The original error is dropped on purpose: it could quote the JWT.
+  } catch (error) {
+    // Only the name: the message could quote the JWT, so it is neither logged nor passed on.
+    console.error('[mcp] session client failed', errorName(error));
     throw new McpAuthError(503, 'not_configured', 'the database connection is not configured on this server');
   }
   return { kind: 'token', tokenId: token.tokenId, ownerId: token.ownerId, scopes, supabase };
@@ -183,6 +186,8 @@ const lookups = createLookupLanes();
 const knownTokens = createKnownTokens();
 
 const sessionlessAuth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
+/** Every request of a caller's client has a time limit, so a tool never waits for a hung database. */
+const database = { fetch: fetchWithDatabaseTimeout };
 
 function supabaseUrlAndKey(): { url: string; key: string } {
   // Same literal process.env reads as lib/supabase/server.ts (Next.js may inline them at build time).
@@ -222,11 +227,11 @@ export function defaultMcpAuthDeps(): McpAuthDeps {
     createTokenClient: (jwt) => {
       const { url, key } = supabaseUrlAndKey();
       // accessToken: every request carries the minted JWT; the client has no auth API of its own.
-      return createSupabaseClient(url, key, { accessToken: async () => jwt });
+      return createSupabaseClient(url, key, { accessToken: async () => jwt, global: database });
     },
     createAnonymousClient: () => {
       const { url, key } = supabaseUrlAndKey();
-      return createSupabaseClient(url, key, { auth: sessionlessAuth });
+      return createSupabaseClient(url, key, { auth: sessionlessAuth, global: database });
     },
     jwtSecret: process.env.SUPABASE_JWT_SECRET?.trim() || undefined,
     trustProxy: process.env.MCP_TRUST_PROXY?.trim().toLowerCase() === 'true',

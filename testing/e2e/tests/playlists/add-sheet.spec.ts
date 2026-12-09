@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 
 /**
@@ -22,7 +22,7 @@ let songId = '';
 let playlistIds: string[] = [];
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const member = await client.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES.member.email]);
@@ -55,7 +55,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (!playlistIds.length) return;
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     await client.query('DELETE FROM public.playlists WHERE id = ANY($1::uuid[])', [playlistIds]);

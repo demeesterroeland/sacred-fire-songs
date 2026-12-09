@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { DEFAULT_LYRIC_STEP, LYRIC_STEPS } from '../../../../lib/design/tokens';
 
 /**
@@ -15,7 +15,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 let songId = '';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // A fixed seed song (ANCHOR_SONGS in scripts/db/random-seeder.mjs) with four chord lines.

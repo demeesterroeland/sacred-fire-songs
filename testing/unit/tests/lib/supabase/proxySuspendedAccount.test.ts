@@ -38,6 +38,12 @@ describe('proxy: suspended account (Story 3.6.3)', () => {
     expect(response.cookies.get('sb-auth-token')?.value).toBe('');
   });
 
+  it('opens the page to keep the account on a device that is still signed in (Story 3.6.14, #912)', async () => {
+    const response = await updateSession(request('/auth/keep-account?account=a&token=b'));
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.cookies.get('sb-auth-token')?.value).toBe('');
+  });
+
   it('leaves a signed-in user alone', async () => {
     getUserResult = { data: { user: { id: 'u1' } }, error: null };
     const response = await updateSession(request('/songs'));

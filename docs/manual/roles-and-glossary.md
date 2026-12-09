@@ -1,11 +1,12 @@
 # Roles & Glossary (draft)
 
-**Version:** 0.18 | **Date:** Dec 7, 2026
+**Version:** 0.19 | **Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.19 | Dec 8, 2026 | Roles table: deleting an account (#912); inviting, suspending and changing roles are no longer marked as planned. |
 | 0.18 | Dec 7, 2026 | Roles: the admin portal has a list of singer invitations (#887). |
 | 0.17 | Dec 7, 2026 | The glossary entry for the singer of a recording is now "Who is singing?" (#846). |
 | 0.16 | Dec 6, 2026 | Glossary **Artist**: the artist filter ignores accents, artist categories do not; an edit does not yet unlink a removed or renamed artist's category (#803). |
@@ -43,8 +44,9 @@
 | Link a duplicate song as a version of another song (song page → ⋮ → **Link as a version of…**; both songs public or both private) | — | — | — | ✅ own songs only (source and target) | ✅ any song |
 | Edit details & links of any song | — | — | — | planned | ✅ |
 | Flag songs, merge duplicates, feature playlists | — | — | — | planned | planned |
-| Admin portal: users overview (view only), singer invitations, catalog edits | — | — | — | — | ✅ |
-| Invite, suspend, change the role of users | — | — | — | — | planned |
+| Admin portal: users overview, singer invitations, catalog edits | — | — | — | — | ✅ |
+| Invite, suspend, change the role of users | — | — | — | — | ✅ |
+| Delete an account (blocked at once, deleted after 14 days; if the server offers it) | — | own account | own account | own account | ✅ any account |
 
 ## Glossary
 

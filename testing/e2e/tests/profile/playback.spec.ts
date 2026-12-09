@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { ROLES, passwordFor } from '../../fixtures/roles';
 import { PROFILE_PLAYBACK_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -24,7 +24,7 @@ const SECOND = 'E2E Profile Take Two';
 let musicianId = '';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   let memberId = '';
   try {

@@ -2,9 +2,11 @@ import { countSharedTakes } from '@/lib/library/sharedByMe';
 import { createClient } from "@/lib/supabase/server";
 import type { Song } from "@/lib/songUtils";
 import type { TaxonomyNode } from "@/lib/taxonomyUtils";
+import { buildCategoryTree, CATEGORY_SELECT, type CategoryRecord } from "@/lib/taxonomy/categoryTree";
 import { songsQuery, fetchAllSongRows, mapCompositionToSong, recentlyAddedQuery, RECENTLY_ADDED_LIMIT, type CompositionRow } from './queries';
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
+import { recentViewsQuery } from "./recentViews";
 import { fetchFavoriteSongIds, fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
 
 const PAGE_SIZE = 20;
@@ -282,12 +284,7 @@ export async function getRecentlyViewed(userId: string, limit = 10): Promise<Son
 export async function getRecentlyViewedLight(userId: string, limit = 50): Promise<Pick<Song, 'id' | 'title' | 'author'>[]> {
     const supabase = await createClient();
 
-    const { data, error } = await supabase
-        .from('song_views')
-        .select('compositions(id, title, original_author)')
-        .eq('user_id', userId)
-        .order('viewed_at', { ascending: false })
-        .limit(limit);
+    const { data, error } = await recentViewsQuery(supabase, userId, limit);
 
     if (error || !data) return [];
 
@@ -377,7 +374,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     const { data: categories, error } = await supabase
         .from('categories')
-        .select('id, name, slug, emoji, icon_name, parent_id')
+        .select(CATEGORY_SELECT)
         .order('name');
 
     if (error) {
@@ -387,15 +384,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     if (!categories) return [];
 
-    const parents = categories.filter(c => !c.parent_id);
-    const children = categories.filter(c => c.parent_id);
-
-    return parents.map(parent => ({
-        ...parent,
-        children: children
-            .filter(child => child.parent_id === parent.id)
-            .map(child => ({ ...child, children: [] }))
-    }));
+    return buildCategoryTree(categories as unknown as CategoryRecord[]);
 }
 
 /* ── Artists aggregation ─────────────────────────────────── */

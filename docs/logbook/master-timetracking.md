@@ -263,7 +263,13 @@
 | **December 7, 2026** | **Fix/CI (10.1, #869)**: reserve the Supabase ports, contract test. (estimate) | ~0.5 Hours | Completed |
 | **December 7, 2026** | **Feature/Recording (#880)**: warning, alias setting, tests and docs. (estimate) | ~1.5 Hours | Completed |
 | **December 7, 2026** | **Feature/Admin (Story 3.6.13, #887)**: database functions, page, tests and docs. (estimate) | ~2.5 Hours | Completed |
+| **December 8, 2026** | **Feature/MCP (Story 8.1.4, #710)**: endpoint, first tool, tests and docs. (estimate) | ~4.0 Hours | Completed |
+| **December 8, 2026** | **MCP (Story 8.1.5, #711)**: search and browse tools, resource, prompt, tests and docs. (estimate) | ~3.0 Hours | Completed |
+| **December 8, 2026** | **Feature/MCP (Story 8.1.6, #712)**: tool, resource, prompt, tests and docs. (estimate) | ~2.0 Hours | Completed |
+| **December 8, 2026** | **Fix/MCP (Story 8.1.6, #712)**: review findings and the role limit on transpose. (estimate) | ~1.0 Hours | Completed |
+| **December 8, 2026** | **Feat (#713)**: token limits in the database, nine library tools, tests and docs. (estimate) | ~1.5 Hours | Completed |
 | **December 8, 2026** | **Chore/Test (10.1.12, #732)**: one testing guide with contract tests, duplicate docs removed. (estimate) | ~1.5 Hours | Completed |
+| **December 8, 2026** | **Fix/Recording (Story 7.1.14, #753)**: folder rule, delete order, tests and docs. (estimate) | ~1.5 Hours | Completed |
 | **December 8, 2026** | **Fix/Test (#877)**: local database check, setup script, tests and docs. (estimate) | ~1.0 Hours | Completed |
 | **December 8, 2026** | **Fix/Test (#878)**: tag distribution check, seeder fix and new snapshot. (estimate) | ~0.5 Hours | Completed |
 | **December 8, 2026** | **Test (#879)**: Background checks and their scenarios. (estimate) | ~0.5 Hours | Completed |
@@ -271,4 +277,11 @@
 | **December 8, 2026** | **Chore/Test (10.1.18, #896)**: browser tests moved to `testing/e2e/`, paths, contracts and docs. (estimate) | ~1.0 Hours | Completed |
 | **December 8, 2026** | **Fix/Test (#898)**: smoke tests without a database, pull request guard, contract and docs. (estimate) | ~1.5 Hours | Completed |
 | **December 8, 2026** | **Chore (#903)**: behaviour names for the round-named test files, reference contract, corrected references and docs. (estimate) | ~1.0 Hours | Completed |
-| **Total** | **Development + AI Collaboration** | **~489.55 Hours** | |
+| **December 8, 2026** | **Fix/Test (#907)**: shared local-only database helper, conversion of scripts and tests, contract and docs. (estimate) | ~1.5 Hours | Completed |
+| **December 8, 2026** | **Feature/Admin (Story 3.6.14, #912)**: database functions, daily run, screens, texts, tests and docs. (estimate) | ~6.0 Hours | Completed |
+| **December 9, 2026** | **Fix/MCP (Story 8.1.6, #712)**: merge with develop and the two `lyrics-only` findings. (estimate) | ~1.0 Hours | Completed |
+| **December 9, 2026** | **Feature/Recording (Story 7.1.14, #753)**: clean-up of leftover files, tests and docs. (estimate) | ~2.0 Hours | Completed |
+| **December 9, 2026** | **MCP (Story 8.1.9, #915)**: global switch, admin token view, tests and docs. (estimate) | ~2.5 Hours | Completed |
+| **December 9, 2026** | **MCP docs (Story 8.1.10, #916)**: merge of develop, guides and guide tests updated. (estimate) | ~0.5 Hours | Completed |
+| **December 9, 2026** | **MCP docs (Story 8.1.10, #916)**: client set-up and self-hosting guides, link in the settings tab, tests and docs. (estimate) | ~2.0 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~518.05 Hours** | |

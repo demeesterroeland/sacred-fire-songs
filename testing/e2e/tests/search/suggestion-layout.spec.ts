@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
 import { openSongMenu } from '../../fixtures/songMenu';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { VALIDATION_1_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
@@ -17,7 +17,7 @@ const FIXTURE_TITLE = 'E2E Validation 1 Flags';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // Song-level flag: chords (the Original has them). Simplified is lyrics only.

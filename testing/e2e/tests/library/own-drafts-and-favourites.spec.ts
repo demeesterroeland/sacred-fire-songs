@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { listedSongIds } from '../../fixtures/songList';
 import { ROLES, passwordFor } from '../../fixtures/roles';
@@ -18,7 +18,7 @@ test.describe('admin', () => {
   test.use({ storageState: ROLES.admin.storage });
 
   test('13: the Drafts count counts only the admin\'s own drafts', { tag: '@scenario:validation-2-my-drafts-counts-only-my' }, async ({ page }) => {
-    const client = new pg.Client({ connectionString: DATABASE_URL });
+    const client = localClient({ connectionString: DATABASE_URL });
     await client.connect();
     const own = Number(
       (
@@ -49,7 +49,7 @@ test.describe('admin', () => {
     if (error) throw error;
     expect(new Set((readable ?? []).map((p) => p.owner_id)).size).toBeGreaterThanOrEqual(3);
 
-    const client = new pg.Client({ connectionString: DATABASE_URL });
+    const client = localClient({ connectionString: DATABASE_URL });
     await client.connect();
     const favourites = async (mine: boolean) =>
       (
@@ -103,7 +103,7 @@ test.describe('admin', () => {
   });
 
   test('4 (review): the Drafts link opens exactly the drafts it counts', { tag: '@scenario:validation-2-my-drafts-opens-drafts-counts' }, async ({ page }) => {
-    const client = new pg.Client({ connectionString: DATABASE_URL });
+    const client = localClient({ connectionString: DATABASE_URL });
     await client.connect();
     const own = Number(
       (

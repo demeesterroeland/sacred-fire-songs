@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import en from '../../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 import {
@@ -22,7 +22,7 @@ test.use({ locale: 'en-US' });
 
 test.beforeAll(async () => {
   const connectionString = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-  const client = new pg.Client({ connectionString });
+  const client = localClient({ connectionString });
   await client.connect();
   try {
     const titles = [TITLES.source, TITLES.target];
@@ -98,7 +98,7 @@ test('a member suggests, an admin links from the suggestion, the member is told'
 test('the review badge counts what is waiting', { tag: '@scenario:6.2.26-review-badge-counts-what-waiting' }, async ({ browser }, testInfo) => {
   test.skip(!/desktop/.test(testInfo.project.name), 'one project is enough: the badge reads shared rows');
   const connectionString = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-  const client = new pg.Client({ connectionString });
+  const client = localClient({ connectionString });
   await client.connect();
   let waiting: number;
   try {

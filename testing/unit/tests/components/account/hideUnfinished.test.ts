@@ -17,14 +17,14 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('feature flags', () => {
-  it('keeps every unfinished feature off', () => {
+  it('keeps every unfinished feature off; MCP is built in and waits for MCP_ENABLED (#710)', () => {
     expect(FEATURES).toEqual({
       albums: false,
       avatarUpload: false,
       privacySettings: false,
       plannedPreferences: false,
       melodyNotation: false,
-      mcp: false,
+      mcp: true,
     });
   });
 });
@@ -32,6 +32,12 @@ describe('feature flags', () => {
 describe('settings tabs', () => {
   it('hides Privacy & Data while privacySettings is off', () => {
     expect(visibleSettingsTabs()).toEqual(['profile', 'account', 'preferences']);
+  });
+
+  it('hides Access tokens unless the caller says MCP is on: only the server knows MCP_ENABLED (#710)', () => {
+    expect(visibleSettingsTabs()).not.toContain('tokens');
+    expect(parseSettingsTab('tokens')).toBe('profile');
+    expect(visibleSettingsTabs({ ...FEATURES, mcp: true })).toContain('tokens');
   });
 
   it('shows Privacy & Data last once privacySettings is on', () => {

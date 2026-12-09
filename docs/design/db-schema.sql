@@ -329,6 +329,52 @@ REVOKE ALL ON FUNCTION public.fn_accept_song_link_suggestion(p_id uuid, p_swap b
 GRANT ALL ON FUNCTION public.fn_accept_song_link_suggestion(p_id uuid, p_swap boolean) TO authenticated;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_account_addresses(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_account_addresses(p_user_id uuid) RETURNS text[]
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce(array_agg(DISTINCT lower(btrim(a.email))), '{}')
+    FROM (
+      SELECT p.email::text FROM public.profiles p WHERE p.id = p_user_id
+      UNION ALL
+      SELECT u.email::text FROM auth.users u WHERE u.id = p_user_id
+    ) a
+   WHERE btrim(a.email) <> '';
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_account_addresses(p_user_id uuid) FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_admin_set_mcp_switch(boolean)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF auth.uid() IS NULL OR public.fn_is_suspended() OR NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can switch MCP on or off' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+  IF p_on IS NULL THEN
+    RAISE EXCEPTION 'The switch is on or off' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.mcp_settings (id, switched_on, changed_at, changed_by)
+  VALUES (true, p_on, now(), auth.uid())
+  ON CONFLICT (id) DO UPDATE
+    SET switched_on = excluded.switched_on, changed_at = excluded.changed_at, changed_by = excluded.changed_by;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb)
 -- -----------------------------------------------------------------------------
 
@@ -643,8 +689,13 @@ CREATE FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) RETURNS boolean
     WHERE s.id = p_playlist_id
       AND (
         s.owner_id = auth.uid()
-        OR p.role = 'admin'::public.user_role
-        OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+        OR (
+          NOT public.fn_is_pat_session()
+          AND (
+            p.role = 'admin'::public.user_role
+            OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+          )
+        )
       )
   );
 $$;
@@ -652,6 +703,53 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_cancel_account_deletion(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_cancel_account_deletion(p_target uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_by_server boolean := auth.uid() IS NULL AND coalesce(auth.role() = 'service_role', false);
+  v_deletion public.account_deletions%ROWTYPE;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF NOT v_by_server AND (public.fn_is_suspended() OR NOT public.fn_is_admin()) THEN
+    RAISE EXCEPTION 'Only admins can undo a deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_deletion FROM public.account_deletions d WHERE d.user_id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'This account is not being deleted' USING ERRCODE = 'P0002', HINT = 'not_requested';
+  END IF;
+  IF v_by_server AND NOT v_deletion.by_member THEN
+    RAISE EXCEPTION 'Only admins can undo this deletion' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+  IF v_deletion.started_at IS NOT NULL THEN
+    RAISE EXCEPTION 'The deletion has already started' USING ERRCODE = 'P0001', HINT = 'started';
+  END IF;
+
+  -- First the row: trg_guard_deletion_pending refuses to activate an account that has one.
+  DELETE FROM public.account_deletions WHERE user_id = p_target;
+  IF NOT v_deletion.was_suspended THEN
+    UPDATE public.profiles
+       SET status = 'active', suspended_at = NULL, suspended_by = NULL, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (coalesce(auth.uid(), p_target), p_target, 'account_deletion_cancelled');
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.fn_cancel_account_deletion(p_target uuid) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_catalog_edits_export()
@@ -707,6 +805,42 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_catalog_edits_export() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_catalog_edits_export() TO authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_check_recording_files(integer)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_check_recording_files(p_limit integer) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+  WITH left_behind AS (
+    SELECT o.name, CASE WHEN o.metadata ->> 'size' ~ '^[0-9]{1,18}$' THEN (o.metadata ->> 'size')::bigint ELSE 0 END AS bytes, o.created_at
+      FROM storage.objects o
+     WHERE o.bucket_id = 'rehearsals'
+       AND greatest(o.created_at, o.updated_at) < now() - interval '1 day'
+       AND o.name !~ '(^|/)\.emptyFolderPlaceholder$'
+       AND NOT EXISTS (SELECT 1 FROM public.user_recordings r WHERE r.storage_path = o.name)
+  ), listed AS (
+    SELECT l.name, l.created_at FROM left_behind l ORDER BY l.created_at, l.name LIMIT greatest(p_limit, 0)
+  )
+  SELECT jsonb_build_object(
+    'files', (SELECT coalesce(jsonb_agg(l.name ORDER BY l.created_at, l.name), '[]'::jsonb) FROM listed l),
+    'file_count', (SELECT count(*) FROM left_behind),
+    'bytes', (SELECT coalesce(sum(l.bytes), 0) FROM left_behind l),
+    'recordings_without_file', (
+      SELECT count(*)
+        FROM public.user_recordings r
+       WHERE r.created_at < now() - interval '1 day'
+         AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'rehearsals' AND o.name = r.storage_path)
+    )
+  );
+$_$;
+
+REVOKE ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) TO service_role;
+
+COMMENT ON FUNCTION public.fn_check_recording_files(p_limit integer) IS 'Audio files older than a day that no recording uses (at most p_limit names, with the full count and size), and how many recordings have no file. Server only (#753).';
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_check_singer_can_listen()
@@ -1134,6 +1268,90 @@ GRANT ALL ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) TO serv
 COMMENT ON FUNCTION public.fn_ensure_artist_categories(p_names text[]) IS 'Story 7.1.12 (#751): find or create the artist sub-categories for the given names (in order, blanks skipped); raises instead of dropping a name.';
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_finish_account_deletion(uuid)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_finish_account_deletion(p_user_id uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_deletion public.account_deletions%ROWTYPE;
+  v_new_owner uuid;
+  v_addresses text[] := public.fn_account_addresses(p_user_id);
+BEGIN
+  -- The admin who gets the playlists stays an active admin until the end of this transaction.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_deletion
+    FROM public.account_deletions d
+   WHERE d.user_id = p_user_id AND d.started_at IS NOT NULL AND d.delete_after <= now()
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  -- Songs and versions stay, without the person.
+  UPDATE public.compositions SET owner_id = NULL WHERE owner_id = p_user_id;
+  UPDATE public.song_versions SET contributor_id = NULL WHERE contributor_id = p_user_id;
+
+  -- Public playlists go to the admin who deleted the member, otherwise to the active admin with the oldest account.
+  -- Private ones go with the profile. So does "My Favorites", public or not: the app finds somebody's Favorites by
+  -- that title, so the admin would get a second one.
+  SELECT p.id INTO v_new_owner
+    FROM public.profiles p
+   WHERE p.role = 'admin' AND p.status = 'active' AND p.id <> p_user_id
+   ORDER BY (p.id = v_deletion.requested_by) IS TRUE DESC, p.created_at, p.id
+   LIMIT 1;
+  IF v_new_owner IS NULL THEN
+    RAISE EXCEPTION 'No active admin to take over the playlists' USING ERRCODE = 'P0001', HINT = 'last_admin';
+  END IF;
+  UPDATE public.playlists
+     SET owner_id = v_new_owner
+   WHERE owner_id = p_user_id AND is_public AND title <> 'My Favorites';
+
+  -- Recordings of others in which the person sings, linked to the account or credited by address: no name, and
+  -- private. The consent goes too, so publishing it again asks for it. The person's own recordings go with the profile.
+  UPDATE public.user_recordings
+     SET singer_profile_id = NULL,
+         singer_name = NULL,
+         singer_email = NULL,
+         singer_can_listen = false,
+         is_public = false,
+         singer_consent_confirmed = false
+   WHERE user_id <> p_user_id
+     AND (singer_profile_id = p_user_id OR lower(btrim(singer_email)) = ANY (v_addresses));
+
+  -- Messages to others: without the name. "This singer has an account now" is no longer true, so it goes.
+  DELETE FROM public.notifications WHERE actor_id = p_user_id AND type = 'credited_singer_linked';
+  UPDATE public.notifications SET metadata = metadata - 'actor_name' - 'reviewer_name' WHERE actor_id = p_user_id;
+
+  -- The audit log keeps that something happened, not to whom: older entries can hold the address or a reason.
+  UPDATE public.admin_audit_log SET details = '{}'::jsonb WHERE target_user_id = p_user_id;
+  INSERT INTO public.admin_audit_log (actor_id, action, details)
+  VALUES (
+    CASE WHEN NOT v_deletion.by_member THEN v_deletion.requested_by END,
+    'account_deleted',
+    jsonb_build_object('by_member', v_deletion.by_member)
+  );
+
+  -- The log of the sign-in service holds the address in every entry.
+  DELETE FROM auth.audit_log_entries e
+   WHERE e.payload->>'actor_id' = p_user_id::text
+      OR e.payload->'traits'->>'user_id' = p_user_id::text
+      OR lower(e.payload->>'actor_username') = ANY (v_addresses)
+      OR lower(e.payload->'traits'->>'user_email') = ANY (v_addresses);
+
+  -- The profile and everything that belongs to it goes with the sign-in account.
+  DELETE FROM auth.users WHERE id = p_user_id;
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_finish_account_deletion(p_user_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_finish_account_deletion(p_user_id uuid) TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_finish_singer_invite(uuid, boolean)
 -- -----------------------------------------------------------------------------
 
@@ -1251,6 +1469,24 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_guard_catalog_source_id() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_guard_deletion_pending()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_deletion_pending() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = NEW.id) THEN
+    RAISE EXCEPTION 'This account is being deleted' USING ERRCODE = 'P0001', HINT = 'deletion_pending';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_deletion_pending() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_guard_last_active_admin()
 -- -----------------------------------------------------------------------------
 
@@ -1278,6 +1514,31 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.fn_guard_last_active_admin() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_guard_pat_song_visibility()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_pat_song_visibility() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  changes_visibility boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    changes_visibility := NEW.is_public IS TRUE;
+  ELSE
+    changes_visibility := NEW.is_public IS DISTINCT FROM OLD.is_public;
+  END IF;
+  IF changes_visibility THEN
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_pat_song_visibility() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_guard_profile_fields()
@@ -1878,6 +2139,22 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_link_song_as_version_core(p_source uuid, p_target uuid, p_suggestion uuid) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_mcp_switched_on()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_mcp_switched_on() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce((SELECT s.switched_on FROM public.mcp_settings s), true);
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_mcp_switched_on() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO anon;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO authenticated;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_merge_song_names(text[], text)
 -- -----------------------------------------------------------------------------
 
@@ -2371,6 +2648,24 @@ GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_refuse_pat_while_mcp_off()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_refuse_pat_while_mcp_off() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NOT public.fn_mcp_switched_on() THEN
+    RAISE EXCEPTION 'MCP is switched off' USING ERRCODE = 'P0001', HINT = 'mcp_switched_off';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_refuse_pat_while_mcp_off() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_remove_recording_share_notification()
 -- -----------------------------------------------------------------------------
 
@@ -2463,6 +2758,62 @@ $$;
 
 REVOKE ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_reopen_song_link_suggestion(p_id uuid) TO authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_request_account_deletion(uuid, text)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) RETURNS timestamp with time zone
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_caller uuid := auth.uid();
+  v_profile public.profiles%ROWTYPE;
+  v_delete_after timestamptz;
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF v_caller IS NULL OR public.fn_is_suspended()
+    OR NOT (coalesce(p_target = v_caller, false) OR public.fn_is_admin())
+  THEN
+    RAISE EXCEPTION 'You cannot delete this account' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+
+  -- Same lock as a role change and a suspension, taken before any row lock.
+  PERFORM pg_advisory_xact_lock(hashtext('public.admin_set_user_role'));
+
+  SELECT * INTO v_profile FROM public.profiles p WHERE p.id = p_target FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'User not found' USING ERRCODE = 'P0002', HINT = 'not_found';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.account_deletions d WHERE d.user_id = p_target) THEN
+    RAISE EXCEPTION 'This account is already being deleted' USING ERRCODE = 'P0001', HINT = 'already_requested';
+  END IF;
+  IF NOT lower(btrim(coalesce(p_confirm_email, ''))) = ANY (public.fn_account_addresses(p_target)) THEN
+    RAISE EXCEPTION 'The typed address is not the address of this account'
+      USING ERRCODE = 'P0001', HINT = 'confirmation';
+  END IF;
+
+  IF v_profile.status <> 'suspended' THEN
+    -- trg_guard_last_active_admin refuses the last active admin (hint last_admin).
+    UPDATE public.profiles
+       SET status = 'suspended', suspended_at = now(), suspended_by = v_caller, suspension_reason = NULL
+     WHERE id = p_target;
+  END IF;
+
+  INSERT INTO public.account_deletions (user_id, requested_by, by_member, was_suspended)
+  VALUES (p_target, v_caller, p_target = v_caller, v_profile.status = 'suspended')
+  RETURNING delete_after INTO v_delete_after;
+
+  INSERT INTO public.admin_audit_log (actor_id, target_user_id, action)
+  VALUES (v_caller, p_target, 'account_deletion_requested');
+
+  RETURN v_delete_after;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_request_account_deletion(p_target uuid, p_confirm_email text) TO authenticated;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_require_active_account(uuid)
@@ -2893,6 +3244,23 @@ $_$;
 REVOKE ALL ON FUNCTION public.fn_split_alternative_chords(token text) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_start_due_account_deletions()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_start_due_account_deletions() RETURNS SETOF uuid
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  UPDATE public.account_deletions d
+     SET started_at = coalesce(d.started_at, now())
+   WHERE d.delete_after <= now()
+  RETURNING d.user_id;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_start_due_account_deletions() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_start_due_account_deletions() TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_suggest_song_link(uuid, uuid, text)
 -- -----------------------------------------------------------------------------
 
@@ -3287,6 +3655,44 @@ GRANT ALL ON FUNCTION public.search_users_for_sharing(search_term text) TO authe
 GRANT ALL ON FUNCTION public.search_users_for_sharing(search_term text) TO service_role;
 
 -- -----------------------------------------------------------------------------
+-- Table public.account_deletions
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.account_deletions (
+    user_id uuid NOT NULL,
+    requested_by uuid,
+    by_member boolean NOT NULL,
+    requested_at timestamp with time zone DEFAULT now() NOT NULL,
+    delete_after timestamp with time zone DEFAULT (now() + '14 days'::interval) NOT NULL,
+    was_suspended boolean NOT NULL,
+    started_at timestamp with time zone
+);
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_pkey PRIMARY KEY (user_id);
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY public.account_deletions
+    ADD CONSTRAINT account_deletions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+
+CREATE INDEX account_deletions_requested_by_idx ON public.account_deletions USING btree (requested_by);
+
+ALTER TABLE public.account_deletions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Admins can read account deletions" ON public.account_deletions FOR SELECT TO authenticated USING (( SELECT public.fn_is_admin() AS fn_is_admin));
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.account_deletions AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.account_deletions AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.account_deletions AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+GRANT SELECT ON TABLE public.account_deletions TO authenticated;
+GRANT SELECT ON TABLE public.account_deletions TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Table public.admin_audit_log
 -- -----------------------------------------------------------------------------
 
@@ -3472,6 +3878,8 @@ CREATE TRIGGER trg_derive_song_flags BEFORE INSERT OR UPDATE OF has_chords, has_
 
 CREATE TRIGGER trg_guard_catalog_slug BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_catalog_slug();
 
+CREATE TRIGGER trg_guard_pat_song_visibility BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
+
 CREATE TRIGGER trg_hide_public_takes_when_composition_private AFTER UPDATE OF is_public ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_hide_public_takes_when_composition_private();
 
 CREATE TRIGGER trg_track_catalog_edit BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_track_catalog_edit('catalog_slug', 'title', 'original_author', 'aliases', 'authors');
@@ -3513,6 +3921,32 @@ CREATE POLICY "Token sessions update only own songs" ON public.compositions AS R
 GRANT SELECT ON TABLE public.compositions TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO authenticated;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Table public.mcp_settings
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.mcp_settings (
+    id boolean DEFAULT true NOT NULL,
+    switched_on boolean DEFAULT true NOT NULL,
+    changed_at timestamp with time zone,
+    changed_by uuid,
+    CONSTRAINT mcp_settings_id_check CHECK (id)
+);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+ALTER TABLE public.mcp_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.mcp_settings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.mcp_settings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.mcp_settings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 -- -----------------------------------------------------------------------------
 -- Table public.notifications
@@ -3598,6 +4032,8 @@ ALTER TABLE ONLY public.personal_access_tokens
     ADD CONSTRAINT personal_access_tokens_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
 CREATE INDEX personal_access_tokens_owner_active_idx ON public.personal_access_tokens USING btree (owner_id, expires_at) WHERE (revoked_at IS NULL);
+
+CREATE TRIGGER trg_pat_refused_while_mcp_off BEFORE INSERT ON public.personal_access_tokens FOR EACH ROW EXECUTE FUNCTION public.fn_refuse_pat_while_mcp_off();
 
 CREATE TRIGGER trg_pat_revocation_write_once BEFORE UPDATE ON public.personal_access_tokens FOR EACH ROW WHEN ((new.revoked_at IS DISTINCT FROM old.revoked_at)) EXECUTE FUNCTION public.fn_pat_revocation_write_once();
 
@@ -3740,6 +4176,10 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.playlists AS RESTRICT
 
 CREATE POLICY "Suspended accounts cannot update" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete playlists" ON public.playlists AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions update only own playlists" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
+
 GRANT SELECT ON TABLE public.playlists TO anon;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO authenticated;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO service_role;
@@ -3785,6 +4225,8 @@ ALTER TABLE ONLY public.profiles
 
 CREATE TRIGGER trg_forget_singer_invitations AFTER DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_forget_singer_invitations();
 
+CREATE TRIGGER trg_guard_deletion_pending BEFORE UPDATE OF status ON public.profiles FOR EACH ROW WHEN (((old.status = 'suspended'::text) AND (new.status <> 'suspended'::text))) EXECUTE FUNCTION public.fn_guard_deletion_pending();
+
 CREATE TRIGGER trg_guard_last_active_admin BEFORE UPDATE OF role, status ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_guard_last_active_admin();
 
 CREATE TRIGGER trg_guard_profile_fields BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.fn_guard_profile_fields();
@@ -3802,6 +4244,8 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.profiles AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON public.profiles AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions update only own profile" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid))));
 
 CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT TO authenticated USING ((id = auth.uid()));
 
@@ -3865,6 +4309,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.recording_shares AS R
 CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON public.recording_shares AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
@@ -4476,6 +4926,7 @@ CREATE TABLE public.user_recordings (
     singer_name text,
     singer_email text,
     singer_can_listen boolean DEFAULT false NOT NULL,
+    CONSTRAINT user_recordings_path_in_owner_folder CHECK ((starts_with(storage_path, ((user_id)::text || '/'::text)) AND (storage_path !~ '(^|/)\.\.?(/|$)'::text) AND (storage_path !~ '[\\%?#[:cntrl:]]'::text))),
     CONSTRAINT user_recordings_public_requires_consent CHECK (((NOT is_public) OR singer_consent_confirmed))
 );
 
@@ -4538,6 +4989,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete" ON public.user_recordings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.user_recordings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
@@ -4584,6 +5041,8 @@ GRANT SELECT(user_id) ON TABLE public.user_recordings TO anon;
 GRANT SELECT(user_id) ON TABLE public.user_recordings TO authenticated;
 
 COMMENT ON COLUMN public.user_recordings.singer_can_listen IS 'The owner lets the singer listen: the recording is shared with singer_profile_id as soon as there is one (#892).';
+
+COMMENT ON CONSTRAINT user_recordings_path_in_owner_folder ON public.user_recordings IS 'The audio file is in the folder of the owner (<user id>/...), without "." or ".." segments, also not in a hidden form (#753).';
 
 -- -----------------------------------------------------------------------------
 -- View public.category_details
@@ -4679,6 +5138,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON storage.objects AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 -- -----------------------------------------------------------------------------
 -- Storage buckets created by the migrations (rows of storage.buckets)

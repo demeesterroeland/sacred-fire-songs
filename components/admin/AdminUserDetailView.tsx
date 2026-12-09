@@ -18,11 +18,12 @@ import {
 } from 'lucide-react';
 import type { AdminAuditEntry, AdminUserDetails } from '@/lib/admin/types';
 import { getActivityStatus, isMusicianRole } from '@/lib/admin/userOverview';
-import { ActivityStatusBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
+import { ActivityStatusBadge, DeletionBadge, RoleBadge, SuspendedBadge } from './AdminBadges';
 import AdminUserSuspension from './AdminUserSuspension';
 import AdminUserInvitationControl from './AdminUserInvitationControl';
 import AdminUserOtpControl from './AdminUserOtpControl';
 import AdminUserRoleControl from './AdminUserRoleControl';
+import AdminUserDeletion from './AdminUserDeletion';
 import AdminUserAuditLog from './AdminUserAuditLog';
 
 import { useLocale } from '@/context/LocaleContext';
@@ -34,11 +35,19 @@ interface AdminUserDetailViewProps {
   auditLog: AdminAuditEntry[];
   /** Story 3.6.9 (#714): decided on the server from the auth user (`fetchInvitationPanelState`); null/absent = no panel. */
   invitation?: 'resendable' | 'confirmed' | null;
+  /** Story 3.6.14 (#912): deleting is offered only on a server with the daily run (`accountDeletionEnabled`). */
+  deletionEnabled?: boolean;
 }
 
 type ContributionTab = 'songs' | 'versions' | 'playlists';
 
-export default function AdminUserDetailView({ user, viewerId, auditLog, invitation = null }: AdminUserDetailViewProps) {
+export default function AdminUserDetailView({
+  user,
+  viewerId,
+  auditLog,
+  invitation = null,
+  deletionEnabled = false,
+}: AdminUserDetailViewProps) {
   const { t, locale } = useLocale();
   const [activeTab, setActiveTab] = useState<ContributionTab>('songs');
 
@@ -86,7 +95,7 @@ export default function AdminUserDetailView({ user, viewerId, auditLog, invitati
                   {displayName}
                 </h1>
                 <RoleBadge role={user.role} size="md" />
-                {user.status === 'suspended' && <SuspendedBadge size="md" />}
+                {user.deletion ? <DeletionBadge size="md" /> : user.status === 'suspended' && <SuspendedBadge size="md" />}
               </div>
 
               <div className="flex items-center gap-2 text-meta text-fg-muted">
@@ -134,20 +143,31 @@ export default function AdminUserDetailView({ user, viewerId, auditLog, invitati
           isSelf={user.id === viewerId}
         />
       </div>
-      <AdminUserSuspension
-        userId={user.id}
-        displayName={displayName}
-        status={user.status}
-        suspendedAt={user.suspended_at}
-        suspensionReason={user.suspension_reason}
-        isSelf={viewerId === user.id}
-      />
+      {/* While a deletion is planned only its undo can lift the block. */}
+      {!user.deletion && (
+        <AdminUserSuspension
+          userId={user.id}
+          displayName={displayName}
+          status={user.status}
+          suspendedAt={user.suspended_at}
+          suspensionReason={user.suspension_reason}
+          isSelf={viewerId === user.id}
+        />
+      )}
       <AdminUserInvitationControl userId={user.id} email={user.email} state={invitation} />
       <AdminUserOtpControl
         userId={user.id}
         displayName={displayName}
         email={user.email}
         status={user.status}
+        isSelf={viewerId === user.id}
+      />
+      <AdminUserDeletion
+        userId={user.id}
+        displayName={displayName}
+        email={user.email}
+        deletion={user.deletion}
+        enabled={deletionEnabled}
         isSelf={viewerId === user.id}
       />
 

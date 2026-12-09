@@ -2,16 +2,15 @@
 // Usage (via capture-validation-2.sh): UX_BASE_URL=... UX_OUT=... UX_SCHEME=light|dark node scripts/dev/ux/capture-validation-2.mjs
 // Needs the local Supabase stack (it creates, and removes again, one fixture song with a lyrics-only version).
 // Selectors are role/label based so that the same script runs against the "before" and the "after" build.
-import { chromium, BASE, SONGS, newContext, settle, shot, createRequire_pg } from './lib.mjs';
+import { chromium, BASE, SONGS, newContext, settle, shot, localClient } from './lib.mjs';
 
-const pg = createRequire_pg();
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const FIXTURE_TITLE = 'UX validation 2 fixture';
 const LONG_TITLE_SONG = process.env.UX_SONG_LONG_TITLE ?? '02c913b3-3ccc-4ffc-8119-8d974ae578d8';
 const vp = 'mobile';
 
 async function withFixture(fn) {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   let id;
   try {

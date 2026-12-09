@@ -1,6 +1,6 @@
 import { openPracticeRecordTab, expectPracticeStaysOpen } from '../../fixtures/songActions';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { TAKE_ACTIONS_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 
@@ -19,7 +19,7 @@ const SONG_TITLE = 'E2E Take Actions Song';
 const TAKE = 'E2E Actions Take';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES.member.email]);
@@ -42,7 +42,7 @@ test.beforeAll(async () => {
          (id, user_id, song_version_id, recording_name, storage_path, duration_seconds, is_public)
        VALUES ($1, $2, $3, $4, $5, 42, false)
        ON CONFLICT (id) DO UPDATE SET is_public = false, recording_name = EXCLUDED.recording_name`,
-      [IDS.take, member, IDS.version, TAKE, `e2e-take-actions/${IDS.take}.webm`]
+      [IDS.take, member, IDS.version, TAKE, `${member}/e2e-take-actions/${IDS.take}.webm`]
     );
   } finally {
     await client.end();

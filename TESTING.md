@@ -27,6 +27,8 @@ Extra steps for some tests:
 
 - **Component test:** start the file with `// @vitest-environment jsdom`.
 - **Cucumber scenario:** its steps go in `testing/bdd/steps/<domain>/` as `*.steps.ts`.
+- **A test or script that opens the database:** use `localClient` or `localPool`
+  ([rules](testing/test-rules.md#database-connections)).
 - **pgTAP suite or database contract** (`testing/contracts/vitest/db/`): add the file name to the list in
   `testing/contracts/vitest/layout/db.test.ts`.
 - **Playwright spec:** give at least one test the tag `@smoke`, or list the file in `testing/e2e/nightly-only.txt`. A
@@ -111,15 +113,16 @@ npm run test:bdd              # @unit and @seed
 npm run db:schema -- --check  # docs/design/db-schema.sql matches the migrations
 ```
 
-`@seed` scenarios use `DATABASE_URL`, by default the local stack. Some also call the Supabase API and fail without its
+`@seed` scenarios use `DATABASE_URL`, by default the local stack, and refuse a database that is not on this machine. Some also call the Supabase API and fail without its
 address and keys. Export those of the local stack first, as the `db` job in `.github/workflows/ci.yml` does:
 
 ```bash
-eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY)=')"
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY|JWT_SECRET)=')"
 export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY_DEV="$PUBLISHABLE_KEY"
 export NEXT_PUBLIC_SUPABASE_ANON_KEY_DEV="$ANON_KEY"
 export SUPABASE_SECRET_KEY="$SECRET_KEY"
+export SUPABASE_JWT_SECRET="$JWT_SECRET"
 ```
 
 `npm run test:bdd:ci` runs every `@ci-contract` scenario, including work that is not built yet. CI does not run it.
@@ -144,8 +147,8 @@ npm run test:e2e:ui           # interactive mode
 
 > **Warning:** every run first empties and reseeds the database (`scripts/db/setup-test-db.mjs`), so with the setup
 > above you lose your local development data. `E2E_REUSE_DB=1` skips that step. `E2E_BASE_URL` does **not** skip it.
-> The setup refuses a database that is not on this machine, before it connects. It accepts every
-> database on this machine: never let `DATABASE_URL` name a tunnel to real data or a self-hosted copy that you use.
+> The setup, the specs and every other script or test that opens a database refuse one that is not on this machine,
+> before they connect. They accept every database on this machine: never let `DATABASE_URL` name a tunnel to real data or a self-hosted copy that you use.
 
 - Playwright builds and starts a production build on `PORT` (default 3000). Locally, it uses a server that already
   answers on that port instead, so stop your dev server first. Set `E2E_BASE_URL` to test a server elsewhere.
@@ -154,7 +157,8 @@ npm run test:e2e:ui           # interactive mode
   `testing/e2e/.auth/`.
 - **Another environment:** always set `E2E_REUSE_DB=1` together with `E2E_BASE_URL`, or the run empties your local
   database, or stops when your database variables name another host. With `E2E_REUSE_DB=1` the clean-up after the run
-  still deletes test rows through `DATABASE_URL`. A remote spec only reads, or removes what it created itself.
+  still deletes test rows in a local database; when `DATABASE_URL` names another host, it warns and is skipped. A remote
+  spec only reads, or removes what it created itself.
 - **Passwords there:** the environment needs the seeded accounts, with private passwords. `E2E_PASSWORD_ADMIN`,
   `E2E_PASSWORD_GATEKEEPER`, `E2E_PASSWORD_MUSICIAN` and `E2E_PASSWORD_MEMBER` tell the tests which password an account
   already has; they do not set it. A role without its own variable uses `NEXT_PUBLIC_DEV_TEST_PASSWORD`. Never use the

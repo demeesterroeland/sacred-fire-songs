@@ -1,6 +1,6 @@
 import { After, AfterAll } from '@cucumber/cucumber';
-import pg from 'pg';
-import { LOCAL_DATABASE_URL, assertLocalDatabase as assertLocal } from '../../../scripts/db/lib/localDatabase.mjs';
+import type pg from 'pg';
+import { LOCAL_DATABASE_URL, assertLocalDatabase as assertLocal, localPool } from '../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Direct Postgres access for @seed scenarios. Uses DATABASE_URL, falling back
@@ -21,7 +21,7 @@ export function assertLocalDatabase(): void {
 }
 
 function getPool(): pg.Pool {
-  pool ??= new pg.Pool({ connectionString: databaseUrl(), max: 2 });
+  pool ??= localPool({ connectionString: databaseUrl(), max: 2 });
   return pool;
 }
 

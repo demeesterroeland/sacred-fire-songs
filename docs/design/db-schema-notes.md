@@ -1,12 +1,13 @@
 # Database schema reference: notes and history
 
-**Version:** 1.0 | **Date:** Dec 6, 2026 | **Issue:** #821 | **Epic:** 9.1 (#682)
+**Version:** 1.1 | **Date:** Dec 8, 2026 | **Issue:** #821 | **Epic:** 9.1 (#682)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
 | 1.0 | Dec 6, 2026 | First version: what the hand-kept `db-schema.sql` carried that a generated file cannot (explanations, change history and the changelog fragments that were still pending when the file became generated, #821). |
+| 1.1 | Dec 8, 2026 | Story 8.1.7 (#713): note on the token session limits of migration `20261208050000_pat_member_limits.sql`. |
 
 ## 1. What this is
 
@@ -490,6 +491,12 @@ Each note stood as `--` comment lines in front of the statement named in its hea
 >
 > Categories: admins curate them in the browser. What every member may add stays open: the group "Artists" and an
 > artist in it, the same condition as "Users can add artist categories" (a new song creates its artists).
+
+### policies "Token sessions ..." and trigger `trg_guard_pat_song_visibility` (#713, migration 20261208050000_pat_member_limits.sql)
+
+> Owner decisions of Dec 8, 2026: a token session never has an admin's or gatekeeper's rights over another member
+> (playlists, profiles), never publishes or unpublishes a song and never writes recordings, their shares or stored
+> files. Every restrictive policy is true for a session without the sfs_pat claim.
 
 ## 3. History of the hand-kept file (versions 2.4 to 3.24)
 

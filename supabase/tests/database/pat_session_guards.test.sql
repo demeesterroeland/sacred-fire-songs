@@ -3,7 +3,7 @@
 -- for an admin with every scope, and a token session cannot read or change tokens.
 BEGIN;
 
-SELECT plan(23);
+SELECT plan(24);
 
 INSERT INTO public.personal_access_tokens
   (id, owner_id, name, token_hash, token_prefix, scopes, expires_at)
@@ -105,17 +105,15 @@ SELECT is_empty(
   'admin token session: cannot revoke tokens'
 );
 
--- Direct profile updates bypass the functions above; the profile triggers refuse them.
-SELECT throws_ok(
-  $$UPDATE public.profiles SET role = 'admin' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
-  '42501', 'This profile field cannot be changed',
-  'admin token session: a direct role update is refused'
+-- Direct profile updates bypass the functions above; a token session reaches no other member's row (#713).
+SELECT is_empty(
+  $$UPDATE public.profiles SET role = 'admin' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin token session: a direct role update changes nothing'
 );
 
-SELECT throws_ok(
-  $$UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
-  '42501', 'This profile field cannot be changed',
-  'admin token session: a direct status update is refused'
+SELECT is_empty(
+  $$UPDATE public.profiles SET status = 'suspended' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13' RETURNING id$$,
+  'admin token session: a direct status update changes nothing'
 );
 
 RESET ROLE;
@@ -137,6 +135,13 @@ SELECT throws_ok(
 SELECT is_empty(
   $$SELECT id FROM public.personal_access_tokens$$,
   'member token session: cannot read its own token metadata'
+);
+
+-- The own row is reachable; the profile triggers refuse the sensitive fields there.
+SELECT throws_ok(
+  $$UPDATE public.profiles SET role = 'admin' WHERE id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'$$,
+  '42501', 'This profile field cannot be changed',
+  'member token session: a direct update of the own role is refused'
 );
 
 RESET ROLE;

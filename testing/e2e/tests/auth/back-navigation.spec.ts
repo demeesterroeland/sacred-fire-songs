@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 
 /**
  * Story 6.1.25 / G5.4 (#409): auth pages have no fake ✕; "Back" returns to the page the
@@ -13,7 +13,7 @@ const DATABASE_URL =
 let songPath = '';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ id: string }>(

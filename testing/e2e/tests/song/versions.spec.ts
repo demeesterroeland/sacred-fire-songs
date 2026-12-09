@@ -1,6 +1,6 @@
 import { test, expect as baseExpect, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { VARIANT_SLOT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
 import { clickPractice } from '../../fixtures/songActions';
@@ -22,7 +22,7 @@ async function drawerSettled(page: Page, open: boolean) {
 }
 
 async function queryOne<T>(sql: string, params: unknown[]): Promise<T | null> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<T>(sql, params);
@@ -64,7 +64,7 @@ const DATABASE_URL =
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ id: string }>('SELECT id FROM public.profiles WHERE email = $1', [ROLES.member.email]);

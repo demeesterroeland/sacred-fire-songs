@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import en from '../../../../messages/en';
 import { ROLES } from '../../fixtures/roles';
 
@@ -16,7 +16,7 @@ const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres
 
 /** What identifies the account: none of it may appear on the offline page. */
 async function accountData(email: string): Promise<string[]> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     const { rows } = await client.query<{ id: string; full_name: string }>('SELECT id, full_name FROM public.profiles WHERE email = $1', [email]);

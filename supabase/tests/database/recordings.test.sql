@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(49);
+SELECT plan(51);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for recordings domain
 SELECT ok(
@@ -183,6 +183,20 @@ SELECT throws_ok(
   '42501',
   NULL,
   'user_recordings: cannot insert recording claiming another user_id'
+);
+
+SELECT throws_ok(
+  $$INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path) VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Elsewhere', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/pgtap-other.webm')$$,
+  '23514',
+  NULL,
+  'user_recordings: a recording cannot point at a file in another member''s folder'
+);
+
+SELECT throws_ok(
+  $$INSERT INTO public.user_recordings (user_id, song_version_id, recording_name, storage_path) VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', '52222222-2222-4222-8222-222222220001', 'Elsewhere', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13/../a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12/pgtap-up.webm')$$,
+  '23514',
+  NULL,
+  'user_recordings: a recording cannot leave the owner''s folder through dot segments'
 );
 
 SELECT throws_ok(

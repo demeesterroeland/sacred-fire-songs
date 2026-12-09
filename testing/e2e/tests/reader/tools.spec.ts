@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openSongControls } from '../../fixtures/songControls';
-import pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { openSongMenu, songMenuButton, songMenuSheet } from '../../fixtures/songMenu';
 import { ROLES } from '../../fixtures/roles';
 
@@ -18,7 +18,7 @@ let keyESong = '';
 let longSong = '';
 
 test.beforeAll(async () => {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // A public song in key E whose first chord is E (E + 2 semitones = F#).

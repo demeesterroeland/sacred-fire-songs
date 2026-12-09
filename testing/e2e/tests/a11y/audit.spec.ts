@@ -1,7 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { songMenuButton } from '../../fixtures/songMenu';
 import AxeBuilder from '@axe-core/playwright';
-import pg from 'pg';
+import type pg from 'pg';
+import { localClient } from '../../../../scripts/db/lib/localDatabase.mjs';
 import { ROLES } from '../../fixtures/roles';
 import { clickPractice, expectPracticeStaysOpen } from '../../fixtures/songActions';
 import { A11Y_AUDIT_FIXTURE_IDS as IDS } from '../../fixtures/ids';
@@ -44,7 +45,7 @@ test.beforeEach(({}, testInfo) => {
 
 test.beforeAll(async ({}, testInfo) => {
   if (!/mobile/.test(testInfo.project.name)) return;
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     // Workers run this in parallel: one at a time, so the fixed rows are not inserted twice.
@@ -82,7 +83,7 @@ test.beforeAll(async ({}, testInfo) => {
            (id, user_id, song_version_id, recording_name, storage_path, duration_seconds, is_public, singer_consent_confirmed)
          VALUES ($1, $2, $3, $4, $5, 42, $6, $6)
          ON CONFLICT (id) DO UPDATE SET is_public = EXCLUDED.is_public, singer_consent_confirmed = EXCLUDED.is_public, recording_name = EXCLUDED.recording_name`,
-        [id, member, IDS.version, name, `e2e-a11y-audit/${id}.webm`, isPublic]
+        [id, member, IDS.version, name, `${member}/e2e-a11y-audit/${id}.webm`, isPublic]
       );
     await take(IDS.privateTake, PRIVATE_TAKE, false);
     await take(IDS.publicTake, PUBLIC_TAKE, true);
@@ -111,7 +112,7 @@ async function settle(page: Page) {
 }
 
 async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const client = localClient({ connectionString: DATABASE_URL });
   await client.connect();
   try {
     return await fn(client);
