@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { loadWorkflow, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+
+/**
+ * Smart CI gating (Chore 12.1.3, #934): docs-only and draft pull requests skip the heavy steps of
+ * db, build and e2e, and docs-only develop pushes skip the image build.
+ *
+ * A required check must always report: never workflow-level `paths-ignore` (the check would stay
+ * Pending) and never a job-level `if` that skips a required job (GitHub counts a skipped job as
+ * passing). The job always runs; its first steps ask scripts/cicd/lib/changedScope.mjs, and every
+ * later step is guarded by its output.
+ */
+const GUARD = "steps.scope.outputs.heavy != 'false'";
+const SCOPE_SCRIPT = 'node scripts/cicd/lib/changedScope.mjs';
+
+type Job = WorkflowJob & { name?: string };
+
+const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
+const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
+const scopeStep = (job: WorkflowJob | undefined) => steps(job)[scopeIndex(job)];
+const after = (job: WorkflowJob | undefined) => steps(job).slice(scopeIndex(job) + 1);
+const before = (job: WorkflowJob | undefined) => steps(job).slice(0, Math.max(scopeIndex(job), 0));
+const label = (s: WorkflowStep) => s.name ?? s.uses ?? s.run ?? 'step';
+
+/** Shared contract of a gated job: classifier first, every later step guarded. */
+function expectGated(wf: Workflow, jobId: string, skipOn: string, heavy: RegExp[]) {
+  const job = wf.jobs[jobId] as Job | undefined;
+  expect(job, `${wf.file} ${jobId}`).toHaveProperty('steps');
+  expect(scopeIndex(job), `${jobId} has a step with id "scope"`).toBeGreaterThan(-1);
+
+  const scope = scopeStep(job);
+  expect(scope?.run).toBe(SCOPE_SCRIPT);
+  expect(scope?.if, 'the classifier itself always runs').toBeUndefined();
+  expect(scope?.env).toMatchObject({ EVENT_NAME: '${{ github.event_name }}', SCOPE_SKIP_ON: skipOn });
+
+  // The classifier needs the parents of the checked-out commit.
+  const checkout = before(job).find((s) => s.uses?.startsWith('actions/checkout@'));
+  expect(checkout?.with?.['fetch-depth'], `${jobId} checkout fetch-depth`).toBe(2);
+
+  // Nothing heavy and no npm cache before the classifier (an unused npm cache would be saved empty).
+  for (const s of before(job)) {
+    for (const pattern of heavy) expect(s.run ?? '', label(s)).not.toMatch(pattern);
+    if (s.uses?.startsWith('actions/setup-node@')) expect(s.with?.cache, label(s)).toBeUndefined();
+  }
+  for (const s of after(job)) expect(s.if ?? '', `${jobId}: "${label(s)}" is guarded`).toContain(GUARD);
+
+  const later = after(job).map((s) => s.run ?? '').join('\n');
+  for (const pattern of heavy) expect(later).toMatch(pattern);
+}
+
+describe('ci.yml: db and build skip their heavy steps on a docs-only pull request', () => {
+  const wf = loadWorkflow('ci.yml');
+
+  it.each([
+    ['db', [/npm ci/, /supabase start/, /npm run test:db/, /npm run test:bdd:seed/, /db:schema -- --check/]],
+    ['build', [/npm ci/, /npm run build/]],
+  ] as const)('%s asks the classifier first and guards every later step', (jobId, heavy) => {
+    expectGated(wf, jobId, 'pull_request', [...heavy]);
+  });
+
+  it.each(['db', 'build'])('%s has no job-level condition (a skipped required job would count as passing)', (jobId) => {
+    expect(wf.jobs[jobId]?.if).toBeUndefined();
+  });
+
+  it('passes the head of the pull request to the classifier', () => {
+    for (const jobId of ['db', 'build']) {
+      expect(scopeStep(wf.jobs[jobId])?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+    }
+  });
+
+  it.each(['lint', 'typecheck', 'unit', 'bdd', 'pipeline', 'isolation'])(
+    '%s always runs in full (docs contract tests, lint, pipeline and isolation still run on docs PRs)',
+    (jobId) => {
+      expect(JSON.stringify(wf.jobs[jobId] ?? {})).not.toContain('steps.scope');
+    },
+  );
+
+  it('has no paths filter on any trigger (a required check would stay Pending)', () => {
+    expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
+  });
+});
