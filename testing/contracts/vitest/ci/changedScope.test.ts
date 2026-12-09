@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { decide, isDocsFile, scopeOf } from '../../../../scripts/cicd/lib/changedScope.mjs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { changedFiles, decide, isDocsFile, scopeOf } from '../../../../scripts/cicd/lib/changedScope.mjs';
+import { REPO_ROOT } from '../../../support/workflowContract';
+
+const SCRIPT = path.join(REPO_ROOT, 'scripts/cicd/lib/changedScope.mjs');
 
 /**
  * Change classifier for smart CI gating (Chore 12.1.3, #934).
@@ -159,5 +166,175 @@ describe('changed scope: the decision (fails closed)', () => {
       docsOnly: false,
       touchesApp: true,
     });
+  });
+});
+
+/** A throwaway repository with develop and a work branch, as a pull request checkout sees it. */
+function scratchRepo() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'changed-scope-'));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', ...args], { cwd: dir, env, encoding: 'utf8' }).trim();
+  const write = (file: string, text = 'x\n') => {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  };
+  const commit = (message: string) => {
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+    return git('rev-parse', 'HEAD');
+  };
+  git('init', '-q', '-b', 'develop');
+  write('README.md');
+  write('app/page.tsx');
+  const base = commit('base');
+  /** The merge commit GitHub checks out for a pull request (refs/pull/N/merge): base first, head second. */
+  const mergeCommit = (head: string) => {
+    git('checkout', '-q', '--detach', base);
+    git('merge', '-q', '--no-ff', '-m', 'merge', head);
+    return git('rev-parse', 'HEAD');
+  };
+  return { dir, git, write, commit, base, mergeCommit, remove: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+describe('changed scope: the changed files, from git', () => {
+  const repo = scratchRepo();
+  afterAll(() => repo.remove());
+
+  repo.git('checkout', '-q', '-b', 'docs-branch', repo.base);
+  repo.write('docs/guides/a.md');
+  const docsHead = repo.commit('docs');
+  repo.git('checkout', '-q', '-b', 'move-branch', repo.base);
+  mkdirSync(path.join(repo.dir, 'lib'));
+  repo.git('mv', 'README.md', 'lib/README.ts');
+  const moveHead = repo.commit('move');
+  const docsMerge = repo.mergeCommit(docsHead);
+
+  it('takes the files of a pull request from its merge commit (first parent = base, second = head)', () => {
+    repo.git('checkout', '-q', '--detach', docsMerge);
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: docsHead })).toEqual(['docs/guides/a.md']);
+  });
+
+  it('lists both sides of a rename, so moving documentation into code is code', () => {
+    repo.mergeCommit(moveHead);
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: moveHead })?.sort()).toEqual(['README.md', 'lib/README.ts']);
+  });
+
+  it('knows nothing when the second parent is not the head of the pull request', () => {
+    repo.git('checkout', '-q', '--detach', docsMerge);
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: moveHead })).toBeNull();
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: '' })).toBeNull();
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: undefined })).toBeNull();
+  });
+
+  it('knows nothing when a pull request checkout is not a merge commit', () => {
+    repo.git('checkout', '-q', '--detach', docsHead);
+    expect(changedFiles({ cwd: repo.dir, event: 'pull_request', prHeadSha: docsHead })).toBeNull();
+  });
+
+  it('takes the files of a push from its first parent, which must be the previous tip', () => {
+    repo.git('checkout', '-q', '--detach', docsHead);
+    expect(changedFiles({ cwd: repo.dir, event: 'push', before: repo.base })).toEqual(['docs/guides/a.md']);
+    // A merge commit pushed to develop (the back-merge): its changes against the old tip.
+    repo.git('checkout', '-q', '--detach', docsMerge);
+    expect(changedFiles({ cwd: repo.dir, event: 'push', before: repo.base })).toEqual(['docs/guides/a.md']);
+  });
+
+  it('knows nothing for a push of more than one commit, a new branch or no before', () => {
+    repo.git('checkout', '-q', '--detach', docsHead);
+    expect(changedFiles({ cwd: repo.dir, event: 'push', before: docsHead })).toBeNull();
+    expect(changedFiles({ cwd: repo.dir, event: 'push', before: '0'.repeat(40) })).toBeNull();
+    expect(changedFiles({ cwd: repo.dir, event: 'push', before: undefined })).toBeNull();
+  });
+
+  it('knows nothing for any other event', () => {
+    repo.git('checkout', '-q', '--detach', docsMerge);
+    for (const event of ['schedule', 'workflow_dispatch', 'release', '']) {
+      expect(changedFiles({ cwd: repo.dir, event, prHeadSha: docsHead, before: repo.base })).toBeNull();
+    }
+  });
+
+  it('knows nothing in a shallow clone without the parents', () => {
+    const shallow = mkdtempSync(path.join(tmpdir(), 'changed-scope-shallow-'));
+    try {
+      execFileSync('git', ['clone', '-q', '--depth', '1', '--branch', 'move-branch', `file://${repo.dir}`, shallow]);
+      expect(changedFiles({ cwd: shallow, event: 'push', before: repo.base })).toBeNull();
+    } finally {
+      rmSync(shallow, { recursive: true, force: true });
+    }
+  });
+
+  it('knows nothing outside a git repository', () => {
+    const empty = mkdtempSync(path.join(tmpdir(), 'changed-scope-none-'));
+    try {
+      expect(changedFiles({ cwd: empty, event: 'pull_request', prHeadSha: docsHead })).toBeNull();
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('changed scope: the command line (step outputs)', () => {
+  const repo = scratchRepo();
+  afterAll(() => repo.remove());
+  repo.git('checkout', '-q', '-b', 'docs-branch', repo.base);
+  repo.write('docs/guides/a.md');
+  const docsHead = repo.commit('docs');
+  repo.git('checkout', '-q', '-b', 'code-branch', repo.base);
+  repo.write('lib/a.ts');
+  const codeHead = repo.commit('code');
+
+  function cli(head: string, env: Record<string, string>) {
+    repo.mergeCommit(head);
+    const out = path.join(repo.dir, '..', `${path.basename(repo.dir)}-output`);
+    writeFileSync(out, '');
+    const result = spawnSync(process.execPath, [SCRIPT], {
+      cwd: repo.dir,
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', GITHUB_OUTPUT: out, ...env },
+    });
+    const outputs = Object.fromEntries(
+      readFileSync(out, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => line.split('=') as [string, string]),
+    );
+    rmSync(out, { force: true });
+    return { status: result.status, outputs, stdout: result.stdout };
+  }
+
+  it('writes heavy=false and the scope for a docs-only pull request', () => {
+    const { status, outputs } = cli(docsHead, { EVENT_NAME: 'pull_request', PR_DRAFT: 'false', PR_HEAD_SHA: docsHead, SCOPE_SKIP_ON: 'pull_request' });
+    expect(status).toBe(0);
+    expect(outputs).toEqual({
+      heavy: 'false',
+      reason: 'docs-only',
+      docs_only: 'true',
+      touches_db: 'false',
+      touches_app: 'false',
+      touches_workflows: 'false',
+    });
+  });
+
+  it('writes heavy=true for a pull request that changes code', () => {
+    const { outputs } = cli(codeHead, { EVENT_NAME: 'pull_request', PR_DRAFT: 'false', PR_HEAD_SHA: codeHead, SCOPE_SKIP_ON: 'pull_request' });
+    expect(outputs).toMatchObject({ heavy: 'true', reason: 'code', touches_app: 'true' });
+  });
+
+  it('writes heavy=false for a draft, and says so', () => {
+    const { outputs, stdout } = cli(codeHead, { EVENT_NAME: 'pull_request', PR_DRAFT: 'true', PR_HEAD_SHA: codeHead, SCOPE_SKIP_ON: 'pull_request' });
+    expect(outputs).toMatchObject({ heavy: 'false', reason: 'draft' });
+    expect(stdout).toMatch(/::notice/);
+  });
+
+  it('fails closed (heavy=true) without event data', () => {
+    const { status, outputs } = cli(docsHead, {});
+    expect(status).toBe(0);
+    expect(outputs).toMatchObject({ heavy: 'true', reason: 'event' });
+  });
+
+  it('fails closed (heavy=true) when the head of the pull request does not match', () => {
+    const { outputs } = cli(docsHead, { EVENT_NAME: 'pull_request', PR_DRAFT: 'false', PR_HEAD_SHA: codeHead, SCOPE_SKIP_ON: 'pull_request' });
+    expect(outputs).toMatchObject({ heavy: 'true', reason: 'unknown-diff' });
   });
 });

@@ -74,3 +74,8 @@ export function decide({ event, draft, files, skipOn }) {
   if (scope.docsOnly) return { heavy: false, reason: 'docs-only', scope };
   return { heavy: true, reason: 'code', scope };
 }
+
+/** Skeleton: the changed files are not read from git yet. */
+export function changedFiles() {
+  return null;
+}
