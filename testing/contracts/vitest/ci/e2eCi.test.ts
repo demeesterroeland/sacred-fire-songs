@@ -10,6 +10,8 @@ import {
   type WorkflowJob,
 } from '../../../support/workflowContract';
 
+const FULL_SUITE_IF =
+  "github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release')";
 const LOCAL_SUPABASE_START = 'supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor';
 
 type MatrixJob = WorkflowJob & {
@@ -70,17 +72,25 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   const merge = wf.jobs['merge-reports'] as MatrixJob | undefined;
   const fullScripts = jobScripts(full);
 
-  it('runs on schedule, on workflow_dispatch and on push to develop', () => {
+  // #933: nightly, on demand and on release; not on every push to develop.
+  it('runs on schedule, on workflow_dispatch and on push to main, not on push to develop', () => {
     expect(hasTrigger(wf, 'schedule')).toBe(true);
     expect(hasTrigger(wf, 'workflow_dispatch')).toBe(true);
-    expect(triggersOnBranch(wf, 'push', 'develop')).toBe(true);
-    expect(triggersOnBranch(wf, 'push', 'main')).toBe(false);
+    expect(triggersOnBranch(wf, 'push', 'main')).toBe(true);
+    expect(triggersOnBranch(wf, 'push', 'develop')).toBe(false);
     expect(triggersOnBranch(wf, 'push', 'feat/x')).toBe(false);
   });
 
   it('defines an e2e-full job that never runs on pull requests', () => {
     expect(full, 'e2e-full job').toHaveProperty('steps');
-    expect(full?.if).toBe("github.event_name != 'pull_request'");
+    expect(full?.if).toBe(FULL_SUITE_IF);
+  });
+
+  // #933 review: the Release Please commit only bumps the version and CHANGELOG;
+  // the promotion merge right before it already ran the whole suite on main.
+  it('skips the whole suite and its report on the Release Please commit', () => {
+    expect(full?.if).toContain("!startsWith(github.event.head_commit.message, 'chore(main): release')");
+    expect(merge?.if).toContain("!startsWith(github.event.head_commit.message, 'chore(main): release')");
   });
 
   it('runs the whole suite (no @smoke filter, no @headed projects) against a local Supabase stack', () => {
@@ -122,7 +132,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   it('merges the shard reports into one uploaded HTML report', () => {
     expect(merge, 'merge-reports job').toHaveProperty('steps');
     expect(merge?.needs).toEqual(['e2e-full']);
-    expect(merge?.if).toBe("${{ !cancelled() && github.event_name != 'pull_request' }}");
+    expect(merge?.if).toBe(`\${{ !cancelled() && ${FULL_SUITE_IF} }}`);
     const steps = merge?.steps ?? [];
     const download = steps.find((s) => s.uses?.startsWith('actions/download-artifact@'));
     expect(download?.with?.pattern).toBe('blob-report-*');
@@ -133,7 +143,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
     expect(String(upload?.with?.path)).toMatch(/^reports\/playwright\/html\/?$/);
   });
 
-  it('cancels only an older develop push run; schedule and manual runs are never cancelled', () => {
+  it('cancels only an older pull request run; main push, schedule and manual runs are never cancelled', () => {
     const doc = parse(wf.raw) as { concurrency?: { group?: string; 'cancel-in-progress'?: unknown } };
     // Schedule and dispatch runs get a group of their own (run_id), so no newer
     // run can cancel them, not even while they are still pending.
@@ -141,7 +151,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
       "e2e-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.run_id || 'latest' }}",
     );
     expect(doc.concurrency?.['cancel-in-progress']).toBe(
-      "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop') }}",
+      "${{ github.event_name == 'pull_request' }}",
     );
   });
 });

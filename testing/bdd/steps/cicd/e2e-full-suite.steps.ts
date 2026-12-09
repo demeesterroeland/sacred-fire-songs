@@ -35,29 +35,37 @@ function playwrightRun(job: WorkflowJob | undefined): string {
   return (job?.steps ?? []).map((s) => s.run ?? '').find((r) => /playwright test/.test(r)) ?? '';
 }
 
+/** A job condition that starts by excluding pull requests (it may narrow further). */
+const NON_PR_IF = /^github\.event_name != 'pull_request'(\s|$)/;
+
 /** Non-PR jobs that run `playwright test` without a grep filter. */
 function fullJobs(wf: Workflow): string[] {
   return Object.entries(wf.jobs)
-    .filter(([, job]) => job.if === "github.event_name != 'pull_request'")
+    .filter(([, job]) => NON_PR_IF.test(job.if ?? ''))
     .filter(([, job]) => playwrightRun(job) !== '' && !playwrightRun(job).includes('--grep'))
     .map(([name]) => name);
 }
 
 Then(
-  'a job runs {string} without {string} on schedule, on workflow_dispatch and on push to develop',
+  'a job runs {string} without {string} on schedule, on workflow_dispatch and on push to main',
   function (this: SongBddWorld, cmd: string, filter: string) {
     const s = e2e(this);
     const { wf } = s;
     for (const event of ['schedule', 'workflow_dispatch']) {
       assert.ok(Object.prototype.hasOwnProperty.call(wf.on, event), `${wf.file} has no ${event} trigger`);
     }
-    assert.ok(triggersOnBranch(wf, 'push', 'develop'), `${wf.file} does not run on push to develop`);
+    assert.ok(triggersOnBranch(wf, 'push', 'main'), `${wf.file} does not run on push to main`);
     const [job] = fullJobs(wf);
     assert.ok(job, `${wf.file} has no non-PR job running "${cmd}" without a grep filter`);
     assert.ok(!playwrightRun(wf.jobs[job]).includes(filter), `${job} still filters with "${filter}"`);
     s.job = job;
   },
 );
+
+Then('a push to {string} starts no run of this workflow', function (this: SongBddWorld, branch: string) {
+  const { wf } = e2e(this);
+  assert.ok(!triggersOnBranch(wf, 'push', branch), `${wf.file} still runs on push to ${branch}`);
+});
 
 Then(
   'that job starts a local Supabase stack and reads no deployment or hosted-database secret',
@@ -106,7 +114,7 @@ Then('only the {string} tests run', function (this: SongBddWorld, tag: string) {
   const prJobs = Object.entries(wf.jobs).filter(([, j]) => j.if === "github.event_name == 'pull_request'");
   assert.ok(prJobs.length > 0, `${wf.file} has no pull-request-only job`);
   const runs = Object.values(wf.jobs)
-    .filter((j) => j.if !== "github.event_name != 'pull_request'" && playwrightRun(j) !== '')
+    .filter((j) => !NON_PR_IF.test(j.if ?? '') && playwrightRun(j) !== '')
     .map((j) => playwrightRun(j));
   assert.ok(runs.length > 0, `${wf.file} runs no Playwright on pull requests`);
   for (const run of runs) assert.ok(run.includes(`--grep ${tag}`), `a pull-request Playwright run lacks "--grep ${tag}"`);
