@@ -53,7 +53,11 @@ export async function runRecordingCleanup(admin: CleanupClient, maxFiles: number
       const part = check.files.slice(start, start + BATCH);
       const { data: gone, error: removeError } = await admin.storage.from('rehearsals').remove(part);
       if (removeError) throw new Error(`Removing the recording files failed: ${removeError.message}`);
-      if (gone.length > 0) console.info('[recordingCleanup] removed', gone.map((file) => file.name));
+      if (gone.length > 0) {
+        // One line: a log collector may keep only the first line of a multi-line entry.
+        const names = JSON.stringify(gone.map((file) => file.name));
+        console.info(`[recordingCleanup] removed ${gone.length} ${gone.length === 1 ? 'file' : 'files'}: ${names}`);
+      }
       removed += gone.length;
     }
   }
