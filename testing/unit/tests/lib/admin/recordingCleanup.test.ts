@@ -80,7 +80,17 @@ describe('runRecordingCleanup with a limit', () => {
 
     await runRecordingCleanup(admin, 2);
 
-    expect(info).toHaveBeenCalledWith('[recordingCleanup] removed', ['a/1.webm']);
+    expect(info.mock.calls).toEqual([['[recordingCleanup] removed 1 file: ["a/1.webm"]']]);
+    info.mockRestore();
+  });
+
+  it('writes the removed files on one log line, so a log collector keeps the whole list', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    leftBehind(['a/1.webm', 'b/2.webm']);
+
+    await runRecordingCleanup(admin, 2);
+
+    expect(info.mock.calls).toEqual([['[recordingCleanup] removed 2 files: ["a/1.webm","b/2.webm"]']]);
     info.mockRestore();
   });
 
