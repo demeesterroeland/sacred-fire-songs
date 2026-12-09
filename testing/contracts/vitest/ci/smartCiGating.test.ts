@@ -126,7 +126,7 @@ describe('docker.yml: a docs-only develop push skips only when the previous comm
   const previous = before(job).find((s) => s.id === 'previous');
 
   it('asks GitHub whether the image run of the previous develop commit succeeded', () => {
-    expect(previous, 'a step with id "previous" before the classifier').toBeDefined();
+    expect(previous?.id, 'a step with id "previous" before the classifier').toBe('previous');
     expect(previous?.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/develop'");
     expect(previous?.env).toMatchObject({ BEFORE: '${{ github.event.before }}', GH_TOKEN: '${{ github.token }}' });
     expect(previous?.run).toContain('actions/workflows/docker.yml/runs?head_sha=$BEFORE&status=success');
