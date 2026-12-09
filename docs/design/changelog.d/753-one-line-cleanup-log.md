@@ -2,4 +2,4 @@
 file: docs/design/application-analysis&design.md
 date: 2026-12-09
 ---
-Story 7.1.14 (#753): §6.8, the recording clean-up logs the removed files of each part on one line.
+Story 7.1.14 (#753): §6.8, the recording clean-up logs the removed files on one line per 100 files.

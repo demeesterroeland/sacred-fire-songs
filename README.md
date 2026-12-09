@@ -137,7 +137,7 @@ curl -sS --fail-with-body -X POST -H "Authorization: Bearer $CRON_SECRET" https:
 
 By default the call only reports, for example `{"leftoverFiles":4,"leftoverBytes":5242880,"recordingsWithoutFile":0,"removed":0,"overLimit":false}`. Files of the last day do not count, because an upload may still be running.
 
-To remove the files, set `RECORDING_CLEANUP_MAX` in `.env` to the number of files one run may remove (at most 100000), for example `50`. Look at a report first. Removed files cannot be brought back without a backup of the storage. The server log lists every removed file, on one line per 1000 files (`[recordingCleanup] removed 2 files: ["…","…"]`).
+To remove the files, set `RECORDING_CLEANUP_MAX` in `.env` to the number of files one run may remove (at most 100000), for example `50`. Look at a report first. Removed files cannot be brought back without a backup of the storage. The server log lists every removed file, on one line per 100 files (`[recordingCleanup] removed 2 files: ["…","…"]`).
 
 - **More files than the limit:** the run removes nothing and answers with status 500 and `"overLimit":true`. Find out why before you raise the limit.
 - **After you put back a database backup:** set `RECORDING_CLEANUP_MAX=0` first. Recordings made after that backup are no longer in the database, so their files look left behind. The limit only stops a run with more files than the limit: with a limit of 50 and 10 lost recordings, the next run removes their audio for good.
