@@ -2,7 +2,9 @@ name: E2E (Playwright)
 
 # Every run uses an isolated local Supabase stack (`supabase start` +
 # `supabase db reset`); no job reads a secret or targets a hosted database.
-# - Pull requests: the fast `@smoke` subset (job `e2e`).
+# - Pull requests: the fast `@smoke` subset (job `e2e`). The job always runs, so the
+#   required check always reports; a docs-only pull request skips its heavy steps
+#   (scripts/cicd/lib/changedScope.mjs, #934).
 # - Nightly schedule, manual dispatch and every push to main except the
 #   Release Please commit: the whole suite minus `@headed`, sharded over four
 #   runners (job `e2e-full`), with one merged HTML report (job
@@ -43,36 +45,60 @@ jobs:
       E2E_RANDOM_SONGS_COUNT: '80'
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
     steps:
+      # Smart CI gating (#934): the job always runs on a pull request, so the required e2e check always
+      # reports. On a docs-only pull request the classifier says heavy=false and every later step is
+      # skipped; any doubt means a full run. fetch-depth 2: it diffs the merge commit against the base.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # No npm cache yet: a job that skips npm ci would save an empty one.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
+      - name: Classify the change
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SCOPE_SKIP_ON: pull_request
+        run: node scripts/cicd/lib/changedScope.mjs
+      - if: steps.scope.outputs.heavy != 'false'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+      - if: steps.scope.outputs.heavy != 'false'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.113.0
 
       - name: Install dependencies
+        if: steps.scope.outputs.heavy != 'false'
         run: npm ci
 
       # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
       - name: Reserve the Supabase ports
+        if: steps.scope.outputs.heavy != 'false'
         run: |
           reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
           sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
 
       - name: Start local Supabase
         id: supabase
+        if: steps.scope.outputs.heavy != 'false'
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
 
       - name: Show what holds the Supabase ports
-        if: failure() && steps.supabase.outcome == 'failure'
+        if: failure() && steps.supabase.outcome == 'failure' && steps.scope.outputs.heavy != 'false'
         run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
 
       - name: Reset database and seed fixtures
+        if: steps.scope.outputs.heavy != 'false'
         run: supabase db reset
 
       - name: Export local Supabase environment
+        if: steps.scope.outputs.heavy != 'false'
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SERVICE_ROLE_KEY)=')"
           {
@@ -83,16 +109,19 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
+        if: steps.scope.outputs.heavy != 'false'
         run: npx playwright install --with-deps chromium
 
       # Both smoke runs below set E2E_REUSE_DB=1: the desktop run cannot reach the database to set it up itself.
       - name: Seed the E2E data
         id: seed
+        if: steps.scope.outputs.heavy != 'false'
         run: node scripts/db/setup-test-db.mjs
 
       # The smoke tests also run against a deployed site, desktop only, where the runner has no database (#898).
       # So DATABASE_URL points at a closed port here. The app itself keeps its Supabase connection.
       - name: Run desktop @smoke E2E tests without a database
+        if: steps.scope.outputs.heavy != 'false'
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:1/postgres
           E2E_REUSE_DB: '1'
@@ -101,14 +130,14 @@ jobs:
         run: npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed
 
       - name: Run mobile @smoke E2E tests against local Supabase
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.scope.outputs.heavy != 'false' }}
         env:
           E2E_REUSE_DB: '1'
           PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright/html/mobile
         run: npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed
 
       - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.heavy != 'false' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report

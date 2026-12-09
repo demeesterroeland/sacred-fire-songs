@@ -49,7 +49,8 @@ describe('both smoke runs count (#898)', () => {
   it('runs the mobile tests also when the desktop tests failed, once the data is seeded', () => {
     const seed = prSteps().find((step) => step.run === 'node scripts/db/setup-test-db.mjs');
     expect(seed?.id).toBe('seed');
-    expect(runOf('mobile')?.if).toBe("${{ !cancelled() && steps.seed.outcome == 'success' }}");
+    // #934: plus the classifier guard of the gated e2e job.
+    expect(runOf('mobile')?.if).toBe("${{ !cancelled() && steps.seed.outcome == 'success' && steps.scope.outputs.heavy != 'false' }}");
   });
 
   it('fails the job when either run fails', () => {
@@ -58,7 +59,7 @@ describe('both smoke runs count (#898)', () => {
       'npx playwright test --grep @smoke --project=chromium-desktop-headless --project=chromium-desktop-headed',
       'npx playwright test --grep @smoke --project=mobile-chrome-headless --project=mobile-chrome-headed',
     ]);
-    expect(runOf('desktop')?.if, 'the desktop run has no condition').toBeUndefined();
+    expect(runOf('desktop')?.if, 'the desktop run has no condition but the classifier guard (#934)').toBe("steps.scope.outputs.heavy != 'false'");
     for (const step of smokeRuns()) expect(step['continue-on-error'], step.name).toBeUndefined();
   });
 });
@@ -69,7 +70,7 @@ describe('the uploaded report holds both smoke runs (#898)', () => {
     const folders = smokeRuns().map((step) => String(step.env?.PLAYWRIGHT_HTML_OUTPUT_DIR));
 
     expect(upload?.with?.path).toBe('reports/playwright/html/');
-    expect(upload?.if).toBe('${{ !cancelled() }}');
+    expect(upload?.if).toBe("${{ !cancelled() && steps.scope.outputs.heavy != 'false' }}");
     expect(folders).toEqual(['reports/playwright/html/desktop', 'reports/playwright/html/mobile']);
   });
 });
