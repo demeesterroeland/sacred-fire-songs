@@ -137,3 +137,49 @@ describe('docker.yml: a docs-only develop push skips only when the previous comm
     expect(scopeStep(job)?.env?.SCOPE_SKIP_ON).toBe("${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}");
   });
 });
+
+/**
+ * Draft pull requests (#934). A draft skips the heavy steps of db, build and e2e, and those jobs then
+ * report under another check name ("db (draft)"), so the required check "db" is not satisfied by a
+ * draft run. Marking the pull request ready for review starts a full run under the required names.
+ * GitHub never merges a draft, and the required checks stay "Expected" until a full run on that head
+ * reports them: no draft run can ever stand in for db, build or e2e.
+ */
+const DRAFT_EXPR = "github.event.pull_request.draft == true";
+const draftName = (jobId: string) => `\${{ ${DRAFT_EXPR} && '${jobId} (draft)' || '${jobId}' }}`;
+
+describe.each([
+  ['ci.yml', ['db', 'build']],
+  ['e2e.yml', ['e2e']],
+] as const)('%s: draft pull requests', (file, jobIds) => {
+  const wf = loadWorkflow(file);
+
+  it('runs again when a draft is marked ready for review (and on opened, synchronize, reopened)', () => {
+    const pr = wf.on.pull_request as { types?: string[] } | null;
+    expect([...(pr?.types ?? [])].sort()).toEqual(['opened', 'ready_for_review', 'reopened', 'synchronize']);
+  });
+
+  it.each([...jobIds])('%s reports under another name than its required check while the pull request is a draft', (jobId) => {
+    const job = wf.jobs[jobId] as Job;
+    expect(job.name).toBe(draftName(jobId));
+  });
+
+  it.each([...jobIds])('%s tells the classifier whether the pull request is a draft, from the same field', (jobId) => {
+    expect(scopeStep(wf.jobs[jobId])?.env?.PR_DRAFT).toBe('${{ github.event.pull_request.draft }}');
+  });
+
+  it('cancels an older run of the same pull request, so a draft run never outlives the ready run', () => {
+    const doc = wf.raw;
+    expect(doc).toMatch(/cancel-in-progress: (true|\$\{\{ github\.event_name == 'pull_request' \}\})/);
+  });
+});
+
+describe('draft names never touch the other required checks', () => {
+  it.each([
+    ['ci.yml', ['lint', 'typecheck', 'unit', 'bdd', 'pipeline', 'isolation']],
+    ['pr-lint.yml', ['pr-policy']],
+  ] as const)('%s keeps the job ids as check names', (file, jobIds) => {
+    const wf = loadWorkflow(file);
+    for (const jobId of jobIds) expect((wf.jobs[jobId] as Job).name, jobId).toBeUndefined();
+  });
+});

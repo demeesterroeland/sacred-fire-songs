@@ -1,0 +1,135 @@
+/**
+ * Step definitions for testing/bdd/features/cicd/smart-ci-gating.feature (@ci-contract, #934).
+ * Run with: npm run test:bdd:ci
+ */
+import { Given, Then, When } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import type { SongBddWorld } from '../../support/world';
+import { decide } from '../../../../scripts/cicd/lib/changedScope.mjs';
+import { loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+
+const GUARD = "steps.scope.outputs.heavy != 'false'";
+const GATED: Record<string, string> = { db: 'ci.yml', build: 'ci.yml', e2e: 'e2e.yml' };
+
+interface GatingState {
+  event: string;
+  draft: boolean;
+  files: string[] | null;
+  decision?: { heavy: boolean; reason: string };
+}
+
+const state = new WeakMap<SongBddWorld, GatingState>();
+const gating = (world: SongBddWorld) => {
+  const s = state.get(world);
+  assert.ok(s, 'no change was described');
+  return s;
+};
+
+const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
+const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
+const job = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[jobId] as WorkflowJob & { name?: string };
+const nameFor = (jobId: string, draft: boolean) => {
+  // The job name is a GitHub expression: `${{ <draft> && '<id> (draft)' || '<id>' }}`.
+  const match = /^\$\{\{ github\.event\.pull_request\.draft == true && '([^']+)' \|\| '([^']+)' \}\}$/.exec(job(jobId).name ?? '');
+  assert.ok(match, `${jobId} has no draft-dependent name`);
+  return draft ? match[1] : match[2];
+};
+
+Given('a pull request into develop that changes only {string} and {string}', function (this: SongBddWorld, a: string, b: string) {
+  state.set(this, { event: 'pull_request', draft: false, files: [a, b] });
+});
+
+Given('a draft pull request into develop that changes only {string} and {string}', function (this: SongBddWorld, a: string, b: string) {
+  state.set(this, { event: 'pull_request', draft: true, files: [a, b] });
+});
+
+Given('a pull request into develop whose changed files are unknown', function (this: SongBddWorld) {
+  state.set(this, { event: 'pull_request', draft: false, files: null });
+});
+
+Given('a {word} event that changes {string} and {string}', function (this: SongBddWorld, event: string, a: string, b: string) {
+  state.set(this, { event, draft: false, files: [a, b] });
+});
+
+When('the change classifier decides', function (this: SongBddWorld) {
+  const s = gating(this);
+  // ci.yml and e2e.yml let only a pull request skip.
+  s.decision = decide({ event: s.event, draft: s.draft, files: s.files, skipOn: 'pull_request' });
+});
+
+Then('the heavy steps are skipped', function (this: SongBddWorld) {
+  assert.equal(gating(this).decision?.heavy, false, JSON.stringify(gating(this).decision));
+});
+
+Then('the heavy steps run', function (this: SongBddWorld) {
+  assert.equal(gating(this).decision?.heavy, true, JSON.stringify(gating(this).decision));
+});
+
+Then(
+  'the required jobs {string}, {string} and {string} always run and guard every step after the classifier',
+  function (this: SongBddWorld, a: string, b: string, c: string) {
+    for (const jobId of [a, b, c]) {
+      const j = job(jobId);
+      const index = scopeIndex(j);
+      assert.ok(index >= 0, `${jobId} has no classifier step`);
+      assert.equal(steps(j)[index].run, 'node scripts/cicd/lib/changedScope.mjs');
+      // A job-level condition other than "is a pull request" could skip the job, and a skipped required job counts as passing.
+      assert.ok(j.if === undefined || j.if === "github.event_name == 'pull_request'", `${jobId} has the job condition ${j.if}`);
+      for (const s of steps(j).slice(index + 1)) {
+        assert.ok((s.if ?? '').includes(GUARD), `${jobId}: "${s.name ?? s.uses ?? s.run}" is not guarded`);
+      }
+    }
+  },
+);
+
+Then(
+  'the jobs {string}, {string}, {string}, {string}, {string} and {string} always run in full',
+  function (this: SongBddWorld, a: string, b: string, c: string, d: string, e: string, f: string) {
+    const ci = loadWorkflow('ci.yml');
+    for (const jobId of [a, b, c, d, e, f]) {
+      assert.ok(ci.jobs[jobId], `ci.yml has no job ${jobId}`);
+      assert.ok(!JSON.stringify(ci.jobs[jobId]).includes('steps.scope'), `${jobId} is gated`);
+    }
+  },
+);
+
+Then('no CI or E2E trigger has a paths filter', function () {
+  for (const file of ['ci.yml', 'e2e.yml', 'pr-lint.yml']) {
+    assert.doesNotMatch(loadWorkflow(file).raw, /paths(-ignore)?:/, file);
+  }
+});
+
+Then(
+  'on a draft the jobs {string}, {string} and {string} report under another name than their required check',
+  function (this: SongBddWorld, a: string, b: string, c: string) {
+    for (const jobId of [a, b, c]) {
+      assert.notEqual(nameFor(jobId, true), jobId);
+      assert.equal(steps(job(jobId))[scopeIndex(job(jobId))].env?.PR_DRAFT, '${{ github.event.pull_request.draft }}');
+    }
+  },
+);
+
+Then('on a ready pull request they report under their required check name', function () {
+  for (const jobId of Object.keys(GATED)) assert.equal(nameFor(jobId, false), jobId);
+});
+
+Then('CI and E2E run again when the pull request is marked {string}', function (this: SongBddWorld, type: string) {
+  for (const file of ['ci.yml', 'e2e.yml']) {
+    const pr = loadWorkflow(file).on.pull_request as { types?: string[] } | null;
+    assert.ok(pr?.types?.includes(type), `${file} does not run on ${type}`);
+    for (const t of ['opened', 'synchronize', 'reopened']) assert.ok(pr?.types?.includes(t), `${file} no longer runs on ${t}`);
+  }
+});
+
+Then(
+  'a push to develop skips the image build only when the change is docs-only and the previous commit got its image',
+  function () {
+    const build = loadWorkflow('docker.yml').jobs.build;
+    const index = scopeIndex(build);
+    assert.ok(index >= 0, 'docker.yml build has no classifier step');
+    const previous = steps(build).slice(0, index).find((s) => s.id === 'previous');
+    assert.equal(previous?.if, "github.event_name == 'push' && github.ref == 'refs/heads/develop'");
+    assert.equal(steps(build)[index].env?.SCOPE_SKIP_ON, "${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}");
+    for (const s of steps(build).slice(index + 1)) assert.ok((s.if ?? '').includes(GUARD), `"${s.name ?? s.uses}" is not guarded`);
+  },
+);
