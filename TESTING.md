@@ -229,15 +229,19 @@ All workflows are in `.github/workflows/`.
 The checks a PR must pass are listed in `.github/rulesets/`.
 
 **Docs-only and draft pull requests (#934).** `db`, `build` and `e2e` always run, so their required checks always
-report, but their first step asks `scripts/cicd/lib/changedScope.mjs` and every later step is skipped when it says so:
+report, but their first step asks `scripts/cicd/lib/changedScope.mjs` (the copy of the base commit, so a PR never
+classifies itself) and every later step is skipped when it says so:
 
 - **Docs-only**: every changed file is under `docs/` (except `docs/design/db-schema.sql` and `docs/design/emails/`) or
   is Markdown outside `app/`, `lib/`, `components/`, `context/`, `hooks/`, `public/`, `messages/` and `supabase/`.
+  A change under `.github/` or `scripts/cicd/` is never docs-only. Tailwind does not scan `docs/` or Markdown
+  (`@source not` in `app/globals.css`), so documentation cannot change the build a docs-only PR skips.
   The checks pass without Supabase, a Next.js build or Playwright. `lint`, `typecheck`, `unit` (with the docs contract
   tests), `bdd`, `pipeline`, `isolation` and `pr-policy` run in full. Any doubt (unknown diff, other event) means a full run.
 - **Draft**: the three jobs skip the same steps and report as `db (draft)`, `build (draft)` and `e2e (draft)`, which
   are not the required checks. Marking the PR ready for review (`ready_for_review`) starts the full run.
-- **Image**: `docker.yml` builds no image for a docs-only push to `develop` when the commit before it got its image.
+- **Image**: `docker.yml` (check name `image`, never a required name) builds no image for a docs-only push to
+  `develop` when the commit before it got its image.
 
 Tests: `testing/contracts/vitest/ci/changedScope.test.ts`, `testing/contracts/vitest/ci/smartCiGating.test.ts`,
-`testing/bdd/features/cicd/smart-ci-gating.feature`.
+`testing/contracts/vitest/layout/tailwindSources.test.ts`, `testing/bdd/features/cicd/smart-ci-gating.feature`.
