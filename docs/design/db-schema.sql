@@ -813,12 +813,13 @@ GRANT ALL ON FUNCTION public.fn_catalog_edits_export() TO authenticated;
 CREATE FUNCTION public.fn_check_recording_files(p_limit integer) RETURNS jsonb
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
-    AS $$
+    AS $_$
   WITH left_behind AS (
     SELECT o.name, coalesce((o.metadata ->> 'size')::bigint, 0) AS bytes, o.created_at
       FROM storage.objects o
      WHERE o.bucket_id = 'rehearsals'
        AND greatest(o.created_at, o.updated_at) < now() - interval '1 day'
+       AND o.name !~ '(^|/)\.emptyFolderPlaceholder$'
        AND NOT EXISTS (SELECT 1 FROM public.user_recordings r WHERE r.storage_path = o.name)
   ), listed AS (
     SELECT l.name, l.created_at FROM left_behind l ORDER BY l.created_at, l.name LIMIT greatest(p_limit, 0)
@@ -834,7 +835,7 @@ CREATE FUNCTION public.fn_check_recording_files(p_limit integer) RETURNS jsonb
          AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'rehearsals' AND o.name = r.storage_path)
     )
   );
-$$;
+$_$;
 
 REVOKE ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_check_recording_files(p_limit integer) TO service_role;

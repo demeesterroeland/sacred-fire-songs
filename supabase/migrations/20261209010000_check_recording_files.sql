@@ -14,6 +14,7 @@ AS $$
       FROM storage.objects o
      WHERE o.bucket_id = 'rehearsals'
        AND greatest(o.created_at, o.updated_at) < now() - interval '1 day'
+       AND o.name !~ '(^|/)\.emptyFolderPlaceholder$'
        AND NOT EXISTS (SELECT 1 FROM public.user_recordings r WHERE r.storage_path = o.name)
   ), listed AS (
     SELECT l.name, l.created_at FROM left_behind l ORDER BY l.created_at, l.name LIMIT greatest(p_limit, 0)
