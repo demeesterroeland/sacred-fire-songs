@@ -1,11 +1,12 @@
 # Member Guide (draft)
 
-**Version:** 0.42 | **Date:** Dec 7, 2026
+**Version:** 0.43 | **Date:** Dec 8, 2026
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 0.43 | Dec 8, 2026 | Settings, Security: **Delete My Account** (#912). |
 | 0.42 | Dec 7, 2026 | Profile page: the singer's name on a recording links to it (plain wording, #846). |
 | 0.41 | Nov 24, 2026 | The Playlists section is titled **Playlists** (the word *setlists* is gone from the guide). |
 | 0.39 | Nov 13, 2026 | Song page: musicians transpose with the **− n +** stepper right after the **Chords** switch in the toolbar (it is not in the ⋮ menu any more) and it shows only while chords are on. **Key**, **Capo** and non-standard **Tuning** (named, e.g. `Key E · Tuning: Drop D`) show only while chords are on; after a transpose the line shows the new key; standard tuning is omitted completely (on the song page and in the PDF); the **Beats** stay (UX v3, #566). |

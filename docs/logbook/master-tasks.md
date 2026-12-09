@@ -2318,12 +2318,52 @@
 - [x] BDD, pgTAP, Vitest, design doc, manual
 - [ ] Review, owner check and merge
 
+## Session December 8, 2026 (Story 8.1.4, #710: the MCP endpoint)
+- [x] Route `/api/mcp` with the MCP SDK, 404 unless `MCP_ENABLED=true`
+- [x] 401, 403, 429 and 503 with the headers a client needs; retries of refused clients are spread
+- [x] Tool registry filtered by scope, first tool `get_song`, page limit and cursor for list tools
+- [x] Log lines for refused token lookups and for a session client that cannot be made
+- [x] Vitest, BDD (`@unit`, and `@seed` with the SDK client against the local database), design doc
+- [ ] Review and merge
+
+## Session December 8, 2026 (Story 8.1.5, #711: MCP search and browse tools)
+- [x] `search_songs`, extended `get_song`, `list_categories`, `list_songbooks`, `get_songbook`, `list_artists`
+- [x] Resource `sfs://songs/{id}`, prompt `plan_playlist`, web links
+- [x] 10-second limit on database requests of MCP callers (review of #914)
+- [x] Vitest and Cucumber (`@unit`, `@seed`), design doc
+- [ ] Cross-review, CI green, owner review and merge
+
+## Session December 8, 2026 (Story 8.1.6, #712: lyrics and chords over MCP)
+- [x] Tool `get_song_version` with `chordpro`, `text` and `lyrics-only`, transpose (semitones or key) and capo
+- [x] Resource `sfs://songs/{id}/versions/{versionId}` and prompt `explain_song`
+- [x] Scope refusals for resources and prompts, errors without internal detail
+- [x] Vitest, BDD (`@unit`, and `@seed` on a local stack), design doc fragment
+- [x] Review findings: target key with a stored capo, `{capo:}` fallback, chords and tablature in `lyrics-only`
+- [x] Transpose and capo only for musicians, experts and admins
+- [ ] Merge
+
+## Session December 8, 2026 (Story 8.1.7 (#713): playlists and favourites over MCP)
+- [x] Database limits on token sessions, owner decisions of Dec 8, 2026 (red, then green for each of the four)
+- [x] `list_playlists`, `get_playlist`, `list_favorites`, `recently_viewed` (red, then green)
+- [x] `create_playlist`, `add_to_playlist`, `remove_from_playlist`, `reorder_playlist`, `set_favorite` (red, then green)
+- [x] One write path in `lib/playlists/` for the browser actions and the tools
+- [x] Design document, story status, schema notes and changelog fragments
+- [ ] Cross-review, CI green, owner review and merge
+
 ## Session December 8, 2026 (Chore 10.1.12, #732: one testing guide that matches the repo)
 - [x] Contract: every folder, file, npm script and CI job that the guide names exists (red, then green)
 - [x] Contract: no other markdown file describes the test folder layout in full (red, then green)
 - [x] `TESTING.md` plus `testing/test-rules.md`; duplicates and the hand-kept E2E matrix deleted
 - [x] References, `AGENTS.md`, design document §6.6 and its changelog fragment
 - [ ] CI green, owner read-through and merge
+
+## Session December 8, 2026 (Story 7.1.14, #753 (first part): the file of a recording stays with its owner)
+- [x] Migration `20261208040000_recording_path_in_owner_folder.sql`: the path of a recording is in its owner's folder
+- [x] Deleting removes the recording first, then the file stored with it; the path no longer comes from the page
+- [x] Test data uses paths in the owner's folder
+- [x] BDD, pgTAP, Vitest, design doc
+- [ ] Review, owner check and merge
+- [ ] Rest of #753: clean-up job for files without a recording, registration of a recording on the server (with #556)
 
 ## Session December 8, 2026 (Issue #877: the test database setup refuses a database that is not local)
 - [x] One shared check for a local database, also for a host hidden in `?host=` (red, then green)
@@ -2375,3 +2415,59 @@
 - [x] Comments, scripts, feature files and current documents name test files that exist
 - [x] `TESTING.md`, design document and changelog fragments
 - [ ] Pull request checks and full browser run green, owner review and merge
+
+## Session December 8, 2026 (Issue #907: scripts and tests only open a local database)
+- [x] Shared helper `localClient` / `localPool` that refuses a host that is not on this machine (red, then green)
+- [x] The clean-up after a browser run warns and skips such a database (red, then green)
+- [x] The Playwright config compares the host name of the Supabase URL exactly (red, then green)
+- [x] The screenshot scripts keep working in a checkout without packages (red, then green)
+- [x] All scripts, fixtures, specs, steps and the one Vitest test use the helper; contract that names any other file that loads the `pg` driver (red, then green)
+- [x] `TESTING.md`, test rules, design document and changelog fragment
+- [ ] CI and full browser run green, owner review and merge
+
+## Session December 8, 2026 (Story 3.6.14, #912: delete a user account)
+- [x] Migration `20261208030000_delete_accounts.sql`: request, undo, start and finish of a deletion
+- [x] Removal of all files of one user (from #753), daily run endpoint, server actions
+- [x] Panel, badge and history on the admin pages; *Delete My Account* in Settings, Security
+- [x] E-mail to the person with the date and how to stop it (asked by the owner)
+- [x] *Keep my account* button in that e-mail, the page behind it, and templates in `docs/design/emails/` (asked by the owner)
+- [x] Texts and privacy page in 8 languages
+- [x] BDD, pgTAP, Vitest, design doc, manuals, README
+- [ ] Review, owner check and merge
+- [ ] Name the backup period in the privacy text (to be confirmed)
+
+## Session December 9, 2026 (Story 8.1.6, #712: re-review findings and merge with develop)
+- [x] Merge `develop` (Story 8.1.5, #711) into the branch
+- [x] `lyrics-only` keeps the words around a tablature that is never closed
+- [x] `lyrics-only` gives no chord grid or tablature rows (grids without directives, `X` mutes, words behind a tablature string)
+- [ ] CI green, owner review and merge
+
+## Session December 9, 2026 (Story 7.1.14, #753 (second part): no audio left behind)
+- [x] Migration `20261209010000_check_recording_files.sql`: find audio files that no recording uses
+- [x] `POST /api/cron/recording-cleanup`: report by default, remove up to `RECORDING_CLEANUP_MAX` files
+- [x] README, `.env.example`, `docker-compose.yml`, design doc
+- [x] BDD, pgTAP, Vitest, and a run against a real local storage service
+- [x] Review fixes: limit up to 100000 removed in parts of 1000, removed files in the server log, folder placeholders and odd sizes, more database tests
+- [ ] Owner check and merge
+- Registering a recording on the server moves to #556, which already has it in its scope
+
+## Session December 9, 2026 (Story 8.1.9, #915: admin view of access tokens and global MCP switch)
+- [x] Migration: `mcp_settings`, `fn_mcp_switched_on`, `fn_admin_set_mcp_switch`, no new tokens while off
+- [x] `/api/mcp` answers 503 while switched off
+- [x] Admin tab *Access tokens*: switch, all tokens, revoke with confirmation; settings say when MCP is off
+- [x] Vitest, pgTAP, Cucumber (`@unit`, `@seed`), 8 locales, design doc
+- [ ] Cross-review, CI green, owner review and merge
+
+## Session December 9, 2026 (Story 8.1.10, #916: guides brought up to date with develop)
+- [x] Merge `develop` (#712, #713, #915) into the story branch
+- [x] Client guide: all tools with their permission, prompts, resources, who may transpose, new error answers
+- [x] Self-hosting guide: admin page `/admin/access-tokens`, global MCP switch, limits of a token
+- [x] `mcp-setup-guides.feature` also checks permissions, resources, prompts, transpose roles and the admin page
+- [ ] CI green, owner review and merge
+
+## Session December 9, 2026 (Story 8.1.10, #916: MCP set-up and self-hosting guides)
+- [x] `docs/guides/mcp-client-setup.md` (Claude Code, Cursor, Claude Desktop) and `docs/guides/mcp-self-hosting.md`
+- [x] Link from Settings → Access tokens, copy in 8 locales
+- [x] README section, `.env.example` pointer, design doc, story table
+- [x] `mcp-setup-guides.feature` keeps tool names and rate limits of the guides in step with the code
+- [ ] Cross-review, CI green, owner review and merge

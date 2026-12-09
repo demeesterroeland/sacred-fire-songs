@@ -1,11 +1,12 @@
 # E-mail Templates (UX v3)
 
-**Version:** 1.6 | **Date:** Dec 8, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
+**Version:** 1.7 | **Date:** Dec 8, 2026 | **Story:** 6.2.27 (#632) | **Epic:** 6.2 (#498)
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.7 | Dec 8, 2026 | Story 3.6.14 (#912): `account-deletion.html` and `account-deletion-by-admin.html` are the design references of the e-mail about the deletion of an account (built in code by `lib/notifications/accountDeletionEmail.ts`). |
 | 1.6 | Dec 8, 2026 | Chore 10.1.19 (#903): the e-mail template test is named where it is now. |
 | 1.5 | Dec 6, 2026 | Story 3.6.7 (#674): `singer-invite.html` is the design reference of the invitation the app sends to a credited singer (built in code by `lib/notifications/singerInviteEmail.ts`). |
 | 1.4 | Dec 5, 2026 | `invite.html` is now sent by Admin → Users → Invite user (Story 3.6.2, #275). |

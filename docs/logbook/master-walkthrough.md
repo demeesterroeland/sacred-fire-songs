@@ -4334,11 +4334,52 @@ A tester credited a second `+` alias of a mailbox that had been invited the day 
 
 The invitation record was closed to everybody, so an admin could not answer "did my singer get the e-mail?" without database access. The owner asked for a list in this release. The table stays closed: two database functions check for an active admin and hide most of each address before it leaves the database. Opening a full address is a separate call that also writes the history entry, so one cannot happen without the other. Addresses that already belonged to a member are left out, because nobody was invited.
 
+## Session December 8, 2026 — Story 8.1.4, #710: the MCP endpoint
+
+An AI client can now connect to the app. Each request stands alone: it is authenticated by the token bridge of #709, gets its own MCP server and is answered in plain JSON. The MCP server answers every call with HTTP 200, so a tool outside the caller's scopes is refused before it, with the 401 or 403 a client acts on. The SDK accepts many messages in one request, which would pass the rate limits; the endpoint takes one message per request. `get_song` is kept small on purpose: it proves that row-level security decides what a token sees, and Stories 8.1.5 to 8.1.7 add the rest. No migration was needed. Before a tool that writes is added, the owner decisions of December 8 about what a token may change must be enforced in the database.
+
+## Session December 8, 2026 — Story 8.1.5, #711: MCP search and browse tools
+
+All tools read with the caller's own client and reuse what the app's pages use: the song list search and filters, the song page query, the songbook queries, the artist index and the category tree. The songbook queries and the tree builder moved into modules that take a client, so pages and tools share them. No migration.
+
+Decisions the owner may want to change:
+
+- `hasRecording` is the song list's *Melody* filter (media link or melody notation). Members' takes are not exposed over MCP.
+- `get_song` includes the lyrics of translations, because no other tool gives them. Lyrics of versions are left to `get_song_version` (#712).
+- `list_categories` leaves out the *Artists* group; `list_artists` gives the authors, paged.
+- `search_songs` loads the caller's whole catalog per call, like `/songs`. The rate limits bound it.
+
+Noticed, not changed: the Artists page of the app reads at most 1000 songs (one request without paging).
+
+## Session December 8, 2026 — Story 8.1.6, #712: lyrics and chords over MCP
+
+An AI client can now fetch a song in the key it is asked for. The text comes from the parser and the transposer of the song page, so the chords are spelled as on screen and `text` shows what the page shows (no tablature; `chordpro` keeps it). A target key needs a key to start from and the same mode; otherwise the tool says so and asks for semitones. A capo changes the shapes and keeps the sound, taking the stored capo into account; a key asked is the key the song sounds in. Nothing is written, so a read over MCP never counts as a view. No migration was needed.
+
+Decided by the owner on Dec 8, 2026: as on the song page, transpose and capo are for musicians, experts and admins only; every caller with `songs:read` still reads the song as stored.
+
+## Session December 8, 2026 — Story 8.1.7 (#713): playlists and favourites over MCP
+
+The library tools are thin: `lib/playlists/mutations.ts` and `queries.ts` hold the database calls, and both the Server Actions and the tools use them. Row-level security stays the gatekeeper; the tools only turn a refusal into a message a person can act on.
+
+"Shared with me" has no table of its own. A playlist reaches another member only by being public, so that is what the tools list as shared, as the Library page does.
+
+The database limits go a little further than the four decisions where the narrower reading needs it: a token deletes no playlist (no tool deletes), does not unpublish a song either (that hides its public takes), and writes no stored file (removing the audio file is deleting the recording).
+
+Open points for the owner: a token can still add a version to its owner's published song, and change its owner's own profile. Neither was part of the decisions and no tool does either.
+
+Two adds sent at the same moment can give two items the same place in the order; the browser has the same limit.
+
 ## Session December 8, 2026 — Chore 10.1.12, #732: one testing guide that matches the repo
 
 `TESTING.md` at the root says where each kind of test goes, how to run it and which CI job runs it. The long rules (assertions that must be able to fail, the pending-scenario ratchet, `@e2e` traceability, property and mutation tests) are in `testing/test-rules.md`. Every statement was checked against the configs, workflows and folder tree.
 
 The E2E matrix was not generated and no longer maintained: most spec files it named did not exist and it said no E2E specs existed. The `@e2e` traceability contract now does that job, so the matrix is gone. Its two pending changelog fragments went with it, because `npm run docs:release` stops on a fragment whose target file is missing (checked in a throwaway worktree: the release passes now and fails with such a fragment).
+
+## Session December 8, 2026 — Story 7.1.14, #753 (first part): the file of a recording stays with its owner
+
+The storage rules gave every member write access to their own folder only, but the recording itself could name any path. The database now refuses a path outside the owner's folder. Deleting used to remove the file first, with a path handed over by the page; when the database then refused, the recording stayed without its audio. The order is now reversed and the path comes from the deleted row.
+
+The issue waits for #556 (splitting the recordings module). These two parts do not need that split, so the owner agreed to do them first.
 
 ## Session December 8, 2026 — Issue #877: the test database setup refuses a database that is not local
 
@@ -4407,3 +4448,63 @@ The two round feature files with their steps, the round browser spec and the two
 The check reads file names with a test extension, and any file under a test folder. It does not check folders or globs; the stale ones found by hand are corrected too.
 
 No Playwright or `@seed` test was run locally; CI and the full browser run are the proof.
+
+## Session December 8, 2026 — Issue #907: scripts and tests only open a local database
+
+`scripts/db/lib/localDatabase.mjs` already held the check for the test setup (#877). It now also makes the clients and pools, so the check cannot be forgotten. It checks the same settings that the client gets, so a host in a parameter, an option or `PGHOST` counts too. The check runs when a client is made, not when a file is loaded: smoke tests against a deployed site load every spec without a database.
+
+The contract looks for loading the `pg` driver rather than for `new Client(`, because a renamed or destructured constructor would slip past a text search. It reads the syntax, so comments and strings do not count. Its only exception is the helper.
+
+The helper cannot use `import.meta`: Playwright loads it as CommonJS. So the screenshot scripts, which can borrow the packages of another checkout with `PLAYWRIGHT_FROM`, take the helper from that checkout when their own has none. A first test for this was replaced on the branch.
+
+A `flagsMigration` run with a remote `DATABASE_URL` now fails instead of connecting; without a running local stack it still skips.
+
+No Playwright test was run locally and no test wrote to a database; CI is the proof for the database suites.
+
+## Session December 8, 2026 — Story 3.6.14, #912: delete a user account
+
+An account could only be suspended. The owner decided what stays and what goes, and that a deletion can be undone for 14 days. A request therefore only blocks the account; a daily call from the server's scheduler does the rest. Files are removed first, because afterwards the database no longer knows whose they were. The app offers the deletion only when that daily call is set up, since otherwise nothing would ever be deleted.
+
+The whole path ran once against a local stack: sign in, upload two files, ask for the deletion, sign-in refused, daily run too early (nothing happened) and when due (files, account and address gone).
+
+Somebody who asked for the deletion themselves can undo it from the e-mail. They cannot sign in, so the link carries a signature that fits only this request. The page asks for one more tap, because mail programs open links to check them.
+
+## Session December 9, 2026 — Story 8.1.6, #712: re-review findings and merge with develop
+
+Both stories had built their own registry for resources and prompts. They are now one: a file per entry under `lib/mcp/resources/` and `lib/mcp/prompts/`, as for tools, and both kinds answer errors the same way, so a client sees the error code once. The server offers the two resource templates and the two prompts.
+
+A tablature or grid block ends only at its own kind of end directive and never runs past the start of another block. A grid row outside a block is dropped only when it starts with a bar and holds nothing but chords and grid signs, so a sung line between bars stays.
+
+## Session December 9, 2026 — Story 7.1.14, #753 (second part): no audio left behind
+
+Deleting a song removes its recordings, but nothing removed their audio. The database now lists the files that no recording names, and an endpoint for the scheduler reports how many there are. Removing is a separate choice of the operator, with one setting that is both the switch and a safety limit: when more files than expected look left behind, the database is probably the one that is wrong, so the run then removes nothing and reports an error.
+
+The review found that a limit of at most 1000 could never clear a larger backlog, because the run refuses whenever there are more files than the limit. The limit now goes up to 100000 and the files go to the storage in parts of 1000. Every removed file is written to the server log, since nothing else records it.
+
+## Session December 9, 2026 — Story 8.1.9, #915: admin view of access tokens and global MCP switch
+
+The switch lives in the database, so it works without a restart and on every app instance. Token creation is refused by a trigger, not by the Server Action, because a member can call `fn_create_pat` through the data API. Admin revoke needed no new rights: the policies of #707 and the write-once trigger of #801 already cover it.
+
+Decisions the owner may want to change:
+
+- Switched off answers 503 `mcp_disabled`, not the 404 of an install without `MCP_ENABLED`: the endpoint exists and comes back.
+- Switching off keeps the tokens; they work again when MCP is on. To end them, revoke them.
+- Switching has no confirmation dialog (it is reversible at once); revoking has one (it is not).
+- Ended tokens are kept; the design doc gives the SQL for an operator who wants to delete old ones.
+- Admin revokes and switch changes are not written to the admin audit log. The switch row records who changed it last.
+
+## Session December 9, 2026 — Story 8.1.10, #916: guides brought up to date with develop
+
+This replaces the note of the first session that the version and library tools were still planned: they are in the tables now. The guide tests compare resources, prompts, the permission of each tool and the transpose roles with the code, so a later change cannot leave the guides behind unnoticed.
+
+## Session December 9, 2026 — Story 8.1.10, #916: MCP set-up and self-hosting guides
+
+Checked against a local server with MCP on: the Claude Code command connects, and the Claude Desktop bridge (`mcp-remote@0.18.1`) lists the tools with a valid token and is refused with a wrong one. The Cursor example follows the vendor documentation; Cursor itself was not run.
+
+Review fixes: the token check in the self-hosting guide now calls `list_songbooks`, because `tools/list` answers 200 with a wrong `SUPABASE_JWT_SECRET` (confirmed against the local stack); the client guide asks for Node.js 20.18.1; the guide tests compare the tool table both ways and check every address in both guides.
+
+Decisions the owner may want to change:
+
+- The guides list only the tools that exist now. The song version tool (#712) and the library tools (#713) are named as planned; whoever merges those adds them to the tool table.
+- The link in the app goes to the guide on `main`, so it answers 404 on a server built from `develop` until the next release.
+- The guides are in English only.
