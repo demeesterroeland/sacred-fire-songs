@@ -31,8 +31,15 @@ Feature: Gitflow branching and CI/CD pipeline
   Scenario: CI runs the fast test layers on every pull request
     Given the workflow "ci.yml"
     Then it triggers on "pull_request" for branches "develop" and "main"
-    And it triggers on "push" for all branches
     And it defines the jobs "lint", "typecheck", "unit", "bdd" and "build"
+
+  # #932: a work branch runs CI once, through its pull request, not also on every push.
+  @story-5.1.1 @ci-contract
+  Scenario: CI runs on push only for the integration and release branches
+    Given the workflow "ci.yml"
+    Then it triggers on "push" for branches "develop" and "main"
+    And it does not trigger on "push" for the branch "feat/example"
+    And it triggers on "pull_request" for branches "develop" and "main"
 
   @story-5.1.1 @ci-contract
   Scenario: PR smoke E2E runs against a local Supabase stack

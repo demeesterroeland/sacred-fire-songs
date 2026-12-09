@@ -9,6 +9,7 @@ import {
   parseWorkflow,
   runsCommand,
   stepIndex,
+  triggerBranches,
   triggerTypes,
   triggersOnAllBranches,
   triggersOnBranch,
@@ -114,6 +115,15 @@ describe('current repository workflows', () => {
       .flatMap((job) => job.steps ?? [])
       .find((s) => s.uses?.startsWith('googleapis/release-please-action'));
     expect(step?.with?.['target-branch']).toBe('main');
+  });
+
+  // #932: a bare `push:` ran every CI job twice for each push to a branch with an open PR.
+  it('runs CI on push only for develop and main, and on every pull request into them', () => {
+    const wf = loadWorkflow('ci.yml');
+    expect(triggerBranches(wf, 'push')).toEqual(['develop', 'main']);
+    expect(triggersOnBranch(wf, 'push', 'feat/example')).toBe(false);
+    expect(triggerBranches(wf, 'pull_request')).toEqual(['develop', 'main']);
+    expect(Object.keys(wf.on).sort()).toEqual(['pull_request', 'push', 'workflow_call', 'workflow_dispatch']);
   });
 
   it('runs the E2E smoke on pull requests into develop and main', () => {
