@@ -100,3 +100,20 @@ describe('e2e.yml: the e2e check skips Playwright on a docs-only pull request', 
     expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
   });
 });
+
+describe('docker.yml: a docs-only merge into develop builds no image', () => {
+  const wf = loadWorkflow('docker.yml');
+  const SKIP_ON_DEVELOP_PUSH = "${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'push' || 'none' }}";
+
+  it('asks the classifier first; only a push to develop may skip, everything else builds', () => {
+    expectGated(wf, 'build', SKIP_ON_DEVELOP_PUSH, []);
+    expect(scopeStep(wf.jobs.build)?.env?.PUSH_BEFORE).toBe('${{ github.event.before }}');
+  });
+
+  it('logs in, builds and pushes only after the classifier', () => {
+    const uses = after(wf.jobs.build).map((s) => s.uses ?? '');
+    expect(uses.filter((u) => u.startsWith('docker/build-push-action@'))).toHaveLength(2);
+    expect(uses.some((u) => u.startsWith('docker/login-action@'))).toBe(true);
+    expect(before(wf.jobs.build).some((s) => s.uses?.startsWith('docker/'))).toBe(false);
+  });
+});
