@@ -26,7 +26,6 @@ describe('changed scope: what counts as documentation', () => {
     'AGENTS.md',
     'TESTING.md',
     'CHANGELOG.md',
-    '.github/pull_request_template.md',
     '.claude/commands/start-story.md',
     'testing/test-rules.md',
     'scripts/README.md',
@@ -49,6 +48,12 @@ describe('changed scope: what counts as documentation', () => {
     'messages/README.md',
     'context/README.md',
     'hooks/README.md',
+    // The pipeline itself: any change to .github/ or scripts/cicd/ runs everything (#934 review, S1).
+    '.github/pull_request_template.md',
+    '.github/ISSUE_TEMPLATE/bug_report.md',
+    '.github/rulesets/README.md',
+    'scripts/cicd/README.md',
+    'scripts/cicd/lib/notes.md',
     // Not markdown, not under docs/.
     'app/page.tsx',
     'package.json',
@@ -98,6 +103,9 @@ describe('changed scope: the scope of a change', () => {
     ['.github/workflows/ci.yml', 'touchesWorkflows'],
     ['.github/actions/x/action.yml', 'touchesWorkflows'],
     ['scripts/cicd/lib/changedScope.mjs', 'touchesWorkflows'],
+    ['.github/pull_request_template.md', 'touchesWorkflows'],
+    ['.github/rulesets/develop.json', 'touchesWorkflows'],
+    ['scripts/cicd/README.md', 'touchesWorkflows'],
   ] as const)('marks %s as %s', (file, flag) => {
     expect(scopeOf([file])[flag]).toBe(true);
   });
@@ -112,6 +120,15 @@ describe('changed scope: the decision (fails closed)', () => {
       heavy: false,
       reason: 'docs-only',
     });
+  });
+
+  it('runs everything when a pull request touches the pipeline, even with Markdown only', () => {
+    for (const file of ['.github/pull_request_template.md', 'scripts/cicd/README.md']) {
+      expect(decide({ event: 'pull_request', draft: false, files: [...docs, file], skipOn: 'pull_request' })).toMatchObject({
+        heavy: true,
+        reason: 'code',
+      });
+    }
   });
 
   it('runs the heavy steps of a pull request that changes code', () => {
