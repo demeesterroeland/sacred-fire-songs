@@ -79,3 +79,24 @@ describe('ci.yml: db and build skip their heavy steps on a docs-only pull reques
     expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
   });
 });
+
+describe('e2e.yml: the e2e check skips Playwright on a docs-only pull request', () => {
+  const wf = loadWorkflow('e2e.yml');
+
+  it('e2e asks the classifier first and guards every later step', () => {
+    expectGated(wf, 'e2e', 'pull_request', [/npm ci/, /supabase start/, /playwright install/, /npx playwright test --grep @smoke/]);
+    expect(scopeStep(wf.jobs.e2e)?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+  });
+
+  it('keeps the e2e job condition to pull requests only (it always runs on one)', () => {
+    expect(wf.jobs.e2e?.if).toBe("github.event_name == 'pull_request'");
+  });
+
+  it('never gates the full suite (schedule, dispatch, push to main)', () => {
+    for (const jobId of ['e2e-full', 'merge-reports']) expect(JSON.stringify(wf.jobs[jobId] ?? {})).not.toContain('steps.scope');
+  });
+
+  it('has no paths filter on any trigger', () => {
+    expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
+  });
+});
