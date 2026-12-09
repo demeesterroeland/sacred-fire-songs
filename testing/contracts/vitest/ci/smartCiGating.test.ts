@@ -103,7 +103,7 @@ describe('e2e.yml: the e2e check skips Playwright on a docs-only pull request', 
 
 describe('docker.yml: a docs-only merge into develop builds no image', () => {
   const wf = loadWorkflow('docker.yml');
-  const SKIP_ON_DEVELOP_PUSH = "${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'push' || 'none' }}";
+  const SKIP_ON_DEVELOP_PUSH = "${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}";
 
   it('asks the classifier first; only a push to develop may skip, everything else builds', () => {
     expectGated(wf, 'build', SKIP_ON_DEVELOP_PUSH, []);
@@ -115,5 +115,25 @@ describe('docker.yml: a docs-only merge into develop builds no image', () => {
     expect(uses.filter((u) => u.startsWith('docker/build-push-action@'))).toHaveLength(2);
     expect(uses.some((u) => u.startsWith('docker/login-action@'))).toBe(true);
     expect(before(wf.jobs.build).some((s) => s.uses?.startsWith('docker/'))).toBe(false);
+  });
+});
+
+// A newer develop push cancels an older image build (docker.yml concurrency). When the newer push is
+// docs-only it must not skip, or :develop would stay on the commit before the cancelled code change.
+describe('docker.yml: a docs-only develop push skips only when the previous commit got its image', () => {
+  const wf = loadWorkflow('docker.yml');
+  const job = wf.jobs.build as Job & { permissions?: Record<string, string> };
+  const previous = before(job).find((s) => s.id === 'previous');
+
+  it('asks GitHub whether the image run of the previous develop commit succeeded', () => {
+    expect(previous, 'a step with id "previous" before the classifier').toBeDefined();
+    expect(previous?.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/develop'");
+    expect(previous?.env).toMatchObject({ BEFORE: '${{ github.event.before }}', GH_TOKEN: '${{ github.token }}' });
+    expect(previous?.run).toContain('actions/workflows/docker.yml/runs?head_sha=$BEFORE&status=success');
+    expect(job.permissions).toMatchObject({ actions: 'read' });
+  });
+
+  it('lets the classifier skip only when it did (any doubt builds)', () => {
+    expect(scopeStep(job)?.env?.SCOPE_SKIP_ON).toBe("${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}");
   });
 });
