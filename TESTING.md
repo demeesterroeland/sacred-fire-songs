@@ -220,7 +220,7 @@ All workflows are in `.github/workflows/`.
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
 | `e2e.yml` | `e2e` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` and `main` |
-| `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | nightly, by hand, push to `develop` |
+| `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | nightly, by hand, push to `main` |
 | `e2e.yml` | `merge-reports` | one HTML report of the shards | after `e2e-full` |
 | `mutation-pr.yml` | `mutants-in-changed-lines` | mutation tests on changed lines, warning only | PRs into `develop` |
 | `mutation.yml` | `mutation` | full mutation run | nightly, by hand |
