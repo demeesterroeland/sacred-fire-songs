@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.11.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.10.0...v1.11.0) (2026-12-09)
+
+
+### ✨ New features
+
+* **admin:** delete a user account, by an admin or by the member ([#912](https://github.com/demeesterroeland/sacred-fire-songs/issues/912)) ([#917](https://github.com/demeesterroeland/sacred-fire-songs/issues/917)) ([6b10f2f](https://github.com/demeesterroeland/sacred-fire-songs/commit/6b10f2fd4ebb08c94ff9ae61d782e701ff7ee240))
+* **mcp:** /api/mcp endpoint for AI clients ([#710](https://github.com/demeesterroeland/sacred-fire-songs/issues/710)) ([#914](https://github.com/demeesterroeland/sacred-fire-songs/issues/914)) ([1465a30](https://github.com/demeesterroeland/sacred-fire-songs/commit/1465a30bf4b4934c9821d1450cc511d5a8c63244))
+* **mcp:** admin view of access tokens and a global MCP switch ([#915](https://github.com/demeesterroeland/sacred-fire-songs/issues/915)) ([#921](https://github.com/demeesterroeland/sacred-fire-songs/issues/921)) ([e4521bc](https://github.com/demeesterroeland/sacred-fire-songs/commit/e4521bca04e2f4b441eb8efd4f14109195f79fb7))
+* **mcp:** lyrics and chords of a song version, with transpose and capo ([#712](https://github.com/demeesterroeland/sacred-fire-songs/issues/712)) ([#919](https://github.com/demeesterroeland/sacred-fire-songs/issues/919)) ([4740b30](https://github.com/demeesterroeland/sacred-fire-songs/commit/4740b300a45589f6b68f91b46bba96907946c720))
+* **mcp:** playlist and favourite tools, token session limits ([#713](https://github.com/demeesterroeland/sacred-fire-songs/issues/713)) ([#923](https://github.com/demeesterroeland/sacred-fire-songs/issues/923)) ([f826cb4](https://github.com/demeesterroeland/sacred-fire-songs/commit/f826cb4c32a310c463f2acbe28f11eb54c8e77b4))
+* **mcp:** search and browse tools, song resource and plan_playlist prompt ([#711](https://github.com/demeesterroeland/sacred-fire-songs/issues/711)) ([#918](https://github.com/demeesterroeland/sacred-fire-songs/issues/918)) ([9ce595b](https://github.com/demeesterroeland/sacred-fire-songs/commit/9ce595b396c92b099d1ea780427d504af411398b))
+* **recording:** clean up audio files that no recording uses ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#924](https://github.com/demeesterroeland/sacred-fire-songs/issues/924)) ([8316238](https://github.com/demeesterroeland/sacred-fire-songs/commit/831623824b6e55c9dff531514e9dca876f41bdd0))
+
+
+### 🐛 Bug fixes
+
+* **recording:** keep the file of a recording with its owner ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#920](https://github.com/demeesterroeland/sacred-fire-songs/issues/920)) ([9749f93](https://github.com/demeesterroeland/sacred-fire-songs/commit/9749f93e0d41b180b736b2b29e47e30bc9bbfde1))
+* **test:** every script and test that opens a database refuses one that is not local ([#907](https://github.com/demeesterroeland/sacred-fire-songs/issues/907)) ([#911](https://github.com/demeesterroeland/sacred-fire-songs/issues/911)) ([ed2bd30](https://github.com/demeesterroeland/sacred-fire-songs/commit/ed2bd307229243dfff7983e374fd251e1418f49b))
+
+
+### 📖 Documentation
+
+* **mcp:** client set-up and self-hosting guides, linked from Access tokens ([#916](https://github.com/demeesterroeland/sacred-fire-songs/issues/916)) ([#922](https://github.com/demeesterroeland/sacred-fire-songs/issues/922)) ([776b1fc](https://github.com/demeesterroeland/sacred-fire-songs/commit/776b1fca0236e62eb2f23d29009f4b93dec9206b))
+
 ## [1.10.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.9.3...v1.10.0) (2026-12-08)
 
 
