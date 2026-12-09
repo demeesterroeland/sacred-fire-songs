@@ -7,6 +7,7 @@
 - [x] `docker.yml`: no image for a docs-only push to `develop` when the previous commit got its image
 - [x] Draft pull requests: `ready_for_review` trigger, `<job> (draft)` check names, `@story-12.1.3` BDD scenarios in `ci-gate`
 - [x] AGENTS.md, TESTING.md, development workflow guide and design document §6.6 updated, with changelog fragments
+- [x] Review fixes (PR #938): `scripts/README.md` row (B1), base-copy classifier and `.github/`/`scripts/cicd/` never docs-only (S1), exact contract tests (S2), docker job check name `image` (S3), Tailwind `@source not` for docs and Markdown (nit 1), image wording (nit 2)
 - [ ] CI green, owner review and merge; check on a real docs-only PR and a real draft PR that the required checks report as described
 
 ## Walkthrough
@@ -21,8 +22,11 @@ Found while building the docker gating: a newer develop push cancels an older im
 
 No job id changed, so the rulesets stay as they are. The existing ratchet, port-trace and smoke-run contracts now accept the classifier guard.
 
+Review fixes. The required `pipeline` job was red: the bats check wants a `scripts/README.md` row for every script, and `cicd/lib/changedScope.mjs` had none. The workflows ran the pull request's own copy of the classifier, so a pull request that changed it could declare itself docs-only; the step now runs `git show HEAD^1:scripts/cicd/lib/changedScope.mjs` (the base) after checking that `HEAD^2` is the pull request head, and no copy or any doubt means no output and a full run. A test runs the exact `run:` against a pull request whose classifier always skips. Files under `.github/` and `scripts/cicd/` are never docs-only, Markdown included. The contract tests now compare step conditions exactly and forbid `needs` and `continue-on-error` on the gated jobs and steps; mutations that used to pass (migrations, `testing/`, `*.config.ts`, `*.sql` as docs; `needs: [lint]`; `&& false`) now fail. `docker.yml`'s job reported a check named `build`, the same as the required CI check; it is now `image`, and a contract reads the required names from the rulesets and keeps them to `ci.yml`, `e2e.yml` and `pr-lint.yml`. Tailwind v4 scanned `docs/` and all Markdown, so a class in documentation reached the compiled CSS of a build a docs-only PR skips; `app/globals.css` now has `@source not "../docs";` and `@source not "../**/*.md";` (584 docs-only classes leave the CSS, no class used in code does).
+
 ## Time
 
 | Date | Activity | Hours |
 | --- | --- | --- |
 | 2026-12-10 | **Chore/CI (12.1.3, #934)**: classifier, workflow gating, draft check names, contracts, BDD, docs. (estimate) | 2.5 |
+| 2026-12-10 | **Chore/CI (12.1.3, #934)**: review fixes on PR #938 (base-copy classifier, exact contracts, image check name, Tailwind sources). (estimate) | 1.5 |
