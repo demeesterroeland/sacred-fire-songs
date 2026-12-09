@@ -18,9 +18,9 @@ SELECT ok(
       AND p.proname = fn
       AND p.prosecdef = true
       AND p.proconfig IS NOT NULL
-      AND EXISTS (SELECT 1 FROM unnest(p.proconfig) cfg WHERE cfg LIKE 'search_path=%')
+      AND 'search_path=""' = ANY(p.proconfig)
   ),
-  format('SECURITY DEFINER function public.%s pins search_path', fn)
+  format('SECURITY DEFINER function public.%s pins empty search_path=""', fn)
 )
 FROM unnest(ARRAY[
   'fn_assert_can_link_song',
@@ -169,14 +169,14 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT public.fn_link_song_as_version('71111111-1111-4111-8111-111111110002', '71111111-1111-4111-8111-111111110001')$$,
   '42501',
-  NULL,
+  'Only gatekeepers and admins can link songs',
   'fn_link_song_as_version: member cannot link songs directly'
 );
 
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110006', '71111111-1111-4111-8111-111111110001', null)$$,
   '22023',
-  NULL,
+  'Both songs must be public, or both private',
   'fn_suggest_song_link: refuses mixed public/private visibility'
 );
 
@@ -190,7 +190,7 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110002', '71111111-1111-4111-8111-111111110001', repeat('a', 281))$$,
   '22023',
-  NULL,
+  'The note is too long',
   'fn_suggest_song_link: refuses note over 280 chars'
 );
 
@@ -202,7 +202,7 @@ SELECT lives_ok(
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110001', '71111111-1111-4111-8111-111111110002', null)$$,
   '23505',
-  NULL,
+  'This suggestion already exists',
   'fn_suggest_song_link: refuses reverse duplicate open suggestion'
 );
 
@@ -221,7 +221,7 @@ SELECT is(
 SELECT throws_ok(
   $$SELECT public.fn_withdraw_song_link_suggestion('75555555-5555-4555-8555-555555550001')$$,
   '42501',
-  NULL,
+  'You can only withdraw your own suggestions',
   'fn_withdraw_song_link_suggestion: member cannot withdraw another member suggestion'
 );
 
@@ -259,7 +259,7 @@ SELECT count(*)::int FROM (
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110002', '71111111-1111-4111-8111-111111110001', 'Eleventh')$$,
   '22023',
-  NULL,
+  'Too many open suggestions',
   'fn_suggest_song_link: enforces limit of 10 open suggestions per member'
 );
 
@@ -288,7 +288,7 @@ SELECT lives_ok(
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110003', '71111111-1111-4111-8111-111111110004', null)$$,
   '42501',
-  NULL,
+  'You can link or review these songs yourself',
   'fn_suggest_song_link: gatekeeper owning both songs cannot suggest (must link directly)'
 );
 
@@ -327,7 +327,7 @@ SELECT throws_ok(
     false
   )$$,
   '42501',
-  NULL,
+  'You cannot decide your own suggestion',
   'fn_preview_song_link_suggestion: reviewer cannot preview own suggestion'
 );
 
@@ -337,7 +337,7 @@ SELECT throws_ok(
     'Self'
   )$$,
   '42501',
-  NULL,
+  'You cannot decide your own suggestion',
   'fn_decline_song_link_suggestion: reviewer cannot decline own suggestion'
 );
 
@@ -347,14 +347,14 @@ SELECT throws_ok(
     false
   )$$,
   '42501',
-  NULL,
+  'You cannot decide your own suggestion',
   'fn_accept_song_link_suggestion: reviewer cannot accept own suggestion'
 );
 
 SELECT throws_ok(
   $$SELECT public.fn_link_song_as_version('71111111-1111-4111-8111-111111110003', '71111111-1111-4111-8111-111111110001')$$,
   '42501',
-  NULL,
+  'Gatekeepers can only link songs they own',
   'fn_link_song_as_version: gatekeeper cannot direct-link song owned by another user'
 );
 
@@ -377,7 +377,7 @@ SELECT throws_ok(
     repeat('x', 281)
   )$$,
   '22023',
-  NULL,
+  'The reason is too long',
   'fn_decline_song_link_suggestion: refuses a reason over 280 characters'
 );
 
@@ -386,7 +386,7 @@ SELECT throws_ok(
     (SELECT id FROM public.song_link_suggestions WHERE source_id = '71111111-1111-4111-8111-111111110002' AND status = 'declined' LIMIT 1)
   )$$,
   '42501',
-  NULL,
+  'Only admins can reopen suggestions',
   'fn_reopen_song_link_suggestion: gatekeeper cannot reopen declined suggestion (admin only)'
 );
 
@@ -407,14 +407,14 @@ SELECT throws_ok(
     (SELECT id FROM public.song_link_suggestions WHERE source_id = '71111111-1111-4111-8111-111111110002' AND status = 'declined' LIMIT 1)
   )$$,
   '22023',
-  NULL,
+  'Too many open suggestions',
   'fn_reopen_song_link_suggestion: enforces the 10-open limit for a reopened suggestion'
 );
 
 SELECT throws_ok(
   $$SELECT public.fn_suggest_song_link('71111111-1111-4111-8111-111111110005', '71111111-1111-4111-8111-111111110001', null)$$,
   '42501',
-  NULL,
+  'You can link or review these songs yourself',
   'fn_suggest_song_link: admin cannot suggest links (can review/link directly)'
 );
 
