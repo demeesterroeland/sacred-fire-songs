@@ -37,6 +37,17 @@ export function cleanupLimit(env: Record<string, string | undefined> = process.e
   return /^\d+$/.test(value) ? Math.min(Number(value), MAX_FILES) : 0;
 }
 
+/** Files per log line: 100 paths stay below the 16 KiB at which a log driver splits a line. */
+const LOG_LINE = 100;
+
+/** One line per group: a log collector may keep only the first line of a multi-line entry. */
+function logRemoved(names: string[]) {
+  for (let start = 0; start < names.length; start += LOG_LINE) {
+    const group = names.slice(start, start + LOG_LINE);
+    console.info(`[recordingCleanup] removed ${group.length} ${group.length === 1 ? 'file' : 'files'}: ${JSON.stringify(group)}`);
+  }
+}
+
 /**
  * Removes all leftover files, or none when there are more than `maxFiles`. A sudden large number usually means that
  * the database is wrong and not the files, for example after an older backup was put back.
@@ -53,11 +64,7 @@ export async function runRecordingCleanup(admin: CleanupClient, maxFiles: number
       const part = check.files.slice(start, start + BATCH);
       const { data: gone, error: removeError } = await admin.storage.from('rehearsals').remove(part);
       if (removeError) throw new Error(`Removing the recording files failed: ${removeError.message}`);
-      if (gone.length > 0) {
-        // One line: a log collector may keep only the first line of a multi-line entry.
-        const names = JSON.stringify(gone.map((file) => file.name));
-        console.info(`[recordingCleanup] removed ${gone.length} ${gone.length === 1 ? 'file' : 'files'}: ${names}`);
-      }
+      logRemoved(gone.map((file) => file.name));
       removed += gone.length;
     }
   }
