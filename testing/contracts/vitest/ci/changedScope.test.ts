@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { changedFiles, decide, isDocsFile, scopeOf } from '../../../../scripts/cicd/lib/changedScope.mjs';
-import { REPO_ROOT } from '../../../support/workflowContract';
+import { loadWorkflow, REPO_ROOT } from '../../../support/workflowContract';
 
 const SCRIPT = path.join(REPO_ROOT, 'scripts/cicd/lib/changedScope.mjs');
 
@@ -353,5 +353,87 @@ describe('changed scope: the command line (step outputs)', () => {
   it('fails closed (heavy=true) when the head of the pull request does not match', () => {
     const { outputs } = cli(docsHead, { EVENT_NAME: 'pull_request', PR_DRAFT: 'false', PR_HEAD_SHA: codeHead, SCOPE_SKIP_ON: 'pull_request' });
     expect(outputs).toMatchObject({ heavy: 'true', reason: 'unknown-diff' });
+  });
+});
+
+/**
+ * Review finding S1 (#934): the workflows run the classifier of the base commit, so a pull request that
+ * changes the classifier cannot classify itself as documentation. Runs the exact `run:` of the step.
+ */
+describe('changed scope: the workflow step runs the classifier of the base commit', () => {
+  const runStep = loadWorkflow('ci.yml').jobs.db?.steps?.find((s) => s.id === 'scope')?.run ?? 'exit 99';
+  const liar = "import { appendFileSync } from 'node:fs';\nappendFileSync(process.env.GITHUB_OUTPUT, 'heavy=false\\n');\n";
+
+  function step(repo: ReturnType<typeof scratchRepo>, env: Record<string, string>) {
+    const temp = mkdtempSync(path.join(tmpdir(), 'changed-scope-runner-'));
+    const out = path.join(temp, 'output');
+    writeFileSync(out, '');
+    const result = spawnSync('bash', ['-e', '-c', runStep], {
+      cwd: repo.dir,
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', GITHUB_OUTPUT: out, RUNNER_TEMP: temp, ...env },
+    });
+    const outputs = readFileSync(out, 'utf8');
+    rmSync(temp, { recursive: true, force: true });
+    return { status: result.status, outputs, stderr: result.stderr };
+  }
+
+  /** A repository whose base has the real classifier, and a pull request that replaces it with one that always skips. */
+  function repoWithLyingPullRequest({ classifierAtBase }: { classifierAtBase: boolean }) {
+    const repo = scratchRepo();
+    if (classifierAtBase) {
+      repo.write('scripts/cicd/lib/changedScope.mjs', readFileSync(SCRIPT, 'utf8'));
+      repo.commit('classifier');
+    }
+    const base = repo.git('rev-parse', 'HEAD');
+    repo.git('checkout', '-q', '-b', 'liar', base);
+    repo.write('scripts/cicd/lib/changedScope.mjs', liar);
+    repo.write('lib/a.ts');
+    const head = repo.commit('liar');
+    repo.git('checkout', '-q', '--detach', base);
+    repo.git('merge', '-q', '--no-ff', '-m', 'merge', head);
+    return { repo, head };
+  }
+
+  const pr = (head: string) => ({ EVENT_NAME: 'pull_request', PR_DRAFT: 'false', PR_HEAD_SHA: head, SCOPE_SKIP_ON: 'pull_request' });
+
+  it('runs the base copy: a pull request that changes the classifier cannot skip', () => {
+    const { repo, head } = repoWithLyingPullRequest({ classifierAtBase: true });
+    try {
+      const { status, outputs } = step(repo, pr(head));
+      expect(status).toBe(0);
+      expect(outputs).toContain('heavy=true');
+      expect(outputs).not.toContain('heavy=false');
+    } finally {
+      repo.remove();
+    }
+  });
+
+  it('writes nothing (so every heavy step runs) when the base has no classifier', () => {
+    const { repo, head } = repoWithLyingPullRequest({ classifierAtBase: false });
+    try {
+      const { status, outputs } = step(repo, pr(head));
+      expect(status).toBe(0);
+      expect(outputs).toBe('');
+    } finally {
+      repo.remove();
+    }
+  });
+
+  it.each([
+    ['the checkout is not the merge commit of the pull request', 'head'],
+    ['the head of the pull request is not the second parent', 'other'],
+    ['the head of the pull request is unknown', 'none'],
+  ] as const)('writes nothing when %s', (_label, mode) => {
+    const { repo, head } = repoWithLyingPullRequest({ classifierAtBase: true });
+    try {
+      if (mode === 'head') repo.git('checkout', '-q', '--detach', head);
+      const sha = mode === 'other' ? repo.base : mode === 'none' ? '' : head;
+      const { status, outputs } = step(repo, pr(sha));
+      expect(status).toBe(0);
+      expect(outputs).toBe('');
+    } finally {
+      repo.remove();
+    }
   });
 });

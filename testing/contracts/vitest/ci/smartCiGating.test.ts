@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadWorkflow, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+import { CHANGED_SCOPE_RUN, loadWorkflow, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
 
 /**
  * Smart CI gating (Chore 12.1.3, #934): docs-only and draft pull requests skip the heavy steps of
@@ -11,7 +11,6 @@ import { loadWorkflow, type Workflow, type WorkflowJob, type WorkflowStep } from
  * later step is guarded by its output.
  */
 const GUARD = "steps.scope.outputs.heavy != 'false'";
-const SCOPE_SCRIPT = 'node scripts/cicd/lib/changedScope.mjs';
 
 type Job = WorkflowJob & { name?: string };
 
@@ -29,7 +28,8 @@ function expectGated(wf: Workflow, jobId: string, skipOn: string, heavy: RegExp[
   expect(scopeIndex(job), `${jobId} has a step with id "scope"`).toBeGreaterThan(-1);
 
   const scope = scopeStep(job);
-  expect(scope?.run).toBe(SCOPE_SCRIPT);
+  // The base copy of the classifier, never the one the change brings (review S1).
+  expect(scope?.run).toBe(CHANGED_SCOPE_RUN);
   expect(scope?.if, 'the classifier itself always runs').toBeUndefined();
   expect(scope?.env).toMatchObject({ EVENT_NAME: '${{ github.event_name }}', SCOPE_SKIP_ON: skipOn });
 

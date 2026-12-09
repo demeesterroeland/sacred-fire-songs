@@ -6,7 +6,7 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
 import { decide } from '../../../../scripts/cicd/lib/changedScope.mjs';
-import { loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+import { CHANGED_SCOPE_RUN, loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
 
 const GUARD = "steps.scope.outputs.heavy != 'false'";
 const GATED: Record<string, string> = { db: 'ci.yml', build: 'ci.yml', e2e: 'e2e.yml' };
@@ -72,7 +72,7 @@ Then(
       const j = job(jobId);
       const index = scopeIndex(j);
       assert.ok(index >= 0, `${jobId} has no classifier step`);
-      assert.equal(steps(j)[index].run, 'node scripts/cicd/lib/changedScope.mjs');
+      assert.equal(steps(j)[index].run, CHANGED_SCOPE_RUN);
       // A job-level condition other than "is a pull request" could skip the job, and a skipped required job counts as passing.
       assert.ok(j.if === undefined || j.if === "github.event_name == 'pull_request'", `${jobId} has the job condition ${j.if}`);
       for (const s of steps(j).slice(index + 1)) {
