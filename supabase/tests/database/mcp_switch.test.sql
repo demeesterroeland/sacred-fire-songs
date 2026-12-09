@@ -1,14 +1,16 @@
 -- Story 8.1.9 (#915): the global MCP switch that an admin turns off to respond to abuse, and the
--- admin's view of every member's tokens.
+-- admin's view of every member's tokens. #681: what the admin does there is in the audit log.
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(23);
 
 INSERT INTO public.personal_access_tokens
   (id, owner_id, name, token_hash, token_prefix, scopes, expires_at)
 VALUES
   ('81999999-9999-4999-8999-999999990001', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Member token',
-   repeat('c', 64), 'sfs_pat_cccccccc', ARRAY['songs:read'], now() + interval '30 days');
+   repeat('c', 64), 'sfs_pat_cccccccc', ARRAY['songs:read'], now() + interval '30 days'),
+  ('81999999-9999-4999-8999-999999990002', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'Own revoke',
+   repeat('d', 64), 'sfs_pat_dddddddd', ARRAY['songs:read'], now() + interval '30 days');
 
 SELECT ok(
   NOT has_table_privilege('anon', 'public.mcp_settings', 'SELECT')
@@ -126,6 +128,40 @@ SELECT throws_ok(
   $$SELECT public.fn_admin_set_mcp_switch(NULL)$$,
   '22023', 'The switch is on or off',
   'the switch has no third position'
+);
+
+-- The audit log (#681). The switch is already on: asking for "on" again is no change.
+SELECT public.fn_admin_set_mcp_switch(true);
+RESET ROLE;
+
+SELECT results_eq(
+  $$SELECT actor_id, target_user_id, details FROM public.admin_audit_log
+     WHERE action = 'mcp_switch_changed' ORDER BY details->>'switched_on'$$,
+  $$VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid, NULL::uuid, '{"switched_on": false}'::jsonb),
+           ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid, NULL::uuid, '{"switched_on": true}'::jsonb)$$,
+  'every change of the switch is recorded, and only a change'
+);
+
+SELECT results_eq(
+  $$SELECT actor_id, target_user_id, details FROM public.admin_audit_log WHERE action = 'access_token_revoked'$$,
+  $$VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13'::uuid,
+            jsonb_build_object('token_id', '81999999-9999-4999-8999-999999990001', 'name', 'Member token'))$$,
+  'an admin''s revoke of a member''s token is recorded, without the token or its hash'
+);
+
+-- A member's revoke of their own token is not an admin action.
+SELECT set_config('request.jwt.claims', json_build_object(
+  'sub', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13', 'role', 'authenticated')::text, true);
+SET LOCAL ROLE authenticated;
+SELECT isnt_empty(
+  $$UPDATE public.personal_access_tokens SET revoked_at = now()
+     WHERE id = '81999999-9999-4999-8999-999999990002' RETURNING id$$,
+  'member: revokes their own token'
+);
+RESET ROLE;
+SELECT is(
+  (SELECT count(*)::int FROM public.admin_audit_log WHERE action = 'access_token_revoked'), 1,
+  'a revoke of an own token is not recorded'
 );
 
 SELECT * FROM finish();
