@@ -36,6 +36,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: read # the image run of the previous develop commit (#934)
     steps:
       # Smart CI gating (#934): a push to develop that changes only documentation builds no image; the
       # :develop tag stays on the previous commit, which has the same app. Main, tags, releases and manual
@@ -47,12 +48,26 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      # A newer develop push cancels an older build (concurrency above). So a docs-only push may only skip
+      # when the image run of the commit before it succeeded: that run built the same app, or skipped on the
+      # same condition. Any error or doubt (cancelled, failed, still running, no run) means a build.
+      - name: Did the previous develop commit get its image?
+        id: previous
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/docker.yml/runs?head_sha=$BEFORE&status=success&branch=develop" --jq '.total_count')" || count=0
+          if [ "${count:-0}" -gt 0 ] 2>/dev/null; then built=true; else built=false; fi
+          echo "built=$built" >> "$GITHUB_OUTPUT"
+          echo "Image run of $BEFORE succeeded: $built"
       - name: Classify the change
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
           PUSH_BEFORE: ${{ github.event.before }}
-          SCOPE_SKIP_ON: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' && 'push' || 'none' }}
+          SCOPE_SKIP_ON: ${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}
         run: node scripts/cicd/lib/changedScope.mjs
       - name: Set up Docker Buildx
         if: steps.scope.outputs.heavy != 'false'
