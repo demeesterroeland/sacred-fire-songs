@@ -27,7 +27,6 @@ import {
   runsCommand,
   repoFileExists,
   triggerTypes,
-  triggersOnAllBranches,
   triggersOnBranch,
   type Workflow,
 } from '../../../support/workflowContract';
@@ -91,9 +90,9 @@ Then('it triggers on {string} for branches {string} and {string}', function (thi
   }
 });
 
-Then('it triggers on {string} for all branches', function (this: SongBddWorld, event: string) {
+Then('it does not trigger on {string} for the branch {string}', function (this: SongBddWorld, event: string, branch: string) {
   const wf = current(this);
-  assert.ok(triggersOnAllBranches(wf, event), `${wf.file} does not trigger on ${event} for all branches`);
+  assert.ok(!triggersOnBranch(wf, event, branch), `${wf.file} triggers on ${event} for ${branch}`);
 });
 
 Then('it triggers on {string} to {string}', function (this: SongBddWorld, event: string, branch: string) {
