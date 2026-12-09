@@ -11,6 +11,7 @@ export function fakeClient(result: Result) {
     eq: unknown[][];
     is: unknown[][];
     order?: unknown[];
+    range?: unknown[];
     rpc?: unknown[];
   } = { eq: [], is: [] };
   const builder = {
@@ -19,6 +20,7 @@ export function fakeClient(result: Result) {
     eq: (...a: unknown[]) => (calls.eq.push(a), builder),
     is: (...a: unknown[]) => (calls.is.push(a), builder),
     order: (...a: unknown[]) => ((calls.order = a), builder),
+    range: (...a: unknown[]) => ((calls.range = a), builder),
     maybeSingle: () => Promise.resolve(result),
     then: (resolve: (r: Result) => unknown) => Promise.resolve(result).then(resolve),
   };

@@ -27,6 +27,8 @@ interface AccountSettingsProps {
   mcpEnabled?: boolean;
   /** The member's access tokens; null when they could not be loaded. */
   tokens?: AccessToken[] | null;
+  /** An admin switched MCP off for everyone (Story 8.1.9, #915). */
+  mcpSwitchedOff?: boolean;
   /** Resolved on the server (`accountDeletionEnabled`): deleting the account needs a daily run on the server. */
   deletionEnabled?: boolean;
 }
@@ -37,6 +39,7 @@ export default function AccountSettings({
   initialTab = "profile",
   mcpEnabled = false,
   tokens = [],
+  mcpSwitchedOff = false,
   deletionEnabled = false,
 }: AccountSettingsProps) {
   const { t } = useLocale();
@@ -92,7 +95,7 @@ export default function AccountSettings({
           {activeTab === "profile" && <ProfileSettings user={user} profile={profile} />}
           {activeTab === "account" && <SecuritySettings user={user} deletionEnabled={deletionEnabled} />}
           {activeTab === "preferences" && <PreferencesSettings />}
-          {mcpEnabled && activeTab === "tokens" && <AccessTokensSettings tokens={tokens} />}
+          {mcpEnabled && activeTab === "tokens" && <AccessTokensSettings tokens={tokens} switchedOff={mcpSwitchedOff} />}
           {FEATURES.privacySettings && activeTab === "privacy" && <PrivacySettings user={user} profile={profile} />}
         </div>
 

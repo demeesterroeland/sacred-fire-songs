@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Story 8.1.2 (#708): Settings → Access tokens. Create, one-time reveal, list, revoke.
+import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DICTIONARIES, interpolate } from '@/lib/i18n';
@@ -27,7 +28,7 @@ const writeText = vi.fn();
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 const SECRET = 'sfs_pat_abcdefgh0123456789';
 
-type Props = { tokens: AccessToken[] | null };
+type Props = { tokens: AccessToken[] | null; switchedOff?: boolean };
 
 async function renderSettings(props: Props = { tokens: [] }) {
   const path = '@/components/account/settings/AccessTokensSettings';
@@ -216,5 +217,37 @@ describe('how to connect', () => {
     expect(screen.getByRole('heading', { name: 'How to connect' })).toBeTruthy();
     expect(screen.getByText(`${window.location.origin}/api/mcp`)).toBeTruthy();
     expect(screen.getByText('Authorization: Bearer <your-token>')).toBeTruthy();
+  });
+
+  it('links to the client set-up guide, in a new tab (#916)', async () => {
+    await renderSettings();
+    const link = screen.getByRole('link', { name: /Claude Code, Cursor and Claude Desktop/ });
+    const path = 'docs/guides/mcp-client-setup.md';
+    expect(link.getAttribute('href')).toBe(`https://github.com/demeesterroeland/sacred-fire-songs/blob/main/${path}`);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(existsSync(path), 'the linked guide must exist in this repository').toBe(true);
+  });
+});
+
+describe('while an admin has switched MCP off (Story 8.1.9, #915)', () => {
+  const active: AccessToken = {
+    id: 't1',
+    name: 'Claude Code',
+    prefix: 'sfs_pat_abcdefgh',
+    scopes: ['songs:read'],
+    createdAt: '2026-12-01T10:00:00Z',
+    expiresAt: '2099-03-01T10:00:00Z',
+    lastUsedAt: null,
+    revokedAt: null,
+  };
+
+  it('says so and creates nothing, but still revokes', async () => {
+    await renderSettings({ tokens: [active], switchedOff: true });
+
+    expect(screen.getByRole('status', { name: '' }).textContent).toContain('An administrator switched MCP off.');
+    expect(screen.queryByRole('button', { name: 'Create token' })).toBeNull();
+    expect(screen.queryByLabelText('Token name')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Revoke Claude Code' })).toBeTruthy();
   });
 });

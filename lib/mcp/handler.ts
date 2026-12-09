@@ -2,11 +2,12 @@ import { readRequestBody } from '@modelcontextprotocol/sdk/server/requestBody.js
 import { UriTemplate } from '@modelcontextprotocol/sdk/shared/uriTemplate.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { configuredOrigin } from '@/lib/auth/siteRedirect';
-import { authenticateMcpRequest, type McpCaller } from './auth';
+import { authenticateMcpRequest, defaultMcpAuthDeps, type McpCaller } from './auth';
 import { effectiveFeatures } from './enabled';
 import { errorName } from './errorName';
 import { McpAuthError } from './errors';
 import { authErrorResponse, JSON_RPC, jsonRpcErrorResponse, type JsonRpcId } from './http';
+import { createMcpSwitch } from './killSwitch';
 import { linkOrigin } from './links';
 import { MCP_PROMPTS } from './prompts';
 import { MCP_RESOURCES } from './resources';
@@ -21,6 +22,8 @@ const MAX_BODY_BYTES = 256 * 1024;
 export type McpHandlerDeps = {
   /** Both switches are on: `FEATURES.mcp` and the server env `MCP_ENABLED=true`. */
   enabled: boolean;
+  /** The admin's global switch (`createMcpSwitch`); left out only where there is none, as in tests. */
+  switchedOn?(): Promise<boolean>;
   authenticate(request: Request): Promise<McpCaller>;
   tools: readonly McpTool[];
   /** Origin of `SITE_URL`, or null when it is not set. */
@@ -29,8 +32,12 @@ export type McpHandlerDeps = {
   random?: () => number;
 };
 
+/** One for the server process, so that its requests share a read. */
+const mcpSwitch = createMcpSwitch(async () => defaultMcpAuthDeps().createAnonymousClient().rpc('fn_mcp_switched_on'));
+
 export const defaultMcpHandlerDeps = (): McpHandlerDeps => ({
   enabled: effectiveFeatures().mcp,
+  switchedOn: mcpSwitch,
   authenticate: (request) => authenticateMcpRequest(request),
   tools: MCP_TOOLS,
   siteOrigin: configuredOrigin(process.env.SITE_URL),
@@ -99,6 +106,9 @@ export async function handleMcpRequest(
 }
 
 async function answer(request: Request, deps: McpHandlerDeps): Promise<Response> {
+  if (deps.switchedOn && !(await deps.switchedOn())) {
+    throw new McpAuthError(503, 'mcp_disabled', 'MCP is switched off on this server');
+  }
   const caller = await deps.authenticate(request);
 
   const body = await readRequestBody(request, MAX_BODY_BYTES);

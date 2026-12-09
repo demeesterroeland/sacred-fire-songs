@@ -10,7 +10,9 @@ const TRANSLATION = '66666666-6666-4666-8666-666666666666';
 const calls = vi.hoisted(() => ({
   versions: [] as Array<Record<string, unknown>>,
   versionSelects: [] as string[],
-  eqVersion: [] as unknown[],
+  held: [] as Array<{ id: string }>,
+  inFilters: [] as unknown[][],
+  deleted: [] as unknown[],
   inserted: [] as unknown[],
 }));
 
@@ -21,10 +23,13 @@ function builder(table: string) {
     if (table === 'song_versions') calls.versionSelects.push(columns);
     return chain;
   };
-  chain.eq = (column: string, value: unknown) => {
-    if (table === 'playlist_items' && column === 'song_version_id') calls.eqVersion.push(value);
+  chain.eq = () => chain;
+  chain.in = (column: string, values: unknown[]) => {
+    if (table === 'playlist_items' && column === 'song_version_id') calls.inFilters.push(values);
+    if (table === 'playlist_items' && column === 'id') calls.deleted.push(...values);
     return chain;
   };
+  chain.delete = () => chain;
   chain.insert = (row: unknown) => {
     if (table === 'playlist_items') calls.inserted.push(row);
     return Object.assign(Promise.resolve({ error: null }), chain);
@@ -32,7 +37,7 @@ function builder(table: string) {
   chain.single = () => Promise.resolve({ data: { id: 'list' }, error: null });
   chain.maybeSingle = () => Promise.resolve({ data: null });
   chain.then = (resolve: (v: unknown) => unknown) =>
-    resolve({ data: table === 'song_versions' ? calls.versions : [] });
+    resolve({ data: table === 'song_versions' ? calls.versions : calls.held });
   return chain;
 }
 
@@ -51,8 +56,10 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 describe('toggleFavorite', () => {
   beforeEach(() => {
     calls.versionSelects = [];
-    calls.eqVersion = [];
     calls.inserted = [];
+    calls.held = [];
+    calls.inFilters = [];
+    calls.deleted = [];
   });
 
   it('favourites the original when a translation of the song is older', async () => {
@@ -65,8 +72,21 @@ describe('toggleFavorite', () => {
     expect(res).toEqual({ success: true, isFavorite: true });
     expect(calls.versionSelects[0]).toMatch(/created_at/);
     expect(calls.versionSelects[0]).toMatch(/version_kind/);
-    expect(calls.eqVersion).toEqual([ORIGINAL]);
     expect(calls.inserted).toEqual([{ playlist_id: 'favorites-list', song_version_id: ORIGINAL, order_index: 0 }]);
+  });
+
+  // #713: one rule with the playlists and set_favorite: the song is a favourite in whichever version it was added.
+  it('takes a favourite away that was added in another version, instead of adding the song twice', async () => {
+    calls.versions = [
+      { id: TRANSLATION, created_at: '2026-01-01T00:00:00Z', version_kind: 'translation' },
+      { id: ORIGINAL, created_at: '2026-01-03T00:00:00Z', version_kind: 'original' },
+    ];
+    calls.held = [{ id: 'item-of-the-translation' }];
+    const { toggleFavorite } = await import('@/app/actions/toggleFavorite');
+    expect(await toggleFavorite(SONG)).toEqual({ success: true, isFavorite: false });
+    expect([...(calls.inFilters[0] as string[])].sort()).toEqual([ORIGINAL, TRANSLATION].sort());
+    expect(calls.deleted).toEqual(['item-of-the-translation']);
+    expect(calls.inserted).toEqual([]);
   });
 
   it('reports a song without versions', async () => {

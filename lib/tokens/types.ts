@@ -18,4 +18,4 @@ export interface CreateTokenInput {
 }
 
 export type CreateTokenResult = { ok: true; token: string } | { ok: false; error: CreateTokenError };
-export type CreateTokenError = "unavailable" | "invalid" | "limit" | "inactive" | "failed";
+export type CreateTokenError = "unavailable" | "invalid" | "limit" | "inactive" | "switchedOff" | "failed";

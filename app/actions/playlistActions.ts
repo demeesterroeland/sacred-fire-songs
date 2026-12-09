@@ -2,11 +2,18 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
-import { NEW_PLAYLIST_IS_PUBLIC, toIsPublic } from '@/lib/playlists/visibility';
+import { NEW_PLAYLIST_IS_PUBLIC } from '@/lib/playlists/visibility';
+import {
+    appendPlaylistItem,
+    deletePlaylistItems,
+    fetchSongVersions,
+    findSongItems,
+    insertPlaylist,
+    reorderPlaylistItems,
+} from '@/lib/playlists/mutations';
 import { isSmartPlaylist } from '@/lib/playlists/smartPlaylists';
 import { uuid, playlistTitle, playlistDescription, safeParse } from '@/lib/validation/schemas';
 import { z } from 'zod';
-import { sortVersions } from '@/lib/songs/versionOrder';
 import { PLAYLIST_EXPORT_SELECT, exportSongFromItem, type ExportPlaylistSong, type PlaylistExportItem } from '@/lib/export/exportSong';
 
 // ─── Authorization Helper ──────────────────────────────────────────────────────
@@ -41,11 +48,7 @@ export async function createPlaylist(
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { error: 'Not authenticated' };
 
-    const { data, error } = await supabase
-        .from('playlists')
-        .insert({ owner_id: user.id, title: parsed.data, is_public: toIsPublic(isPublic) })
-        .select('id')
-        .maybeSingle();
+    const { data, error } = await insertPlaylist(supabase, { ownerId: user.id, title: parsed.data, isPublic });
 
     if (error) return { error: error.message };
     if (!data) return { error: 'Insert returned no data' };
@@ -221,47 +224,21 @@ export async function addSongToPlaylist(
     const hasAccess = await checkPlaylistModifyAccess(supabase, user, playlist);
     if (!hasAccess) return { added: false, error: 'Access denied: not your playlist or unauthorized' };
 
-    // All versions of the song: the playlist "holds the song" when it holds any of them (same rule as the picker's
-    // check marks, #414), and a new add uses the song's FIRST version in the order of the song page (original,
-    // variants, translations; each oldest first, `id` as tiebreak: lib/songs/versionOrder.ts, #509).
-    const { data: versionRows } = await supabase
-        .from('song_versions')
-        .select('id, created_at, version_kind')
-        .eq('composition_id', compositionParsed.data);
-
-    const versions = sortVersions(versionRows);
+    const versions = await fetchSongVersions(supabase, compositionParsed.data);
     const version = versions[0];
     if (!version) return { added: false, error: 'Song version not found' };
 
     // Already in the playlist (any version) — toggle out: remove every version of this song
-    const { data: existing } = await supabase
-        .from('playlist_items')
-        .select('id')
-        .eq('playlist_id', playlistParsed.data)
-        .in('song_version_id', versions.map((v) => v.id));
+    const { data: existing } = await findSongItems(supabase, playlistParsed.data, versions.map((v) => v.id));
 
     if (existing && existing.length > 0) {
-        const { error: deleteError } = await supabase
-            .from('playlist_items').delete().in('id', existing.map((e) => e.id));
+        const { error: deleteError } = await deletePlaylistItems(supabase, existing.map((e) => e.id));
         if (deleteError) return { added: true, error: deleteError.message };
         revalidatePath(`/library/playlists/${playlistParsed.data}`);
         return { added: false };
     }
 
-    // Get next order_index
-    const { data: last } = await supabase
-        .from('playlist_items')
-        .select('order_index')
-        .eq('playlist_id', playlistParsed.data)
-        .order('order_index', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-    const nextIndex = (last?.order_index ?? -1) + 1;
-
-    const { error } = await supabase
-        .from('playlist_items')
-        .insert({ playlist_id: playlistParsed.data, song_version_id: version.id, order_index: nextIndex });
+    const { error } = await appendPlaylistItem(supabase, playlistParsed.data, version.id);
 
     if (error) return { added: false, error: error.message };
     revalidatePath(`/library/playlists/${playlistParsed.data}`);
@@ -324,16 +301,8 @@ export async function reorderPlaylistSongs(
     const hasAccess = await checkPlaylistModifyAccess(supabase, user, playlist);
     if (!hasAccess) return { error: 'Access denied: not your playlist or unauthorized' };
 
-    const results = await Promise.all(
-        itemIdsParsed.data.map((id, index) =>
-            supabase.from('playlist_items')
-                .update({ order_index: index })
-                .eq('id', id)
-                .eq('playlist_id', playlistParsed.data)
-        )
-    );
-    const failed = results.find(r => r.error);
-    if (failed) return { error: failed.error!.message };
+    const { error } = await reorderPlaylistItems(supabase, playlistParsed.data, itemIdsParsed.data);
+    if (error) return { error: error.message };
     return {};
 }
 

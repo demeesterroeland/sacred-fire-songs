@@ -348,6 +348,33 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_account_addresses(p_user_id uuid) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_admin_set_mcp_switch(boolean)
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  PERFORM public.fn_refuse_pat_session();
+  IF auth.uid() IS NULL OR public.fn_is_suspended() OR NOT public.fn_is_admin() THEN
+    RAISE EXCEPTION 'Only admins can switch MCP on or off' USING ERRCODE = '42501', HINT = 'not_allowed';
+  END IF;
+  IF p_on IS NULL THEN
+    RAISE EXCEPTION 'The switch is on or off' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public.mcp_settings (id, switched_on, changed_at, changed_by)
+  VALUES (true, p_on, now(), auth.uid())
+  ON CONFLICT (id) DO UPDATE
+    SET switched_on = excluded.switched_on, changed_at = excluded.changed_at, changed_by = excluded.changed_by;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_admin_set_mcp_switch(p_on boolean) TO authenticated;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_admin_set_user_suspension(uuid, boolean, text, boolean, jsonb)
 -- -----------------------------------------------------------------------------
 
@@ -662,8 +689,13 @@ CREATE FUNCTION public.fn_can_edit_playlist(p_playlist_id uuid) RETURNS boolean
     WHERE s.id = p_playlist_id
       AND (
         s.owner_id = auth.uid()
-        OR p.role = 'admin'::public.user_role
-        OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+        OR (
+          NOT public.fn_is_pat_session()
+          AND (
+            p.role = 'admin'::public.user_role
+            OR (s.is_public AND p.role = 'gatekeeper'::public.user_role)
+          )
+        )
       )
   );
 $$;
@@ -1483,6 +1515,31 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_guard_last_active_admin() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_guard_pat_song_visibility()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_guard_pat_song_visibility() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  changes_visibility boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    changes_visibility := NEW.is_public IS TRUE;
+  ELSE
+    changes_visibility := NEW.is_public IS DISTINCT FROM OLD.is_public;
+  END IF;
+  IF changes_visibility THEN
+    PERFORM public.fn_refuse_pat_session();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_guard_pat_song_visibility() FROM PUBLIC;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_guard_profile_fields()
 -- -----------------------------------------------------------------------------
 
@@ -2081,6 +2138,22 @@ $$;
 REVOKE ALL ON FUNCTION public.fn_link_song_as_version_core(p_source uuid, p_target uuid, p_suggestion uuid) FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
+-- Function public.fn_mcp_switched_on()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_mcp_switched_on() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce((SELECT s.switched_on FROM public.mcp_settings s), true);
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_mcp_switched_on() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO anon;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO authenticated;
+GRANT ALL ON FUNCTION public.fn_mcp_switched_on() TO service_role;
+
+-- -----------------------------------------------------------------------------
 -- Function public.fn_merge_song_names(text[], text)
 -- -----------------------------------------------------------------------------
 
@@ -2572,6 +2645,24 @@ REVOKE ALL ON FUNCTION public.fn_refuse_pat_session() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO anon;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO authenticated;
 GRANT ALL ON FUNCTION public.fn_refuse_pat_session() TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Function public.fn_refuse_pat_while_mcp_off()
+-- -----------------------------------------------------------------------------
+
+CREATE FUNCTION public.fn_refuse_pat_while_mcp_off() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NOT public.fn_mcp_switched_on() THEN
+    RAISE EXCEPTION 'MCP is switched off' USING ERRCODE = 'P0001', HINT = 'mcp_switched_off';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fn_refuse_pat_while_mcp_off() FROM PUBLIC;
 
 -- -----------------------------------------------------------------------------
 -- Function public.fn_remove_recording_share_notification()
@@ -3786,6 +3877,8 @@ CREATE TRIGGER trg_derive_song_flags BEFORE INSERT OR UPDATE OF has_chords, has_
 
 CREATE TRIGGER trg_guard_catalog_slug BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_catalog_slug();
 
+CREATE TRIGGER trg_guard_pat_song_visibility BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_guard_pat_song_visibility();
+
 CREATE TRIGGER trg_hide_public_takes_when_composition_private AFTER UPDATE OF is_public ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_hide_public_takes_when_composition_private();
 
 CREATE TRIGGER trg_track_catalog_edit BEFORE INSERT OR UPDATE ON public.compositions FOR EACH ROW EXECUTE FUNCTION public.fn_track_catalog_edit('catalog_slug', 'title', 'original_author', 'aliases', 'authors');
@@ -3827,6 +3920,32 @@ CREATE POLICY "Token sessions update only own songs" ON public.compositions AS R
 GRANT SELECT ON TABLE public.compositions TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO authenticated;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.compositions TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Table public.mcp_settings
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE public.mcp_settings (
+    id boolean DEFAULT true NOT NULL,
+    switched_on boolean DEFAULT true NOT NULL,
+    changed_at timestamp with time zone,
+    changed_by uuid,
+    CONSTRAINT mcp_settings_id_check CHECK (id)
+);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.mcp_settings
+    ADD CONSTRAINT mcp_settings_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+ALTER TABLE public.mcp_settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Suspended accounts cannot delete" ON public.mcp_settings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot insert" ON public.mcp_settings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Suspended accounts cannot update" ON public.mcp_settings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 -- -----------------------------------------------------------------------------
 -- Table public.notifications
@@ -3912,6 +4031,8 @@ ALTER TABLE ONLY public.personal_access_tokens
     ADD CONSTRAINT personal_access_tokens_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
 
 CREATE INDEX personal_access_tokens_owner_active_idx ON public.personal_access_tokens USING btree (owner_id, expires_at) WHERE (revoked_at IS NULL);
+
+CREATE TRIGGER trg_pat_refused_while_mcp_off BEFORE INSERT ON public.personal_access_tokens FOR EACH ROW EXECUTE FUNCTION public.fn_refuse_pat_while_mcp_off();
 
 CREATE TRIGGER trg_pat_revocation_write_once BEFORE UPDATE ON public.personal_access_tokens FOR EACH ROW WHEN ((new.revoked_at IS DISTINCT FROM old.revoked_at)) EXECUTE FUNCTION public.fn_pat_revocation_write_once();
 
@@ -4054,6 +4175,10 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.playlists AS RESTRICT
 
 CREATE POLICY "Suspended accounts cannot update" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete playlists" ON public.playlists AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions update only own playlists" ON public.playlists AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (owner_id = ( SELECT auth.uid() AS uid))));
+
 GRANT SELECT ON TABLE public.playlists TO anon;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO authenticated;
 GRANT SELECT,INSERT,DELETE ON TABLE public.playlists TO service_role;
@@ -4119,6 +4244,8 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.profiles AS RESTRICTI
 
 CREATE POLICY "Suspended accounts cannot update" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions update only own profile" ON public.profiles AS RESTRICTIVE FOR UPDATE TO authenticated USING (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid)))) WITH CHECK (((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)) OR (id = ( SELECT auth.uid() AS uid))));
+
 CREATE POLICY "Users can read own profile" ON public.profiles FOR SELECT TO authenticated USING ((id = auth.uid()));
 
 CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE TO authenticated USING ((id = auth.uid())) WITH CHECK ((id = auth.uid()));
@@ -4181,6 +4308,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON public.recording_shares AS R
 CREATE POLICY "Suspended accounts cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON public.recording_shares AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.recording_shares AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.recording_shares AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.recording_shares TO authenticated;
 GRANT SELECT ON TABLE public.recording_shares TO anon;
@@ -4855,6 +4988,12 @@ CREATE POLICY "Suspended accounts cannot insert" ON public.user_recordings AS RE
 
 CREATE POLICY "Suspended accounts cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
+CREATE POLICY "Token sessions cannot delete" ON public.user_recordings AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON public.user_recordings AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON public.user_recordings AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
 GRANT INSERT,DELETE,UPDATE ON TABLE public.user_recordings TO authenticated;
 GRANT SELECT ON TABLE public.user_recordings TO service_role;
 
@@ -4998,6 +5137,12 @@ CREATE POLICY "Suspended accounts cannot delete" ON storage.objects AS RESTRICTI
 CREATE POLICY "Suspended accounts cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
 
 CREATE POLICY "Suspended accounts cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended))) WITH CHECK ((NOT ( SELECT public.fn_is_suspended() AS fn_is_suspended)));
+
+CREATE POLICY "Token sessions cannot delete" ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot insert" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
+
+CREATE POLICY "Token sessions cannot update" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING ((NOT ( SELECT public.fn_is_pat_session() AS fn_is_pat_session)));
 
 -- -----------------------------------------------------------------------------
 -- Storage buckets created by the migrations (rows of storage.buckets)

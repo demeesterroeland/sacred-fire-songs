@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { RETURN_PATH_HEADER, signInHref } from '@/lib/auth/guestGate';
 import { checkAdminAccess } from '@/lib/admin/serverQueries';
+import { effectiveFeatures } from '@/lib/mcp/enabled';
 import AdminHeader from '@/components/admin/AdminHeader';
 import AccessDeniedNotice from '@/components/admin/AccessDeniedNotice';
 
@@ -26,7 +27,7 @@ export default async function AdminLayout({
       <div className="max-w-5xl mx-auto w-full min-w-0">
         {authorized ? (
           <>
-            <AdminHeader />
+            <AdminHeader mcpEnabled={effectiveFeatures().mcp} />
             {children}
           </>
         ) : (

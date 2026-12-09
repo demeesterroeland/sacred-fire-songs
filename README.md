@@ -143,6 +143,13 @@ To remove the files, set `RECORDING_CLEANUP_MAX` in `.env` to the number of file
 - **After you put back a database backup:** set `RECORDING_CLEANUP_MAX=0` first. Recordings made after that backup are no longer in the database, so their files look left behind.
 - **`recordingsWithoutFile`:** recordings whose audio is missing. They are only counted, never removed.
 
+### AI assistants (MCP)
+
+Members can connect Claude Code, Cursor or Claude Desktop to the songbook with a personal access token. It is **off by default**: `/api/mcp` answers 404 until you set `MCP_ENABLED=true`.
+
+- Running a server: [Host the MCP server](docs/guides/mcp-self-hosting.md)
+- Connecting a client: [Connect an AI assistant](docs/guides/mcp-client-setup.md)
+
 ### Self-host stack: JWT secret and API keys
 
 `docker-compose.yml` needs your own `JWT_SECRET` (#822). Anyone who knows this secret can sign a session for any user, so there is no default: while it is not set, every `docker compose` command stops with `required variable JWT_SECRET is missing a value`. This also applies to `docker compose up app`, because Compose reads the whole file. `ANON_KEY` and `SERVICE_ROLE_KEY` are JWTs signed with the secret, so the three belong together.
