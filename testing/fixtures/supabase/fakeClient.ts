@@ -11,15 +11,17 @@ export function fakeClient(result: Result) {
     eq: unknown[][];
     is: unknown[][];
     order?: unknown[];
+    /** Every `order` call, in the order they were made; `order` holds the last one. */
+    orders: unknown[][];
     range?: unknown[];
     rpc?: unknown[];
-  } = { eq: [], is: [] };
+  } = { eq: [], is: [], orders: [] };
   const builder = {
     select: (columns: string) => ((calls.select = columns), builder),
     update: (values: Record<string, unknown>) => ((calls.update = values), builder),
     eq: (...a: unknown[]) => (calls.eq.push(a), builder),
     is: (...a: unknown[]) => (calls.is.push(a), builder),
-    order: (...a: unknown[]) => ((calls.order = a), builder),
+    order: (...a: unknown[]) => ((calls.order = a), calls.orders.push(a), builder),
     range: (...a: unknown[]) => ((calls.range = a), builder),
     maybeSingle: () => Promise.resolve(result),
     then: (resolve: (r: Result) => unknown) => Promise.resolve(result).then(resolve),
