@@ -14,6 +14,8 @@ name: E2E (Playwright)
 
 on:
   pull_request:
+    # ready_for_review: a draft skips the heavy steps of e2e (#934); marking it ready runs them.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - develop
@@ -37,6 +39,8 @@ permissions:
 
 jobs:
   e2e:
+    # On a draft pull request this check is "e2e (draft)", not the required "e2e": a draft run never satisfies it (#934).
+    name: ${{ github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -61,6 +65,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           SCOPE_SKIP_ON: pull_request
         run: node scripts/cicd/lib/changedScope.mjs
       - if: steps.scope.outputs.heavy != 'false'

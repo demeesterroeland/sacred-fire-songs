@@ -6,13 +6,18 @@ name: CI
 # start it by hand (workflow_dispatch) when needed. The job ids are the required
 # status checks of the branch rulesets: lint, typecheck, unit, bdd, db,
 # build, pipeline, isolation. Every job always runs and reports; db and build skip
-# their heavy steps on a docs-only pull request (scripts/cicd/lib/changedScope.mjs, #934). Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
+# their heavy steps on a docs-only pull request (scripts/cicd/lib/changedScope.mjs, #934).
+# On a draft they skip them too and report as "db (draft)" / "build (draft)", so the
+# required checks wait for the full run that ready_for_review starts.
+# Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
 # Spec: testing/bdd/features/cicd/gitflow-cicd.feature (@story-5.1.1).
 
 on:
   push:
     branches: [develop, main]
   pull_request:
+    # ready_for_review: a draft skips the heavy steps of db and build (#934); marking it ready runs them.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   workflow_call:
   workflow_dispatch:
@@ -29,6 +34,8 @@ env:
 
 jobs:
   db:
+    # On a draft pull request this check is "db (draft)", not the required "db": a draft run never satisfies it (#934).
+    name: ${{ github.event.pull_request.draft == true && 'db (draft)' || 'db' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,6 +55,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           SCOPE_SKIP_ON: pull_request
         run: node scripts/cicd/lib/changedScope.mjs
       - if: steps.scope.outputs.heavy != 'false'
@@ -213,6 +221,8 @@ jobs:
         run: echo "### Cucumber reports" >> "$GITHUB_STEP_SUMMARY"
 
   build:
+    # On a draft pull request this check is "build (draft)", not the required "build": a draft run never satisfies it (#934).
+    name: ${{ github.event.pull_request.draft == true && 'build (draft)' || 'build' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -232,6 +242,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           SCOPE_SKIP_ON: pull_request
         run: node scripts/cicd/lib/changedScope.mjs
       - if: steps.scope.outputs.heavy != 'false'
