@@ -1,14 +1,15 @@
 # Sacred Fire Songs – MCP set-up and self-hosting guides (Story 8.1.10, issue #916)
-# Version: 1.0 | Date: Dec 9, 2026
+# Version: 1.1 | Date: Dec 9, 2026
 #
 # The guides a member and a self-hoster follow (Epic 8.1 #681). The @unit steps in
 # testing/bdd/steps/mcp/mcp-setup-guides.steps.ts read the Markdown files and compare what they promise with the
-# code (tool names, scopes, rate limits), so the guides cannot drift from the server unnoticed. They also
+# code (tools and their scopes, resources, prompts, who may transpose, rate limits), so the guides cannot drift from the server unnoticed. They also
 # check that no guide names a private host and that the token check reads the database.
 #
 # Run: npm run test:bdd:unit
 #
 # Changelog
+#   1.1 – Dec 9, 2026 – #712, #713, #915: scope per tool, resources, prompts, transpose roles, admin switch.
 #   1.0 – Dec 9, 2026 – Initial catalogue for the Story 8.1.10 acceptance criteria.
 
 @mcp @story-8.1.10
@@ -26,7 +27,19 @@ Feature: Guides to set up an AI client and to host MCP
   Scenario: The client guide names the tools and scopes the server has
     When a member opens the MCP client set-up guide
     Then its tool table names exactly the tools of the server
+    And its tool table gives each tool the permission the server asks for
     And it names the scopes "songs:read", "library:read" and "library:write"
+
+  @unit
+  Scenario: The client guide names the resources and prompts the server has
+    When a member opens the MCP client set-up guide
+    Then it names exactly the resources of the server
+    And it names exactly the prompts of the server
+
+  @unit
+  Scenario: The client guide says who may transpose
+    When a member opens the MCP client set-up guide
+    Then it says which roles may use transpose and capo with "get_song_version"
 
   @unit
   Scenario: A self-hoster learns how to switch MCP on
@@ -44,6 +57,12 @@ Feature: Guides to set up an AI client and to host MCP
     When a self-hoster opens the MCP self-hosting guide
     Then its token check calls the tool "list_songbooks"
     And it says that "internal error" in that answer can mean "SUPABASE_JWT_SECRET" is wrong
+
+  @unit
+  Scenario: A self-hoster learns how an admin stops abuse
+    When a self-hoster opens the MCP self-hosting guide
+    Then it names the admin page "/admin/access-tokens" to revoke tokens and switch MCP off
+    And it says that a switched off server answers 503 "mcp_disabled"
 
   @unit
   Scenario: A self-hoster learns the rate limits the server applies

@@ -1,9 +1,12 @@
 // Story 8.1.10 (#916) — testing/bdd/features/mcp/mcp-setup-guides.feature
 import { Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { MCP_PROMPTS } from '@/lib/mcp/prompts';
 import { MCP_RATE_LIMITS } from '@/lib/mcp/rateLimit';
+import { MCP_RESOURCES } from '@/lib/mcp/resources';
 import { MCP_TOOLS } from '@/lib/mcp/tools';
+import { canTranspose } from '@/lib/reader/transpose';
 
 const CLIENT_GUIDE = 'docs/guides/mcp-client-setup.md';
 const HOSTING_GUIDE = 'docs/guides/mcp-self-hosting.md';
@@ -51,9 +54,49 @@ Then('all URLs use a generic placeholder like {string}', function (placeholder: 
   for (const url of own) assert.equal(new URL(url.replace(placeholder, 'placeholder')).hostname, 'placeholder', url);
 });
 
+/** The first cell of every table row under `title` that is code. */
+const firstCells = (markdown: string, title: string) =>
+  [...section(markdown, title).matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+
 Then('its tool table names exactly the tools of the server', function () {
-  const named = [...section(guide(this), 'What your assistant can do').matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1]);
-  assert.deepEqual(named.sort(), MCP_TOOLS.map((tool) => tool.name).sort());
+  assert.deepEqual(firstCells(guide(this), 'Tools').sort(), MCP_TOOLS.map((tool) => tool.name).sort());
+});
+
+Then('its tool table gives each tool the permission the server asks for', function () {
+  const table = section(guide(this), 'Tools');
+  for (const { name, scope } of MCP_TOOLS) {
+    assert.ok(table.includes(`| \`${name}\` | \`${scope}\` |`), `no row that gives ${name} the permission ${scope}`);
+  }
+});
+
+Then('it names exactly the resources of the server', function () {
+  const named = firstCells(guide(this), 'Resources');
+  assert.deepEqual(named.sort(), MCP_RESOURCES.map((resource) => resource.uriTemplate).sort());
+});
+
+Then('it names exactly the prompts of the server', function () {
+  assert.deepEqual(firstCells(guide(this), 'Prompts').sort(), MCP_PROMPTS.map((prompt) => prompt.name).sort());
+});
+
+Then('it says which roles may use transpose and capo with {string}', function (name: string) {
+  assert.ok(MCP_TOOLS.some((tool) => tool.name === name), `the server has no tool "${name}"`);
+  const roles = ['member', 'musician', 'gatekeeper', 'expert', 'admin'];
+  const line = guide(this)
+    .split('\n')
+    .find((text) => [name, 'transpose', 'capo', 'musician'].every((word) => text.includes(word)));
+  assert.ok(line, `no line about transpose and capo of ${name}`);
+  for (const role of roles) assert.equal(line.includes(role), canTranspose(role), `role ${role}`);
+});
+
+Then('it names the admin page {string} to revoke tokens and switch MCP off', function (path: string) {
+  assert.ok(existsSync(`app${path}/page.tsx`), `the app has no page ${path}`);
+  const text = section(guide(this), 'Switch it off, revoke tokens');
+  assert.ok(text.includes(`\`${path}\``), `no ${path}`);
+  assert.doesNotMatch(guide(this), /no admin screen/i);
+});
+
+Then('it says that a switched off server answers {int} {string}', function (status: number, code: string) {
+  assert.match(section(guide(this), 'Switch it off, revoke tokens'), new RegExp(`${status} \`${code}\``));
 });
 
 Then('its token check calls the tool {string}', function (name: string) {
