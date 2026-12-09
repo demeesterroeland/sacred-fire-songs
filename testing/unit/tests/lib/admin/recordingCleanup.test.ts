@@ -73,6 +73,17 @@ describe('runRecordingCleanup with a limit', () => {
     expect(remove.mock.calls.map(([paths]) => paths.length)).toEqual([1000, 1000, 500]);
   });
 
+  it('writes every removed file to the server log, so a removal can be traced', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    leftBehind(['a/1.webm', 'b/2.webm']);
+    remove.mockResolvedValue({ data: [{ name: 'a/1.webm' }], error: null });
+
+    await runRecordingCleanup(admin, 2);
+
+    expect(info).toHaveBeenCalledWith('[recordingCleanup] removed', ['a/1.webm']);
+    info.mockRestore();
+  });
+
   it('fails when the storage fails', async () => {
     leftBehind(['a/1.webm']);
     remove.mockResolvedValue({ data: null, error: { message: 'storage is down' } });
