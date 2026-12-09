@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHANGED_SCOPE_RUN, loadWorkflow, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+import { CHANGED_SCOPE_RUN, loadWorkflow, REPO_ROOT, WORKFLOW_DIR, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
 
 /**
  * Smart CI gating (Chore 12.1.3, #934): docs-only and draft pull requests skip the heavy steps of
@@ -197,5 +199,41 @@ describe('draft names never touch the other required checks', () => {
   ] as const)('%s keeps the job ids as check names', (file, jobIds) => {
     const wf = loadWorkflow(file);
     for (const jobId of jobIds) expect((wf.jobs[jobId] as Job).name, jobId).toBeUndefined();
+  });
+});
+
+/**
+ * Review finding S3 (#934): a check is matched by name only. A job in another workflow that reports a
+ * required check name (docker.yml's job "build", green and empty on a docs-only develop push) sits next
+ * to the real one and can satisfy it. Only ci.yml, e2e.yml and pr-lint.yml may report a required name.
+ */
+describe('only the gate workflows report a required check name', () => {
+  const rulesetDir = path.join(REPO_ROOT, '.github/rulesets');
+  const required = new Set(
+    readdirSync(rulesetDir)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => {
+        const ruleset = JSON.parse(readFileSync(path.join(rulesetDir, f), 'utf8')) as {
+          rules?: { type: string; parameters?: { required_status_checks?: { context: string }[] } }[];
+        };
+        return (ruleset.rules ?? []).flatMap((r) => r.parameters?.required_status_checks?.map((c) => c.context) ?? []);
+      }),
+  );
+  const others = readdirSync(WORKFLOW_DIR).filter((f) => /\.ya?ml$/.test(f) && !['ci.yml', 'e2e.yml', 'pr-lint.yml'].includes(f));
+
+  it('reads the required checks from the rulesets', () => {
+    expect([...required]).toEqual(expect.arrayContaining(['db', 'build', 'e2e', 'pr-policy']));
+  });
+
+  it.each(others)('%s reports no required check name', (file) => {
+    const wf = loadWorkflow(file);
+    for (const [jobId, job] of Object.entries(wf.jobs)) {
+      const checkName = (job as Job).name ?? jobId;
+      expect(required.has(checkName), `${file} job ${jobId} reports the required check "${checkName}"`).toBe(false);
+    }
+  });
+
+  it('names the docker.yml image job "image"', () => {
+    expect((loadWorkflow('docker.yml').jobs.build as Job).name).toBe('image');
   });
 });
