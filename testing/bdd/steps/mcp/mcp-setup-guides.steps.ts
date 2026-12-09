@@ -142,3 +142,16 @@ Then('its rate limit table has the numbers of the server', function () {
 Then('it says that without {string} all callers share the limit for calls without a token', function (setting: string) {
   assert.match(section(guide(this), 'Rate limits'), new RegExp(`${setting}[\\s\\S]*everyone together`));
 });
+
+Then('its error table explains {string} for the role and for another member\'s playlist', function (code: string) {
+  const row = section(guide(this), 'When it does not work')
+    .split('\n')
+    .find((line) => line.startsWith(`| \`${code}\` in a tool answer |`));
+  assert.ok(row, `no row for "${code}"`);
+  assert.match(row, /role/);
+  assert.match(row, /another member/);
+});
+
+Then('it names no other code for a refused tool answer', function () {
+  assert.doesNotMatch(guide(this), /not[ _]allowed` in a tool answer/);
+});
