@@ -34,7 +34,7 @@ describe('Tailwind does not scan documentation', () => {
       write('docs/guides/a.md', '<p class="bg-[#d0c5d0]"></p>\n');
       write('docs/design/screens/a.html', '<p class="bg-[#d0c5e1]"></p>\n');
       write('README.md', '<p class="bg-[#2eadee]"></p>\n');
-      write('testing/notes.md', '<p class="bg-[#7e57ed]"></p>\n');
+      write('.claude/commands/notes.md', '<p class="bg-[#7e57ed]"></p>\n');
       const from = path.join(dir, 'app/globals.css');
       const { css } = await postcss([tailwind({ base: dir })]).process(readFileSync(from, 'utf8'), { from });
       expect(css).toContain('#0c0de0');
