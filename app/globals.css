@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./styles/sober.css";
 
+/*
+ * Documentation is not a source of class names (#934): a docs-only pull request skips next build, so a
+ * class written in docs/ or any Markdown file must never reach the compiled CSS.
+ */
+@source not "../docs";
+@source not "../**/*.md";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
