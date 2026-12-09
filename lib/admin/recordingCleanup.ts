@@ -27,7 +27,9 @@ interface Check {
 }
 
 /** The storage service takes at most this many files in one request. */
-const MAX_FILES = 1000;
+const BATCH = 1000;
+/** Highest `RECORDING_CLEANUP_MAX`: a larger backlog needs a look by hand first. */
+const MAX_FILES = 100_000;
 
 /** `RECORDING_CLEANUP_MAX`: how many files one run may remove. 0 (report only) when it is not a whole number. */
 export function cleanupLimit(env: Record<string, string | undefined> = process.env): number {
@@ -46,10 +48,13 @@ export async function runRecordingCleanup(admin: CleanupClient, maxFiles: number
   const overLimit = maxFiles > 0 && check.file_count > maxFiles;
 
   let removed = 0;
-  if (maxFiles > 0 && !overLimit && check.files.length > 0) {
-    const { data: gone, error: removeError } = await admin.storage.from('rehearsals').remove(check.files);
-    if (removeError) throw new Error(`Removing the recording files failed: ${removeError.message}`);
-    removed = gone.length;
+  if (maxFiles > 0 && !overLimit) {
+    for (let start = 0; start < check.files.length; start += BATCH) {
+      const part = check.files.slice(start, start + BATCH);
+      const { data: gone, error: removeError } = await admin.storage.from('rehearsals').remove(part);
+      if (removeError) throw new Error(`Removing the recording files failed: ${removeError.message}`);
+      removed += gone.length;
+    }
   }
 
   return {
