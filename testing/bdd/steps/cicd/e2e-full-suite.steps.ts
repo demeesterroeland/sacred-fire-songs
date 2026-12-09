@@ -35,10 +35,13 @@ function playwrightRun(job: WorkflowJob | undefined): string {
   return (job?.steps ?? []).map((s) => s.run ?? '').find((r) => /playwright test/.test(r)) ?? '';
 }
 
+/** A job condition that starts by excluding pull requests (it may narrow further). */
+const NON_PR_IF = /^github\.event_name != 'pull_request'(\s|$)/;
+
 /** Non-PR jobs that run `playwright test` without a grep filter. */
 function fullJobs(wf: Workflow): string[] {
   return Object.entries(wf.jobs)
-    .filter(([, job]) => job.if === "github.event_name != 'pull_request'")
+    .filter(([, job]) => NON_PR_IF.test(job.if ?? ''))
     .filter(([, job]) => playwrightRun(job) !== '' && !playwrightRun(job).includes('--grep'))
     .map(([name]) => name);
 }
@@ -111,7 +114,7 @@ Then('only the {string} tests run', function (this: SongBddWorld, tag: string) {
   const prJobs = Object.entries(wf.jobs).filter(([, j]) => j.if === "github.event_name == 'pull_request'");
   assert.ok(prJobs.length > 0, `${wf.file} has no pull-request-only job`);
   const runs = Object.values(wf.jobs)
-    .filter((j) => j.if !== "github.event_name != 'pull_request'" && playwrightRun(j) !== '')
+    .filter((j) => !NON_PR_IF.test(j.if ?? '') && playwrightRun(j) !== '')
     .map((j) => playwrightRun(j));
   assert.ok(runs.length > 0, `${wf.file} runs no Playwright on pull requests`);
   for (const run of runs) assert.ok(run.includes(`--grep ${tag}`), `a pull-request Playwright run lacks "--grep ${tag}"`);

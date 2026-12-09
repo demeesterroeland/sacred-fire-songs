@@ -10,6 +10,8 @@ import {
   type WorkflowJob,
 } from '../../../support/workflowContract';
 
+const FULL_SUITE_IF =
+  "github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release')";
 const LOCAL_SUPABASE_START = 'supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor';
 
 type MatrixJob = WorkflowJob & {
@@ -81,7 +83,14 @@ describe('Full E2E suite against local Supabase (#797)', () => {
 
   it('defines an e2e-full job that never runs on pull requests', () => {
     expect(full, 'e2e-full job').toHaveProperty('steps');
-    expect(full?.if).toBe("github.event_name != 'pull_request'");
+    expect(full?.if).toBe(FULL_SUITE_IF);
+  });
+
+  // #933 review: the Release Please commit only bumps the version and CHANGELOG;
+  // the promotion merge right before it already ran the whole suite on main.
+  it('skips the whole suite and its report on the Release Please commit', () => {
+    expect(full?.if).toContain("!startsWith(github.event.head_commit.message, 'chore(main): release')");
+    expect(merge?.if).toContain("!startsWith(github.event.head_commit.message, 'chore(main): release')");
   });
 
   it('runs the whole suite (no @smoke filter, no @headed projects) against a local Supabase stack', () => {
@@ -123,7 +132,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   it('merges the shard reports into one uploaded HTML report', () => {
     expect(merge, 'merge-reports job').toHaveProperty('steps');
     expect(merge?.needs).toEqual(['e2e-full']);
-    expect(merge?.if).toBe("${{ !cancelled() && github.event_name != 'pull_request' }}");
+    expect(merge?.if).toBe(`\${{ !cancelled() && ${FULL_SUITE_IF} }}`);
     const steps = merge?.steps ?? [];
     const download = steps.find((s) => s.uses?.startsWith('actions/download-artifact@'));
     expect(download?.with?.pattern).toBe('blob-report-*');
