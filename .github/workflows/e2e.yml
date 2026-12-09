@@ -3,9 +3,10 @@ name: E2E (Playwright)
 # Every run uses an isolated local Supabase stack (`supabase start` +
 # `supabase db reset`); no job reads a secret or targets a hosted database.
 # - Pull requests: the fast `@smoke` subset (job `e2e`).
-# - Nightly schedule, manual dispatch and every push to main (release): the
-#   whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
-#   with one merged HTML report (job `merge-reports`). See #797.
+# - Nightly schedule, manual dispatch and every push to main except the
+#   Release Please commit: the whole suite minus `@headed`, sharded over four
+#   runners (job `e2e-full`), with one merged HTML report (job
+#   `merge-reports`). See #797.
 # - A push to develop starts nothing here: the pull request already passed
 #   `e2e`, and the nightly run covers the rest (#933).
 
@@ -115,7 +116,9 @@ jobs:
           retention-days: 7
 
   e2e-full:
-    if: github.event_name != 'pull_request'
+    # Not on the Release Please commit: it only bumps the version and CHANGELOG,
+    # and the promotion merge before it already ran the whole suite on main.
+    if: "github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release')"
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -189,7 +192,7 @@ jobs:
 
   merge-reports:
     needs: [e2e-full]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    if: "${{ !cancelled() && github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
