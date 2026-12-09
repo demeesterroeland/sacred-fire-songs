@@ -57,7 +57,15 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_DRAFT: ${{ github.event.pull_request.draft }}
           SCOPE_SKIP_ON: pull_request
-        run: node scripts/cicd/lib/changedScope.mjs
+        run: |
+          # The classifier of the base commit, never the copy this change brings (#934). On a pull request HEAD must be
+          # its merge commit: first parent the base, second parent the head. No copy at the base or any doubt gives no
+          # output, and every heavy step then runs.
+          if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify 'HEAD^2' || true)" = "$PR_HEAD_SHA" ]; }; then
+            if git show 'HEAD^1:scripts/cicd/lib/changedScope.mjs' > "$RUNNER_TEMP/changedScope.mjs"; then
+              node "$RUNNER_TEMP/changedScope.mjs"
+            fi
+          fi
       - if: steps.scope.outputs.heavy != 'false'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -244,7 +252,15 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_DRAFT: ${{ github.event.pull_request.draft }}
           SCOPE_SKIP_ON: pull_request
-        run: node scripts/cicd/lib/changedScope.mjs
+        run: |
+          # The classifier of the base commit, never the copy this change brings (#934). On a pull request HEAD must be
+          # its merge commit: first parent the base, second parent the head. No copy at the base or any doubt gives no
+          # output, and every heavy step then runs.
+          if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify 'HEAD^2' || true)" = "$PR_HEAD_SHA" ]; }; then
+            if git show 'HEAD^1:scripts/cicd/lib/changedScope.mjs' > "$RUNNER_TEMP/changedScope.mjs"; then
+              node "$RUNNER_TEMP/changedScope.mjs"
+            fi
+          fi
       - if: steps.scope.outputs.heavy != 'false'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
