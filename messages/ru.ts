@@ -1561,6 +1561,7 @@ const ru: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Эта ссылка больше не работает. Возможно, аккаунт уже восстановлен: попробуй войти. Если не получится, свяжись с администратором.",
   "admin.audit.deletionRequested": "{actor}: запрос на удаление этого аккаунта.",
   "admin.audit.deletionCancelled": "{actor}: удаление этого аккаунта отменено.",
+  "admin.audit.accessTokenRevoked": "{actor}: токен доступа «{name}» отозван.",
 };
 
 export default ru;
