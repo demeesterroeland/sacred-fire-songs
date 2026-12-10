@@ -5,6 +5,8 @@ import path from 'path';
 // job (#935). They add no coverage, so the percentages are the same without them.
 // It names the one project to leave out: a new project is never dropped by it.
 const skipContracts = process.env.VITEST_SKIP_CONTRACTS === '1';
+// A variable left over in a shell would drop them from `npm test` unnoticed.
+if (skipContracts) console.warn('VITEST_SKIP_CONTRACTS=1: the contract tests are skipped in this run.');
 
 export default defineConfig({
   resolve: {
