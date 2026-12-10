@@ -419,3 +419,14 @@ export function eventContexts(wf: Workflow): { label: string; github: EventConte
   }
   return contexts;
 }
+
+/**
+ * The check name of a job that is skipped by its job-level `if`. GitHub does not evaluate the name expression of a
+ * skipped job: the check shows the expression text without `${{ }}` (seen live on #945:
+ * "github.event_name == 'pull_request' && … || 'e2e-release gate (…)'"). A name without an expression, or no name
+ * (the job id), is used as is, and a skipped required check counts as passing.
+ */
+export function skippedCheckNameFor(jobId: string, job: WorkflowJob): string {
+  if (job.name === undefined) return jobId;
+  return String(job.name).replace(/\$\{\{([\s\S]*?)\}\}/g, (_, expr: string) => expr.trim());
+}

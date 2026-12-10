@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHANGED_SCOPE_RUN,
   checkNameFor,
+  skippedCheckNameFor,
   eventContexts,
   loadWorkflow,
   REPO_ROOT,
@@ -314,6 +315,18 @@ describe('a required check name only comes from a run that decides it (per event
         if (!required.has(name)) continue;
         expect(allowed(file, jobId, github, name), `${file} job ${jobId} reports the required check "${name}" on ${label}`).toBe(true);
       }
+    }
+  });
+
+  // GitHub does not evaluate the name of a job its `if` skips: the check shows the expression text (seen live on #945).
+  // That text must not be a required name either. Exception, older than #944: ci.yml's isolation job is skipped on a
+  // pull request from a fork (forks cannot read the denylist secret); the maintainer's hooks and the push run cover it.
+  it.each(readdirSync(WORKFLOW_DIR).filter((f) => /\.ya?ml$/.test(f)))('%s: a job its if can skip never reports a required name', (file) => {
+    const wf = loadWorkflow(file);
+    for (const [jobId, job] of Object.entries(wf.jobs)) {
+      if ((job as Job).if === undefined || (file === 'ci.yml' && jobId === 'isolation')) continue;
+      const name = skippedCheckNameFor(jobId, job as Job);
+      expect(required.has(name), `${file} job ${jobId} reports "${name}" when skipped`).toBe(false);
     }
   });
 

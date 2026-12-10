@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   actionRefs,
   checkNameFor,
+  skippedCheckNameFor,
   evaluateExpression,
   eventContexts,
   globMatch,
@@ -206,5 +207,13 @@ describe('job names per event (#944 review B1)', () => {
       'schedule on develop',
       'schedule on main',
     ]);
+  });
+
+  it('names a skipped job after its unevaluated expression, the way GitHub shows it', () => {
+    expect(skippedCheckNameFor('x', { name: "${{ github.event_name == 'push' && 'x' || 'y' }}" })).toBe(
+      "github.event_name == 'push' && 'x' || 'y'",
+    );
+    expect(skippedCheckNameFor('lint', {})).toBe('lint');
+    expect(skippedCheckNameFor('build', { name: 'image' })).toBe('image');
   });
 });

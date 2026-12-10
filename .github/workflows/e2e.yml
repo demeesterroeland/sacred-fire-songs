@@ -14,6 +14,8 @@ name: E2E (Playwright)
 #   request opened into develop and retargeted to main keeps its smoke-only `e2e`. Only a ready pull request into main
 #   reports `e2e-release`, and only green when every shard of the whole suite succeeded; anything else reports it under
 #   another name (`e2e-release (draft)`, `e2e-release gate (ready pull requests into main only)`).
+#   GitHub does not evaluate the name of a job its `if` skips: the check then shows the expression text (seen on #945),
+#   which is not a required name either (contract: smartCiGating.test.ts).
 # - The whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
 #   with one merged HTML report (job `merge-reports`, #797): on a ready pull
 #   request into main, by hand, and nightly unless develop did not change since
