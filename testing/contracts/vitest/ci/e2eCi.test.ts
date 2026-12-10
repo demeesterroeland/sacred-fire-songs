@@ -245,6 +245,70 @@ describe('Required check e2e: the right run, and never a false green (#944)', ()
 });
 
 /**
+ * Review finding S2 (#944): checks belong to a commit. A pull request opened into develop (smoke run, `e2e` green) and
+ * then retargeted to main without a new push keeps its smoke-only `e2e`. So main also requires `e2e-release`, which
+ * only the gate job `e2e-release` reports, only on a ready pull request into main, and only green when every shard of
+ * the whole suite succeeded. It always runs there (`always()`); a failed, cancelled or skipped suite fails it.
+ */
+describe('Required check e2e-release: only the whole suite of a ready pull request into main (#944 S2)', () => {
+  const wf = loadWorkflow('e2e.yml');
+  const gate = wf.jobs['e2e-release'] as WorkflowJob & { 'continue-on-error'?: unknown; 'timeout-minutes'?: number };
+  const step = gate?.steps?.[0];
+  const ENV = {
+    BASE_REF: '${{ github.base_ref }}',
+    DRAFT: '${{ github.event.pull_request.draft }}',
+    FULL: '${{ needs.e2e-full.result }}',
+  };
+  const verdict = (env: Partial<Record<keyof typeof ENV, string>>) =>
+    runStepScript(step?.run ?? 'exit 99', { BASE_REF: 'main', DRAFT: 'false', FULL: '', ...env }).status;
+
+  it('reports e2e-release only on a ready pull request into main, e2e-release (draft) on a draft into main', () => {
+    for (const { label, github } of eventContexts(wf)) {
+      const pr = github.event_name === 'pull_request';
+      const draft = pr && (github.event.pull_request as { draft: boolean }).draft;
+      for (const [id, job] of Object.entries(wf.jobs)) {
+        const name = checkNameFor(id, job, github);
+        expect(name === 'e2e-release', `${id} on ${label} reports "${name}"`).toBe(id === 'e2e-release' && pr && github.base_ref === 'main' && !draft);
+      }
+      const name = checkNameFor('e2e-release', gate, github);
+      if (pr && github.base_ref === 'main' && draft) expect(name, label).toBe('e2e-release (draft)');
+      if (!(pr && github.base_ref === 'main')) expect(name, label).not.toMatch(/^e2e-release( \(draft\))?$/);
+    }
+  });
+
+  it('waits for the whole suite and always runs on a ready pull request into main', () => {
+    expect(gate?.needs).toEqual(['e2e-full']);
+    expect(gate?.if).toBe(
+      "${{ always() && github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.draft != true }}",
+    );
+    expect(gate?.['continue-on-error']).toBeUndefined();
+    expect(gate?.['timeout-minutes']).toBeGreaterThan(0);
+  });
+
+  it('decides in one step that always runs and reads its inputs from env only', () => {
+    expect(gate?.steps).toHaveLength(1);
+    expect(step?.if).toBe('always()');
+    expect(step?.uses).toBeUndefined();
+    expect(step?.['continue-on-error']).toBeUndefined();
+    expect(step?.env).toEqual(ENV);
+    expect(step?.run).not.toContain('${{');
+  });
+
+  it('passes only when every shard of the whole suite succeeded', () => {
+    expect(verdict({ FULL: 'success' })).toBe(0);
+  });
+
+  it.each(['failure', 'cancelled', 'skipped', ''])('fails when the whole suite ended "%s"', (result) => {
+    expect(verdict({ FULL: result })).toBe(1);
+  });
+
+  it('fails on a pull request into any other branch, and never passes a draft', () => {
+    expect(verdict({ BASE_REF: 'develop', FULL: 'success' })).toBe(1);
+    expect(verdict({ DRAFT: 'true', FULL: 'success' })).toBe(1);
+  });
+});
+
+/**
  * Nightly at 03:00 Brussels winter time (#944): the whole suite on develop, but not when develop did not change since
  * the last successful nightly run. Job `nightly` asks the Actions API; any error or doubt runs the suite (fail closed).
  */

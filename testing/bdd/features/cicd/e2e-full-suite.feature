@@ -42,6 +42,15 @@ Feature: Full Playwright suite in CI
     Then the required check "e2e" runs the whole suite, not only "@smoke"
     And "e2e" fails when any shard fails or is cancelled
 
+  # #944 review S2: checks belong to a commit; a pull request retargeted from develop to main keeps its smoke-only "e2e".
+  @story-12.1.5 @ci-contract
+  Scenario: A pull request retargeted from develop to main cannot merge on its smoke run
+    Given a pull request into main
+    When the e2e workflow runs
+    Then the required check "e2e-release" runs the whole suite, not only "@smoke"
+    And "e2e-release" fails when any shard fails or is cancelled
+    And only main requires "e2e-release", and no run but a ready pull request into main reports it
+
   @story-10.1.14 @story-12.1.5 @ci-contract
   Scenario: Pull requests into develop stay fast
     Given a pull request into develop

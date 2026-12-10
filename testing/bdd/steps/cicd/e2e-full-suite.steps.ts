@@ -5,7 +5,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
-import { checkNameFor, loadWorkflow, runStepScript, stubCommands, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
+import { checkNameFor, eventContexts, loadWorkflow, readRepoJson, runStepScript, stubCommands, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
 
 const LOCAL_SUPABASE = /supabase start\b[\s\S]*supabase db reset/;
 
@@ -221,3 +221,21 @@ Then('only the {string} tests run', function (this: SongBddWorld, tag: string) {
   assert.equal(verdict(gateJob(wf, 'e2e'), { BASE_REF: 'develop', SMOKE: 'success', FULL: 'skipped' }), 0);
   assert.notEqual(verdict(gateJob(wf, 'e2e'), { BASE_REF: 'develop', SMOKE: 'failure', FULL: 'success' }), 0);
 });
+
+Then(
+  'only main requires {string}, and no run but a ready pull request into main reports it',
+  function (this: SongBddWorld, check: string) {
+    const { wf } = e2e(this);
+    const required = (branch: string) =>
+      readRepoJson<{ rules: { parameters?: { required_status_checks?: { context: string }[] } }[] }>(`.github/rulesets/${branch}.json`)
+        .rules.flatMap((r) => r.parameters?.required_status_checks?.map((c) => c.context) ?? []);
+    assert.ok(required('main').includes(check), `main does not require ${check}`);
+    assert.ok(!required('develop').includes(check), `develop requires ${check}`);
+    for (const { label, github } of eventContexts(wf)) {
+      const readyIntoMain = github.event_name === 'pull_request' && github.base_ref === 'main' && !(github.event.pull_request as { draft: boolean }).draft;
+      for (const [id, job] of Object.entries(wf.jobs)) {
+        if (!readyIntoMain) assert.notEqual(checkNameFor(id, job, github), check, `${id} reports ${check} on ${label}`);
+      }
+    }
+  },
+);

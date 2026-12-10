@@ -42,9 +42,15 @@ describe.each([
     expect(rule(rs, 'pull_request')?.parameters?.required_review_thread_resolution).toBe(true);
   });
 
-  it('requires every ci.yml job plus pr-policy and e2e', () => {
+  it('requires every ci.yml job plus pr-policy and e2e (main also e2e-release)', () => {
     const expected = [...jobNames(loadWorkflow('ci.yml')), ...jobNames(loadWorkflow('pr-lint.yml')), 'e2e'];
+    // #944 review S2: only main requires e2e-release, which only a ready pull request into main reports.
+    if (name === 'main') expected.push('e2e-release');
     expect(requiredChecks(rs).sort()).toEqual(expected.sort());
+  });
+
+  it('requires every check from GitHub Actions', () => {
+    for (const entry of requiredCheckEntries(rs)) expect(entry, entry.context).toEqual({ context: entry.context, integration_id: 15368 });
   });
 
   it('requires the db check from GitHub Actions', () => {
