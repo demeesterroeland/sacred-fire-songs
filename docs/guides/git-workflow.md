@@ -174,7 +174,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    ```
 
    `--fill-first` takes the title from the first commit (the one created by `start-issue.sh`). Double-check that the title is a valid Conventional Commit and that the body contains `Closes #<issue>`.
-3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `contracts`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
+3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
 
    **`pr-policy`** fails when the title is not a Conventional Commit (`<type>(<scope>): <description>`, type one of `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `build`, `ci`, `style`, `revert`) or when the branches break the Gitflow rules:
 
@@ -260,7 +260,7 @@ Never create version tags or edit `CHANGELOG.md` by hand; Release Please owns bo
 
 ## 6. Pre-Merge Checklist
 
-- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass. They cover the required `ci.yml` checks `lint`, `typecheck`, `unit`, `contracts`, `bdd` and `build`; CI also requires `db`, `pipeline` and `isolation`.
+- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass. They cover the required `ci.yml` checks `lint`, `typecheck`, `unit`, `bdd` and `build`; CI also requires `db`, `pipeline` and `isolation`. The contract tests that `npm test` includes run in the `pipeline` check (#935).
 - [ ] **Database**: `docs/design/db-schema.sql` is regenerated (`npm run db:schema`) with every new migration; the `db` job fails on any difference.
 - [ ] **Docs in sync**: acceptance criteria in `docs/logbook/epic&user stories.md` verified; `application-analysis&design.md` updated; touched docs have a bumped version + changelog entry.
 - [ ] **Logbook committed**: `/sync-artifacts` ran and `docs/logbook/` changes are committed on the branch.

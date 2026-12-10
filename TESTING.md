@@ -93,7 +93,7 @@ npm run lint
 npm run typecheck
 npm test                      # unit and contract tests
 npm test -- chordUtils        # only files whose path matches
-npm run test:coverage         # the same, with the coverage thresholds (what CI runs)
+npm run test:coverage         # the same, with the coverage thresholds (CI leaves the contract tests out of this run)
 npm run test:bdd:unit         # @unit scenarios
 npm run test:bdd:i18n         # @unit scenarios tagged @i18n
 npm run test:bdd:offline      # @unit scenarios tagged @offline
@@ -236,8 +236,8 @@ classifies itself) and every later step is skipped when it says so:
   is Markdown outside `app/`, `lib/`, `components/`, `context/`, `hooks/`, `public/`, `messages/` and `supabase/`.
   A change under `.github/` or `scripts/cicd/` is never docs-only. Tailwind does not scan `docs/` or Markdown
   (`@source not` in `app/globals.css`), so documentation cannot change the build a docs-only PR skips.
-  The checks pass without Supabase, a Next.js build or Playwright. `lint`, `typecheck`, `unit` (with the docs contract
-  tests), `bdd`, `pipeline`, `isolation` and `pr-policy` run in full. Any doubt (unknown diff, other event) means a full run.
+  The checks pass without Supabase, a Next.js build or Playwright. `lint`, `typecheck`, `unit`, `bdd`, `pipeline` (with the
+  docs contract tests), `isolation` and `pr-policy` run in full. Any doubt (unknown diff, other event) means a full run.
 - **Draft**: the three jobs skip the same steps and report as `db (draft)`, `build (draft)` and `e2e (draft)`, which
   are not the required checks. Marking the PR ready for review (`ready_for_review`) starts the full run.
 - **Image**: `docker.yml` (check name `image`, never a required name) builds no image for a docs-only push to
