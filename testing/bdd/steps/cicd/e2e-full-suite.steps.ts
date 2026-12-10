@@ -5,7 +5,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
-import { loadWorkflow, runStepScript, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
+import { loadWorkflow, runStepScript, stubCommands, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
 
 const LOCAL_SUPABASE = /supabase start\b[\s\S]*supabase db reset/;
 
@@ -43,9 +43,47 @@ function fullJobs(wf: Workflow): string[] {
     .map(([name]) => name);
 }
 
-/** #944: the whole suite runs on every event but a pull request, and on a ready pull request into main. */
+/**
+ * #944: the whole suite runs on every event but a pull request, and on a ready pull request into main; nightly only when
+ * job `nightly` did not say run=false.
+ */
 const FULL_SUITE_PR_CONDITION =
-  "github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)";
+  "${{ !cancelled() && needs.nightly.outputs.run != 'false' && (github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)) }}";
+
+/** The output `run` of the nightly decision when gh prints `out` and exits with `code`. */
+function nightlyDecision(wf: Workflow, out: string, code = 0): string | undefined {
+  const step = wf.jobs.nightly?.steps?.find((s) => s.id === 'last');
+  assert.ok(step?.run, 'job nightly has no step "last"');
+  const stub = stubCommands({ gh: `printf '%s\\n' "${out}"\nexit ${code}` });
+  try {
+    const result = runStepScript(step.run, { GH_TOKEN: 't', GH_REPO: 'owner/repo', HEAD_SHA: 'a'.repeat(40) }, stub.dir);
+    assert.equal(result.status, 0, result.stderr);
+    return result.outputs.run;
+  } finally {
+    stub.cleanup();
+  }
+}
+
+When('the schedule fires at {string}', function (this: SongBddWorld, cron: string) {
+  const { wf } = e2e(this);
+  const crons = ((wf.on.schedule ?? []) as { cron: string }[]).map((s) => s.cron);
+  assert.deepEqual(crons, [cron], `${wf.file} has the schedule ${crons.join(', ')}`);
+});
+
+Then('it is skipped when the last successful nightly run tested the same develop commit', function (this: SongBddWorld) {
+  const { wf, job } = e2e(this);
+  assert.equal(wf.jobs.nightly?.if, "github.event_name == 'schedule'");
+  assert.deepEqual(([] as string[]).concat(wf.jobs[job ?? '']?.needs ?? []), ['nightly'], `${job} does not wait for nightly`);
+  assert.equal(wf.jobs[job ?? '']?.if, FULL_SUITE_PR_CONDITION);
+  assert.equal(nightlyDecision(wf, 'a'.repeat(40)), 'false', 'the same develop commit is tested again');
+  assert.equal(nightlyDecision(wf, 'b'.repeat(40)), 'true', 'a new develop commit is not tested');
+});
+
+Then('it runs when that cannot be determined', function (this: SongBddWorld) {
+  const { wf } = e2e(this);
+  assert.equal(nightlyDecision(wf, ''), 'true', 'no successful nightly run yet, but the suite is skipped');
+  assert.equal(nightlyDecision(wf, 'a'.repeat(40), 1), 'true', 'the Actions API failed, but the suite is skipped');
+});
 
 /** The verdict of the job that reports a required check, for the results of the jobs it waits for. */
 function verdict(job: WorkflowJob | undefined, env: Record<string, string>): number | null {

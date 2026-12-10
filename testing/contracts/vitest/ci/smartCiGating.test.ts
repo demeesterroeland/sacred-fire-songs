@@ -113,7 +113,7 @@ describe('e2e.yml: the smoke job behind the e2e check skips Playwright on a docs
   });
 
   it('never gates the gate job or the whole suite (pull request into main, schedule, dispatch)', () => {
-    for (const jobId of ['e2e', 'e2e-full', 'merge-reports']) {
+    for (const jobId of ['e2e', 'nightly', 'e2e-full', 'merge-reports']) {
       expect(wf.jobs[jobId], jobId).toHaveProperty('steps');
       expect(JSON.stringify(wf.jobs[jobId]), jobId).not.toContain('steps.scope');
     }

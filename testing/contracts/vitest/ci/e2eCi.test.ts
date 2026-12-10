@@ -1,3 +1,6 @@
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
@@ -7,13 +10,16 @@ import {
   loadWorkflow,
   runScripts,
   runStepScript,
+  stubCommands,
   triggersOnBranch,
   type WorkflowJob,
 } from '../../../support/workflowContract';
 
 /** The whole suite: every event but a pull request, and a ready pull request into main (the release gate, #944). */
-const FULL_SUITE_IF =
+const FULL_SUITE_EVENTS =
   "github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)";
+/** #944: and not on a night when develop did not change since the last successful nightly run (job `nightly`). */
+const FULL_SUITE_IF = `\${{ !cancelled() && needs.nightly.outputs.run != 'false' && (${FULL_SUITE_EVENTS}) }}`;
 const LOCAL_SUPABASE_START = 'supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor';
 
 type MatrixJob = WorkflowJob & {
@@ -225,5 +231,73 @@ describe('Required check e2e: the right run, and never a false green (#944)', ()
   it('lets a draft pass under its own name: the ready pull request runs again under e2e', () => {
     expect(verdict({ BASE_REF: 'main', DRAFT: 'true', FULL: 'skipped' })).toBe(0);
     expect(verdict({ BASE_REF: 'develop', DRAFT: 'true', SMOKE: 'failure' })).toBe(0);
+  });
+});
+
+/**
+ * Nightly at 03:00 Brussels winter time (#944): the whole suite on develop, but not when develop did not change since
+ * the last successful nightly run. Job `nightly` asks the Actions API; any error or doubt runs the suite (fail closed).
+ */
+describe('Nightly whole suite, skipped when develop did not change (#944)', () => {
+  const wf = loadWorkflow('e2e.yml');
+  const nightly = wf.jobs['nightly'] as WorkflowJob & { outputs?: Record<string, string>; 'timeout-minutes'?: number };
+  const full = wf.jobs['e2e-full'];
+  const step = nightly?.steps?.find((s) => s.id === 'last');
+  const SHA = 'a'.repeat(40);
+
+  /** Runs the step with a stub gh that logs its arguments, prints `out` and exits with `code`. */
+  function decide(out: string, code = 0) {
+    const log = path.join(tmpdir(), `gh-${process.pid}-${Math.random().toString(36).slice(2)}.log`);
+    const stub = stubCommands({ gh: `echo "$*" >> "${log}"\nprintf '%s\\n' "${out}"\nexit ${code}` });
+    try {
+      const result = runStepScript(step?.run ?? 'exit 99', { GH_TOKEN: 't', GH_REPO: 'owner/repo', HEAD_SHA: SHA }, stub.dir);
+      return { ...result, calls: existsSync(log) ? readFileSync(log, 'utf8') : '' };
+    } finally {
+      stub.cleanup();
+      rmSync(log, { force: true });
+    }
+  }
+
+  it('fires at 02:00 UTC (03:00 in Brussels in winter)', () => {
+    expect((wf.on.schedule as { cron: string }[]).map((s) => s.cron)).toEqual(['0 2 * * *']);
+  });
+
+  it('decides in a schedule-only job with read access to Actions and nothing else', () => {
+    expect(nightly?.if).toBe("github.event_name == 'schedule'");
+    expect(nightly?.permissions).toEqual({ actions: 'read' });
+    expect(nightly?.outputs).toEqual({ run: '${{ steps.last.outputs.run }}' });
+    expect(nightly?.['timeout-minutes']).toBeGreaterThan(0);
+    expect(nightly?.steps).toHaveLength(1);
+    expect(step?.env).toEqual({ GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', HEAD_SHA: '${{ github.sha }}' });
+    expect(step?.run).not.toContain('${{');
+  });
+
+  it('makes the whole suite wait for that decision and skip only on run=false', () => {
+    expect(full?.needs).toEqual(['nightly']);
+    expect(full?.if).toBe(FULL_SUITE_IF);
+  });
+
+  it('asks for the last successful scheduled run of e2e.yml on develop', () => {
+    const { calls } = decide(SHA);
+    expect(calls).toMatch(/^run list /);
+    for (const arg of ['--workflow e2e.yml', '--event schedule', '--status success', '--branch develop', '--limit 1', '--json headSha']) {
+      expect(calls).toContain(arg);
+    }
+  });
+
+  it('skips when that run tested the same develop commit', () => {
+    expect(decide(SHA)).toMatchObject({ status: 0, outputs: { run: 'false' } });
+  });
+
+  it('runs when develop moved on since that run', () => {
+    expect(decide('b'.repeat(40))).toMatchObject({ status: 0, outputs: { run: 'true' } });
+  });
+
+  it('runs when there was no successful nightly run yet', () => {
+    expect(decide('')).toMatchObject({ status: 0, outputs: { run: 'true' } });
+  });
+
+  it('runs when the Actions API cannot be asked (fail closed)', () => {
+    expect(decide(SHA, 1)).toMatchObject({ status: 0, outputs: { run: 'true' } });
   });
 });

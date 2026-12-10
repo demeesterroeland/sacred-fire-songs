@@ -25,6 +25,15 @@ Feature: Full Playwright suite in CI
     Then it runs as a matrix of shards with "--shard"
     And a later job merges the shard reports into one uploaded report
 
+  # #944 (Chore 12.1.5): 02:00 UTC is 03:00 in Brussels in winter; schedules run on the default branch, develop.
+  @story-12.1.5 @ci-contract
+  Scenario: Nightly full suite on develop
+    Given the full E2E job
+    When the schedule fires at "0 2 * * *"
+    Then it runs as a matrix of shards with "--shard"
+    But it is skipped when the last successful nightly run tested the same develop commit
+    And it runs when that cannot be determined
+
   # #944 (Chore 12.1.5): the whole suite is the release gate; pull requests into develop keep @smoke.
   @story-12.1.5 @ci-contract
   Scenario: A release cannot merge without the whole suite

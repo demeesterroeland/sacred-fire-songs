@@ -262,3 +262,12 @@ export function runStepScript(
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/** A temporary directory with executable stub commands (name → bash body), for `runStepScript`'s `binDir`. */
+export function stubCommands(commands: Record<string, string>): { dir: string; cleanup: () => void } {
+  const dir = mkdtempSync(path.join(tmpdir(), 'stub-bin-'));
+  for (const [name, body] of Object.entries(commands)) {
+    writeFileSync(path.join(dir, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+  }
+  return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
