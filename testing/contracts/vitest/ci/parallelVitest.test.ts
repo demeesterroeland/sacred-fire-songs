@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadWorkflow, readRepoJson, type WorkflowJob } from '../../../support/workflowContract';
 
-// Chore 12.1.4 (#935): the contract tests run in a CI job of their own, beside the
-// unit tests with coverage. They import nothing from lib/ or app/actions/, so
-// leaving them out of the coverage run does not change the measured percentages.
+// Chore 12.1.4 (#935): the contract tests run in the `pipeline` job, beside the
+// unit tests with coverage, and add no check of their own. Today they import
+// nothing from lib/ or app/actions/, so leaving them out of the coverage run does
+// not change the measured percentages.
 
 type Config = { test?: { projects?: { test: { name: string } }[] } };
 
@@ -29,36 +30,54 @@ describe('#935: Vitest projects of a run', () => {
   });
 });
 
-describe('#935: Vitest jobs in ci.yml', () => {
-  const { jobs } = loadWorkflow('ci.yml');
+describe('#935: Vitest steps in ci.yml', () => {
+  const { env, jobs } = loadWorkflow('ci.yml');
+  const CONTRACTS_RUN = 'npm test -- --project contracts';
   const testSteps = (job: WorkflowJob | undefined) =>
     (job?.steps ?? []).filter((step) => /\bnpm (run )?test\b|\bnpm run test:|\bvitest\b/.test(step.run ?? ''));
+  const contractSteps = (jobs.pipeline?.steps ?? []).filter((step) => step.run === CONTRACTS_RUN);
 
-  it('runs the contract tests in a job of their own that waits for no other job', () => {
-    expect(testSteps(jobs.contracts).map((step) => step.run)).toEqual(['npm test -- --project contracts']);
-    expect(jobs.contracts?.needs).toBeUndefined();
-    expect(jobs.contracts?.if).toBeUndefined();
+  it('adds no job, so no new required check, for the contract tests', () => {
+    expect(Object.keys(jobs)).not.toContain('contracts');
+  });
+
+  it('runs the contract tests in the pipeline job, without a condition', () => {
+    expect(contractSteps).toHaveLength(1);
+    expect(contractSteps[0].if).toBeUndefined();
+    expect(jobs.pipeline?.if).toBeUndefined();
+    expect(jobs.pipeline?.needs).toBeUndefined();
+  });
+
+  it('never leaves the contract tests out where they run', () => {
+    expect(env, 'the workflow-level env is read').toHaveProperty('NEXT_TELEMETRY_DISABLED');
+    expect(env).not.toHaveProperty('VITEST_SKIP_CONTRACTS');
+    // The job env, every step env and every command of the pipeline job.
+    expect(JSON.stringify(jobs.pipeline)).not.toContain('VITEST_SKIP_CONTRACTS');
   });
 
   it('leaves the contract tests out of the coverage run of the unit job', () => {
-    expect(testSteps(jobs.unit).map((step) => step.env)).toEqual([{ VITEST_SKIP_CONTRACTS: '1' }]);
+    expect(testSteps(jobs.unit).map(({ run, env }) => ({ run, env }))).toEqual([
+      { run: 'npm run test:coverage', env: { VITEST_SKIP_CONTRACTS: '1' } },
+    ]);
   });
 
-  it('keeps the contract test report under its own artifact name', () => {
-    const upload = jobs.contracts?.steps?.find((step) => step.with?.path === 'reports/vitest/');
+  it('keeps the contract test report under its own artifact name, also after a failure', () => {
+    const upload = jobs.pipeline?.steps?.find((step) => step.with?.path === 'reports/vitest/');
 
+    expect(upload?.with?.name).toBe('vitest-contracts-reports');
     expect(upload?.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/);
     expect(upload?.if).toBe('always()');
-    expect(upload?.with?.name).toBe('vitest-contracts-reports');
   });
 
-  it.each(['develop', 'main'])('requires the contracts check on %s, from GitHub Actions', (branch) => {
+  it.each(['develop', 'main'])('requires no contracts check on %s', (branch) => {
     const ruleset = readRepoJson<{
-      rules: { type: string; parameters?: { required_status_checks?: unknown[] } }[];
+      rules: { type: string; parameters?: { required_status_checks?: { context: string }[] } }[];
     }>(`.github/rulesets/${branch}.json`);
-    const checks = ruleset.rules.find((rule) => rule.type === 'required_status_checks')?.parameters
-      ?.required_status_checks;
+    const contexts = ruleset.rules
+      .find((rule) => rule.type === 'required_status_checks')
+      ?.parameters?.required_status_checks?.map((check) => check.context);
 
-    expect(checks).toContainEqual({ context: 'contracts', integration_id: 15368 });
+    expect(contexts).toContain('pipeline');
+    expect(contexts).not.toContain('contracts');
   });
 });
