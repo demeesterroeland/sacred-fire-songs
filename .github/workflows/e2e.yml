@@ -7,15 +7,17 @@ name: E2E (Playwright)
 #   - into develop: the fast `@smoke` subset (job `e2e-smoke`); a docs-only or
 #     draft pull request skips its heavy steps (scripts/cicd/lib/changedScope.mjs, #934);
 #   - into main (promotion, hotfix, Release Please): the whole suite (job `e2e-full`).
-#   A draft reports `e2e (draft)`, never the required name. Outside a pull request the job is skipped and reports
-#   `e2e gate (pull requests only)`: GitHub creates a check run for a skipped job too, counts a skipped required check
-#   as passing and matches it by name, so a schedule or manual run must never report `e2e` (#944 review B1).
-# - Required check `e2e-release` on main only (job `e2e-release`, #944 review S2): checks belong to a commit, so a pull
+#   A draft reports `e2e (draft)`, never the required name. Outside a pull request the job is skipped: GitHub creates
+#   a check run for a skipped job too, counts a skipped required check as passing and matches it by name, so a
+#   schedule or manual run must never report `e2e` (#944 review B1).
+# - Required check `e2e-release` on main only (job `e2e-release-gate`, #944 review S2): checks belong to a commit, so a pull
 #   request opened into develop and retargeted to main keeps its smoke-only `e2e`. Only a ready pull request into main
-#   reports `e2e-release`, and only green when every shard of the whole suite succeeded; anything else reports it under
-#   another name (`e2e-release (draft)`, `e2e-release gate (ready pull requests into main only)`).
+#   reports `e2e-release`, and only green when every shard of the whole suite succeeded; everywhere else the job is
+#   skipped by its `if`.
 #   GitHub does not evaluate the name of a job its `if` skips: the check then shows the expression text (seen on #945),
-#   which is not a required name either (contract: smartCiGating.test.ts).
+#   never a required name (contract: smartCiGating.test.ts). The fallback names in the `name` expressions
+#   (`e2e gate (pull requests only)`, `e2e-release (draft)`, `e2e-release gate (…)`) never show on a check; they only
+#   make sure an evaluated name is never a required one. The job ids differ from the required names for the same reason.
 # - The whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
 #   with one merged HTML report (job `merge-reports`, #797): on a ready pull
 #   request into main, by hand, and nightly unless develop did not change since
@@ -85,7 +87,7 @@ jobs:
   # The required check e2e-release of main (#944 review S2). A pull request retargeted from develop to main keeps the
   # checks of its commit, smoke-only `e2e` included; this check exists only on a ready pull request into main, so such a
   # pull request waits for it, and only the whole suite turns it green. Always runs there, like e2e-gate.
-  e2e-release:
+  e2e-release-gate:
     name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && (github.event.pull_request.draft == true && 'e2e-release (draft)' || 'e2e-release') || 'e2e-release gate (ready pull requests into main only)' }}
     needs: [e2e-full]
     if: ${{ always() && github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.draft != true }}

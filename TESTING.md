@@ -220,7 +220,7 @@ All workflows are in `.github/workflows/`.
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
 | `e2e.yml` | `e2e-gate` | the required check `e2e`: passes only when `e2e-smoke` (PR into `develop`) or every shard of `e2e-full` (PR into `main`) succeeded | PRs into `develop` and `main` |
-| `e2e.yml` | `e2e-release` | the required check `e2e-release` of `main` only: passes only when every shard of `e2e-full` succeeded | ready PRs into `main` |
+| `e2e.yml` | `e2e-release-gate` | the required check `e2e-release` of `main` only: passes only when every shard of `e2e-full` succeeded | ready PRs into `main` |
 | `e2e.yml` | `e2e-smoke` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` |
 | `e2e.yml` | `nightly` | skips the nightly `e2e-full` when the last successful nightly run tested the same `develop` commit | nightly (02:00 UTC) |
 | `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | PRs into `main`, nightly unless `develop` did not change, by hand |
@@ -241,19 +241,22 @@ The checks a PR must pass are listed in `.github/rulesets/`.
   check as passing. A docs-only PR into `main` still runs the whole suite.
 - **Only a pull request reports `e2e` (#944 review B1).** GitHub also creates a check for a skipped job, under the
   job's name, counts a skipped required check as passing and matches required checks by name. So outside a pull
-  request `e2e-gate` is skipped as `e2e gate (pull requests only)`: a nightly or manual run never leaves an `e2e` on
+  request `e2e-gate` is skipped by its `if`: a nightly or manual run never leaves an `e2e` on
   the `develop` head that a promotion PR with the same head would count. `smartCiGating.test.ts` evaluates every job
   name of every workflow per event and allows a required name only from a run that decides it.
 - **`e2e-release`, required on `main` only (#944 review S2).** Checks belong to a commit: a PR opened into `develop`
-  and retargeted to `main` without a new push keeps its smoke-only `e2e`. Job `e2e-release` reports `e2e-release` only
-  on a ready PR into `main`, green only when every shard of `e2e-full` succeeded (`always()`, like `e2e-gate`); on a
-  draft it is `e2e-release (draft)`, elsewhere `e2e-release gate (ready pull requests into main only)`.
+  and retargeted to `main` without a new push keeps its smoke-only `e2e`. Job `e2e-release-gate` reports `e2e-release`
+  only on a ready PR into `main`, green only when every shard of `e2e-full` succeeded (`always()`, like `e2e-gate`);
+  everywhere else, drafts into `main` included, its `if` skips it, so the required `e2e-release` stays missing.
   GitHub does not evaluate the name of a job its `if` skips: such a check shows the expression text instead (seen on
-  #945), which is never a required name either; `smartCiGating.test.ts` checks both forms.
+  #945), never a required name; `smartCiGating.test.ts` checks both forms. The fallback names in the `name`
+  expressions (`e2e gate (pull requests only)`, `e2e-release (draft)`, `e2e-release gate (…)`) therefore never show;
+  they only keep every evaluated name off the required ones, and the job ids differ from the required names too.
   **Follow-up:** the live `main` ruleset must be updated from `.github/rulesets/main.json` after this change reaches
   `main`; until then `main` requires only `e2e`.
 - `develop2main.sh` waits for `e2e` and `e2e-release` in the `pull_request` rows of `gh pr checks --json
-  name,event,bucket` (a nightly row on the same commit does not count), then `--watch`es the other checks.
+  name,event,bucket` (a nightly row on the same commit does not count for that wait), then `--watch`es all checks of
+  the PR head, nightly rows included: a failed nightly shard on the same commit still halts the promotion (fail closed).
 - A PR into `main` no longer runs the desktop `@smoke` tests without a database (#898): it runs the whole suite
   instead. Accepted: every change reaches `main` through a PR into `develop` that ran them; only a hotfix skips that.
 - **Nightly** at 02:00 UTC (03:00 in Brussels in winter) on `develop`. Job `nightly` skips it when the last
