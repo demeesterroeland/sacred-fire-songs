@@ -5,12 +5,12 @@ name: E2E (Playwright)
 # - Pull requests: the fast `@smoke` subset (job `e2e`). The job always runs, so the
 #   required check always reports; a docs-only pull request skips its heavy steps
 #   (scripts/cicd/lib/changedScope.mjs, #934).
-# - Nightly schedule, manual dispatch and every push to main except the
-#   Release Please commit: the whole suite minus `@headed`, sharded over four
-#   runners (job `e2e-full`), with one merged HTML report (job
-#   `merge-reports`). See #797.
-# - A push to develop starts nothing here: the pull request already passed
-#   `e2e`, and the nightly run covers the rest (#933).
+# - Nightly schedule and manual dispatch: the whole suite minus `@headed`,
+#   sharded over four runners (job `e2e-full`), with one merged HTML report
+#   (job `merge-reports`). See #797.
+# - A push starts nothing here: a push to develop follows a pull request that
+#   passed `e2e`, and the nightly run covers the rest (#933); a push to main
+#   follows a pull request into main (#944).
 
 on:
   pull_request:
@@ -19,17 +19,12 @@ on:
     branches:
       - main
       - develop
-  push:
-    branches:
-      - main
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
 
-# A newer PR run cancels the older one. A run on main is a release check and is
-# never cancelled while it runs: the next push to main waits for it (only the
-# newest waiting one is kept). Schedule and manual runs get a group of their own
-# (run_id), so nothing ever cancels them, not even while they wait.
+# A newer PR run cancels the older one. Schedule and manual runs get a group of
+# their own (run_id), so nothing ever cancels them, not even while they wait.
 concurrency:
   group: e2e-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.run_id || 'latest' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -158,9 +153,7 @@ jobs:
           retention-days: 7
 
   e2e-full:
-    # Not on the Release Please commit: it only bumps the version and CHANGELOG,
-    # and the promotion merge before it already ran the whole suite on main.
-    if: "github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release')"
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -234,7 +227,7 @@ jobs:
 
   merge-reports:
     needs: [e2e-full]
-    if: "${{ !cancelled() && github.event_name != 'pull_request' && !startsWith(github.event.head_commit.message, 'chore(main): release') }}"
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
