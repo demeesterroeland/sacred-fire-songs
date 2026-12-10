@@ -29,6 +29,13 @@ case "$1 $2" in
   "pr list")   echo "" ;;
   "pr create") echo "https://github.com/owner/repo/pull/42" ;;
   "pr view")   echo "42" ;;
+  "pr checks")
+    # --json: the bucket of the e2e check (gh applies the --jq filter). Not reported for the first
+    # $E2E_PENDING_POLLS calls, then $E2E_BUCKET (default pass).
+    if [[ "$*" == *--json* ]]; then
+      n=$(( $(cat "$GH_LOG.polls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$GH_LOG.polls"
+      [ "$n" -gt "${E2E_PENDING_POLLS:-0}" ] && echo "${E2E_BUCKET:-pass}"
+    fi ;;
 esac
 exit 0
 STUB
@@ -67,6 +74,39 @@ add_develop_commit() {
   grep -q -- "pr checks 42 --watch" "$GH_LOG"
   grep -q -- "pr merge 42 --merge" "$GH_LOG"
   ! grep -qE -- "--squash|--admin|--delete-branch|--auto" "$GH_LOG"
+}
+
+# #944: the required check e2e comes from a job that waits for the shards of the whole suite, so GitHub lists it
+# only once they finish and `gh pr checks --watch` can return before it has reported.
+@test "merges the promotion PR only after the required e2e check passed" {
+  add_develop_commit a
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  grep -q -- "pr checks 42 --json name,bucket" "$GH_LOG"
+  [ "$(grep -n -- "pr checks 42 --json" "$GH_LOG" | head -1 | cut -d: -f1)" -lt "$(grep -n -- "pr merge 42" "$GH_LOG" | cut -d: -f1)" ]
+}
+
+@test "waits for an e2e check that has not reported yet" {
+  add_develop_commit a
+  E2E_PENDING_POLLS=2 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  [ "$(grep -c -- "pr checks 42 --json" "$GH_LOG")" -eq 3 ]
+  grep -q -- "pr merge 42 --merge" "$GH_LOG"
+}
+
+@test "halts the promotion when the required e2e check failed" {
+  add_develop_commit a
+  E2E_BUCKET=fail run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"e2e"* ]]
+  ! grep -q -- "pr merge" "$GH_LOG"
+}
+
+@test "halts the promotion when the required e2e check never reports" {
+  add_develop_commit a
+  E2E_PENDING_POLLS=1000 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  ! grep -q -- "pr merge" "$GH_LOG"
 }
 
 @test "--dry-run calls no gh command and prints the explicit release images" {
