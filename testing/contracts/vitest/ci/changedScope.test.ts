@@ -435,6 +435,27 @@ describe('changed scope: the workflow step runs the classifier of the base commi
     }
   });
 
+  // Re-review nit (#934): a base classifier that crashes must not turn db, build and e2e red on every
+  // later pull request, the one that fixes it included. It writes nothing, so every heavy step runs.
+  it('passes and writes nothing (so every heavy step runs) when the base classifier crashes', () => {
+    const repo = scratchRepo();
+    try {
+      repo.write('scripts/cicd/lib/changedScope.mjs', "throw new Error('broken classifier');\n");
+      repo.commit('broken classifier');
+      const base = repo.git('rev-parse', 'HEAD');
+      repo.git('checkout', '-q', '-b', 'fix', base);
+      repo.write('scripts/cicd/lib/changedScope.mjs', readFileSync(SCRIPT, 'utf8'));
+      const head = repo.commit('fix');
+      repo.git('checkout', '-q', '--detach', base);
+      repo.git('merge', '-q', '--no-ff', '-m', 'merge', head);
+      const { status, outputs } = step(repo, pr(head));
+      expect(status).toBe(0);
+      expect(outputs).toBe('');
+    } finally {
+      repo.remove();
+    }
+  });
+
   it.each([
     ['the checkout is not the merge commit of the pull request', 'head'],
     ['the head of the pull request is not the second parent', 'other'],
