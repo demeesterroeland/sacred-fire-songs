@@ -212,7 +212,7 @@ export const CHANGED_SCOPE_RUN = [
   '# output, and every heavy step then runs.',
   'if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify \'HEAD^2\' || true)" = "$PR_HEAD_SHA" ]; }; then',
   '  if git show \'HEAD^1:scripts/cicd/lib/changedScope.mjs\' > "$RUNNER_TEMP/changedScope.mjs"; then',
-  '    node "$RUNNER_TEMP/changedScope.mjs"',
+  '    node "$RUNNER_TEMP/changedScope.mjs" || echo \'::warning::The change classifier failed: every heavy step runs.\'',
   '  fi',
   'fi',
   '',
