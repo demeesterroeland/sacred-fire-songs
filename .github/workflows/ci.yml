@@ -5,13 +5,19 @@ name: CI
 # another branch runs nothing, so a branch with an open PR runs CI once (#932);
 # start it by hand (workflow_dispatch) when needed. The job ids are the required
 # status checks of the branch rulesets: lint, typecheck, unit, bdd, db,
-# build, pipeline, isolation. Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
+# build, pipeline, isolation. Every job always runs and reports; db and build skip
+# their heavy steps on a docs-only pull request (scripts/cicd/lib/changedScope.mjs, #934).
+# On a draft they skip them too and report as "db (draft)" / "build (draft)", so the
+# required checks wait for the full run that ready_for_review starts.
+# Slow layers (Playwright E2E, k6) live in e2e.yml / performance.yml.
 # Spec: testing/bdd/features/cicd/gitflow-cicd.feature (@story-5.1.1).
 
 on:
   push:
     branches: [develop, main]
   pull_request:
+    # ready_for_review: a draft skips the heavy steps of db and build (#934); marking it ready runs them.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, main]
   workflow_call:
   workflow_dispatch:
@@ -28,34 +34,70 @@ env:
 
 jobs:
   db:
+    # On a draft pull request this check is "db (draft)", not the required "db": a draft run never satisfies it (#934).
+    name: ${{ github.event.pull_request.draft == true && 'db (draft)' || 'db' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Smart CI gating (#934): the job always runs, so its required check always reports. On a docs-only
+      # pull request the classifier says heavy=false and every later step is skipped; any doubt means a full run.
+      # fetch-depth 2: the classifier diffs the merge commit against its first parent (the base).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # No npm cache yet: a job that skips npm ci would save an empty one.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
+      - name: Classify the change
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          SCOPE_SKIP_ON: pull_request
+        run: |
+          # The classifier of the base commit, never the copy this change brings (#934). On a pull request HEAD must be
+          # its merge commit: first parent the base, second parent the head. No copy at the base or any doubt gives no
+          # output, and every heavy step then runs.
+          if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify 'HEAD^2' || true)" = "$PR_HEAD_SHA" ]; }; then
+            if git show 'HEAD^1:scripts/cicd/lib/changedScope.mjs' > "$RUNNER_TEMP/changedScope.mjs"; then
+              node "$RUNNER_TEMP/changedScope.mjs" || echo '::warning::The change classifier failed: every heavy step runs.'
+            fi
+          fi
+      - if: steps.scope.outputs.heavy != 'false'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+      - if: steps.scope.outputs.heavy != 'false'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 2.113.0
-      - run: npm ci
+      - if: steps.scope.outputs.heavy != 'false'
+        run: npm ci
       # These ports lie in the range for outgoing connections, so one could hold a port Supabase needs (#869)
       - name: Reserve the Supabase ports
+        if: steps.scope.outputs.heavy != 'false'
         run: |
           reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
           sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
       - name: Start local Supabase
         id: supabase
+        if: steps.scope.outputs.heavy != 'false'
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: Show what holds the Supabase ports
-        if: failure() && steps.supabase.outcome == 'failure'
+        if: failure() && steps.supabase.outcome == 'failure' && steps.scope.outputs.heavy != 'false'
         run: sudo ss -tanp | grep -E ':5432[0-9]\b' || echo 'No connection on ports 54320 to 54329.'
       - name: Reset database and seed fixtures
+        if: steps.scope.outputs.heavy != 'false'
         run: supabase db reset
       - name: Run pgTAP database tests
+        if: steps.scope.outputs.heavy != 'false'
         run: npm run test:db
       - name: Run seeded BDD scenarios
+        if: steps.scope.outputs.heavy != 'false'
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|ANON_KEY|SECRET_KEY|JWT_SECRET)=')"
           export NEXT_PUBLIC_SUPABASE_URL_DEV="$API_URL"
@@ -70,9 +112,10 @@ jobs:
           npm run test:bdd:seed
       # Pending/undefined scenarios may only go down (#799)
       - name: Pending-scenario ratchet (seed)
+        if: steps.scope.outputs.heavy != 'false'
         run: node scripts/cicd/lib/bddPendingRatchet.mjs seed
       - name: Upload seed Cucumber reports
-        if: always()
+        if: always() && steps.scope.outputs.heavy != 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cucumber-seed-reports
@@ -82,6 +125,7 @@ jobs:
       # Supabase stack (own project id and ports, removed afterwards) and fails on any difference, showing the diff
       # and naming the command to run: npm run db:schema. SUPABASE_BIN reuses the images the stack above pulled.
       - name: Check db-schema.sql matches the migrations
+        if: steps.scope.outputs.heavy != 'false'
         env:
           SUPABASE_BIN: supabase
         run: npm run db:schema -- --check
@@ -185,16 +229,47 @@ jobs:
         run: echo "### Cucumber reports" >> "$GITHUB_STEP_SUMMARY"
 
   build:
+    # On a draft pull request this check is "build (draft)", not the required "build": a draft run never satisfies it (#934).
+    name: ${{ github.event.pull_request.draft == true && 'build (draft)' || 'build' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Smart CI gating (#934): the job always runs, so its required check always reports. On a docs-only
+      # pull request the classifier says heavy=false and every later step is skipped; any doubt means a full run.
+      # fetch-depth 2: the classifier diffs the merge commit against its first parent (the base).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # No npm cache yet: a job that skips npm ci would save an empty one.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          package-manager-cache: false
+      - name: Classify the change
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
+          SCOPE_SKIP_ON: pull_request
+        run: |
+          # The classifier of the base commit, never the copy this change brings (#934). On a pull request HEAD must be
+          # its merge commit: first parent the base, second parent the head. No copy at the base or any doubt gives no
+          # output, and every heavy step then runs.
+          if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify 'HEAD^2' || true)" = "$PR_HEAD_SHA" ]; }; then
+            if git show 'HEAD^1:scripts/cicd/lib/changedScope.mjs' > "$RUNNER_TEMP/changedScope.mjs"; then
+              node "$RUNNER_TEMP/changedScope.mjs" || echo '::warning::The change classifier failed: every heavy step runs.'
+            fi
+          fi
+      - if: steps.scope.outputs.heavy != 'false'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      - if: steps.scope.outputs.heavy != 'false'
+        run: npm ci
+      - if: steps.scope.outputs.heavy != 'false'
+        run: npm run build
 
   isolation:
     # This repo is public. Fail if any tracked file names private deployment

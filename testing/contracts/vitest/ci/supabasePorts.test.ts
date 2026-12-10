@@ -23,7 +23,8 @@ describe('Supabase ports in CI', () => {
     const start = startIndex(steps);
     const trace = steps[start + 1];
     expect(steps[start].id).toBe('supabase');
-    expect(trace?.if).toBe("failure() && steps.supabase.outcome == 'failure'");
+    // #934: a gated job adds its classifier guard.
+    expect(trace?.if).toMatch(/^failure\(\) && steps\.supabase\.outcome == 'failure'( && steps\.scope\.outputs\.heavy != 'false')?$/);
     expect(trace?.run).toMatch(/ss -tanp .*5432/);
   });
 });
