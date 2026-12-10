@@ -41,6 +41,13 @@ Feature: Gitflow branching and CI/CD pipeline
     And it does not trigger on "push" for the branch "feat/example"
     And it triggers on "pull_request" for branches "develop" and "main"
 
+  # #935: the contract tests run beside the coverage run, in a required check of their own.
+  @story-5.1.1 @ci-contract
+  Scenario: Unit and contract tests run in jobs of their own
+    Given the workflow "ci.yml"
+    Then the "unit" job runs "npm run test:coverage"
+    And the "contracts" job runs "npm test -- --project contracts"
+
   @story-5.1.1 @ci-contract
   Scenario: PR smoke E2E runs against a local Supabase stack
     Given the workflow "e2e.yml"
