@@ -174,7 +174,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    ```
 
    `--fill-first` takes the title from the first commit (the one created by `start-issue.sh`). Double-check that the title is a valid Conventional Commit and that the body contains `Closes #<issue>`.
-3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
+3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`: the `@smoke` tests on a PR into `develop`, the whole suite in four shards on a PR into `main`, #944). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
 
    **`pr-policy`** fails when the title is not a Conventional Commit (`<type>(<scope>): <description>`, type one of `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `build`, `ci`, `style`, `revert`) or when the branches break the Gitflow rules:
 

@@ -122,7 +122,7 @@ How long: measured on a laptop with two workers while another mutation run was b
 
 First **release the docs fragments** into `develop` (§7): on a `chore/docs-release-<date>` branch from `origin/develop` run `npm run docs:release`, commit and merge the PR into `develop`. `develop2main.sh` stops with these steps while a `changelog.d/` or `stories.d/` fragment is pending or a logbook master is out of date (`--skip-docs-check` bypasses it).
 
-Then **run the full E2E suite on `develop`** and wait for it to pass: `gh workflow run e2e.yml --ref develop` (a push to `develop` no longer starts it, #933; the nightly run is enough when nothing merged since).
+No manual E2E run is needed (#944): the promotion PR into `main` runs the whole Playwright suite in four shards as its required `e2e` check, and `develop2main.sh` merges only after `e2e` passed. The nightly run (02:00 UTC) also tests `develop` every night it changed.
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run
