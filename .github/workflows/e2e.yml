@@ -10,6 +10,10 @@ name: E2E (Playwright)
 #   A draft reports `e2e (draft)`, never the required name. Outside a pull request the job is skipped and reports
 #   `e2e gate (pull requests only)`: GitHub creates a check run for a skipped job too, counts a skipped required check
 #   as passing and matches it by name, so a schedule or manual run must never report `e2e` (#944 review B1).
+# - Required check `e2e-release` on main only (job `e2e-release`, #944 review S2): checks belong to a commit, so a pull
+#   request opened into develop and retargeted to main keeps its smoke-only `e2e`. Only a ready pull request into main
+#   reports `e2e-release`, and only green when every shard of the whole suite succeeded; anything else reports it under
+#   another name (`e2e-release (draft)`, `e2e-release gate (ready pull requests into main only)`).
 # - The whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
 #   with one merged HTML report (job `merge-reports`, #797): on a ready pull
 #   request into main, by hand, and nightly unless develop did not change since
@@ -75,6 +79,33 @@ jobs:
             exit 1
           fi
           echo "$run succeeded."
+
+  # The required check e2e-release of main (#944 review S2). A pull request retargeted from develop to main keeps the
+  # checks of its commit, smoke-only `e2e` included; this check exists only on a ready pull request into main, so such a
+  # pull request waits for it, and only the whole suite turns it green. Always runs there, like e2e-gate.
+  e2e-release:
+    name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && (github.event.pull_request.draft == true && 'e2e-release (draft)' || 'e2e-release') || 'e2e-release gate (ready pull requests into main only)' }}
+    needs: [e2e-full]
+    if: ${{ always() && github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every shard of the whole suite
+        if: always()
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          FULL: ${{ needs.e2e-full.result }}
+        run: |
+          if [ "$BASE_REF" != main ] || [ "$DRAFT" = true ]; then
+            echo "::error::e2e-release is only decided on a ready pull request into main (base '$BASE_REF', draft '$DRAFT')."
+            exit 1
+          fi
+          if [ "$FULL" != success ]; then
+            echo "::error::e2e-release needs every shard of the whole suite to succeed; it ended '${FULL:-unknown}'."
+            exit 1
+          fi
+          echo 'The whole suite succeeded.'
 
   e2e-smoke:
     # Pull requests into develop only; a pull request into main runs the whole suite instead (#944).

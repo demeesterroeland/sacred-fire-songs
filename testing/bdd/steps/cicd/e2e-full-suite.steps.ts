@@ -193,7 +193,8 @@ Then(
     assert.equal(s.wf.jobs[full].if, FULL_SUITE_PR_CONDITION, `${full} does not run on a ready pull request into main`);
     const gate = gateJob(s.wf, check);
     assert.ok(([] as string[]).concat(gate?.needs ?? []).includes(full), `${check} does not wait for ${full}`);
-    assert.equal(gate?.if, "${{ always() && github.event_name == 'pull_request' }}", `${check} can be skipped`);
+    // Always runs on a ready pull request into main (e2e on every pull request, e2e-release only into main).
+    assert.match(gate?.if ?? '', /^\$\{\{ always\(\) && github\.event_name == 'pull_request'( && github\.base_ref == 'main' && github\.event\.pull_request\.draft != true)? \}\}$/, `${check} can be skipped`);
     assert.equal(verdict(gate, { BASE_REF: 'main', SMOKE: 'skipped', FULL: 'success' }), 0, `${check} fails a green whole suite`);
     assert.notEqual(verdict(gate, { BASE_REF: 'main', SMOKE: 'success', FULL: 'skipped' }), 0, `a green ${tag} run stands in for the whole suite`);
     s.job = gateJobId(s.wf, check);

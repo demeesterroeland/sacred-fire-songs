@@ -220,6 +220,7 @@ All workflows are in `.github/workflows/`.
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
 | `e2e.yml` | `e2e-gate` | the required check `e2e`: passes only when `e2e-smoke` (PR into `develop`) or every shard of `e2e-full` (PR into `main`) succeeded | PRs into `develop` and `main` |
+| `e2e.yml` | `e2e-release` | the required check `e2e-release` of `main` only: passes only when every shard of `e2e-full` succeeded | ready PRs into `main` |
 | `e2e.yml` | `e2e-smoke` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` |
 | `e2e.yml` | `nightly` | skips the nightly `e2e-full` when the last successful nightly run tested the same `develop` commit | nightly (02:00 UTC) |
 | `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | PRs into `main`, nightly unless `develop` did not change, by hand |
