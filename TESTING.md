@@ -212,7 +212,8 @@ All workflows are in `.github/workflows/`.
 | --- | --- | --- | --- |
 | `ci.yml` | `lint` | `npm run lint` | PRs into `develop` and `main`, push to `develop` and `main`, by hand |
 | `ci.yml` | `typecheck` | `npm run typecheck` | same |
-| `ci.yml` | `unit` | `npm run test:coverage` (unit and contract tests) | same |
+| `ci.yml` | `unit` | `npm run test:coverage`, without the contract tests (`VITEST_SKIP_CONTRACTS=1`): unit tests and the coverage ratchet | same |
+| `ci.yml` | `contracts` | `npm test -- --project contracts` | same |
 | `ci.yml` | `bdd` | `npm run test:bdd:unit` and the pending-scenario ratchet | same |
 | `ci.yml` | `db` | pgTAP, `@seed` scenarios, ratchet, schema reference check | same |
 | `ci.yml` | `build` | `npm run build` | same |
