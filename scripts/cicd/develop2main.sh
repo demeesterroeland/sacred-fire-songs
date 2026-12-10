@@ -10,7 +10,8 @@
 #    masters up to date.
 #    Versions and generated masters are written by `npm run docs:release` on a chore branch that
 #    is merged into develop first (this script never commits to develop). `--skip-docs-check` bypasses.
-# 2. Open (or reuse) the promotion PR develop → main and wait for all checks.
+# 2. Open (or reuse) the promotion PR develop → main and wait for all checks, then for the
+#    required check e2e: the whole E2E suite (#944).
 # 3. Ask the owner for explicit confirmation, then merge with a MERGE COMMIT
 #    (never --squash, --admin, --auto or --delete-branch: develop is long-lived).
 # 4. Unless --skip-release: wait for the Release Please PR on main, wait for its
@@ -133,6 +134,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "🧪 Dry run — would run:"
   echo "   gh pr create --base main --head develop --title \"$PROMOTION_TITLE\""
   echo "   gh pr checks <pr> --watch"
+  echo "   gh pr checks <pr> --json name,bucket   (until the required check e2e passed)"
   echo "   gh pr merge <pr> --merge"
   [[ "$SKIP_RELEASE" -eq 1 ]] || echo "   gh pr merge <release-please-pr> --merge"
   print_images "vX.Y.Z"
@@ -144,6 +146,26 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 1
 fi
 
+# The required check e2e of a PR into main comes from a job that waits for the four shards of the whole
+# suite (#944). GitHub lists that job only once it starts, so `gh pr checks --watch` can return before e2e
+# has reported. Poll until it passed; a failure, a cancellation or no report at all halts the script.
+E2E_POLL_SECONDS="${E2E_POLL_SECONDS:-10}"
+require_e2e_passed() {
+  local pr="$1" bucket=""
+  for _ in $(seq 1 30); do
+    bucket="$(gh pr checks "$pr" --json name,bucket --jq '[.[] | select(.name == "e2e") | .bucket][0] // ""' 2>/dev/null || true)"
+    case "$bucket" in
+      pass) return 0 ;;
+      fail|cancel|skipping)
+        echo "❌ The required check e2e ended '$bucket' on PR #$pr."
+        return 1 ;;
+    esac
+    sleep "$E2E_POLL_SECONDS"
+  done
+  echo "❌ The required check e2e did not report on PR #$pr."
+  return 1
+}
+
 # 2. Promotion PR develop → main
 PR_NUMBER="$(gh pr list --base main --head develop --state open --json number -q '.[0].number' 2>/dev/null || true)"
 if [[ -z "$PR_NUMBER" || "$PR_NUMBER" == "null" ]]; then
@@ -154,7 +176,7 @@ fi
 echo "🔗 Promotion PR #$PR_NUMBER"
 
 echo "⏳ Waiting for checks on PR #$PR_NUMBER..."
-if ! gh pr checks "$PR_NUMBER" --watch; then
+if ! gh pr checks "$PR_NUMBER" --watch || ! require_e2e_passed "$PR_NUMBER"; then
   echo "❌ Checks failed on PR #$PR_NUMBER. Promotion halted."
   exit 1
 fi
@@ -187,7 +209,7 @@ if [[ -z "$RP_PR_NUMBER" ]]; then
 fi
 echo "📦 Release Please PR #$RP_PR_NUMBER"
 
-if ! gh pr checks "$RP_PR_NUMBER" --watch; then
+if ! gh pr checks "$RP_PR_NUMBER" --watch || ! require_e2e_passed "$RP_PR_NUMBER"; then
   echo "❌ Checks failed on Release Please PR #$RP_PR_NUMBER."
   exit 1
 fi
