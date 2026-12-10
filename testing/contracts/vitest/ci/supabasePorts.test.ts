@@ -11,7 +11,7 @@ const supabaseJobs = jobs.filter((job) => startIndex(job.steps) >= 0);
 
 describe('Supabase ports in CI', () => {
   it('finds the jobs that start a local Supabase stack', () => {
-    expect(supabaseJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['ci.yml › db', 'e2e.yml › e2e']));
+    expect(supabaseJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['ci.yml › db', 'e2e.yml › e2e-smoke', 'e2e.yml › e2e-full']));
   });
 
   it.each(supabaseJobs)('$id reserves the ports before it starts the stack', ({ steps }) => {

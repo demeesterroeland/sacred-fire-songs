@@ -178,7 +178,7 @@ The `@smoke` tests also check a deployed site (`E2E_BASE_URL`), with the desktop
 there and not the database, so a desktop `@smoke` test uses the browser only ([rules](testing/test-rules.md#smoke-tests-and-a-deployed-site)).
 A check against the stored rows goes in a test without `@smoke`.
 
-Job `e2e` checks this on every pull request. It runs the desktop smoke tests with `DATABASE_URL` pointing at a closed
+Job `e2e-smoke` checks this on every pull request into `develop`. It runs the desktop smoke tests with `DATABASE_URL` pointing at a closed
 port, so a test that needs the database fails there. The mobile smoke tests run apart, with the database: the
 phone-only audit (`testing/e2e/tests/a11y/audit.spec.ts`) seeds its rows and skips itself on desktop. The uploaded
 report has a `desktop` and a `mobile` folder. `testing/contracts/vitest/ci/e2eSmokeWithoutDatabase.test.ts` keeps the
@@ -219,8 +219,11 @@ All workflows are in `.github/workflows/`.
 | `ci.yml` | `pipeline` | actionlint, shellcheck, contract tests (`npm test -- --project contracts`), bats, `test:bdd:ci-gate` | same |
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
-| `e2e.yml` | `e2e` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` and `main` |
-| `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | nightly, by hand, push to `main` (not the release commit) |
+| `e2e.yml` | `e2e-gate` | the required check `e2e`: passes only when `e2e-smoke` (PR into `develop`) or every shard of `e2e-full` (PR into `main`) succeeded | PRs into `develop` and `main` |
+| `e2e.yml` | `e2e-release-gate` | the required check `e2e-release` of `main` only: passes only when every shard of `e2e-full` succeeded | ready PRs into `main` |
+| `e2e.yml` | `e2e-smoke` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` |
+| `e2e.yml` | `nightly` | skips the nightly `e2e-full` when the last successful nightly run tested the same `develop` commit | nightly (02:00 UTC) |
+| `e2e.yml` | `e2e-full` | all Playwright tests except `@headed`, in four shards | PRs into `main`, nightly unless `develop` did not change, by hand |
 | `e2e.yml` | `merge-reports` | one HTML report of the shards | after `e2e-full` |
 | `mutation-pr.yml` | `mutants-in-changed-lines` | mutation tests on changed lines, warning only | PRs into `develop` |
 | `mutation.yml` | `mutation` | full mutation run | nightly, by hand |
@@ -228,8 +231,40 @@ All workflows are in `.github/workflows/`.
 
 The checks a PR must pass are listed in `.github/rulesets/`.
 
-**Docs-only and draft pull requests (#934).** `db`, `build` and `e2e` always run, so their required checks always
-report, but their first step asks `scripts/cicd/lib/changedScope.mjs` (the copy of the base commit, so a PR never
+**The whole E2E suite runs by itself (#944).** Nobody starts `e2e.yml` by hand before a release:
+
+- **Release gate**: a pull request into `main` (the promotion from `develop`, a hotfix branch, the Release Please PR) runs
+  all four shards of `e2e-full` instead of `@smoke`. The Release Please PR runs them too: it only bumps the version
+  and the CHANGELOG, but no branch name or title can turn the gate off, and a release is rare. The required check
+  `e2e` comes from the job `e2e-gate`, which waits for `e2e-smoke` and `e2e-full`, always runs (`always()`) and fails unless
+  the run the PR needs succeeded. A job whose needs failed is otherwise *skipped*, and GitHub counts a skipped required
+  check as passing. A docs-only PR into `main` still runs the whole suite.
+- **Only a pull request reports `e2e` (#944 review B1).** GitHub also creates a check for a skipped job, under the
+  job's name, counts a skipped required check as passing and matches required checks by name. So outside a pull
+  request `e2e-gate` is skipped by its `if`: a nightly or manual run never leaves an `e2e` on
+  the `develop` head that a promotion PR with the same head would count. `smartCiGating.test.ts` evaluates every job
+  name of every workflow per event and allows a required name only from a run that decides it.
+- **`e2e-release`, required on `main` only (#944 review S2).** Checks belong to a commit: a PR opened into `develop`
+  and retargeted to `main` without a new push keeps its smoke-only `e2e`. Job `e2e-release-gate` reports `e2e-release`
+  only on a ready PR into `main`, green only when every shard of `e2e-full` succeeded (`always()`, like `e2e-gate`);
+  everywhere else, drafts into `main` included, its `if` skips it, so the required `e2e-release` stays missing.
+  GitHub does not evaluate the name of a job its `if` skips: such a check shows the expression text instead (seen on
+  #945), never a required name; `smartCiGating.test.ts` checks both forms. The fallback names in the `name`
+  expressions (`e2e gate (pull requests only)`, `e2e-release (draft)`, `e2e-release gate (…)`) therefore never show;
+  they only keep every evaluated name off the required ones, and the job ids differ from the required names too.
+  **Follow-up:** the live `main` ruleset must be updated from `.github/rulesets/main.json` after this change reaches
+  `main`; until then `main` requires only `e2e`.
+- `develop2main.sh` waits for `e2e` and `e2e-release` in the `pull_request` rows of `gh pr checks --json
+  name,event,bucket` (a nightly row on the same commit does not count for that wait), then `--watch`es all checks of
+  the PR head, nightly rows included: a failed nightly shard on the same commit still halts the promotion (fail closed).
+- A PR into `main` no longer runs the desktop `@smoke` tests without a database (#898): it runs the whole suite
+  instead. Accepted: every change reaches `main` through a PR into `develop` that ran them; only a hotfix skips that.
+- **Nightly** at 02:00 UTC (03:00 in Brussels in winter) on `develop`. Job `nightly` skips it when the last
+  successful nightly run tested the same `develop` commit; when it cannot tell, the suite runs.
+- A push to `develop` or `main` starts no E2E run: each follows a pull request that ran it.
+
+**Docs-only and draft pull requests (#934).** `db`, `build` and `e2e-smoke` (behind `e2e`) always run on a pull
+request into `develop`, so their required checks always report, but their first step asks `scripts/cicd/lib/changedScope.mjs` (the copy of the base commit, so a PR never
 classifies itself) and every later step is skipped when it says so:
 
 - **Docs-only**: every changed file is under `docs/` (except `docs/design/db-schema.sql` and `docs/design/emails/`) or

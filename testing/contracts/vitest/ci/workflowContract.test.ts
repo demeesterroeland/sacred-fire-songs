@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   actionRefs,
+  checkNameFor,
+  skippedCheckNameFor,
+  evaluateExpression,
+  eventContexts,
   globMatch,
   isPinnedToSha,
   jobNames,
@@ -156,5 +160,60 @@ describe('current repository workflows', () => {
   it('reports missing workflows instead of crashing', () => {
     expect(workflowExists('does-not-exist.yml')).toBe(false);
     expect(() => loadWorkflow('does-not-exist.yml')).toThrow(/does not exist/);
+  });
+});
+
+describe('job names per event (#944 review B1)', () => {
+  const ctx = (event_name: string, base_ref = '', draft?: boolean) => ({
+    event_name,
+    ref: 'refs/heads/develop',
+    base_ref,
+    event: draft === undefined ? {} : { pull_request: { draft } },
+  });
+
+  it('evaluates the && / || idiom the way GitHub does', () => {
+    const expr = "github.event.pull_request.draft == true && 'x (draft)' || 'x'";
+    expect(evaluateExpression(expr, ctx('pull_request', 'main', true))).toBe('x (draft)');
+    expect(evaluateExpression(expr, ctx('pull_request', 'main', false))).toBe('x');
+    // No pull request: draft is null, and null == true is false.
+    expect(evaluateExpression(expr, ctx('schedule'))).toBe('x');
+  });
+
+  it('supports !=, !, parentheses and loose comparison', () => {
+    expect(evaluateExpression("github.event_name != 'pull_request'", ctx('schedule'))).toBe(true);
+    expect(evaluateExpression("!(github.base_ref == 'MAIN')", ctx('pull_request', 'main', false))).toBe(false);
+    expect(evaluateExpression('github.event.pull_request.draft != true', ctx('schedule'))).toBe(true);
+    expect(evaluateExpression('null == false', ctx('schedule'))).toBe(true);
+  });
+
+  it('refuses what it cannot evaluate, instead of guessing', () => {
+    expect(() => evaluateExpression('always()', ctx('schedule'))).toThrow(/not supported/);
+    expect(() => evaluateExpression('matrix.shard', ctx('schedule'))).toThrow(/unsupported context/);
+  });
+
+  it('renders the check name of a job: its name, or its id; a matrix job never carries a plain name', () => {
+    expect(checkNameFor('lint', {}, ctx('push'))).toBe('lint');
+    expect(checkNameFor('db', { name: "${{ github.event_name == 'push' && 'db' || 'other' }}" }, ctx('push'))).toBe('db');
+    expect(checkNameFor('e2e-full', { strategy: { matrix: { shard: [1] } } } as never, ctx('push'))).toBe('e2e-full (matrix)');
+  });
+
+  it('lists every event of a workflow, pull requests per base and draft state', () => {
+    const wf = parseWorkflow('x.yml', 'on:\n  pull_request:\n  schedule:\n    - cron: "0 2 * * *"\njobs: {}\n');
+    expect(eventContexts(wf).map((c) => c.label)).toEqual([
+      'pull_request into develop',
+      'pull_request into develop (draft)',
+      'pull_request into main',
+      'pull_request into main (draft)',
+      'schedule on develop',
+      'schedule on main',
+    ]);
+  });
+
+  it('names a skipped job after its unevaluated expression, the way GitHub shows it', () => {
+    expect(skippedCheckNameFor('x', { name: "${{ github.event_name == 'push' && 'x' || 'y' }}" })).toBe(
+      "github.event_name == 'push' && 'x' || 'y'",
+    );
+    expect(skippedCheckNameFor('lint', {})).toBe('lint');
+    expect(skippedCheckNameFor('build', { name: 'image' })).toBe('image');
   });
 });

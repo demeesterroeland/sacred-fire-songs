@@ -6,10 +6,16 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
 import { decide } from '../../../../scripts/cicd/lib/changedScope.mjs';
-import { CHANGED_SCOPE_RUN, loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+import { CHANGED_SCOPE_RUN, checkNameFor, loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
 
 const GUARD = "steps.scope.outputs.heavy != 'false'";
 const GATED: Record<string, string> = { db: 'ci.yml', build: 'ci.yml', e2e: 'e2e.yml' };
+/** The job whose classifier gates a required check: the check's own job, or for e2e the smoke job it waits for (#944). */
+const CLASSIFIED_BY: Record<string, string> = { db: 'db', build: 'build', e2e: 'e2e-smoke' };
+/** The job that reports a required check: its own id, or for e2e the gate job `e2e-gate` (#944 review B1). */
+const JOB_OF: Record<string, string> = { db: 'db', build: 'build', e2e: 'e2e-gate' };
+/** The job conditions that never skip the job that reports a required check. */
+const REPORTS_ALWAYS = [undefined, "github.event_name == 'pull_request'", "${{ always() && github.event_name == 'pull_request' }}"];
 
 interface GatingState {
   event: string;
@@ -27,13 +33,16 @@ const gating = (world: SongBddWorld) => {
 
 const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
 const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
-const job = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[jobId] as WorkflowJob & { name?: string };
-const nameFor = (jobId: string, draft: boolean) => {
-  // The job name is a GitHub expression: `${{ <draft> && '<id> (draft)' || '<id>' }}`.
-  const match = /^\$\{\{ github\.event\.pull_request\.draft == true && '([^']+)' \|\| '([^']+)' \}\}$/.exec(job(jobId).name ?? '');
-  assert.ok(match, `${jobId} has no draft-dependent name`);
-  return draft ? match[1] : match[2];
-};
+const job = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[JOB_OF[jobId]] as WorkflowJob & { name?: string };
+const classifierJob = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[CLASSIFIED_BY[jobId]] as WorkflowJob;
+const nameFor = (jobId: string, draft: boolean) =>
+  // The job name is a GitHub expression; evaluate it for a pull request into develop.
+  checkNameFor(JOB_OF[jobId], job(jobId), {
+    event_name: 'pull_request',
+    ref: 'refs/pull/1/merge',
+    base_ref: 'develop',
+    event: { pull_request: { draft, number: 1, head: { repo: { fork: false } } } },
+  });
 
 Given('a pull request into develop that changes only {string} and {string}', function (this: SongBddWorld, a: string, b: string) {
   state.set(this, { event: 'pull_request', draft: false, files: [a, b] });
@@ -69,12 +78,12 @@ Then(
   'the required jobs {string}, {string} and {string} always run and guard every step after the classifier',
   function (this: SongBddWorld, a: string, b: string, c: string) {
     for (const jobId of [a, b, c]) {
-      const j = job(jobId);
-      const index = scopeIndex(j);
-      assert.ok(index >= 0, `${jobId} has no classifier step`);
-      assert.equal(steps(j)[index].run, CHANGED_SCOPE_RUN);
       // A job-level condition other than "is a pull request" could skip the job, and a skipped required job counts as passing.
-      assert.ok(j.if === undefined || j.if === "github.event_name == 'pull_request'", `${jobId} has the job condition ${j.if}`);
+      assert.ok(REPORTS_ALWAYS.includes(job(jobId).if), `${jobId} has the job condition ${job(jobId).if}`);
+      const j = classifierJob(jobId);
+      const index = scopeIndex(j);
+      assert.ok(index >= 0, `${CLASSIFIED_BY[jobId]} has no classifier step`);
+      assert.equal(steps(j)[index].run, CHANGED_SCOPE_RUN);
       for (const s of steps(j).slice(index + 1)) {
         assert.ok((s.if ?? '').includes(GUARD), `${jobId}: "${s.name ?? s.uses ?? s.run}" is not guarded`);
       }
@@ -104,7 +113,7 @@ Then(
   function (this: SongBddWorld, a: string, b: string, c: string) {
     for (const jobId of [a, b, c]) {
       assert.notEqual(nameFor(jobId, true), jobId);
-      assert.equal(steps(job(jobId))[scopeIndex(job(jobId))].env?.PR_DRAFT, '${{ github.event.pull_request.draft }}');
+      assert.equal(steps(classifierJob(jobId))[scopeIndex(classifierJob(jobId))]?.env?.PR_DRAFT, '${{ github.event.pull_request.draft }}');
     }
   },
 );
