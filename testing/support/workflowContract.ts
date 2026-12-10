@@ -34,6 +34,7 @@ export interface WorkflowJob {
   steps?: WorkflowStep[];
   uses?: string;
   if?: string;
+  env?: Dict;
 }
 
 export interface Workflow {
@@ -42,6 +43,7 @@ export interface Workflow {
   name?: string;
   on: Dict;
   permissions?: unknown;
+  env?: Dict;
   jobs: Record<string, WorkflowJob>;
 }
 
@@ -66,6 +68,7 @@ export function parseWorkflow(file: string, raw: string): Workflow {
     name: doc.name as string | undefined,
     on: normalizeTriggers(doc.on),
     permissions: doc.permissions,
+    env: doc.env as Dict | undefined,
     jobs: (doc.jobs ?? {}) as Record<string, WorkflowJob>,
   };
 }

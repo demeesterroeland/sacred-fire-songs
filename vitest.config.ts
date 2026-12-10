@@ -1,6 +1,15 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
 
+// CI runs the contract tests in the `pipeline` job and sets this in the `unit`
+// job (#935). They must not count as coverage: they check the repository, and a
+// test of lib/ or app/actions/ belongs in testing/unit/tests/. As of today they
+// cover no line of either, so the percentages are the same without them.
+// It names the one project to leave out: a new project is never dropped by it.
+const skipContracts = process.env.VITEST_SKIP_CONTRACTS === '1';
+// A variable left over in a shell would drop them from `npm test` unnoticed.
+if (skipContracts) console.warn('VITEST_SKIP_CONTRACTS=1: the contract tests are skipped in this run.');
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -47,6 +56,6 @@ export default defineConfig({
           include: ['testing/contracts/vitest/**/*.test.{ts,tsx,mjs}'],
         },
       },
-    ],
+    ].filter((project) => !(skipContracts && project.test.name === 'contracts')),
   },
 });

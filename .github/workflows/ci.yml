@@ -165,8 +165,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Ratchet: fails when coverage drops below the thresholds in vitest.config.ts
+      # Ratchet: fails when coverage drops below the thresholds in vitest.config.ts.
+      # The contract tests add no coverage and run in the pipeline job (#935).
       - run: npm run test:coverage
+        env:
+          VITEST_SKIP_CONTRACTS: "1"
       - name: Upload Vitest reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -295,8 +298,9 @@ jobs:
           SFS_DENYLIST="$RUNNER_TEMP/denylist" scripts/dev/isolation-guard.sh --tree
 
   pipeline:
-    # The CI/CD pipeline itself: workflow lint, shell lint, script tests and
-    # the contract scenarios of the Gitflow stories that are already done.
+    # The CI/CD pipeline and the repository itself: workflow lint, shell lint, the
+    # Vitest contract tests, script tests and the contract scenarios of the Gitflow
+    # stories that are already done.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -310,6 +314,16 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -no-color # v1.7.12
       - name: shellcheck
         run: docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d -S warning scripts/*/*.sh testing/contracts/scripts/*.bats # v0.11.0
+      # Checks on the repo itself (Vitest project `contracts`), beside the unit job (#935).
+      - name: Vitest contract tests
+        run: npm test -- --project contracts
+      - name: Upload Vitest contract report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-contracts-reports
+          path: reports/vitest/
+          retention-days: 14
       - name: bats (scripts)
         run: npm run test:scripts
       - name: Gitflow contract scenarios (implemented stories)

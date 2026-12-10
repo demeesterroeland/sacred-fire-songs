@@ -88,7 +88,7 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 ### Unit-test coverage ratchet (#696)
 
-The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**` and `app/actions/**` drops below the thresholds in `vitest.config.ts`. Run the same command locally; open `reports/coverage/index.html` to find the uncovered lines (in CI: the `coverage-report` artifact, and the table in the job summary). A subset run (`npm run test:coverage -- <file>`) always fails the thresholds: only the full run counts.
+The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**` and `app/actions/**` drops below the thresholds in `vitest.config.ts`. In CI that job leaves out the contract tests, which add no coverage and run in the `pipeline` check (`VITEST_SKIP_CONTRACTS=1` on the coverage run, #935). Run the same command locally; open `reports/coverage/index.html` to find the uncovered lines (in CI: the `coverage-report` artifact, and the table in the job summary). A subset run (`npm run test:coverage -- <file>`) always fails the thresholds: only the full run counts.
 
 **Raise a threshold** when your tests lift coverage by a whole point or more:
 

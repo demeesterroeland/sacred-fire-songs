@@ -93,7 +93,7 @@ npm run lint
 npm run typecheck
 npm test                      # unit and contract tests
 npm test -- chordUtils        # only files whose path matches
-npm run test:coverage         # the same, with the coverage thresholds (what CI runs)
+npm run test:coverage         # the same, with the coverage thresholds (CI leaves the contract tests out of this run)
 npm run test:bdd:unit         # @unit scenarios
 npm run test:bdd:i18n         # @unit scenarios tagged @i18n
 npm run test:bdd:offline      # @unit scenarios tagged @offline
@@ -212,11 +212,11 @@ All workflows are in `.github/workflows/`.
 | --- | --- | --- | --- |
 | `ci.yml` | `lint` | `npm run lint` | PRs into `develop` and `main`, push to `develop` and `main`, by hand |
 | `ci.yml` | `typecheck` | `npm run typecheck` | same |
-| `ci.yml` | `unit` | `npm run test:coverage` (unit and contract tests) | same |
+| `ci.yml` | `unit` | `npm run test:coverage`, without the contract tests (`VITEST_SKIP_CONTRACTS=1`): unit tests and the coverage ratchet | same |
 | `ci.yml` | `bdd` | `npm run test:bdd:unit` and the pending-scenario ratchet | same |
 | `ci.yml` | `db` | pgTAP, `@seed` scenarios, ratchet, schema reference check | same |
 | `ci.yml` | `build` | `npm run build` | same |
-| `ci.yml` | `pipeline` | actionlint, shellcheck, bats, `test:bdd:ci-gate` | same |
+| `ci.yml` | `pipeline` | actionlint, shellcheck, contract tests (`npm test -- --project contracts`), bats, `test:bdd:ci-gate` | same |
 | `ci.yml` | `isolation` | private-information scan | same, not on PRs from forks |
 | `pr-lint.yml` | `pr-policy` | PR title and branches; warnings for the TDD trail, docs fragments and the two allowlists | PRs into `develop` and `main` |
 | `e2e.yml` | `e2e` | Playwright `@smoke`: desktop without a database, then mobile | PRs into `develop` and `main` |
@@ -236,8 +236,8 @@ classifies itself) and every later step is skipped when it says so:
   is Markdown outside `app/`, `lib/`, `components/`, `context/`, `hooks/`, `public/`, `messages/` and `supabase/`.
   A change under `.github/` or `scripts/cicd/` is never docs-only. Tailwind does not scan `docs/` or Markdown
   (`@source not` in `app/globals.css`), so documentation cannot change the build a docs-only PR skips.
-  The checks pass without Supabase, a Next.js build or Playwright. `lint`, `typecheck`, `unit` (with the docs contract
-  tests), `bdd`, `pipeline`, `isolation` and `pr-policy` run in full. Any doubt (unknown diff, other event) means a full run.
+  The checks pass without Supabase, a Next.js build or Playwright. `lint`, `typecheck`, `unit`, `bdd`, `pipeline` (with the
+  docs contract tests), `isolation` and `pr-policy` run in full. Any doubt (unknown diff, other event) means a full run.
 - **Draft**: the three jobs skip the same steps and report as `db (draft)`, `build (draft)` and `e2e (draft)`, which
   are not the required checks. Marking the PR ready for review (`ready_for_review`) starts the full run.
 - **Image**: `docker.yml` (check name `image`, never a required name) builds no image for a docs-only push to
