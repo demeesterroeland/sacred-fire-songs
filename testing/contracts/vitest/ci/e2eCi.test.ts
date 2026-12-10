@@ -5,6 +5,8 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import {
   actionRefs,
+  checkNameFor,
+  eventContexts,
   hasTrigger,
   isPinnedToSha,
   loadWorkflow,
@@ -166,14 +168,14 @@ describe('Full E2E suite against local Supabase (#797)', () => {
 });
 
 /**
- * Release gate (#944). The required check `e2e` comes from one job that waits for the run the pull request needs: the
+ * Release gate (#944). The required check `e2e` comes from one job (`e2e-gate`) that waits for the run the pull request needs: the
  * `@smoke` job on a pull request into develop, the four shards of the whole suite on one into main. A job whose needs
  * failed or were cancelled is skipped by default, and GitHub counts a skipped required check as passing. So the gate
  * job always runs (`always()`), and its one step, which also always runs, fails unless that run succeeded.
  */
 describe('Required check e2e: the right run, and never a false green (#944)', () => {
   const wf = loadWorkflow('e2e.yml');
-  const gate = wf.jobs['e2e'] as WorkflowJob & { 'continue-on-error'?: unknown; 'timeout-minutes'?: number };
+  const gate = wf.jobs['e2e-gate'] as WorkflowJob & { 'continue-on-error'?: unknown; 'timeout-minutes'?: number };
   const step = gate?.steps?.[0];
   const ENV = {
     BASE_REF: '${{ github.base_ref }}',
@@ -184,10 +186,18 @@ describe('Required check e2e: the right run, and never a false green (#944)', ()
   const verdict = (env: Partial<Record<keyof typeof ENV, string>>) =>
     runStepScript(step?.run ?? 'exit 99', { BASE_REF: '', DRAFT: 'false', SMOKE: '', FULL: '', ...env }).status;
 
-  it('is the only job that reports the check name e2e, under e2e (draft) on a draft', () => {
-    expect(gate?.name).toBe("${{ github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}");
-    for (const [id, job] of Object.entries(wf.jobs)) {
-      if (id !== 'e2e') expect(job.name ?? id, id).not.toMatch(/^e2e$|'e2e'/);
+  it('is the only job that reports the check name e2e, only on a ready pull request, under e2e (draft) on a draft', () => {
+    // B1: a skipped job still reports a check under its name; outside a pull request that name must not be "e2e".
+    expect(wf.jobs['e2e'], 'no job id e2e: a job without a name reports its id').toBeUndefined();
+    expect(gate?.name).toBe(
+      "${{ github.event_name != 'pull_request' && 'e2e gate (pull requests only)' || github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}",
+    );
+    for (const { label, github } of eventContexts(wf)) {
+      const ready = github.event_name === 'pull_request' && !(github.event.pull_request as { draft: boolean }).draft;
+      for (const [id, job] of Object.entries(wf.jobs)) {
+        const name = checkNameFor(id, job, github);
+        expect(name === 'e2e', `${id} on ${label} reports "${name}"`).toBe(ready && id === 'e2e-gate');
+      }
     }
   });
 

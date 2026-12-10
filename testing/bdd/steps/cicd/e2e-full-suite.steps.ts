@@ -5,7 +5,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
-import { loadWorkflow, runStepScript, stubCommands, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
+import { checkNameFor, loadWorkflow, runStepScript, stubCommands, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
 
 const LOCAL_SUPABASE = /supabase start\b[\s\S]*supabase db reset/;
 
@@ -84,6 +84,24 @@ Then('it runs when that cannot be determined', function (this: SongBddWorld) {
   assert.equal(nightlyDecision(wf, ''), 'true', 'no successful nightly run yet, but the suite is skipped');
   assert.equal(nightlyDecision(wf, 'a'.repeat(40), 1), 'true', 'the Actions API failed, but the suite is skipped');
 });
+
+/**
+ * The id of the job that reports a required check on a ready pull request into main (#944 review B1: the gate job is
+ * `e2e-gate`, whose name is the required check only on a pull request). Exactly one job may report it.
+ */
+function gateJobId(wf: Workflow, check: string): string {
+  const github = {
+    event_name: 'pull_request',
+    ref: 'refs/pull/1/merge',
+    base_ref: 'main',
+    event: { pull_request: { draft: false, number: 1, head: { repo: { fork: false } } } },
+  };
+  const ids = Object.entries(wf.jobs).filter(([id, j]) => checkNameFor(id, j, github) === check).map(([id]) => id);
+  assert.equal(ids.length, 1, `${wf.file}: ${ids.length} jobs report the check "${check}" (${ids.join(', ')})`);
+  return ids[0];
+}
+
+const gateJob = (wf: Workflow, check: string): WorkflowJob => wf.jobs[gateJobId(wf, check)];
 
 /** The verdict of the job that reports a required check, for the results of the jobs it waits for. */
 function verdict(job: WorkflowJob | undefined, env: Record<string, string>): number | null {
@@ -173,19 +191,19 @@ Then(
     assert.ok(full, `${s.wf.file} has no whole-suite job`);
     assert.ok(!playwrightRun(s.wf.jobs[full]).includes(`--grep ${tag}`), `${full} filters with ${tag}`);
     assert.equal(s.wf.jobs[full].if, FULL_SUITE_PR_CONDITION, `${full} does not run on a ready pull request into main`);
-    const gate = s.wf.jobs[check];
+    const gate = gateJob(s.wf, check);
     assert.ok(([] as string[]).concat(gate?.needs ?? []).includes(full), `${check} does not wait for ${full}`);
     assert.equal(gate?.if, "${{ always() && github.event_name == 'pull_request' }}", `${check} can be skipped`);
     assert.equal(verdict(gate, { BASE_REF: 'main', SMOKE: 'skipped', FULL: 'success' }), 0, `${check} fails a green whole suite`);
     assert.notEqual(verdict(gate, { BASE_REF: 'main', SMOKE: 'success', FULL: 'skipped' }), 0, `a green ${tag} run stands in for the whole suite`);
-    s.job = check;
+    s.job = gateJobId(s.wf, check);
   },
 );
 
 Then('{string} fails when any shard fails or is cancelled', function (this: SongBddWorld, check: string) {
   const { wf } = e2e(this);
   for (const result of ['failure', 'cancelled', 'skipped']) {
-    assert.notEqual(verdict(wf.jobs[check], { BASE_REF: 'main', SMOKE: 'success', FULL: result }), 0, `${check} passes a whole suite that ended ${result}`);
+    assert.notEqual(verdict(gateJob(wf, check), { BASE_REF: 'main', SMOKE: 'success', FULL: result }), 0, `${check} passes a whole suite that ended ${result}`);
   }
 });
 
@@ -200,6 +218,6 @@ Then('only the {string} tests run', function (this: SongBddWorld, tag: string) {
   // The whole suite admits a pull request only into main.
   for (const job of fullJobs(wf)) assert.equal(wf.jobs[job].if, FULL_SUITE_PR_CONDITION, `${job} may run on a pull request into develop`);
   // The required check follows the smoke run on a pull request into develop.
-  assert.equal(verdict(wf.jobs.e2e, { BASE_REF: 'develop', SMOKE: 'success', FULL: 'skipped' }), 0);
-  assert.notEqual(verdict(wf.jobs.e2e, { BASE_REF: 'develop', SMOKE: 'failure', FULL: 'success' }), 0);
+  assert.equal(verdict(gateJob(wf, 'e2e'), { BASE_REF: 'develop', SMOKE: 'success', FULL: 'skipped' }), 0);
+  assert.notEqual(verdict(gateJob(wf, 'e2e'), { BASE_REF: 'develop', SMOKE: 'failure', FULL: 'success' }), 0);
 });

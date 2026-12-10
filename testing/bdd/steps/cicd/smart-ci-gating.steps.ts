@@ -6,12 +6,14 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
 import { decide } from '../../../../scripts/cicd/lib/changedScope.mjs';
-import { CHANGED_SCOPE_RUN, loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+import { CHANGED_SCOPE_RUN, checkNameFor, loadWorkflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
 
 const GUARD = "steps.scope.outputs.heavy != 'false'";
 const GATED: Record<string, string> = { db: 'ci.yml', build: 'ci.yml', e2e: 'e2e.yml' };
 /** The job whose classifier gates a required check: the check's own job, or for e2e the smoke job it waits for (#944). */
 const CLASSIFIED_BY: Record<string, string> = { db: 'db', build: 'build', e2e: 'e2e-smoke' };
+/** The job that reports a required check: its own id, or for e2e the gate job `e2e-gate` (#944 review B1). */
+const JOB_OF: Record<string, string> = { db: 'db', build: 'build', e2e: 'e2e-gate' };
 /** The job conditions that never skip the job that reports a required check. */
 const REPORTS_ALWAYS = [undefined, "github.event_name == 'pull_request'", "${{ always() && github.event_name == 'pull_request' }}"];
 
@@ -31,14 +33,16 @@ const gating = (world: SongBddWorld) => {
 
 const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
 const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
-const job = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[jobId] as WorkflowJob & { name?: string };
+const job = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[JOB_OF[jobId]] as WorkflowJob & { name?: string };
 const classifierJob = (jobId: string) => loadWorkflow(GATED[jobId]).jobs[CLASSIFIED_BY[jobId]] as WorkflowJob;
-const nameFor = (jobId: string, draft: boolean) => {
-  // The job name is a GitHub expression: `${{ <draft> && '<id> (draft)' || '<id>' }}`.
-  const match = /^\$\{\{ github\.event\.pull_request\.draft == true && '([^']+)' \|\| '([^']+)' \}\}$/.exec(job(jobId).name ?? '');
-  assert.ok(match, `${jobId} has no draft-dependent name`);
-  return draft ? match[1] : match[2];
-};
+const nameFor = (jobId: string, draft: boolean) =>
+  // The job name is a GitHub expression; evaluate it for a pull request into develop.
+  checkNameFor(JOB_OF[jobId], job(jobId), {
+    event_name: 'pull_request',
+    ref: 'refs/pull/1/merge',
+    base_ref: 'develop',
+    event: { pull_request: { draft, number: 1, head: { repo: { fork: false } } } },
+  });
 
 Given('a pull request into develop that changes only {string} and {string}', function (this: SongBddWorld, a: string, b: string) {
   state.set(this, { event: 'pull_request', draft: false, files: [a, b] });
