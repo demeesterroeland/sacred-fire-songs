@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { loadWorkflow, readRepoJson, type WorkflowJob } from '../../../support/workflowContract';
 
 // Chore 12.1.4 (#935): the contract tests run in the `pipeline` job, beside the
@@ -16,7 +16,12 @@ async function projectNames(skipContracts: string | undefined) {
 }
 
 describe('#935: Vitest projects of a run', () => {
+  let warn: MockInstance<typeof console.warn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
   afterEach(() => {
+    warn.mockRestore();
     vi.unstubAllEnvs();
     vi.resetModules();
   });
@@ -27,6 +32,18 @@ describe('#935: Vitest projects of a run', () => {
 
   it('leaves only contracts out when VITEST_SKIP_CONTRACTS is 1, so a new project is never dropped', async () => {
     expect(await projectNames('1')).toEqual(['unit']);
+  });
+
+  it('warns in one line that the contract tests are skipped, so a left-over variable is seen', async () => {
+    await projectNames('1');
+
+    expect(warn.mock.calls).toEqual([[expect.stringMatching(/^[^\n]*contract tests are skipped[^\n]*$/)]]);
+  });
+
+  it('warns about nothing on a complete run', async () => {
+    await projectNames(undefined);
+
+    expect(warn.mock.calls).toEqual([]);
   });
 });
 
