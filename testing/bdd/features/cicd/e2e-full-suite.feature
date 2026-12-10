@@ -25,7 +25,15 @@ Feature: Full Playwright suite in CI
     Then it runs as a matrix of shards with "--shard"
     And a later job merges the shard reports into one uploaded report
 
-  @story-10.1.14 @ci-contract
-  Scenario: Pull requests keep the fast smoke set
+  # #944 (Chore 12.1.5): the whole suite is the release gate; pull requests into develop keep @smoke.
+  @story-12.1.5 @ci-contract
+  Scenario: A release cannot merge without the whole suite
+    Given a pull request into main
+    When the e2e workflow runs
+    Then the required check "e2e" runs the whole suite, not only "@smoke"
+    And "e2e" fails when any shard fails or is cancelled
+
+  @story-10.1.14 @story-12.1.5 @ci-contract
+  Scenario: Pull requests into develop stay fast
     Given a pull request into develop
     Then only the "@smoke" tests run

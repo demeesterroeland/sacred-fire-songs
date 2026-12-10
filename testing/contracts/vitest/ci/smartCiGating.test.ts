@@ -98,20 +98,25 @@ describe('ci.yml: db and build skip their heavy steps on a docs-only pull reques
   });
 });
 
-describe('e2e.yml: the e2e check skips Playwright on a docs-only pull request', () => {
+// #944: the required check e2e comes from the gate job `e2e`, which waits for the gated smoke job `e2e-smoke` on a
+// pull request into develop (e2eCi.test.ts pins the gate). The smoke job is not a required check itself.
+describe('e2e.yml: the smoke job behind the e2e check skips Playwright on a docs-only pull request', () => {
   const wf = loadWorkflow('e2e.yml');
 
-  it('e2e asks the classifier first and guards every later step', () => {
-    expectGated(wf, 'e2e', 'pull_request', [/npm ci/, /supabase start/, /playwright install/, /npx playwright test --grep @smoke/]);
-    expect(scopeStep(wf.jobs.e2e)?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+  it('e2e-smoke asks the classifier first and guards every later step', () => {
+    expectGated(wf, 'e2e-smoke', 'pull_request', [/npm ci/, /supabase start/, /playwright install/, /npx playwright test --grep @smoke/]);
+    expect(scopeStep(wf.jobs['e2e-smoke'])?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
   });
 
-  it('keeps the e2e job condition to pull requests only (it always runs on one)', () => {
-    expect(wf.jobs.e2e?.if).toBe("github.event_name == 'pull_request'");
+  it('runs e2e-smoke on every pull request into develop', () => {
+    expect(wf.jobs['e2e-smoke']?.if).toBe("github.event_name == 'pull_request' && github.base_ref == 'develop'");
   });
 
-  it('never gates the full suite (schedule, dispatch, push to main)', () => {
-    for (const jobId of ['e2e-full', 'merge-reports']) expect(JSON.stringify(wf.jobs[jobId] ?? {})).not.toContain('steps.scope');
+  it('never gates the gate job or the whole suite (pull request into main, schedule, dispatch)', () => {
+    for (const jobId of ['e2e', 'e2e-full', 'merge-reports']) {
+      expect(wf.jobs[jobId], jobId).toHaveProperty('steps');
+      expect(JSON.stringify(wf.jobs[jobId]), jobId).not.toContain('steps.scope');
+    }
   });
 
   it('has no paths filter on any trigger', () => {
@@ -166,10 +171,11 @@ describe('docker.yml: a docs-only develop push skips only when the previous comm
 const DRAFT_EXPR = "github.event.pull_request.draft == true";
 const draftName = (jobId: string) => `\${{ ${DRAFT_EXPR} && '${jobId} (draft)' || '${jobId}' }}`;
 
+// [required check job, job whose classifier reads the draft flag]: e2e reports, e2e-smoke classifies (#944).
 describe.each([
-  ['ci.yml', ['db', 'build']],
-  ['e2e.yml', ['e2e']],
-] as const)('%s: draft pull requests', (file, jobIds) => {
+  ['ci.yml', ['db', 'build'], { db: 'db', build: 'build' }],
+  ['e2e.yml', ['e2e'], { e2e: 'e2e-smoke' }],
+] as const)('%s: draft pull requests', (file, jobIds, classifierOf) => {
   const wf = loadWorkflow(file);
 
   it('runs again when a draft is marked ready for review (and on opened, synchronize, reopened)', () => {
@@ -183,7 +189,8 @@ describe.each([
   });
 
   it.each([...jobIds])('%s tells the classifier whether the pull request is a draft, from the same field', (jobId) => {
-    expect(scopeStep(wf.jobs[jobId])?.env?.PR_DRAFT).toBe('${{ github.event.pull_request.draft }}');
+    const classifier = (classifierOf as Record<string, string>)[jobId];
+    expect(scopeStep(wf.jobs[classifier])?.env?.PR_DRAFT).toBe('${{ github.event.pull_request.draft }}');
   });
 
   it('cancels an older run of the same pull request, so a draft run never outlives the ready run', () => {

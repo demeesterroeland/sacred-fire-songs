@@ -5,7 +5,7 @@ import { loadWorkflow, readRepoFile, repoFileExists, type WorkflowStep } from '.
 // #898: the `@smoke` tests also run against a deployed site, where the runner reaches the website and not the database.
 // That run uses the desktop project. So the pull request job runs the desktop smoke tests without a database.
 
-const prSteps = (): WorkflowStep[] => loadWorkflow('e2e.yml').jobs['e2e']?.steps ?? [];
+const prSteps = (): WorkflowStep[] => loadWorkflow('e2e.yml').jobs['e2e-smoke']?.steps ?? [];
 const smokeRuns = () => prSteps().filter((step) => step.run?.includes('npx playwright test --grep @smoke'));
 const projectsOf = (step: WorkflowStep | undefined) =>
   [...(step?.run ?? '').matchAll(/--project=([\w-]+)/g)].map((match) => match[1]).sort();

@@ -1,11 +1,11 @@
 /**
- * Step definitions for testing/bdd/features/cicd/e2e-full-suite.feature (@ci-contract, #797).
+ * Step definitions for testing/bdd/features/cicd/e2e-full-suite.feature (@ci-contract, #797, #944).
  * Run with: npm run test:bdd:ci
  */
-import { Given, Then } from '@cucumber/cucumber';
+import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import type { SongBddWorld } from '../../support/world';
-import { loadWorkflow, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
+import { loadWorkflow, runStepScript, triggersOnBranch, type Workflow, type WorkflowJob } from '../../../support/workflowContract';
 
 const LOCAL_SUPABASE = /supabase start\b[\s\S]*supabase db reset/;
 
@@ -14,6 +14,7 @@ type MatrixJob = WorkflowJob & { strategy?: { matrix?: { shard?: unknown[] } } }
 interface E2eState {
   wf: Workflow;
   job?: string;
+  base?: string;
 }
 
 const state = new WeakMap<SongBddWorld, E2eState>();
@@ -35,15 +36,22 @@ function playwrightRun(job: WorkflowJob | undefined): string {
   return (job?.steps ?? []).map((s) => s.run ?? '').find((r) => /playwright test/.test(r)) ?? '';
 }
 
-/** A job condition that starts by excluding pull requests (it may narrow further). */
-const NON_PR_IF = /^github\.event_name != 'pull_request'(\s|$)/;
-
-/** Non-PR jobs that run `playwright test` without a grep filter. */
+/** Jobs that run `playwright test` without a grep filter: the whole suite. */
 function fullJobs(wf: Workflow): string[] {
   return Object.entries(wf.jobs)
-    .filter(([, job]) => NON_PR_IF.test(job.if ?? ''))
     .filter(([, job]) => playwrightRun(job) !== '' && !playwrightRun(job).includes('--grep'))
     .map(([name]) => name);
+}
+
+/** #944: the whole suite runs on every event but a pull request, and on a ready pull request into main. */
+const FULL_SUITE_PR_CONDITION =
+  "github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)";
+
+/** The verdict of the job that reports a required check, for the results of the jobs it waits for. */
+function verdict(job: WorkflowJob | undefined, env: Record<string, string>): number | null {
+  const step = job?.steps?.[0];
+  assert.equal(step?.if, 'always()', 'the deciding step of the gate job must always run');
+  return runStepScript(step?.run ?? 'exit 99', { DRAFT: 'false', SMOKE: '', FULL: '', ...env }).status;
 }
 
 Then(
@@ -55,8 +63,9 @@ Then(
       assert.ok(Object.prototype.hasOwnProperty.call(wf.on, event), `${wf.file} has no ${event} trigger`);
     }
     const [job] = fullJobs(wf);
-    assert.ok(job, `${wf.file} has no non-PR job running "${cmd}" without a grep filter`);
+    assert.ok(job, `${wf.file} has no job running "${cmd}" without a grep filter`);
     assert.ok(!playwrightRun(wf.jobs[job]).includes(filter), `${job} still filters with "${filter}"`);
+    assert.ok((wf.jobs[job].if ?? '').includes("github.event_name != 'pull_request'"), `${job} does not run outside pull requests`);
     s.job = job;
   },
 );
@@ -104,17 +113,55 @@ Then('a later job merges the shard reports into one uploaded report', function (
 });
 
 Given('a pull request into develop', function (this: SongBddWorld) {
+  const s = e2e(this);
+  assert.ok(triggersOnBranch(s.wf, 'pull_request', 'develop'), `${s.wf.file} does not run on pull requests into develop`);
+  s.base = 'develop';
+});
+
+Given('a pull request into main', function (this: SongBddWorld) {
+  e2e(this).base = 'main';
+});
+
+When('the e2e workflow runs', function (this: SongBddWorld) {
+  const { wf, base } = e2e(this);
+  assert.ok(base && triggersOnBranch(wf, 'pull_request', base), `${wf.file} does not run on pull requests into ${base}`);
+});
+
+Then(
+  'the required check {string} runs the whole suite, not only {string}',
+  function (this: SongBddWorld, check: string, tag: string) {
+    const s = e2e(this);
+    const [full] = fullJobs(s.wf);
+    assert.ok(full, `${s.wf.file} has no whole-suite job`);
+    assert.ok(!playwrightRun(s.wf.jobs[full]).includes(`--grep ${tag}`), `${full} filters with ${tag}`);
+    assert.equal(s.wf.jobs[full].if, FULL_SUITE_PR_CONDITION, `${full} does not run on a ready pull request into main`);
+    const gate = s.wf.jobs[check];
+    assert.ok(([] as string[]).concat(gate?.needs ?? []).includes(full), `${check} does not wait for ${full}`);
+    assert.equal(gate?.if, "${{ always() && github.event_name == 'pull_request' }}", `${check} can be skipped`);
+    assert.equal(verdict(gate, { BASE_REF: 'main', SMOKE: 'skipped', FULL: 'success' }), 0, `${check} fails a green whole suite`);
+    assert.notEqual(verdict(gate, { BASE_REF: 'main', SMOKE: 'success', FULL: 'skipped' }), 0, `a green ${tag} run stands in for the whole suite`);
+    s.job = check;
+  },
+);
+
+Then('{string} fails when any shard fails or is cancelled', function (this: SongBddWorld, check: string) {
   const { wf } = e2e(this);
-  assert.ok(triggersOnBranch(wf, 'pull_request', 'develop'), `${wf.file} does not run on pull requests into develop`);
+  for (const result of ['failure', 'cancelled', 'skipped']) {
+    assert.notEqual(verdict(wf.jobs[check], { BASE_REF: 'main', SMOKE: 'success', FULL: result }), 0, `${check} passes a whole suite that ended ${result}`);
+  }
 });
 
 Then('only the {string} tests run', function (this: SongBddWorld, tag: string) {
-  const { wf } = e2e(this);
-  const prJobs = Object.entries(wf.jobs).filter(([, j]) => j.if === "github.event_name == 'pull_request'");
-  assert.ok(prJobs.length > 0, `${wf.file} has no pull-request-only job`);
-  const runs = Object.values(wf.jobs)
-    .filter((j) => !NON_PR_IF.test(j.if ?? '') && playwrightRun(j) !== '')
-    .map((j) => playwrightRun(j));
-  assert.ok(runs.length > 0, `${wf.file} runs no Playwright on pull requests`);
+  const { wf, base } = e2e(this);
+  assert.equal(base, 'develop');
+  const prJobs = Object.entries(wf.jobs).filter(([, j]) => (j.if ?? '').includes("github.base_ref == 'develop'"));
+  assert.ok(prJobs.length > 0, `${wf.file} has no job for pull requests into develop`);
+  const runs = prJobs.map(([, j]) => playwrightRun(j)).filter((r) => r !== '');
+  assert.ok(runs.length > 0, `${wf.file} runs no Playwright on pull requests into develop`);
   for (const run of runs) assert.ok(run.includes(`--grep ${tag}`), `a pull-request Playwright run lacks "--grep ${tag}"`);
+  // The whole suite admits a pull request only into main.
+  for (const job of fullJobs(wf)) assert.equal(wf.jobs[job].if, FULL_SUITE_PR_CONDITION, `${job} may run on a pull request into develop`);
+  // The required check follows the smoke run on a pull request into develop.
+  assert.equal(verdict(wf.jobs.e2e, { BASE_REF: 'develop', SMOKE: 'success', FULL: 'skipped' }), 0);
+  assert.notEqual(verdict(wf.jobs.e2e, { BASE_REF: 'develop', SMOKE: 'failure', FULL: 'success' }), 0);
 });

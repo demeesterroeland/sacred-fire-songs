@@ -6,11 +6,14 @@ import {
   isPinnedToSha,
   loadWorkflow,
   runScripts,
+  runStepScript,
   triggersOnBranch,
   type WorkflowJob,
 } from '../../../support/workflowContract';
 
-const FULL_SUITE_IF = "github.event_name != 'pull_request'";
+/** The whole suite: every event but a pull request, and a ready pull request into main (the release gate, #944). */
+const FULL_SUITE_IF =
+  "github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)";
 const LOCAL_SUPABASE_START = 'supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor';
 
 type MatrixJob = WorkflowJob & {
@@ -24,13 +27,14 @@ function jobScripts(job: WorkflowJob | undefined): string {
 
 describe('PR E2E local Supabase contract', () => {
   const wf = loadWorkflow('e2e.yml');
-  const prJob = wf.jobs['e2e'];
+  const prJob = wf.jobs['e2e-smoke'];
   const scripts = runScripts(wf).join('\n');
 
   it('runs PR smoke tests against a local Supabase stack', () => {
-    expect(prJob, 'e2e job').toHaveProperty('steps');
+    expect(prJob, 'e2e-smoke job').toHaveProperty('steps');
     expect(hasTrigger(wf, 'pull_request')).toBe(true);
-    expect(prJob?.if).toBe("github.event_name == 'pull_request'");
+    // #944: only pull requests into develop; a pull request into main runs the whole suite.
+    expect(prJob?.if).toBe("github.event_name == 'pull_request' && github.base_ref == 'develop'");
     expect(actionRefs(wf).some((ref) => ref.startsWith('supabase/setup-cli@'))).toBe(true);
     expect(scripts).toContain(LOCAL_SUPABASE_START);
     expect(scripts).toContain('supabase db reset');
@@ -81,7 +85,7 @@ describe('Full E2E suite against local Supabase (#797)', () => {
     expect(triggersOnBranch(wf, 'push', 'develop')).toBe(false);
   });
 
-  it('defines an e2e-full job that never runs on pull requests', () => {
+  it('defines an e2e-full job that runs on a ready pull request into main, never on one into develop', () => {
     expect(full, 'e2e-full job').toHaveProperty('steps');
     expect(full?.if).toBe(FULL_SUITE_IF);
   });
@@ -130,7 +134,8 @@ describe('Full E2E suite against local Supabase (#797)', () => {
   it('merges the shard reports into one uploaded HTML report', () => {
     expect(merge, 'merge-reports job').toHaveProperty('steps');
     expect(merge?.needs).toEqual(['e2e-full']);
-    expect(merge?.if).toBe(`\${{ !cancelled() && ${FULL_SUITE_IF} }}`);
+    // Also after failed shards (that is when the report matters); never when the whole suite did not run.
+    expect(merge?.if).toBe("${{ !cancelled() && needs.e2e-full.result != 'skipped' }}");
     const steps = merge?.steps ?? [];
     const download = steps.find((s) => s.uses?.startsWith('actions/download-artifact@'));
     expect(download?.with?.pattern).toBe('blob-report-*');
@@ -151,5 +156,74 @@ describe('Full E2E suite against local Supabase (#797)', () => {
     expect(doc.concurrency?.['cancel-in-progress']).toBe(
       "${{ github.event_name == 'pull_request' }}",
     );
+  });
+});
+
+/**
+ * Release gate (#944). The required check `e2e` comes from one job that waits for the run the pull request needs: the
+ * `@smoke` job on a pull request into develop, the four shards of the whole suite on one into main. A job whose needs
+ * failed or were cancelled is skipped by default, and GitHub counts a skipped required check as passing. So the gate
+ * job always runs (`always()`), and its one step, which also always runs, fails unless that run succeeded.
+ */
+describe('Required check e2e: the right run, and never a false green (#944)', () => {
+  const wf = loadWorkflow('e2e.yml');
+  const gate = wf.jobs['e2e'] as WorkflowJob & { 'continue-on-error'?: unknown; 'timeout-minutes'?: number };
+  const step = gate?.steps?.[0];
+  const ENV = {
+    BASE_REF: '${{ github.base_ref }}',
+    DRAFT: '${{ github.event.pull_request.draft }}',
+    SMOKE: '${{ needs.e2e-smoke.result }}',
+    FULL: '${{ needs.e2e-full.result }}',
+  };
+  const verdict = (env: Partial<Record<keyof typeof ENV, string>>) =>
+    runStepScript(step?.run ?? 'exit 99', { BASE_REF: '', DRAFT: 'false', SMOKE: '', FULL: '', ...env }).status;
+
+  it('is the only job that reports the check name e2e, under e2e (draft) on a draft', () => {
+    expect(gate?.name).toBe("${{ github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}");
+    for (const [id, job] of Object.entries(wf.jobs)) {
+      if (id !== 'e2e') expect(job.name ?? id, id).not.toMatch(/^e2e$|'e2e'/);
+    }
+  });
+
+  it('waits for the smoke job and the whole suite, and always runs on a pull request', () => {
+    expect([...([] as string[]).concat(gate?.needs ?? [])].sort()).toEqual(['e2e-full', 'e2e-smoke']);
+    expect(gate?.if).toBe("${{ always() && github.event_name == 'pull_request' }}");
+    expect(gate?.['continue-on-error']).toBeUndefined();
+    expect(gate?.['timeout-minutes']).toBeGreaterThan(0);
+  });
+
+  it('decides in one step that always runs and reads its inputs from env only', () => {
+    expect(gate?.steps).toHaveLength(1);
+    expect(step?.if).toBe('always()');
+    expect(step?.uses).toBeUndefined();
+    expect(step?.['continue-on-error']).toBeUndefined();
+    expect(step?.env).toEqual(ENV);
+    expect(step?.run).not.toContain('${{');
+  });
+
+  it.each(['success'])('passes a pull request into develop whose smoke run ended %s', (result) => {
+    expect(verdict({ BASE_REF: 'develop', SMOKE: result, FULL: 'skipped' })).toBe(0);
+  });
+
+  it.each(['failure', 'cancelled', 'skipped', ''])('fails a pull request into develop whose smoke run ended "%s"', (result) => {
+    expect(verdict({ BASE_REF: 'develop', SMOKE: result, FULL: 'skipped' })).toBe(1);
+  });
+
+  it('passes a pull request into main only when every shard of the whole suite succeeded', () => {
+    expect(verdict({ BASE_REF: 'main', SMOKE: 'skipped', FULL: 'success' })).toBe(0);
+  });
+
+  it.each(['failure', 'cancelled', 'skipped', ''])('fails a pull request into main whose whole suite ended "%s"', (result) => {
+    // A green smoke run never stands in for the whole suite.
+    expect(verdict({ BASE_REF: 'main', SMOKE: 'success', FULL: result })).toBe(1);
+  });
+
+  it('fails a pull request into any other branch', () => {
+    expect(verdict({ BASE_REF: 'feat/x', SMOKE: 'success', FULL: 'success' })).toBe(1);
+  });
+
+  it('lets a draft pass under its own name: the ready pull request runs again under e2e', () => {
+    expect(verdict({ BASE_REF: 'main', DRAFT: 'true', FULL: 'skipped' })).toBe(0);
+    expect(verdict({ BASE_REF: 'develop', DRAFT: 'true', SMOKE: 'failure' })).toBe(0);
   });
 });

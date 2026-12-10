@@ -6,7 +6,9 @@
  * (testing/bdd/features/cicd/gitflow-cicd.feature, @ci-contract) can assert the shape of
  * the pipeline without running GitHub Actions.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
 
@@ -220,3 +222,43 @@ export const CHANGED_SCOPE_RUN = [
   'fi',
   '',
 ].join('\n');
+
+export interface StepRun {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * Runs the `run:` script of a workflow step the way GitHub runs it on Linux (`bash -eo pipefail`), with only the
+ * given environment plus PATH. `binDir` goes first on PATH, for stub commands such as `gh`. `GITHUB_OUTPUT` points
+ * at a temporary file; its `key=value` lines come back as `outputs`.
+ */
+export function runStepScript(
+  script: string,
+  env: Record<string, string>,
+  binDir?: string,
+): StepRun & { outputs: Record<string, string> } {
+  const dir = mkdtempSync(path.join(tmpdir(), 'step-'));
+  const output = path.join(dir, 'output');
+  writeFileSync(output, '');
+  try {
+    const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+      env: {
+        PATH: binDir ? `${binDir}${path.delimiter}${process.env.PATH ?? ''}` : (process.env.PATH ?? ''),
+        GITHUB_OUTPUT: output,
+        ...env,
+      },
+      encoding: 'utf8',
+    });
+    const outputs = Object.fromEntries(
+      readFileSync(output, 'utf8')
+        .split('\n')
+        .filter((line) => line.includes('='))
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+    );
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr, outputs };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
