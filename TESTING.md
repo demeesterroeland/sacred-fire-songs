@@ -239,6 +239,21 @@ The checks a PR must pass are listed in `.github/rulesets/`.
   `e2e` comes from the job `e2e-gate`, which waits for `e2e-smoke` and `e2e-full`, always runs (`always()`) and fails unless
   the run the PR needs succeeded. A job whose needs failed is otherwise *skipped*, and GitHub counts a skipped required
   check as passing. A docs-only PR into `main` still runs the whole suite.
+- **Only a pull request reports `e2e` (#944 review B1).** GitHub also creates a check for a skipped job, under the
+  job's name, counts a skipped required check as passing and matches required checks by name. So outside a pull
+  request `e2e-gate` is skipped as `e2e gate (pull requests only)`: a nightly or manual run never leaves an `e2e` on
+  the `develop` head that a promotion PR with the same head would count. `smartCiGating.test.ts` evaluates every job
+  name of every workflow per event and allows a required name only from a run that decides it.
+- **`e2e-release`, required on `main` only (#944 review S2).** Checks belong to a commit: a PR opened into `develop`
+  and retargeted to `main` without a new push keeps its smoke-only `e2e`. Job `e2e-release` reports `e2e-release` only
+  on a ready PR into `main`, green only when every shard of `e2e-full` succeeded (`always()`, like `e2e-gate`); on a
+  draft it is `e2e-release (draft)`, elsewhere `e2e-release gate (ready pull requests into main only)`.
+  **Follow-up:** the live `main` ruleset must be updated from `.github/rulesets/main.json` after this change reaches
+  `main`; until then `main` requires only `e2e`.
+- `develop2main.sh` waits for `e2e` and `e2e-release` in the `pull_request` rows of `gh pr checks --json
+  name,event,bucket` (a nightly row on the same commit does not count), then `--watch`es the other checks.
+- A PR into `main` no longer runs the desktop `@smoke` tests without a database (#898): it runs the whole suite
+  instead. Accepted: every change reaches `main` through a PR into `develop` that ran them; only a hotfix skips that.
 - **Nightly** at 02:00 UTC (03:00 in Brussels in winter) on `develop`. Job `nightly` skips it when the last
   successful nightly run tested the same `develop` commit; when it cannot tell, the suite runs.
 - A push to `develop` or `main` starts no E2E run: each follows a pull request that ran it.

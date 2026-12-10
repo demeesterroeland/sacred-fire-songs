@@ -1,5 +1,6 @@
 # Playwright spec files that run only in the full E2E suite (job e2e-full:
-# nightly, manual and on push to main), never on pull requests.
+# nightly, manual and on ready pull requests into main), never on pull
+# requests into develop.
 # Contract (testing/contracts/vitest/ci/e2eSmokeCoverage.test.ts, #797): every
 # spec file has at least one @smoke test or is listed here, so the PR smoke
 # set never shrinks by accident. Add a file here only on purpose; remove it

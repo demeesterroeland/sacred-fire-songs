@@ -81,8 +81,8 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 1. **Artifact Sync**: run `/sync-artifacts` (writes ONE new file `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md`) and `/update-doc-changelog` for every versioned `docs/**` file you changed (writes a `docs/<area>/changelog.d/<issue>-<slug>.md` fragment, no version number), and commit them on the branch *before* opening the PR. Never edit the generated `master-*.md` files or a `**Version:**` header on a work branch (§7).
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
-3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
-   - **Docs-only PR** (only `docs/**` or Markdown outside the app, database and pipeline folders; not `docs/design/db-schema.sql`, `docs/design/emails/`, `.github/` or `scripts/cicd/`): `db`, `build` and `e2e` report green without starting Supabase, building or running Playwright; the other checks run in full (#934).
+3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`; a PR into `main` also `e2e-release` (#944). `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
+   - **Docs-only PR** (only `docs/**` or Markdown outside the app, database and pipeline folders; not `docs/design/db-schema.sql`, `docs/design/emails/`, `.github/` or `scripts/cicd/`): `db` and `build` report green without starting Supabase or building, and on a PR into `develop` `e2e` reports green without running Playwright; the other checks run in full (#934). A docs-only PR into `main` still runs the whole E2E suite for `e2e` and `e2e-release` (#944).
    - **Draft PR**: fast feedback only. `db`, `build` and `e2e` skip their heavy steps and report as `db (draft)`, `build (draft)` and `e2e (draft)`, so the required checks stay *Expected*. Mark the PR **ready for review** to run them; GitHub never merges a draft.
 4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging; a docs-only merge builds no image, so `:develop` stays on the previous commit, which has the same app (#934).
 
@@ -122,7 +122,7 @@ How long: measured on a laptop with two workers while another mutation run was b
 
 First **release the docs fragments** into `develop` (§7): on a `chore/docs-release-<date>` branch from `origin/develop` run `npm run docs:release`, commit and merge the PR into `develop`. `develop2main.sh` stops with these steps while a `changelog.d/` or `stories.d/` fragment is pending or a logbook master is out of date (`--skip-docs-check` bypasses it).
 
-No manual E2E run is needed (#944): the promotion PR into `main` runs the whole Playwright suite in four shards as its required `e2e` check, and `develop2main.sh` merges only after `e2e` passed. The nightly run (02:00 UTC) also tests `develop` every night it changed.
+No manual E2E run is needed (#944): the promotion PR into `main` runs the whole Playwright suite in four shards as its required `e2e` and `e2e-release` checks, and `develop2main.sh` merges only after both passed on the pull request itself (it ignores the rows of a nightly or manual run on the same commit). The nightly run (02:00 UTC) also tests `develop` every night it changed.
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run
