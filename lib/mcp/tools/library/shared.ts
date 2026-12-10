@@ -9,7 +9,7 @@ import {
 import { fetchSongVersions } from '@/lib/playlists/mutations';
 import { songAuthorNames } from '@/lib/songs/authors';
 import type { McpCaller, McpTokenCaller } from '../../auth';
-import { McpAuthError, toolNotAllowed, toolNotFound } from '../../errors';
+import { McpAuthError, toolForbidden, toolNotFound } from '../../errors';
 import { webLink } from '../../links';
 import { MCP_PAGE_SIZE, paginate } from '../../pagination';
 
@@ -60,7 +60,7 @@ export async function visiblePlaylist(caller: McpTokenCaller, id: string): Promi
 export async function ownPlaylist(caller: McpTokenCaller, id: string): Promise<PlaylistRow> {
   const playlist = await visiblePlaylist(caller, id);
   if (playlist.owner_id !== caller.ownerId) {
-    throw toolNotAllowed('this playlist belongs to another member and is read-only');
+    throw toolForbidden('this playlist belongs to another member and is read-only');
   }
   return playlist;
 }

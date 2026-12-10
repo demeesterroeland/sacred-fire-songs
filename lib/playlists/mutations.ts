@@ -60,14 +60,10 @@ export async function deletePlaylistItems(supabase: SupabaseClient, itemIds: str
   return supabase.from('playlist_items').delete().in('id', itemIds);
 }
 
-/** Gives the items of the playlist the order of `itemIds`. */
+/** Gives the items of the playlist the order of `itemIds`: all at once, or not at all. */
 export async function reorderPlaylistItems(supabase: SupabaseClient, playlistId: string, itemIds: string[]) {
-  const results = await Promise.all(
-    itemIds.map((id, index) =>
-      supabase.from('playlist_items').update({ order_index: index }).eq('id', id).eq('playlist_id', playlistId)
-    )
-  );
-  return { error: results.find((result) => result.error)?.error ?? null };
+  const { error } = await supabase.rpc('fn_reorder_playlist_items', { p_playlist_id: playlistId, p_item_ids: itemIds });
+  return { error };
 }
 
 /** "My Favorites" of the user, who has none yet (`fetchFavoritesPlaylistId` finds an existing one). */

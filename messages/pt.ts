@@ -1558,6 +1558,7 @@ const pt: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Este link não funciona mais. Talvez a sua conta já tenha sido restaurada: tente entrar. Se não funcionar, fale com um administrador.",
   "admin.audit.deletionRequested": "{actor} pediu a exclusão desta conta.",
   "admin.audit.deletionCancelled": "{actor} desfez a exclusão desta conta.",
+  "admin.audit.accessTokenRevoked": "{actor} revogou o token de acesso “{name}”.",
 };
 
 export default pt;

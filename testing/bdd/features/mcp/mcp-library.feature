@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Playlists and favourites over MCP (Story 8.1.7, issue #713)
-# Version: 1.0 | Date: Dec 8, 2026
+# Version: 1.1 | Date: Dec 10, 2026
 #
 # Living Gherkin description of the library tools of /api/mcp (Epic 8.1 #681, Tier 2). Layering:
 #   @seed – the MCP SDK client against the real route handler and the local Supabase API: real token lookup, real
@@ -10,6 +10,7 @@
 # Run: npm run test:bdd:seed
 #
 # Changelog
+#   1.1 – Dec 10, 2026 – #681: a refused change answers "forbidden", the one code for a refusal.
 #   1.0 – Dec 8, 2026 – Initial catalogue for the Story 8.1.7 acceptance criteria.
 
 @mcp @story-8.1.7
@@ -88,7 +89,7 @@ Feature: An AI assistant reads and builds my playlists and favourites
     And another member has the public playlist "Shared" with the songs "Tierra"
     And the songs "Agua" exist
     When the client adds "Agua" to "Shared"
-    Then the tool answers "not allowed: this playlist belongs to another member and is read-only"
+    Then the tool answers "forbidden: this playlist belongs to another member and is read-only"
     And "Shared" still holds "Tierra"
 
     Examples:
@@ -105,7 +106,7 @@ Feature: An AI assistant reads and builds my playlists and favourites
     Then it gets the songs "Agua, Tierra" in that order
     And the answer links to the playlist "Saturday circle"
     When the client removes "Agua" from "Shared"
-    Then the tool answers "not allowed: this playlist belongs to another member and is read-only"
+    Then the tool answers "forbidden: this playlist belongs to another member and is read-only"
     And "Shared" still holds "Agua"
 
   @seed @mcp-library

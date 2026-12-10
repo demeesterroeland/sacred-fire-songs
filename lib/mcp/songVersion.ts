@@ -4,11 +4,11 @@
  * so nothing goes into "recently viewed".
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { songByIdQuery } from '@/lib/songs/songSelect';
 import type { SongTranslation } from '@/lib/songs/translations';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 import { firstVersion, sortVersions } from '@/lib/songs/versionOrder';
 import { toolNotFound } from './errors';
+import { findSong } from './findSong';
 
 export type McpVersionRow = {
   id: string;
@@ -34,22 +34,19 @@ export type McpSongRow = {
 };
 
 /**
- * The song and the asked version, or its first version (as the song page orders them). A hidden song and a missing one
- * give the same "not found"; a version id the song does not have is "not found" too, never another version.
+ * The song and the asked version, or its first version (as the song page orders them). The old id of a linked song
+ * gives the song it was linked into (`id`, with `redirectedFrom`). A hidden song and a missing one give the same
+ * "not found"; a version id the song does not have is "not found" too, never another version.
  */
 export async function readSongVersion(
   supabase: SupabaseClient,
   songId: string,
   versionId?: string
-): Promise<{ song: McpSongRow; version: McpVersionRow }> {
-  const { data, error } = await songByIdQuery(supabase, songId);
-  if (error) throw error;
-  if (!data) throw toolNotFound('song');
-  const song = data as unknown as McpSongRow;
+): Promise<{ id: string; redirectedFrom?: string; song: McpSongRow; version: McpVersionRow }> {
+  const found = await findSong<McpSongRow>(supabase, songId);
+  const { song_versions: versions } = found.song;
   const version =
-    versionId === undefined
-      ? firstVersion(song.song_versions)
-      : sortVersions(song.song_versions).find(({ id }) => id === versionId);
+    versionId === undefined ? firstVersion(versions) : sortVersions(versions).find(({ id }) => id === versionId);
   if (!version) throw toolNotFound('song version');
-  return { song, version };
+  return { ...found, version };
 }

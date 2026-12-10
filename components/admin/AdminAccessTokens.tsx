@@ -19,6 +19,12 @@ function McpSwitch({ switchedOn }: { switchedOn: boolean }) {
   const { t } = useLocale();
   const router = useRouter();
   const [on, setOn] = useState(switchedOn);
+  // A refresh may bring another position (another admin turned the switch); the server's one wins.
+  const [seen, setSeen] = useState(switchedOn);
+  if (seen !== switchedOn) {
+    setSeen(switchedOn);
+    setOn(switchedOn);
+  }
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 

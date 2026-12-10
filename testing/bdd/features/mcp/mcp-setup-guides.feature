@@ -1,5 +1,5 @@
 # Sacred Fire Songs – MCP set-up and self-hosting guides (Story 8.1.10, issue #916)
-# Version: 1.1 | Date: Dec 9, 2026
+# Version: 1.2 | Date: Dec 10, 2026
 #
 # The guides a member and a self-hoster follow (Epic 8.1 #681). The @unit steps in
 # testing/bdd/steps/mcp/mcp-setup-guides.steps.ts read the Markdown files and compare what they promise with the
@@ -9,6 +9,7 @@
 # Run: npm run test:bdd:unit
 #
 # Changelog
+#   1.2 – Dec 10, 2026 – #681: one code for a refused tool answer.
 #   1.1 – Dec 9, 2026 – #712, #713, #915: scope per tool, resources, prompts, transpose roles, admin switch.
 #   1.0 – Dec 9, 2026 – Initial catalogue for the Story 8.1.10 acceptance criteria.
 
@@ -40,6 +41,12 @@ Feature: Guides to set up an AI client and to host MCP
   Scenario: The client guide says who may transpose
     When a member opens the MCP client set-up guide
     Then it says which roles may use transpose and capo with "get_song_version"
+
+  @unit
+  Scenario: The client guide explains a refused tool answer with one code
+    When a member opens the MCP client set-up guide
+    Then its error table explains "forbidden" for the role and for another member's playlist
+    And it names no other code for a refused tool answer
 
   @unit
   Scenario: A self-hoster learns how to switch MCP on

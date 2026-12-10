@@ -1566,6 +1566,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Kay linkqa manañam llamkanchu. Ichapas cuentaykiqa kutichisqaña: yaykuyta munay. Mana atispaykiqa, huk adminwan rimay.",
   "admin.audit.deletionRequested": "{actor} kay cuentata qichunankupaq mañakurqan.",
   "admin.audit.deletionCancelled": "{actor} kay cuentapa qichuyninta kutichirqan.",
+  "admin.audit.accessTokenRevoked": "{actor} “{name}” sutiyuq yaykuna tokenta qichurqan.",
 };
 
 export default qu;

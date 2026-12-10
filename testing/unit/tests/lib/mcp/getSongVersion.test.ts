@@ -87,6 +87,25 @@ describe('get_song_version', () => {
   });
 });
 
+describe('get_song_version with the old id of a linked song', () => {
+  const OLD_ID = '55555555-5555-5555-5555-555555555555';
+  const askOld = (args: Record<string, unknown>, songs: Record<string, unknown> = SONGS) =>
+    callSongTool(songs, 'get_song_version', { id: OLD_ID, ...args }, null, { [OLD_ID]: SONG_ID });
+
+  it.each([
+    ['the first version', {}, ORIGINAL_ID],
+    ['the version that is asked', { versionId: VARIANT_ID }, VARIANT_ID],
+  ])('gives %s of the song it was linked into, as get_song does', async (_name, args, versionId) => {
+    const { isError, text } = await askOld(args);
+    expect(isError, text).toBe(false);
+    expect(JSON.parse(text)).toMatchObject({ id: SONG_ID, redirectedFrom: OLD_ID, versionId });
+  });
+
+  it('answers "not found" when the session cannot see the song it was linked into', async () => {
+    expect(await askOld({}, {})).toEqual({ isError: true, text: 'not found: song' });
+  });
+});
+
 /** A song with every notation the formats have to deal with. */
 const FULL = `{title: Agua de estrellas}
 {key: G}

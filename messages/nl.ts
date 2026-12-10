@@ -1558,6 +1558,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Deze link werkt niet meer. Misschien is je account al hersteld: probeer in te loggen. Lukt dat niet, neem dan contact op met een beheerder.",
   "admin.audit.deletionRequested": "{actor} heeft gevraagd dit account te verwijderen.",
   "admin.audit.deletionCancelled": "{actor} heeft de verwijdering van dit account ongedaan gemaakt.",
+  "admin.audit.accessTokenRevoked": "{actor} heeft het toegangstoken “{name}” ingetrokken.",
 };
 
 export default nl;

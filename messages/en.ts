@@ -1557,6 +1557,7 @@ const en = {
   "auth.keepAccount.linkRefused": "This link no longer works. Maybe your account is already back: try to sign in. If that does not work, contact an admin.",
   "admin.audit.deletionRequested": "{actor} asked to delete this account.",
   "admin.audit.deletionCancelled": "{actor} undid the deletion of this account.",
+  "admin.audit.accessTokenRevoked": "{actor} revoked the access token “{name}”.",
 } as const;
 
 export default en;
