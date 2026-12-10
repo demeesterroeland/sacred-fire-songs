@@ -248,6 +248,8 @@ The checks a PR must pass are listed in `.github/rulesets/`.
   and retargeted to `main` without a new push keeps its smoke-only `e2e`. Job `e2e-release` reports `e2e-release` only
   on a ready PR into `main`, green only when every shard of `e2e-full` succeeded (`always()`, like `e2e-gate`); on a
   draft it is `e2e-release (draft)`, elsewhere `e2e-release gate (ready pull requests into main only)`.
+  GitHub does not evaluate the name of a job its `if` skips: such a check shows the expression text instead (seen on
+  #945), which is never a required name either; `smartCiGating.test.ts` checks both forms.
   **Follow-up:** the live `main` ruleset must be updated from `.github/rulesets/main.json` after this change reaches
   `main`; until then `main` requires only `e2e`.
 - `develop2main.sh` waits for `e2e` and `e2e-release` in the `pull_request` rows of `gh pr checks --json
