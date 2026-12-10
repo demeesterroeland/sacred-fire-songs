@@ -35,7 +35,7 @@ This guide covers the **Git side** of the process (branches, commits, PRs, relea
 
 | Branch | Role & Purpose | Status |
 |---|---|---|
-| **`main`** | **Production & releases.** Always builds, always deployable. **Nobody commits here directly** (humans or AI agents). Code lands only via the promotion PR `develop` → `main` (**merge commit**), `hotfix/*` PRs and the Release Please PR. Protected by the *Main Branch Protected* ruleset (`.github/rulesets/main.json`): PR required (merge commit or squash, no rebase), resolved review threads, required checks `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`, no force-push, no deletion, no bypass. Release tags (`v1.6.0`, `v1.7.0`, …) are cut from `main` by Release Please. | 🟢 Stable |
+| **`main`** | **Production & releases.** Always builds, always deployable. **Nobody commits here directly** (humans or AI agents). Code lands only via the promotion PR `develop` → `main` (**merge commit**), `hotfix/*` PRs and the Release Please PR. Protected by the *Main Branch Protected* ruleset (`.github/rulesets/main.json`): PR required (merge commit or squash, no rebase), resolved review threads, required checks `lint`, `typecheck`, `unit`, `contracts`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`, no force-push, no deletion, no bypass. Release tags (`v1.6.0`, `v1.7.0`, …) are cut from `main` by Release Please. | 🟢 Stable |
 | **`develop`** | **Integration.** Every push publishes `sacred-fire-songs-app:develop` / `-migrator:develop` (+ short SHA) to GHCR; where and how those images are deployed is up to each self-hoster and not part of this repo. Default branch. Every work branch starts from `origin/develop` and lands here via a **squash-merged** PR (merge commits only for the `main` → `develop` back-merge). Protected by the *Develop Branch Protected* ruleset (`.github/rulesets/develop.json`, same required checks as `main`). | 🟡 Integration |
 | **`feat/<issue>-<desc>`** | New user-facing functionality (e.g. `feat/257-admin-users`). Triggers a **minor** version bump. | 🔵 Working |
 | **`fix/<issue>-<desc>`** | Bug fix (e.g. `fix/242-audio-recording-pop`). Triggers a **patch** version bump. | 🔵 Working |
@@ -174,7 +174,7 @@ Pushes the branch, triggers the `docker.yml` build of `ghcr.io/demeesterroeland/
    ```
 
    `--fill-first` takes the title from the first commit (the one created by `start-issue.sh`). Double-check that the title is a valid Conventional Commit and that the body contains `Closes #<issue>`.
-3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
+3. Opening the PR triggers the required checks: `ci.yml` (`lint`, `typecheck`, `unit`, `contracts`, `bdd`, `db`, `build`, `pipeline`, `isolation`), `pr-lint.yml` (`pr-policy`) and `e2e.yml` (`e2e`). The k6 performance tests (`performance.yml`) only run when the PR gets the `perf-test` label.
 
    **`pr-policy`** fails when the title is not a Conventional Commit (`<type>(<scope>): <description>`, type one of `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `build`, `ci`, `style`, `revert`) or when the branches break the Gitflow rules:
 
@@ -260,7 +260,7 @@ Never create version tags or edit `CHANGELOG.md` by hand; Release Please owns bo
 
 ## 6. Pre-Merge Checklist
 
-- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass. They cover the required `ci.yml` checks `lint`, `typecheck`, `unit`, `bdd` and `build`; CI also requires `db`, `pipeline` and `isolation`.
+- [ ] **Tests green locally**: `npm test`, `npm run test:bdd:unit`, `npm run lint`, `npm run typecheck` and `npm run build` pass. They cover the required `ci.yml` checks `lint`, `typecheck`, `unit`, `contracts`, `bdd` and `build`; CI also requires `db`, `pipeline` and `isolation`.
 - [ ] **Database**: `docs/design/db-schema.sql` is regenerated (`npm run db:schema`) with every new migration; the `db` job fails on any difference.
 - [ ] **Docs in sync**: acceptance criteria in `docs/logbook/epic&user stories.md` verified; `application-analysis&design.md` updated; touched docs have a bumped version + changelog entry.
 - [ ] **Logbook committed**: `/sync-artifacts` ran and `docs/logbook/` changes are committed on the branch.
