@@ -106,7 +106,7 @@ Then('it triggers on {string} type {string}', function (this: SongBddWorld, even
   assert.ok(triggerTypes(wf, event).includes(type), `${wf.file} ${event} trigger lacks type ${type}`);
 });
 
-Then('both have a {string} trigger', function (this: SongBddWorld, event: string) {
+Then('it has a {string} trigger', function (this: SongBddWorld, event: string) {
   for (const wf of ci(this).workflows) {
     assert.ok(hasTrigger(wf, event), `${wf.file} has no ${event} trigger`);
   }
