@@ -13,8 +13,10 @@ Feature: Full Playwright suite in CI
   @story-10.1.14 @ci-contract
   Scenario: The full suite runs without hosted secrets
     Given the workflow "e2e.yml"
-    Then a job runs "playwright test" without "--grep @smoke" on schedule, on workflow_dispatch and on push to main
+    Then a job runs "playwright test" without "--grep @smoke" on schedule and on workflow_dispatch
     And a push to "develop" starts no run of this workflow
+    # #944: the pull request into main already ran the whole suite on the same tree.
+    And a push to "main" starts no run of this workflow
     And that job starts a local Supabase stack and reads no deployment or hosted-database secret
 
   @story-10.1.14 @ci-contract

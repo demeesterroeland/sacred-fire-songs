@@ -47,14 +47,13 @@ function fullJobs(wf: Workflow): string[] {
 }
 
 Then(
-  'a job runs {string} without {string} on schedule, on workflow_dispatch and on push to main',
+  'a job runs {string} without {string} on schedule and on workflow_dispatch',
   function (this: SongBddWorld, cmd: string, filter: string) {
     const s = e2e(this);
     const { wf } = s;
     for (const event of ['schedule', 'workflow_dispatch']) {
       assert.ok(Object.prototype.hasOwnProperty.call(wf.on, event), `${wf.file} has no ${event} trigger`);
     }
-    assert.ok(triggersOnBranch(wf, 'push', 'main'), `${wf.file} does not run on push to main`);
     const [job] = fullJobs(wf);
     assert.ok(job, `${wf.file} has no non-PR job running "${cmd}" without a grep filter`);
     assert.ok(!playwrightRun(wf.jobs[job]).includes(filter), `${job} still filters with "${filter}"`);
