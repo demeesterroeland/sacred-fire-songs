@@ -26,16 +26,25 @@ setup() {
 #!/usr/bin/env bash
 echo "$*" >> "$GH_LOG"
 case "$1 $2" in
-  "pr list")   echo "" ;;
+  "pr list")   if [[ "$*" == *--search* ]]; then echo "${RP_PR:-}"; else echo ""; fi ;;
   "pr create") echo "https://github.com/owner/repo/pull/42" ;;
   "pr view")   echo "42" ;;
   "pr checks")
-    # --json: the bucket of the e2e check (gh applies the --jq filter). Not reported for the first
-    # $E2E_PENDING_POLLS calls, then $E2E_BUCKET (default pass).
+    # --watch: exits $WATCH_EXIT (default 0). --json: rows like `gh pr checks --json name,event,bucket` (one row per
+    # check and event), filtered with the script's --jq by the real jq. $CHECK_ROWS_BEFORE (default: none) for the
+    # first $E2E_PENDING_POLLS calls, then $CHECK_ROWS (default: e2e and e2e-release passed on the pull request).
+    if [[ "$*" == *--watch* ]]; then exit "${WATCH_EXIT:-0}"; fi
     if [[ "$*" == *--json* ]]; then
       n=$(( $(cat "$GH_LOG.polls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$GH_LOG.polls"
-      [ "$n" -gt "${E2E_PENDING_POLLS:-0}" ] && echo "${E2E_BUCKET:-pass}"
+      rows='[{"name":"e2e","event":"pull_request","bucket":"pass"},{"name":"e2e-release","event":"pull_request","bucket":"pass"}]'
+      [ "$n" -le "${E2E_PENDING_POLLS:-0}" ] && rows="${CHECK_ROWS_BEFORE:-[]}" || rows="${CHECK_ROWS:-$rows}"
+      # The Release Please PR (#43) may have rows of its own.
+      [[ "$3" == 43 && -n "${CHECK_ROWS_RP:-}" ]] && rows="$CHECK_ROWS_RP"
+      jq_filter=""; prev=""
+      for a in "$@"; do [ "$prev" = "--jq" ] && jq_filter="$a"; prev="$a"; done
+      printf '%s' "$rows" | jq -r "${jq_filter:-.}"
     fi ;;
+  "release view") echo "" ;;
 esac
 exit 0
 STUB
@@ -76,17 +85,34 @@ add_develop_commit() {
   ! grep -qE -- "--squash|--admin|--delete-branch|--auto" "$GH_LOG"
 }
 
-# #944: the required check e2e comes from a job that waits for the shards of the whole suite, so GitHub lists it
-# only once they finish and `gh pr checks --watch` can return before it has reported.
-@test "merges the promotion PR only after the required e2e check passed" {
+# #944: the required checks e2e and e2e-release come from jobs that wait for the shards of the whole suite, so GitHub
+# lists them only once they finish, and `gh pr checks --watch` can return before any check of the pull request has
+# registered. `gh pr checks --json` returns one row per check and event: only the pull_request rows count (review S1).
+row() { printf '{"name":"%s","event":"%s","bucket":"%s"}' "$1" "$2" "$3"; }
+
+@test "merges the promotion PR only after the required checks e2e and e2e-release passed on the pull request" {
   add_develop_commit a
   run bash "$SCRIPT" --yes --skip-release
   [ "$status" -eq 0 ]
-  grep -q -- "pr checks 42 --json name,bucket" "$GH_LOG"
+  grep -q -- "pr checks 42 --json name,event,bucket" "$GH_LOG"
   [ "$(grep -n -- "pr checks 42 --json" "$GH_LOG" | head -1 | cut -d: -f1)" -lt "$(grep -n -- "pr merge 42" "$GH_LOG" | cut -d: -f1)" ]
 }
 
-@test "waits for an e2e check that has not reported yet" {
+@test "waits for the required checks before --watch, so --watch sees the checks of the pull request" {
+  add_develop_commit a
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  [ "$(grep -n -- "pr checks 42 --json" "$GH_LOG" | head -1 | cut -d: -f1)" -lt "$(grep -n -- "pr checks 42 --watch" "$GH_LOG" | cut -d: -f1)" ]
+}
+
+@test "halts the promotion when another check failed (--watch)" {
+  add_develop_commit a
+  WATCH_EXIT=1 run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  ! grep -q -- "pr merge" "$GH_LOG"
+}
+
+@test "waits for required checks that have not reported yet" {
   add_develop_commit a
   E2E_PENDING_POLLS=2 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
   [ "$status" -eq 0 ]
@@ -94,19 +120,68 @@ add_develop_commit() {
   grep -q -- "pr merge 42 --merge" "$GH_LOG"
 }
 
-@test "halts the promotion when the required e2e check failed" {
+@test "ignores a stale skipped e2e of a schedule run while the pull request's e2e is pending" {
   add_develop_commit a
-  E2E_BUCKET=fail run bash "$SCRIPT" --yes --skip-release
+  CHECK_ROWS_BEFORE="[$(row e2e schedule skipping),$(row e2e pull_request pending),$(row e2e-release pull_request pending)]" \
+  CHECK_ROWS="[$(row e2e schedule skipping),$(row e2e pull_request pass),$(row e2e-release pull_request pass)]" \
+  E2E_PENDING_POLLS=2 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  [ "$(grep -c -- "pr checks 42 --json" "$GH_LOG")" -eq 3 ]
+  grep -q -- "pr merge 42 --merge" "$GH_LOG"
+}
+
+@test "merges when a later nightly row follows the passed checks of the pull request" {
+  add_develop_commit a
+  CHECK_ROWS="[$(row e2e pull_request pass),$(row e2e-release pull_request pass),$(row e2e schedule skipping),$(row e2e-release schedule skipping)]" \
+  run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 0 ]
+  grep -q -- "pr merge 42 --merge" "$GH_LOG"
+}
+
+@test "never counts a passed check of another event" {
+  add_develop_commit a
+  CHECK_ROWS="[$(row e2e push pass),$(row e2e-release workflow_dispatch pass)]" \
+  E2E_POLLS=3 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
   [ "$status" -eq 1 ]
-  [[ "$output" == *"e2e"* ]]
   ! grep -q -- "pr merge" "$GH_LOG"
 }
 
-@test "halts the promotion when the required e2e check never reports" {
+@test "waits for e2e-release too: e2e alone is not enough" {
   add_develop_commit a
-  E2E_PENDING_POLLS=1000 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
+  CHECK_ROWS="[$(row e2e pull_request pass)]" E2E_POLLS=3 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
   [ "$status" -eq 1 ]
+  [[ "$output" == *"e2e-release"* ]]
   ! grep -q -- "pr merge" "$GH_LOG"
+}
+
+@test "halts the promotion when a required check failed" {
+  add_develop_commit a
+  CHECK_ROWS="[$(row e2e pull_request pass),$(row e2e-release pull_request fail)]" run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"e2e-release"* ]]
+  ! grep -q -- "pr merge" "$GH_LOG"
+}
+
+@test "halts the promotion when the required checks never report" {
+  add_develop_commit a
+  E2E_PENDING_POLLS=1000 E2E_POLLS=5 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes --skip-release
+  [ "$status" -eq 1 ]
+  [ "$(grep -c -- "pr checks 42 --json" "$GH_LOG")" -eq 5 ]
+  ! grep -q -- "pr merge" "$GH_LOG"
+}
+
+@test "waits by default at least as long as the whole suite may take (shards, gate jobs)" {
+  # timeout-minutes in e2e.yml: e2e-full 45, e2e-gate 5, e2e-release 5; plus runner queueing.
+  grep -qE 'E2E_WAIT_MINUTES="\$\{E2E_WAIT_MINUTES:-(9[0-9]|[1-9][0-9]{2,})\}"' "$SCRIPT"
+}
+
+@test "the Release Please PR into main also waits for e2e and e2e-release" {
+  add_develop_commit a
+  RP_PR=43 CHECK_ROWS_RP="[$(row e2e pull_request pass)]" E2E_POLLS=2 E2E_POLL_SECONDS=0 run bash "$SCRIPT" --yes
+  [ "$status" -eq 1 ]
+  grep -q -- "pr merge 42 --merge" "$GH_LOG"
+  grep -q -- "pr checks 43 --json name,event,bucket" "$GH_LOG"
+  ! grep -q -- "pr merge 43" "$GH_LOG"
 }
 
 @test "--dry-run calls no gh command and prints the explicit release images" {
