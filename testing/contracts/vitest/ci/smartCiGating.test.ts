@@ -1,0 +1,239 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CHANGED_SCOPE_RUN, loadWorkflow, REPO_ROOT, WORKFLOW_DIR, type Workflow, type WorkflowJob, type WorkflowStep } from '../../../support/workflowContract';
+
+/**
+ * Smart CI gating (Chore 12.1.3, #934): docs-only and draft pull requests skip the heavy steps of
+ * db, build and e2e, and docs-only develop pushes skip the image build.
+ *
+ * A required check must always report: never workflow-level `paths-ignore` (the check would stay
+ * Pending) and never a job-level `if` that skips a required job (GitHub counts a skipped job as
+ * passing). The job always runs; its first steps ask scripts/cicd/lib/changedScope.mjs, and every
+ * later step is guarded by its output.
+ */
+const GUARD = "steps.scope.outputs.heavy != 'false'";
+
+type Job = WorkflowJob & { name?: string };
+
+/** The only conditions a step after the classifier may have: GUARD, alone or after a status check. */
+const ALLOWED_IFS = [
+  GUARD,
+  `always() && ${GUARD}`,
+  `failure() && steps.supabase.outcome == 'failure' && ${GUARD}`,
+  `\${{ !cancelled() && ${GUARD} }}`,
+  `\${{ !cancelled() && steps.seed.outcome == 'success' && ${GUARD} }}`,
+  `${GUARD} && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v'))`,
+];
+
+const steps = (job: WorkflowJob | undefined): WorkflowStep[] => job?.steps ?? [];
+const scopeIndex = (job: WorkflowJob | undefined) => steps(job).findIndex((s) => s.id === 'scope');
+const scopeStep = (job: WorkflowJob | undefined) => steps(job)[scopeIndex(job)];
+const after = (job: WorkflowJob | undefined) => steps(job).slice(scopeIndex(job) + 1);
+const before = (job: WorkflowJob | undefined) => steps(job).slice(0, Math.max(scopeIndex(job), 0));
+const label = (s: WorkflowStep) => s.name ?? s.uses ?? s.run ?? 'step';
+
+/** Shared contract of a gated job: classifier first, every later step guarded. */
+function expectGated(wf: Workflow, jobId: string, skipOn: string, heavy: RegExp[]) {
+  const job = wf.jobs[jobId] as Job | undefined;
+  expect(job, `${wf.file} ${jobId}`).toHaveProperty('steps');
+  expect(scopeIndex(job), `${jobId} has a step with id "scope"`).toBeGreaterThan(-1);
+
+  const scope = scopeStep(job);
+  // The base copy of the classifier, never the one the change brings (review S1).
+  expect(scope?.run).toBe(CHANGED_SCOPE_RUN);
+  expect(scope?.if, 'the classifier itself always runs').toBeUndefined();
+  expect(scope?.env).toMatchObject({ EVENT_NAME: '${{ github.event_name }}', SCOPE_SKIP_ON: skipOn });
+
+  // The classifier needs the parents of the checked-out commit.
+  const checkout = before(job).find((s) => s.uses?.startsWith('actions/checkout@'));
+  expect(checkout?.with?.['fetch-depth'], `${jobId} checkout fetch-depth`).toBe(2);
+
+  // Nothing heavy and no npm cache before the classifier (an unused npm cache would be saved empty).
+  for (const s of before(job)) {
+    for (const pattern of heavy) expect(s.run ?? '', label(s)).not.toMatch(pattern);
+    if (s.uses?.startsWith('actions/setup-node@')) expect(s.with?.cache, label(s)).toBeUndefined();
+  }
+  // Exact conditions (review S2): a guard that only contains GUARD would accept `GUARD && false`.
+  for (const s of after(job)) expect(ALLOWED_IFS, `${jobId}: "${label(s)}" has the condition ${s.if}`).toContain(s.if);
+
+  // A skipped or failed need, or an allowed failure, would let the required check pass without its run (review S2).
+  expect(job?.needs, `${jobId} needs`).toBeUndefined();
+  expect((job as Record<string, unknown>)['continue-on-error'], `${jobId} continue-on-error`).toBeUndefined();
+  for (const s of steps(job)) expect(s['continue-on-error'], `${jobId}: "${label(s)}" continue-on-error`).toBeUndefined();
+
+  const later = after(job).map((s) => s.run ?? '').join('\n');
+  for (const pattern of heavy) expect(later).toMatch(pattern);
+}
+
+describe('ci.yml: db and build skip their heavy steps on a docs-only pull request', () => {
+  const wf = loadWorkflow('ci.yml');
+
+  it.each([
+    ['db', [/npm ci/, /supabase start/, /npm run test:db/, /npm run test:bdd:seed/, /db:schema -- --check/]],
+    ['build', [/npm ci/, /npm run build/]],
+  ] as const)('%s asks the classifier first and guards every later step', (jobId, heavy) => {
+    expectGated(wf, jobId, 'pull_request', [...heavy]);
+  });
+
+  it.each(['db', 'build'])('%s has no job-level condition (a skipped required job would count as passing)', (jobId) => {
+    expect(wf.jobs[jobId]?.if).toBeUndefined();
+  });
+
+  it('passes the head of the pull request to the classifier', () => {
+    for (const jobId of ['db', 'build']) {
+      expect(scopeStep(wf.jobs[jobId])?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+    }
+  });
+
+  it.each(['lint', 'typecheck', 'unit', 'bdd', 'pipeline', 'isolation'])(
+    '%s always runs in full (docs contract tests, lint, pipeline and isolation still run on docs PRs)',
+    (jobId) => {
+      expect(JSON.stringify(wf.jobs[jobId] ?? {})).not.toContain('steps.scope');
+    },
+  );
+
+  it('has no paths filter on any trigger (a required check would stay Pending)', () => {
+    expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
+  });
+});
+
+describe('e2e.yml: the e2e check skips Playwright on a docs-only pull request', () => {
+  const wf = loadWorkflow('e2e.yml');
+
+  it('e2e asks the classifier first and guards every later step', () => {
+    expectGated(wf, 'e2e', 'pull_request', [/npm ci/, /supabase start/, /playwright install/, /npx playwright test --grep @smoke/]);
+    expect(scopeStep(wf.jobs.e2e)?.env?.PR_HEAD_SHA).toBe('${{ github.event.pull_request.head.sha }}');
+  });
+
+  it('keeps the e2e job condition to pull requests only (it always runs on one)', () => {
+    expect(wf.jobs.e2e?.if).toBe("github.event_name == 'pull_request'");
+  });
+
+  it('never gates the full suite (schedule, dispatch, push to main)', () => {
+    for (const jobId of ['e2e-full', 'merge-reports']) expect(JSON.stringify(wf.jobs[jobId] ?? {})).not.toContain('steps.scope');
+  });
+
+  it('has no paths filter on any trigger', () => {
+    expect(wf.raw).not.toMatch(/paths(-ignore)?:/);
+  });
+});
+
+describe('docker.yml: a docs-only merge into develop builds no image', () => {
+  const wf = loadWorkflow('docker.yml');
+  const SKIP_ON_DEVELOP_PUSH = "${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}";
+
+  it('asks the classifier first; only a push to develop may skip, everything else builds', () => {
+    expectGated(wf, 'build', SKIP_ON_DEVELOP_PUSH, []);
+    expect(scopeStep(wf.jobs.build)?.env?.PUSH_BEFORE).toBe('${{ github.event.before }}');
+  });
+
+  it('logs in, builds and pushes only after the classifier', () => {
+    const uses = after(wf.jobs.build).map((s) => s.uses ?? '');
+    expect(uses.filter((u) => u.startsWith('docker/build-push-action@'))).toHaveLength(2);
+    expect(uses.some((u) => u.startsWith('docker/login-action@'))).toBe(true);
+    expect(before(wf.jobs.build).some((s) => s.uses?.startsWith('docker/'))).toBe(false);
+  });
+});
+
+// A newer develop push cancels an older image build (docker.yml concurrency). When the newer push is
+// docs-only it must not skip, or :develop would stay on the commit before the cancelled code change.
+describe('docker.yml: a docs-only develop push skips only when the previous commit got its image', () => {
+  const wf = loadWorkflow('docker.yml');
+  const job = wf.jobs.build as Job & { permissions?: Record<string, string> };
+  const previous = before(job).find((s) => s.id === 'previous');
+
+  it('asks GitHub whether the image run of the previous develop commit succeeded', () => {
+    expect(previous?.id, 'a step with id "previous" before the classifier').toBe('previous');
+    expect(previous?.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/develop'");
+    expect(previous?.env).toMatchObject({ BEFORE: '${{ github.event.before }}', GH_TOKEN: '${{ github.token }}' });
+    expect(previous?.run).toContain('actions/workflows/docker.yml/runs?head_sha=$BEFORE&status=success');
+    expect(job.permissions).toMatchObject({ actions: 'read' });
+  });
+
+  it('lets the classifier skip only when it did (any doubt builds)', () => {
+    expect(scopeStep(job)?.env?.SCOPE_SKIP_ON).toBe("${{ steps.previous.outputs.built == 'true' && 'push' || 'none' }}");
+  });
+});
+
+/**
+ * Draft pull requests (#934). A draft skips the heavy steps of db, build and e2e, and those jobs then
+ * report under another check name ("db (draft)"), so the required check "db" is not satisfied by a
+ * draft run. Marking the pull request ready for review starts a full run under the required names.
+ * GitHub never merges a draft, and the required checks stay "Expected" until a full run on that head
+ * reports them: no draft run can ever stand in for db, build or e2e.
+ */
+const DRAFT_EXPR = "github.event.pull_request.draft == true";
+const draftName = (jobId: string) => `\${{ ${DRAFT_EXPR} && '${jobId} (draft)' || '${jobId}' }}`;
+
+describe.each([
+  ['ci.yml', ['db', 'build']],
+  ['e2e.yml', ['e2e']],
+] as const)('%s: draft pull requests', (file, jobIds) => {
+  const wf = loadWorkflow(file);
+
+  it('runs again when a draft is marked ready for review (and on opened, synchronize, reopened)', () => {
+    const pr = wf.on.pull_request as { types?: string[] } | null;
+    expect([...(pr?.types ?? [])].sort()).toEqual(['opened', 'ready_for_review', 'reopened', 'synchronize']);
+  });
+
+  it.each([...jobIds])('%s reports under another name than its required check while the pull request is a draft', (jobId) => {
+    const job = wf.jobs[jobId] as Job;
+    expect(job.name).toBe(draftName(jobId));
+  });
+
+  it.each([...jobIds])('%s tells the classifier whether the pull request is a draft, from the same field', (jobId) => {
+    expect(scopeStep(wf.jobs[jobId])?.env?.PR_DRAFT).toBe('${{ github.event.pull_request.draft }}');
+  });
+
+  it('cancels an older run of the same pull request, so a draft run never outlives the ready run', () => {
+    const doc = wf.raw;
+    expect(doc).toMatch(/cancel-in-progress: (true|\$\{\{ github\.event_name == 'pull_request' \}\})/);
+  });
+});
+
+describe('draft names never touch the other required checks', () => {
+  it.each([
+    ['ci.yml', ['lint', 'typecheck', 'unit', 'bdd', 'pipeline', 'isolation']],
+    ['pr-lint.yml', ['pr-policy']],
+  ] as const)('%s keeps the job ids as check names', (file, jobIds) => {
+    const wf = loadWorkflow(file);
+    for (const jobId of jobIds) expect((wf.jobs[jobId] as Job).name, jobId).toBeUndefined();
+  });
+});
+
+/**
+ * Review finding S3 (#934): a check is matched by name only. A job in another workflow that reports a
+ * required check name (docker.yml's job "build", green and empty on a docs-only develop push) sits next
+ * to the real one and can satisfy it. Only ci.yml, e2e.yml and pr-lint.yml may report a required name.
+ */
+describe('only the gate workflows report a required check name', () => {
+  const rulesetDir = path.join(REPO_ROOT, '.github/rulesets');
+  const required = new Set(
+    readdirSync(rulesetDir)
+      .filter((f) => f.endsWith('.json'))
+      .flatMap((f) => {
+        const ruleset = JSON.parse(readFileSync(path.join(rulesetDir, f), 'utf8')) as {
+          rules?: { type: string; parameters?: { required_status_checks?: { context: string }[] } }[];
+        };
+        return (ruleset.rules ?? []).flatMap((r) => r.parameters?.required_status_checks?.map((c) => c.context) ?? []);
+      }),
+  );
+  const others = readdirSync(WORKFLOW_DIR).filter((f) => /\.ya?ml$/.test(f) && !['ci.yml', 'e2e.yml', 'pr-lint.yml'].includes(f));
+
+  it('reads the required checks from the rulesets', () => {
+    expect([...required]).toEqual(expect.arrayContaining(['db', 'build', 'e2e', 'pr-policy']));
+  });
+
+  it.each(others)('%s reports no required check name', (file) => {
+    const wf = loadWorkflow(file);
+    for (const [jobId, job] of Object.entries(wf.jobs)) {
+      const checkName = (job as Job).name ?? jobId;
+      expect(required.has(checkName), `${file} job ${jobId} reports the required check "${checkName}"`).toBe(false);
+    }
+  });
+
+  it('names the docker.yml image job "image"', () => {
+    expect((loadWorkflow('docker.yml').jobs.build as Job).name).toBe('image');
+  });
+});

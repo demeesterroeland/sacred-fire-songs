@@ -43,7 +43,8 @@ describe('CI pending-scenario ratchet', () => {
     expect(ratchet, `ratchet step for ${profile} in job ${job}`).toHaveProperty('step');
     expect(ratchet!.index).toBeGreaterThan(index);
     expect(ratchet!.step['continue-on-error']).toBeUndefined();
-    expect(ratchet!.step.if).toBeUndefined();
+    // #934: the db job may skip it on a docs-only or draft pull request, with all its other heavy steps.
+    expect([undefined, "steps.scope.outputs.heavy != 'false'"]).toContain(ratchet!.step.if);
   });
 
   it.each(ratcheted)('$profile has an empty committed baseline entry', ({ profile }) => {
@@ -64,6 +65,7 @@ describe('CI keeps the reports the ratchet read', () => {
     );
 
     expect(upload, 'upload step in job db').toHaveProperty('step');
-    expect(upload!.step.if).toBe('always()');
+    // #934: not when the job skipped its heavy steps (docs-only or draft pull request): there is no report.
+    expect(upload!.step.if).toMatch(/^always\(\)( && steps\.scope\.outputs\.heavy != 'false')?$/);
   });
 });

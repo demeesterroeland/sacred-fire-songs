@@ -198,3 +198,22 @@ export function npmScriptRuns(scriptName: string, target: string): boolean {
   }
   return false;
 }
+
+/**
+ * The `run:` of every "Classify the change" step (smart CI gating, #934). It runs the classifier of the
+ * base commit (the first parent of the checked-out commit), never the copy the change itself brings, so
+ * a pull request cannot classify itself as documentation. On a pull request it first checks that the
+ * checkout is the merge commit of that pull request. No copy at the base, or any doubt, gives no
+ * output: every heavy step then runs.
+ */
+export const CHANGED_SCOPE_RUN = [
+  '# The classifier of the base commit, never the copy this change brings (#934). On a pull request HEAD must be',
+  '# its merge commit: first parent the base, second parent the head. No copy at the base or any doubt gives no',
+  '# output, and every heavy step then runs.',
+  'if [ "$EVENT_NAME" != pull_request ] || { [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse -q --verify \'HEAD^2\' || true)" = "$PR_HEAD_SHA" ]; }; then',
+  '  if git show \'HEAD^1:scripts/cicd/lib/changedScope.mjs\' > "$RUNNER_TEMP/changedScope.mjs"; then',
+  '    node "$RUNNER_TEMP/changedScope.mjs" || echo \'::warning::The change classifier failed: every heavy step runs.\'',
+  '  fi',
+  'fi',
+  '',
+].join('\n');
