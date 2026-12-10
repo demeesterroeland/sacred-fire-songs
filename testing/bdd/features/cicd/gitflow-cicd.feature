@@ -7,7 +7,7 @@
 #   @story-5.1.x   maps the scenario to its user story
 #   @ci-contract   automatable by parsing .github/workflows/*.yml or scripts (Cucumber profile "ci")
 #   @script        automatable with bats-core against scripts/*/*.sh
-#   @deferred      blocked on another story; excluded from the strict "ci-gate" profile
+#   @deferred      blocked on another story; excluded from the "ci" and "ci-gate" profiles
 #   @manual        verified on a sandbox branch / real GitHub run; record run URL in master-walkthrough.md
 #
 # Status: written test-first (Phase 0). Every scenario is expected to FAIL until its story is implemented.
@@ -69,7 +69,9 @@ Feature: Gitflow branching and CI/CD pipeline
     Given the workflow "e2e.yml"
     Then it starts a local Supabase stack and reads no secrets
 
-  @story-5.1.2 @ci-contract
+  # Deferred on #699 (build once, promote): #933 removed the polling step, and no
+  # image build is gated on ci.yml yet (#941).
+  @story-5.1.2 @ci-contract @deferred
   Scenario: Docker build waits for CI by dependency, not by polling
     Given the workflow "docker.yml"
     Then it does not contain "sleep" followed by "gh run watch"
@@ -264,10 +266,16 @@ Feature: Gitflow branching and CI/CD pipeline
 
   # ── Story 5.1.11: test pyramid schedule ───────────────────────────────────
   @story-5.1.11 @ci-contract
-  # The nightly E2E run uses a local Supabase stack (#797); the k6 target stays in #296.
-  Scenario: Nightly full suite and performance run on a schedule
-    Given the workflows "e2e.yml" and "performance.yml"
-    Then both have a "schedule" trigger
+  # The nightly E2E run uses a local Supabase stack (#797).
+  Scenario: Nightly full suite runs on a schedule
+    Given the workflow "e2e.yml"
+    Then it has a "schedule" trigger
+
+  # Deferred on #296: k6 needs a deployed target, so performance.yml has no schedule yet (#941).
+  @story-5.1.11 @ci-contract @deferred
+  Scenario: Nightly performance run on a schedule
+    Given the workflow "performance.yml"
+    Then it has a "schedule" trigger
 
   @story-5.1.11 @manual
   Scenario: A nightly failure is visible

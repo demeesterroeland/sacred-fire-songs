@@ -85,7 +85,7 @@
       "testing/bdd/support/**/*.ts",
       "testing/bdd/steps/**/*.ts"
     ],
-    "tags": "@ci-contract",
+    "tags": "@ci-contract and not @deferred",
     "format": [
       "summary",
       "junit:reports/cucumber/ci.xml",
