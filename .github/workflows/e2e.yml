@@ -2,12 +2,14 @@ name: E2E (Playwright)
 
 # Every run uses an isolated local Supabase stack (`supabase start` +
 # `supabase db reset`); no job reads a secret or targets a hosted database.
-# - Required check `e2e` (job `e2e`, #944): one gate job on every pull request
+# - Required check `e2e` (job `e2e-gate`, #944): one gate job on every pull request
 #   that fails unless the run this pull request needs succeeded:
 #   - into develop: the fast `@smoke` subset (job `e2e-smoke`); a docs-only or
 #     draft pull request skips its heavy steps (scripts/cicd/lib/changedScope.mjs, #934);
 #   - into main (promotion, hotfix, Release Please): the whole suite (job `e2e-full`).
-#   A draft reports `e2e (draft)`, never the required name.
+#   A draft reports `e2e (draft)`, never the required name. Outside a pull request the job is skipped and reports
+#   `e2e gate (pull requests only)`: GitHub creates a check run for a skipped job too, counts a skipped required check
+#   as passing and matches it by name, so a schedule or manual run must never report `e2e` (#944 review B1).
 # - The whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
 #   with one merged HTML report (job `merge-reports`, #797): on a ready pull
 #   request into main, by hand, and nightly unless develop did not change since
@@ -42,9 +44,10 @@ jobs:
   # skipped required check as passing. So this job always runs on a pull request, and its one step, which always runs
   # too, fails unless the run the pull request needs succeeded: every shard of the whole suite into main, the smoke run
   # into develop. A skipped, cancelled or failed run, or any other base branch, fails the check.
-  e2e:
+  e2e-gate:
     # On a draft pull request this check is "e2e (draft)", not the required "e2e": a draft run never satisfies it (#934).
-    name: ${{ github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}
+    # Outside a pull request it is skipped under a name of its own, never the required "e2e" (#944 review B1).
+    name: ${{ github.event_name != 'pull_request' && 'e2e gate (pull requests only)' || github.event.pull_request.draft == true && 'e2e (draft)' || 'e2e' }}
     needs: [e2e-smoke, e2e-full]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest

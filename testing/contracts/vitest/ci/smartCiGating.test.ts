@@ -322,7 +322,7 @@ describe('a required check name only comes from a run that decides it (per event
     (label) => {
       const wf = loadWorkflow('e2e.yml');
       const ctx = eventContexts(wf).find((c) => c.label === label);
-      expect(ctx, label).toBeDefined();
+      expect(ctx?.label).toBe(label);
       const names = Object.entries(wf.jobs).map(([id, job]) => checkNameFor(id, job as Job, ctx!.github));
       expect(names.filter((n) => required.has(n))).toEqual([]);
     },
