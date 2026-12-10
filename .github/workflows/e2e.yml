@@ -10,7 +10,8 @@ name: E2E (Playwright)
 #   A draft reports `e2e (draft)`, never the required name.
 # - The whole suite minus `@headed`, sharded over four runners (job `e2e-full`),
 #   with one merged HTML report (job `merge-reports`, #797): on a ready pull
-#   request into main, nightly and by hand.
+#   request into main, by hand, and nightly unless develop did not change since
+#   the last successful nightly run (job `nightly`, #944).
 # - A push starts nothing here: a push to develop follows a pull request that
 #   passed `e2e`, and the nightly run covers the rest (#933); a push to main
 #   follows a pull request into main (#944).
@@ -22,8 +23,9 @@ on:
     branches:
       - main
       - develop
+  # 02:00 UTC: 03:00 in Brussels in winter, 04:00 in summer. A schedule runs on the default branch, develop (#944).
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 # A newer PR run cancels the older one. Schedule and manual runs get a group of
@@ -189,10 +191,39 @@ jobs:
           path: reports/playwright/html/
           retention-days: 7
 
+  # Nightly only (#944): skip the whole suite when the last successful nightly run tested the same develop commit, so
+  # an idle night costs nothing. Any error or doubt leaves run=true: the suite runs (fail closed).
+  nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.last.outputs.run }}
+    steps:
+      - name: Compare develop with the last successful nightly run
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          last="$(gh run list --workflow e2e.yml --event schedule --status success --branch develop --limit 1 --json headSha --jq '.[0].headSha // ""')" || last=''
+          if [ -n "$last" ] && [ "$last" = "$HEAD_SHA" ]; then
+            echo "The last successful nightly run already tested $HEAD_SHA: the whole suite is skipped."
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo "develop is at $HEAD_SHA; the last successful nightly run tested ${last:-no commit found}: the whole suite runs."
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+
   e2e-full:
     # The release gate on a ready pull request into main (#944), and nightly and by hand. Never on a pull request into
-    # develop, and not on a draft: marking it ready runs it.
-    if: github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)
+    # develop, and not on a draft: marking it ready runs it. !cancelled(): job nightly only runs on a schedule, and a
+    # failed nightly decision runs the suite.
+    needs: [nightly]
+    if: ${{ !cancelled() && needs.nightly.outputs.run != 'false' && (github.event_name != 'pull_request' || (github.base_ref == 'main' && github.event.pull_request.draft != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
