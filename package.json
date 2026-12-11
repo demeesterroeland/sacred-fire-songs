@@ -73,7 +73,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@cucumber/cucumber": "^13.3.0",
-    "@cucumber/gherkin": "42.0.1",
+    "@cucumber/gherkin": "43.1.0",
     "@cucumber/messages": "34.2.1",
     "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.65.2",
