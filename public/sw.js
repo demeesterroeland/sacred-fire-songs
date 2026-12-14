@@ -5,7 +5,8 @@
 // Only page navigations are answered; every other request is left to the browser (an earlier
 // handler that passed every GET through broke online navigations). Offline, the stored page is
 // shown. Online, the server's answer is passed on, except a refusal (403, 429, 5xx): that would be
-// a blank screen, for instance when the server's protection has blocked the visitor.
+// a blank screen, for instance when the server's protection has blocked the visitor. A server that
+// cannot be reached gets the stored page too.
 // Behaviour: testing/bdd/features/offline/offline.feature.
 
 // Bump the version whenever public/offline.html changes, so clients refetch it.
@@ -49,8 +50,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(request).then(async (response) =>
-      isRefused(response.status) ? (await caches.match(OFFLINE_URL)) || response : response
+    fetch(request).then(
+      async (response) => (isRefused(response.status) ? (await caches.match(OFFLINE_URL)) || response : response),
+      async () => (await caches.match(OFFLINE_URL)) || Response.error()
     )
   );
 });
