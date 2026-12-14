@@ -1,5 +1,6 @@
 // Validation 2, item 15: one <main> landmark per page. The root layout owns it (app/layout.tsx); no page,
-// nested layout or component may render a second one inside it.
+// nested layout or component may render a second one inside it. app/global-error.tsx replaces the root layout
+// with a document of its own (#950), so it has that page's one <main>.
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,7 +19,7 @@ describe('landmarks', () => {
   it('only app/layout.tsx renders <main>', () => {
     const offenders = ['app', 'components']
       .flatMap((d) => walk(d))
-      .filter((f) => f !== join('app', 'layout.tsx'))
+      .filter((f) => f !== join('app', 'layout.tsx') && f !== join('app', 'global-error.tsx'))
       .filter((f) => /<main[\s>]/.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
     expect(offenders).toEqual([]);
   });
