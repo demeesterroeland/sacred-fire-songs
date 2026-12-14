@@ -43,6 +43,14 @@ describe('service worker (public/sw.js)', () => {
     expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
   });
 
+  // The worker now makes the request itself, so it also has to answer when that request fails.
+  it('answers with the stored page when the server cannot be reached', async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.setServer('unreachable');
+    expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
+  });
+
   it("keeps the server's answer when the page was never stored", async () => {
     const sw = loadServiceWorker();
     sw.setServer(403);

@@ -20,7 +20,7 @@ import {
 interface OfflineState {
   existingCaches: string[];
   online: boolean;
-  server: number;
+  server: number | 'unreachable';
   sw?: ServiceWorkerHarness;
   outcome?: FetchOutcome;
   visit: OfflinePageVisit;
@@ -59,6 +59,10 @@ Given('the browser is offline', function (this: OfflineWorld) {
 
 Given('the browser is online', function (this: OfflineWorld) {
   this.offline.online = true;
+});
+
+Given('the server cannot be reached', function (this: OfflineWorld) {
+  this.offline.server = 'unreachable';
 });
 
 Given('the server answers with status {int}', function (this: OfflineWorld, status: number) {

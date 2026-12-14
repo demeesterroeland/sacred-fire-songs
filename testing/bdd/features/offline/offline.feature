@@ -73,6 +73,14 @@ Feature: Offline navigation fallback
       | 503    |
 
   @unit @offline @serviceWorker
+  Scenario: A server that cannot be reached gets the stored page
+    Given the service worker is installed
+    And the browser is online
+    And the server cannot be reached
+    When the browser navigates to "/songs/some-song"
+    Then the service worker answers with the stored offline page
+
+  @unit @offline @serviceWorker
   Scenario: Requests that are not page navigations are never answered
     Given the service worker is installed
     And the browser is offline
