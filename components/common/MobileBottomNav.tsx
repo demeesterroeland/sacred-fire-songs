@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { usePathname } from 'next/navigation';
 import { BOTTOM_NAV_ITEMS, isBottomNavActive } from '@/lib/navigation';
 import { requestSearchFocus } from '@/lib/search/focusSearch';

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { User } from "@supabase/supabase-js";
 import { User as UserIcon, KeyRound, Lock, Shield, SlidersHorizontal } from "lucide-react";
 import ProfileSettings from "@/components/account/settings/ProfileSettings";

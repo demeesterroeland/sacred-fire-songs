@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Mail, Loader2 } from 'lucide-react';
 import { useLocale } from '@/context/LocaleContext';
 import { safeEmailParam } from '@/lib/auth/notice';

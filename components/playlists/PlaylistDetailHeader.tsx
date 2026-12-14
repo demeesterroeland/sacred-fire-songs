@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useRef, useTransition, useEffect } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { ArrowLeft, Globe, Lock, Printer } from 'lucide-react';
 import { PlaylistContextMenu } from './PlaylistContextMenu';
 import {

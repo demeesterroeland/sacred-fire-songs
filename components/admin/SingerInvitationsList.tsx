@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 
 import { useLocale } from '@/context/LocaleContext';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';

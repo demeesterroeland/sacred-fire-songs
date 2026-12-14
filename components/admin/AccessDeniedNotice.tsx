@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
 import { useLocale } from '@/context/LocaleContext';

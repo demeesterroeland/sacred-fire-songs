@@ -2,7 +2,7 @@ import { type AuthUser } from '@/hooks/useAuth';
 import { LogOut, ChevronDown, Heart, FileText, ListMusic, Sun, Moon, Monitor, SlidersHorizontal, Clock, Globe, ShieldCheck, Users, GitMerge, UserRound } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Suspense, useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import Image from 'next/image';
 import { useUserPreferences, type ThemePreference } from '@/context/UserPreferencesContext';
 import { useLocale } from '@/context/LocaleContext';

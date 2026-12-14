@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { ChevronRight, Pause, Play } from "lucide-react";
 import { ListRow } from "@/components/ui/list-row";
 import { useAudio } from "@/components/song/AudioProvider";

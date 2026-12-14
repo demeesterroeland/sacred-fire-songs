@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { useRouter } from "next/navigation";
 import { revokeAccessTokenAction } from "@/app/actions/accessTokens";
 import { adminRevokeAccessTokenAction } from "@/app/actions/adminAccessTokens";

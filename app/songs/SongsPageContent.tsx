@@ -1,6 +1,6 @@
 'use client';
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import SongCard from "@/components/home/SongCard";
 import { songMatchHintText } from "@/lib/songs/search";
 import SearchFiltersModal from "@/components/library/SearchFiltersModal";

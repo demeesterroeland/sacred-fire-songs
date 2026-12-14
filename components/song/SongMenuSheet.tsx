@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Edit2, Globe, Link2, Minus, Pause, Play, Plus, Share2, Trash2 } from 'lucide-react';
 import { BottomSheet, BottomSheetClose, BottomSheetContent, SheetAction } from '@/components/ui/bottom-sheet';
 import { Switch } from '@/components/ui/switch';

@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useSearchParams } from 'next/navigation';
 import { useState, Suspense } from 'react';
 import { Lock, ShieldCheck, ArrowRight } from "lucide-react";
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
@@ -78,7 +78,7 @@ function UpdatePasswordContent() {
             window.dispatchEvent(new Event("auth-role-change"));
 
             // `signedIn: false`: the password is set, but the server could not start a new session; sign in with it.
-            // Full page load, not `router.push`: the client router may hold a prefetched redirect back to this page.
+            // Full page load, not `router.push`: the client router may hold a cached redirect back to this page.
             hardNavigate(result.signedIn === false ? `/auth/login?next=${encodeURIComponent(target)}` : target);
         } catch (error: unknown) {
             setError(errorMessage(error, t, 'common.errorOccurred'));
