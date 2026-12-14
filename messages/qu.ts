@@ -219,6 +219,9 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Mana internetniyuqmi kanki',
   'offline.description': "Kay p'anqaqa internetta munan. Internet kutimuqtinqa kikillanmanta musuqmanta kicharikunqa.",
   'offline.retry': 'Musuqmanta ruway',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': "Kay p'anqaqa kunan mana kicharikunchu",
+  'unavailable.description': 'Servidorqa mañakusqaykita mana chaskinchu icha mana kutichiyta atinchu. Asllata suyaspa musuqmanta ruway.',
   'song.error.unexpected': 'Mana suyasqa pantay tarikurqan.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

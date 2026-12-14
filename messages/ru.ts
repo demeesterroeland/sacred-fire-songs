@@ -217,6 +217,9 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Нет подключения к сети',
   'offline.description': 'Для этой страницы нужен интернет. Она перезагрузится сама, как только подключение восстановится.',
   'offline.retry': 'Повторить',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Сейчас эту страницу не удаётся загрузить',
+  'unavailable.description': 'Сервер отклонил запрос или не смог на него ответить. Подождите немного и повторите попытку.',
   'song.error.unexpected': 'Произошла непредвиденная ошибка.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

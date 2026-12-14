@@ -214,6 +214,9 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Je bent offline',
   'offline.description': 'Deze pagina heeft een internetverbinding nodig. Ze laadt vanzelf opnieuw zodra je weer online bent.',
   'offline.retry': 'Opnieuw proberen',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Deze pagina kan nu niet geladen worden',
+  'unavailable.description': 'De server heeft het verzoek geweigerd of kon niet antwoorden. Wacht even en probeer het opnieuw.',
   'song.error.unexpected': 'Er is een onverwachte fout opgetreden.',
 
   // ─── Songs – Form ─────────────────────────────────────────────────────────

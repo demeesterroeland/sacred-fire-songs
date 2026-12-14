@@ -212,6 +212,9 @@ const en = {
   'offline.title': "You're offline",
   'offline.description': "This page needs an internet connection. It reloads by itself as soon as you're back online.",
   'offline.retry': 'Try again',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': "This page can't be loaded right now",
+  'unavailable.description': 'The server refused or could not answer the request. Wait a little, then try again.',
   'song.error.unexpected': 'An unexpected error occurred.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

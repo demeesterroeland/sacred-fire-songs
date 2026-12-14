@@ -214,6 +214,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Vous êtes hors ligne',
   'offline.description': "Cette page a besoin d'une connexion internet. Elle se rechargera d'elle-même dès que vous serez de nouveau en ligne.",
   'offline.retry': 'Réessayer',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Impossible de charger cette page pour le moment',
+  'unavailable.description': "Le serveur a refusé la demande ou n'a pas pu répondre. Patientez un instant, puis réessayez.",
   'song.error.unexpected': "Une erreur inattendue est survenue.",
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
