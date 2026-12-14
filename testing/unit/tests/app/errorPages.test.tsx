@@ -37,3 +37,19 @@ describe('app/error.tsx', () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('app/global-error.tsx', () => {
+  afterEach(() => localStorage.clear());
+
+  it("works without the app's providers, in the visitor's language", async () => {
+    const GlobalError = await load('global-error');
+    localStorage.setItem('sacred-fire-songs-locale', 'nl');
+    const retry = vi.fn();
+    // It renders its own <html> and <body>, so it needs the whole document.
+    render(<GlobalError error={new Error('boom')} retry={retry} />, { container: document, baseElement: document.documentElement });
+    expect(document.documentElement.lang).toBe('nl');
+    expect(screen.getByRole('heading').textContent).toBe('Er ging iets mis');
+    fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+});
