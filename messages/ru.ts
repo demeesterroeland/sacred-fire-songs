@@ -874,6 +874,10 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Страница не найдена",
   'feedback.notFound.page.description': "Эта страница не существует или была перемещена. Огонь всё ещё горит, так что вернитесь в начало.",
   'feedback.notFound.page.home': "На главную",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Что-то пошло не так',
+  'feedback.error.description': 'Не удалось показать эту страницу. Повторите попытку или вернитесь в начало.',
+  'feedback.error.retry': 'Повторить',
   'feedback.accessDenied.title': 'Эту медицину не тебе изменять',
   'feedback.accessDenied.description': 'Менять её облик может только хранитель песни.',
   'feedback.accessDenied.returnToCircle': 'Вернуться в круг',

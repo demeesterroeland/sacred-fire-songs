@@ -871,6 +871,10 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Pagina niet gevonden",
   'feedback.notFound.page.description': "Deze pagina bestaat niet of is verplaatst. Het vuur brandt nog, dus ga terug naar het begin.",
   'feedback.notFound.page.home': "Naar home",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Er ging iets mis',
+  'feedback.error.description': 'Deze pagina kon niet getoond worden. Probeer het opnieuw of ga terug naar het begin.',
+  'feedback.error.retry': 'Opnieuw proberen',
   'feedback.accessDenied.title': 'Dit medicijn is niet aan jou om te bewerken',
   'feedback.accessDenied.description': 'Alleen de hoeder van het lied mag de vorm veranderen.',
   'feedback.accessDenied.returnToCircle': 'Keer terug naar de cirkel',

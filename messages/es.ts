@@ -871,6 +871,10 @@ const es: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Página no encontrada",
   'feedback.notFound.page.description': "Esta página no existe o se ha movido. El fuego sigue encendido, así que vuelve al inicio.",
   'feedback.notFound.page.home': "Ir al inicio",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Algo salió mal',
+  'feedback.error.description': 'No se pudo mostrar esta página. Vuelve a intentarlo o regresa al inicio.',
+  'feedback.error.retry': 'Reintentar',
   'feedback.accessDenied.title': 'Esta medicina no es tuya para editar',
   'feedback.accessDenied.description': 'Solo el guardián de la canción puede cambiar su forma.',
   'feedback.accessDenied.returnToCircle': 'Volver al círculo',

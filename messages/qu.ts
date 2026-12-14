@@ -876,6 +876,10 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "P’anqa mana tarisqachu",
   'feedback.notFound.page.description': "Kay p’anqa manam kanchu icha huk ladoman astasqa. Nina kaqllam rawran, chayrayku qallariyman kutiy.",
   'feedback.notFound.page.home': "Wasiman",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Imapas mana allinchu karqan',
+  'feedback.error.description': "Kay p'anqaqa mana rikuchiyta atikurqanchu. Musuqmanta ruway, icha qallariyman kutiy.",
+  'feedback.error.retry': 'Musuqmanta ruway',
   'feedback.accessDenied.title': 'Kay Qhali mana qampaqchu allinchanapaq',
   'feedback.accessDenied.description': 'Takipa waqaychaqnillanmi rikch’ayninta hukchanman.',
   'feedback.accessDenied.returnToCircle': 'Muyuman kutiy',

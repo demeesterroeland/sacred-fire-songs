@@ -869,6 +869,10 @@ const en = {
   'feedback.notFound.page.title': "Page not found",
   'feedback.notFound.page.description': "This page doesn't exist or has moved. The fire is still burning, so head back to the start.",
   'feedback.notFound.page.home': "Go home",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Something went wrong',
+  'feedback.error.description': 'This page could not be shown. Try again, or go back to the start.',
+  'feedback.error.retry': 'Try again',
   'feedback.accessDenied.title': 'This Medicine is Not Yours to Edit',
   'feedback.accessDenied.description': 'Only the song keeper may change its form.',
   'feedback.accessDenied.returnToCircle': 'Return to the Circle',
