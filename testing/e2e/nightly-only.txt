@@ -29,6 +29,7 @@ testing/e2e/tests/navigation/explore-redirect.spec.ts
 testing/e2e/tests/navigation/header-theme.spec.ts
 testing/e2e/tests/navigation/hide-unfinished.spec.ts
 testing/e2e/tests/navigation/legal-pages.spec.ts
+testing/e2e/tests/navigation/prefetch.spec.ts
 testing/e2e/tests/navigation/real-404.spec.ts
 testing/e2e/tests/offline/offline.spec.ts
 testing/e2e/tests/performance/performance.spec.ts
