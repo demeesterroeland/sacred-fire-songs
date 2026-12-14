@@ -128,6 +128,19 @@ Given("the visitor's browser languages are {string}", function (this: OfflineWor
     .filter(Boolean);
 });
 
+Given("the visitor's browser is connected", function (this: OfflineWorld) {
+  this.offline.visit.online = true;
+});
+
+Then('it says that the page cannot be loaded right now', function (this: OfflineWorld) {
+  assert.equal(this.offline.page?.title, "This page can't be loaded right now");
+});
+
+Then('it does not reload by itself when the connection comes back', function (this: OfflineWorld) {
+  this.offline.page!.comeOnline();
+  assert.equal(this.offline.page!.reloads, 0);
+});
+
 When('the offline page is shown', function (this: OfflineWorld) {
   this.offline.page = showOfflinePage(this.offline.visit);
 });

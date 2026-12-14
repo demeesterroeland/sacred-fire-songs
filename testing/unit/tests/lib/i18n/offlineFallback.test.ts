@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { DICTIONARIES, SUPPORTED_LOCALES, resolveLocale } from '@/lib/i18n';
 import { loadServiceWorker, offlinePageMessages, showOfflinePage } from '../../../../bdd/support/offlineHarness';
 
-const OFFLINE_KEYS = ['offline.title', 'offline.description', 'offline.retry'] as const;
+const OFFLINE_KEYS = ['offline.title', 'offline.description', 'offline.retry', 'unavailable.title', 'unavailable.description'] as const;
 
 describe('service worker (public/sw.js)', () => {
   it('stores the offline page on install', async () => {
@@ -104,6 +104,22 @@ describe('offline page (public/offline.html)', () => {
     expect(page.title).toBe(DICTIONARIES[expected]['offline.title']);
     expect(page.description).toBe(DICTIONARIES[expected]['offline.description']);
     expect(page.retry).toBe(DICTIONARIES[expected]['offline.retry']);
+  });
+
+  // #950: the same page stands in for a page the server refused; "You're offline" would be wrong then.
+  it('says the page cannot be loaded right now when the browser is online', () => {
+    const page = showOfflinePage({ stored: 'en', online: true });
+    expect(page.title).toBe("This page can't be loaded right now");
+    expect(page.description).toBe('The server refused or could not answer the request. Wait a little, then try again.');
+    expect(page.retry).toBe('Try again');
+  });
+
+  it('does not reload by itself after a refusal, so a blocked visitor sends no new requests', () => {
+    const page = showOfflinePage({ online: true });
+    page.comeOnline();
+    expect(page.reloads).toBe(0);
+    page.pressRetry();
+    expect(page.reloads).toBe(1);
   });
 
   it('reloads when Retry is pressed', () => {

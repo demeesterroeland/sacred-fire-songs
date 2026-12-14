@@ -156,6 +156,8 @@ export interface OfflinePageVisit {
   stored?: string | null;
   cookie?: string | null;
   browserLanguages?: string[];
+  /** navigator.onLine when the page opens; false (no connection) unless stated. */
+  online?: boolean;
 }
 
 export interface OfflinePage {
@@ -180,7 +182,7 @@ export function offlinePageMessages(): Record<string, Record<string, string>> {
 }
 
 /** Runs the inline script of public/offline.html against a fake browser. */
-export function showOfflinePage({ stored = null, cookie = null, browserLanguages = [] }: OfflinePageVisit = {}): OfflinePage {
+export function showOfflinePage({ stored = null, cookie = null, browserLanguages = [], online = false }: OfflinePageVisit = {}): OfflinePage {
   const html = readOfflinePage();
   const script = html.match(/<script>([\s\S]*?)<\/script>/);
   const json = html.match(/<script type="application\/json" id="offline-messages">([\s\S]*?)<\/script>/);
@@ -210,7 +212,7 @@ export function showOfflinePage({ stored = null, cookie = null, browserLanguages
   const context = vm.createContext({
     document,
     localStorage: { getItem: (key: string) => (key === 'sacred-fire-songs-locale' ? stored : null) },
-    navigator: { languages: browserLanguages, language: browserLanguages[0] ?? '' },
+    navigator: { languages: browserLanguages, language: browserLanguages[0] ?? '', onLine: online },
     location: { reload: () => void reloads++ },
     addEventListener: (type: string, fn: Listener) => {
       (windowListeners[type] ??= []).push(fn);

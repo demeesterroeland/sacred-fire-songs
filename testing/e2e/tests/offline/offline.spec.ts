@@ -12,6 +12,8 @@ import { ROLES } from '../../fixtures/roles';
 
 const songLink = (page: Page) => page.locator('a[href^="/songs/"]:not([href="/songs/add"])').first();
 
+const UNAVAILABLE_TITLE = "This page can't be loaded right now";
+
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 /** What identifies the account: none of it may appear on the offline page. */
@@ -63,6 +65,28 @@ test.describe('Offline navigation @offline', () => {
     await context.setOffline(false);
     await expect(page.getByRole('heading', { name: en['offline.title'] })).toHaveCount(0);
     await expect(page.locator('h1').first()).not.toBeEmpty();
+  });
+
+  // #950: the server's protection refused every request and the app went blank.
+  test('a song the server refuses shows a message with Retry, not a blank screen', { tag: '@scenario:offline-refused-song-shows-message' }, async ({ page, context }) => {
+    await page.goto('/songs');
+    await waitForServiceWorker(page);
+    const href = await songLink(page).getAttribute('href');
+    expect(href).toMatch(/^\/songs\//);
+
+    // Refused like a blocked visitor: an empty 403 for the data request and for the page itself.
+    const isSong = (url: URL) => url.pathname === href;
+    await context.route(isSong, (route) => route.fulfill({ status: 403, body: '' }));
+    await page.locator(`a[href="${href}"]`).first().click({ position: { x: 4, y: 4 } });
+
+    await expect(page.getByRole('heading', { name: UNAVAILABLE_TITLE })).toBeVisible();
+    await expect(page).toHaveURL(href!);
+
+    await context.unroute(isSong);
+    await page.getByRole('button', { name: en['offline.retry'] }).click();
+    await expect(page.getByRole('heading', { name: UNAVAILABLE_TITLE })).toHaveCount(0);
+    await expect(page.locator('h1').first()).not.toBeEmpty();
+    await expect(page).toHaveURL(href!);
   });
 
   test.describe('signed in', () => {

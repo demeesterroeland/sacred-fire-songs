@@ -126,6 +126,13 @@ Feature: Offline navigation fallback
     When the connection comes back
     Then the browser reloads the page
 
+  @unit @offline @offlinePage
+  Scenario: A refused page does not claim the visitor is offline
+    Given the visitor's browser is connected
+    When the offline page is shown
+    Then it says that the page cannot be loaded right now
+    And it does not reload by itself when the connection comes back
+
   # ---------------------------------------------------------------------------
   # End-to-end journeys (real browser)
   # ---------------------------------------------------------------------------
@@ -151,6 +158,16 @@ Feature: Offline navigation fallback
     Then I see the offline message, which shows no account data and no sign-in link
     When my connection is restored
     Then the song loads and I am still signed in
+
+  @e2e @offline
+  @scenario:offline-refused-song-shows-message
+  Scenario: Opening a song the server refuses
+    Given I am on the songs list
+    And the server starts refusing my requests
+    When I open a song
+    Then I see that the page cannot be loaded right now, with a Retry button, not a blank screen
+    When the server accepts my requests again and I press Retry
+    Then the song loads
 
   @e2e @offline
   @scenario:offline-song-really-does-not-exist
