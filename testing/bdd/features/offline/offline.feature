@@ -1,5 +1,5 @@
 # Sacred Fire Songs – Offline navigation fallback behaviour catalogue
-# Version: 1.0 | Date: Nov 4, 2026
+# Version: 1.1 | Date: Dec 15, 2026
 #
 # Living Gherkin description of issue #353: a page navigation without a network
 # connection showed the browser's own error page ("No internet" / page not found)
@@ -19,12 +19,15 @@
 # Story 4.5.1.
 #
 # Changelog
+#   1.1 – Dec 15, 2026 – Issue #950: a navigation the server refuses (403, 429, 5xx) or cannot answer shows
+#         the fallback page instead of a blank screen.
 #   1.0 – Nov 4, 2026 – Initial catalogue for issue #353.
 
 Feature: Offline navigation fallback
   When the device has no network connection, opening a page shows an offline
   message in the visitor's interface language with a Retry action, instead of
-  the browser's error page. While online, the service worker stays out of the way.
+  the browser's error page. While online, the server's answer is shown, except when
+  the server refuses the page: then the same page says it cannot be loaded right now.
 
   # ---------------------------------------------------------------------------
   # Service worker (public/sw.js)
@@ -43,11 +46,31 @@ Feature: Offline navigation fallback
     Then the service worker answers with the stored offline page
 
   @unit @offline @serviceWorker
-  Scenario: A page navigation while online is left to the browser
+  Scenario Outline: A page navigation while online gets the server's answer
     Given the service worker is installed
     And the browser is online
+    And the server answers with status <status>
     When the browser navigates to "/songs/some-song"
-    Then the service worker does not answer the request
+    Then the service worker passes the server's answer through
+
+    Examples:
+      | status |
+      | 200    |
+      | 404    |
+
+  @unit @offline @serviceWorker
+  Scenario Outline: A page navigation the server refuses gets the stored page
+    Given the service worker is installed
+    And the browser is online
+    And the server answers with status <status>
+    When the browser navigates to "/songs/some-song"
+    Then the service worker answers with the stored offline page
+
+    Examples:
+      | status |
+      | 403    |
+      | 429    |
+      | 503    |
 
   @unit @offline @serviceWorker
   Scenario: Requests that are not page navigations are never answered

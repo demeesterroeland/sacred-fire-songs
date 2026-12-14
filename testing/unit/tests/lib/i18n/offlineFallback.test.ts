@@ -24,10 +24,29 @@ describe('service worker (public/sw.js)', () => {
     expect(outcome.response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
   });
 
-  it('leaves page navigations to the browser while online', async () => {
+  it.each([
+    ['a page', 200],
+    ['a redirect', 0],
+    ['an unknown address', 404],
+  ])("passes the server's answer for %s through while online", async (_label, status) => {
     const sw = loadServiceWorker();
     await sw.install();
-    expect((await sw.fetch('/songs/some-song')).answered).toBe(false);
+    sw.setServer(status);
+    expect((await sw.fetch('/songs/some-song')).response).toMatchObject({ from: 'server', status });
+  });
+
+  // #950: a refused navigation was a blank screen.
+  it.each([403, 429, 500, 502, 503])('answers a navigation refused with %i with the stored page', async (status) => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.setServer(status);
+    expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
+  });
+
+  it("keeps the server's answer when the page was never stored", async () => {
+    const sw = loadServiceWorker();
+    sw.setServer(403);
+    expect((await sw.fetch('/songs/some-song')).response).toMatchObject({ from: 'server', status: 403 });
   });
 
   it.each([
