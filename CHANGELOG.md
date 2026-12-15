@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.11.1](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.11.0...v1.11.1) (2026-12-15)
+
+
+### 🐛 Bug fixes
+
+* **mcp:** review polish for Epic 8.1 (refusal code, atomic reorder, admin audit, version redirects) ([#939](https://github.com/demeesterroeland/sacred-fire-songs/issues/939)) ([79dfb11](https://github.com/demeesterroeland/sacred-fire-songs/commit/79dfb1184fd8d04ae55eddb88349e72f248e61fd))
+* **recording:** log the files the clean-up removed on one line ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#928](https://github.com/demeesterroeland/sacred-fire-songs/issues/928)) ([d1e178e](https://github.com/demeesterroeland/sacred-fire-songs/commit/d1e178e8a6fa21921af519c0e16096d9e7b8803b))
+* stop link prefetching and show a message instead of a blank screen ([#950](https://github.com/demeesterroeland/sacred-fire-songs/issues/950)) ([#951](https://github.com/demeesterroeland/sacred-fire-songs/issues/951)) ([9832a29](https://github.com/demeesterroeland/sacred-fire-songs/commit/9832a29923dc39ecfe1557e6a70afa5e6ec86f55))
+
+
+### 📖 Documentation
+
+* **logbook:** session for the Epic 12.1 orchestration ([#943](https://github.com/demeesterroeland/sacred-fire-songs/issues/943)) ([0c4c1c4](https://github.com/demeesterroeland/sacred-fire-songs/commit/0c4c1c4f11829690020f05481503ad7b10d98407))
+
 ## [1.11.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.10.0...v1.11.0) (2026-12-09)
 
 
