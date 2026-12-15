@@ -55,15 +55,27 @@ class FakeCacheStorage {
   }
 }
 
+/** What the server answers to the service worker's own fetch(). */
+export interface ServerResponse {
+  from: 'server';
+  status: number;
+  /** `opaqueredirect` is what a navigation request's fetch() returns for a redirect (status 0). */
+  type: string;
+}
+
+type Answer = FakeResponse | ServerResponse | { type: 'error' };
+
 export interface FetchOutcome {
   /** True when the service worker called respondWith(). */
   answered: boolean;
-  response?: FakeResponse | { type: 'error' };
+  response?: Answer;
 }
 
 export interface ServiceWorkerHarness {
   caches: FakeCacheStorage;
   setOnline(online: boolean): void;
+  /** The status the server answers with from now on (0 = a redirect), or `unreachable`. */
+  setServer(answer: number | 'unreachable'): void;
   install(): Promise<void>;
   activate(): Promise<void>;
   fetch(url: string, init?: { mode?: string; method?: string }): Promise<FetchOutcome>;
@@ -75,6 +87,11 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
   const caches = new FakeCacheStorage();
   for (const name of existingCaches) caches.stores.set(name, new Map());
   const navigator = { onLine: true };
+  let server: number | 'unreachable' = 200;
+  const serverFetch = async (): Promise<ServerResponse> => {
+    if (server === 'unreachable') throw new TypeError('Failed to fetch');
+    return { from: 'server', status: server, type: server === 0 ? 'opaqueredirect' : 'basic' };
+  };
 
   const self = {
     addEventListener: (type: string, fn: Listener) => {
@@ -96,6 +113,7 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     caches,
     navigator,
     Request,
+    fetch: serverFetch,
     Response: { error: () => ({ type: 'error' as const }) },
     URL,
     console,
@@ -113,13 +131,16 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     setOnline: (online) => {
       navigator.onLine = online;
     },
+    setServer: (answer) => {
+      server = answer;
+    },
     install: () => dispatchExtendable('install'),
     activate: () => dispatchExtendable('activate'),
     fetch: async (url, { mode = 'navigate', method = 'GET' } = {}) => {
-      let answer: Promise<FakeResponse | { type: 'error' }> | undefined;
+      let answer: Promise<Answer> | undefined;
       const event = {
         request: { url: new URL(url, ORIGIN).href, mode, method },
-        respondWith: (p: Promise<FakeResponse | { type: 'error' }>) => {
+        respondWith: (p: Promise<Answer>) => {
           answer = p;
         },
       };
@@ -135,6 +156,8 @@ export interface OfflinePageVisit {
   stored?: string | null;
   cookie?: string | null;
   browserLanguages?: string[];
+  /** navigator.onLine when the page opens; false (no connection) unless stated. */
+  online?: boolean;
 }
 
 export interface OfflinePage {
@@ -159,7 +182,7 @@ export function offlinePageMessages(): Record<string, Record<string, string>> {
 }
 
 /** Runs the inline script of public/offline.html against a fake browser. */
-export function showOfflinePage({ stored = null, cookie = null, browserLanguages = [] }: OfflinePageVisit = {}): OfflinePage {
+export function showOfflinePage({ stored = null, cookie = null, browserLanguages = [], online = false }: OfflinePageVisit = {}): OfflinePage {
   const html = readOfflinePage();
   const script = html.match(/<script>([\s\S]*?)<\/script>/);
   const json = html.match(/<script type="application\/json" id="offline-messages">([\s\S]*?)<\/script>/);
@@ -189,7 +212,7 @@ export function showOfflinePage({ stored = null, cookie = null, browserLanguages
   const context = vm.createContext({
     document,
     localStorage: { getItem: (key: string) => (key === 'sacred-fire-songs-locale' ? stored : null) },
-    navigator: { languages: browserLanguages, language: browserLanguages[0] ?? '' },
+    navigator: { languages: browserLanguages, language: browserLanguages[0] ?? '', onLine: online },
     location: { reload: () => void reloads++ },
     addEventListener: (type: string, fn: Listener) => {
       (windowListeners[type] ??= []).push(fn);

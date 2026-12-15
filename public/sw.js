@@ -1,14 +1,16 @@
 // public/sw.js
-// Service worker: PWA installability + an offline fallback for page navigations (#353).
+// Service worker: PWA installability + a fallback page for page navigations that fail (#353, #950).
 // Reading songs offline (cached content) is the second scenario of Story 4.5.1.
 //
-// Only offline page navigations are answered. Everything else, including every
-// request while online, is left to the browser: an earlier pass-through
-// fetch(event.request) broke online navigations, so the online path stays native.
+// Only page navigations are answered; every other request is left to the browser (an earlier
+// handler that passed every GET through broke online navigations). Offline, the stored page is
+// shown. Online, the server's answer is passed on, except a refusal (403, 429, 5xx): that would be
+// a blank screen, for instance when the server's protection has blocked the visitor. A server that
+// cannot be reached gets the stored page too.
 // Behaviour: testing/bdd/features/offline/offline.feature.
 
 // Bump the version whenever public/offline.html changes, so clients refetch it.
-const OFFLINE_CACHE = 'sfs-offline-v1';
+const OFFLINE_CACHE = 'sfs-offline-v2';
 const OFFLINE_CACHE_PREFIX = 'sfs-offline-';
 const OFFLINE_URL = '/offline.html';
 
@@ -36,10 +38,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const isRefused = (status) => status === 403 || status === 429 || status >= 500;
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.mode !== 'navigate' || request.method !== 'GET') return;
-  if (self.navigator.onLine !== false) return;
 
-  event.respondWith(caches.match(OFFLINE_URL).then((response) => response || Response.error()));
+  if (self.navigator.onLine === false) {
+    event.respondWith(caches.match(OFFLINE_URL).then((page) => page || Response.error()));
+    return;
+  }
+
+  event.respondWith(
+    fetch(request).then(
+      async (response) => (isRefused(response.status) ? (await caches.match(OFFLINE_URL)) || response : response),
+      async () => (await caches.match(OFFLINE_URL)) || Response.error()
+    )
+  );
 });

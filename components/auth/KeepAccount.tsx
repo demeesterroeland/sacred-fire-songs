@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { UserCheck } from 'lucide-react';
 import { keepAccountAction } from '@/app/actions/accountDeletion';
 import { AuthCard, AuthHeader, AuthNotice, AuthPage } from '@/components/auth/AuthShell';

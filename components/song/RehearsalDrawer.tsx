@@ -14,7 +14,7 @@ import { useMarkSongNotificationsRead } from "@/hooks/useMarkSongNotificationsRe
 import { useAudio } from "./AudioProvider";
 import { applyMiniPlayerHeight, isMiniPlayerVisible, mediaSessionReducer, miniPlayerClose, ownsActiveTake, songTakeIds } from "@/lib/player/miniPlayer";
 import { availableProviders, defaultProvider, PROVIDER_NAMES, playStateKey } from "@/lib/player/referenceProviders";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "@/context/LocaleContext";
 import { recordingPermalink, takeListTab } from "@/lib/songs/recordingLink";

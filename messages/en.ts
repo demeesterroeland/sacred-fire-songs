@@ -212,6 +212,9 @@ const en = {
   'offline.title': "You're offline",
   'offline.description': "This page needs an internet connection. It reloads by itself as soon as you're back online.",
   'offline.retry': 'Try again',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': "This page can't be loaded right now",
+  'unavailable.description': 'The server refused or could not answer the request. Wait a little, then try again.',
   'song.error.unexpected': 'An unexpected error occurred.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
@@ -866,6 +869,10 @@ const en = {
   'feedback.notFound.page.title': "Page not found",
   'feedback.notFound.page.description': "This page doesn't exist or has moved. The fire is still burning, so head back to the start.",
   'feedback.notFound.page.home': "Go home",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Something went wrong',
+  'feedback.error.description': 'This page could not be shown. Try again, or go back to the start.',
+  'feedback.error.retry': 'Try again',
   'feedback.accessDenied.title': 'This Medicine is Not Yours to Edit',
   'feedback.accessDenied.description': 'Only the song keeper may change its form.',
   'feedback.accessDenied.returnToCircle': 'Return to the Circle',

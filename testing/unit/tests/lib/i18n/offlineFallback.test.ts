@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { DICTIONARIES, SUPPORTED_LOCALES, resolveLocale } from '@/lib/i18n';
 import { loadServiceWorker, offlinePageMessages, showOfflinePage } from '../../../../bdd/support/offlineHarness';
 
-const OFFLINE_KEYS = ['offline.title', 'offline.description', 'offline.retry'] as const;
+const OFFLINE_KEYS = ['offline.title', 'offline.description', 'offline.retry', 'unavailable.title', 'unavailable.description'] as const;
 
 describe('service worker (public/sw.js)', () => {
   it('stores the offline page on install', async () => {
@@ -24,10 +24,37 @@ describe('service worker (public/sw.js)', () => {
     expect(outcome.response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
   });
 
-  it('leaves page navigations to the browser while online', async () => {
+  it.each([
+    ['a page', 200],
+    ['a redirect', 0],
+    ['an unknown address', 404],
+  ])("passes the server's answer for %s through while online", async (_label, status) => {
     const sw = loadServiceWorker();
     await sw.install();
-    expect((await sw.fetch('/songs/some-song')).answered).toBe(false);
+    sw.setServer(status);
+    expect((await sw.fetch('/songs/some-song')).response).toMatchObject({ from: 'server', status });
+  });
+
+  // #950: a refused navigation was a blank screen.
+  it.each([403, 429, 500, 502, 503])('answers a navigation refused with %i with the stored page', async (status) => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.setServer(status);
+    expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
+  });
+
+  // The worker now makes the request itself, so it also has to answer when that request fails.
+  it('answers with the stored page when the server cannot be reached', async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.setServer('unreachable');
+    expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
+  });
+
+  it("keeps the server's answer when the page was never stored", async () => {
+    const sw = loadServiceWorker();
+    sw.setServer(403);
+    expect((await sw.fetch('/songs/some-song')).response).toMatchObject({ from: 'server', status: 403 });
   });
 
   it.each([
@@ -85,6 +112,22 @@ describe('offline page (public/offline.html)', () => {
     expect(page.title).toBe(DICTIONARIES[expected]['offline.title']);
     expect(page.description).toBe(DICTIONARIES[expected]['offline.description']);
     expect(page.retry).toBe(DICTIONARIES[expected]['offline.retry']);
+  });
+
+  // #950: the same page stands in for a page the server refused; "You're offline" would be wrong then.
+  it('says the page cannot be loaded right now when the browser is online', () => {
+    const page = showOfflinePage({ stored: 'en', online: true });
+    expect(page.title).toBe("This page can't be loaded right now");
+    expect(page.description).toBe('The server refused or could not answer the request. Wait a little, then try again.');
+    expect(page.retry).toBe('Try again');
+  });
+
+  it('does not reload by itself after a refusal, so a blocked visitor sends no new requests', () => {
+    const page = showOfflinePage({ online: true });
+    page.comeOnline();
+    expect(page.reloads).toBe(0);
+    page.pressRetry();
+    expect(page.reloads).toBe(1);
   });
 
   it('reloads when Retry is pressed', () => {

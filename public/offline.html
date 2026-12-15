@@ -1,9 +1,10 @@
 <!doctype html>
 <!--
-  Offline fallback page (issue #353). public/sw.js stores this file on install
-  and serves it for page navigations while the browser is offline.
+  Fallback page (issues #353, #950). public/sw.js stores this file on install and
+  serves it for page navigations while the browser is offline, and for one the
+  server refuses or cannot answer (the unavailable.* texts).
   Self-contained on purpose: no app scripts, styles or fonts are reachable offline.
-  Texts come from the offline.* keys in messages/*.ts; testing/unit/tests/lib/i18n/offlineFallback.test.ts
+  Texts come from the offline.* and unavailable.* keys in messages/*.ts; testing/unit/tests/lib/i18n/offlineFallback.test.ts
   fails when they drift. Bump OFFLINE_CACHE in public/sw.js when you change this file.
 -->
 <html lang="en">
@@ -62,42 +63,58 @@
       "en": {
         "offline.title": "You're offline",
         "offline.description": "This page needs an internet connection. It reloads by itself as soon as you're back online.",
-        "offline.retry": "Try again"
+        "offline.retry": "Try again",
+        "unavailable.title": "This page can't be loaded right now",
+        "unavailable.description": "The server refused or could not answer the request. Wait a little, then try again."
       },
       "nl": {
         "offline.title": "Je bent offline",
         "offline.description": "Deze pagina heeft een internetverbinding nodig. Ze laadt vanzelf opnieuw zodra je weer online bent.",
-        "offline.retry": "Opnieuw proberen"
+        "offline.retry": "Opnieuw proberen",
+        "unavailable.title": "Deze pagina kan nu niet geladen worden",
+        "unavailable.description": "De server heeft het verzoek geweigerd of kon niet antwoorden. Wacht even en probeer het opnieuw."
       },
       "es": {
         "offline.title": "Estás sin conexión",
         "offline.description": "Esta página necesita conexión a internet. Se volverá a cargar sola en cuanto vuelvas a estar en línea.",
-        "offline.retry": "Reintentar"
+        "offline.retry": "Reintentar",
+        "unavailable.title": "Esta página no se puede cargar ahora",
+        "unavailable.description": "El servidor rechazó la solicitud o no pudo responder. Espera un momento y vuelve a intentarlo."
       },
       "it": {
         "offline.title": "Sei offline",
         "offline.description": "Questa pagina ha bisogno di una connessione a internet. Si ricaricherà da sola appena sarai di nuovo online.",
-        "offline.retry": "Riprova"
+        "offline.retry": "Riprova",
+        "unavailable.title": "Impossibile caricare questa pagina al momento",
+        "unavailable.description": "Il server ha rifiutato la richiesta o non ha potuto rispondere. Aspetta un momento e riprova."
       },
       "ru": {
         "offline.title": "Нет подключения к сети",
         "offline.description": "Для этой страницы нужен интернет. Она перезагрузится сама, как только подключение восстановится.",
-        "offline.retry": "Повторить"
+        "offline.retry": "Повторить",
+        "unavailable.title": "Сейчас эту страницу не удаётся загрузить",
+        "unavailable.description": "Сервер отклонил запрос или не смог на него ответить. Подождите немного и повторите попытку."
       },
       "qu": {
         "offline.title": "Mana internetniyuqmi kanki",
         "offline.description": "Kay p'anqaqa internetta munan. Internet kutimuqtinqa kikillanmanta musuqmanta kicharikunqa.",
-        "offline.retry": "Musuqmanta ruway"
+        "offline.retry": "Musuqmanta ruway",
+        "unavailable.title": "Kay p'anqaqa kunan mana kicharikunchu",
+        "unavailable.description": "Servidorqa mañakusqaykita mana chaskinchu icha mana kutichiyta atinchu. Asllata suyaspa musuqmanta ruway."
       },
       "fr": {
         "offline.title": "Vous êtes hors ligne",
         "offline.description": "Cette page a besoin d'une connexion internet. Elle se rechargera d'elle-même dès que vous serez de nouveau en ligne.",
-        "offline.retry": "Réessayer"
+        "offline.retry": "Réessayer",
+        "unavailable.title": "Impossible de charger cette page pour le moment",
+        "unavailable.description": "Le serveur a refusé la demande ou n'a pas pu répondre. Patientez un instant, puis réessayez."
       },
       "pt": {
         "offline.title": "Você está offline",
         "offline.description": "Esta página precisa de conexão com a internet. Ela será recarregada automaticamente assim que você voltar a ficar online.",
-        "offline.retry": "Tentar novamente"
+        "offline.retry": "Tentar novamente",
+        "unavailable.title": "Não é possível carregar esta página agora",
+        "unavailable.description": "O servidor recusou o pedido ou não conseguiu responder. Aguarde um pouco e tente novamente."
       }
     }
   </script>
@@ -134,13 +151,17 @@
       locale = locale || 'en';
 
       var texts = messages[locale];
+      // Connected, so this is not an offline visit: the server refused or could not answer (#950).
+      var offline = navigator.onLine === false;
+      var kind = offline ? 'offline' : 'unavailable';
       document.documentElement.lang = locale;
-      document.getElementById('offline-title').textContent = texts['offline.title'];
-      document.getElementById('offline-description').textContent = texts['offline.description'];
+      document.getElementById('offline-title').textContent = texts[kind + '.title'];
+      document.getElementById('offline-description').textContent = texts[kind + '.description'];
       var retry = document.getElementById('offline-retry');
       retry.textContent = texts['offline.retry'];
       retry.addEventListener('click', function () { location.reload(); });
-      addEventListener('online', function () { location.reload(); });
+      // After a refusal only the button reloads: a blocked visitor must not send requests on their own.
+      if (offline) addEventListener('online', function () { location.reload(); });
     })();
   </script>
 </body>

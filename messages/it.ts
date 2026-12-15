@@ -214,6 +214,9 @@ const it: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Sei offline',
   'offline.description': 'Questa pagina ha bisogno di una connessione a internet. Si ricaricherà da sola appena sarai di nuovo online.',
   'offline.retry': 'Riprova',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Impossibile caricare questa pagina al momento',
+  'unavailable.description': 'Il server ha rifiutato la richiesta o non ha potuto rispondere. Aspetta un momento e riprova.',
   'song.error.unexpected': 'Si è verificato un errore imprevisto.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
@@ -868,6 +871,10 @@ const it: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Pagina non trovata",
   'feedback.notFound.page.description': "Questa pagina non esiste o è stata spostata. Il fuoco è ancora acceso, quindi torna all'inizio.",
   'feedback.notFound.page.home': "Vai alla home",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Qualcosa è andato storto',
+  'feedback.error.description': "Impossibile mostrare questa pagina. Riprova o torna all'inizio.",
+  'feedback.error.retry': 'Riprova',
   'feedback.accessDenied.title': 'Questa medicina non spetta a te modificarla',
   'feedback.accessDenied.description': 'Solo il custode del canto può cambiarne la forma.',
   'feedback.accessDenied.returnToCircle': 'Torna al Cerchio',

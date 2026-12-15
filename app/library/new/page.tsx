@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Inbox } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { ListRow } from '@/components/ui/list-row';

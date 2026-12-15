@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { useLocale } from "@/context/LocaleContext";
 import type { MusicianProfileData } from "@/lib/users/serverQueries";
 import { ArrowLeft, Mic } from "lucide-react";

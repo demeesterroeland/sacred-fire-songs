@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import Image from 'next/image';
 import { Search, Users, Music, ListMusic, FileText, ChevronRight, Shield } from 'lucide-react';
 import type { AdminUserSummary } from '@/lib/admin/types';

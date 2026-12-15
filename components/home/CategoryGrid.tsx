@@ -6,7 +6,7 @@ import { fetchCategoryTree, type TaxonomyNode } from '@/lib/taxonomyUtils';
 import { sortCategories } from '@/lib/categoryOrder';
 import { useLocale } from '@/context/LocaleContext';
 import { formatCount } from '@/lib/format/count';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Loader2 } from 'lucide-react';
 
 const MOBILE_TAG_LIMIT = 4;

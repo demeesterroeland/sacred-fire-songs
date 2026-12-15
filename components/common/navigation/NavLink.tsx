@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { LucideIcon } from 'lucide-react';
 import { useActivePath } from '@/hooks/useActivePath';
 

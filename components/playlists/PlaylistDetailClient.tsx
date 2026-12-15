@@ -20,7 +20,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X, Music, Plus } from 'lucide-react';
 import { MetaLine } from '@/components/ui/meta-line';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { toast } from 'sonner';
 import { reorderPlaylistSongs, removeSongFromPlaylist } from '@/app/actions/playlistActions';
 import { AddSongsSheet } from './AddSongsSheet';
