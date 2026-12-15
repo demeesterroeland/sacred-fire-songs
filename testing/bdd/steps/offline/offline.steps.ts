@@ -20,6 +20,7 @@ import {
 interface OfflineState {
   existingCaches: string[];
   online: boolean;
+  server: number | 'unreachable';
   sw?: ServiceWorkerHarness;
   outcome?: FetchOutcome;
   visit: OfflinePageVisit;
@@ -32,11 +33,12 @@ const blankToNull = (value: string) => (value.trim() === '' ? null : value.trim(
 const serviceWorker = (w: OfflineWorld) => {
   w.offline.sw ??= loadServiceWorker(w.offline.existingCaches);
   w.offline.sw.setOnline(w.offline.online);
+  w.offline.sw.setServer(w.offline.server);
   return w.offline.sw;
 };
 
 Before({ tags: '@offline' }, function (this: OfflineWorld) {
-  this.offline = { existingCaches: [], online: true, visit: {} };
+  this.offline = { existingCaches: [], online: true, server: 200, visit: {} };
 });
 
 // ---------------------------------------------------------------------------
@@ -57,6 +59,14 @@ Given('the browser is offline', function (this: OfflineWorld) {
 
 Given('the browser is online', function (this: OfflineWorld) {
   this.offline.online = true;
+});
+
+Given('the server cannot be reached', function (this: OfflineWorld) {
+  this.offline.server = 'unreachable';
+});
+
+Given('the server answers with status {int}', function (this: OfflineWorld, status: number) {
+  this.offline.server = status;
 });
 
 When('the service worker is installed', async function (this: OfflineWorld) {
@@ -85,6 +95,10 @@ Then('the offline page {string} is stored in the offline cache', async function 
 Then('the service worker answers with the stored offline page', function (this: OfflineWorld) {
   assert.equal(this.offline.outcome?.answered, true);
   assert.deepEqual(this.offline.outcome?.response, { url: '/offline.html', body: 'cached /offline.html' });
+});
+
+Then("the service worker passes the server's answer through", function (this: OfflineWorld) {
+  assert.deepEqual(this.offline.outcome?.response, { from: 'server', status: this.offline.server, type: 'basic' });
 });
 
 Then('the service worker does not answer the request', function (this: OfflineWorld) {
@@ -116,6 +130,19 @@ Given("the visitor's browser languages are {string}", function (this: OfflineWor
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+});
+
+Given("the visitor's browser is connected", function (this: OfflineWorld) {
+  this.offline.visit.online = true;
+});
+
+Then('it says that the page cannot be loaded right now', function (this: OfflineWorld) {
+  assert.equal(this.offline.page?.title, "This page can't be loaded right now");
+});
+
+Then('it does not reload by itself when the connection comes back', function (this: OfflineWorld) {
+  this.offline.page!.comeOnline();
+  assert.equal(this.offline.page!.reloads, 0);
 });
 
 When('the offline page is shown', function (this: OfflineWorld) {

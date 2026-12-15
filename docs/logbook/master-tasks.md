@@ -2442,6 +2442,11 @@
 - [x] `lyrics-only` gives no chord grid or tablature rows (grids without directives, `X` mutes, words behind a tablature string)
 - [ ] CI green, owner review and merge
 
+## Session December 9, 2026 (Story 7.1.14, #753 (follow-up): removed files on one log line)
+- [x] The recording clean-up writes the removed files on one log line per 100 files
+- [x] README and design doc
+- [ ] Owner check and merge
+
 ## Session December 9, 2026 (Story 7.1.14, #753 (second part): no audio left behind)
 - [x] Migration `20261209010000_check_recording_files.sql`: find audio files that no recording uses
 - [x] `POST /api/cron/recording-cleanup`: report by default, remove up to `RECORDING_CLEANUP_MAX` files
@@ -2471,3 +2476,64 @@
 - [x] README section, `.env.example` pointer, design doc, story table
 - [x] `mcp-setup-guides.feature` keeps tool names and rate limits of the guides in step with the code
 - [ ] Cross-review, CI green, owner review and merge
+
+## Session December 9, 2026 (Chore 12.1.1, #932: ci.yml runs on push only for develop and main)
+- [x] Failing contract test and `@ci-contract` scenario first
+- [x] `ci.yml` `on.push` limited to `develop` and `main`
+- [x] AGENTS.md, TESTING.md and the design document updated
+- [ ] CI green, owner review and merge
+
+## Session December 9, 2026 (Chore 12.1.2, #933: move the full E2E run off every develop push)
+- [x] Red → green: contract test and `@ci-contract` scenario (`e2e-full-suite.feature`) for push to `main`, none on push to `develop`, and the new concurrency rule
+- [x] `e2e.yml`: push trigger `develop` → `main`; only pull request runs cancel an older run; job ids and rulesets unchanged
+- [x] Docs: `TESTING.md`, design document §6.3 / §6.6 with changelog fragment, header of `testing/e2e/nightly-only.txt`
+- [ ] CI green, owner review and merge
+
+## Session December 10, 2026 (Epic 8.1, #681: optional review polish of the MCP server)
+- [x] One code for a refused tool answer: `forbidden` (was also `not_allowed`)
+- [x] `reorder_playlist` and the app reorder with one database function
+- [x] Admin access tokens: the switch follows a refresh, stable paging, audit log entries
+- [x] `get_song_version`, its resource and `explain_song` follow the old id of a linked song
+- [ ] CI green, owner review and merge
+
+## Session December 10, 2026 (Epic 12.1, #931: orchestration of the fast, tiered CI/CD pipeline)
+- [x] Wave 1: #932 (`ci.yml` push only on `develop` and `main`, PR #936) and #933 (`e2e-full` nightly, by hand and on `main`, PR #937), each with an independent cross-model review
+- [x] Wave 2: #934 (docs-only and draft PR gating, PR #938) and #935 (Vitest `unit` and contract tests in parallel, PR #940), each reviewed and re-reviewed after fixes
+- [x] Follow-up #941 for two stale `@ci-contract` scenarios, opened as a draft PR to check #934 on GitHub
+- [x] This logbook file as a docs-only PR, to check that #934 skips the heavy steps on GitHub
+- [ ] Close epic #931 once both live checks hold
+
+## Session December 10, 2026 (Chore 12.1.3, #934: smart CI gating for docs-only and draft pull requests)
+- [x] Change classifier `scripts/cicd/lib/changedScope.mjs` with Vitest tests (docs-only, scope flags, fail-closed decision, git diff of the merge commit, step outputs)
+- [x] `ci.yml` `db` and `build`, `e2e.yml` `e2e`: classifier step first, every later step guarded; jobs always run
+- [x] `docker.yml`: no image for a docs-only push to `develop` when the previous commit got its image
+- [x] Draft pull requests: `ready_for_review` trigger, `<job> (draft)` check names, `@story-12.1.3` BDD scenarios in `ci-gate`
+- [x] AGENTS.md, TESTING.md, development workflow guide and design document §6.6 updated, with changelog fragments
+- [x] Review fixes (PR #938): `scripts/README.md` row (B1), base-copy classifier and `.github/`/`scripts/cicd/` never docs-only (S1), exact contract tests (S2), docker job check name `image` (S3), Tailwind `@source not` for docs and Markdown (nit 1), image wording (nit 2)
+- [ ] CI green, owner review and merge; check on a real docs-only PR and a real draft PR that the required checks report as described
+
+## Session December 10, 2026 (Chore 12.1.4, #935: run Vitest unit and contracts in parallel)
+- [x] Benchmark both Vitest projects, with and without coverage, and read the recent CI timings
+- [x] Failing contract tests first, then the CI change: contract tests out of the `unit` coverage run
+- [x] AGENTS.md, TESTING.md, design document and guides updated
+- [x] Rework after review: contract tests run in the `pipeline` job, no new required check; `develop` (#934) taken in with a merge
+- [ ] CI green, owner review and merge
+
+## Session December 10, 2026 (Chore 12.1.5, #944: the full E2E suite runs nightly and as the release gate)
+- [x] Red → green: no full E2E run on a push to `main` (push trigger and Release Please commit check removed)
+- [x] Red → green: the whole suite is the required `e2e` check on a ready pull request into `main`; gate job `e2e` with `always()` that fails unless the needed run succeeded; smoke job renamed `e2e-smoke` (pull requests into `develop` only)
+- [x] Red → green: nightly at 02:00 UTC on `develop`, job `nightly` skips it when the last successful nightly run tested the same commit (fail closed)
+- [x] Red → green: `develop2main.sh` merges the promotion and Release Please PRs only after the required `e2e` check passed
+- [x] Docs: TESTING.md, development-workflow §4 (no manual run), git-workflow, design document §6.3/§6.6, scripts/README, changelog fragments
+- [x] Review B1, red → green: the gate job is `e2e-gate`; outside a pull request it is skipped as `e2e gate (pull requests only)`, never `e2e`; every job name of every workflow is evaluated per event in the contract
+- [x] Review S2 (owner decision), red → green: `main` also requires `e2e-release`, reported only by job `e2e-release` on a ready pull request into `main` and green only when every shard succeeded
+- [x] Review S1, red → green: `develop2main.sh` counts only the `pull_request` rows of `e2e` and `e2e-release`, waits up to 90 minutes, then `--watch`es the rest; the Release Please PR waits the same way
+- [x] Review nits: docs-only wording (into `develop` only), `nightly-only.txt` header, #898 decision in design doc §6.6, changelog fragments extended
+- [ ] CI green, owner review and merge; the pull-request-into-`main` behaviour is proven live at the next promotion
+- [ ] After this reaches `main`: update the live `main` ruleset from `.github/rulesets/main.json` (owner approval); until then `main` requires only `e2e`
+
+## Session December 15, 2026 (Issue #950: less prefetching, and no blank screen when a request is refused)
+- [x] Links no longer prefetch: one `AppLink`, ESLint forbids `next/link` elsewhere
+- [x] Service worker shows the fallback page on 403, 429, 5xx and an unreachable server, in 8 locales
+- [x] `error.tsx` and `global-error.tsx`
+- [ ] Owner review and merge

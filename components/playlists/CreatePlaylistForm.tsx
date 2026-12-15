@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { ArrowLeft, Globe, Lock, Loader2 } from 'lucide-react';
 import { createPlaylist } from '@/app/actions/playlistActions';
 import { toast } from 'sonner';

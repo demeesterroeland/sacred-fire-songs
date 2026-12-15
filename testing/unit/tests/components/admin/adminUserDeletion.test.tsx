@@ -141,3 +141,8 @@ it.each([
   render(<AdminUserAuditLog entries={[{ id: 'e1', action, actor_id: VIEWER, actor_name: 'Ada', details: {}, created_at: '2026-12-08T10:00:00Z' }]} />);
   expect(screen.getByText(text)).toBeTruthy();
 });
+
+it("the history names the access token an admin revoked (#681)", () => {
+  render(<AdminUserAuditLog entries={[{ id: 'e1', action: 'access_token_revoked', actor_id: VIEWER, actor_name: 'Ada', details: { token_id: 't1', name: 'Cursor' }, created_at: '2026-12-10T10:00:00Z' }]} />);
+  expect(screen.getByText('Ada revoked the access token “Cursor”.')).toBeTruthy();
+});

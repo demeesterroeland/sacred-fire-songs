@@ -214,6 +214,9 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Je bent offline',
   'offline.description': 'Deze pagina heeft een internetverbinding nodig. Ze laadt vanzelf opnieuw zodra je weer online bent.',
   'offline.retry': 'Opnieuw proberen',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Deze pagina kan nu niet geladen worden',
+  'unavailable.description': 'De server heeft het verzoek geweigerd of kon niet antwoorden. Wacht even en probeer het opnieuw.',
   'song.error.unexpected': 'Er is een onverwachte fout opgetreden.',
 
   // ─── Songs – Form ─────────────────────────────────────────────────────────
@@ -868,6 +871,10 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Pagina niet gevonden",
   'feedback.notFound.page.description': "Deze pagina bestaat niet of is verplaatst. Het vuur brandt nog, dus ga terug naar het begin.",
   'feedback.notFound.page.home': "Naar home",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Er ging iets mis',
+  'feedback.error.description': 'Deze pagina kon niet getoond worden. Probeer het opnieuw of ga terug naar het begin.',
+  'feedback.error.retry': 'Opnieuw proberen',
   'feedback.accessDenied.title': 'Dit medicijn is niet aan jou om te bewerken',
   'feedback.accessDenied.description': 'Alleen de hoeder van het lied mag de vorm veranderen.',
   'feedback.accessDenied.returnToCircle': 'Keer terug naar de cirkel',
@@ -1558,6 +1565,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Deze link werkt niet meer. Misschien is je account al hersteld: probeer in te loggen. Lukt dat niet, neem dan contact op met een beheerder.",
   "admin.audit.deletionRequested": "{actor} heeft gevraagd dit account te verwijderen.",
   "admin.audit.deletionCancelled": "{actor} heeft de verwijdering van dit account ongedaan gemaakt.",
+  "admin.audit.accessTokenRevoked": "{actor} heeft het toegangstoken “{name}” ingetrokken.",
 };
 
 export default nl;

@@ -4475,6 +4475,10 @@ Both stories had built their own registry for resources and prompts. They are no
 
 A tablature or grid block ends only at its own kind of end directive and never runs past the start of another block. A grid row outside a block is dropped only when it starts with a bar and holds nothing but chords and grid signs, so a sung line between bars stays.
 
+## Session December 9, 2026 — Story 7.1.14, #753 (follow-up): removed files on one log line
+
+The first real clean-up wrote its list of removed files as one log entry over several lines, and only the first line was kept. The list is now written as JSON arrays of at most 100 files, one per line, with the number of files in front: a collector that keeps one line per entry keeps the whole list, and no line reaches the 16 KiB at which the log driver splits it (review of #928).
+
 ## Session December 9, 2026 — Story 7.1.14, #753 (second part): no audio left behind
 
 Deleting a song removes its recordings, but nothing removed their audio. The database now lists the files that no recording names, and an endpoint for the scheduler reports how many there are. Removing is a separate choice of the operator, with one setting that is both the switch and a safety limit: when more files than expected look left behind, the database is probably the one that is wrong, so the run then removes nothing and reports an error.
@@ -4508,3 +4512,106 @@ Decisions the owner may want to change:
 - The guides list only the tools that exist now. The song version tool (#712) and the library tools (#713) are named as planned; whoever merges those adds them to the tool table.
 - The link in the app goes to the guide on `main`, so it answers 404 on a server built from `develop` until the next release.
 - The guides are in English only.
+
+## Session December 9, 2026 — Chore 12.1.1, #932: ci.yml runs on push only for develop and main
+
+`ci.yml` had a bare `push:` trigger next to `pull_request` for `develop` and `main`, so every push to a branch with an open PR ran all eight jobs twice. `push` now has `branches: [develop, main]`; `pull_request`, `workflow_call` and `workflow_dispatch` are unchanged. The old scenario step "triggers on push for all branches" is replaced by a scenario of its own, and `workflowContract.test.ts` pins the trigger list.
+
+Checked, no change needed: the rulesets (job ids are the same and the required checks of a PR come from its `pull_request` run), `docker.yml` (own push trigger, waits only for `e2e.yml` on `main`), Release Please and back-merge PRs (opened with a personal access token into `main` / `develop`), hotfix branches (PR into `main`) and `develop2main.sh` (`gh pr checks` on PRs).
+
+Consequences for the owner to confirm:
+
+- A pull request into an epic integration branch (such as `feat/ux-v3`) now gets no CI: it only ran through the bare push. No such PR is open. Start it by hand (`gh workflow run ci.yml --ref <branch>`) or add the branch to both filters when an epic uses one again.
+- A pushed work branch without a PR is no longer scanned by the `isolation` job; the local hooks still run, and the PR scans it.
+- A `v*` tag push no longer starts CI (a `branches` filter excludes tags); the tagged commit already ran on the push to `main`.
+- The promotion PR and the back-merge PR still run CI twice, because their head is `develop` or `main`.
+
+## Session December 9, 2026 — Chore 12.1.2, #933: move the full E2E run off every develop push
+
+The full suite (four shards plus the merged report) ran on every push to `develop`, although every pull request into `develop` already passes the required `e2e` smoke check. It now runs nightly, by hand and on push to `main`. `AGENTS.md`, the development workflow guide and the Git workflow guide made no statement about this run, so they did not change.
+
+Concurrency: a run on `main` is no longer cancelled by a newer one. It waits in the same group, so a promotion and the release commit that follows it do not run eight shards at once; GitHub keeps only the newest waiting run.
+
+For the owner: the promotion PR `develop` → `main` used to show the full-suite result of the `develop` push on the same commit. It does not any more. The full run now starts after the merge into `main`; for a result before the promotion, use the last nightly run or start the workflow by hand on `develop`.
+
+## Session December 10, 2026 — Epic 8.1, #681: optional review polish of the MCP server
+
+`forbidden` was chosen because it is what the client guide already named for a tool answer and what HTTP calls a 403.
+`fn_reorder_playlist_items` is `SECURITY INVOKER`, so the row-level security of `playlist_items` decides as before,
+and an item the caller may not change keeps its place without an error. The song lookup with redirect now lives in
+`lib/mcp/findSong.ts`, used by `get_song` and the version readers.
+
+Choices the owner may want to change: a revoke by an admin of their own token is not in the audit log (it is not an
+action on someone else), and no screen lists the `mcp_switch_changed` entries (they have no target user). The two
+migrations must be applied before the app of this release runs, as the reorder calls the new function.
+
+## Session December 10, 2026 — Epic 12.1, #931: orchestration of the fast, tiered CI/CD pipeline
+
+The epic ran as two waves of two parallel stories. Each story was written by one Claude model in its own worktree (red → green commits, PR into `develop`) and reviewed by the other model before the owner approved the merge.
+
+Review outcomes and owner decisions:
+
+- #932: PRs into an epic integration branch get no CI any more; `AGENTS.md` now says to start it by hand (`gh workflow run ci.yml --ref <branch>`).
+- #933: the docker step that waited for `e2e.yml` on `main` had never run; with `e2e-full` on `main` it would have held every image build for the sharded suite. Owner chose to remove it (image gating moves to #699). `e2e-full` also skips the Release Please commit, and the promotion checklist runs the full suite on `develop` by hand before `develop2main.sh`.
+- #934: the first review found that the classifier could classify its own change, weak contract tests, a docker job reporting the required name `build`, and Tailwind reading `docs/`. All fixed; a crashing base classifier now gives a full run instead of red checks.
+- #935: owner chose to run the contract tests as a step in `pipeline` instead of a new required `contracts` job, so the rulesets did not change.
+
+CI timing after the epic: the `unit` coverage step went from 134–151 s to about 80 s; docs-only PRs skip Supabase, the Next.js build and Playwright; draft PRs report `db (draft)`, `build (draft)` and `e2e (draft)` until they are marked ready.
+
+## Session December 10, 2026 — Chore 12.1.3, #934: smart CI gating for docs-only and draft pull requests
+
+Docs-only and draft pull requests ran the slowest steps (Supabase in `db`, the Next.js build, Playwright in `e2e`, the image build after merge). A workflow `paths-ignore` would leave a required check *Pending*, and a job-level `if` is worse: GitHub counts a skipped required job as passing. So the three jobs always run; their first step runs the classifier and every later step carries `if: steps.scope.outputs.heavy != 'false'`.
+
+The classifier diffs the merge commit GitHub checks out for a pull request against its first parent (the base), after checking that the second parent is `pull_request.head.sha`; for the image build it diffs a develop push against `github.event.before`. Any other event, an unknown or empty diff, a shallow clone or a git error means a full run. Docs-only is everything under `docs/` except the generated `db-schema.sql` and the auth e-mail templates (read by `supabase/config.toml` and the app), plus Markdown outside the app and database folders. The setup-node step before the classifier has no npm cache, so a skipped job never saves an empty cache.
+
+Drafts: the jobs skip the same steps and are named `db (draft)`, `build (draft)` and `e2e (draft)` through a job `name` expression on `github.event.pull_request.draft`, the same field the classifier receives. The required checks `db`, `build` and `e2e` then stay *Expected* on a draft head, and `ready_for_review` (now a trigger of `ci.yml` and `e2e.yml`) starts the full run under the required names. A re-run of a draft run keeps its draft payload and name, a cancelled ready run reports *cancelled*, and GitHub never merges a draft: no path lets a draft run stand in for a required check.
+
+Found while building the docker gating: a newer develop push cancels an older image build, so a docs-only push that skipped would leave `:develop` without the cancelled code change. The image build now skips only when the Actions API reports a successful `docker.yml` run for `github.event.before` on `develop`.
+
+No job id changed, so the rulesets stay as they are. The existing ratchet, port-trace and smoke-run contracts now accept the classifier guard.
+
+Review fixes. The required `pipeline` job was red: the bats check wants a `scripts/README.md` row for every script, and `cicd/lib/changedScope.mjs` had none. The workflows ran the pull request's own copy of the classifier, so a pull request that changed it could declare itself docs-only; the step now runs `git show HEAD^1:scripts/cicd/lib/changedScope.mjs` (the base) after checking that `HEAD^2` is the pull request head, and no copy or any doubt means no output and a full run. A test runs the exact `run:` against a pull request whose classifier always skips. Files under `.github/` and `scripts/cicd/` are never docs-only, Markdown included. The contract tests now compare step conditions exactly and forbid `needs` and `continue-on-error` on the gated jobs and steps; mutations that used to pass (migrations, `testing/`, `*.config.ts`, `*.sql` as docs; `needs: [lint]`; `&& false`) now fail. `docker.yml`'s job reported a check named `build`, the same as the required CI check; it is now `image`, and a contract reads the required names from the rulesets and keeps them to `ci.yml`, `e2e.yml` and `pr-lint.yml`. Tailwind v4 scanned `docs/` and all Markdown, so a class in documentation reached the compiled CSS of a build a docs-only PR skips; `app/globals.css` now has `@source not "../docs";` and `@source not "../**/*.md";` (584 docs-only classes leave the CSS, no class used in code does).
+
+## Session December 10, 2026 — Chore 12.1.4, #935: run Vitest unit and contracts in parallel
+
+The `unit` job ran both Vitest projects under V8 coverage. They were not run one after the other: Vitest runs the files of both projects in one worker pool. The contract tests still took worker time from the unit tests, and they cover no line of `lib/**` or `app/actions/**` (0 of 6217 statements). So they moved out of the coverage run, and the `unit` job sets `VITEST_SKIP_CONTRACTS=1`, which makes `vitest.config.ts` leave out that one project. The coverage summary is identical with and without it. The thresholds, `coverage.include` and `coverage.test.ts` are unchanged. `npm test` and `npm run test:coverage` still run both projects locally.
+
+The variable names the project to leave out, not the one to run, so a project added later still runs in the `unit` job. A project filter on the command line would have needed a change to the command that `coverage.test.ts` pins.
+
+Measured on 4 cores, the Vitest run of the `unit` job went from about 121 s to 99 s. Tried and not adopted:
+
+- `pool: 'threads'` and `maxWorkers: 4`: 3 to 5 s more, inside the noise; `maxWorkers: 4` also hit one test timeout on a busy machine.
+- `pool: 'vmThreads'` and `isolate: false`: much faster, but 14 test files fail.
+- Sharding the unit tests over two runners: needs a third job to merge the coverage before the thresholds can be checked, with its own `npm ci`, which eats the gain.
+
+Most of the remaining time is the jsdom environment and module imports per test file, not coverage (about 20 s).
+
+### Rework after review
+
+The first version added a `contracts` job and named it in both ruleset files. The owner decided against a new required check: the files do not change the live branch rulesets, so a red `contracts` job would not have blocked a merge until someone applied them, and open pull requests would have had to take in `develop` first. The contract tests now run as a step of the `pipeline` job, which is already required and runs in full on docs-only and draft pull requests (#934). The report keeps its artifact name `vitest-contracts-reports`. The rulesets are those of `develop` again, so there is nothing to apply by hand.
+
+Also from the review: `vitest.config.ts` prints a warning when `VITEST_SKIP_CONTRACTS=1`, the contract test checks that neither the workflow nor the `pipeline` job sets the variable, and the config comment says that the contract tests must not count as coverage.
+
+Checked locally after the merge: contract tests 1104 passed in 6 s; coverage totals identical with and without them (statements 84.47 %, branches 81.22 %, functions 87.76 %, lines 86.69 %), on 8 cores 73 s with both projects and 62 s without the contract tests.
+
+## Session December 10, 2026 — Chore 12.1.5, #944: the full E2E suite runs nightly and as the release gate
+
+The owner never starts workflows by hand, so the manual `gh workflow run e2e.yml --ref develop` step before a promotion is gone. The whole Playwright suite now runs in two places by itself: on every ready pull request into `main` (promotion, hotfix, Release Please) as the required `e2e` check, and nightly at 02:00 UTC (03:00 Brussels winter time) on `develop`.
+
+Required check without a false green: a job whose `needs` failed or were cancelled is skipped, and GitHub counts a skipped required check as passing. So the check `e2e` now comes from a small gate job `e2e` that needs `e2e-smoke` and `e2e-full`, runs with `if: always()` on every pull request, and has one step (also `always()`) that reads the base branch, the draft flag and the need results from `env` and fails unless the run that pull request needs ended `success`: every shard into `main`, the smoke run into `develop`; any other base fails. A draft keeps reporting `e2e (draft)`. The contract tests run that step script with every combination of results, so the verdict itself is tested, not only its text. Only the gate job reports the name `e2e`; the rulesets are unchanged.
+
+Decisions: the Release Please PR runs the whole suite too (no exception keyed on a branch name or title that another PR could claim; a release is rare). A docs-only pull request into `main` also runs the whole suite (the classifier only gates `e2e-smoke`). The nightly skip asks `gh run list --workflow e2e.yml --event schedule --status success --branch develop` in a schedule-only job with `actions: read` at job level; no run, a new commit or any API error runs the suite. The push trigger on `main` is gone: docker.yml, release-please.yml and back-merge.yml do not depend on an e2e.yml run.
+
+`develop2main.sh`: the gate job starts only after the four shards, so `gh pr checks --watch` can return before `e2e` exists. The script now also polls the `e2e` bucket (30 polls) and halts on fail, cancel, skipping or no report.
+
+Review fixes (#945). **B1:** GitHub creates a check run for a skipped job too, under the job's name. The schedule run left a skipped `e2e` on the develop head, and GitHub counts skipped as passing and matches by name, so a promotion PR with that head had `e2e` satisfied before its own gate reported. The gate job is now `e2e-gate`, with a name that is `e2e` only on a ready pull request (`e2e (draft)` on a draft, `e2e gate (pull requests only)` elsewhere). The contract now has a small evaluator for the GitHub expressions in job names (`evaluateExpression`, `checkNameFor`, `eventContexts` in `testing/support/workflowContract.ts`) and checks every job of every workflow for every event: `e2e.yml` reports a required name only on a ready pull request, `pr-lint.yml` on any pull request, `ci.yml` also on push and dispatch (full runs there). **S2:** a pull request into `develop` retargeted to `main` without a new push keeps its smoke-only `e2e`. The owner chose a second check: job `e2e-release` (needs `e2e-full`, `always()` on a ready pull request into `main`, fails unless every shard succeeded) and `main.json` requires it; `e2e` keeps reporting the same whole-suite result into `main`, so the develop ruleset is unchanged. The live ruleset is changed only after this reaches `main`. **S1:** `gh pr checks --json` returns one row per check and event (#927 had a skipped push `e2e` next to the passed pull request one). The script now asks for `name,event,bucket`, keeps only `pull_request` rows, treats a missing row as pending, polls before `--watch` (which can return before the gate jobs register) and waits 90 minutes by default. The bats stub returns realistic rows and applies the script's `--jq` with `jq`. Seen live on #945 after the push: GitHub does not evaluate the name of a job its `if` skips; the skipped `e2e-release` check showed the expression text. Safe (never a required name), so the contract now also checks that skipped form for every job with a job-level `if` (one older exception: `isolation` on fork pull requests). Accepted: pull requests into `main` no longer run the desktop smoke without a database (#898), since every change passed it on its way into `develop`.
+
+Assumption for the owner: the pull-request-into-`main` path (gate job plus shards) can only be proven live at the next promotion.
+
+## Session December 15, 2026 — Issue #950: less prefetching, and no blank screen when a request is refused
+
+Next.js prefetched every link in view, two `?_rsc` requests each; a songbook page alone sent 30 before any click, enough for the server's crawler protection to block a visitor. All links now go through `components/ui/app-link.tsx` with prefetching off. The pages are dynamic, so nothing but the route and loading shell was prefetched.
+
+A refused navigation was a blank screen: the service worker answered only while offline. It now passes the server's answer on, except a refusal, and shows the same fallback page with other texts and no automatic reload.
+
+Red and green commits per behaviour. Local full Playwright run: the failures (mostly recording uploads, `42P10` from the local storage service) also occur on `origin/develop`; the one-offs pass on a rerun.

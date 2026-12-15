@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Dot } from 'lucide-react';
 import { ListRow } from '@/components/ui/list-row';
 import { useLocale } from '@/context/LocaleContext';

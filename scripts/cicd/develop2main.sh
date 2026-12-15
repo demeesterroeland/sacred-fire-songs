@@ -10,7 +10,8 @@
 #    masters up to date.
 #    Versions and generated masters are written by `npm run docs:release` on a chore branch that
 #    is merged into develop first (this script never commits to develop). `--skip-docs-check` bypasses.
-# 2. Open (or reuse) the promotion PR develop → main and wait for all checks.
+# 2. Open (or reuse) the promotion PR develop → main and wait for all checks, then for the
+#    required check e2e: the whole E2E suite (#944).
 # 3. Ask the owner for explicit confirmation, then merge with a MERGE COMMIT
 #    (never --squash, --admin, --auto or --delete-branch: develop is long-lived).
 # 4. Unless --skip-release: wait for the Release Please PR on main, wait for its
@@ -132,6 +133,7 @@ fi
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "🧪 Dry run — would run:"
   echo "   gh pr create --base main --head develop --title \"$PROMOTION_TITLE\""
+  echo "   gh pr checks <pr> --json name,event,bucket   (until the pull request's e2e and e2e-release passed)"
   echo "   gh pr checks <pr> --watch"
   echo "   gh pr merge <pr> --merge"
   [[ "$SKIP_RELEASE" -eq 1 ]] || echo "   gh pr merge <release-please-pr> --merge"
@@ -144,6 +146,39 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 1
 fi
 
+# The required checks e2e and e2e-release of a PR into main come from jobs that wait for the four shards of the whole
+# suite (#944). GitHub lists them only once those jobs start, and `gh pr checks --watch` returns as soon as the checks
+# it sees are done, possibly before any check of the pull request has registered. So poll first, until both passed,
+# then --watch the rest. `gh pr checks --json` returns one row per check and event: a schedule, push or manual run on
+# the same head commit adds rows of its own (#927 had a skipped push "e2e" next to the passed pull request one). Only
+# the pull_request rows count; a missing row means keep waiting. A failure, a cancellation, a skip or no report within
+# the wait window halts the script. The window covers the e2e-full timeout (45 min) plus the gate jobs and queueing.
+REQUIRED_E2E_CHECKS=(e2e e2e-release)
+E2E_POLL_SECONDS="${E2E_POLL_SECONDS:-30}"
+E2E_WAIT_MINUTES="${E2E_WAIT_MINUTES:-90}"
+E2E_POLLS="${E2E_POLLS:-$(( (E2E_WAIT_MINUTES * 60 + E2E_POLL_SECONDS - 1) / (E2E_POLL_SECONDS > 0 ? E2E_POLL_SECONDS : 1) ))}"
+require_e2e_passed() {
+  local pr="$1" rows check bucket pending
+  for _ in $(seq 1 "$E2E_POLLS"); do
+    rows="$(gh pr checks "$pr" --json name,event,bucket --jq '.[] | select(.event == "pull_request") | "\(.name)=\(.bucket)"' 2>/dev/null || true)"
+    pending=0
+    for check in "${REQUIRED_E2E_CHECKS[@]}"; do
+      bucket="$(printf '%s\n' "$rows" | grep -m1 "^$check=" | cut -d= -f2 || true)"
+      case "$bucket" in
+        pass) ;;
+        fail|cancel|skipping)
+          echo "❌ The required check $check ended '$bucket' on PR #$pr."
+          return 1 ;;
+        *) pending=1 ;;
+      esac
+    done
+    [[ "$pending" -eq 0 ]] && return 0
+    sleep "$E2E_POLL_SECONDS"
+  done
+  echo "❌ The required checks ${REQUIRED_E2E_CHECKS[*]} did not all pass on PR #$pr within $E2E_WAIT_MINUTES minutes."
+  return 1
+}
+
 # 2. Promotion PR develop → main
 PR_NUMBER="$(gh pr list --base main --head develop --state open --json number -q '.[0].number' 2>/dev/null || true)"
 if [[ -z "$PR_NUMBER" || "$PR_NUMBER" == "null" ]]; then
@@ -154,7 +189,7 @@ fi
 echo "🔗 Promotion PR #$PR_NUMBER"
 
 echo "⏳ Waiting for checks on PR #$PR_NUMBER..."
-if ! gh pr checks "$PR_NUMBER" --watch; then
+if ! require_e2e_passed "$PR_NUMBER" || ! gh pr checks "$PR_NUMBER" --watch; then
   echo "❌ Checks failed on PR #$PR_NUMBER. Promotion halted."
   exit 1
 fi
@@ -187,7 +222,7 @@ if [[ -z "$RP_PR_NUMBER" ]]; then
 fi
 echo "📦 Release Please PR #$RP_PR_NUMBER"
 
-if ! gh pr checks "$RP_PR_NUMBER" --watch; then
+if ! require_e2e_passed "$RP_PR_NUMBER" || ! gh pr checks "$RP_PR_NUMBER" --watch; then
   echo "❌ Checks failed on Release Please PR #$RP_PR_NUMBER."
   exit 1
 fi

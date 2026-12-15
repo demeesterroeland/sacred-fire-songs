@@ -1,5 +1,5 @@
 # Sacred Fire Songs – MCP: lyrics and chords of a song version (Story 8.1.6, issue #712)
-# Version: 1.1 | Date: Dec 8, 2026
+# Version: 1.2 | Date: Dec 10, 2026
 #
 # Living Gherkin description of what an AI client gets of a song (Epic 8.1 #681). Layering:
 #   @unit – Cucumber steps in testing/bdd/steps/mcp/mcp-song-version.steps.ts over lib/mcp/handler.ts with an
@@ -11,6 +11,7 @@
 # Run: npm run test:bdd:unit, npm run test:bdd:seed
 #
 # Changelog
+#   1.2 – Dec 10, 2026 – #681: the old id of a linked song gives the song it was linked into, as get_song does.
 #   1.1 – Dec 8, 2026 – Transpose and capo are for musicians, experts and admins, as on the song page.
 #   1.0 – Dec 8, 2026 – Initial catalogue for the Story 8.1.6 acceptance criteria.
 
@@ -57,6 +58,13 @@ Feature: An AI client fetches lyrics and chords
     And a client without a token
     When that client asks to transpose by 2 semitones
     Then the transpose is refused as "forbidden"
+
+  @unit
+  Scenario: The old id of a linked song
+    Given a public song in G with chords G C D
+    And an old song id that was linked into that song
+    When a client calls "get_song_version" with that old id
+    Then it gets the lyrics of that song, which says it was redirected from the old id
 
   @seed
   Scenario: A musician's token may transpose

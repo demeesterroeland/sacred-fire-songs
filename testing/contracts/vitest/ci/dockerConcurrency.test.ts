@@ -18,3 +18,17 @@ describe('Docker image build concurrency', () => {
     );
   });
 });
+
+// #933: a docker step that waited for e2e.yml would make every image wait for (and fail
+// with) the sharded full suite. Since #944 the whole suite gates the pull request into main.
+// Image gating is redesigned in #699 (build once, promote).
+describe('Docker image build does not wait for E2E', () => {
+  const wf = loadWorkflow('docker.yml');
+
+  it('has no step that polls or watches the e2e.yml workflow', () => {
+    const steps = Object.values(wf.jobs).flatMap((job) => job.steps ?? []);
+    for (const step of steps) {
+      expect(step.run ?? '', step.name ?? 'unnamed step').not.toMatch(/e2e\.yml|gh run watch/);
+    }
+  });
+});

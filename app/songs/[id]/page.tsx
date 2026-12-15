@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, notFound, useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import SongDisplay from '@/components/song/SongDisplay';

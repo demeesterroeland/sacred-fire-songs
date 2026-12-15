@@ -28,6 +28,8 @@ interface VersionState {
   refusal?: string;
   version?: { songId: string; versionId: string };
   views?: string[];
+  redirects?: Record<string, string>;
+  answer?: Record<string, unknown>;
 }
 const states = new WeakMap<object, VersionState>();
 const state = (world: object): VersionState => {
@@ -90,6 +92,25 @@ Then(/^the chords are ([A-G][^ ]*) ([A-G][^ ]*) ([A-G][^ ]*)$/, function (this: 
 
 Then('the result contains no chords or ChordPro directives', function (this: object) {
   assert.equal(state(this).content, 'Chorus\nAgua de luz');
+});
+
+const OLD_SONG_ID = '55555555-5555-5555-5555-555555555555';
+
+Given('an old song id that was linked into that song', function (this: object) {
+  state(this).redirects = { [OLD_SONG_ID]: SONG_ID };
+});
+
+When('a client calls {string} with that old id', async function (this: object, name: string) {
+  const s = state(this);
+  const { isError, text } = await callSongTool(s.songs!, name, { id: OLD_SONG_ID }, null, s.redirects);
+  assert.equal(isError, false, text);
+  s.answer = JSON.parse(text) as Record<string, unknown>;
+});
+
+Then('it gets the lyrics of that song, which says it was redirected from the old id', function (this: object) {
+  const { id, redirectedFrom, content } = state(this).answer!;
+  assert.deepEqual({ id, redirectedFrom }, { id: SONG_ID, redirectedFrom: OLD_SONG_ID });
+  assert.match(content as string, /Agua/);
 });
 
 // ---- @seed -----------------------------------------------------------------------------------------------------------

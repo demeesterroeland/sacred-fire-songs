@@ -7,7 +7,7 @@
 #   @story-5.1.x   maps the scenario to its user story
 #   @ci-contract   automatable by parsing .github/workflows/*.yml or scripts (Cucumber profile "ci")
 #   @script        automatable with bats-core against scripts/*/*.sh
-#   @deferred      blocked on another story; excluded from the strict "ci-gate" profile
+#   @deferred      blocked on another story; excluded from the "ci" and "ci-gate" profiles
 #   @manual        verified on a sandbox branch / real GitHub run; record run URL in master-walkthrough.md
 #
 # Status: written test-first (Phase 0). Every scenario is expected to FAIL until its story is implemented.
@@ -31,8 +31,22 @@ Feature: Gitflow branching and CI/CD pipeline
   Scenario: CI runs the fast test layers on every pull request
     Given the workflow "ci.yml"
     Then it triggers on "pull_request" for branches "develop" and "main"
-    And it triggers on "push" for all branches
     And it defines the jobs "lint", "typecheck", "unit", "bdd" and "build"
+
+  # #932: a work branch runs CI once, through its pull request, not also on every push.
+  @story-5.1.1 @ci-contract
+  Scenario: CI runs on push only for the integration and release branches
+    Given the workflow "ci.yml"
+    Then it triggers on "push" for branches "develop" and "main"
+    And it does not trigger on "push" for the branch "feat/example"
+    And it triggers on "pull_request" for branches "develop" and "main"
+
+  # #935: the contract tests run in the pipeline job, beside the coverage run, with no check of their own.
+  @story-5.1.1 @ci-contract
+  Scenario: Contract tests run in the pipeline job, not in the coverage run
+    Given the workflow "ci.yml"
+    Then the "unit" job runs "npm run test:coverage"
+    And the "pipeline" job runs "npm test -- --project contracts"
 
   @story-5.1.1 @ci-contract
   Scenario: PR smoke E2E runs against a local Supabase stack
@@ -55,7 +69,9 @@ Feature: Gitflow branching and CI/CD pipeline
     Given the workflow "e2e.yml"
     Then it starts a local Supabase stack and reads no secrets
 
-  @story-5.1.2 @ci-contract
+  # Deferred on #699 (build once, promote): #933 removed the polling step, and no
+  # image build is gated on ci.yml yet (#941).
+  @story-5.1.2 @ci-contract @deferred
   Scenario: Docker build waits for CI by dependency, not by polling
     Given the workflow "docker.yml"
     Then it does not contain "sleep" followed by "gh run watch"
@@ -250,10 +266,16 @@ Feature: Gitflow branching and CI/CD pipeline
 
   # ── Story 5.1.11: test pyramid schedule ───────────────────────────────────
   @story-5.1.11 @ci-contract
-  # The nightly E2E run uses a local Supabase stack (#797); the k6 target stays in #296.
-  Scenario: Nightly full suite and performance run on a schedule
-    Given the workflows "e2e.yml" and "performance.yml"
-    Then both have a "schedule" trigger
+  # The nightly E2E run uses a local Supabase stack (#797).
+  Scenario: Nightly full suite runs on a schedule
+    Given the workflow "e2e.yml"
+    Then it has a "schedule" trigger
+
+  # Deferred on #296: k6 needs a deployed target, so performance.yml has no schedule yet (#941).
+  @story-5.1.11 @ci-contract @deferred
+  Scenario: Nightly performance run on a schedule
+    Given the workflow "performance.yml"
+    Then it has a "schedule" trigger
 
   @story-5.1.11 @manual
   Scenario: A nightly failure is visible

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { UserX, ArrowLeft } from 'lucide-react';
 
 import { getServerT } from '@/lib/i18n/server';

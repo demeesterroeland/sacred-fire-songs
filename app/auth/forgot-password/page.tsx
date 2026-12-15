@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { useState, Suspense } from 'react';
 import { Mail, Key, Sparkles } from "lucide-react";
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

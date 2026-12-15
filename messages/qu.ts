@@ -219,6 +219,9 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Mana internetniyuqmi kanki',
   'offline.description': "Kay p'anqaqa internetta munan. Internet kutimuqtinqa kikillanmanta musuqmanta kicharikunqa.",
   'offline.retry': 'Musuqmanta ruway',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': "Kay p'anqaqa kunan mana kicharikunchu",
+  'unavailable.description': 'Servidorqa mañakusqaykita mana chaskinchu icha mana kutichiyta atinchu. Asllata suyaspa musuqmanta ruway.',
   'song.error.unexpected': 'Mana suyasqa pantay tarikurqan.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
@@ -873,6 +876,10 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "P’anqa mana tarisqachu",
   'feedback.notFound.page.description': "Kay p’anqa manam kanchu icha huk ladoman astasqa. Nina kaqllam rawran, chayrayku qallariyman kutiy.",
   'feedback.notFound.page.home': "Wasiman",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Imapas mana allinchu karqan',
+  'feedback.error.description': "Kay p'anqaqa mana rikuchiyta atikurqanchu. Musuqmanta ruway, icha qallariyman kutiy.",
+  'feedback.error.retry': 'Musuqmanta ruway',
   'feedback.accessDenied.title': 'Kay Qhali mana qampaqchu allinchanapaq',
   'feedback.accessDenied.description': 'Takipa waqaychaqnillanmi rikch’ayninta hukchanman.',
   'feedback.accessDenied.returnToCircle': 'Muyuman kutiy',
@@ -1566,6 +1573,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Kay linkqa manañam llamkanchu. Ichapas cuentaykiqa kutichisqaña: yaykuyta munay. Mana atispaykiqa, huk adminwan rimay.",
   "admin.audit.deletionRequested": "{actor} kay cuentata qichunankupaq mañakurqan.",
   "admin.audit.deletionCancelled": "{actor} kay cuentapa qichuyninta kutichirqan.",
+  "admin.audit.accessTokenRevoked": "{actor} “{name}” sutiyuq yaykuna tokenta qichurqan.",
 };
 
 export default qu;

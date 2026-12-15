@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { NAV_SECTIONS } from '@/lib/navigation';
 import { useLocale } from '@/context/LocaleContext';
 import { ShieldCheck, GitMerge } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { LanguageSwitcher } from '@/components/common/navigation/LanguageSwitcher';
 import { useOpenSuggestionCount } from '@/hooks/useOpenSuggestionCount';
 import { isSuggestionReviewer } from '@/lib/songs/linkSuggestion';

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { useState } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import { errorMessage } from "@/lib/errors/errorCode";

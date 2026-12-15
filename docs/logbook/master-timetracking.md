@@ -280,8 +280,20 @@
 | **December 8, 2026** | **Fix/Test (#907)**: shared local-only database helper, conversion of scripts and tests, contract and docs. (estimate) | ~1.5 Hours | Completed |
 | **December 8, 2026** | **Feature/Admin (Story 3.6.14, #912)**: database functions, daily run, screens, texts, tests and docs. (estimate) | ~6.0 Hours | Completed |
 | **December 9, 2026** | **Fix/MCP (Story 8.1.6, #712)**: merge with develop and the two `lyrics-only` findings. (estimate) | ~1.0 Hours | Completed |
+| **December 9, 2026** | **Fix/Recording (Story 7.1.14, #753)**: one-line log of removed files. (estimate) | ~0.5 Hours | Completed |
 | **December 9, 2026** | **Feature/Recording (Story 7.1.14, #753)**: clean-up of leftover files, tests and docs. (estimate) | ~2.0 Hours | Completed |
 | **December 9, 2026** | **MCP (Story 8.1.9, #915)**: global switch, admin token view, tests and docs. (estimate) | ~2.5 Hours | Completed |
 | **December 9, 2026** | **MCP docs (Story 8.1.10, #916)**: merge of develop, guides and guide tests updated. (estimate) | ~0.5 Hours | Completed |
 | **December 9, 2026** | **MCP docs (Story 8.1.10, #916)**: client set-up and self-hosting guides, link in the settings tab, tests and docs. (estimate) | ~2.0 Hours | Completed |
-| **Total** | **Development + AI Collaboration** | **~518.05 Hours** | |
+| **December 9, 2026** | **Chore/CI (12.1.1, #932)**: contract test, trigger change, docs. (estimate) | ~0.5 Hours | Completed |
+| **December 9, 2026** | **Chore / CI (#933)**: full E2E run nightly and on `main` instead of on every `develop` push. (estimate) | ~0.5 Hours | Completed |
+| **December 10, 2026** | **Fix/MCP (Epic 8.1, #681)**: review polish with tests, migrations and docs. (estimate) | ~2.0 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (Epic 12.1, #931)**: orchestration of four stories, reviews, review fixes, merges and live checks. (estimate) | ~2.0 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (12.1.3, #934)**: classifier, workflow gating, draft check names, contracts, BDD, docs. (estimate) | ~2.5 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (12.1.3, #934)**: review fixes on PR #938 (base-copy classifier, exact contracts, image check name, Tailwind sources). (estimate) | ~1.5 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (12.1.4, #935)**: benchmarks, contract tests, CI jobs, docs. (estimate) | ~1.0 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (12.1.4, #935)**: rework after review, merge of `develop`, verification. (estimate) | ~0.5 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (Chore 12.1.5, #944)**: release gate and nightly full E2E suite, gate job contracts, develop2main e2e wait, docs. (estimate) | ~3.0 Hours | Completed |
+| **December 10, 2026** | **Chore/CI (Chore 12.1.5, #944)**: review fixes on #945: per-event check names (`e2e-gate`), `e2e-release` on main, develop2main pull_request rows, docs. (estimate) | ~2.0 Hours | Completed |
+| **December 15, 2026** | **Fix (#950)**: no prefetching, fallback page for refused navigations, error boundaries. (estimate) | ~1.5 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~535.55 Hours** | |

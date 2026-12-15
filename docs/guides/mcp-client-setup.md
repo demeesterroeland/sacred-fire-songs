@@ -1,14 +1,15 @@
 # Connect an AI assistant (MCP)
 
-**Version:** 1.0
+**Version:** 1.1
 **Status:** Living Document
-**Date:** Dec 9, 2026
+**Date:** Dec 10, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
 | **1.0** | Dec 9, 2026 | First version (Story 8.1.10, #916): connect Claude Code, Cursor and Claude Desktop with a personal access token, what the assistant can do (tools, permissions, prompts and resources, including song versions with transpose and the library tools), and what the error answers mean. |
+| **1.1** | Dec 10, 2026 | Epic 8.1 (#681): a tool refuses with one code, `forbidden`. A change of another member's playlist answered `not allowed` before. |
 
 ## Purpose
 
@@ -171,8 +172,7 @@ Lists come in pages of 20 results, at most 50. Your assistant cannot publish or 
 | 401 `invalid_token` | The token is wrong, expired or revoked, or your account is suspended. | Create a new token and update the settings of your client. |
 | 401 `unauthorized` | This needs a token. | Add the header. |
 | 403 `insufficient_scope` | The token lacks a permission. | Create a token with that permission. |
-| `forbidden` in a tool answer | Your role may not transpose. | Ask for the song without `transpose` and `capo`. |
-| `not allowed` in a tool answer | The playlist belongs to another member. | You can read it, not change it. |
+| `forbidden` in a tool answer | Your role may not transpose, or the playlist belongs to another member. | Ask for the song without `transpose` and `capo`. You can read another member's playlist, not change it. |
 | 403 `origin not allowed` | A web page on another address called the server. | Use a client that is not a web page. |
 | 405 | The client tries the older SSE transport. | Choose HTTP (Streamable HTTP). |
 | 429 `rate_limited` | Too many calls. | Wait the number of seconds in the answer. |

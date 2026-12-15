@@ -148,6 +148,17 @@ describe('the global switch', () => {
     expect(theSwitch().getAttribute('aria-checked')).toBe('true');
   });
 
+  it('follows the server when a refresh brings another position', async () => {
+    const { rerender } = await show();
+    const { default: AdminAccessTokens } = await import('@/components/admin/AdminAccessTokens');
+
+    // Another admin switched MCP off; revoking a token refreshed this page.
+    rerender(<AdminAccessTokens result={{ rows: [token()], hasNext: false }} switchedOn={false} page={1} />);
+
+    expect(theSwitch().getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText(/^Off: nothing connects/)).toBeTruthy();
+  });
+
   it('shows no position it does not know', async () => {
     await show({ switchedOn: null });
     expect(screen.queryByRole('switch')).toBeNull();

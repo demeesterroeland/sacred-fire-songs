@@ -214,6 +214,9 @@ const es: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Estás sin conexión',
   'offline.description': 'Esta página necesita conexión a internet. Se volverá a cargar sola en cuanto vuelvas a estar en línea.',
   'offline.retry': 'Reintentar',
+  // The same page when the server refuses or cannot answer (#950)
+  'unavailable.title': 'Esta página no se puede cargar ahora',
+  'unavailable.description': 'El servidor rechazó la solicitud o no pudo responder. Espera un momento y vuelve a intentarlo.',
   'song.error.unexpected': 'Ocurrió un error inesperado.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
@@ -868,6 +871,10 @@ const es: Partial<Record<TranslationKey, string>> = {
   'feedback.notFound.page.title': "Página no encontrada",
   'feedback.notFound.page.description': "Esta página no existe o se ha movido. El fuego sigue encendido, así que vuelve al inicio.",
   'feedback.notFound.page.home': "Ir al inicio",
+  // A page that failed while rendering (#950)
+  'feedback.error.title': 'Algo salió mal',
+  'feedback.error.description': 'No se pudo mostrar esta página. Vuelve a intentarlo o regresa al inicio.',
+  'feedback.error.retry': 'Reintentar',
   'feedback.accessDenied.title': 'Esta medicina no es tuya para editar',
   'feedback.accessDenied.description': 'Solo el guardián de la canción puede cambiar su forma.',
   'feedback.accessDenied.returnToCircle': 'Volver al círculo',
@@ -1559,6 +1566,7 @@ const es: Partial<Record<TranslationKey, string>> = {
   "auth.keepAccount.linkRefused": "Este enlace ya no funciona. Quizá tu cuenta ya está restaurada: intenta iniciar sesión. Si no funciona, contacta con un administrador.",
   "admin.audit.deletionRequested": "{actor} pidió eliminar esta cuenta.",
   "admin.audit.deletionCancelled": "{actor} deshizo la eliminación de esta cuenta.",
+  "admin.audit.accessTokenRevoked": "{actor} revocó el token de acceso “{name}”.",
 };
 
 export default es;

@@ -38,10 +38,10 @@ export const getSongVersion = defineTool({
   async run({ id, versionId, format, transpose, capo }, caller) {
     // Before the song is read, so the refusal says nothing about it.
     if (transpose !== undefined || capo !== undefined) await requireTranspose(caller);
-    const { song, version } = await readSongVersion(caller.supabase, id, versionId);
+    const { song, version, ...found } = await readSongVersion(caller.supabase, id, versionId);
     const { content, ...rendered } = renderSong(version, { format, transpose, capo });
     return {
-      id,
+      ...found,
       title: song.title,
       versionId: version.id,
       versionName: version.version_name,

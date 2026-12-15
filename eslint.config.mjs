@@ -17,6 +17,14 @@ const eslintConfig = defineConfig([
       "react-hooks/immutability": "warn",
     },
   },
+  // #950: a plain `next/link` prefetches every link in view. AppLink is the one place that imports it.
+  {
+    files: ["{app,components,context,hooks,lib}/**/*.{ts,tsx}"],
+    ignores: ["components/ui/app-link.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [{ name: "next/link", message: "Import AppLink from @/components/ui/app-link: it does not prefetch (#950)." }] }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -34,6 +34,8 @@ export async function fetchAdminAccessTokens(
     .from("personal_access_tokens")
     .select(`${TOKEN_COLUMNS}, owner_id, owner:profiles(full_name, email)`)
     .order("created_at", { ascending: false })
+    // Tokens made at the same moment keep one order across pages.
+    .order("id")
     // One row more than a page tells whether there is a next one.
     .range(from, from + ADMIN_TOKENS_PAGE_SIZE);
   if (error || !Array.isArray(data)) {

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(33);
+SELECT plan(38);
 
 -- 1. RLS enabled & SECURITY DEFINER search_path checks for playlists domain
 SELECT ok(
@@ -263,6 +263,61 @@ SELECT is(
 SELECT lives_ok(
   $$INSERT INTO public.playlist_items (id, playlist_id, song_version_id, order_index) VALUES ('44444444-4444-4444-8444-444444440006', '43333333-3333-4333-8333-333333330003', '42222222-2222-4222-8222-222222220002', 2)$$,
   'playlist_items: admin can add items to any private playlist'
+);
+
+-- ── Reorder in one statement (#681) ──────────────────────────────────────────────
+-- The member's private playlist holds items …02 and …04; item …01 is in their public one.
+RESET ROLE;
+SELECT is(
+  (SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.fn_reorder_playlist_items(uuid, uuid[])')),
+  false,
+  'fn_reorder_playlist_items: runs with the rights of the caller, so row-level security decides'
+);
+
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+SELECT public.fn_reorder_playlist_items('43333333-3333-4333-8333-333333330002', ARRAY[
+  '44444444-4444-4444-8444-444444440004', '44444444-4444-4444-8444-444444440002',
+  '44444444-4444-4444-8444-444444440001']::uuid[]);
+
+SELECT results_eq(
+  $$SELECT id::text, order_index FROM public.playlist_items
+     WHERE playlist_id = '43333333-3333-4333-8333-333333330002' ORDER BY order_index$$,
+  $$VALUES ('44444444-4444-4444-8444-444444440004', 0), ('44444444-4444-4444-8444-444444440002', 1)$$,
+  'fn_reorder_playlist_items: the owner puts the items in the order given'
+);
+
+SELECT is(
+  (SELECT order_index FROM public.playlist_items WHERE id = '44444444-4444-4444-8444-444444440001'),
+  1,
+  'fn_reorder_playlist_items: an item of another playlist keeps its place'
+);
+
+-- Another member.
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '{"sub":"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+SELECT public.fn_reorder_playlist_items('43333333-3333-4333-8333-333333330002', ARRAY[
+  '44444444-4444-4444-8444-444444440002', '44444444-4444-4444-8444-444444440004']::uuid[]);
+RESET ROLE;
+SELECT is(
+  (SELECT order_index FROM public.playlist_items WHERE id = '44444444-4444-4444-8444-444444440004'),
+  0,
+  'fn_reorder_playlist_items: another member changes nothing'
+);
+
+-- An admin's access token changes its own playlists only.
+SELECT set_config('request.jwt.claims', json_build_object(
+  'sub', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'role', 'authenticated',
+  'sfs_pat', json_build_object('id', '45555555-5555-4555-8555-555555550001', 'scopes', ARRAY['library:write']))::text, true);
+SET LOCAL ROLE authenticated;
+SELECT public.fn_reorder_playlist_items('43333333-3333-4333-8333-333333330002', ARRAY[
+  '44444444-4444-4444-8444-444444440002', '44444444-4444-4444-8444-444444440004']::uuid[]);
+RESET ROLE;
+SELECT is(
+  (SELECT order_index FROM public.playlist_items WHERE id = '44444444-4444-4444-8444-444444440004'),
+  0,
+  'fn_reorder_playlist_items: an admin''s token session changes nothing of another member'
 );
 
 SELECT * FROM finish();

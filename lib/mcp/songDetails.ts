@@ -4,11 +4,9 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cleanAuthors, songAuthorNames } from '@/lib/songs/authors';
-import { fetchSongRedirect } from '@/lib/songs/linkSong';
-import { songByIdQuery } from '@/lib/songs/songSelect';
 import { songVersionHref, sortVersions } from '@/lib/songs/versionOrder';
 import { bookName, cleanPage, differingOriginalTitle, sortSources, type VersionSourceRow } from '@/lib/songs/versionSources';
-import { toolNotFound } from './errors';
+import { findSong } from './findSong';
 import { webLink } from './links';
 
 /** The part of `SONG_SELECT` shown here. */
@@ -51,24 +49,8 @@ function sourcesOf(rows: VersionSourceRow[] | null, songTitle: string) {
   });
 }
 
-async function readRow(supabase: SupabaseClient, id: string): Promise<SongRow | null> {
-  const { data, error } = await songByIdQuery(supabase, id);
-  if (error) throw error;
-  return data as unknown as SongRow | null;
-}
-
-/** The song with this id, or the song it was linked into (`composition_redirects`). */
-async function findSong(supabase: SupabaseClient, id: string) {
-  const song = await readRow(supabase, id);
-  if (song) return { id, song };
-  const target = await fetchSongRedirect(supabase, id);
-  const linked = target ? await readRow(supabase, target) : null;
-  if (!target || !linked) throw toolNotFound('song');
-  return { id: target, song: linked, redirectedFrom: id };
-}
-
 export async function readSongDetails(supabase: SupabaseClient, requestedId: string, siteOrigin: string) {
-  const { id, song, redirectedFrom } = await findSong(supabase, requestedId);
+  const { id, song, redirectedFrom } = await findSong<SongRow>(supabase, requestedId);
   return {
     id,
     ...(redirectedFrom ? { redirectedFrom } : {}),

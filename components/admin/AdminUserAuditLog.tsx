@@ -32,6 +32,10 @@ export default function AdminUserAuditLog({ entries }: { entries: AdminAuditEntr
     if (entry.action === 'singer_invitation_address_viewed') return t('admin.audit.singerAddressViewed', { actor });
     if (entry.action === 'account_deletion_requested') return t('admin.audit.deletionRequested', { actor });
     if (entry.action === 'account_deletion_cancelled') return t('admin.audit.deletionCancelled', { actor });
+    if (entry.action === 'access_token_revoked') {
+      const name = typeof entry.details.name === 'string' ? entry.details.name : '';
+      return t('admin.audit.accessTokenRevoked', { actor, name });
+    }
     // Unknown actions never show their raw identifier (no untranslated UX strings).
     return t('admin.audit.other', { actor });
   };

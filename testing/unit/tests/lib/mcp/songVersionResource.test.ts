@@ -41,6 +41,15 @@ describe('the song version resource', () => {
     expect((await read(URI, rows)).contents[0]).toMatchObject({ text: '{t: Agua}\n{k: A}\n[A]luz' });
   });
 
+  it('reads the version of the song that an old id was linked into', async () => {
+    const OLD_ID = '55555555-5555-5555-5555-555555555555';
+    const uri = `sfs://songs/${OLD_ID}/versions/${VERSION_ID}`;
+    const client = await connectSongClient(songs(), null, { [OLD_ID]: SONG_ID });
+    expect((await client.readResource({ uri })).contents).toEqual([
+      { uri, mimeType: 'text/plain', text: '{title: Agua de estrellas}\n{key: G}\n{capo: 2}\n[G]Agua d[C]e luz' },
+    ]);
+  });
+
   it.each([
     ['a song the session cannot see', URI, {}, 'not found: song'],
     ['a version the song does not have', `sfs://songs/${SONG_ID}/versions/${SONG_ID}`, songs(), 'not found: song version'],

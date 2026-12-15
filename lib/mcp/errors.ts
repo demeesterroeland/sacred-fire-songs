@@ -30,7 +30,7 @@ export class McpAuthError extends Error {
   }
 }
 
-export type McpToolErrorCode = 'not_found' | 'invalid_input' | 'not_allowed' | 'forbidden';
+export type McpToolErrorCode = 'not_found' | 'invalid_input' | 'forbidden';
 
 /** An answer a tool gives on purpose: its message goes to the client, so it holds no internal detail. */
 export class McpToolError extends Error {
@@ -46,6 +46,5 @@ export class McpToolError extends Error {
 /** Also for a row the caller may not see: the answer never tells the two apart. */
 export const toolNotFound = (what: string) => new McpToolError('not_found', `not found: ${what}`);
 export const toolInvalidInput = (why: string) => new McpToolError('invalid_input', `invalid input: ${why}`);
-export const toolNotAllowed = (why: string) => new McpToolError('not_allowed', `not allowed: ${why}`);
-/** The token is fine and has the scope, but the role of its owner does not allow this. */
+/** The token is fine and has the scope, but its owner may not do this: their role, or another member's row. */
 export const toolForbidden = (why: string) => new McpToolError('forbidden', `forbidden: ${why}`);

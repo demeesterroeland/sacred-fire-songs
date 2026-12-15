@@ -21,7 +21,8 @@ SELECT is(
        'public.fn_reopen_song_link_suggestion(uuid)',
        'public.fn_open_song_link_suggestion_count()',
        'public.fn_link_song_as_version(uuid, uuid)',
-       'public.fn_preview_song_link(uuid, uuid)'
+       'public.fn_preview_song_link(uuid, uuid)',
+       'public.fn_reorder_playlist_items(uuid, uuid[])'
      ]) AS sig
     WHERE NOT has_function_privilege('authenticated', sig, 'EXECUTE')
        OR has_function_privilege('anon', sig, 'EXECUTE')

@@ -62,6 +62,8 @@ describe('fetchAdminAccessTokens', () => {
     const page = await fetchAdminAccessTokens(client, 2);
 
     expect(calls.range).toEqual([50, 100]);
+    // Tokens made at the same moment keep one order, so no page repeats or skips one.
+    expect(calls.orders).toEqual([['created_at', { ascending: false }], ['id']]);
     expect(page?.rows).toHaveLength(50);
     expect(page?.hasNext).toBe(true);
   });

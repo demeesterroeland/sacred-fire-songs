@@ -1,13 +1,17 @@
 # Software Development Life Cycle (SDLC) & CI/CD Workflow
 
-**Version:** 2.17
+**Version:** 2.21
 **Status:** Living Document
-**Date:** Dec 8, 2026
+**Date:** Dec 10, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **2.21** | Dec 10, 2026 | Chore 12.1.5 (#944): §4, no manual E2E run before `develop2main.sh` any more: the promotion PR into `main` runs the whole suite as its required `e2e` check, `develop2main.sh` merges only after `e2e` passed, and the nightly run (02:00 UTC) tests `develop` every night it changed. Review fixes: a docs-only PR gets `e2e` green without Playwright only into `develop`; a PR into `main` also requires `e2e-release`; `develop2main.sh` merges only after `e2e` and `e2e-release` passed on the pull request itself. |
+| **2.20** | Dec 10, 2026 | #935: the coverage ratchet section says that the `unit` check leaves the contract tests out and that they run in the `pipeline` check. |
+| **2.19** | Dec 10, 2026 | §3 (#934): a docs-only PR gets green `db`, `build` and `e2e` checks without Supabase, a build or Playwright; a draft PR reports them as `<job> (draft)` and runs them in full once marked ready for review. Review fixes: a change under `.github/` or `scripts/cicd/` is never docs-only, and a docs-only merge into `develop` builds no short-SHA image (§1 table, §3 step 4). |
+| **2.18** | Dec 9, 2026 | Chore 12.1.2 (#933): §4, before `develop2main.sh` run the full E2E suite on `develop` by hand (`gh workflow run e2e.yml --ref develop`), since a push to `develop` no longer starts it. |
 | **2.17** | Dec 8, 2026 | The list of required checks names `db`. |
 | **2.16** | Dec 7, 2026 | §7: `npm run docs:release -- --dry-run` previews every step and writes nothing; before, only the last step saw the option and the others really released. Any other option after the `--` is refused. A real release first checks every step, so an invalid session file also stops it before anything is written. |
 | **2.15** | Dec 7, 2026 | §3 (#694): a raised mutation break value stays about one point under the measured score, as room for new code. |
@@ -40,7 +44,7 @@ This document describes the life cycle of a change in Sacred Fire Songs, from a 
 | Branch | Purpose | Images published by `docker.yml` | Typical environment (self-hosted) |
 | --- | --- | --- | --- |
 | `feat/…`, `fix/…`, `chore/…`, `docs/…` | One issue = one short-lived work branch from `origin/develop`, squash-merged into `develop` | on demand via `dev2preview.sh`: `:<branch-slug>` + rolling `:preview` | Local dev, optional preview |
-| `develop` | Integration branch (GitHub default branch) | `:develop` + short SHA | Staging |
+| `develop` | Integration branch (GitHub default branch) | `:develop` + short SHA (none for a docs-only merge, #934) | Staging |
 | `main` | Production line; only promotion PRs, `hotfix/*` and the Release Please PR land here | short SHA; a published release adds `vX.Y.Z` + `X.Y.Z` | Production (explicit `vX.Y.Z`, never `:latest`) |
 | `hotfix/<issue>-<desc>` | Urgent production fix from `origin/main`, squash-merged into `main` | — | — |
 
@@ -81,12 +85,14 @@ The script pushes the branch and triggers `docker.yml`, which publishes `sacred-
 
 1. **Artifact Sync**: run `/sync-artifacts` (writes ONE new file `docs/logbook/sessions/YYYY-MM-DD-<issue>-<slug>.md`) and `/update-doc-changelog` for every versioned `docs/**` file you changed (writes a `docs/<area>/changelog.d/<issue>-<slug>.md` fragment, no version number), and commit them on the branch *before* opening the PR. Never edit the generated `master-*.md` files or a `**Version:**` header on a work branch (§7).
 2. **Open a PR into `develop`** with a Conventional Commit title (it becomes the squash commit and drives Release Please).
-3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`. `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
-4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging.
+3. **Required checks** (`ci.yml`, `pr-lint.yml`, `e2e.yml`): `lint`, `typecheck`, `unit`, `bdd`, `db`, `build`, `pipeline`, `isolation`, `pr-policy`, `e2e`; a PR into `main` also `e2e-release` (#944). `pr-policy` also prints a **non-blocking warning** when a code PR lacks the red → green trail; add `TDD: exempt – <reason>` to the PR description for pure docs/config/CI/dependency changes or refactors fully covered by existing tests.
+   - **Docs-only PR** (only `docs/**` or Markdown outside the app, database and pipeline folders; not `docs/design/db-schema.sql`, `docs/design/emails/`, `.github/` or `scripts/cicd/`): `db` and `build` report green without starting Supabase or building, and on a PR into `develop` `e2e` reports green without running Playwright; the other checks run in full (#934). A docs-only PR into `main` still runs the whole E2E suite for `e2e` and `e2e-release` (#944).
+   - **Draft PR**: fast feedback only. `db`, `build` and `e2e` skip their heavy steps and report as `db (draft)`, `build (draft)` and `e2e (draft)`, so the required checks stay *Expected*. Mark the PR **ready for review** to run them; GitHub never merges a draft.
+4. **Merge**: squash-merge into `develop` after review and owner approval. `docker.yml` then publishes `:develop` + short SHA images for staging; a docs-only merge builds no image, so `:develop` stays on the previous commit, which has the same app (#934).
 
 ### Unit-test coverage ratchet (#696)
 
-The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**` and `app/actions/**` drops below the thresholds in `vitest.config.ts`. Run the same command locally; open `reports/coverage/index.html` to find the uncovered lines (in CI: the `coverage-report` artifact, and the table in the job summary). A subset run (`npm run test:coverage -- <file>`) always fails the thresholds: only the full run counts.
+The `unit` check runs `npm run test:coverage` and fails when coverage of `lib/**` and `app/actions/**` drops below the thresholds in `vitest.config.ts`. In CI that job leaves out the contract tests, which add no coverage and run in the `pipeline` check (`VITEST_SKIP_CONTRACTS=1` on the coverage run, #935). Run the same command locally; open `reports/coverage/index.html` to find the uncovered lines (in CI: the `coverage-report` artifact, and the table in the job summary). A subset run (`npm run test:coverage -- <file>`) always fails the thresholds: only the full run counts.
 
 **Raise a threshold** when your tests lift coverage by a whole point or more:
 
@@ -119,6 +125,8 @@ How long: measured on a laptop with two workers while another mutation run was b
 **Goal**: Cut a versioned release.
 
 First **release the docs fragments** into `develop` (§7): on a `chore/docs-release-<date>` branch from `origin/develop` run `npm run docs:release`, commit and merge the PR into `develop`. `develop2main.sh` stops with these steps while a `changelog.d/` or `stories.d/` fragment is pending or a logbook master is out of date (`--skip-docs-check` bypasses it).
+
+No manual E2E run is needed (#944): the promotion PR into `main` runs the whole Playwright suite in four shards as its required `e2e` and `e2e-release` checks, and `develop2main.sh` merges only after both passed on the pull request itself (a nightly or manual run on the same commit does not count for that; a failed one still halts the promotion when the script watches the remaining checks). The nightly run (02:00 UTC) also tests `develop` every night it changed.
 
 ```bash
 scripts/cicd/develop2main.sh --dry-run

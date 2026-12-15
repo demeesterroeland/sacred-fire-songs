@@ -11,7 +11,7 @@ const supabaseJobs = jobs.filter((job) => startIndex(job.steps) >= 0);
 
 describe('Supabase ports in CI', () => {
   it('finds the jobs that start a local Supabase stack', () => {
-    expect(supabaseJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['ci.yml › db', 'e2e.yml › e2e']));
+    expect(supabaseJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['ci.yml › db', 'e2e.yml › e2e-smoke', 'e2e.yml › e2e-full']));
   });
 
   it.each(supabaseJobs)('$id reserves the ports before it starts the stack', ({ steps }) => {
@@ -23,7 +23,8 @@ describe('Supabase ports in CI', () => {
     const start = startIndex(steps);
     const trace = steps[start + 1];
     expect(steps[start].id).toBe('supabase');
-    expect(trace?.if).toBe("failure() && steps.supabase.outcome == 'failure'");
+    // #934: a gated job adds its classifier guard.
+    expect(trace?.if).toMatch(/^failure\(\) && steps\.supabase\.outcome == 'failure'( && steps\.scope\.outputs\.heavy != 'false')?$/);
     expect(trace?.run).toMatch(/ss -tanp .*5432/);
   });
 });
