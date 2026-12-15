@@ -1,14 +1,15 @@
 # Connect an AI assistant (MCP)
 
-**Version:** 1.0
+**Version:** 1.1
 **Status:** Living Document
-**Date:** Dec 9, 2026
+**Date:** Dec 10, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
 | **1.0** | Dec 9, 2026 | First version (Story 8.1.10, #916): connect Claude Code, Cursor and Claude Desktop with a personal access token, what the assistant can do (tools, permissions, prompts and resources, including song versions with transpose and the library tools), and what the error answers mean. |
+| **1.1** | Dec 10, 2026 | Epic 8.1 (#681): a tool refuses with one code, `forbidden`. A change of another member's playlist answered `not allowed` before. |
 
 ## Purpose
 

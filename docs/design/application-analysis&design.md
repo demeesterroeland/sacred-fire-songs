@@ -1,8 +1,8 @@
 # Project Analysis & Design Document: Song Sharing Application (Sacred Fire Songs)
 
-**Version:** 2.154
+**Version:** 2.162
 **Status:** Living Document
-**Date:** Dec 9, 2026
+**Date:** Dec 15, 2026
 
 ## Changelog
 
@@ -249,6 +249,14 @@
 | **2.152** | Dec 9, 2026 | Story 7.1.14 (#753): §6.8 describes the clean-up of audio files that no recording uses (endpoint for a scheduler, report only by default, limit per run). |
 | **2.153** | Dec 9, 2026 | Story 8.1.9 (#915): §7.15 describes the global MCP switch (`mcp_settings`, 503 `mcp_disabled`, no new tokens while off), the admin view of all access tokens (`/admin/access-tokens`) and how ended tokens are kept; §7.12 lists the new admin tab. |
 | **2.154** | Dec 9, 2026 | Story 8.1.10 (#916): §7.15 names the guides to connect an AI client and to host the MCP server, and the link to the client guide in the Access tokens tab. |
+| **2.155** | Dec 9, 2026 | Story 7.1.14 (#753): §6.8, the recording clean-up logs the removed files on one line per 100 files. |
+| **2.156** | Dec 9, 2026 | Chore 12.1.1 (#932): §6.6 `ci.yml` runs on pull requests into `develop`/`main` and on push to those two branches only (plus `workflow_dispatch` and `workflow_call`). A push to any other branch, or of a tag, starts no CI run, so a branch with an open PR no longer runs every job twice. The required checks come from the pull request run. |
+| **2.157** | Dec 9, 2026 | Chore 12.1.2 (#933): §6.3 and §6.6, the full E2E run (`e2e-full`, `merge-reports`) starts nightly, on dispatch and on push to `main`, no longer on every push to `develop`; only pull request runs cancel an older run. Pull requests keep the `@smoke` gate. The Release Please commit on `main` skips `e2e-full` and `merge-reports`; `docker.yml` no longer waits for the E2E run. |
+| **2.158** | Dec 10, 2026 | Epic 8.1 (#681) review polish: a tool refuses with the one code `forbidden`; `get_song_version`, its resource and `explain_song` follow the old id of a linked song; a playlist is reordered by one database function (`fn_reorder_playlist_items`); an admin's token revokes and MCP switch changes go in `admin_audit_log`. |
+| **2.159** | Dec 10, 2026 | Chore 12.1.3 (#934): §6.6 *Smart CI gating*. Docs-only and draft pull requests skip the heavy steps of `db`, `build` and `e2e` (job always runs, steps guarded by `scripts/cicd/lib/changedScope.mjs`, fail closed); a draft reports them as `<job> (draft)` so no required check is satisfied before the `ready_for_review` full run; `docker.yml` builds no image for a docs-only `develop` push when the previous commit got its image. Review fixes: the classifier runs from the base commit; `.github/` and `scripts/cicd/` are never docs-only; Tailwind skips `docs/` and Markdown (`@source not`); the `docker.yml` job reports `image`, not the required name `build`; a docs-only `develop` merge gets no short-SHA image. |
+| **2.160** | Dec 10, 2026 | Chore 12.1.4 (#935): §6.6 the contract tests run as a step of the `pipeline` job, with no required check of their own. The `unit` job runs the Vitest project `unit` with the coverage ratchet (`VITEST_SKIP_CONTRACTS=1`); thresholds and measured source set are unchanged. The smart CI gating bullet names `pipeline` as the job that runs the docs contract tests. |
+| **2.161** | Dec 10, 2026 | §6.3 and §6.6 (Chore 12.1.5, #944): the whole E2E suite (four shards) is the release gate of every ready pull request into `main` and runs nightly at 02:00 UTC on `develop`, skipped when the last successful nightly run tested the same commit (fail closed); smoke job renamed `e2e-smoke`, pull requests into `develop` only; no run on a push to `main`; no manual run before a promotion. Required check `e2e` comes from gate job `e2e-gate` (`always()`, fails unless the run the pull request needs succeeded), reported only on a pull request, so a nightly run never leaves a skipped `e2e` on the develop head. `main` also requires `e2e-release` from gate job `e2e-release-gate`, only on a ready pull request into `main` and green only when every shard succeeded (a pull request retargeted from `develop` keeps only its smoke `e2e`; live ruleset updated after this reaches `main`). A job skipped by its `if` shows its unevaluated name expression, never a required name; the contract evaluates every job name per event and checks that skipped form too. `develop2main.sh` waits up to 90 minutes for `e2e` and `e2e-release` in the `pull_request` rows of `gh pr checks`. Decision: pull requests into `main` no longer run the desktop smoke without a database (#898). |
+| **2.162** | Dec 15, 2026 | Issue #950: links no longer prefetch (`AppLink`); the service worker shows the fallback page when the server refuses a navigation (403, 429, 5xx) or cannot be reached; `error.tsx` and `global-error.tsx` added. |
 
 
 ## 1. Introduction
