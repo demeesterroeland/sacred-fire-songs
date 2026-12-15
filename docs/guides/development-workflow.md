@@ -1,13 +1,17 @@
 # Software Development Life Cycle (SDLC) & CI/CD Workflow
 
-**Version:** 2.17
+**Version:** 2.21
 **Status:** Living Document
-**Date:** Dec 8, 2026
+**Date:** Dec 10, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **2.21** | Dec 10, 2026 | Chore 12.1.5 (#944): §4, no manual E2E run before `develop2main.sh` any more: the promotion PR into `main` runs the whole suite as its required `e2e` check, `develop2main.sh` merges only after `e2e` passed, and the nightly run (02:00 UTC) tests `develop` every night it changed. Review fixes: a docs-only PR gets `e2e` green without Playwright only into `develop`; a PR into `main` also requires `e2e-release`; `develop2main.sh` merges only after `e2e` and `e2e-release` passed on the pull request itself. |
+| **2.20** | Dec 10, 2026 | #935: the coverage ratchet section says that the `unit` check leaves the contract tests out and that they run in the `pipeline` check. |
+| **2.19** | Dec 10, 2026 | §3 (#934): a docs-only PR gets green `db`, `build` and `e2e` checks without Supabase, a build or Playwright; a draft PR reports them as `<job> (draft)` and runs them in full once marked ready for review. Review fixes: a change under `.github/` or `scripts/cicd/` is never docs-only, and a docs-only merge into `develop` builds no short-SHA image (§1 table, §3 step 4). |
+| **2.18** | Dec 9, 2026 | Chore 12.1.2 (#933): §4, before `develop2main.sh` run the full E2E suite on `develop` by hand (`gh workflow run e2e.yml --ref develop`), since a push to `develop` no longer starts it. |
 | **2.17** | Dec 8, 2026 | The list of required checks names `db`. |
 | **2.16** | Dec 7, 2026 | §7: `npm run docs:release -- --dry-run` previews every step and writes nothing; before, only the last step saw the option and the others really released. Any other option after the `--` is refused. A real release first checks every step, so an invalid session file also stops it before anything is written. |
 | **2.15** | Dec 7, 2026 | §3 (#694): a raised mutation break value stays about one point under the measured score, as room for new code. |

@@ -1,13 +1,16 @@
 # Git Workflow & Branching Guidelines: Sacred Fire Songs
 
-**Version:** 1.13
+**Version:** 1.16
 **Status:** Living Document
-**Date:** Dec 8, 2026
+**Date:** Dec 10, 2026
 
 ## Changelog
 
 | Version | Date | Description of Changes |
 | ----- | ----- | ----- |
+| **1.16** | Dec 10, 2026 | Chore 12.1.5 (#944): the required `e2e` check runs the `@smoke` tests on a PR into `develop` and the whole suite in four shards on a PR into `main`. Review fixes: `main` also requires `e2e-release` (whole suite of a ready PR into `main`, in the live ruleset once this reaches `main`). |
+| **1.15** | Dec 10, 2026 | #935: the pre-merge checklist says that the contract tests run in the `pipeline` check. |
+| **1.14** | Dec 10, 2026 | Branch table (#934): a docs-only push to `develop` builds no image, so it gets no short-SHA tag and `:develop` stays on the previous commit. |
 | **1.13** | Dec 8, 2026 | Chore 10.1.19 (#903): the examples name the admin query test and the PR policy test where they are now. |
 | **1.12** | Dec 8, 2026 | The lists of required checks name `db` and `isolation`; the pre-merge checklist says which checks the local commands do not cover. |
 | **1.11** | Dec 6, 2026 | Chore 9.1 (#821): a new migration is followed by `npm run db:schema` (never a hand edit of `docs/design/db-schema.sql`); the pull request checklist names the regenerated file and the `db` job that checks it. |
