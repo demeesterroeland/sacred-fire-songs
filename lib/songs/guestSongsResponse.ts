@@ -1,18 +1,18 @@
 import { hasAuthCookie } from '@/lib/auth/suspendedAccount';
-import { GUEST_SONGS_REVALIDATE_SECONDS } from '@/lib/songs/guestSongsTag';
+
+/** Browser and CDN windows stay short: the server cache (5 minutes) saves the database, an edit must show soon. */
+const SHARED_CACHE_CONTROL = 'public, max-age=30, s-maxage=60, stale-while-revalidate=60';
 
 /**
  * JSON answer of the guest song routes (#962). The body is the same for everyone, so browsers and a CDN may keep it for
- * a short while. A request that carries a session is the exception: the proxy may add a refreshed session cookie to
+ * a short while (an edit shows within about two minutes there; on the server at once). A request that carries a session is the exception: the proxy may add a refreshed session cookie to
  * the answer, which no shared cache may keep and hand to someone else.
  */
 export function guestJson(request: Request, body: unknown): Response {
   const shared = !hasAuthCookie(request.headers.get('cookie') ?? '');
   return Response.json(body, {
     headers: {
-      'Cache-Control': shared
-        ? `public, max-age=60, s-maxage=${GUEST_SONGS_REVALIDATE_SECONDS}, stale-while-revalidate=600`
-        : 'private, no-store',
+      'Cache-Control': shared ? SHARED_CACHE_CONTROL : 'private, no-store',
     },
   });
 }

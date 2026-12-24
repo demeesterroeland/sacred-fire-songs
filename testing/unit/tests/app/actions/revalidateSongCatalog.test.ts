@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ getUser: vi.fn(), invalidate: vi.fn() }));
 
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: h.getUser } }) }));
-vi.mock('@/lib/songs/guestSongs', () => ({ invalidateGuestSongs: h.invalidate }));
+vi.mock('@/lib/songs/guestSongsTag', () => ({ invalidateGuestSongs: h.invalidate }));
 
 import { revalidateSongCatalog } from '@/app/actions/revalidateSongCatalog';
 

@@ -12,8 +12,9 @@ import { getGuestSongs, getPublicSongCounts } from "./guestSongs";
 
 const PAGE_SIZE = 20;
 
-async function fetchFavoriteIds(supabase: SupabaseClient) {
-    const { data: { user } } = await supabase.auth.getUser();
+async function fetchFavoriteIds(supabase: SupabaseClient, knownUser?: { id: string } | null) {
+    // A caller that already asked the auth server passes the answer: `getUser()` is a request each time.
+    const user = knownUser !== undefined ? knownUser : (await supabase.auth.getUser()).data.user;
     if (!user) return new Set<string>();
 
     return fetchFavoriteSongIds(supabase, user.id);
@@ -28,8 +29,8 @@ export async function fetchSongsServer(limit?: number): Promise<Song[]> {
 
     // #962: the whole list for a guest is the same for everyone, so it comes from the server cache (public songs only,
     // read without cookies). A signed-in person always reads live: their own and private songs are not in the cache.
+    const { data: { user } } = await supabase.auth.getUser();
     if (!limit) {
-        const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
             try {
                 return await getGuestSongs();
@@ -43,7 +44,7 @@ export async function fetchSongsServer(limit?: number): Promise<Song[]> {
     const [songsResult, favoriteIds] = await Promise.all([
         // No limit = the whole catalog, in pages (PostgREST caps one request at max_rows, #521).
         limit ? songsQuery(supabase, { limit }) : fetchAllSongRows(supabase),
-        fetchFavoriteIds(supabase),
+        fetchFavoriteIds(supabase, user),
     ]);
 
     if (songsResult.error) {

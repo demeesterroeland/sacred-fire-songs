@@ -434,8 +434,9 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
         },
         onError: (error: Error) => {
             // The version itself was saved, only its source correction was refused: show the saved state.
+            // A save is several writes: one that failed halfway may already have changed the song (#962).
+            void notifySongCatalogChanged();
             if (error instanceof SaveRefusedError && error.code === SOURCE_NOT_CORRECTED) {
-                void notifySongCatalogChanged();
                 queryClient.invalidateQueries({ queryKey: SONG_KEYS.all() });
             }
             setServerError(errorMessage(error, t));
