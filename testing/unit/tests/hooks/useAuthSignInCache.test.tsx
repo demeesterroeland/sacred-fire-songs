@@ -199,6 +199,29 @@ describe('useAuth when person B signs in over person A without a sign-out (#966)
     });
 });
 
+describe('useAuth when a guest signs in: song pages and takes (#966)', () => {
+    it('marks the song detail, the edit form and the takes of a version stale: a guest only saw public ones', () => {
+        const { queryClient } = setup(null);
+        // Neither key holds a person id: what a guest read stays until someone marks it stale.
+        const keys = [SONG_KEYS.detail('song-1'), SONG_KEYS.edit('song-1'), ['song-recordings', 'version-1']];
+        for (const key of keys) queryClient.setQueryData(key, { id: 'guest-view' });
+
+        emit('SIGNED_IN', session('member-a'));
+
+        expectInvalidated(queryClient, keys, true);
+    });
+
+    it('leaves them alone on a tab refocus of the same person', () => {
+        const { queryClient } = setup(member('member-a'));
+        const keys = [SONG_KEYS.detail('song-1'), ['song-recordings', 'version-1']];
+        for (const key of keys) queryClient.setQueryData(key, { id: 'own-view' });
+
+        emit('SIGNED_IN', session('member-a'));
+
+        expectInvalidated(queryClient, keys, false);
+    });
+});
+
 describe('useAuth hooks on one query client share what the cache holds (#966)', () => {
     const calls = (spy: { mock: { calls: Array<[{ queryKey?: unknown }?]> } }, key: readonly unknown[]) =>
         spy.mock.calls.filter(([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(key)).length;
