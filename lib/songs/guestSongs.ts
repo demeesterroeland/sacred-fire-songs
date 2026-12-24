@@ -14,13 +14,13 @@
  * with its lyrics is close to that.
  */
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
-import { revalidateTag, unstable_cache } from 'next/cache';
+import { unstable_cache } from 'next/cache';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { Song } from '@/lib/songUtils';
 import { fetchAllSongRows, mapCompositionToSong } from '@/lib/songs/queries';
+import { GUEST_SONGS_TAG } from '@/lib/songs/guestSongsTag';
 
-/** Cache tag of everything a guest gets from the cache: songs, versions, categories and the counts. */
-export const GUEST_SONGS_TAG = 'songs';
+export { GUEST_SONGS_TAG, invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
 
 /** Safety net: an edit that bypasses the app (a catalogue import) shows up for guests after this long. */
 export const GUEST_SONGS_REVALIDATE_SECONDS = 300;
@@ -83,9 +83,4 @@ export async function getGuestSongs(): Promise<Song[]> {
 /** The public song counts, from the cache. */
 export async function getPublicSongCounts(): Promise<PublicSongCounts> {
   return cachedCounts();
-}
-
-/** Call after a song, version, category or source changed: the next guest read goes to the database. */
-export function invalidateGuestSongs(): void {
-  revalidateTag(GUEST_SONGS_TAG, { expire: 0 });
 }
