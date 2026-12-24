@@ -75,7 +75,6 @@ const keysOf = (userId?: string) => [
 
 function expectInvalidated(queryClient: QueryClient, keys: ReadonlyArray<readonly unknown[]>, invalidated: boolean) {
     for (const key of keys) {
-        expect(queryClient.getQueryState(key), JSON.stringify(key)).toBeDefined();
         expect(queryClient.getQueryState(key)?.isInvalidated, JSON.stringify(key)).toBe(invalidated);
     }
 }
