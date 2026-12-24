@@ -1,12 +1,12 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
-import { SONG_KEYS } from '@/lib/songs/queryKeys';
+import { adoptCacheOwner, setCacheOwnerToGuest, syncCacheOwner } from '@/lib/auth/queryCacheOwner';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
 export interface AuthUser {
@@ -42,35 +42,12 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
-    // Who the query cache was filled for: a person's id, `null` for a guest, `undefined` while unknown (#966).
-    // A ref, not state: the auth listener below lives for the whole mount and must see the latest value.
-    const cachedFor = useRef<string | null | undefined>(initialUser === undefined ? undefined : (initialUser?.id ?? null));
-
-    /**
-     * #966: the song list sits under one key for guests and members alike. A guest who signs in must get
-     * their own list at once, not the cached guest list for the rest of the stale time. Only a real change
-     * of person counts: Supabase also sends SIGNED_IN when a tab becomes visible again for the same person,
-     * and that must not cost a live query.
-     */
-    const syncCacheWithPerson = (personId: string | null) => {
-        const previous = cachedFor.current;
-        cachedFor.current = personId;
-        if (personId === null || previous === undefined || previous === personId) return;
-        if (previous === null) {
-            for (const queryKey of [
-                SONG_KEYS.all(),
-                SONG_KEYS.allFavorites(),
-                SONG_KEYS.allGlobalFilterCounts(),
-                SONG_KEYS.allGlobalBrowseCounts(),
-            ]) {
-                void queryClient.invalidateQueries({ queryKey });
-            }
-        } else {
-            // Person A to person B without a sign-out in between: nothing of A may stay, as after a sign-out.
-            queryClient.clear();
-            clearSongDraft();
-            void clearPdfCache();
-        }
+    /** #966: a change of person is noticed once per query client, see `lib/auth/queryCacheOwner.ts`. */
+    const syncCacheWithPerson = (personId: string) => {
+        if (syncCacheOwner(queryClient, personId) !== 'person-switched') return;
+        // Person A to person B without a sign-out in between: nothing of A may stay, as after a sign-out.
+        clearSongDraft();
+        void clearPdfCache();
     };
 
     const loadUser = async (signal?: { cancelled: boolean }) => {
@@ -85,7 +62,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
             if (signal?.cancelled) return;
 
             // The first answer on a page without a server view tells whose cache this is; no change yet.
-            if (cachedFor.current === undefined) cachedFor.current = sessionUser?.id ?? null;
+            adoptCacheOwner(queryClient, sessionUser?.id ?? null);
 
             if (sessionUser) {
                 // Instantly set basic user state to eliminate header flash
@@ -127,6 +104,8 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     useEffect(() => {
         const signal = { cancelled: false };
         const supabase = createClient();
+        // The server's view says whose cache this is; a hook that mounts later does not overwrite what is known.
+        if (initialUser !== undefined) adoptCacheOwner(queryClient, initialUser?.id ?? null);
 
         // Listen for Supabase auth state changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -140,7 +119,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
                     // Only reload if the state fundamentally changed to avoid unnecessary queries
                     loadUser(signal);
                 } else if (event === 'SIGNED_OUT') {
-                    cachedFor.current = null;
+                    setCacheOwnerToGuest(queryClient);
                     queryClient.clear();
                     // An unsaved Add Song draft must not reach the next person on this device (#607).
                     clearSongDraft();
@@ -195,7 +174,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const supabase = createClient();
         await supabase.auth.signOut();
 
-        cachedFor.current = null;
+        setCacheOwnerToGuest(queryClient);
         queryClient.clear();
         // An unsaved Add Song draft must not reach the next person on this device (#607).
         clearSongDraft();
