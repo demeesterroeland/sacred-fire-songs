@@ -36,6 +36,9 @@ export const SONG_KEYS = {
     /** Global filter counts (chords, melody, mine, favorites) used in GlobalSearchModal */
     globalFilterCounts: (userId?: string) => ['global-filter-counts', userId] as const,
 
+    /** Prefix that matches ALL ['global-filter-counts', *] keys */
+    allGlobalFilterCounts: () => ['global-filter-counts'] as const,
+
     /** Global songbook & language browse filter counts used in GlobalSearchModal (Story 6.2.25, #570) */
     globalBrowseCounts: (userId?: string) => ['global-browse-counts', userId ?? 'guest'] as const,
 

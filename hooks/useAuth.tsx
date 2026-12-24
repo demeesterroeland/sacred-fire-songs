@@ -1,11 +1,12 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
+import { SONG_KEYS } from '@/lib/songs/queryKeys';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
 export interface AuthUser {
@@ -26,6 +27,34 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
+    // Who the query cache was filled for: a person's id, `null` for a guest, `undefined` while unknown (#966).
+    // A ref, not state: the auth listener below lives for the whole mount and must see the latest value.
+    const cachedFor = useRef<string | null | undefined>(initialUser === undefined ? undefined : (initialUser?.id ?? null));
+
+    /**
+     * #966: the song list sits under one key for guests and members alike. A guest who signs in must get
+     * their own list at once, not the cached guest list for the rest of the stale time. Only a real change
+     * of person counts: Supabase also sends SIGNED_IN when a tab becomes visible again for the same person,
+     * and that must not cost a live query.
+     */
+    const syncCacheWithPerson = (personId: string | null) => {
+        const previous = cachedFor.current;
+        cachedFor.current = personId;
+        if (personId === null || previous === undefined || previous === personId) return;
+        if (previous === null) {
+            for (const queryKey of [
+                SONG_KEYS.all(),
+                SONG_KEYS.allFavorites(),
+                SONG_KEYS.allGlobalFilterCounts(),
+                SONG_KEYS.allGlobalBrowseCounts(),
+            ]) {
+                void queryClient.invalidateQueries({ queryKey });
+            }
+        } else {
+            // Person A to person B without a sign-out in between: nothing of A may stay.
+            queryClient.clear();
+        }
+    };
 
     const loadUser = async (signal?: { cancelled: boolean }) => {
         const supabase = createClient();
@@ -37,6 +66,9 @@ export const useAuth = (initialUser?: AuthUser | null) => {
             const sessionUser = session?.user ?? null;
 
             if (signal?.cancelled) return;
+
+            // The first answer on a page without a server view tells whose cache this is; no change yet.
+            if (cachedFor.current === undefined) cachedFor.current = sessionUser?.id ?? null;
 
             if (sessionUser) {
                 // Instantly set basic user state to eliminate header flash
@@ -85,12 +117,14 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const supabase = createClient();
 
         // Listen for Supabase auth state changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (!signal.cancelled) {
                 if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+                    if (session?.user) syncCacheWithPerson(session.user.id);
                     // Only reload if the state fundamentally changed to avoid unnecessary queries
                     loadUser(signal);
                 } else if (event === 'SIGNED_OUT') {
+                    cachedFor.current = null;
                     queryClient.clear();
                     // An unsaved Add Song draft must not reach the next person on this device (#607).
                     clearSongDraft();
@@ -106,7 +140,6 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         // If we didn't get a server user, or if we want to guarantee the profile is fresh, 
         // we can still trigger a background load, but it won't block or flash.
         if (!initialUser) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync of local state with props/route; refactor tracked separately (Epic 5.1 lint ratchet)
             loadUser(signal);
         }
 
@@ -146,6 +179,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const supabase = createClient();
         await supabase.auth.signOut();
 
+        cachedFor.current = null;
         queryClient.clear();
         // An unsaved Add Song draft must not reach the next person on this device (#607).
         clearSongDraft();
