@@ -2,9 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+// What the proxy and the browser send: the proxy sets the path (+ query) of the page in x-sfs-return-path.
 let requestHeaders: Record<string, string> = {};
+let returnPath: string | null = '/songs';
 vi.mock('next/headers', () => ({
-  headers: async () => new Headers(requestHeaders),
+  headers: async () => new Headers({ ...(returnPath === null ? {} : { 'x-sfs-return-path': returnPath }), ...requestHeaders }),
 }));
 
 import AnalyticsScript from '@/components/common/AnalyticsScript';
@@ -25,6 +27,7 @@ function configure(env: Record<string, string>) {
 afterEach(() => {
   vi.unstubAllEnvs();
   requestHeaders = {};
+  returnPath = '/songs';
 });
 
 describe('<AnalyticsScript />', () => {
@@ -102,4 +105,75 @@ describe('<AnalyticsScript />', () => {
     expect(markup).not.toContain('<img');
     expect(markup.match(/<script/g)).toHaveLength(1);
   });
+
+  // #967 review: the script must never be loaded on a sign-in page. A member who signs in there and moves on with a
+  // soft navigation (router.push) would otherwise keep a script that counts /admin, /account and /library.
+  it.each([
+    '/auth/login',
+    '/auth/login?next=%2Fadmin',
+    '/auth/forgot-password?email=member%40example.org',
+    '/auth/sign-up-success?email=member%40example.org',
+    '/auth',
+    '/admin',
+    '/admin/users/abc',
+    '/admin?x=1',
+  ])('renders nothing on %s, also for a guest', async (path) => {
+    configure(CONFIGURED);
+    returnPath = path;
+    expect(await html()).toBe('');
+  });
+
+  it.each(['/songs', '/songs/abc?version=2', '/', '/authors', '/administration', '/songs?next=/auth/login'])(
+    'still renders on the public page %s',
+    async (path) => {
+      configure(CONFIGURED);
+      returnPath = path;
+      expect(await html()).toContain('src="https://analytics.example.org/script.js"');
+    },
+  );
+
+  it('renders nothing when the path is unknown (the proxy did not run): fails to off', async () => {
+    configure(CONFIGURED);
+    returnPath = null;
+    expect(await html()).toBe('');
+  });
+
+  // #967 review: a temporary auth error must not turn a signed-in person into a counted guest.
+  it('renders nothing while the browser sends a session cookie, whatever the layout knows', async () => {
+    configure(CONFIGURED);
+    requestHeaders = { cookie: 'theme=dark; sb-auth-token=base64-abc' };
+    expect(await html()).toBe('');
+  });
+
+  it('renders nothing for a chunked session cookie too', async () => {
+    configure(CONFIGURED);
+    requestHeaders = { cookie: 'sb-auth-token.0=abc; sb-auth-token.1=def' };
+    expect(await html()).toBe('');
+  });
+
+  it('renders for a guest whose cookies are unrelated', async () => {
+    configure(CONFIGURED);
+    requestHeaders = { cookie: 'sacred-fire-songs-locale=nl; theme=dark' };
+    expect(await html()).toContain('src="https://analytics.example.org/script.js"');
+  });
+
+  it('leaves out the site attribute without a site id', async () => {
+    configure({ ANALYTICS_SCRIPT_URL: CONFIGURED.ANALYTICS_SCRIPT_URL });
+    expect(await html()).not.toContain('data-website-id');
+  });
+
+  it.each(['   ', '\n\t'])('leaves out the site attribute for a site id of only blanks (%j)', async (id) => {
+    configure({ ...CONFIGURED, ANALYTICS_SITE_ID: id });
+    expect(await html()).not.toContain('data-website-id');
+  });
+
+  it.each(['data-exclude-search', 'data-exclude-hash', 'data-do-not-track'])(
+    'cannot be told to switch off %s through ANALYTICS_SITE_ATTR',
+    async (attr) => {
+      configure({ ...CONFIGURED, ANALYTICS_SITE_ATTR: attr, ANALYTICS_SITE_ID: 'false' });
+      const markup = await html();
+      expect(markup).toContain(`${attr}="true"`);
+      expect(markup).not.toContain('"false"');
+    },
+  );
 });
