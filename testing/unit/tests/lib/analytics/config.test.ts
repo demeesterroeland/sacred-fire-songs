@@ -21,6 +21,10 @@ describe('readAnalyticsConfig', () => {
     ['a protocol-relative URL', '//analytics.example.org/script.js'],
     ['an ftp URL', 'ftp://analytics.example.org/script.js'],
     ['a URL with credentials', 'https://user:pass@analytics.example.org/script.js'],
+    ['a URL with only a user name', 'https://user@analytics.example.org/script.js'],
+    ['a URL with only a password', 'https://:pass@analytics.example.org/script.js'],
+    ['a path that a browser reads as another host (backslash)', '/\\evil.example.org/script.js'],
+    ['a path with a tab', '/stats/\tscript.js'],
     ['not a URL', 'analytics'],
     ['a URL with a quote', 'https://analytics.example.org/"onload=1'],
   ])('is off (fails closed) for %s', (_label, url) => {
@@ -64,12 +68,18 @@ describe('readAnalyticsConfig', () => {
     },
   );
 
-  it('removes control characters from the site id and caps its length', () => {
-    const config = readAnalyticsConfig({
-      ANALYTICS_SCRIPT_URL: 'https://analytics.example.org/s.js',
-      ANALYTICS_SITE_ID: `a\nb${'x'.repeat(500)}`,
-    });
-    expect(config?.siteValue?.startsWith('a b')).toBe(true);
-    expect(config?.siteValue?.length).toBeLessThanOrEqual(300);
+  it('replaces control characters in the site id with spaces', () => {
+    const config = readAnalyticsConfig({ ANALYTICS_SCRIPT_URL: 'https://analytics.example.org/s.js', ANALYTICS_SITE_ID: 'a\nb' });
+    expect(config?.siteValue).toBe('a b');
+  });
+
+  it.each(['', '   ', '\n\t '])('has no site value for a site id of only blanks or control characters (%j)', (id) => {
+    expect(readAnalyticsConfig({ ANALYTICS_SCRIPT_URL: 'https://analytics.example.org/s.js', ANALYTICS_SITE_ID: id })?.siteValue).toBeNull();
+  });
+
+  it('accepts a site id of 300 characters and is off (fails closed) for a longer one, instead of cutting it', () => {
+    const env = { ANALYTICS_SCRIPT_URL: 'https://analytics.example.org/s.js' };
+    expect(readAnalyticsConfig({ ...env, ANALYTICS_SITE_ID: 'x'.repeat(300) })?.siteValue).toBe('x'.repeat(300));
+    expect(readAnalyticsConfig({ ...env, ANALYTICS_SITE_ID: 'x'.repeat(301) })).toBeNull();
   });
 });
