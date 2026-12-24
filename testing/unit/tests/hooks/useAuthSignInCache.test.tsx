@@ -198,3 +198,44 @@ describe('useAuth when person B signs in over person A without a sign-out (#966)
         expect(clearPdfCache).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('useAuth hooks on one query client share what the cache holds (#966)', () => {
+    const calls = (spy: { mock: { calls: Array<[{ queryKey?: unknown }?]> } }, key: readonly unknown[]) =>
+        spy.mock.calls.filter(([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(key)).length;
+
+    it('invalidates once when a guest signs in, however many hooks hear the event', () => {
+        const { queryClient, wrapper } = makeClient();
+        for (let i = 0; i < 3; i++) renderHook(() => useAuth(null), { wrapper });
+        const spy = vi.spyOn(queryClient, 'invalidateQueries');
+
+        emit('SIGNED_IN', session('member-a'));
+
+        // One refetch per key: a second invalidation would cancel the refetch the first one started.
+        expect(calls(spy, SONG_KEYS.all())).toBe(1);
+        expect(calls(spy, SONG_KEYS.allFavorites())).toBe(1);
+    });
+
+    it('clears once when A is replaced by B, however many hooks hear the event', () => {
+        const { queryClient, wrapper } = makeClient();
+        for (let i = 0; i < 3; i++) renderHook(() => useAuth(member('member-a')), { wrapper });
+        const spy = vi.spyOn(queryClient, 'clear');
+
+        emit('SIGNED_IN', session('member-b'));
+
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(clearPdfCache).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not take a tab refocus for a sign-in when a hook remounts with the server view of a guest', () => {
+        const { queryClient, wrapper } = makeClient();
+        const first = renderHook(() => useAuth(null), { wrapper });
+        emit('SIGNED_IN', session('member-a'));
+        first.unmount();
+        renderHook(() => useAuth(null), { wrapper }); // the server view of this render was a guest
+        seedCaches(queryClient, 'member-a');
+
+        emit('SIGNED_IN', session('member-a'));
+
+        expectInvalidated(queryClient, keysOf('member-a'), false);
+    });
+});
