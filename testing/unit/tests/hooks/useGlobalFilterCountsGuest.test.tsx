@@ -28,4 +28,13 @@ describe('useGlobalFilterCounts for a guest', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/songs/public/counts');
     expect(from).not.toHaveBeenCalled();
   });
+
+  it('shows no counts, and no database fallback, when the route answers an error', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = renderHook(() => useGlobalFilterCounts(undefined), { wrapper });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(result.current.chordsCount).toBeUndefined();
+    expect(from).not.toHaveBeenCalled();
+  });
 });

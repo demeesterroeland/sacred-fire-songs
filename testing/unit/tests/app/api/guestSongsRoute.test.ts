@@ -27,6 +27,20 @@ describe('GET /api/songs/public', () => {
     expect(res.headers.get('cache-control')).toMatch(/s-maxage=\d+/);
   });
 
+  it('keeps the browser and CDN window short: the server cache does the heavy lifting, an edit must show quickly', async () => {
+    const res = await getSongs(req('/api/songs/public'));
+    const header = res.headers.get('cache-control') ?? '';
+    const seconds = (name: string) => Number(new RegExp(`${name}=(\\d+)`).exec(header)?.[1]);
+    expect(seconds('max-age')).toBeLessThanOrEqual(30);
+    expect(seconds('s-maxage')).toBeLessThanOrEqual(60);
+    expect(seconds('stale-while-revalidate')).toBeLessThanOrEqual(60);
+  });
+
+  it('answers a request with a session cookie on the counts route privately too', async () => {
+    const res = await getCounts(req('/api/songs/public/counts', 'sb-auth-token=abc'));
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+  });
+
   it('is never kept by a shared cache when the request carries a session (it may come with a refreshed cookie)', async () => {
     const res = await getSongs(req('/api/songs/public', 'sb-auth-token=abc; theme=dark'));
     expect(res.headers.get('cache-control')).toBe('private, no-store');

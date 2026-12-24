@@ -121,6 +121,22 @@ describe('loadPublicSongCounts', () => {
   });
 });
 
+describe('loadPublicSongCounts errors', () => {
+  it('throws on a database error, so a failed count is never cached', async () => {
+    const failing = {
+      from: () => {
+        const q: Record<string, unknown> = {
+          select: () => q,
+          eq: () => q,
+          then: (resolve: (r: unknown) => unknown) => resolve({ count: null, error: { message: 'boom' } }),
+        };
+        return q;
+      },
+    } as never;
+    await expect(loadPublicSongCounts(failing)).rejects.toThrow('boom');
+  });
+});
+
 describe('the guest cache', () => {
   it('registers the list and the counts with the shared tag and a short TTL', () => {
     expect(GUEST_SONGS_TAG).toBe('songs');
