@@ -33,6 +33,8 @@ vi.mock('@/lib/export/pdfCache', () => ({ clearPdfCache: vi.fn(async () => {}) }
 
 import { useAuth, type AuthUser } from '@/hooks/useAuth';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
+import { clearPdfCache } from '@/lib/export/pdfCache';
+import { SONG_DRAFT_KEY, writeSongDraft } from '@/lib/songs/songDraft';
 
 const session = (id: string): Session => ({ user: { id, email: `${id}@example.org`, user_metadata: {} } });
 const member = (id: string): AuthUser => ({ id, email: `${id}@example.org`, role: 'member' });
@@ -82,6 +84,8 @@ afterEach(() => {
     cleanup();
     auth.listeners = [];
     auth.session = null;
+    localStorage.clear();
+    vi.mocked(clearPdfCache).mockClear();
 });
 
 describe('useAuth and the cached lists (#966)', () => {
@@ -163,5 +167,34 @@ describe('useAuth and the cached lists (#966)', () => {
         emit('SIGNED_IN', session('member-a'));
         await act(async () => {});
         expect(fetchList).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('useAuth when person B signs in over person A without a sign-out (#966)', () => {
+    it('makes B the user at once, not after the profile of B is loaded', () => {
+        const { result } = setup(member('member-a'));
+
+        emit('SIGNED_IN', session('member-b'));
+
+        // Queries keyed by `user?.id` (favourites, recordings, notifications) must never run for A while B is signed in.
+        expect(result.current.user?.id).toBe('member-b');
+    });
+
+    it('keeps the profile of the same person on a repeated event', () => {
+        const { result } = setup({ ...member('member-a'), full_name: 'Anna from the profile' });
+
+        emit('TOKEN_REFRESHED', session('member-a'));
+
+        expect(result.current.user?.full_name).toBe('Anna from the profile');
+    });
+
+    it('removes the unsaved song draft and the cached PDFs of A, as a sign-out does', () => {
+        writeSongDraft({ title: 'Words of A' }, 'member-a');
+        setup(member('member-a'));
+
+        emit('SIGNED_IN', session('member-b'));
+
+        expect(localStorage.getItem(SONG_DRAFT_KEY)).toBeNull();
+        expect(clearPdfCache).toHaveBeenCalledTimes(1);
     });
 });
