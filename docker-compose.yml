@@ -45,6 +45,10 @@ services:
       - OPERATOR_NAME=${OPERATOR_NAME:-}
       - OPERATOR_CONTACT_EMAIL=${OPERATOR_CONTACT_EMAIL:-}
       - MCP_ENABLED=${MCP_ENABLED:-}
+      # Optional visitor counting (#967). Empty: no script is loaded. See README, "Visitor statistics".
+      - ANALYTICS_SCRIPT_URL=${ANALYTICS_SCRIPT_URL:-}
+      - ANALYTICS_SITE_ID=${ANALYTICS_SITE_ID:-}
+      - ANALYTICS_SITE_ATTR=${ANALYTICS_SITE_ATTR:-}
 
   migrator:
     image: ghcr.io/demeesterroeland/sacred-fire-songs-migrator:${IMAGE_TAG:-preview}
