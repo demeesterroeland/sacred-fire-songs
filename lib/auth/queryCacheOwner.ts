@@ -38,6 +38,9 @@ export function syncCacheOwner(queryClient: QueryClient, personId: string): Cach
             SONG_KEYS.allFavorites(),
             SONG_KEYS.allGlobalFilterCounts(),
             SONG_KEYS.allGlobalBrowseCounts(),
+            // Song pages and takes carry no person id in their key: a guest read the public part only.
+            SONG_KEYS.allDetails(),
+            SONG_KEYS.allRecordings(),
         ]) {
             void queryClient.invalidateQueries({ queryKey });
         }

@@ -15,6 +15,12 @@ export const SONG_KEYS = {
     /** Prefix that matches ALL ['songs', *] keys in one call */
     all: () => ['songs'] as const,
 
+    /** Prefix that matches every song's detail, edit and redirect keys (`['song', *]`) */
+    allDetails: () => ['song'] as const,
+
+    /** Prefix that matches the takes of every version (`['song-recordings', *]`): a guest only reads public takes */
+    allRecordings: () => ['song-recordings'] as const,
+
     /** Individual song detail */
     detail: (id: string) => ['song', id] as const,
 
