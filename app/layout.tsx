@@ -48,6 +48,7 @@ import { LocaleProvider } from "@/context/LocaleContext";
 import { getServerLocale } from "@/lib/i18n/server";
 import { AudioProvider } from "@/components/song/AudioProvider";
 import EnvironmentBanner from "@/components/common/EnvironmentBanner";
+import AnalyticsScript from "@/components/common/AnalyticsScript";
 import ServiceWorkerRegistrar from "@/components/providers/ServiceWorkerRegistrar";
 import SidebarOverlay from "@/components/common/SidebarOverlay";
 import GlobalSearchModal from "@/components/common/GlobalSearchModal";
@@ -113,6 +114,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta name="theme-color" content={THEME_COLOR.dark} />
         <script dangerouslySetInnerHTML={{ __html: envInjection }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Optional, cookieless analytics (#967): nothing unless configured, guests only. */}
+        <AnalyticsScript signedIn={sessionUser !== null} />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body
