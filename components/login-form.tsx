@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { AppLink as Link } from "@/components/ui/app-link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { Mail, Lock, Sparkles, Flame, ArrowRight } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
@@ -15,6 +15,7 @@ import { authNoticeKey } from "@/lib/auth/notice";
 import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
 import { continueHref } from '@/lib/auth/registration';
+import { hardNavigate } from "@/lib/auth/hardNavigate";
 import { authPageHref } from '@/lib/auth/authBack';
 import {
   DEFAULT_LOGIN_MODE,
@@ -59,7 +60,6 @@ function LoginFormContent({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
   // A code from the redirect (never text from the address): known codes give a sentence, others the default one.
@@ -103,7 +103,9 @@ function LoginFormContent({
 
       window.dispatchEvent(new Event("auth-role-change"));
       // #845: a member without a name is asked for it on the way to `next`.
-      router.push(continueHref(safeNextPath(next)));
+      // #967: a full page load, not `router.push`: a script a guest page loaded (the optional analytics tag) must not
+      // outlive the sign-in and keep counting a member's pages.
+      hardNavigate(continueHref(safeNextPath(next)));
     } catch (error: unknown) {
       setError(errorMessage(error, t, 'common.errorOccurred'));
     } finally {
