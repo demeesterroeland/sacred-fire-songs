@@ -40,6 +40,15 @@ describe('service worker and the analytics script', () => {
     expect((await sw.fetch(ANALYTICS_SCRIPT, { mode: 'no-cors' })).answered).toBe(false);
     expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
   });
+
+  it('keeps answering page navigations while online and the server cannot be reached; the script request stays unanswered', async () => {
+    const sw = loadServiceWorker();
+    await sw.install();
+    sw.setServer('unreachable');
+    expect((await sw.fetch(ANALYTICS_SCRIPT, { mode: 'no-cors' })).answered).toBe(false);
+    expect((await sw.fetch(ANALYTICS_COLLECT, { mode: 'cors', method: 'POST' })).answered).toBe(false);
+    expect((await sw.fetch('/songs/some-song')).response).toEqual({ url: '/offline.html', body: 'cached /offline.html' });
+  });
 });
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -47,7 +56,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
     if (name === 'node_modules' || name.startsWith('.')) continue;
     const full = join(dir, name);
     if (statSync(full).isDirectory()) sourceFiles(full, out);
-    else if (/\.(ts|tsx|js|mjs)$/.test(name)) out.push(full);
+    else if (/\.(ts|tsx|js|jsx|mjs|cjs|html)$/.test(name)) out.push(full);
   }
   return out;
 }
@@ -55,7 +64,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 describe('Content-Security-Policy', () => {
   it('is not set by the app, so enabling analytics changes no CSP', () => {
     const files = ['app', 'lib', 'components', 'public'].flatMap((d) => sourceFiles(d)).concat(['proxy.ts', 'next.config.ts']);
-    const offenders = files.filter((f) => /content-security-policy/i.test(readFileSync(f, 'utf8')) && !f.includes('dejavuFonts'));
+    const offenders = files.filter((f) => /content-security-policy/i.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
     expect(readFileSync('next.config.ts', 'utf8')).not.toMatch(/\bheaders\s*\(/);
   });
