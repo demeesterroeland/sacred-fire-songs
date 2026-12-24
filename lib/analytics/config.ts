@@ -44,9 +44,7 @@ export function readAnalyticsConfig(env: Env = process.env): AnalyticsConfig | n
   const siteAttribute = (env.ANALYTICS_SITE_ATTR ?? '').trim() || DEFAULT_SITE_ATTRIBUTE;
   if (!SITE_ATTRIBUTE.test(siteAttribute)) return null;
 
-  const siteValue = (env.ANALYTICS_SITE_ID ?? '')
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .trim()
-    .slice(0, MAX_SITE_VALUE_LENGTH);
+  const siteValue = (env.ANALYTICS_SITE_ID ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  if (siteValue.length > MAX_SITE_VALUE_LENGTH) return null;
   return { scriptUrl, siteAttribute, siteValue: siteValue || null };
 }
