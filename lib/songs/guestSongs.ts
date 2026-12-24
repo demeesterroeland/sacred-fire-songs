@@ -18,12 +18,9 @@ import { unstable_cache } from 'next/cache';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { Song } from '@/lib/songUtils';
 import { fetchAllSongRows, mapCompositionToSong } from '@/lib/songs/queries';
-import { GUEST_SONGS_TAG } from '@/lib/songs/guestSongsTag';
+import { GUEST_SONGS_REVALIDATE_SECONDS, GUEST_SONGS_TAG } from '@/lib/songs/guestSongsTag';
 
-export { GUEST_SONGS_TAG, invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
-
-/** Safety net: an edit that bypasses the app (a catalogue import) shows up for guests after this long. */
-export const GUEST_SONGS_REVALIDATE_SECONDS = 300;
+export { GUEST_SONGS_REVALIDATE_SECONDS, GUEST_SONGS_TAG, invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
 
 export interface PublicSongCounts {
   total: number;
