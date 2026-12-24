@@ -17,6 +17,21 @@ export interface AuthUser {
     avatar_url?: string;
 }
 
+type SessionUser = {
+    id: string;
+    email?: string;
+    user_metadata?: { role?: unknown; full_name?: string; avatar_url?: string };
+};
+
+/** The user as far as the session alone tells, before the profile is read. */
+const userFromSession = (sessionUser: SessionUser): AuthUser => ({
+    id: sessionUser.id,
+    email: sessionUser.email,
+    role: (sessionUser.user_metadata?.role as UserRole) || 'member',
+    full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split('@')[0],
+    avatar_url: sessionUser.user_metadata?.avatar_url,
+});
+
 /**
  * `initialUser` is the server's view of the session: a user, or `null` for a
  * guest. When the caller has no server view (`undefined`), `loading` starts
@@ -51,8 +66,10 @@ export const useAuth = (initialUser?: AuthUser | null) => {
                 void queryClient.invalidateQueries({ queryKey });
             }
         } else {
-            // Person A to person B without a sign-out in between: nothing of A may stay.
+            // Person A to person B without a sign-out in between: nothing of A may stay, as after a sign-out.
             queryClient.clear();
+            clearSongDraft();
+            void clearPdfCache();
         }
     };
 
@@ -72,13 +89,8 @@ export const useAuth = (initialUser?: AuthUser | null) => {
 
             if (sessionUser) {
                 // Instantly set basic user state to eliminate header flash
-                setUser((prev) => prev || {
-                    id: sessionUser.id,
-                    email: sessionUser.email,
-                    role: (sessionUser.user_metadata?.role as UserRole) || 'member',
-                    full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split('@')[0],
-                    avatar_url: sessionUser.user_metadata?.avatar_url,
-                });
+                // Another person (A → B without a sign-out) replaces the user at once: never keep A for B's queries.
+                setUser((prev) => (prev && prev.id === sessionUser.id ? prev : userFromSession(sessionUser)));
 
                 // Fetch full DB profile non-blockingly
                 const profileResult = await Promise.race([
@@ -120,7 +132,11 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (!signal.cancelled) {
                 if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-                    if (session?.user) syncCacheWithPerson(session.user.id);
+                    const sessionUser = session?.user;
+                    if (sessionUser) {
+                        syncCacheWithPerson(sessionUser.id);
+                        setUser((prev) => (prev && prev.id === sessionUser.id ? prev : userFromSession(sessionUser)));
+                    }
                     // Only reload if the state fundamentally changed to avoid unnecessary queries
                     loadUser(signal);
                 } else if (event === 'SIGNED_OUT') {
