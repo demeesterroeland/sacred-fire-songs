@@ -2,23 +2,25 @@
 // #966: a guest who signs in must see their own song list at once, not the cached guest list.
 // A SIGNED_IN for the same person (Supabase sends one when a tab becomes visible again) must not refetch.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 
 type Session = { user: { id: string; email: string; user_metadata: Record<string, unknown> } } | null;
+type Listener = (event: string, session: Session) => void;
 
 const auth = vi.hoisted(() => ({
-    listener: undefined as undefined | ((event: string, session: unknown) => void),
+    listeners: [] as Array<(event: string, session: unknown) => void>,
+    session: null as unknown,
 }));
 
 vi.mock('@/lib/supabase/client', () => ({
     createClient: () => ({
         auth: {
-            getSession: async () => ({ data: { session: null } }),
+            getSession: async () => ({ data: { session: auth.session } }),
             signOut: async () => ({ error: null }),
             onAuthStateChange: (cb: (event: string, session: unknown) => void) => {
-                auth.listener = cb;
+                auth.listeners.push(cb);
                 return { data: { subscription: { unsubscribe: () => {} } } };
             },
         },
@@ -35,12 +37,23 @@ import { SONG_KEYS } from '@/lib/songs/queryKeys';
 const session = (id: string): Session => ({ user: { id, email: `${id}@example.org`, user_metadata: {} } });
 const member = (id: string): AuthUser => ({ id, email: `${id}@example.org`, role: 'member' });
 
-function setup(initialUser: AuthUser | null) {
+/** What Supabase does: every subscribed `useAuth` hears the event. */
+function emit(event: string, next: Session) {
+    auth.session = next;
+    act(() => auth.listeners.forEach((listener) => (listener as Listener)(event, next)));
+}
+
+function makeClient() {
     const queryClient = new QueryClient();
     const wrapper = ({ children }: { children: ReactNode }) =>
         createElement(QueryClientProvider, { client: queryClient }, children);
-    renderHook(() => useAuth(initialUser), { wrapper });
-    return queryClient;
+    return { queryClient, wrapper };
+}
+
+function setup(initialUser: AuthUser | null | undefined) {
+    const { queryClient, wrapper } = makeClient();
+    const view = renderHook(() => useAuth(initialUser), { wrapper });
+    return { queryClient, wrapper, ...view };
 }
 
 /** One cached copy of everything a person's own list is built from. */
@@ -58,62 +71,97 @@ const keysOf = (userId?: string) => [
     SONG_KEYS.globalBrowseCounts(userId),
 ];
 
-const stale = (queryClient: QueryClient, key: readonly unknown[]) =>
-    queryClient.getQueryState(key)?.isInvalidated ?? true;
+function expectInvalidated(queryClient: QueryClient, keys: ReadonlyArray<readonly unknown[]>, invalidated: boolean) {
+    for (const key of keys) {
+        expect(queryClient.getQueryState(key), JSON.stringify(key)).toBeDefined();
+        expect(queryClient.getQueryState(key)?.isInvalidated, JSON.stringify(key)).toBe(invalidated);
+    }
+}
 
 afterEach(() => {
     cleanup();
-    auth.listener = undefined;
+    auth.listeners = [];
+    auth.session = null;
 });
 
 describe('useAuth and the cached lists (#966)', () => {
     it('marks the guest list, favourites and counts stale when a guest signs in', () => {
-        const queryClient = setup(null);
+        const { queryClient } = setup(null);
         seedCaches(queryClient);
 
-        act(() => auth.listener?.('SIGNED_IN', session('member-a')));
+        emit('SIGNED_IN', session('member-a'));
 
-        for (const key of keysOf()) expect(stale(queryClient, key), JSON.stringify(key)).toBe(true);
+        expectInvalidated(queryClient, keysOf(), true);
     });
 
     it('leaves the lists alone when SIGNED_IN repeats for the same signed-in person (tab refocus)', () => {
-        const queryClient = setup(member('member-a'));
+        const { queryClient } = setup(member('member-a'));
         seedCaches(queryClient, 'member-a');
 
-        act(() => auth.listener?.('SIGNED_IN', session('member-a')));
-        act(() => auth.listener?.('TOKEN_REFRESHED', session('member-a')));
+        emit('SIGNED_IN', session('member-a'));
+        emit('TOKEN_REFRESHED', session('member-a'));
+        emit('USER_UPDATED', session('member-a'));
 
-        for (const key of keysOf('member-a')) expect(stale(queryClient, key), JSON.stringify(key)).toBe(false);
+        expectInvalidated(queryClient, keysOf('member-a'), false);
     });
 
     it('leaves the lists alone when the first event of an unknown session arrives', () => {
-        const queryClient = new QueryClient();
-        const wrapper = ({ children }: { children: ReactNode }) =>
-            createElement(QueryClientProvider, { client: queryClient }, children);
-        renderHook(() => useAuth(), { wrapper });
+        const { queryClient } = setup(undefined);
         seedCaches(queryClient, 'member-a');
 
-        act(() => auth.listener?.('SIGNED_IN', session('member-a')));
+        emit('SIGNED_IN', session('member-a'));
 
-        for (const key of keysOf('member-a')) expect(stale(queryClient, key), JSON.stringify(key)).toBe(false);
+        expectInvalidated(queryClient, keysOf('member-a'), false);
+    });
+
+    it('treats the first guest answer on an unknown session as the start state, so a later sign-in counts', async () => {
+        const { queryClient, result } = setup(undefined);
+        await waitFor(() => expect(result.current.loading).toBe(false)); // getSession answered: no session
+        seedCaches(queryClient);
+
+        emit('SIGNED_IN', session('member-a'));
+
+        expectInvalidated(queryClient, keysOf(), true);
     });
 
     it('never keeps person A cached data when person B signs in on the same device', () => {
-        const queryClient = setup(member('member-a'));
+        const { queryClient } = setup(member('member-a'));
         seedCaches(queryClient, 'member-a');
 
-        act(() => auth.listener?.('SIGNED_IN', session('member-b')));
+        emit('SIGNED_IN', session('member-b'));
 
         for (const key of keysOf('member-a')) expect(queryClient.getQueryData(key), JSON.stringify(key)).toBeUndefined();
     });
 
     it('treats a guest who signs in after signing out as a guest sign-in', () => {
-        const queryClient = setup(member('member-a'));
-        act(() => auth.listener?.('SIGNED_OUT', null));
+        const { queryClient } = setup(member('member-a'));
+        emit('SIGNED_OUT', null);
         seedCaches(queryClient);
 
-        act(() => auth.listener?.('SIGNED_IN', session('member-b')));
+        emit('SIGNED_IN', session('member-b'));
 
-        for (const key of keysOf()) expect(stale(queryClient, key), JSON.stringify(key)).toBe(true);
+        expectInvalidated(queryClient, keysOf(), true);
+    });
+
+    it('fetches the list on screen again after a guest signs in, and not after a tab refocus', async () => {
+        const { queryClient, wrapper } = makeClient();
+        const fetchList = vi.fn(async () => [{ id: 'own-private-song' }]);
+        queryClient.setQueryData(SONG_KEYS.list(), [{ id: 'public-song' }]);
+        const { result } = renderHook(
+            () => {
+                useAuth(null);
+                return useQuery({ queryKey: SONG_KEYS.list(), queryFn: fetchList, staleTime: 60_000 });
+            },
+            { wrapper },
+        );
+        expect(fetchList).not.toHaveBeenCalled();
+
+        emit('SIGNED_IN', session('member-a'));
+        await waitFor(() => expect(result.current.data).toEqual([{ id: 'own-private-song' }]));
+        expect(fetchList).toHaveBeenCalledTimes(1);
+
+        emit('SIGNED_IN', session('member-a'));
+        await act(async () => {});
+        expect(fetchList).toHaveBeenCalledTimes(1);
     });
 });
