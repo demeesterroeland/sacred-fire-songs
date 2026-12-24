@@ -7,7 +7,12 @@ const mockRole = vi.fn();
 const mockSearch = vi.fn();
 const revalidatePath = vi.fn();
 
-vi.mock('next/cache', () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
+const revalidateTag = vi.fn();
+
+vi.mock('next/cache', () => ({
+  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
+  revalidateTag: (...args: unknown[]) => revalidateTag(...args),
+}));
 
 function chain(result: () => unknown) {
   const c: Record<string, unknown> = {};
@@ -64,6 +69,7 @@ describe('previewSongLink / linkSongAsVersion', () => {
     expect(mockRpc).toHaveBeenCalledWith('fn_preview_song_link', { p_source: SOURCE, p_target: TARGET });
     expect(result).toMatchObject({ summary: { target_id: TARGET, versions: 1 } });
     expect(revalidatePath).not.toHaveBeenCalled();
+    expect(revalidateTag).not.toHaveBeenCalled();
   });
 
   it('links through fn_link_song_as_version and revalidates both songs', async () => {
@@ -73,6 +79,8 @@ describe('previewSongLink / linkSongAsVersion', () => {
     expect(result).toMatchObject({ summary: { target_id: TARGET } });
     expect(revalidatePath).toHaveBeenCalledWith(`/songs/${TARGET}`);
     expect(revalidatePath).toHaveBeenCalledWith(`/songs/${SOURCE}`);
+    // The source song left the list: the cached guest list is out of date (#962).
+    expect(revalidateTag).toHaveBeenCalledWith('songs', { expire: 0 });
   });
 
   it('maps a database refusal to a reason, never the raw message', async () => {

@@ -89,6 +89,14 @@ export const fetchSongs = async (limit?: number) => {
  */
 export const fetchAllSongs = async (): Promise<Song[]> => {
     const supabase = createClient();
+    // #962: a guest's list is the same for everyone, so it comes from the server's cache. `getSession` reads the
+    // stored session without a request. A signed-in person reads the database: their own and private songs.
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+        const response = await fetch('/api/songs/public');
+        if (!response.ok) throw new Error(`Song list unavailable (${response.status})`);
+        return (await response.json()) as Song[];
+    }
     // In pages: one request is capped at PostgREST's max_rows (1000) without an error (#521).
     const { data, error } = await fetchAllSongRows(supabase);
     if (error) throw error;

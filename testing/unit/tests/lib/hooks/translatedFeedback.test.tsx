@@ -17,6 +17,8 @@ const { toggleFavorite, toast, supabaseDelete } = vi.hoisted(() => ({
 const { renamePlaylist } = vi.hoisted(() => ({ renamePlaylist: vi.fn() }));
 vi.mock('@/app/actions/toggleFavorite', () => ({ toggleFavorite }));
 vi.mock('@/app/actions/playlistActions', () => ({ renamePlaylist }));
+const { revalidateSongCatalog } = vi.hoisted(() => ({ revalidateSongCatalog: vi.fn() }));
+vi.mock('@/app/actions/revalidateSongCatalog', () => ({ revalidateSongCatalog }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock('@/lib/supabase/client', () => ({
@@ -82,6 +84,26 @@ describe('useDeleteSong failure', () => {
     expect(alert).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(`nl:${(DICTIONARIES.nl as Record<string, string>)['song.delete.failed']}`);
     expect(result.current.isDeleting).toBe(false);
+  });
+});
+
+describe('useDeleteSong success (#962)', () => {
+  it('tells the server that the cached guest song list is out of date, so the song leaves it at once', async () => {
+    supabaseDelete.mockResolvedValue({ error: null });
+    const { result } = renderHook(() => useDeleteSong(), { wrapper });
+    await act(async () => {
+      await result.current.deleteSong('s1');
+    });
+    expect(revalidateSongCatalog).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not, when the delete failed', async () => {
+    supabaseDelete.mockResolvedValue({ error: { message: 'nope' } });
+    const { result } = renderHook(() => useDeleteSong(), { wrapper });
+    await act(async () => {
+      await result.current.deleteSong('s1');
+    });
+    expect(revalidateSongCatalog).not.toHaveBeenCalled();
   });
 });
 

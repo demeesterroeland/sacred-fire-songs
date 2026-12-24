@@ -23,13 +23,19 @@ interface ListWorld extends SongBddWorld {
 /** PostgREST for the list queries: the asked order, the keyset `or()` filter of the cursor, `limit` and `max_rows`. */
 function postgrest(songs: Row[]) {
   return {
-    auth: { getUser: async () => ({ data: { user: null } }) },
+    // A signed-in person: the live list. A guest gets the cached public list (#962, `guestSongs.test.ts`).
+    auth: {
+      getUser: async () => ({ data: { user: { id: 'person' } } }),
+      getSession: async () => ({ data: { session: { user: { id: 'person' } } } }),
+    },
     from(table: string) {
       let rows: Row[] = table === 'compositions' ? [...songs] : [];
       const orders: { column: 'id' | 'created_at'; ascending: boolean }[] = [];
       let limit = MAX_ROWS;
       const query = {
         select: () => query,
+        // `song_views` of a signed-in person (no rows); the list query itself never filters on equality.
+        eq: () => query,
         order: (column: 'id' | 'created_at', options?: { ascending?: boolean }) => {
           orders.push({ column, ascending: options?.ascending ?? true });
           return query;
@@ -67,6 +73,7 @@ async function loadSongLists(songs: Row[]) {
     '../../../../lib/supabase/server': { createClient: async () => client },
     '../../../../lib/supabase/client': { createClient: () => client },
     '../../../../lib/i18n/server': { getServerT: async () => (key: string) => key },
+    '../../../../lib/playlists/favorites': { fetchFavoriteSongIds: async () => new Set<string>(), fetchFavoritesPlaylistId: async () => null },
     '../../../../app/songs/SongsPageContent': { __esModule: true, default: () => null },
   };
   const reloaded = ['../../../../app/songs/page', '../../../../lib/songs/serverQueries', '../../../../lib/songUtils'];

@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
+import { notifySongCatalogChanged } from '@/lib/songs/notifyCatalogChanged';
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
@@ -420,6 +421,8 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
             if (mode === 'create') {
                 clearSongDraft();
             }
+            // The guest song list is cached on the server (#962)
+            void notifySongCatalogChanged();
             queryClient.invalidateQueries({ queryKey: SONG_KEYS.all() });
             queryClient.invalidateQueries({ queryKey: SONG_KEYS.detail(id) });
             // Bust global filter counts (chords/melody/mine/songbooks/languages may have changed)
@@ -431,6 +434,8 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
         },
         onError: (error: Error) => {
             // The version itself was saved, only its source correction was refused: show the saved state.
+            // A save is several writes: one that failed halfway may already have changed the song (#962).
+            void notifySongCatalogChanged();
             if (error instanceof SaveRefusedError && error.code === SOURCE_NOT_CORRECTED) {
                 queryClient.invalidateQueries({ queryKey: SONG_KEYS.all() });
             }

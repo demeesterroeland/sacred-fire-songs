@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useLocale } from '@/context/LocaleContext';
 import { createClient } from '@/lib/supabase/client';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
+import { notifySongCatalogChanged } from '@/lib/songs/notifyCatalogChanged';
 
 /**
  * Handles song deletion from any page.
@@ -30,6 +31,8 @@ export function useDeleteSong() {
             return false;
         }
 
+        // The cached guest list still holds the song (#962)
+        await notifySongCatalogChanged();
         // Invalidate all song lists so every page refetches
         await queryClient.invalidateQueries({ queryKey: SONG_KEYS.all() });
         // Bust the global filter counts (chords/melody/mine/songbooks/languages may have changed)
