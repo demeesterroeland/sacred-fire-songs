@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockGetUser = vi.fn();
 const mockRpc = vi.fn();
 const revalidatePath = vi.fn();
-vi.mock('next/cache', () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
+const revalidateTag = vi.fn();
+vi.mock('next/cache', () => ({
+  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
+  revalidateTag: (...args: unknown[]) => revalidateTag(...args),
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: mockGetUser }, rpc: mockRpc }),
 }));
@@ -64,10 +68,13 @@ describe('decide actions', () => {
     expect(await previewSuggestion(ID, true)).toMatchObject({ ok: true, summary: { target_id: TARGET } });
     expect(mockRpc).toHaveBeenLastCalledWith('fn_preview_song_link_suggestion', { p_id: ID, p_swap: true });
     expect(revalidatePath).not.toHaveBeenCalled();
+    expect(revalidateTag).not.toHaveBeenCalled();
     expect(await acceptSuggestion(ID, false)).toMatchObject({ ok: true });
     expect(mockRpc).toHaveBeenLastCalledWith('fn_accept_song_link_suggestion', { p_id: ID, p_swap: false });
     expect(revalidatePath).toHaveBeenCalledWith(`/songs/${TARGET}`);
     expect(revalidatePath).toHaveBeenCalledWith('/suggestions');
+    // The linked song is gone from the list: guests must not keep seeing it from the cache (#962).
+    expect(revalidateTag).toHaveBeenCalledWith('songs', { expire: 0 });
   });
 
   it('declines with an optional reason, refuses a reason over 280 characters', async () => {
