@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.12.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.11.1...v1.12.0) (2026-12-25)
+
+
+### ✨ New features
+
+* **analytics:** optional analytics script tag, off unless configured ([#969](https://github.com/demeesterroeland/sacred-fire-songs/issues/969)) ([30a854b](https://github.com/demeesterroeland/sacred-fire-songs/commit/30a854b49c072748d3fa2896f38367706f099233))
+
+
+### 🐛 Bug fixes
+
+* **auth:** show the own song list right after signing in ([#968](https://github.com/demeesterroeland/sacred-fire-songs/issues/968)) ([f30ccf3](https://github.com/demeesterroeland/sacred-fire-songs/commit/f30ccf3d07cbd9c22511a9522093b92791e13a77))
+* **songs:** browser tests read the guest song list without the cache ([#962](https://github.com/demeesterroeland/sacred-fire-songs/issues/962)) ([#972](https://github.com/demeesterroeland/sacred-fire-songs/issues/972)) ([e8a9d15](https://github.com/demeesterroeland/sacred-fire-songs/commit/e8a9d1538eae3f81b05c729ee48a0f23c1306a18))
+
+
+### ⚡ Performance
+
+* **songs:** cache the public song list and counts for guests ([#965](https://github.com/demeesterroeland/sacred-fire-songs/issues/965)) ([070600e](https://github.com/demeesterroeland/sacred-fire-songs/commit/070600e9ab18a23907c628e648c3e0022fc9b1f6))
+
+
+### 📖 Documentation
+
+* **readme:** describe the current self-hosted deployment ([#958](https://github.com/demeesterroeland/sacred-fire-songs/issues/958)) ([97264a0](https://github.com/demeesterroeland/sacred-fire-songs/commit/97264a0a66cc92ab1c7b4a3fd020da762fa9b134))
+
 ## [1.11.1](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.11.0...v1.11.1) (2026-12-15)
 
 
