@@ -359,7 +359,11 @@ export default function RehearsalDrawer({
     extraScope: () => Array.from(document.querySelectorAll<HTMLElement>('[data-testid="bottom-mini-player"]')),
     fallbackSelector: '[data-testid="song-action-practice"], [data-testid="song-header-practice"]',
   });
-  const [selectedMedia, setSelectedMedia] = useState<"youtube" | "spotify" | "soundcloud" | null>(null);
+  // The default provider from the first render on (#974): an iframe that loads inside `display: none` is 0 x 0 while
+  // it loads, and mobile Chrome 159 no longer delivers taps to a cross-origin player that was resized afterwards.
+  const [selectedMedia, setSelectedMedia] = useState<"youtube" | "spotify" | "soundcloud" | null>(() =>
+    defaultProvider({ youtubeUrl, soundcloudUrl, spotifyUrl })
+  );
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<UserRecording | null>(null);
