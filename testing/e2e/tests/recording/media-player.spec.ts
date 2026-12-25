@@ -645,8 +645,10 @@ test.describe('A song with YouTube, Spotify and SoundCloud references', () => {
       await openListenTab(page);
       const nowPlaying = page.getByTestId('mini-now-playing');
       // The page asks for the state changes when the player has loaded, which can be just after Play shows.
+      // The click is sent as a DOM event: Chrome 159 with mobile emulation delivers real pointer input to this
+      // cross-origin stub iframe as focus/blur only, so a pointer click never reaches the stub's Play button.
       await expect(async () => {
-        await youtube(page).contentFrame().getByRole('button', { name: 'Play' }).click();
+        await youtube(page).contentFrame().getByRole('button', { name: 'Play' }).dispatchEvent('click');
         await expect(nowPlaying).toHaveText('Playing · YouTube', { timeout: 1_000 });
       }).toPass({ timeout: 15_000 });
 
