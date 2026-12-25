@@ -3,6 +3,7 @@
 // being checked, or a list that belongs to the previous user.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import RehearsalDrawer from '@/components/song/RehearsalDrawer';
 
@@ -122,5 +123,35 @@ describe('when the user changes', () => {
     view.rerender(ui(queries));
     await settle();
     expect(screen.getAllByText('My secret take').length).toBeGreaterThan(0);
+  });
+});
+
+// #974: an iframe that loads inside `display: none` is 0 x 0 while it loads and is resized afterwards. Mobile Chrome 159
+// then no longer delivers taps to a cross-origin player that went through this, so the default provider must be laid
+// out from the very first render (a server render runs no effects, so it shows exactly that first render).
+describe('the default reference player, first render', () => {
+  const firstRender = (urls: { youtubeUrl?: string; soundcloudUrl?: string }) => {
+    const html = renderToString(
+      <QueryClientProvider client={client()}>
+        <RehearsalDrawer isOpen onClose={() => {}} songVersionId="v1" songTitle="Song" songAuthor="Author" {...urls} />
+      </QueryClientProvider>
+    );
+    return new DOMParser().parseFromString(html, 'text/html');
+  };
+  const wrapperOf = (doc: Document, selector: string) => doc.querySelector(`iframe${selector}`)?.parentElement as HTMLElement | null;
+
+  it('does not hide the YouTube player while it loads', () => {
+    const doc = firstRender({ youtubeUrl: 'https://youtu.be/abcdefghijk', soundcloudUrl: 'https://soundcloud.com/a/b' });
+    expect(wrapperOf(doc, '[title="mediaEmbeds.youtubeTitle"]')?.style.display).not.toBe('none');
+  });
+
+  it('keeps the other provider hidden', () => {
+    const doc = firstRender({ youtubeUrl: 'https://youtu.be/abcdefghijk', soundcloudUrl: 'https://soundcloud.com/a/b' });
+    expect(wrapperOf(doc, '[src^="https://w.soundcloud.com/"]')?.style.display).toBe('none');
+  });
+
+  it('shows SoundCloud from the start when it is the only link', () => {
+    const doc = firstRender({ soundcloudUrl: 'https://soundcloud.com/a/b' });
+    expect(wrapperOf(doc, '[src^="https://w.soundcloud.com/"]')?.style.display).not.toBe('none');
   });
 });
