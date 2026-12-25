@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import GuestGateSheet from '@/components/common/GuestGateSheet';
 import RehearsalDrawer from '@/components/song/RehearsalDrawer';
 import { makeSongPublic } from '@/lib/actions/rehearsal';
+import { notifySongCatalogChanged } from '@/lib/songs/notifyCatalogChanged';
 import { useToggleFavorite } from '@/hooks/useToggleFavorite';
 import { PlaylistPicker } from '@/components/playlists/PlaylistPicker';
 import { useDeleteSong } from '@/hooks/useDeleteSong';
@@ -405,7 +406,7 @@ export default function SongDetailPage() {
         void queryClient.invalidateQueries({ queryKey: SONG_KEYS.all() });
         void queryClient.invalidateQueries({ queryKey: SONG_KEYS.detail(summary.target_id) });
         void queryClient.invalidateQueries({ queryKey: SONG_KEYS.allFavorites() });
-        void queryClient.invalidateQueries({ queryKey: SONG_KEYS.globalFilterCounts() });
+        void queryClient.invalidateQueries({ queryKey: SONG_KEYS.allGlobalFilterCounts() });
         void queryClient.invalidateQueries({ queryKey: SONG_KEYS.allGlobalBrowseCounts() });
         router.refresh();
     };
@@ -453,6 +454,8 @@ export default function SongDetailPage() {
         if (!id) return false;
         const res = await makeSongPublic(id);
         if (res.success) {
+            // A song that turned public now belongs in the cached guest list (#962)
+            void notifySongCatalogChanged();
             queryClient.invalidateQueries({ queryKey: SONG_KEYS.detail(id) });
             queryClient.invalidateQueries({ queryKey: SONG_KEYS.list() });
             toast.success(t('song.publishSuccess'));

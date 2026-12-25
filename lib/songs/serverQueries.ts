@@ -8,11 +8,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
 import { recentViewsQuery } from "./recentViews";
 import { fetchFavoriteSongIds, fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
+import { getGuestSongs, getPublicSongCounts } from "./guestSongs";
 
 const PAGE_SIZE = 20;
 
-async function fetchFavoriteIds(supabase: SupabaseClient) {
-    const { data: { user } } = await supabase.auth.getUser();
+async function fetchFavoriteIds(supabase: SupabaseClient, knownUser?: { id: string } | null) {
+    // A caller that already asked the auth server passes the answer: `getUser()` is a request each time.
+    const user = knownUser !== undefined ? knownUser : (await supabase.auth.getUser()).data.user;
     if (!user) return new Set<string>();
 
     return fetchFavoriteSongIds(supabase, user.id);
@@ -25,10 +27,24 @@ async function fetchFavoriteIds(supabase: SupabaseClient) {
 export async function fetchSongsServer(limit?: number): Promise<Song[]> {
     const supabase = await createClient();
 
+    // #962: the whole list for a guest is the same for everyone, so it comes from the server cache (public songs only,
+    // read without cookies). A signed-in person always reads live: their own and private songs are not in the cache.
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!limit) {
+        if (!user) {
+            try {
+                return await getGuestSongs();
+            } catch (error) {
+                console.error('fetchSongsServer guest cache error:', error);
+                return [];
+            }
+        }
+    }
+
     const [songsResult, favoriteIds] = await Promise.all([
         // No limit = the whole catalog, in pages (PostgREST caps one request at max_rows, #521).
         limit ? songsQuery(supabase, { limit }) : fetchAllSongRows(supabase),
-        fetchFavoriteIds(supabase),
+        fetchFavoriteIds(supabase, user),
     ]);
 
     if (songsResult.error) {
@@ -78,16 +94,13 @@ export async function fetchSongsPageServer(cursor?: string): Promise<{
  * the same number. Null when the count fails; the placeholder then shows no number.
  */
 export async function getPublicSongCount(): Promise<number | null> {
-    const supabase = await createClient();
-    const { count, error } = await supabase
-        .from('compositions')
-        .select('id', { count: 'exact', head: true })
-        .eq('is_public', true);
-    if (error) {
+    // #962: asked on every page, the same for everyone: from the server cache, not one count query per page view.
+    try {
+        return (await getPublicSongCounts()).total;
+    } catch (error) {
         console.error('getPublicSongCount error:', error);
         return null;
     }
-    return count ?? null;
 }
 
 export async function fetchFavoriteSongsServer(): Promise<Song[]> {

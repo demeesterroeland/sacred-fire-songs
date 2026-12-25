@@ -9,6 +9,7 @@
  * the input, call the functions with the caller's session, and turn a refusal into a reason the dialog can translate.
  */
 import { revalidatePath } from 'next/cache';
+import { invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
 import { createClient } from '@/lib/supabase/server';
 import { safeParse, uuid } from '@/lib/validation/schemas';
 import { parseLinkSummary, type SongLinkSummary } from '@/lib/songs/linkSong';
@@ -39,6 +40,7 @@ async function signedIn() {
 function refresh(summary?: SongLinkSummary) {
   revalidatePath('/suggestions');
   if (summary) {
+    invalidateGuestSongs();
     revalidatePath('/');
     revalidatePath('/songs');
     revalidatePath(`/songs/${summary.target_id}`);

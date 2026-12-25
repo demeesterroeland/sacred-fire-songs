@@ -60,7 +60,7 @@ It's designed for **use in ceremony**: large readable text, screen wake lock so 
 | Data fetching | TanStack Query v5 |
 | Animation | Framer Motion |
 | Testing | Vitest |
-| Deployment | Vercel (prod) · self-hosted beta — see [Beta Deployment](docs/beta-deployment.md) |
+| Deployment | Self-hosted: Docker Compose (`docker-compose.yml`) with the app and migrator images from GHCR — see [Self-host stack](#self-host-stack-jwt-secret-and-api-keys) |
 
 ---
 
@@ -78,6 +78,7 @@ npm install
 cp .env.example .env.local
 # Self-hosting: set OPERATOR_NAME and OPERATOR_CONTACT_EMAIL (server-side, never NEXT_PUBLIC_) so the /terms and /privacy pages say who runs your server
 # Add your Supabase URL and anon key
+# Optional visitor statistics (off by default): see "Visitor statistics" below
 # Local development: leave SITE_URL empty (see "Public address" below before you host it for others)
 
 # 4. Run locally
@@ -149,6 +150,26 @@ Members can connect Claude Code, Cursor or Claude Desktop to the songbook with a
 
 - Running a server: [Host the MCP server](docs/guides/mcp-self-hosting.md)
 - Connecting a client: [Connect an AI assistant](docs/guides/mcp-client-setup.md)
+
+### Visitor statistics (optional)
+
+The app can load the script of a cookieless analytics tool that **you** run (for example GoatCounter or Umami). It is **off by default**: with no variables set the app loads no script, makes no extra request and behaves as before. You need no analytics tool to run or develop it. The tool itself is not part of this repository.
+
+| Variable | Meaning |
+| --- | --- |
+| `ANALYTICS_SCRIPT_URL` | The tool's script: an absolute `http(s)` URL on your own host, or a path on your own site such as `/stats/script.js`. Empty or invalid: nothing is loaded. |
+| `ANALYTICS_SITE_ID` | The value of the tool's site attribute: a site id, or for GoatCounter its collect endpoint. Optional. |
+| `ANALYTICS_SITE_ATTR` | The attribute's name, `data-website-id` by default; `data-goatcounter` for GoatCounter. Only `data-*` names are accepted. |
+
+They are server variables read on each request (never `NEXT_PUBLIC_`: the image is built once), so you can switch the tag on or off by restarting the container; `docker-compose.yml` passes them through. What the app does when it is on:
+
+- One `<script defer src>` from your host, no inline code, no cookie and no local storage written by the app. Use `https://` for the script URL, except for `localhost`.
+- **Guests only.** For a signed-in visitor the tag is not rendered, and neither while the request carries a session cookie, so members, gatekeepers and admins are not counted. There is no tag on `/auth/*` (sign-in, sign-up, password reset: their query strings can hold e-mail addresses) or `/admin/*`. Signing in leaves with a full page load, so a script that a guest page loaded does not stay active for the member's pages.
+- **Do Not Track and Global Privacy Control:** a request with `DNT: 1` or `Sec-GPC: 1` gets no tag. The tag also carries `data-do-not-track="true"`.
+- **No query strings or fragments:** the tag carries `data-exclude-search="true"`, `data-exclude-hash="true"` and `data-do-not-track="true"`. **Only tools that know these attributes act on them (Umami does).** Other tools, for example GoatCounter, ignore them: set query-string and fragment stripping in the tool itself. Public pages can carry personal data in the URL, such as search text (`/songs?q=…`) or a `?next=` link. Check what your tool records before you rely on it.
+- **Service worker:** it answers page navigations only, so the script and the collect request are never cached and an unreachable analytics host does not affect the offline page.
+- **CSP:** the app sets no `Content-Security-Policy` itself. If your reverse proxy sets one, add your analytics host to `script-src` and `connect-src` there.
+- The `/privacy` page does not mention the tool. Tell your visitors yourself when you switch it on.
 
 ### Self-host stack: JWT secret and API keys
 

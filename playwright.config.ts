@@ -143,5 +143,7 @@ export default defineConfig({
     url: `${baseURL}/favicon.svg`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Specs write fixture songs straight into the database, which the guest song list cache cannot see (#962).
+    env: { ...(process.env as Record<string, string>), GUEST_SONGS_CACHE: 'off' },
   },
 });

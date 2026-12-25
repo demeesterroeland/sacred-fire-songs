@@ -29,7 +29,7 @@ export const SONGS_SELECT = `
  */
 export function songsQuery(
   client: SupabaseClient,
-  opts?: { limit?: number; cursor?: string; songIds?: string[] }
+  opts?: { limit?: number; cursor?: string; songIds?: string[]; publicOnly?: boolean }
 ) {
   let q = client
     .from('compositions')
@@ -37,6 +37,8 @@ export function songsQuery(
     .order('created_at', { ascending: false })
     .order('id', { ascending: false });
 
+  // On top of row-level security: a list that is cached for every guest must hold public songs only (#962).
+  if (opts?.publicOnly) q = q.eq('is_public', true);
   if (opts?.songIds?.length) {
     q = q.in('id', opts.songIds);
   }
@@ -65,13 +67,14 @@ export const SONGS_FETCH_PAGE_SIZE = 1000;
  */
 export async function fetchAllSongRows(
   client: SupabaseClient,
-  pageSize: number = SONGS_FETCH_PAGE_SIZE
+  pageSize: number = SONGS_FETCH_PAGE_SIZE,
+  opts?: { publicOnly?: boolean }
 ): Promise<{ data: CompositionRow[]; error: { message: string } | null }> {
   const rows: CompositionRow[] = [];
   const seen = new Set<string>();
   let cursor: string | undefined;
   for (;;) {
-    const { data, error } = await songsQuery(client, { cursor, limit: pageSize });
+    const { data, error } = await songsQuery(client, { cursor, limit: pageSize, publicOnly: opts?.publicOnly });
     if (error) return { data: [], error };
     const page = (data ?? []) as unknown as CompositionRow[];
     if (page.length === 0) break;

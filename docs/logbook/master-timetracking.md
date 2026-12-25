@@ -296,4 +296,9 @@
 | **December 10, 2026** | **Chore/CI (Chore 12.1.5, #944)**: release gate and nightly full E2E suite, gate job contracts, develop2main e2e wait, docs. (estimate) | ~3.0 Hours | Completed |
 | **December 10, 2026** | **Chore/CI (Chore 12.1.5, #944)**: review fixes on #945: per-event check names (`e2e-gate`), `e2e-release` on main, develop2main pull_request rows, docs. (estimate) | ~2.0 Hours | Completed |
 | **December 15, 2026** | **Fix (#950)**: no prefetching, fallback page for refused navigations, error boundaries. (estimate) | ~1.5 Hours | Completed |
-| **Total** | **Development + AI Collaboration** | **~535.55 Hours** | |
+| **December 15, 2026** | **Docs (#957)**: README deployment row brought up to date. (estimate) | ~0.25 Hours | Completed |
+| **December 24, 2026** | **Perf (#962)**: guest song list cache, routes, invalidation, local measurement. (estimate) | ~3.0 Hours | Completed |
+| **December 24, 2026** | **Fix (#966)**: the own song list right after signing in: red test, `useAuth` cache sync, docs. (estimate) | ~1.0 Hours | Completed |
+| **December 24, 2026** | **Feature (#967)**: optional analytics script tag, off unless configured, with tests and docs. (estimate) | ~1.5 Hours | Completed |
+| **December 24, 2026** | **Feature (#967)**: review fixes for the analytics tag (path and cookie guards, full-page sign-in, tests). (estimate) | ~1.0 Hours | Completed |
+| **Total** | **Development + AI Collaboration** | **~542.3 Hours** | |

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
+import { adoptCacheOwner, setCacheOwnerToGuest, syncCacheOwner } from '@/lib/auth/queryCacheOwner';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
 export interface AuthUser {
@@ -15,6 +16,21 @@ export interface AuthUser {
     full_name?: string;
     avatar_url?: string;
 }
+
+type SessionUser = {
+    id: string;
+    email?: string;
+    user_metadata?: { role?: unknown; full_name?: string; avatar_url?: string };
+};
+
+/** The user as far as the session alone tells, before the profile is read. */
+const userFromSession = (sessionUser: SessionUser): AuthUser => ({
+    id: sessionUser.id,
+    email: sessionUser.email,
+    role: (sessionUser.user_metadata?.role as UserRole) || 'member',
+    full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split('@')[0],
+    avatar_url: sessionUser.user_metadata?.avatar_url,
+});
 
 /**
  * `initialUser` is the server's view of the session: a user, or `null` for a
@@ -26,6 +42,13 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
+    /** #966: a change of person is noticed once per query client, see `lib/auth/queryCacheOwner.ts`. */
+    const syncCacheWithPerson = (personId: string) => {
+        if (syncCacheOwner(queryClient, personId) !== 'person-switched') return;
+        // Person A to person B without a sign-out in between: nothing of A may stay, as after a sign-out.
+        clearSongDraft();
+        void clearPdfCache();
+    };
 
     const loadUser = async (signal?: { cancelled: boolean }) => {
         const supabase = createClient();
@@ -38,15 +61,13 @@ export const useAuth = (initialUser?: AuthUser | null) => {
 
             if (signal?.cancelled) return;
 
+            // The first answer on a page without a server view tells whose cache this is; no change yet.
+            adoptCacheOwner(queryClient, sessionUser?.id ?? null);
+
             if (sessionUser) {
                 // Instantly set basic user state to eliminate header flash
-                setUser((prev) => prev || {
-                    id: sessionUser.id,
-                    email: sessionUser.email,
-                    role: (sessionUser.user_metadata?.role as UserRole) || 'member',
-                    full_name: sessionUser.user_metadata?.full_name || sessionUser.email?.split('@')[0],
-                    avatar_url: sessionUser.user_metadata?.avatar_url,
-                });
+                // Another person (A → B without a sign-out) replaces the user at once: never keep A for B's queries.
+                setUser((prev) => (prev && prev.id === sessionUser.id ? prev : userFromSession(sessionUser)));
 
                 // Fetch full DB profile non-blockingly
                 const profileResult = await Promise.race([
@@ -83,14 +104,22 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     useEffect(() => {
         const signal = { cancelled: false };
         const supabase = createClient();
+        // The server's view says whose cache this is; a hook that mounts later does not overwrite what is known.
+        if (initialUser !== undefined) adoptCacheOwner(queryClient, initialUser?.id ?? null);
 
         // Listen for Supabase auth state changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (!signal.cancelled) {
                 if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+                    const sessionUser = session?.user;
+                    if (sessionUser) {
+                        syncCacheWithPerson(sessionUser.id);
+                        setUser((prev) => (prev && prev.id === sessionUser.id ? prev : userFromSession(sessionUser)));
+                    }
                     // Only reload if the state fundamentally changed to avoid unnecessary queries
                     loadUser(signal);
                 } else if (event === 'SIGNED_OUT') {
+                    setCacheOwnerToGuest(queryClient);
                     queryClient.clear();
                     // An unsaved Add Song draft must not reach the next person on this device (#607).
                     clearSongDraft();
@@ -106,7 +135,6 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         // If we didn't get a server user, or if we want to guarantee the profile is fresh, 
         // we can still trigger a background load, but it won't block or flash.
         if (!initialUser) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional sync of local state with props/route; refactor tracked separately (Epic 5.1 lint ratchet)
             loadUser(signal);
         }
 
@@ -146,6 +174,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         const supabase = createClient();
         await supabase.auth.signOut();
 
+        setCacheOwnerToGuest(queryClient);
         queryClient.clear();
         // An unsaved Add Song draft must not reach the next person on this device (#607).
         clearSongDraft();
