@@ -2537,3 +2537,34 @@
 - [x] Service worker shows the fallback page on 403, 429, 5xx and an unreachable server, in 8 locales
 - [x] `error.tsx` and `global-error.tsx`
 - [ ] Owner review and merge
+
+## Session December 15, 2026 (Docs, #957: README deployment row)
+- [x] Replace the outdated Deployment row in the README Tech stack table
+- [x] Remove the link to the deleted `docs/beta-deployment.md`
+- [ ] CI green, owner review and merge
+
+## Session December 24, 2026 (Perf, #962: cache the song list for guests)
+- [x] Find where the song list and the public count are read (`/songs` server render, browser refresh, root layout, filter counts)
+- [x] Red → green: `lib/songs/guestSongs.ts` (public-only cached list and counts, anonymous cookieless client, tag `songs`, 5 minute TTL)
+- [x] Guests read the cache in `fetchSongsServer` and `getPublicSongCount`; signed-in people stay live
+- [x] Guests' browsers read `GET /api/songs/public` and `GET /api/songs/public/counts`
+- [x] Edits expire the cache: link, accept suggestion and delete actions, plus `revalidateSongCatalog` for song form, delete hook and "make public"
+- [x] Measured on a private local stack with `pg_stat_statements`
+- [ ] CI green, independent review, owner review and merge
+
+## Session December 24, 2026 (Fix, #966: the own song list right after signing in)
+- [x] Red: unit test on `useAuth` (guest → member, same person again, unknown first event, person A → B, sign-out → B)
+- [x] Green: `useAuth` tracks whose cache it holds and invalidates the song list, favourites and filter counts on guest → member
+- [x] Check the login form's navigation (`router.push`, no cached guest route in the client router cache)
+- [x] Design document §6.2 bullet and changelog fragment
+- [x] Review fixes (Gemini): A → B makes B the user at once and clears draft and PDFs; whose cache it is per query client (`lib/auth/queryCacheOwner.ts`); song pages and takes stale on guest → member; filter counts prefix in four mutations; sharper tests
+- [ ] CI green, owner review and merge
+
+## Session December 24, 2026 (Feature, #967: optional analytics script tag)
+- [x] Read the analytics settings from the server environment (`lib/analytics/config.ts`), off unless `ANALYTICS_SCRIPT_URL` is a safe URL
+- [x] Render one deferred, cookieless script for guests only (`components/common/AnalyticsScript.tsx`), wired in `app/layout.tsx`
+- [x] No tag for signed-in visitors, `DNT: 1` or `Sec-GPC: 1`; ask the tool to leave out query strings and fragments
+- [x] Pin that the service worker leaves analytics requests alone and that the app sets no CSP
+- [x] Pass the variables through `docker-compose.yml`; document them in `.env.example`, README and design document §6.23
+- [x] Review fixes: no tag on `/auth/*`, `/admin/*` or with a session cookie; sign-in leaves with a full page load; a site id over 300 characters turns analytics off; extra tests; README warning on e-mail addresses and tools that ignore the attributes
+- [ ] CI green, independent review, owner review and merge
