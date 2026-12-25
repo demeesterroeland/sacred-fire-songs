@@ -72,12 +72,22 @@ const cachedCounts = unstable_cache(
   cacheOptions
 );
 
+/**
+ * `GUEST_SONGS_CACHE=off` reads the database on every call. For the browser tests only: they write fixture songs
+ * straight into the database, which no invalidation sees. Any other value (or none) keeps the cache.
+ */
+function cacheIsOff(): boolean {
+  return process.env.GUEST_SONGS_CACHE === 'off';
+}
+
 /** The public song list, from the cache. The same for every guest. */
 export async function getGuestSongs(): Promise<Song[]> {
+  if (cacheIsOff()) return loadPublicSongs(createAnonClient());
   return JSON.parse(gunzipSync(Buffer.from(await cachedSongs(), 'base64')).toString('utf8')) as Song[];
 }
 
 /** The public song counts, from the cache. */
 export async function getPublicSongCounts(): Promise<PublicSongCounts> {
+  if (cacheIsOff()) return loadPublicSongCounts(createAnonClient());
   return cachedCounts();
 }

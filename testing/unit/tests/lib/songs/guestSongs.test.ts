@@ -1,10 +1,11 @@
 // #962: the song list and the public song counts are the same for every guest, so they are read once and cached on the
 // server (short TTL + a tag) instead of once per visitor. What reaches the cache is public rows only, read with a
 // client that carries no cookie, so a private song of a signed-in user can never end up in it.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
   cacheCalls: [] as { keyParts: string[]; options: { revalidate?: number | false; tags?: string[] } }[],
+  cachedReads: { count: 0 },
   revalidateTag: vi.fn(),
   createSupabaseClient: vi.fn(),
   cookies: vi.fn(() => {
@@ -16,7 +17,10 @@ vi.mock('next/cache', () => ({
   // No real cache in a unit test: the wrapper just records how the function was registered.
   unstable_cache: (fn: (...args: unknown[]) => unknown, keyParts: string[], options: { revalidate?: number | false; tags?: string[] }) => {
     h.cacheCalls.push({ keyParts, options });
-    return fn;
+    return (...args: unknown[]) => {
+      h.cachedReads.count += 1;
+      return fn(...args);
+    };
   },
   revalidateTag: h.revalidateTag,
 }));
@@ -76,6 +80,11 @@ beforeEach(() => {
   h.revalidateTag.mockClear();
   h.createSupabaseClient.mockReset();
   h.cookies.mockClear();
+  h.cachedReads.count = 0;
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('loadPublicSongs', () => {
@@ -173,6 +182,33 @@ describe('the guest cache', () => {
     h.createSupabaseClient.mockReturnValue(client);
     expect(await getPublicSongCounts()).toEqual({ total: 2, chords: 1, melody: 1 });
     expect(h.cookies).not.toHaveBeenCalled();
+  });
+});
+
+describe('GUEST_SONGS_CACHE=off', () => {
+  // The browser tests write fixture songs straight into the database, which no invalidation sees (#962).
+  it('reads the list from the database on every call, without the cache', async () => {
+    vi.stubEnv('GUEST_SONGS_CACHE', 'off');
+    const { client } = fakeClient();
+    h.createSupabaseClient.mockReturnValue(client);
+    expect((await getGuestSongs()).map((s) => s.id)).toEqual(['a', 'c']);
+    expect(h.cachedReads.count).toBe(0);
+  });
+
+  it('reads the counts from the database on every call, without the cache', async () => {
+    vi.stubEnv('GUEST_SONGS_CACHE', 'off');
+    const { client } = fakeClient();
+    h.createSupabaseClient.mockReturnValue(client);
+    expect(await getPublicSongCounts()).toEqual({ total: 2, chords: 1, melody: 1 });
+    expect(h.cachedReads.count).toBe(0);
+  });
+
+  it('uses the cache when the variable is not set', async () => {
+    const { client } = fakeClient();
+    h.createSupabaseClient.mockReturnValue(client);
+    await getGuestSongs();
+    await getPublicSongCounts();
+    expect(h.cachedReads.count).toBe(2);
   });
 });
 
