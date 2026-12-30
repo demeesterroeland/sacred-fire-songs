@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { useLocale } from '@/context/LocaleContext';
 import { formatSourceLines, type VersionSourceRow } from '@/lib/songs/versionSources';
 import { songbookHref } from '@/lib/songbooks/songbookPage';

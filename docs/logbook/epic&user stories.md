@@ -1,8 +1,8 @@
 # Epics & User Stories: Sacred Fire Songs
 
-**Version:** 2.27
+**Version:** 2.71
 **Status:** Living Document
-**Date:** Nov 23, 2026
+**Date:** Dec 9, 2026
 
 ## Changelog
 
@@ -35,20 +35,20 @@
 | **1.34** | Jun 28, 2026 | Added Epic 4.6: Private Rehearsal & Audio Storage (Story 4.6.1) for microphone recording and private Supabase storage uploads. |
 | **1.35** | Jul 14, 2026 | Vercel preview deploy fix (`framework: null` → `nextjs`), Enter key submits search in modal, header spacing polish. Merged to main, closed #185. Story 1.2.4 fully deployed. |
 | **1.36** | Oct 30, 2026 | Marked Story 4.2.1 as [Implemented] (Issue #18 / PR #220: PDF Setlist export for ceremony musicians using ChordSheetJS & jsPDF). |
-| **1.37** | Oct 30, 2026 | Added Epic 3.6 (Administrative Management, #257) and Story 3.6.1 (User Overview, Details & Contributions, #258); marked Story 3.6.1 as implemented, noted that comments/flags are not modelled yet and linked the executable spec `docs/testing/admin-users.feature`. |
-| **1.38** | Oct 30, 2026 | Added Epic 3.7: Multi-Language Support (Story 3.7.1, issue #246) with acceptance criteria I18N-01…I18N-12 (I18N-11: PDF export from #220; I18N-12: six additional languages), executable in `docs/testing/i18n.feature`. |
+| **1.37** | Oct 30, 2026 | Added Epic 3.6 (Administrative Management, #257) and Story 3.6.1 (User Overview, Details & Contributions, #258); marked Story 3.6.1 as implemented, noted that comments/flags are not modelled yet and linked the executable spec `testing/bdd/features/admin/admin-users.feature`. |
+| **1.38** | Oct 30, 2026 | Added Epic 3.7: Multi-Language Support (Story 3.7.1, issue #246) with acceptance criteria I18N-01…I18N-12 (I18N-11: PDF export from #220; I18N-12: six additional languages), executable in `testing/bdd/features/i18n/i18n.feature`. |
 | **1.39** | Oct 30, 2026 | Added Stories 3.6.2 (invite/create users, #275), 3.6.3 (suspend/reactivate, #276), 3.6.4 (change role, #277), 3.6.5 (sort by name and songs, #278, implemented) and 3.6.6 (clickable user rows, #279, implemented). |
-| **1.40** | Oct 30, 2026 | Added Phase 5 (Engineering Excellence) with Epic 5.1: Gitflow CI/CD Migration, stories 5.1.1–5.1.14 [Planned]. Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`; executable spec: `docs/testing/gitflow-cicd.feature`. |
+| **1.40** | Oct 30, 2026 | Added Phase 5 (Engineering Excellence) with Epic 5.1: Gitflow CI/CD Migration, stories 5.1.1–5.1.14 [Planned]. Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`; executable spec: `testing/bdd/features/cicd/gitflow-cicd.feature`. |
 | **1.41** | Oct 30, 2026 | Epic 5.1 created on GitHub: master epic #280, phase epics #281–#286, Task 5.1.0 #287, stories #288–#301 (sub-issues, `model:tier-1/2` labels, blocked-by dependencies). Linked issue numbers in the story table. Story 5.1.1 aligned with owner decision D4 (PR smoke against staging, no local stack). |
 | **1.42** | Oct 30, 2026 | Added Stories 4.2.3 (#303, PDF footer: site URL + 1 cm song QR code) and 4.2.4 (#304, reuse the setlist PDF while the playlist is unchanged), both [Implemented]. |
 | **1.43** | Oct 31, 2026 | Epic 5.1 Phase 1 (PR #310): Stories 5.1.1 (CI quality gate; required checks on the `main` ruleset), 5.1.3 (single unit-test tree) and 5.1.12 (pinned actions, permissions, Dependabot) implemented; Story 5.1.2 (E2E) deferred by the owner. |
 | **1.44** | Oct 31, 2026 | Epic 5.1 Phase 2 (#283): Stories 5.1.5 (PR policy) implemented, 5.1.4 (rulesets as code, `develop` ruleset pending owner action) and 5.1.6 (script fixes; `--admin` removal waits for Phase 4) partly implemented. |
 | **1.45** | Oct 31, 2026 | Story 5.1.4 [Implemented] (both rulesets applied). Story 5.1.7 [Partial]: develop images + `deploy-staging.yml` + server deploy script (kept outside this repo), rollout pending. Story 5.1.11 [Deferred] (staging is reachable on a private network only). |
 | **1.46** | Nov 3, 2026 | Story 5.1.7 re-scoped: deployment of the maintainer's environments moved out of this public repo (`deploy-staging.yml` removed); this repo only publishes images. Added public-repo isolation enforcement (`isolation` CI job, git hooks, Claude Code hook). |
-| **1.47** | Nov 4, 2026 | Story 4.5.1 [Partial]: offline fallback page for page navigations implemented (#353, `docs/testing/offline.feature`); cached pages and songs offline (second scenario) not yet. |
+| **1.47** | Nov 4, 2026 | Story 4.5.1 [Partial]: offline fallback page for page navigations implemented (#353, `testing/bdd/features/offline/offline.feature`); cached pages and songs offline (second scenario) not yet. |
 | **1.48** | Nov 4, 2026 | Aligned MD logbook with GitHub: synced [Implemented] statuses (3.4.6, 4.2.1, 4.2.3, 4.2.4, 5.1.3, 5.1.4, 5.1.5); added Story 1.2.5 (#218), Stories 3.1.1 (#13), 3.1.3 (#140), 3.1.4 and sub-stories 3.1.4.1–3.1.4.6 (#323–#329); expanded Epic 4.3 with Stories 4.3.2–4.3.8 (#357, #358–#364). |
-| **1.49** | Nov 4, 2026 | Added Stories 4.6.2 (User-to-User Private Sharing with DRM-lite restriction), 4.6.3 (Public Publication with Explicit Singer Consent Disclaimer), and 4.6.4 (Singer Attribution & Musician Profile Linking), all [Implemented]. Executable spec: `docs/testing/recording-sharing.feature`. |
-| **1.50** | Nov 4, 2026 | Added Story 4.6.6 (Notification & Email Dispatching for Shared Rehearsal Recordings, #373) [Implemented]. Executable spec: `docs/testing/share-notifications.feature`. |
+| **1.49** | Nov 4, 2026 | Added Stories 4.6.2 (User-to-User Private Sharing with DRM-lite restriction), 4.6.3 (Public Publication with Explicit Singer Consent Disclaimer), and 4.6.4 (Singer Attribution & Musician Profile Linking), all [Implemented]. Executable spec: `testing/bdd/features/recording/recording-sharing.feature`. |
+| **1.50** | Nov 4, 2026 | Added Story 4.6.6 (Notification & Email Dispatching for Shared Rehearsal Recordings, #373) [Implemented]. Executable spec: `testing/bdd/features/recording/share-notifications.feature`. |
 | **1.51** | Nov 4, 2026 | Added Phase 6 and Epic 6.1 (UX & Design Rework, #375): 9 group epics and 34 stories from the UX research in `docs/ux-research/`. |
 | **1.52** | Nov 5, 2026 | Added Story 4.6.5 (Personal Reordering of Shared-with-Me and Public Recordings, #420) [Planned] with Option A decision (decoupled user-specific ordering table). |
 | **1.53** | Nov 5, 2026 | Epic 5.1: Story 5.1.8 (#297) re-scoped and implemented — promotion `develop` → `main` via `scripts/cicd/develop2main.sh` (merge commit, no `--admin`) and versioned release images; production deployment lives outside the public repo. Story 5.1.6 (#294) completed (no script uses `--admin`). Stories 5.1.1, 5.1.7 and 5.1.12 closed on GitHub. |
@@ -60,38 +60,38 @@
 | **1.59** | Nov 5, 2026 | Epic 6.1: Story 6.1.23 (#407, G5.2) implemented on `feat/ux-v2` — Library tabs fit a phone, Albums hidden behind a feature flag (UXD-4). |
 | **1.61** | Nov 5, 2026 | Epic 6.1: Story 6.1.6 (#390, G2.1) implemented on `feat/ux-v2` — `Chords · A− · A+` reader toolbar, size persisted per device. |
 | **1.60** | Nov 5, 2026 | Epic 6.1: Story 6.1.7 (#391, G2.2) implemented on `feat/ux-v2` — song meta and Key · Capo · Tuning on one grey line each. |
-| **1.92** | Nov 6, 2026 | Epic 6.1: validation round 1 after the owner's phone run (Part of #375): auto-scroll only when the lyrics run below the fold (Story 6.1.10 / #394), expanded meta line (6.1.7 / #391), one focus style for text fields, the search suggestions in the page flow (6.1.29 / #413), search options on tokens, translated feedback and song flags across versions (6.1.11 / #395). Acceptance criteria of those stories now read as in `docs/testing/ux-v2-validation-1.feature`. |
+| **1.92** | Nov 6, 2026 | Epic 6.1: validation round 1 after the owner's phone run (Part of #375): auto-scroll only when the lyrics run below the fold (Story 6.1.10 / #394), expanded meta line (6.1.7 / #391), one focus style for text fields, the search suggestions in the page flow (6.1.29 / #413), search options on tokens, translated feedback and song flags across versions (6.1.11 / #395). Acceptance criteria of those stories now read as in `testing/bdd/features/library/validation-round-one.feature`. |
 | **1.93** | Nov 7, 2026 | Epic 6.1: review round on the validation round 1 PR (#474, Part of #375): acceptance criteria of Stories 6.1.10 (auto-scroll offered only when the lyric text runs below the visible area above the fixed bars), 6.1.29 (suggestions close on the click and keep the scroll position), 6.1.1 (one focus cue per field, readable chip counts), 6.1.11 (a lyrics-only version has no Chords switch; a bracketed section label is not a chord) and the i18n policy (no raw server or database text in a toast) verified against the code; decisions UXA-061 to UXA-066. |
-| **2.21** | Nov 13, 2026 | Epic 6.1: Story 6.1.39 (#566) implemented on `feat/ux-v3`: transpose sits next to the Chords switch in the reader toolbar and leaves the ⋮ menu; key, capo and non-standard tuning (`Key D · Tuning: Drop D`) show only while chords are on (the beats stay); after a transpose only the new key shows; per binding owner decision, standard tuning is omitted completely from `technicalItems()` on both the song page and the PDF (`docs/testing/ux-v3-chord-tools.feature` v1.1, `docs/testing/ux-v3-pdf-export.feature` v1.2). Cross-review fixes: `ReaderToolbar` keeps a stable live region and exposes the shift in the reset button label; BDD steps chain `readingState` + `chordTools` across Both, Translation-only, and UXA-032 member/guest roles. Story 6.1.10 (#394) now reads: transpose is in the toolbar, not the ⋮ menu. |
-| **2.22** | Nov 13, 2026 | Epic 6.2: Story 6.2.2 (#583) implemented on `feat/583-practice-media-indicator`: Practice shows an accessible Headphones cue only when the selected version has reference media; its saved-recording count remains independent. Added the acceptance criteria to `docs/testing/ux-v2-song-action-bar.feature` and the selected-version e2e assertion. |
+| **2.21** | Nov 13, 2026 | Epic 6.1: Story 6.1.39 (#566) implemented on `feat/ux-v3`: transpose sits next to the Chords switch in the reader toolbar and leaves the ⋮ menu; key, capo and non-standard tuning (`Key D · Tuning: Drop D`) show only while chords are on (the beats stay); after a transpose only the new key shows; per binding owner decision, standard tuning is omitted completely from `technicalItems()` on both the song page and the PDF (`testing/bdd/features/reader/chord-tools.feature` v1.1, `testing/bdd/features/reader/pdf-export.feature` v1.2). Cross-review fixes: `ReaderToolbar` keeps a stable live region and exposes the shift in the reset button label; BDD steps chain `readingState` + `chordTools` across Both, Translation-only, and UXA-032 member/guest roles. Story 6.1.10 (#394) now reads: transpose is in the toolbar, not the ⋮ menu. |
+| **2.22** | Nov 13, 2026 | Epic 6.2: Story 6.2.2 (#583) implemented on `feat/583-practice-media-indicator`: Practice shows an accessible Headphones cue only when the selected version has reference media; its saved-recording count remains independent. Added the acceptance criteria to `testing/bdd/features/reader/song-action-bar.feature` and the selected-version e2e assertion. |
 | **2.23** | Nov 13, 2026 | Synced `develop` acceptance criteria: non-public songs are labelled Private, missing authors show No artist, `/explore` redirects to `/songs` with its query, and malformed song ids render not-found; UX v2 account and playlist accessibility checks are recorded in the E2E matrix. |
-| **2.20** | Nov 13, 2026 | Epic 6.2: Story 6.2.25 (#570, G5.8) implemented on `feat/ux-v3`: the global search window opened from any non-`/songs` page (`GlobalSearchModal`) now offers **Songbook** and **Language** filters using the same `SearchFiltersModal` selects and i18n keys as `/songs`, submitting `?songbook=<id>&language=<slug>`. Option 1: read-only `SECURITY INVOKER` SQL function `fn_search_filter_counts()` (migration `20261113140000_search_filter_counts.sql`, `db-schema.sql` v3.12) enforces caller RLS via explicit join on `compositions` (guest sees public only, member sees public + own private, admin sees all) and counts `Languages` categories (not `song_translations`); React Query fetches only while open (`enabled: isOpen`, 5 min cache, invalidated on song save/delete). Known limit: modal counts are total visible counts per option ignoring other active modal filters. Executable: `docs/testing/ux-v3-global-search-filters.feature` (`@unit`, `@seed`). Row and acceptance criteria added. |
-| **2.19** | Nov 13, 2026 | Epic 6.2: Story 6.2.24 (#569, G5.7) implemented on `feat/ux-v3`: *Search options* lets a reader choose a language only in the **Language** select, no longer in `TagSelector` (`components/library/TagSelector.tsx`), where `filterTagSelectorGroups()` (`lib/songs/browseFilters.ts`) omits the *Languages* group both when opened and in `filteredGrouped` search results. Song add/edit forms use `CategorySelector` (`components/song/CategorySelector.tsx`) and `useTaxonomy()` is unchanged, so assigning a song's language on edit is unaffected. Legacy links carrying a language slug in `?category=`, `?tag=`, or `?tags=` (e.g. `/songs?category=dutch`) are normalized inside `useSongsFilter`'s `parseUrl` via `normalizeLegacyLanguageParams(params, knownLanguageSlugs(songs, taxonomy))`, so they still filter Dutch songs, show `"Dutch"` in **Language**, omit duplicate language chips from `TagSelector`, and serialize to `?language=<slug>` on the next filter change. Added Story 6.2.24 row and acceptance criteria; executable spec: `docs/testing/ux-v3-language-filter-only.feature` (`@unit`). |
+| **2.20** | Nov 13, 2026 | Epic 6.2: Story 6.2.25 (#570, G5.8) implemented on `feat/ux-v3`: the global search window opened from any non-`/songs` page (`GlobalSearchModal`) now offers **Songbook** and **Language** filters using the same `SearchFiltersModal` selects and i18n keys as `/songs`, submitting `?songbook=<id>&language=<slug>`. Option 1: read-only `SECURITY INVOKER` SQL function `fn_search_filter_counts()` (migration `20261113140000_search_filter_counts.sql`, `db-schema.sql` v3.12) enforces caller RLS via explicit join on `compositions` (guest sees public only, member sees public + own private, admin sees all) and counts `Languages` categories (not `song_translations`); React Query fetches only while open (`enabled: isOpen`, 5 min cache, invalidated on song save/delete). Known limit: modal counts are total visible counts per option ignoring other active modal filters. Executable: `testing/bdd/features/search/global-search-filters.feature` (`@unit`, `@seed`). Row and acceptance criteria added. |
+| **2.19** | Nov 13, 2026 | Epic 6.2: Story 6.2.24 (#569, G5.7) implemented on `feat/ux-v3`: *Search options* lets a reader choose a language only in the **Language** select, no longer in `TagSelector` (`components/library/TagSelector.tsx`), where `filterTagSelectorGroups()` (`lib/songs/browseFilters.ts`) omits the *Languages* group both when opened and in `filteredGrouped` search results. Song add/edit forms use `CategorySelector` (`components/song/CategorySelector.tsx`) and `useTaxonomy()` is unchanged, so assigning a song's language on edit is unaffected. Legacy links carrying a language slug in `?category=`, `?tag=`, or `?tags=` (e.g. `/songs?category=dutch`) are normalized inside `useSongsFilter`'s `parseUrl` via `normalizeLegacyLanguageParams(params, knownLanguageSlugs(songs, taxonomy))`, so they still filter Dutch songs, show `"Dutch"` in **Language**, omit duplicate language chips from `TagSelector`, and serialize to `?language=<slug>` on the next filter change. Added Story 6.2.24 row and acceptance criteria; executable spec: `testing/bdd/features/i18n/language-filter-only.feature` (`@unit`). |
 | **1.94** | Nov 7, 2026 | Epic 6.1: validation round 2, batch 2 (Part of #375): acceptance criteria updated for Story 6.1.4 (#388: amounts between parentheses, "Air (3)"), 6.1.8 (#392: the full title wraps at the top of the page on a phone, the truncated copy shows only after scrolling past it), 6.1.10 (#394: transpose, scroll speed and a Screen stays on switch live in the one ⋮ menu; the toolbar has no ⋯), 6.1.11 (#395: every version has a `?version=` link, replaced in place, shared by Share), 6.1.23 (#407: History, Artists and Shared with me share one heading size) and 6.1.24 (#408: the Library "+" floats at the bottom right). New: Terms and Privacy pages (draft) with the operator from the server environment. |
 | **2.24** | Nov 13, 2026 | Epic 6.1: Story 6.1.40 (#586, G4) added and implemented on `feat/586-media-indicators`: one dot on Practice when there is media or a take to open; the Listen and Record tabs of the Practice panel show how many items each holds. Owner decision: no per-provider indicators, nothing on the Playlist button; the dot supersedes the Headphones cue and separate take count of Story 6.2.2 (#583). |
 | **2.16** | Nov 13, 2026 | Sync: merge of `origin/develop` into `feat/ux-v3`. develop's row 1.99 (Story 6.1.38, role badge on a profile) clashed with the `feat/ux-v3` number and is kept as 2.15; no story changes. |
 | **2.15** | Nov 13, 2026 | (develop 1.99) Epic 6.1: Story 6.1.38 (#534) added and implemented on `feat/534-role-badges`: a profile page shows one badge per role (admin, gatekeeper, expert, musician, member) with its own label and icon; every signed-in member sees every role, a guest reads no role. |
 | **2.18** | Nov 13, 2026 | Epic 6.2: Story 6.2.22 (#542): the alias hint reads **"Also known as …"** (owner decision, Nov 13, 2026: the story's original wording), in the song list and in the **+ Add Songs** sheet alike (one key, `songs.matchAlias`, all 8 locales; `qu` needs a native-speaker check); the 6.2.18 and 6.2.22 acceptance criteria now expect "Also known as …". |
-| **2.17** | Nov 13, 2026 | Epic 6.2: Story 6.2.22 (#542, G5.5) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the **+ Add Songs** sheet of a playlist finds songs with the song list's own matcher and ranking (`songMatchesSearch` / `rankSongsBySearch`, `lib/songs/search.ts`, #521): by title, alias, any author and the title in a songbook; each row shows the same *Matched by …* hint, linked to the row with `aria-describedby`. The sheet reads the song list's rows (`fetchAllSongs`, the `['songs','all']` react-query entry, `SONGS_SELECT`) instead of its own `ilike('title')` select capped at 50, so there is no second `song_version_sources (` embed; the sheet shows the first 50 by rank (`ADD_SONGS_RESULT_LIMIT`). Acceptance criteria and story row added; `docs/testing/ux-v3-add-songs-search.feature`. |
-| **2.16** | Nov 13, 2026 | Epic 6.2: Story 6.2.23 (#547, G5.6) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): search also finds a song by the title of a translation (`song_translations.title`), accents and case ignored; the row's grey line names the language ("Dutch: Moeder Aarde"). `SONGS_SELECT` embeds `song_translations(language, title)` once; the matcher is extended additively (`translationTitle`), no signature changed. Decision: translation lyrics are not searched, titles only (documented in the design doc, 2.25). Guests get translations of public songs only (existing RLS, unchanged). No migration. Spec: `docs/testing/ux-v3-search-translations.feature`. |
-| **2.15** | Nov 13, 2026 | Epic 6.2: Story 6.2.19 (#522, G5.2) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the search filter sheet filters by songbook and by language, each a select with a count per option (counts follow the other filters, never their own choice); both run in memory over the songs already fetched (the list select's one sources embed now also carries the book id, title and short name); state in the URL (`?songbook=`, `?language=`); labels in all 8 locales (`qu` pending a native-speaker check). Added the Story 6.2.19 row and acceptance criteria (executable: `docs/testing/ux-v3-browse-filters.feature`, `@unit`). Review round: the counts follow the sheet's whole draft (not the applied filters); a book or language in the URL that no song has reads "Unknown songbook" / "Unknown language". |
-| **2.14** | Nov 13, 2026 | Epic 6.2: Story 6.2.14 (#517, G3.2) implemented on `feat/ux-v3`: the reader switch *Original · Translation · Both* (owner decision Nov 13, 2026; songs with a translation with lyrics) — *Translation* / *Both* use the language of the language switch (first by default), which now lists languages only and shows with two or more of them; every state within two taps. *Both* shows each stanza of the original with its translation, side by side from md up and line under line on a phone. Extra stanzas on either side keep their own row (nothing dropped); a chord intro does not shift the pairs; chords on the original only (translation lyrics only); A− / A+ size both columns; each column has its language and a direction read from its lyrics, and stanzas use logical sides (RTL-safe; review round on PR #545). Reading rules (view in effect, default language, which switches show, transpose and source line follow the original in Both, translator, addresses) live in `lib/songs/readingState.ts`. The view is in the address (`?lang=<tag>&view=translation|both`, none for the original; kept in the share link; old `?lang=` links open the translation; stale values replaced; a version switch returns to Original and remembers the language), not a device preference. 8 locales (`qu` for a native check). Executable: `docs/testing/ux-v3-translation-both.feature` (`@unit`, `@seed`). |
-| **2.13** | Nov 13, 2026 | Epic 6.2: review of PR #560 (Story 6.2.17 / #520): a wrapped row of a long line never prints in the footer or QR area, the closing repeat bar never lands on the last word (it moves to its own row when the text reaches the margin), an untitled playlist item prints the translated "untitled song" label, and a different database order of the sources does not make the PDF regenerate. Acceptance criteria of Story 6.2.17 extended with four scenarios (`docs/testing/ux-v3-pdf-export.feature` v1.1). |
-| **2.12** | Nov 13, 2026 | Epic 6.2: Story 6.2.17 (#520, G4.3) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the PDF sheet of a song shows the key, capo, tuning and beats like the song page's meta line, the source credit line under the lyrics, and the repeat bars (`‖:` … `:‖ ×N`); the export prints the version a playlist item is pinned to with the item's transposition; labels follow the exporting user's language (8 locales, existing strings reused). Executable: `docs/testing/ux-v3-pdf-export.feature`. Row and acceptance criteria added. |
-| **2.11** | Nov 13, 2026 | Epic 6.2: Story 6.2.11 (#514, G2.2) implemented on `feat/ux-v3` (PR in review): `/songbooks` lists the printed books with their song counts and `/songbooks/<id>` lists one book's songs by page (title, compiler, community, year, attribution; open to guests; sixth Library tab *Songbooks*; the source line links to the book at the row of that source). Pages are ordered naturally (`2` before `10`, `12` before `12a`, a missing page last, then title); a song printed on several pages is listed once per page and links to the right version (`?version=`), versions on the same page are one row; guests see public songs only, a book without a readable song is a 404 (and left out of the list). 8 locales (`qu` for a native check). Review fixes: roman pages sort by value after the numbers (`iv, v, ix, x, xii`), the tab shows the book title (not-found title for an unknown or unreadable book), a merged row highlights on its second anchor, the page column keeps `pp. 138–139` on one line. Executable: `docs/testing/ux-v3-songbook-pages.feature` (`@unit`, `@seed`). |
-| **2.10** | Nov 13, 2026 | Epic 6.2: Story 6.2.21 (#524, G5.4) implemented on `feat/ux-v3`: catalog songs and versions corrected in the app are marked (`edited_in_app`, `edited_at`, `edited_fields`) by a database trigger, so no app code path can forget it; only signed-in app users mark (also through database functions such as linking a song as a version), importers (service role) and data migrations do not, and nobody can clear a marker from the app except an admin. Importer contract in `docs/guides/importing-songbooks.md` (v1.4): skip marked rows, report them. Admin → Catalog edits lists the corrections, downloads them as JSON (catalog keys, changed fields, current values) and marks each one as taken over. Migration `20261112160000_protect_catalog_app_edits.sql`. 8 locales (`qu` for a native check). Executable: `docs/testing/ux-v3-protect-app-edits.feature` (`@unit`, `@seed`). Review of PR #540 (Nov 13, 2026): *Taken over* clears only the correction that was downloaded (a newer one stays marked and the admin is asked to download again), in a themed confirmation dialog; the export and clear RPCs refuse the service role (importers use plain SQL on the marker columns); removing a catalog key counts; a moved version exports its new song's slug; the contract documents app deletions and merge redirects (`resolveCatalogSlug`). Re-check (Nov 13, 2026, after #536 landed): importers resolve every slug with `fn_song_id_for_catalog_slug` and write no song-level content for a redirected slug, only its versions under the target ('moved' vs 'redirect' documented; `resolveCatalogSlug` is now a thin mapping of that lookup); the real `fn_link_song_as_version` runs in a `@seed` scenario as an admin and its markers are asserted for both slug cases; only `catalog_slug` is editable in the app; read `edited_at` as text; focus moves to the next row after *Taken over*; the service role may not execute the trigger function. |
-| **2.09** | Nov 13, 2026 | Epic 6.2: Story 6.2.20 (#523, G5.3) implemented on `feat/ux-v3`: the edit form has a *Songbook details* section with the version's **beats** (a count from 1 to 99 or counts joined with `y & + / -` or a comma: `8`, `6`, `8y4`; the format the meta line prints) and **About this song** note (plain text, paragraph breaks kept, at most 4000 characters), and shows the version's **source** read-only; admins get a *Correct source* button for the page and original title of the primary source (the songbook itself is not editable here). Only changed fields are written; a blank beats or note saves NULL. Permissions are unchanged (contributor or admin of the version; catalog keys stay admin-only). 8 locales (`qu` for a native check). Executable: `docs/testing/ux-v3-edit-version-meta.feature` (`@unit`, `@seed`). A write the database filters without an error (no row back: a song owner editing a catalog version, an admin whose source update is refused) is reported with a translated message, never shown as saved; the source correction is the last step of the save, so a refusal says "version saved, source not corrected" and keeps categories and tags. |
-| **2.08** | Nov 13, 2026 | Epic 6.2: Story 6.2.18 (#521, G5.1) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): search finds a song by alias (`compositions.aliases`), any author and the original title in a songbook (`song_version_sources.original_title`, every version), ignoring case and accents; when the title did not match, the row says why ("Matched by alias: …"). One in-memory matcher (`lib/songs/search.ts`) serves the free-text filter and `filterSongs`; `SONGS_SELECT` embeds the sources once. The whole list is fetched in 1000-row pages (PostgREST `max_rows`), title matches are listed first. No migration and no index: nothing searches in the database (see the design doc, 2.20, for when to add `pg_trgm`). Known limit, follow-up story: the **+ Add Songs** sheet of a playlist still matches the title only (it would need the whole catalog or a lighter list fetch there). Spec: `docs/testing/ux-v3-search-aliases.feature`. |
-| **2.07** | Nov 13, 2026 | Epic 6.2: Story 6.2.9 (#512, G1.4) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): admins (any song) and gatekeepers (only songs they own: source and target) link a duplicate song as a version of another song from the song menu (search, preview of what moves, clear confirm; no undo); both songs must be public or both private, for everyone. One database function `fn_link_song_as_version` moves versions (recordings and playlist entries follow), merges categories, aliases, authors and favourites, keeps the catalog slug reachable, leaves a redirect from the old link (chains collapse) and an audit entry (`docs/testing/ux-v3-link-song-version.feature`). |
-| **2.06** | Nov 12, 2026 | Epic 6.2: Story 6.2.13 (#516, G3.1) implemented on `feat/ux-v3`: a language switch (*Original language · Dutch · English*) sits next to the version switch and is fed by `song_translations`; a song without translations shows no switch and takes no space. A translation replaces the lyrics of the version being read (version stays selected, source line hidden, translator and a differing translated title shown); choosing a version returns to the original language, choosing a language keeps the version; `?lang=<tag>` deep link; guests see the translations of public songs only (row-level security). Migration `20261112140000_translation_versions_to_translations.sql` moves the interim `translation` versions to `song_translations` (recordings go to the first original version, appended after the takes already there; playlist items open that version in its original language; rows that cannot move cleanly stay and are reported: language not derivable, no original version, blank lyrics, chords in another key/capo/tuning than the original, lyrics-only in another key while a playlist transposes it, its own melody/note/beats/media link/votes, or a different stored text; dropped sources and the contributor are logged). The importer guide (v1.3) now says translations go to `song_translations`. 8 locales (`qu` for a native check). Executable: `docs/testing/ux-v3-language-switch.feature` (`@unit`, `@seed`). Unblocks #517 (G3.2). |
-| **2.05** | Nov 12, 2026 | Epic 6.2: Story 6.2.12 (#515, G2.3) implemented on `feat/ux-v3` (PR #533): every author of a song is shown, each its own link to the author filter (the meta line, the share text, the ⋮ sheet and the rehearsal drawer). Review round: the Add/Edit form prefills from `authors` and writes it next to `original_author` when the author input is changed (any other edit leaves both columns as stored); the free-text search, the author filter and the artists index use the same names (`authors`, else `original_author` split); the joiner sits after the previous link (no "Anna , Ben"); "Traditional" is plain text, not a link; the link carries the exact name through the URL (`&`, `+`, `#`); `qu` has no conjunction data (plain-list fallback). Spec: `docs/testing/ux-v3-all-authors.feature`. |
-| **2.04** | Nov 12, 2026 | Epic 6.2: Story 6.2.6 (#509, G1.1) implemented on `feat/ux-v3`: each version is labelled with its songbook short name (original, variants) or its language name in the app language (translations), ordered original, variants, translations; four versions fit a 375 px phone. Executable in `docs/testing/ux-v3-version-labels.feature`. Review round (PR #530): adding to a playlist and favouriting use the first version of that order (not the oldest row); the switch scrolls the opened version into view on a phone; any language tag names its language; two translations in one language show their songbook; an unrecognised translation shows its songbook; one embed of `song_version_sources` per query (guarded by a unit test). |
-| **2.03** | Nov 12, 2026 | Epic 6.2: Story 6.2.8 (#511, G1.3) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): "About this song" under the meta line shows the selected version's `song_note`, collapsed by default (button with aria-expanded), hidden when the note is empty or whitespace-only, plain text with paragraph breaks. Spec: `docs/testing/ux-v3-about-this-song.feature`. Review round: keyed per-version collapse tested at L3, unused children slot removed; the fold at 390 × 844 is a design intent (no E2E assertion yet). |
-| **2.02** | Nov 12, 2026 | Epic 6.2: Story 6.2.10 (#513, G2.1) implemented on `feat/ux-v3`: the song page shows a grey source line under the lyrics with the songbook, page and compiler of the version being shown (primary source first, several listed, original title when it differs, nothing without sources, guests too). Review round (PR #531): `p.` / `pp.` from the page notation, importer prefixes stripped, original title compared without accents, apostrophe style or trailing punctuation, plural list label, one embed of `song_version_sources` per song query. Acceptance criteria block added. Executable: `docs/testing/ux-v3-songbook-source.feature`. |
-| **2.01** | Nov 12, 2026 | Epic 6.2: Story 6.2.7 (#510, G1.2) implemented on `feat/ux-v3` (PR #529): the meta line shows the beats of the selected version after Key · Capo · Tuning (`docs/testing/ux-v3-beats-meta.feature`). |
-| **2.00** | Nov 11, 2026 | Epic 6.2: Story 6.2.16 (#519, G4.2) implemented on `feat/ux-v3` (PR #528) — alternative chords such as A7/C7 are transposed together (B7/D7 at +2), bass-note slash chords (C/E → D/F#) are unchanged, and the PDF export uses the same rule. Review of PR #528: chords written with ♭/♯, alt, mi, ma or Δ and three or more alternatives move too, spelling follows the key in effect. Spec: `docs/testing/ux-v3-alternative-chords.feature`. |
+| **2.17** | Nov 13, 2026 | Epic 6.2: Story 6.2.22 (#542, G5.5) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the **+ Add Songs** sheet of a playlist finds songs with the song list's own matcher and ranking (`songMatchesSearch` / `rankSongsBySearch`, `lib/songs/search.ts`, #521): by title, alias, any author and the title in a songbook; each row shows the same *Matched by …* hint, linked to the row with `aria-describedby`. The sheet reads the song list's rows (`fetchAllSongs`, the `['songs','all']` react-query entry, `SONGS_SELECT`) instead of its own `ilike('title')` select capped at 50, so there is no second `song_version_sources (` embed; the sheet shows the first 50 by rank (`ADD_SONGS_RESULT_LIMIT`). Acceptance criteria and story row added; `testing/bdd/features/library/add-songs-search.feature`. |
+| **2.16** | Nov 13, 2026 | Epic 6.2: Story 6.2.23 (#547, G5.6) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): search also finds a song by the title of a translation (`song_translations.title`), accents and case ignored; the row's grey line names the language ("Dutch: Moeder Aarde"). `SONGS_SELECT` embeds `song_translations(language, title)` once; the matcher is extended additively (`translationTitle`), no signature changed. Decision: translation lyrics are not searched, titles only (documented in the design doc, 2.25). Guests get translations of public songs only (existing RLS, unchanged). No migration. Spec: `testing/bdd/features/search/search-translations.feature`. |
+| **2.15** | Nov 13, 2026 | Epic 6.2: Story 6.2.19 (#522, G5.2) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the search filter sheet filters by songbook and by language, each a select with a count per option (counts follow the other filters, never their own choice); both run in memory over the songs already fetched (the list select's one sources embed now also carries the book id, title and short name); state in the URL (`?songbook=`, `?language=`); labels in all 8 locales (`qu` pending a native-speaker check). Added the Story 6.2.19 row and acceptance criteria (executable: `testing/bdd/features/search/browse-filters.feature`, `@unit`). Review round: the counts follow the sheet's whole draft (not the applied filters); a book or language in the URL that no song has reads "Unknown songbook" / "Unknown language". |
+| **2.14** | Nov 13, 2026 | Epic 6.2: Story 6.2.14 (#517, G3.2) implemented on `feat/ux-v3`: the reader switch *Original · Translation · Both* (owner decision Nov 13, 2026; songs with a translation with lyrics) — *Translation* / *Both* use the language of the language switch (first by default), which now lists languages only and shows with two or more of them; every state within two taps. *Both* shows each stanza of the original with its translation, side by side from md up and line under line on a phone. Extra stanzas on either side keep their own row (nothing dropped); a chord intro does not shift the pairs; chords on the original only (translation lyrics only); A− / A+ size both columns; each column has its language and a direction read from its lyrics, and stanzas use logical sides (RTL-safe; review round on PR #545). Reading rules (view in effect, default language, which switches show, transpose and source line follow the original in Both, translator, addresses) live in `lib/songs/readingState.ts`. The view is in the address (`?lang=<tag>&view=translation|both`, none for the original; kept in the share link; old `?lang=` links open the translation; stale values replaced; a version switch returns to Original and remembers the language), not a device preference. 8 locales (`qu` for a native check). Executable: `testing/bdd/features/reader/translation-both.feature` (`@unit`, `@seed`). |
+| **2.13** | Nov 13, 2026 | Epic 6.2: review of PR #560 (Story 6.2.17 / #520): a wrapped row of a long line never prints in the footer or QR area, the closing repeat bar never lands on the last word (it moves to its own row when the text reaches the margin), an untitled playlist item prints the translated "untitled song" label, and a different database order of the sources does not make the PDF regenerate. Acceptance criteria of Story 6.2.17 extended with four scenarios (`testing/bdd/features/reader/pdf-export.feature` v1.1). |
+| **2.12** | Nov 13, 2026 | Epic 6.2: Story 6.2.17 (#520, G4.3) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): the PDF sheet of a song shows the key, capo, tuning and beats like the song page's meta line, the source credit line under the lyrics, and the repeat bars (`‖:` … `:‖ ×N`); the export prints the version a playlist item is pinned to with the item's transposition; labels follow the exporting user's language (8 locales, existing strings reused). Executable: `testing/bdd/features/reader/pdf-export.feature`. Row and acceptance criteria added. |
+| **2.11** | Nov 13, 2026 | Epic 6.2: Story 6.2.11 (#514, G2.2) implemented on `feat/ux-v3` (PR in review): `/songbooks` lists the printed books with their song counts and `/songbooks/<id>` lists one book's songs by page (title, compiler, community, year, attribution; open to guests; sixth Library tab *Songbooks*; the source line links to the book at the row of that source). Pages are ordered naturally (`2` before `10`, `12` before `12a`, a missing page last, then title); a song printed on several pages is listed once per page and links to the right version (`?version=`), versions on the same page are one row; guests see public songs only, a book without a readable song is a 404 (and left out of the list). 8 locales (`qu` for a native check). Review fixes: roman pages sort by value after the numbers (`iv, v, ix, x, xii`), the tab shows the book title (not-found title for an unknown or unreadable book), a merged row highlights on its second anchor, the page column keeps `pp. 138–139` on one line. Executable: `testing/bdd/features/library/songbook-pages.feature` (`@unit`, `@seed`). |
+| **2.10** | Nov 13, 2026 | Epic 6.2: Story 6.2.21 (#524, G5.4) implemented on `feat/ux-v3`: catalog songs and versions corrected in the app are marked (`edited_in_app`, `edited_at`, `edited_fields`) by a database trigger, so no app code path can forget it; only signed-in app users mark (also through database functions such as linking a song as a version), importers (service role) and data migrations do not, and nobody can clear a marker from the app except an admin. Importer contract in `docs/guides/importing-songbooks.md` (v1.4): skip marked rows, report them. Admin → Catalog edits lists the corrections, downloads them as JSON (catalog keys, changed fields, current values) and marks each one as taken over. Migration `20261112160000_protect_catalog_app_edits.sql`. 8 locales (`qu` for a native check). Executable: `testing/bdd/features/reader/protect-app-edits.feature` (`@unit`, `@seed`). Review of PR #540 (Nov 13, 2026): *Taken over* clears only the correction that was downloaded (a newer one stays marked and the admin is asked to download again), in a themed confirmation dialog; the export and clear RPCs refuse the service role (importers use plain SQL on the marker columns); removing a catalog key counts; a moved version exports its new song's slug; the contract documents app deletions and merge redirects (`resolveCatalogSlug`). Re-check (Nov 13, 2026, after #536 landed): importers resolve every slug with `fn_song_id_for_catalog_slug` and write no song-level content for a redirected slug, only its versions under the target ('moved' vs 'redirect' documented; `resolveCatalogSlug` is now a thin mapping of that lookup); the real `fn_link_song_as_version` runs in a `@seed` scenario as an admin and its markers are asserted for both slug cases; only `catalog_slug` is editable in the app; read `edited_at` as text; focus moves to the next row after *Taken over*; the service role may not execute the trigger function. |
+| **2.09** | Nov 13, 2026 | Epic 6.2: Story 6.2.20 (#523, G5.3) implemented on `feat/ux-v3`: the edit form has a *Songbook details* section with the version's **beats** (a count from 1 to 99 or counts joined with `y & + / -` or a comma: `8`, `6`, `8y4`; the format the meta line prints) and **About this song** note (plain text, paragraph breaks kept, at most 4000 characters), and shows the version's **source** read-only; admins get a *Correct source* button for the page and original title of the primary source (the songbook itself is not editable here). Only changed fields are written; a blank beats or note saves NULL. Permissions are unchanged (contributor or admin of the version; catalog keys stay admin-only). 8 locales (`qu` for a native check). Executable: `testing/bdd/features/reader/edit-version-meta.feature` (`@unit`, `@seed`). A write the database filters without an error (no row back: a song owner editing a catalog version, an admin whose source update is refused) is reported with a translated message, never shown as saved; the source correction is the last step of the save, so a refusal says "version saved, source not corrected" and keeps categories and tags. |
+| **2.08** | Nov 13, 2026 | Epic 6.2: Story 6.2.18 (#521, G5.1) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): search finds a song by alias (`compositions.aliases`), any author and the original title in a songbook (`song_version_sources.original_title`, every version), ignoring case and accents; when the title did not match, the row says why ("Matched by alias: …"). One in-memory matcher (`lib/songs/search.ts`) serves the free-text filter and `filterSongs`; `SONGS_SELECT` embeds the sources once. The whole list is fetched in 1000-row pages (PostgREST `max_rows`), title matches are listed first. No migration and no index: nothing searches in the database (see the design doc, 2.20, for when to add `pg_trgm`). Known limit, follow-up story: the **+ Add Songs** sheet of a playlist still matches the title only (it would need the whole catalog or a lighter list fetch there). Spec: `testing/bdd/features/search/search-aliases.feature`. |
+| **2.07** | Nov 13, 2026 | Epic 6.2: Story 6.2.9 (#512, G1.4) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): admins (any song) and gatekeepers (only songs they own: source and target) link a duplicate song as a version of another song from the song menu (search, preview of what moves, clear confirm; no undo); both songs must be public or both private, for everyone. One database function `fn_link_song_as_version` moves versions (recordings and playlist entries follow), merges categories, aliases, authors and favourites, keeps the catalog slug reachable, leaves a redirect from the old link (chains collapse) and an audit entry (`testing/bdd/features/reader/link-song-version.feature`). |
+| **2.06** | Nov 12, 2026 | Epic 6.2: Story 6.2.13 (#516, G3.1) implemented on `feat/ux-v3`: a language switch (*Original language · Dutch · English*) sits next to the version switch and is fed by `song_translations`; a song without translations shows no switch and takes no space. A translation replaces the lyrics of the version being read (version stays selected, source line hidden, translator and a differing translated title shown); choosing a version returns to the original language, choosing a language keeps the version; `?lang=<tag>` deep link; guests see the translations of public songs only (row-level security). Migration `20261112140000_translation_versions_to_translations.sql` moves the interim `translation` versions to `song_translations` (recordings go to the first original version, appended after the takes already there; playlist items open that version in its original language; rows that cannot move cleanly stay and are reported: language not derivable, no original version, blank lyrics, chords in another key/capo/tuning than the original, lyrics-only in another key while a playlist transposes it, its own melody/note/beats/media link/votes, or a different stored text; dropped sources and the contributor are logged). The importer guide (v1.3) now says translations go to `song_translations`. 8 locales (`qu` for a native check). Executable: `testing/bdd/features/i18n/language-switch.feature` (`@unit`, `@seed`). Unblocks #517 (G3.2). |
+| **2.05** | Nov 12, 2026 | Epic 6.2: Story 6.2.12 (#515, G2.3) implemented on `feat/ux-v3` (PR #533): every author of a song is shown, each its own link to the author filter (the meta line, the share text, the ⋮ sheet and the rehearsal drawer). Review round: the Add/Edit form prefills from `authors` and writes it next to `original_author` when the author input is changed (any other edit leaves both columns as stored); the free-text search, the author filter and the artists index use the same names (`authors`, else `original_author` split); the joiner sits after the previous link (no "Anna , Ben"); "Traditional" is plain text, not a link; the link carries the exact name through the URL (`&`, `+`, `#`); `qu` has no conjunction data (plain-list fallback). Spec: `testing/bdd/features/search/all-authors.feature`. |
+| **2.04** | Nov 12, 2026 | Epic 6.2: Story 6.2.6 (#509, G1.1) implemented on `feat/ux-v3`: each version is labelled with its songbook short name (original, variants) or its language name in the app language (translations), ordered original, variants, translations; four versions fit a 375 px phone. Executable in `testing/bdd/features/reader/version-labels.feature`. Review round (PR #530): adding to a playlist and favouriting use the first version of that order (not the oldest row); the switch scrolls the opened version into view on a phone; any language tag names its language; two translations in one language show their songbook; an unrecognised translation shows its songbook; one embed of `song_version_sources` per query (guarded by a unit test). |
+| **2.03** | Nov 12, 2026 | Epic 6.2: Story 6.2.8 (#511, G1.3) implemented on `feat/ux-v3` (PR into `feat/ux-v3`, in review): "About this song" under the meta line shows the selected version's `song_note`, collapsed by default (button with aria-expanded), hidden when the note is empty or whitespace-only, plain text with paragraph breaks. Spec: `testing/bdd/features/reader/about-this-song.feature`. Review round: keyed per-version collapse tested at L3, unused children slot removed; the fold at 390 × 844 is a design intent (no E2E assertion yet). |
+| **2.02** | Nov 12, 2026 | Epic 6.2: Story 6.2.10 (#513, G2.1) implemented on `feat/ux-v3`: the song page shows a grey source line under the lyrics with the songbook, page and compiler of the version being shown (primary source first, several listed, original title when it differs, nothing without sources, guests too). Review round (PR #531): `p.` / `pp.` from the page notation, importer prefixes stripped, original title compared without accents, apostrophe style or trailing punctuation, plural list label, one embed of `song_version_sources` per song query. Acceptance criteria block added. Executable: `testing/bdd/features/library/songbook-source.feature`. |
+| **2.01** | Nov 12, 2026 | Epic 6.2: Story 6.2.7 (#510, G1.2) implemented on `feat/ux-v3` (PR #529): the meta line shows the beats of the selected version after Key · Capo · Tuning (`testing/bdd/features/reader/beats-meta.feature`). |
+| **2.00** | Nov 11, 2026 | Epic 6.2: Story 6.2.16 (#519, G4.2) implemented on `feat/ux-v3` (PR #528) — alternative chords such as A7/C7 are transposed together (B7/D7 at +2), bass-note slash chords (C/E → D/F#) are unchanged, and the PDF export uses the same rule. Review of PR #528: chords written with ♭/♯, alt, mi, ma or Δ and three or more alternatives move too, spelling follows the key in effect. Spec: `testing/bdd/features/reader/alternative-chords.feature`. |
 | **1.99** | Nov 11, 2026 | Epic 6.2: Story 6.2.15 (#518, G4.1) implemented on `feat/ux-v3` (PR #526): the reader shows ‖: … :‖ (with ×N) around the lines between `{start_of_repeat}` and `{end_of_repeat}`. |
-| **1.98** | Nov 11, 2026 | Epic 6.2 (Songbook Data Model & UX v3, #498) added with groups G0–G5; Story 6.2.1 (#504, G0.1) implemented: songbook data model in the database, schema only, executable in `docs/testing/songbook-data-model.feature`. Review round on PR #527: acceptance criterion added that only importers (service role) and admins set the catalog keys. |
+| **1.98** | Nov 11, 2026 | Epic 6.2 (Songbook Data Model & UX v3, #498) added with groups G0–G5; Story 6.2.1 (#504, G0.1) implemented: songbook data model in the database, schema only, executable in `testing/bdd/features/songs/songbook-data-model.feature`. Review round on PR #527: acceptance criterion added that only importers (service role) and admins set the catalog keys. |
 | **1.97** | Nov 11, 2026 | Epic 6.1: Story 6.1.37 (#490) added: recordings on a singer profile play on the page, one at a time, and open the song with that take. |
 | **1.96** | Nov 11, 2026 | Story 6.1.36 (#488) owner review: members get the same Home layout with six personal counts on top (New songs replaced by My recordings, Shared with me, Shared by me); new page Shared by me; one dark background. |
 | **1.95** | Nov 10, 2026 | Epic 6.1: Story 6.1.36 (#488) added: guests see Recently added on Home in the columns of the categories and of /songs (10 songs, 5 on a phone). |
@@ -122,10 +122,54 @@
 | **1.67** | Nov 5, 2026 | Epic 6.1: Story 6.1.12 (#396, G3.1) implemented on the integration branch `feat/ux-v2` — the mini player appears only after play (UXD-5); sheets, drawer and page reserve `--mini-player-h`. |
 | **1.66** | Nov 5, 2026 | Epic 6.1: Story 6.1.14 (#398, G4.1) implemented on the integration branch `feat/ux-v2` — one name, Practice, in all 8 locales. |
 | **1.65** | Nov 5, 2026 | Epic 6.1: Story 6.1.26 (#410, G6.1) implemented on `feat/ux-v2` — GuestGate on every members-only screen; guest read of public takes requires singer consent (UXD-2). |
-| **1.64** | Nov 5, 2026 | Epic 6.1: Story 6.1.22 (#406, G5.1) implemented on `feat/ux-v2` — unknown URLs show a real 404 page for every role; the proxy redirects guests to login only for `/account`, `/admin`, `/users`. Spec: `docs/testing/ux-v2-real-404.feature`. |
+| **1.64** | Nov 5, 2026 | Epic 6.1: Story 6.1.22 (#406, G5.1) implemented on `feat/ux-v2` — unknown URLs show a real 404 page for every role; the proxy redirects guests to login only for `/account`, `/admin`, `/users`. Spec: `testing/bdd/features/navigation/real-404.feature`. |
 | **2.25** | Nov 23, 2026 | Sync with GitHub after the Nov 14 audit (#599). Epic 6.1 stories #385–#418 [Implemented] in `develop` via #428; #418: manual screen reader pass validated by the owner; 6.1.36 (#488), 6.1.38 (#534), 6.1.39 (#566), 6.1.40 (#586) implemented; row 6.1.35 (#485, in progress) added; duplicate rows 1.79, 1.78, second 6.1.18 and second 6.1.30 removed. Epic 6.2 stories #509–#522, #542, #547, #569, #570 [Implemented] in `develop` via #585; row 6.2.26 (#598, planned) added. Status fixes: 2.1.1, 3.7.1, 3.1.4 family (GuestGate #410, PR #439), 3.1.3, 3.2.1, 3.4.1, 3.4.4, 3.5.1, 3.5.2, 4.1.9, 4.6.1, 4.6.2, 5.1.1, 5.1.6, 5.1.7, 5.1.8 (Partial: `latest` tag bug), 5.1.10 (hotfix #473 → #475 → #484), 5.1.12; 3.1.1 and 4.1.8 no longer marked implemented; 4.6.5 clash resolved (#372 is now 4.6.7). Private-infrastructure details removed from the changelog and Epic 5.1 table. Open PRs recorded as in review (not merged): #609–#620 (see `master-walkthrough.md`). |
 | **2.26** | Nov 23, 2026 | #608: why the 1.7.1 back-merge was done by hand (the workflow was not on `main` yet). Story 5.1.9 adds the scenario for the conflicting-files comment; Story 5.1.10 adds the finding. |
 | **2.27** | Nov 23, 2026 | #607: on a shared device, sign-out removes the Add Song draft and a member's draft is never shown to someone else; a guest keeps the draft through sign-in (Story 6.1.27). |
+| **2.28** | Nov 23, 2026 | #639 (leftovers of the #599 sync): Gherkin aligned with the code for Stories 1.1.5 (guest draft banner, no join-our-circle modal), 1.1.6 (test path), 1.1.9 (bar hidden from `lg`, menu button and avatar), 1.2.1 (no dashboard, no infinite scroll), 1.3.3 (no back arrow; code fence closed so 1.3.5 renders), 2.3.2 (search options window, no Theme or Rhythm), 4.1.1 (New playlist field), 4.1.5 (Get Link in the menu, private playlists), 4.2.1 (footer per 4.2.3, 200-song limit without Premium) and the 6.1 rows #390 (six lyric steps, 15–28 px), #398 / #399 (My recordings), #403 (bell badge, no avatar badge) and #408 (three bottom items, `/explore` redirects to `/songs`). Rewritten issue Gherkin mirrored for Stories 3.1.3 (#140), 3.4.4 (#108), 4.5.1 (#112) and 4.6.2 (#245). Issue numbers added to the rows 3.4.2, 3.4.3, 3.4.5, 3.4.6, 3.6.1, 4.1.x, 4.2.x, 4.3.1 and 4.5.1; Epic 3.6 shows #257 as reopened and #275–#277 as not started; Epic 4.3 notes that `feat/offline-library` (#357) was stale (#606 is step 0). Not changed, waiting for the owner: the Roles & Permissions table, the 4.6.5 / 4.6.7 numbering in GitHub, the placement of #481 (see the PR description). #267, #356 and #266 are test-infrastructure chores (docs/testing, CI, test helpers), not stories, so they have no row here. The code fence of Story 1.3.3 is closed and the unclosed I18N block of Story 3.7.1 is closed, so Epics 2.1 to 3.7 render as text again. |
+| **2.29** | Nov 23, 2026 | #642 follow-up (owner answers): the Roles & Permissions Summary now matches the code. The database role enum is `admin`, `expert`, `member`, `musician` (legacy) and `gatekeeper`; `is_musician` is derived (`role IN ('musician','expert')`), not a profile setting. New Musician / Expert column; Transpose is for musician, expert and admin only (`canTranspose`), not for members or gatekeepers. Unbuilt rows marked "planned (#…)": flag songs (#106), edit any song's metadata (#107), merge duplicates (#108, partial through link-as-version #512), feature playlists (#109), Manage Users & Roles (view-only; #275–#277), Sheet Music / ABC (Story 2.1.2). Built: public-playlist curation (#197), linking songs you own (#512). Epic 3.5 note fixed (the "profile setting" idea is closed as not planned, Stories 3.5.1 and 3.5.2). Story 4.6.8 [Planned] added for #481 (Library › Shared); the GitHub issue is unchanged. #372 is titled Story 4.6.7 on GitHub; #267, #356 and #266 stay chores with no row. |
+| **2.30** | Nov 24, 2026 | #573: Epic 4.1 and the stories below say "playlist" instead of "setlist" (the schema, code and docs were renamed; the user-facing word did not change). The changelog rows above keep the old word. |
+| **2.31** | Nov 24, 2026 | Story 6.2.26 (#598, G1.5) implemented on `feat/598-suggest-version` (PR into `develop`): members suggest that a song is a version of another song, gatekeepers and admins review every suggestion (also on songs they own neither) and link or decline; queue at `/suggestions`, count badge on the user menu, bell item for the member; public songs only. The two other stories bundled in #598 are split off as sub-issues of #499: Story 6.2.30 (#655, contributors keep editing their own version) and Story 6.2.31 (#656, unlink my version). Acceptance criteria below; spec `testing/bdd/features/reader/suggest-song-link.feature`. |
+| **2.32** | Nov 24, 2026 | Story 6.2.33 (#668), follow-up of #598: gatekeepers suggest links too on songs they cannot link directly (admins never; a gatekeeper who owns both links directly), and a reviewer never decides their own suggestion. New Story 6.2.32 (#667, G1.10): gatekeepers (and, with tighter limits, members) propose changes to a song's details, decided by the owner, an admin or another gatekeeper; planned. |
+| **2.33** | Nov 24, 2026 | Review fixes of PR #669 (Story 6.2.33, #668): a gatekeeper on their own public song sees both the link and the suggest action; a reviewer cannot preview their own suggestion; a direct link by the suggester supersedes their own suggestion. |
+| **2.34** | Dec 5, 2026 | Story 3.6.4 (#277) implemented: an admin changes a user's role (selector, confirmation dialog, guards for the own role and the last active admin, audit log with history on the user detail page). Gherkin mirrored from the issue; Epic 3.6 status and the Roles & Permissions note updated. |
+| **2.35** | Dec 5, 2026 | Story 3.6.3 (#276) implemented on `feat/276-suspend-reactivate-users` (PR into `develop`): admins suspend and reactivate user accounts from the user detail page (confirm dialog, reason required when suspending, *Suspended* badge in the detail and the list). Suspending bans the account in Supabase Auth (no sign-in, no refresh; the old session stops working) and sets `profiles.status`; the user's songs, versions, recordings and playlists stay untouched. An admin cannot suspend themselves and the last active admin cannot be suspended (database trigger, every path). Every change is written to `admin_audit_log` (who, when, why). Executable spec: `testing/bdd/features/admin/admin-suspend-users.feature` (`@unit`, `@seed`, `@e2e`). Owner decisions assumed, to confirm: the reason is required; a suspended admin loses admin rights; reactivation asks for no reason. |
+| **2.36** | Dec 5, 2026 | Story 6.2.27 (#632) implemented on `feat/632-email-templates-ux-v3` (PR into `develop`): all e-mails use one UX v3 layout and the token colours; new auth templates invite, re-authentication, password changed, e-mail changed and a design reference for the recording-shared notification; all 8 auth templates wired in `supabase/config.toml`. Row and acceptance criteria added. Executable: `testing/bdd/features/i18n/email-templates.feature`. |
+| **2.37** | Dec 5, 2026 | Story 3.6.2 (#275) implemented on `feat/275-invite-users` (PR into `develop`, depends on #632): Admin → Users has **Invite user** (e-mail with the UX v3 invite template) and **Create user** (confirmed account, one-time password shown once); both set the chosen role (Member, Expert, Gatekeeper or Admin) on the server, check the e-mail and duplicates, re-check the admin role in the server action, use the server-only secret-key client and write `admin_audit_log`; the list shows the status "Invited" until the person has used the account. Migration `20261205120000_admin_invite_users.sql`. Acceptance criteria below; executable: `testing/bdd/features/admin/admin-invite-users.feature`. |
+| **2.38** | Dec 5, 2026 | Story 3.6.2 (#275) review rework: the invitation link signs the invited user in (via `/auth/confirm` with the token hash), the invited user chooses a password on `/auth/finish-registration`, `expert` can be invited, the one-time password satisfies strict password policies. Acceptance criteria unchanged; executable: `testing/bdd/features/admin/admin-invite-users.feature` v1.1. |
+| **2.39** | Dec 5, 2026 | GitHub sync of the user stories (issue titles #165, #228, #229, #233, #480, #650, #714, #718 and #719 renamed to the story IDs used here, so the sync script matches them; chore and audit epics left out on purpose: 9.1 Course-Standards audit, 10.1 test-suite organisation, the 5.1 phase epics). New: Epic 7.1 Domain Integrity (user-facing stories 7.1.1–7.1.4 and 7.1.8; the maintainer stories 7.1.5–7.1.7 stay in #550 only) and Epic 8.1 MCP Server & Personal Access Tokens (8.1.1–8.1.7, #707–#713, plus the planned 8.1.8–8.1.11 from #681). Added implemented stories 1.1.10 (#233), 2.3.4 (#165) and 2.3.5 (#228), which had no row, and open story 6.2.34 (#650), plus open stories 3.1.5 (#718), 3.6.7 (#674), 3.6.8 (#675), 3.6.9 (#714), 3.6.10 (#719), 4.1.11 (#480), 6.1.41 (#621), 6.2.28 (#633), 6.2.29 (#653). Status corrected to what is merged in `develop`: 6.1.35 (#485), 6.1.40 follow-up (#617), 6.2.20 (#523), 6.2.21 (#524), 6.2.27 (#632, PR #676), 6.2.33 (#668, PR #669), 3.6.2 (#275, PR #679); 3.1.1 (#13) marked closed, not planned (no social login in the code); 5.1.8 (#297) implemented (PR #614 merged). |
+| **2.40** | Dec 5, 2026 | Story 3.6.3 (#276) review fix: failed Auth unban restores the original suspension metadata, and Auth API exceptions trigger the same compensation path as returned errors. |
+| **2.41** | Dec 5, 2026 | Issue #670: Epic 3.6 no longer carries a shared status sentence that lists the implemented stories; the status of each story is the bracket in its own header line (Story 3.6.2 now reads `[Implemented]` in its header like the others, with its issue number #275). |
+| **2.42** | Dec 5, 2026 | Updated executable Gherkin feature references to the testing/bdd/features layout. |
+| **2.43** | Dec 6, 2026 | Story 7.1.1 (#551, D1.1) implemented: the database derives a song's chords and melody flags from its versions (trigger on song_versions, derived values on compositions); the song form no longer writes them. |
+| **2.44** | Dec 6, 2026 | Story 3.6.7 (#674) implemented: a credited singer without an account gets one invitation e-mail; the decisions (who may invite, the limits, no account is created, members are linked instead, "Pending invite" only after a sent invitation) are written into the story. |
+| **2.45** | Dec 6, 2026 | Story 3.6.8 (#675) implemented: credited recordings are linked to the singer's profile when the singer confirms the e-mail address. |
+| **2.46** | Dec 6, 2026 | Story 8.1.2 (#708) implemented: access tokens settings tab, switched off until the MCP endpoint exists (#710). |
+| **2.47** | Dec 6, 2026 | Story 8.1.3 (#709) implemented: a request with a personal access token acts as its owner with at most the token's scopes; sensitive database functions refuse token sessions; anonymous and token calls are rate limited. |
+| **2.48** | Dec 6, 2026 | Story 3.6.9 (#714) implemented: an admin resends the invitation of an account that has not accepted yet from `/admin/users/[id]`; an expired invitation link tells the invitee to ask an admin for a new one. |
+| **2.49** | Dec 6, 2026 | Story 3.6.10 (#719) implemented: a person who got a one-time password (created by an admin, or regenerated) must choose their own password first; every page redirects to "Choose a new password" until they have. |
+| **2.50** | Dec 6, 2026 | Updated executable story references for BDD capability-domain paths. |
+| **2.51** | Dec 6, 2026 | Story 7.1.12 (#751) implemented: saving a song finds or creates every artist in the database by its literal, normalised name (wildcards are plain characters, "José" and "Jose" are two artists, a taken slug gets a suffix); an artist that cannot be saved stops the save with a translated message instead of disappearing. |
+| **2.52** | Dec 6, 2026 | Story 3.6.11 (#766) implemented: admin can regenerate a one-time password for existing active users from `/admin/users/[id]`. |
+| **2.53** | Dec 6, 2026 | Story 6.1.42 (#768) implemented: every password field now shows a 44 px visibility toggle once at least one character is entered and hides/resets it when cleared. |
+| **2.54** | Dec 6, 2026 | Story 6.1.43 (#770) implemented: `/auth/login` remembers switching to password (or back to magic link) via the `sfs_login_mode` cookie. |
+| **2.55** | Dec 6, 2026 | Story 6.2.35 (#779) implemented: reviewer roles (`gatekeeper` and `admin`) now see `Link suggestions` (`/suggestions`) with open count badge in the Sidebar navigation. |
+| **2.56** | Dec 7, 2026 | Story 3.1.5 (#718) describes the confirm button instead of the one-time code. |
+| **2.57** | Dec 7, 2026 | Story 4.6.9 (#846) added as implemented: plain wording for the singer of a recording. Story 3.6.7 names the new status label "Singer has no account". |
+| **2.58** | Dec 7, 2026 | Story 3.6.12 (#847) implemented: no new singer links or shares for suspended accounts. |
+| **2.59** | Dec 7, 2026 | Story 4.6.10 (#848) implemented: the singer is told about linked recordings, and the account menu links to the own profile page. |
+| **2.60** | Dec 7, 2026 | Story 4.6.11 (#849) added with its acceptance criteria: making a recording private takes effect immediately. |
+| **2.61** | Dec 7, 2026 | Story 3.6.7: the owner sees a warning when no invitation is sent; a test server can count `+` aliases separately (#880). |
+| **2.62** | Dec 7, 2026 | Story 3.6.13 (#887) implemented: admins see which singers members invited. |
+| **2.63** | Dec 8, 2026 | Story 4.6.12 (#892): the singer can hear the recording they are added to. |
+| **2.64** | Dec 8, 2026 | Story 8.1.4 (#710) implemented: the MCP endpoint `/api/mcp`, off without `MCP_ENABLED`. Story 8.1.2 (#708) no longer waits for it. |
+| **2.65** | Dec 8, 2026 | Story 8.1.5 (#711) implemented: an AI assistant searches and browses the songbook over MCP. |
+| **2.66** | Dec 8, 2026 | Story 8.1.6 (#712) implemented: an AI client gets lyrics and chords of a song version, in the key and with the capo asked. |
+| **2.67** | Dec 8, 2026 | Story 8.1.7 (#713) implemented: MCP tools for playlists, favourites and recently viewed songs, off without `MCP_ENABLED`. |
+| **2.68** | Dec 8, 2026 | Story 3.6.14 (#912) implemented: an admin deletes a user account and a member deletes their own, with 14 days to undo it. |
+| **2.69** | Dec 9, 2026 | Story 7.1.14 (#753) implemented: the file of a recording stays with its owner, and files that no recording uses are found and can be removed. |
+| **2.70** | Dec 9, 2026 | Story 8.1.9 (#915) implemented: an admin views and revokes any access token and switches MCP off globally. |
+| **2.71** | Dec 9, 2026 | Story 8.1.10 (#916) implemented: guides to connect Claude Code, Cursor and Claude Desktop and to host the MCP server. |
 
 This document breaks down the project roadmap into actionable Epics and User Stories, following the Agile methodology. Acceptance Criteria are defined using **Gherkin syntax** (Given/When/Then).
 
@@ -193,19 +237,26 @@ Scenario: Successful Admin Login
   And I should see Admin controls (e.g., Upload button, Delete icons)
 ```
 
-**Story 1.1.5: [Implemented]** As a Guest, I want to be kindly prompted to create an account when I click "Upload" so that I understand this is a community feature.
-<!-- /songs/add renders SongForm directly for all users. The only guard is a silent redirect to /auth/login on submit. No "Please join our circle" modal or Log In / Create Account prompt exists. -->
+**Story 1.1.5: [Implemented]** (#229) As a Guest, I want to know before I type that saving a song needs an account, and to find my draft again after signing in, so that I understand this is a community feature. (Reworked by Story 6.1.27 / #411; executable in `testing/bdd/features/auth/guest-draft.feature`.)
+<!-- /songs/add renders SongForm for every visitor; there is no "Please join our circle" modal. A guest sees the form with the GuestDraftBanner ("Draft now — sign in to save"). Saving as a guest redirects to the sign-in page with a `next=` return path (signInHref). -->
 
 ```
-Scenario: Guest clicks Upload
+Scenario: Guest opens Add Song
   Given I am an unauthenticated Guest
-  When I click the "Add Song" icon in the header
-  Then I should see a modal or page saying "Please join our circle to share medicine."
-  And I should be offered options to "Log In" or "Create Account"
+  When I open the "Add Song" page
+  Then I see the form with a banner "Draft now — sign in to save"
+  And the banner says that saving a song needs an account and that my draft stays on this device
+  And no modal blocks the form
+
+Scenario: Guest saves
+  Given I typed a title and lyrics as a Guest
+  When I press save, or "Sign in" in the banner
+  Then I am sent to the sign-in page with a way back to Add Song
+  And after signing in my title and lyrics are still in the form
 ```
 
 **Story 1.1.6: [Implemented]** As a Content Contributor, I want the system to automatically detect and convert songs formatted with "Chords over Lyrics" into standard ChordPro format, so that I don't have to manually reformat existing song sheets when adding them to the library.
-<!-- lib/chordProParsing.ts: full detection heuristic, conversion, Title/Author/Key/Capo auto-fill. Paste and file-upload handlers in SongForm. Unit tests in lib/unit-tests/chordProParsing.test.ts. -->
+<!-- lib/chordProParsing.ts: full detection heuristic, conversion, Title/Author/Key/Capo auto-fill. Paste and file-upload handlers in SongForm. Unit tests in testing/unit/tests/chordProParsing.test.ts. -->
 
 ```
 Scenario: Paste "Chords over Lyrics" content
@@ -228,6 +279,8 @@ Scenario: Persist and Display Media Links
   Then I should see the corresponding embedded player(s) for the provided links
 ```
 
+**Story 1.1.10: [Implemented]** (#233) As an Authenticated User, I want my profile avatar and badge in the header to resolve instantly on page load, so that I don't see a flash of the "Sign In" button while the page queries render.
+
 ### Epic 1.2: Public Library & Discovery
 
 **Story 1.2.1: [Implemented]** As a Guest, I want to view a list of all songs so that I can see what is available in the songbook.
@@ -236,11 +289,11 @@ Scenario: Persist and Display Media Links
 Scenario: Guest views song library
   Given I am an unauthenticated Guest
   When I visit the Home page
-  Then I should see a clear Dashboard with options: "Search Songs", "Upload Song", "Settings"
-  When I click "Search Songs"
+  Then I see a one-line welcome, a search field, a "Recently added" row and the category grid
+  When I open "Songs" (the Search tab of the bottom bar, or Songs in the side menu)
   Then I should see a list of songs
-  And each song card should display a Title and Author
-  And the list should load more songs as I scroll down
+  And each song row displays a title and one grey meta line (author, key and the like)
+  And the whole list is on one page: nothing loads further while I scroll
 ```
 
 **Story 1.2.2: [Implemented]** As a Guest, I want to search for a song by title or lyrics so that I can quickly find a specific song.
@@ -369,13 +422,19 @@ Scenario: Display YouTube Video
   Then I should see an embedded YouTube player
 ```
 
-**Story 1.3.3: [Implemented]** As a Guest, I want to navigate back to the home screen from any page so that I can easily browse more songs.
+**Story 1.3.3: [Implemented]** As a Guest, I want to navigate back to the home screen from any page so that I can easily browse more songs. (There is no "Back" arrow in the header; Home is in the bottom bar and the side menu.)
 
 ```
-Scenario: Navigate back to home
-  Given I am on the Song Detail page
-  When I click the "Back" arrow in the header
-  Then I should be redirected to the Home page
+Scenario: Navigate to Home on a phone
+  Given I am on the Song Detail page on a screen narrower than 1024 px
+  When I tap "Home" in the bottom bar
+  Then I should be on the Home page
+
+Scenario: Navigate to Home on a desktop
+  Given I am on the Song Detail page on a screen of 1024 px or wider
+  When I click the site title in the header, or "Home" in the side menu
+  Then I should be on the Home page
+```
 
 **Story 1.3.5: [Implemented]** As a Musician, I want the screen to stay awake while I am viewing a song so that I don't have to touch it to keep the lyrics and chords visible while playing.
 
@@ -393,7 +452,6 @@ Scenario: Behavior on visibility change
   Then the wake lock should be released
   When I return to the song page tab
   Then the wake lock should be re-acquired automatically
-```
 ```
 
 ## Phase 2: Minimal Lovable Product (MLP)
@@ -460,14 +518,16 @@ Scenario: Filter by Category
   And songs tagged with "Fire" should be hidden
 ```
 
-**Story 2.3.2: [Implemented]** As a Guest & Authenticated Member, I want to open a side menu (hamburger) to access filters easily without cluttering the main view.
+**Story 2.3.2: [Implemented]** As a Guest & Authenticated Member, I want to open a search options window from the search field to access filters easily without cluttering the main view. (The hamburger menu opens the navigation menu, not the filters.)
 
 ```
-Scenario: Open Filter Menu
+Scenario: Open the search options
   Given I am on the Song List page
-  When I click the hamburger menu icon
-  Then a side drawer should slide in
-  And I should see filter options for "Theme", "Rhythm", etc.
+  When I click the filter button inside the search field
+  Then the "Search options" window opens
+  And I see "Category & Tags", "Songbook" and "Language" (when songs have them), "Sort by" and "Content type" (Chords, Melody)
+  And a signed-in member also sees the "Your Library" filters (favourites, my songs, my recordings, status)
+  And there is no "Theme" or "Rhythm" filter
 ```
 
 **Story 2.3.3: [Implemented]** As a Guest, I want to browse songs by category page so that I can explore all songs in a specific theme.
@@ -480,13 +540,17 @@ Scenario: Browse by Category
 ```
 
 
+**Story 2.3.4: [Implemented]** (#165) As a User, I want to filter the song library by a dedicated artist parameter (`?artist=Name`) instead of a generic text search, so that I only see songs by that artist and can search within them.
+
+**Story 2.3.5: [Implemented]** (#228, sub-issue of #195) As a Musician or Contributor, I want to tag several artists on a song and pick existing artists with autocomplete while adding or editing a song, so that co-written songs are credited correctly and artist names stay consistent.
+
 ## Phase 3: Community & Evolution
 
 **Focus:** User engagement and crowdsourcing.
 
 ### Epic 3.1: User Accounts
 
-**Story 3.1.1:** (#13) As a Guest, I want to sign up with my Google account so that I don't have to remember another password.
+**Story 3.1.1: [Closed, not planned]** (#13; social login is out of scope since v1.24 and there is no OAuth provider in the code) As a Guest, I want to sign up with my Google account so that I don't have to remember another password.
 
 ```gherkin
 Scenario: Social Login
@@ -507,18 +571,21 @@ Scenario: Add to Favorites
   And the song should appear in my "My Favorites" list
 ```
 
-**Story 3.1.3: [Partial]** (#140; app emails use `SMTP_*`, there is no provider switch) As an operator/maintainer, I want to switch the transactional email delivery mechanism via a single environment variable (between built-in Supabase/Inbucket, Gmail SMTP, and SendGrid SMTP) so that I can use a local mailbox in development and a real provider in production without code changes.
+**Story 3.1.3: [Partial]** (#140; app emails use `SMTP_*`, there is no provider switch) As an operator/maintainer, I want the e-mail delivery set-up documented and, if wanted, switchable, so that I can use a local mailbox in development and a real provider in production, and our documentation accurately describes how e-mails work.
+
+> **Rewritten Nov 14, 2026 (#140).** The app now sends its own e-mails (share notifications) through nodemailer with `SMTP_*` environment variables (`lib/notifications/email.ts`, `mailer.ts`), next to Supabase's built-in auth e-mail. The original `EMAIL_PROVIDER` switch (supabase | gmail | sendgrid) was never built and is optional. Scope: (1) fix the auth-email documentation first (`README.md` still says "email OTP via Supabase", but the flows use confirmation and reset **links**; reconcile it and `application-analysis&design.md`); (2) document both e-mail paths (Supabase auth e-mail: local capture in development and SMTP in production; app e-mail: the `SMTP_*` variables, what happens when they are missing, the `profiles.email_notifications` opt-out; `.env.example` lists every variable); (3) decide first whether to keep the `EMAIL_PROVIDER` switch (one variable for both paths) or drop it in favour of plain `SMTP_*`, and close that part as not planned if it is dropped. A vitest doc-sync test guards against "OTP" wording.
 
 ```gherkin
-Scenario: Development email using Inbucket
-  Given the environment is configured with mail provider "inbucket"
-  When an auth email is triggered
-  Then the message is delivered to the local Inbucket mailbox
+Scenario: Documentation reflects link-based auth emails
+  Given the codebase uses confirmation/reset links (not OTP codes)
+  When a reader consults README.md and application-analysis&design.md
+  Then the auth-email description says "verification/reset links via Supabase"
+  And no doc claims auth uses "email OTP" unless OTP is implemented
 
-Scenario: Production email using SMTP provider
-  Given the environment is configured with mail provider "smtp"
-  When an auth email is triggered
-  Then the message is dispatched via the configured external SMTP service
+Scenario: Both e-mail paths are documented
+  When an operator reads the self-hosting docs
+  Then they find the variables for auth e-mail and for share-notification e-mail
+  And what happens when SMTP is not configured
 ```
 
 **Story 3.1.4: [Partial]** (#323) As a Guest, I want members-only features to behave consistently — show me what the feature is, tell me why I need an account, and bring me straight back to where I was after signing in.
@@ -584,6 +651,8 @@ Scenario: Consistent playlist creation
   When I choose to create a playlist
   Then the same creation interface and validation are presented
 ```
+
+**Story 3.1.5: [Planned, not started]** (#718; owner decision of Dec 7, 2026, replaces the earlier plan with a one-time code) As a new Member, I want the link in my e-mail to open a page with a confirm button, so that it works on any device and is not used up before I confirm. (Acceptance criteria in the issue.)
 
 ### Epic 3.2: Version Control
 
@@ -666,7 +735,7 @@ Scenario: Gatekeeper accesses their tools
   That are not visible to Members or Musicians
 ```
 
-**Story 3.4.2:** As a Gatekeeper, I want to flag songs as "Needs Improvement" or "Duplicate" so that quality issues are visible to the community and tracked in my queue, and the original contributor is informed.
+**Story 3.4.2:** (#106) As a Gatekeeper, I want to flag songs as "Needs Improvement" or "Duplicate" so that quality issues are visible to the community and tracked in my queue, and the original contributor is informed.
 
 ```gherkin
 Scenario: Flag a song as needing improvement
@@ -692,7 +761,7 @@ Scenario: Resolve a flag
   And the song is removed from the Gatekeeper queue
 ```
 
-**Story 3.4.3:** As a Gatekeeper, I want to edit the metadata and media links of any song so that I can enrich the library without waiting for the original contributor.
+**Story 3.4.3:** (#107) As a Gatekeeper, I want to edit the metadata and media links of any song so that I can enrich the library without waiting for the original contributor.
 
 ```gherkin
 Scenario: Add a YouTube link to someone else's song
@@ -711,25 +780,23 @@ Scenario: Update song categories and key
 
 **Story 3.4.4: [Partial]** (#108; via link-as-version, #512) As a Gatekeeper, I want to merge two duplicate songs into one canonical entry with multiple versions so that the library stays clean and both contributors are acknowledged.
 
-```gherkin
-Scenario: Merge a duplicate into a canonical song
-  Given I am logged in as a Gatekeeper
-  And I am viewing a song flagged as a duplicate
-  When I select "Merge with…" and search for and select the canonical song
-  And I confirm the merge
-  Then the duplicate song becomes an alternate version of the canonical song
-  And the canonical song's detail page shows a version selector
-  And both original contributors are notified with a link to the merged entry
-  And the duplicate song's old URL redirects to the canonical song page
+> **Rewritten Nov 14, 2026 (#108).** The merge mechanism exists as "link a song as a version of another song" (Story 6.2.9, #512, PR #536: `lib/songs/linkSong.ts`, `app/actions/linkSong.ts`, `LinkSongSheet`, migration `20261112120000_link_song_as_version`); a separate merge UI is not needed.
+>
+> **Done:** linking a song as a version of another song, with a version selector on the canonical song; the redirect from the old URL (`composition_redirects`, `fetchSongRedirect`); the contributor of each moved version is kept (`contributor_id`).
+>
+> **Remaining:** (1) Gatekeeper rights (owner decision plus a function and RLS change): a Gatekeeper can link only when they own both songs (`fn_assert_can_link_song`) and the search lists only their own songs; (2) notify contributors: the link function only re-points existing notifications, both original contributors should get a new notification with a link to the merged entry; (3) credit in the UI: no song screen shows each version's contributor yet. Depends on the Gatekeeper role being assignable (#105 / #277) and on #106 (flag as duplicate) for the start of the workflow.
 
-Scenario: Merge is visible in version selector
-  Given a song has been merged from two originals
-  When any user views the canonical song
-  Then they can switch between versions using the version selector
-  And each version credits its original contributor
+```gherkin
+Scenario: Gatekeeper links someone else's duplicate
+  Given I am logged in as a Gatekeeper
+  And I am viewing a duplicate song I do not own
+  When I link it as a version of the canonical song and confirm
+  Then the canonical song shows a version selector with both versions
+  And both original contributors are notified with a link
+  And each version shows its original contributor
 ```
 
-**Story 3.4.5:** As a Gatekeeper, I want to mark a public playlist as "Featured" so that it appears in a curated section at the top of the playlists page for all visitors.
+**Story 3.4.5:** (#109) As a Gatekeeper, I want to mark a public playlist as "Featured" so that it appears in a curated section at the top of the playlists page for all visitors.
 
 ```gherkin
 Scenario: Feature a playlist
@@ -749,7 +816,7 @@ Scenario: No featured playlists
   Then the Featured section should not appear on the playlists page
 ```
 
-**Story 3.4.6: [Implemented]** As an Admin or Gatekeeper, I want to add/remove songs from any Public Playlist, edit the playlist details, and change the song order, so that we can curate public playlists and maintain high-quality collections.
+**Story 3.4.6: [Implemented]** (#197) As an Admin or Gatekeeper, I want to add/remove songs from any Public Playlist, edit the playlist details, and change the song order, so that we can curate public playlists and maintain high-quality collections.
 
 ```gherkin
 Scenario: Gatekeeper adds a song to another user's Public Playlist
@@ -780,9 +847,7 @@ Scenario: Member attempts to edit another user's Public Playlist
 
 ### Epic 3.5: Musician Profile Setting
 
-> **Note:** The `musician` role has been removed from the role hierarchy. Playing an instrument and reading chords is a personal skill, not a trust level. Members self-declare this via their profile.
->
-> Role hierarchy: **Guest → Member → Gatekeeper → Admin**
+> **Note (corrected Nov 23, 2026):** Both stories of this epic are closed as not planned. There is no musician profile setting and no `is_musician` column to toggle. The role is stored on the profile (`profiles.role`: `admin`, `expert`, `member`, `musician` (legacy), `gatekeeper`), and `is_musician` is only derived (`role IN ('musician','expert')`) for the musician badge. Transpose follows the role (`canTranspose`: musician, expert, admin). The Gherkin below is kept as the record of the dropped idea. See the Roles & Permissions Summary.
 
 **Story 3.5.1: [Closed, not planned]** (#110) As a Member, I want to indicate in my profile that I play an instrument and can read chord notation, so that the app shows me musician-focused features like transpose controls and sheet music.
 
@@ -822,12 +887,14 @@ Scenario: Onboarding question
   And I can always change this later in my profile settings
 ```
 
-### Epic 3.6: Administrative Management
+### Epic 3.6: Administrative Management (#257)
 
 > **Placeholder & umbrella for administrative user stories.**
 > As an administrator, I want to be able to administer configuration, users, settings, and songs in such a way that I can ensure that I have up-to-date info and can act accordingly.
+>
+> **Status:** the epic #257 was reopened on Nov 14, 2026 (it stays open until the stories below are done). The status of each story is the bracket in its own header line (`**Story 3.6.x: [Implemented]**`); this note does not list stories, so two stories of the epic never edit the same line (#670).
 
-**Story 3.6.1: [Implemented]** As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
+**Story 3.6.1: [Implemented]** (#258) As an Admin, I want to have an overview of all users, view their details, and see their contributions, so that I can monitor community activity and ensure account information is accurate and up to date.
 
 ```gherkin
 Scenario: View user list overview
@@ -849,13 +916,54 @@ Scenario: Non-admin access restricted
   Then I should be denied access with an unauthorized notice
 ```
 
-> **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `docs/testing/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
+> **Implementation notes:** "Status" is derived from `last_seen_at` (active within 30 days / inactive / never active). "Musician status" means role `musician` or `expert`. Comments and flags are not modelled in the database yet, so they are not shown. Executable spec: `testing/bdd/features/admin/admin-users.feature` (`@unit`, `@seed`, `@e2e`).
 
-**Story 3.6.2:** As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (#275 – acceptance criteria in the issue; needs a server-only `SUPABASE_SECRET_KEY`.)
+**Story 3.6.2: [Implemented]** (#275, PR #679) As an Admin, I want to invite a new user by e-mail (or create an account directly) with a chosen role, so that I can onboard community members without them having to self-register. (Needs a server-only `SUPABASE_SECRET_KEY`; spec `testing/bdd/features/admin/admin-invite-users.feature`.)
 
-**Story 3.6.3:** As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (#276 – no self-suspend, at least one active admin, confirmation dialog, audit log.)
+**Story 3.6.3: [Implemented]** (#276) As an Admin, I want to suspend and reactivate user accounts, so that I can stop abusive or compromised accounts without deleting their contributions. (No self-suspend, at least one active admin, confirmation dialog, audit log.)
 
-**Story 3.6.4:** As an Admin, I want to change a user's role, so that I can grant or withdraw permissions as responsibilities change. (#277 – no self-change, at least one active admin, confirmation dialog, audit log.)
+> **Implementation notes:** suspending sets a Supabase Auth ban (the server-only `SUPABASE_SECRET_KEY` client) and `profiles.status = 'suspended'` (+ `suspended_at`, `suspended_by`, `suspension_reason`); reactivating clears both. The database function `fn_admin_set_user_suspension` re-checks the admin, refuses a self-suspension and writes the `admin_audit_log` entry; the trigger `trg_guard_last_active_admin` keeps one active admin for every path. Auth API errors and exceptions trigger compensation; failed unban restores the original suspension metadata and records the rollback reason separately in the audit log. A suspended user cannot write even with an access token that is still valid (restrictive RLS policies). Executable spec: `testing/bdd/features/admin/admin-suspend-users.feature`.
+
+**Story 3.6.4: [Implemented]** (#277) As an Admin, I want to change a user's role (Member, Musician/Expert, Gatekeeper, Admin), so that I can grant or withdraw permissions as community responsibilities change.
+
+```gherkin
+Scenario: Change a user's role
+  Given I am logged in as an Admin
+  And I am viewing the details of the Member "member@example.com"
+  When I select the role "Gatekeeper" and confirm the dialog
+  Then the user's role is "Gatekeeper" in the detail page and the users list
+  And the user gets Gatekeeper permissions on their next request
+  And the audit log records the old role "Member", the new role "Gatekeeper", who changed it and when
+
+Scenario: Cancelling the confirmation changes nothing
+  Given I am viewing the details of a Member
+  When I select another role and cancel the dialog
+  Then the role is unchanged and nothing is written to the audit log
+
+Scenario: An admin cannot change their own role
+  Given I am logged in as an Admin
+  When I view my own details
+  Then the role selector is disabled
+  And calling the role change for my own account is rejected
+
+Scenario: The last active admin keeps the admin role
+  Given there is exactly one active Admin
+  When a role change would demote that Admin
+  Then the request is rejected with "At least one active admin is required"
+
+Scenario: The audit log is visible to admins only
+  Given role changes have been made for "member@example.com"
+  When I open their details as an Admin
+  Then I see the history of role changes and suspensions, newest first
+  And a non-admin cannot read the audit log (RLS)
+
+Scenario: Non-admins cannot change roles
+  Given I am logged in as a Member or Gatekeeper
+  When I call the role change action or RPC directly
+  Then the request is rejected and the role is unchanged
+```
+
+> **Implementation notes:** the rules live in the `SECURITY DEFINER` function `admin_set_user_role(target_user, new_role)` (migration `20261205100000`), which also writes `admin_audit_log` in the same transaction; a plain `UPDATE` of `profiles.role` from the API is refused for everyone. The server action `changeUserRoleAction` re-checks the admin role. The role is read from `profiles` on every request, so a change applies on the user's next request. The selector offers Member, Expert, Gatekeeper and Admin ("Musician/Expert" is the `expert` role; the legacy `musician` role is shown for existing accounts but not assignable). "Active admin" means not suspended: the guard already reads `profiles.status` when Story 3.6.3 adds it. Executable spec: `testing/bdd/features/admin/admin-user-roles.feature` (`@unit`, `@seed`, `@e2e`).
 
 **Story 3.6.5: [Implemented]** As an Admin, I want to sort the users overview by name and by number of songs, so that I can quickly find a user or see who contributes most songs. (#278)
 
@@ -887,9 +995,25 @@ Scenario: Click a row to open the user's details
   And Enter on the focused row, middle-click and Ctrl/Cmd-click work as for a link
 ```
 
+**Story 3.6.7: [Implemented]** (#674; #275 and #632 are merged) As a recording owner, I want the singer I credit with an e-mail address to get an invitation to join, so that they can hear and claim the recording. Decided: any member who owns the take may invite, at most 5 lookups per member per day and one invitation per address per 30 days across all owners; the app sends its own e-mail (no account is created); an address of a confirmed member links that member instead and sends nothing, also when the same address is credited again later; the 30-day rule ignores a `+tag` (a test server can switch that off, #880); the owner sees a warning when no invitation is sent, without the reason (#880); "Pending invite" only when an invitation went to that address (also when another member invited it first, so the status never reveals who invited whom), otherwise "Singer has no account" (#846); a send whose outcome is unknown blocks the address for 30 days; the records go with the accounts and after a year. Scenarios: `testing/bdd/features/recording/invite-credited-singer.feature`.
+
+**Story 3.6.8: [Implemented]** (#675; works without #674: a singer who signs up on their own is linked too) As a singer who was credited on recordings by e-mail, I want those recordings linked to my new account when I sign up with that address, so that I appear as the singer without the owner doing it by hand.
+
+**Story 3.6.9: [Implemented]** (#714; follow-up of #275) As an Admin, I want to resend an invitation whose link has expired, so that an invited person who was too late can still join without me deleting and re-creating the account. (Resend invitation on `/admin/users/[id]` for an account that was invited by e-mail and has not confirmed or signed in; the auth server sends a new mail with a fresh link, the earlier link stops working; audit action `user_invite_resent`; an expired link tells the invitee to ask an admin; executable spec `testing/bdd/features/admin/admin-resend-invitation.feature`.)
+
+**Story 3.6.10: [Implemented]** (#719; follow-up of #275) As a user created by an Admin with a one-time password, I want to be asked to choose my own password at my first sign-in, so that the one-time password stops working once I am in. (Server-only flag `app_metadata.must_change_password` set when an admin creates a user or regenerates a one-time password; the proxy sends every page to *Choose a new password* until the person has changed it, and the same step clears the flag; invited users are never flagged; executable spec `testing/bdd/features/auth/forced-password-change.feature`.)
+
+**Story 3.6.11: [Implemented]** (#766; follow-up of #275) As an Admin, I want to regenerate a one-time password for an existing active user, so that someone who lost access can sign in again without deleting and re-creating their account. (Confirmation dialog on `/admin/users/[id]`, shown once with copy button, `otp_regenerated` audit log without storing the password, self and suspended guards; executable spec `docs/testing/admin-regenerate-otp.feature`.)
+
+**Story 3.6.12: [Implemented]** (#847; follow-up of #276) As an Admin, I want nobody to add a suspended account as singer or share recordings with it, so that no new content is tied to someone who cannot see it or object to it. (Songs, recordings and playlists stay visible and existing links and shares stay; the account is not offered in the singer and share search and the database refuses a new singer link or share; crediting its address links nothing, sends nothing and looks like any other address; reactivation links the recordings that credit it and tells the admin when that fails; a member who tries to link a suspended account can tell that it cannot be added; executable spec `testing/bdd/features/admin/suspended-no-new-links.feature`.)
+
+**Story 3.6.13: [Implemented]** (#887; follow-up of #674) As an Admin, I want to see which singers members invited by e-mail and what came of it, so that I can help when an invitation does not arrive and notice misuse. (Read-only page `/admin/singer-invitations` with filter and pages; the address is partly hidden, showing one in full is recorded in the history of the member who invited; song title only, no access to the recording; the privacy text says so; executable spec `testing/bdd/features/admin/admin-singer-invitations.feature`.)
+
+**Story 3.6.14: [Implemented]** (#912; follow-up of #276, with the "remove all files of one user" part of #753) As an Admin, I want to delete a user account, and as a Member, I want to delete my own account, so that a person's data does not stay in the app when they leave. (Confirmation by typing the e-mail address; blocked at once, deleted for good after 14 days, an admin can undo it until then; an e-mail tells the person the date and how to stop it, with a button to keep the account when they asked themselves; songs and versions stay without the name, public playlists go to an admin, private playlists and uploaded recordings with their files are deleted, recordings of others lose the singer's name and become private; the last active admin cannot be deleted; the audit log keeps no name or address; offered only on a server with a daily run; executable spec `testing/bdd/features/admin/delete-account.feature`.)
+
 ### Epic 3.7: Multi-Language Support (i18n)
 
-> **Scope:** the app interface (navigation, buttons, forms, messages) is available in English, Dutch, Spanish, Italian, Russian, Quechua (Runasimi), French and Portuguese. Song content (titles, lyrics, artist names, tags) is **not** translated. Executable scenarios: `docs/testing/i18n.feature` (issue #246).
+> **Scope:** the app interface (navigation, buttons, forms, messages) is available in English, Dutch, Spanish, Italian, Russian, Quechua (Runasimi), French and Portuguese. Song content (titles, lyrics, artist names, tags) is **not** translated. Executable scenarios: `testing/bdd/features/i18n/i18n.feature` (issue #246).
 
 **Story 3.7.1: [Implemented]** (#246, PR #273) As a visitor or member, I want to use the app in my own language (English, Dutch, Spanish, Italian, Russian, Quechua, French or Portuguese) and have that choice remembered, so that I understand every screen without switching back each visit.
 
@@ -965,34 +1089,35 @@ Scenario: I18N-12 – Additional languages
   Then the interface is shown in that language
   And I can pick any of the eight languages, each listed in its own name, from the language menu
   And every language has a complete translation (same keys and placeholders as English)
+```
 
 ## Phase 4: Professional Toolkit
 
 **Focus:** Tools for ceremony leaders.
 
-### Epic 4.1: Setlists
+### Epic 4.1: Playlists
 
-**Story 4.1.1: [Implemented]** As a Musician, I want to create a named setlist so that I can prepare for a specific night.
+**Story 4.1.1: [Implemented]** (#16) As a Musician, I want to create a named playlist so that I can prepare for a specific night.
 
 ```
-Scenario: Create Setlist
+Scenario: Create Playlist
   Given I am logged in
-  When I go to "My Setlists" and click "New"
-  And I name it "Full Moon Ceremony"
-  Then a new empty setlist named "Full Moon Ceremony" should exist
+  When I open Library → Playlists
+  And I type "Full Moon Ceremony" in the "New playlist…" field and press Enter or "Create"
+  Then a new empty playlist named "Full Moon Ceremony" should exist
 ```
 
-**Story 4.1.2: [Implemented]** As a Musician, I want to reorder songs in my setlist so that the flow matches the ceremony intensity.
+**Story 4.1.2: [Implemented]** (#17) As a Musician, I want to reorder songs in my playlist so that the flow matches the ceremony intensity.
 
 ```
-Scenario: Reorder Setlist
-  Given I have a setlist with "Song A" at position 1 and "Song B" at position 2
+Scenario: Reorder Playlist
+  Given I have a playlist with "Song A" at position 1 and "Song B" at position 2
   When I drag "Song B" to position 1
   Then "Song B" should be at position 1
   And "Song A" should be at position 2
 ```
 
-**Story 4.1.3: [Implemented]** As a Musician, I want to search for and add songs to a playlist directly from the playlist detail page so that I don't have to navigate away to find songs.
+**Story 4.1.3: [Implemented]** (#95) As a Musician, I want to search for and add songs to a playlist directly from the playlist detail page so that I don't have to navigate away to find songs.
 
 ```gherkin
 Scenario: Add song via search sheet
@@ -1004,7 +1129,7 @@ Scenario: Add song via search sheet
   And the song should appear at the bottom of the list
 ```
 
-**Story 4.1.4: [Implemented]** As a Musician, I want to toggle my playlist between public and private so that I can control who can see it.
+**Story 4.1.4: [Implemented]** (#96) As a Musician, I want to toggle my playlist between public and private so that I can control who can see it.
 
 ```gherkin
 Scenario: Make playlist public
@@ -1021,17 +1146,22 @@ Scenario: Make playlist private
   And the icon should change to a Lock
 ```
 
-**Story 4.1.5: [Implemented]** As a Musician, I want to share a link to a public playlist so that ceremony co-facilitators can view it.
+**Story 4.1.5: [Implemented]** (#97) As a Musician, I want to share a link to a public playlist so that ceremony co-facilitators can view it.
 
 ```gherkin
 Scenario: Copy shareable link
   Given I am on the Playlist Detail page of a public playlist
-  When I click the "Copy Link" button
+  When I choose "Get Link" in the playlist's ⋯ menu
   Then the playlist URL should be copied to my clipboard
   And a toast should confirm "Link copied"
+
+Scenario: A private playlist has no link to share
+  Given I am on the Playlist Detail page of a private playlist
+  Then "Get Link" in the ⋯ menu is marked "private"
+  And choosing it says "Make this playlist public to share the link"
 ```
 
-**Story 4.1.6: [Implemented]** As a Musician, I want to add a description or note to a playlist so that I can remember its purpose (e.g. "Closing songs, slow and grounding").
+**Story 4.1.6: [Implemented]** (#98) As a Musician, I want to add a description or note to a playlist so that I can remember its purpose (e.g. "Closing songs, slow and grounding").
 
 ```gherkin
 Scenario: Add description
@@ -1042,7 +1172,7 @@ Scenario: Add description
   And it should display below the playlist title
 ```
 
-**Story 4.1.7:** As a Ceremony Leader, I want to enter a full-screen presentation mode for a playlist so that I can read songs clearly during a ceremony without UI chrome.
+**Story 4.1.7:** (#99) As a Ceremony Leader, I want to enter a full-screen presentation mode for a playlist so that I can read songs clearly during a ceremony without UI chrome.
 
 ```gherkin
 Scenario: Enter presentation mode
@@ -1075,7 +1205,7 @@ Scenario: Set per-song transpose in playlist
   And the original song in the library should remain unchanged
 ```
 
-**Story 4.1.10:** As a Musician, I want to assign a cover color or icon to a playlist so that I can visually distinguish my playlists at a glance.
+**Story 4.1.10:** (#102) As a Musician, I want to assign a cover color or icon to a playlist so that I can visually distinguish my playlists at a glance.
 
 ```gherkin
 Scenario: Set playlist cover color
@@ -1085,46 +1215,48 @@ Scenario: Set playlist cover color
   And after selecting, the playlist card on the Playlists page should reflect the chosen color/icon
 ```
 
+**Story 4.1.11: [Planned, not started]** (#480) As a Member, I want to mark a playlist as an album with an artist or band name, so that listeners can browse albums and go from a song to the album it belongs to. (An album is a public playlist with an album flag: same table, items, order and PDF export. Albums are hidden today: `FEATURES.albums = false`, `/library/albums` renders not-found. Design notes and acceptance criteria in the issue.)
+
 ### Epic 4.2: Print & Export
 
-**Story 4.2.1: [Implemented]** As a Member or Musician, I want to generate a PDF of my setlist so that I can print it for the ceremony.
+**Story 4.2.1: [Implemented]** (#18, PR #220) As a Member or Musician, I want to generate a PDF of my playlist so that I can print it for the ceremony.
 
 ```
 Scenario: Export PDF (Authenticated Member)
   Given I am logged in as a Member or Musician
-  And I am viewing a setlist with between 1 and 200 songs
+  And I am viewing a playlist with between 1 and 200 songs
   When I click "Export PDF" or the Printer button
   Then a PDF file should download
-  And the PDF should contain the lyrics and chords for all songs in the setlist
+  And the PDF should contain the lyrics and chords for all songs in the playlist
   And every page should display a 3-part footer:
-    | Song URL (bottom left) | Playlist: <name> (bottom middle) | Page X of Y (bottom right) |
+    | Site URL + song QR code (bottom left, see Story 4.2.3) | Playlist: <name> (bottom middle) | Page X of Y (bottom right) |
 
 Scenario: Guest clicks Export PDF
-  Given I am an unauthenticated Guest viewing a public setlist
+  Given I am an unauthenticated Guest viewing a public playlist
   When I click "Export PDF" or the Printer button
   Then the export button should be visible
-  And clicking it should display a popup modal with a link to log in
+  And clicking it should display a popup "Log in to export PDF" with a "Log In" button
   And no PDF download should be initiated
 
-Scenario: Exporting setlist exceeding maximum songs limit
-  Given I am viewing a setlist containing more than 200 songs
+Scenario: Exporting playlist exceeding maximum songs limit
+  Given I am viewing a playlist containing more than 200 songs
   When I click "Export PDF" or the Printer button
-  Then an alert or toast should inform me that maximum 200 songs can be exported per PDF (upgrade to Premium for 1000 songs)
+  Then an alert or toast should inform me that a maximum of 200 songs can be exported per PDF
   And no PDF file should be generated
 ```
 
-**Story 4.2.2:** As a Musician, I want to group songs by category in the PDF so that I can keep "Water" songs together on paper.
+**Story 4.2.2:** (#19) As a Musician, I want to group songs by category in the PDF so that I can keep "Water" songs together on paper.
 
 ```
 Scenario: Group by Category in PDF
-  Given my setlist contains songs from "Water" and "Fire" categories mixed together
+  Given my playlist contains songs from "Water" and "Fire" categories mixed together
   When I select "Group by Category" in the export options
   And I generate the PDF
   Then the PDF should show all "Fire" songs grouped together
   And followed by all "Water" songs grouped together (or vice versa)
 ```
 
-**Story 4.2.3: [Implemented]** As a musician printing a setlist, I want the page footer to show just the songbook's main address and a small QR code for the song, so that the footer stays clean and I can open the song on my phone by scanning it.
+**Story 4.2.3: [Implemented]** (#303) As a musician printing a playlist, I want the page footer to show just the songbook's main address and a small QR code for the song, so that the footer stays clean and I can open the song on my phone by scanning it.
 
 ```gherkin
 Scenario: Footer shows only the main site URL and a QR code to the song
@@ -1135,7 +1267,7 @@ Scenario: Footer shows only the main site URL and a QR code to the song
   And pages without a song URL show no QR code
 ```
 
-**Story 4.2.4: [Implemented]** As a musician exporting the same setlist several times, I want the app to reuse the last generated PDF when nothing has changed, so that the download is instant.
+**Story 4.2.4: [Implemented]** (#304) As a musician exporting the same playlist several times, I want the app to reuse the last generated PDF when nothing has changed, so that the download is instant.
 
 ```gherkin
 Scenario: Only regenerate the PDF when the playlist is dirty
@@ -1146,16 +1278,18 @@ Scenario: Only regenerate the PDF when the playlist is dirty
   And cached PDFs are per user and cleared on sign-out
 ```
 
-### Epic 4.3: Offline Reliability
+### Epic 4.3: Offline Reliability (#357)
 
-**Story 4.3.1:** As a Musician, I want to access my setlists while offline so that I can use the app in the forest.
+> **Status (Dec 30, 2026):** only the spec and test harness (Story 4.3.2, #358, PR #365) are done. Step 0 (merge `develop` into the integration branch `feat/offline-library`) was done in #606 (PR #615 and PR #640) and repeated on Dec 30, 2026 for `develop` as of v1.12.0. Nothing of this epic is released; all work lands on `feat/offline-library` until the owner has tested a preview build.
+
+**Story 4.3.1:** (#20) As a Musician, I want to access my playlists while offline so that I can use the app in the forest.
 
 ```
 Scenario: Offline Access
-  Given I have previously viewed "Full Moon Setlist" while online
+  Given I have previously viewed "Full Moon Playlist" while online
   And I am currently disconnected from the internet
-  When I navigate to "Full Moon Setlist"
-  Then the setlist and its songs should load from the cache
+  When I navigate to "Full Moon Playlist"
+  Then the playlist and its songs should load from the cache
   And I should see an "Offline Mode" indicator
 ```
 
@@ -1163,11 +1297,11 @@ Scenario: Offline Access
 
 ```gherkin
 Scenario: Offline library spec exists and runs
-  Given the feature file docs/testing/offline-library.feature
+  Given the feature file testing/bdd/features/offline/offline-library.feature
   When I run npm run test:bdd:offline-library
-  Then every scenario of the epic is listed with its tags (@unit or @e2e, @story-4.3.x)
+  Then every scenario of the epic is listed with its tags (@unit or @e2e, or the planned layer, and @story-4.3.x)
   And scenarios without step code are reported as pending, not passed
-  And the unit profile is part of the CI bdd job
+  And a built scenario (@unit) runs in the unit profile, which is part of the CI bdd job
 
 Scenario: IndexedDB can be tested without a browser
   Given fake-indexeddb is installed as a dev dependency
@@ -1189,10 +1323,10 @@ Scenario: Library copy is scoped to one user
   Then the store is wiped before anything is written or read for "B"
 
 Scenario: Reading the library
-  Given a stored library with songs, categories, setlists with items, favourite ids and recently viewed ids
-  When the offline UI asks for songs, a song by id, setlists or a setlist by id
+  Given a stored library with songs, categories, playlists with items, favourite ids and recently viewed ids
+  When the offline UI asks for songs, a song by id, playlists or a playlist by id
   Then it gets the same Song shape the online app uses (mapCompositionToSong), all versions included
-  And a setlist returns its items in order_index order with transposition overrides
+  And a playlist returns its items in order_index order with transposition overrides
 
 Scenario: Wipe
   When the library is wiped
@@ -1211,7 +1345,7 @@ Scenario: First sync after sign-in
   Given I am signed in, online, and Offline Mode is on
   And there is no local library
   When the app starts
-  Then my setlists, then the songs in them, then the rest of the catalogue, then favourites and recently viewed are stored
+  Then my playlists, then the songs in them, then the rest of the catalogue, then favourites and recently viewed are stored
   And Preferences shows the last synced time, the number of songs and the storage used
 
 Scenario: Refresh
@@ -1245,7 +1379,7 @@ Scenario: Guests get nothing
 
 Scenario: Storage full
   Given the browser refuses to store the whole catalogue
-  Then the songs of my setlists are kept and Preferences says the library is partial
+  Then the songs of my playlists are kept and Preferences says the library is partial
 ```
 
 **Story 4.3.5:** As a Musician, I want the installed app to open offline on any page so that I reach my library instead of an error.
@@ -1362,7 +1496,7 @@ Scenario: Desktop Layout
 
 ### Epic 4.5: Progressive Web App — Offline Reliability
 
-**Story 4.5.1: [Partial]** As a Musician, I want to see a friendly offline page when I have no internet connection, so that I understand what happened instead of seeing a browser error.
+**Story 4.5.1: [Partial]** (#112; scenario 1 was delivered by #353, scenario 2 needs the Offline Library epic #357: #359, #360, #361, #362) As a Musician, I want to see a friendly offline page when I have no internet connection, so that I understand what happened instead of seeing a browser error.
 
 ```gherkin
 Scenario: Offline fallback page
@@ -1372,14 +1506,14 @@ Scenario: Offline fallback page
   And the page should suggest I connect to the internet or access a cached playlist
   Rather than showing a generic browser "No internet" error
 
-Scenario: Cached pages still load offline
-  Given I have previously visited the home page and song list while online
+Scenario: The library opens offline
+  Given I am signed in, Offline Mode is on and my library synced while I was online
   When I open the app without internet
-  Then the home page shell should still load from the service worker cache
-  And cached songs and playlists should remain accessible
+  Then the app shell loads from the service worker cache
+  And my songs and playlists are available from the local copy
 ```
 
-> **Status (Nov 4, 2026, #353):** the offline fallback page is implemented (`public/sw.js`, `public/offline.html`) in the visitor's language, with Retry and automatic reload when back online. It does not yet point to cached playlists, and the second scenario (cached pages and songs offline) is still open.
+> **Status (Nov 4, 2026, #353; reworded Nov 14, 2026 in #112):** scenario 1 is implemented (`public/sw.js`, `public/offline.html`): the service worker serves the offline page for page navigations while offline, once it has been installed online, in the visitor's language, with Retry and automatic reload when back online (`testing/bdd/features/offline/offline.feature`, E2E spec). The original second scenario ("previously visited") did not match the epic's design, which syncs the whole library for signed-in users with Offline Mode on and gives guests nothing; it is replaced by "The library opens offline" above. This story closes when #359, #360, #361 and #362 are closed, or earlier if the owner decides the epic is not wanted.
 
 ### Epic 4.6: Private Rehearsal & Audio Storage
 
@@ -1415,6 +1549,8 @@ Scenario: Guest cannot record or see private rehearsals
 
 **Story 4.6.2: [Partial]** (#245: acknowledgments missing; real download protection is #372, Story 4.6.7) As a recording owner, I want to share a private recording directly with another registered user with strict DRM-lite permissions so that they can listen without downloading or resharing.
 
+> **Rewritten Nov 14, 2026 (#245).** The sharing mechanism shipped with PR #371 (in `develop`): sharing with registered users (`recording_shares` with RLS, `RecordingShareModal` with user search, share and unshare), owner-only download (recipients cannot download or reshare, at UI level; hardening is Story 4.6.7, #372), the public-consent checkbox and singer attribution (Stories 4.6.3, 4.6.4) and the notifications (Story 4.6.6, #373). **Remaining (this story stays [Partial]):** a *sender acknowledgment* (before a share is executed a respectful reminder to share private recordings thoughtfully, with an explicit acknowledgment), a *receiver acknowledgment* (before first listening to a shared recording a note that it is private and to be treated with respect), copy in the tone of the app in the 8 locales, and "Save to Library" (discussed on Nov 4, to be confirmed by the owner). Open decision: sharing by e-mail with people who have no account (shadow account, tokenized landing page) is not part of the registered-users-only design; it would be a separate story.
+
 ```gherkin
 Scenario: Owner shares recording with registered user
   Given I am the owner of a private recording "Medicine Song (Ceremony Take)"
@@ -1426,6 +1562,17 @@ Scenario: Shared recipient cannot reshare recording
   Given a recording shared by "Carlos" with "Maya"
   When "Maya" attempts to share the recording with "David"
   Then the sharing request should be rejected with "Only the recording owner can share this recording."
+
+Scenario: Sender acknowledges before sharing (not built yet)
+  Given I am sharing a recording with another member
+  When I press Share
+  Then I see a respectful reminder and must acknowledge it
+  And nothing is shared until I do
+
+Scenario: Receiver acknowledges before listening (not built yet)
+  Given a recording was shared with me
+  When I open it for the first time
+  Then I see a note that it is a private recording and must acknowledge it before it plays
 ```
 
 **Story 4.6.3: [Implemented]** As a recording owner, I want to publish a private recording publicly only after explicitly confirming singer consent so that musical rights and artist integrity are respected.
@@ -1516,9 +1663,116 @@ Scenario: Reordering shared takes persists per user without affecting others
   And "Maya" continues to see the recording in her original order
 ```
 
+**Story 4.6.8: [Planned]** (#481) As a Member, I want one Library page "Shared" that shows the recordings others shared with me and the recordings I shared with others, so that I find every share in one place.
+
+> Only recordings can be shared with another member today (`recording_shares`); there is no way to share a song or a playlist. Sharing songs and playlists would need a sharing model first and would be a separate story. **Done today:** two separate gated pages, `/library/shared` (takes shared with me) and `/library/shared-by-me` (my shared takes), plus the notification bell (#373). **Remaining:** one Library entry **Library › Shared** with two titled lists, each with its count (styled like the History, New and Artists headings), "Shared by me" showing whom each take is shared with (or "public"), removal of the repeated "Shared with me" row under the Library tabs if it still shows, and i18n in all 8 locales. Related: #399, #403, #420.
+
+```gherkin
+Feature: Library › Shared
+
+  Scenario: No repeated row
+    Given I am signed in
+    When I open any Library tab
+    Then the "Shared with me" row is not shown under the tabs
+    And the Library offers a "Shared" entry
+
+  Scenario: Shared with me
+    Given another member shared a recording with me
+    When I open Library › Shared
+    Then I see it under "Shared with me" with who shared it
+
+  Scenario: Shared by me
+    Given I shared a recording with others
+    When I open Library › Shared
+    Then I see it under "Shared by me" with whom it is shared
+
+  Scenario: Unread shares
+    Given a recording was shared with me that I have not opened
+    Then the bell and the "Shared" entry show it as new
+
+  Scenario: Guest
+    Given I am not signed in
+    When I open Library › Shared
+    Then I am asked to sign in
+```
+
+**Story 4.6.9: [Implemented]** (#846) As a recording owner, I want plain words when I say who sings on a recording, so that I understand it without technical terms.
+
+```gherkin
+Feature: Plain wording for the singer of a recording
+
+  Scenario: Owner sets the singer
+    When the owner opens the singer dialog of a recording
+    Then the title is "Who is singing?" and the button is "Save singer"
+
+  Scenario: Singer without an account
+    Given the owner typed only a name for the singer
+    Then the recording shows "Singer has no account" and that name
+
+  Scenario: No technical wording left
+    Then no text a user can see contains the word "attribution"
+```
+
+**Story 4.6.10: [Implemented]** (#848) As a singer, I want to be told when a recording is linked to me and to find my profile page easily, so that I know where my name is used. (One in-app notification per owner per moment of linking or publishing, at most one per owner per day, none for yourself; only recordings you can open count, so a private one is announced when it is published, and each recording once; a later share sends only the share notification; it names the song only when you may open it and leads to your own profile page; the account menu links to that page; executable spec `testing/bdd/features/recording/singer-notified.feature`.)
+
+**Story 4.6.11: [Implemented]** (#849) As a recording owner, I want a recording I make private to stop playing for others right away, so that "private" means private.
+
+> Access is asked again at every play of somebody else's recording, also after a share was withdrawn, and links for others last five minutes. A link made earlier keeps working until it expires, and audio already loaded or saved cannot be taken back; full stream protection stays in #372.
+
+```gherkin
+Scenario: Guest presses play after the recording became private
+  Given a guest has a song page open with a public recording
+  And the owner makes that recording private
+  When the guest presses play
+  Then the recording does not play
+  And it disappears from the list with a message that it is no longer available
+
+Scenario: Guest returns to the tab
+  Given a guest has a song page open with a public recording
+  And the owner makes that recording private
+  When the guest returns to the tab
+  Then the recording is no longer in the list
+
+Scenario: Public recording keeps playing
+  Given a recording is still public
+  When a guest plays, pauses and seeks
+  Then playback works as before
+```
+
+**Story 4.6.12: [Implemented]** (#892) As a singer who was added to a recording, I want to hear that recording, so that creating an account after an invitation is worth it and I know what carries my name.
+
+> Owner decision, Dec 8, 2026: adding a singer also shares the recording with them, unless the owner turns that off. Recordings credited or linked before are not shared. Executable spec: `testing/bdd/features/recording/singer-can-listen.feature`.
+
+```gherkin
+Scenario: An invited singer signs up
+  Given an owner added a singer by e-mail to a private recording of a public song and lets the singer listen
+  When the singer creates an account and confirms that address
+  Then the singer can hear the recording and gets one message about it
+  And other members cannot hear it
+
+Scenario: The owner does not let the singer listen
+  Given an owner adds a singer by e-mail to a private recording with the switch off
+  Then the singer is saved and no invitation is sent
+  And an account that confirms the address is linked but cannot hear the recording
+
+Scenario: The song is private
+  Given the recording belongs to a private song
+  When the owner adds a singer by e-mail
+  Then no invitation is sent and the dialog says why
+
+Scenario: The owner changes the singer
+  Given a singer can hear a private recording because they are its singer
+  When the owner removes them as singer
+  Then they can no longer hear it
+
+Scenario: Recordings from before
+  Given a private recording was linked to a singer before this change
+  Then it is still not shared with them
+```
+
 ## Phase 5: Engineering Excellence
 
-Delivery-pipeline work. Personas: **Maintainer** (project owner) and **Contributor** (human or AI agent). GitHub master epic: #280 (phases #281–#286, Task 5.1.0 #287). Full acceptance spec: `docs/testing/gitflow-cicd.feature` (tag `@story-5.1.x`). Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`.
+Delivery-pipeline work. Personas: **Maintainer** (project owner) and **Contributor** (human or AI agent). GitHub master epic: #280 (phases #281–#286, Task 5.1.0 #287). Full acceptance spec: `testing/bdd/features/cicd/gitflow-cicd.feature` (tag `@story-5.1.x`). Plan: `docs/plans/2026-10-30-gitflow-cicd-migration.md`.
 
 ### Epic 5.1: Gitflow CI/CD Migration
 
@@ -1566,7 +1820,7 @@ Scenario: Missing staging secrets fail the staging E2E job
 Scenario: Unit tests live in exactly one directory
   Given the repository
   Then no "*.test.ts" file exists in "lib/unit-tests"
-  And every "docs/testing/*.feature" file is included in "cucumber.json"
+  And every "testing/bdd/features/*.feature" file is included in "cucumber.json"
 ```
 
 **Story 5.1.4: [Implemented]** As a Maintainer, I want `main` and `develop` protected with required checks, no force-push and rules applying to admins so that history is safe and every change is verified.
@@ -1606,7 +1860,7 @@ Scenario: Staging reflects develop after a merge
   Then staging runs the new commit with all migrations applied
 ```
 
-**Story 5.1.8: [Partial]** (release images were also tagged `latest`; fix in review: PR #614) As a Maintainer, I want to promote `develop` to `main` with a merge-commit PR and get explicit `vX.Y.Z` release images, so that every release is traceable and deployable without `:latest`.
+**Story 5.1.8: [Implemented]** (release images were also tagged `latest`; fixed by PR #614) As a Maintainer, I want to promote `develop` to `main` with a merge-commit PR and get explicit `vX.Y.Z` release images, so that every release is traceable and deployable without `:latest`.
 
 > Re-scoped Nov 5, 2026: CI and image delivery live in this repo; deploying a release (CD, approvals, deploy secrets) lives outside the public repository. Requiring the full E2E and k6 checks on the promotion PR is deferred with Stories 5.1.2 / 5.1.11.
 
@@ -1709,7 +1963,7 @@ Owner decision of Nov 4, 2026: sober greyscale interface with one accent, smalle
 | 6.1.3 | #387 | `G1.3` | A | **[Implemented, in `develop` via #428]** As a Member, I want small labels to be readable so that section headings and meta text are not grey-on-grey | #385 |
 | 6.1.4 | #388 | `G1.4` | B | **[Implemented, in `develop` via #428]** As a Guest, I want the category grid in a calm monochrome style so that the home page does not shout (amounts are written between parentheses, "Air (3)") | #385 |
 | 6.1.5 | #389 | `G1.5` | C | **[Implemented, in `develop` via #428]** As a Member, I want unfinished features hidden so that I do not meet 'coming soon' placeholders | #407 |
-| 6.1.6 | #390 | `G2.1` | A | **[Implemented, in `develop` via #428]** As a reader in the circle, I want a `Chords · A− · A+` toolbar on the song page so that I set the text size myself | #385 |
+| 6.1.6 | #390 | `G2.1` | A | **[Implemented, in `develop` via #428]** As a reader in the circle, I want a `Chords · A− · A+` toolbar on the song page so that I set the text size myself (the lyric scale has six steps, 15 to 28 px, default 17 px, from the design tokens; UXA-007) | #385 |
 | 6.1.7 | #391 | `G2.2` | A | **[Implemented, in `develop` via #428]** As a reader, I want Key, Capo, Tuning and the tags on one grey line each so that the first lyric line is visible without scrolling | #385 |
 | 6.1.8 | #392 | `G2.3` | A | **[Implemented, in `develop` via #428]** As a reader, I want the sticky song title to truncate at the end so that the first letters are never cut off (the full title wraps at the top of the page on a phone; the truncated copy shows after scrolling past it) | — |
 | 6.1.9 | #393 | `G2.4` | B | **[Implemented, in `develop` via #428]** As a Member, I want a sticky action bar on the song page (Practice · Playlist · ♥) so that the main actions are in thumb reach | #385, #390, #398 |
@@ -1717,17 +1971,17 @@ Owner decision of Nov 4, 2026: sober greyscale interface with one accent, smalle
 | 6.1.11 | #395 | `G2.6` | C | **[Implemented, in `develop` via #428]** As a Contributor, I want a reserved slot for a variant / language switch under the song title so that song variants and translations fit the sober layout later (each version has its own `?version=` link) | #391 |
 | 6.1.12 | #396 | `G3.1` | A | **[Implemented, in `develop` via #428]** As a reader, I want the mini player to appear only after I press play so that it does not cover the lyrics and sheets on every song | — |
 | 6.1.13 | #397 | `G3.2` | C | **[Implemented, in `develop` via #428]** As a Guest, I want the player and reference tab to be calm and exact so that I know which provider is playing | #385 |
-| 6.1.14 | #398 | `G4.1` | A | **[Implemented, in `develop` via #428]** As a Member, I want one name — Practice — for the rehearsal feature so that menu, drawer, tabs, badge and library all say the same thing | — |
-| 6.1.15 | #399 | `G4.2` | A | **[Implemented, in `develop` via #428]** As a Member, I want takes shared with me listed separately from my own takes so that I see who shared what | #398 |
+| 6.1.14 | #398 | `G4.1` | A | **[Implemented, in `develop` via #428]** As a Member, I want one name — Practice — for the rehearsal feature so that menu, drawer, tabs, badge and library all say the same thing (the lists inside it are named **My recordings**, not "My takes") | — |
+| 6.1.15 | #399 | `G4.2` | A | **[Implemented, in `develop` via #428]** As a Member, I want takes shared with me listed separately from my own takes so that I see who shared what (the lists are headed **My recordings**, **Shared with me** and **Public recordings**; the earlier name "My takes" is gone) | #398 |
 | 6.1.16 | #400 | `G4.3` | A | **[Implemented, in `develop` via #428]** As a Member, I want text labels next to take status icons so that I understand 'public', 'shared' and 'pending invite' without a tooltip | #398 |
 | 6.1.18 | #402 | `G4.5` | B | **[Implemented, in `develop` via #428]** As a recording owner, I want the Share dialog to explain who can be found and what happens with a private song so that sharing has no surprises | #398 |
 | 6.1.17 | #401 | `G4.4` | B | **[Implemented, in `develop` via #428]** As a Member, I want take actions in a grouped bottom action sheet so that Delete is never one tap from Share | #385, #398 |
-| 6.1.19 | #403 | `G4.6` | B | **[Implemented, in `develop` via #428]** As a Member, I want to be told when someone shares a take with me so that I do not have to guess which song to open | #399 |
+| 6.1.19 | #403 | `G4.6` | B | **[Implemented, in `develop` via #428]** As a Member, I want to be told when someone shares a take with me so that I do not have to guess which song to open (the unread badge is on the notification bell and the account menu entry **Shared with me** shows the count in words; there is no badge on the avatar) | #399 |
 | 6.1.20 | #404 | `G4.7` | C | **[Implemented, in `develop` via #428]** As a Member, I want a level meter, count-in and remaining time while recording so that I know the microphone works and when the 3-minute limit comes | #385 |
 | 6.1.21 | #405 | `G4.8` | C | **[Implemented, in `develop` via #428]** As a recording owner, I want the publish dialog to name the song and say who will hear it so that consent is informed | #402 |
-| 6.1.22 | #406 | `G5.1` | A | **[Implemented, in `develop` via #428]** As a Guest, I want an unknown URL, including a malformed song id, to show a 404 page so that I am not sent to login or shown a database error for content that does not exist (song load failures show translated copy; `docs/testing/ux-v2-broken-song-links.feature`) | — |
+| 6.1.22 | #406 | `G5.1` | A | **[Implemented, in `develop` via #428]** As a Guest, I want an unknown URL, including a malformed song id, to show a 404 page so that I am not sent to login or shown a database error for content that does not exist (song load failures show translated copy; `testing/bdd/features/reader/broken-song-links.feature`) | — |
 | 6.1.23 | #407 | `G5.2` | A | **[Implemented, in `develop` via #428]** As a Member, I want the Library tab row to fit my phone with no dead tab so that every tab I see works (History, Artists and Shared with me share one heading size) | — |
-| 6.1.24 | #408 | `G5.3` | B | **[Implemented, in `develop` via #428]** As the Owner, I want a decision on the bottom bar (Home · Songs · Library · Create vs Home · Search · Library) so that Explore, Home and Search stop overlapping (the Library "+" floats at the bottom right above the bar) | — |
+| 6.1.24 | #408 | `G5.3` | B | **[Implemented, in `develop` via #428]** As the Owner, I want a decision on the bottom bar (Home · Songs · Library · Create vs Home · Search · Library) so that Explore, Home and Search stop overlapping (decision UXD-1: the bottom bar has three items, Home · Search · Library; `/explore` has no page and redirects to `/songs`, #571 and #574; the Library "+" floats at the bottom right above the bar) | — |
 | 6.1.25 | #409 | `G5.4` | C | **[Implemented, in `develop` via #428]** As a Guest, I want auth pages without a fake close button so that I always know where I go | #385 |
 | 6.1.26 | #410 | `G6.1` | A | **[Implemented, in `develop` via #428]** As a Guest, I want every members-only screen to use the same locked preview with a reason and a sign-in button so that gating feels consistent | — |
 | 6.1.27 | #411 | `G6.2` | B | **[Implemented, in `develop` via #428]** As a Guest, I want to know before typing that saving a song needs an account so that I am not surprised at save | #410 |
@@ -1738,14 +1992,17 @@ Owner decision of Nov 4, 2026: sober greyscale interface with one accent, smalle
 | 6.1.32 | #416 | `G8.3` | C | **[Implemented, in `develop` via #428]** As a Member, I want the New Playlist page to explain private vs public in one line so that I know what I am creating | #385 |
 | 6.1.33 | #417 | `G9.1` | A | **[Implemented, in `develop` via #428]** As a Contributor, I want the demo seed free of E2E and smoke-test playlists so that screenshots and demos show real-looking data | — |
 | 6.1.34 | #418 | `G9.2` | C | **[Implemented, in `develop` via #428; manual VoiceOver / TalkBack pass validated by the owner]** As a reader using assistive technology, I want the song page and Practice panel to pass an accessibility audit so that the app works with a screen reader | #393, #401 |
-| 6.1.35 | #485 | — | C | **[In progress]** As a Member, I want every screen, popup and tag in the same sober colours so that the app looks calm everywhere (palette ratchet: `PALETTE_BASELINE` is 980 on `develop`, should be 496; restored by PR #611, in review) | #375 |
+| 6.1.35 | #485 | — | C | **[Implemented, in `develop` via #567, #581, #635–#638, #647; released in v1.9.2]** As a Member, I want every screen, popup and tag in the same sober colours so that the app looks calm everywhere (palette ratchet: `PALETTE_BASELINE` is 980 on `develop`, should be 496; restored by PR #611, in review) | #375 |
 | 6.1.36 | #488 | — | C | **[Implemented]** As a Guest or Member, I want the recently added songs on Home in the same columns as the categories and the song list, with my personal library counts on top when signed in, so that the page reads as one tidy grid | #412 |
 | 6.1.37 | #490 | — | C | **[Implemented]** As a visitor of a singer's profile, I want to play the recordings listed there, one at a time, so that I can hear the singer without opening every song first | #375 |
 | 6.1.38 | #534 | — | C | **[Implemented, in `develop`]** As a Member, I want each role on a profile page shown with its own label and icon so that I can see at a glance who is an admin, gatekeeper, expert, musician or member | #490 |
-| 6.1.39 | #566 | — | B | **[Implemented, in `develop` via #585]** As a Musician, I want transpose next to the Chords switch and the chord details shown only while chords are on so that everything about chords lives in one place and singers see a clean page (toolbar `Chords [switch] · [− n +] · A− · A+`; key, capo and non-standard tuning only while chords are on, the key follows the transpose and shows only the new key; non-standard tuning is named `Tuning: Drop D`, while standard tuning is omitted; beats stay with chords off; Transpose is not in the ⋮ menu; a song without chords has none of these; acceptance: `docs/testing/ux-v3-chord-tools.feature`) | #394, #510 |
-| 6.1.40 | #586 | `G4` | B | **[Implemented, in `develop` via #585 / PR #595; follow-up fix in review: PR #617 (Practice tabs when takes but no media)]** As someone viewing a song, I want to see at a glance whether media or recordings are available, and in the Practice panel which tab holds them, so that I can choose what to listen to or practise without opening each tab first | #379 |
+| 6.1.39 | #566 | — | B | **[Implemented, in `develop` via #585]** As a Musician, I want transpose next to the Chords switch and the chord details shown only while chords are on so that everything about chords lives in one place and singers see a clean page (toolbar `Chords [switch] · [− n +] · A− · A+`; key, capo and non-standard tuning only while chords are on, the key follows the transpose and shows only the new key; non-standard tuning is named `Tuning: Drop D`, while standard tuning is omitted; beats stay with chords off; Transpose is not in the ⋮ menu; a song without chords has none of these; acceptance: `testing/bdd/features/reader/chord-tools.feature`) | #394, #510 |
+| 6.1.40 | #586 | `G4` | B | **[Implemented, in `develop` via #585 / PR #595; follow-up fix PR #617 merged (Practice tabs when takes but no media)]** As someone viewing a song, I want to see at a glance whether media or recordings are available, and in the Practice panel which tab holds them, so that I can choose what to listen to or practise without opening each tab first | #379 |
+| 6.1.41 | #621 | — | C | **[Planned, not started]** As a visitor, I want the Sacred Fire Songs chakana flower logo on the browser tab, the installed app and the information pages so that I recognise the app as part of our community | — |
+| 6.1.42 | #768 | — | A | **[Implemented]** As a user entering a password, I want every password field to show and hide the typed text only once a character is entered so that I can verify my input without cluttering blank fields (shared `PasswordInput` in `components/ui/password-input.tsx`, used across `LoginForm`, `SignUpForm`, `FinishRegistrationForm`, `/auth/update-password`, `UpdatePasswordForm`, and `SecuritySettings`; acceptance: `testing/bdd/features/auth/password-visibility.feature`) | — |
+| 6.1.43 | #770 | — | B | **[Implemented]** As a user who signs in with password, I want `/auth/login` to remember my sign-in mode via cookie (`sfs_login_mode`) when I switch so future visits open directly in password mode while first-time visitors keep Magic Link as the default (`lib/auth/loginMode.ts`, `app/auth/login/page.tsx`, `components/login-form.tsx`; acceptance: `testing/bdd/features/auth/remember-login-mode.feature`) | — |
 
-Priority **A** = quick wins (one sprint together), **B** = flow work, **C** = backlog. Acceptance criteria (Gherkin) live in each GitHub issue and move to `docs/testing/*.feature` when a story starts.
+Priority **A** = quick wins (one sprint together), **B** = flow work, **C** = backlog. Acceptance criteria (Gherkin) live in each GitHub issue and move to `testing/bdd/features/*.feature` when a story starts.
 
 ### Epic 6.2: Songbook Data Model & UX v3
 
@@ -1778,15 +2035,24 @@ GitHub epic **#498**. Many circles sing from printed songbooks: the same song ap
 | 6.2.17 | #520 | `G4.3` | C | **[Implemented, in `develop` via #585]** As a Member, I want the PDF export to include the version's book, capo, beats and repeat bars so that printed sheets match the screen | — |
 | 6.2.18 | #521 | `G5.1` | B | **[Implemented, in `develop` via #585]** As a Guest, I want search to find songs by alias, any author and their title in a songbook so that I find a song by the name I know | #504 |
 | 6.2.19 | #522 | `G5.2` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to filter songs by songbook and language so that I can browse one book or one language (two selects in the search filter sheet with a count per option; counts follow the other filters) | #513 |
-| 6.2.20 | #523 | `G5.3` | B | **[Implemented on feat/ux-v3, in review]** As a Contributor, I want to edit beats, note and source of a version in the edit form so that catalog data can be corrected in the app (beats and note are fields; the source is shown read-only with a *Correct source* button for admins) | #510, #511, #513 |
-| 6.2.21 | #524 | `G5.4` | B | **[Implemented on feat/ux-v3, in review]** As the Owner, I want app edits to catalog songs protected from the next re-import and listed for the source catalog so that corrections are never overwritten | #504 |
+| 6.2.20 | #523 | `G5.3` | B | **[Implemented, in `develop` via #585]** As a Contributor, I want to edit beats, note and source of a version in the edit form so that catalog data can be corrected in the app (beats and note are fields; the source is shown read-only with a *Correct source* button for admins) | #510, #511, #513 |
+| 6.2.21 | #524 | `G5.4` | B | **[Implemented, in `develop` via #585]** As the Owner, I want app edits to catalog songs protected from the next re-import and listed for the source catalog so that corrections are never overwritten | #504 |
 | 6.2.22 | #542 | `G5.5` | C | **[Implemented, in `develop` via #585]** As a Member, I want the "+ Add Songs" sheet of a playlist to find songs by alias, any author and their title in a songbook so that I add a song by the name I know | #521 |
 | 6.2.23 | #547 | `G5.6` | C | **[Implemented, in `develop` via #585]** As a Guest, I want search to find a song by the title of its translation so that I find a song by the name I know in my language | #521 (G5.1); unblocks #542 |
 | 6.2.24 | #569 | `G5.7` | C | **[Implemented, in `develop` via #585]** As a Guest, I want to choose a language only in the Language filter so that the search options don't offer the same choice twice (excludes *Languages* from `TagSelector` and keeps legacy `?category=`/`?tag=`/`?tags=` language links working) | #522 (G5.2) |
 | 6.2.25 | #570 | `G5.8` | B | **[Implemented, in `develop` via #585]** As a Guest, I want the search window on every page to offer the Songbook and Language filters so that I can browse one book or one language from anywhere (`GlobalSearchModal` shows both selects lazily when open via `fn_search_filter_counts()`, respecting RLS and submitting `?songbook=<id>&language=<slug>`) | #522 |
-| 6.2.26 | #598 | `G1.5` | C | **[Planned, not started]** As a Member, I want to suggest that a song is a version of another song so that duplicates get merged by someone who may do so | #499 |
+| 6.2.26 | #598 | `G1.5` | C | **[Implemented, in `develop` via #658]** As a Member, I want to suggest that a song is a version of another song so that duplicates get merged by someone who may do so (⋮ menu → "Suggest as a version of…" with search and note; gatekeepers and admins review every suggestion at `/suggestions`, link or decline, and choose which song stays; the member gets a bell item; public songs only; spec `testing/bdd/features/reader/suggest-song-link.feature`) | #499 |
+| 6.2.27 | #632 | — | B | **[Implemented, in `develop` via #676]** As a member or guest receiving an e-mail, I want every e-mail to look like the UX v3 app (sober greyscale, one accent) so that the mails feel trustworthy and readable (one shared layout; 8 auth templates incl. the new invite, wired in `supabase/config.toml`; recording-shared design reference; spec `testing/bdd/features/i18n/email-templates.feature`) | #499 |
+| 6.2.28 | #633 | — | B | **[Planned, not started]** As a Member who uses the app in my own language, I want every e-mail (sign-in, sign-up, password reset, change e-mail and share notifications) in that language so that I understand what to do without guessing | #632 |
+| 6.2.29 | #653 | `G1.7` | C | **[Planned, not started]** As a Gatekeeper or Admin, I want to choose which version a song opens with (its main version) so that, after duplicates are linked, the best version shows first | #512 |
+| 6.2.30 | #655 | `G1.8` | B | **[Planned, not started]** As a Member whose song was linked as a version of another song, I want to keep editing my own version so that a merge does not take my work out of my hands (split off #598) | #499 |
+| 6.2.31 | #656 | `G1.9` | C | **[Planned, not started]** As a Member whose version sits in another song, I want to make my version its own song again so that I am not kept in a merge I do not agree with (split off #598) | #499 |
+| 6.2.33 | #668 | `G1.11` | C | **[Implemented, in `develop` via #669]** As a Gatekeeper, I want to suggest that a song is a version of another song when I cannot link them myself (not when I own both songs; admins never; a reviewer never decides their own suggestion; on my own public song I see both the link and the suggest action) | #499 |
+| 6.2.34 | #650 | `G1.6` | C | **[Planned, not started]** As a Member, I want to see existing songs that look like the one I am adding so that I can open the existing song, suggest my song as a version of it, or cancel instead of creating a duplicate | #598 |
+| 6.2.32 | #667 | `G1.10` | C | **[Planned, not started]** As a Gatekeeper, I want to propose a change to a song's details (title, aliases, authors, original artist) so that quality improves without editing songs I do not own; decided by the owner, an admin or another gatekeeper; members too with tighter limits | #498 |
+| 6.2.35 | #779 | — | B | **[Implemented]** As a Gatekeeper or Admin, I want a `Link suggestions` link with open count badge in the Sidebar navigation so I can reach `/suggestions` directly without opening the avatar menu (`components/common/Sidebar.tsx` via `isSuggestionReviewer` and `useOpenSuggestionCount`; gatekeepers do not see `Users Overview`; spec: `testing/bdd/features/navigation/sidebar-suggestions.feature`) | #598 |
 
-**Story 6.2.2 acceptance criteria** (superseded by Story 6.1.40 / #586, owner decision Nov 13, 2026: Practice shows one availability dot for media or takes; kept for history; executable: `docs/testing/ux-v2-song-action-bar.feature` `@e2e`, with component coverage in `songActionBarComponent.test.tsx`):
+**Story 6.2.2 acceptance criteria** (superseded by Story 6.1.40 / #586, owner decision Nov 13, 2026: Practice shows one availability dot for media or takes; kept for history; executable: `testing/bdd/features/reader/song-action-bar.feature` `@e2e`, with component coverage in `songActionBarComponent.test.tsx`):
 
 ```gherkin
 Scenario: Practice indicates reference media on the selected version
@@ -1810,7 +2076,7 @@ Scenario: The recording count remains independent
   And the saved-recording count is still shown
 ```
 
-**Story 6.2.6 acceptance criteria** (executable: `docs/testing/ux-v3-version-labels.feature`, `@unit` and `@e2e`):
+**Story 6.2.6 acceptance criteria** (executable: `testing/bdd/features/reader/version-labels.feature`, `@unit` and `@e2e`):
 
 ```gherkin
 Scenario: Versions are named after their book
@@ -1834,7 +2100,7 @@ Scenario: Many versions fit a phone
   Then every option is reachable without the page scrolling sideways
 ```
 
-**Story 6.2.13 acceptance criteria** (executable: `docs/testing/ux-v3-language-switch.feature`, `@unit` and `@seed`):
+**Story 6.2.13 acceptance criteria** (executable: `testing/bdd/features/i18n/language-switch.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Reader switches to the English translation
@@ -1903,7 +2169,7 @@ Scenario: The version switch no longer lists the translation afterwards
   Then the version switch of the song lists "Standard" and "Live" and no translation
 ```
 
-**Story 6.2.14 acceptance criteria** (executable: `docs/testing/ux-v3-translation-both.feature`, `@unit` and `@seed`; layout in `testing/unit/tests/song/SongBilingualDisplay.test.tsx`):
+**Story 6.2.14 acceptance criteria** (executable: `testing/bdd/features/reader/translation-both.feature`, `@unit` and `@seed`; layout in `testing/unit/tests/song/SongBilingualDisplay.test.tsx`):
 
 ```gherkin
 Scenario: Both languages on a phone
@@ -2008,9 +2274,9 @@ Scenario Outline: Links open the right view and stale values are cleaned from th
   # ?view=original&lang=en → original, address ""; ?lang=en&view=side → translation
 ```
 
-Decisions (owner decision Nov 13, 2026): the toggle is *Original · Translation · Both*; *Translation* and *Both* use the language picked in the language switch (its first language by default), which lists languages only (no *Original language*: one "Original" on screen) and shows next to *Translation* / *Both* with two or more languages, so every state is at most two taps away. The view is a URL parameter (`?lang=<tag>&view=translation|both`, none for the original; a `?lang=` link without a view still opens the translation; stale values are replaced), not a device preference, because it belongs to the song being read and travels with the share link; chords stay on the original (they belong to its melody and rarely fit the translated words). There is no print or presentation mode on the reader; the setlist PDF export is unchanged.
+Decisions (owner decision Nov 13, 2026): the toggle is *Original · Translation · Both*; *Translation* and *Both* use the language picked in the language switch (its first language by default), which lists languages only (no *Original language*: one "Original" on screen) and shows next to *Translation* / *Both* with two or more languages, so every state is at most two taps away. The view is a URL parameter (`?lang=<tag>&view=translation|both`, none for the original; a `?lang=` link without a view still opens the translation; stale values are replaced), not a device preference, because it belongs to the song being read and travels with the share link; chords stay on the original (they belong to its melody and rarely fit the translated words). There is no print or presentation mode on the reader; the playlist PDF export is unchanged.
 
-**Story 6.2.20 acceptance criteria** (executable: `docs/testing/ux-v3-edit-version-meta.feature`, `@unit` and `@seed`; the rendered form in `testing/unit/tests/songs/songFormVersionMeta.test.tsx`):
+**Story 6.2.20 acceptance criteria** (executable: `testing/bdd/features/reader/edit-version-meta.feature`, `@unit` and `@seed`; the rendered form in `testing/unit/tests/songs/songFormVersionMeta.test.tsx`):
 
 ```gherkin
 Scenario: Contributor corrects the beats
@@ -2046,10 +2312,10 @@ Also: an admin's correction writes only the changed page or original title of th
 
 - Importers must write translations to `song_translations` before migration `20261112140000_translation_versions_to_translations.sql` runs on real data: the migration deletes each moved translation version together with its `catalog_source_id`, so an importer that still upserts translations as versions would create them again, and they would not be migrated again (see `docs/guides/importing-songbooks.md`).
 - Offline copies that refer to a deleted translation version id go stale when the migration runs: a version, playlist entry or take stored offline under that id no longer matches anything until the copy is refreshed online.
-- A playlist entry that opened a translation opens the song's first original version in the original language afterwards (`setlist_items` has no language column); its transposition was relative to the translation's key, which is why a translation with chords in another key, capo or tuning than the original is not moved.
+- A playlist entry that opened a translation opens the song's first original version in the original language afterwards (`playlist_items` has no language column); its transposition was relative to the translation's key, which is why a translation with chords in another key, capo or tuning than the original is not moved.
 - Moved takes are appended after the takes already on the original version. The translation's songbook and page are reported with `RAISE NOTICE` and not kept (#517 may add a source to translations).
 
-**Story 6.2.21 acceptance criteria** (executable: `docs/testing/ux-v3-protect-app-edits.feature`, `@unit` and `@seed`):
+**Story 6.2.21 acceptance criteria** (executable: `testing/bdd/features/reader/protect-app-edits.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Re-import keeps an app correction
@@ -2104,7 +2370,7 @@ Scenario: Catalog slugs resolve through the database lookup
 
 Which edits count (decision): a tracked column of a row that has a catalog key (`compositions.catalog_slug`, the version's own `catalog_source_id`), changed by a signed-in app user (JWT role `authenticated`), directly or through a database function the user calls. Song level: `title`, `original_author`, `aliases`, `authors`. Version level: lyrics and chords, version name, melody, key, capo, tuning, the three media links, `version_kind`, `beats`, `song_note`, and a move to another song (linking a song as a version, #512, is a gatekeeper's or admin's decision, so the moved catalog versions are marked). Not marked: the service role (importers), writes without a signed-in user (data migrations such as `20261112140000`), saves without a change, derived flags (`has_chords`, `has_melody`), visibility, new rows. Song-level and version-level markers are separate, so an importer can still add new versions to a corrected song. No snapshot of the imported values is stored: the export lists the edited fields and their current values, the source catalog holds the old ones.
 
-**Story 6.2.1 acceptance criteria** (executable: `docs/testing/songbook-data-model.feature`, `@seed`):
+**Story 6.2.1 acceptance criteria** (executable: `testing/bdd/features/songs/songbook-data-model.feature`, `@seed`):
 
 ```gherkin
 Scenario: Existing songs keep working after the migration
@@ -2123,7 +2389,7 @@ Scenario: A member cannot claim a catalog slug
   But the member can change the version kind, beats and song note of that version
 ```
 
-**Story 6.2.8 acceptance criteria** (executable: `docs/testing/ux-v3-about-this-song.feature`, `@unit`; disclosure semantics in `testing/unit/tests/aboutThisSong.test.tsx`):
+**Story 6.2.8 acceptance criteria** (executable: `testing/bdd/features/reader/about-this-song.feature`, `@unit`; disclosure semantics in `testing/unit/tests/aboutThisSong.test.tsx`):
 
 ```gherkin
 Scenario: Note is collapsed until opened
@@ -2135,7 +2401,97 @@ Scenario: Note is collapsed until opened
 
 Also: a whitespace-only note counts as empty (hidden); switching version shows that version's note and hides the panel when it has none; paragraph breaks are kept and the note is plain text (never HTML); design intent (not yet asserted by an E2E spec): the collapsed panel keeps the first lyric line above the fold at 390 × 844.
 
-**Story 6.2.9 acceptance criteria** (executable: `docs/testing/ux-v3-link-song-version.feature`, `@unit` and `@seed`):
+**Story 3.6.2 acceptance criteria** (executable: `testing/bdd/features/admin/admin-invite-users.feature`, `@unit`, `@seed`):
+
+```gherkin
+Scenario: Invite a new user by e-mail
+  Given I am logged in as an Admin
+  When I invite "New.Person@example.com" as "member"
+  Then an invitation is sent to "new.person@example.com" that returns to "/auth/finish-registration"
+  And the new account has the role "member" and the status "Invited"
+  And the audit log records that I invited "new.person@example.com" as "member"
+
+Scenario: Create a user directly
+  Given I am logged in as an Admin
+  When I create a user "gate@example.com" as "gatekeeper"
+  Then the account is confirmed and has the role "gatekeeper"
+  And I am shown a one-time password once
+  And the audit log does not contain the one-time password
+
+Scenario: Invalid or duplicate e-mail
+  Given I am logged in as an Admin
+  And "member@sfs.example" is already registered
+  When I invite "Member@sfs.example" as "member"
+  Then I see the error "duplicate" and no account or invitation is created
+
+Scenario: Non-admins cannot invite or create users
+  Given I am logged in as a "member"
+  When I call the invite action directly with "new@example.com" as "member"
+  Then the request is rejected as "unauthorized" and nothing is created
+```
+
+**Story 6.2.27 acceptance criteria** (executable: `testing/bdd/features/i18n/email-templates.feature`, `@unit`):
+
+```gherkin
+Scenario: Every e-mail uses the shared UX v3 layout
+  Given all e-mails of the app
+  Then each uses the shared layout: wordmark header, body text, a muted footer
+  And no e-mail contains gradients, glow or box shadows, or an emoji logo
+
+Scenario: Only UX v3 token colours are used
+  Given all e-mails of the app
+  Then every colour is one of the UX v3 token hex values
+  And the accent colour appears only on the primary button
+
+Scenario: The primary link always works
+  Given all e-mails of the app
+  Then the action URL is also shown as a plain-text link below each button
+
+Scenario: Every auth e-mail type has a template
+  Given the auth e-mail types confirmation, invite, magic link, recovery, e-mail change, re-authentication, password changed and e-mail changed
+  Then each has a template in "docs/design/emails/" that is generated from the layout code
+  And each is wired in "supabase/config.toml" with its content_path
+  And the two security notices stay disabled
+
+Scenario: New templates use the right placeholders
+  Given the invite template
+  Then it contains "{{ .ConfirmationURL }}" in the button and the fallback link
+  And the re-authentication template shows "{{ .Token }}" as the code in large text
+  And the password changed and e-mail changed notices contain no sign-in link
+```
+
+**Story 6.2.26 acceptance criteria** (executable: `testing/bdd/features/reader/suggest-song-link.feature`, `@unit`, `@seed` as the real database roles, `@e2e`):
+
+```gherkin
+Scenario: A member suggests a link
+  Given the public songs "Siento la medicina" and "Siento la medica"
+  When the member suggests "Siento la medica" as a version of "Siento la medicina"
+  Then an open suggestion is saved with the member as the suggester
+  And both songs are unchanged
+
+Scenario: A gatekeeper accepts a suggestion on songs they own neither
+  Given an open suggestion "Siento la medica" → "Siento la medicina" by a member
+  When the gatekeeper accepts the suggestion
+  Then "Siento la medicina" has the versions of both songs
+  And the suggestion is accepted with the gatekeeper as the reviewer
+  And the member is notified that the songs were linked
+
+Scenario: An admin declines a suggestion with a reason
+  Given an open suggestion "Pipe song 58" → "Pipe song 65" by a member
+  When the admin declines it with the reason "Different songs"
+  Then both songs are unchanged
+  And the member is notified that it was declined with the reason
+
+Scenario: Suggestions on a linked song are re-pointed
+  Given open suggestions "Siente la medicina nai" → "Siento la medica" and "Siento la medica" → "Siento la medicina"
+  When the admin links "Siento la medica" directly into "Siento la medicina"
+  Then the first suggestion now points at "Siento la medicina"
+  And no open suggestion points from or to a deleted song
+```
+
+Also: one open suggestion per pair in either direction, at most 10 open per member, a note and a reason of at most 280 characters, public songs only, gatekeepers suggest on songs they cannot link directly (admins never), a reviewer never decides their own suggestion, the member withdraws, an admin reopens a declined suggestion, the reviewer can keep the other song; the count badge on the user menu shows what waits.
+
+**Story 6.2.9 acceptance criteria** (executable: `testing/bdd/features/reader/link-song-version.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Linking merges two songs
@@ -2158,7 +2514,7 @@ Scenario: A public song cannot be linked into a private song
 
 Also: the first song keeps its own version first (a moved `original` becomes a `variant`), gains the old title as an alias and the categories of both songs, and an audit entry names who linked what; the preview changes nothing; members (and every role below gatekeeper) are refused, and so is linking a song to itself; **gatekeepers link only songs they own** — both the source and the target (the menu item is hidden on someone else's song, the search lists only their own songs, the database refuses with *You can only link songs you own.*); admins link any song; **both songs must be public or both private**, for everyone (admins included), and the preview shows that refusal before any confirm; a guest cannot see a redirect to a private song; redirect chains collapse (a song linked earlier into the source now leads to the target; linking the source again is refused as already linked; a target that was itself linked is followed to the song it lives in); catalog slug: the target takes the source's slug when it has none (also in a gatekeeper's link: the link deliberately moves catalog keys past the admin-only catalog guards, the values only ever come from the source song), otherwise keeps its own and the source's slug still resolves to the target (`fn_song_id_for_catalog_slug`); two versions from the same songbook do not collide on `(composition_id, catalog_source_id)` (the moved one keeps its content and loses the key); a member who favourited both songs keeps one favourite, on the target's first version; an old `/songs/<id>?version=…&recording=…` continues at the target with the same query. Undo: none — a clear confirm with the preview instead (reasoning: `application-analysis&design.md` §6.19, "Confirm, not undo").
 
-**Story 6.2.10 acceptance criteria** (executable: `docs/testing/ux-v3-songbook-source.feature`, `@unit` and `@seed`):
+**Story 6.2.10 acceptance criteria** (executable: `testing/bdd/features/library/songbook-source.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Source line credits the book
@@ -2195,7 +2551,7 @@ Scenario: The song page's real query is accepted by the local API
   Then the select of the song page runs without error and returns the sources of each version as a list
 ```
 
-**Story 6.2.11 acceptance criteria** (executable: `docs/testing/ux-v3-songbook-pages.feature`, `@unit` and `@seed`; the rendered pages in `testing/unit/tests/songbooks/`):
+**Story 6.2.11 acceptance criteria** (executable: `testing/bdd/features/library/songbook-pages.feature`, `@unit` and `@seed`; the rendered pages in `testing/unit/tests/songbooks/`):
 
 ```gherkin
 Scenario: Songbook page lists songs by page
@@ -2230,7 +2586,7 @@ Scenario: The songbook page's real query is accepted by the local API
 
 Decisions: a song printed on several pages of one book is listed once per distinct page (a printed book is read by page); versions on the same page are one row. A book the viewer can read no song of is a 404, the same answer as an unknown id (no leak of private-only books); an admin reading a book without songs sees an empty state. Roman-numeral front matter sorts after the numbers (plain text compare).
 
-**Story 6.2.17 acceptance criteria** (executable: `docs/testing/ux-v3-pdf-export.feature`, `@unit` and `@seed`):
+**Story 6.2.17 acceptance criteria** (executable: `testing/bdd/features/reader/pdf-export.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Exported sheet matches the screen
@@ -2279,7 +2635,7 @@ Scenario: The order the database returns the sources in does not change the cach
   Then the cached PDF is still reused
 ```
 
-**Story 6.2.18 acceptance criteria** (executable: `docs/testing/ux-v3-search-aliases.feature`, `@unit` and `@seed`):
+**Story 6.2.18 acceptance criteria** (executable: `testing/bdd/features/search/search-aliases.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Found by alias
@@ -2312,7 +2668,7 @@ Scenario: A guest never finds a private song through its alias or songbook title
   Then a guest's search finds neither; the owner's finds it; a guest finds a public catalog song by alias and by songbook title
 ```
 
-**Story 6.2.19 acceptance criteria** (executable: `docs/testing/ux-v3-browse-filters.feature`, `@unit`):
+**Story 6.2.19 acceptance criteria** (executable: `testing/bdd/features/search/browse-filters.feature`, `@unit`):
 
 ```gherkin
 Background:
@@ -2353,7 +2709,7 @@ Scenario: A songbook is read from the one sources embed of the song list
 Scenario Outline: The filter sheet is translated (en, nl, es, it, ru, qu, fr, pt)
 ```
 
-**Story 6.2.22 acceptance criteria** (executable: `docs/testing/ux-v3-add-songs-search.feature`, `@unit`; the rendered sheet in `testing/unit/tests/playlists/AddSongsSheet.test.tsx`):
+**Story 6.2.22 acceptance criteria** (executable: `testing/bdd/features/library/add-songs-search.feature`, `@unit`; the rendered sheet in `testing/unit/tests/playlists/AddSongsSheet.test.tsx`):
 
 ```gherkin
 Scenario: Add a song by its alias
@@ -2369,7 +2725,7 @@ Scenario: Case and accents do not matter
 Scenario: The sheet reads the song list's rows, not a select of its own (no second song_version_sources embed)
 ```
 
-**Story 6.2.23 acceptance criteria** (executable: `docs/testing/ux-v3-search-translations.feature`, `@unit` and `@seed`):
+**Story 6.2.23 acceptance criteria** (executable: `testing/bdd/features/search/search-translations.feature`, `@unit` and `@seed`):
 
 ```gherkin
 Scenario: Find a song by its translated title
@@ -2389,7 +2745,7 @@ Scenario: A guest never finds a private song through the title of its translatio
   Then a guest's search finds a public catalog song by its translated title, and not a private one
 ```
 
-**Story 6.2.24 acceptance criteria** (executable: `docs/testing/ux-v3-language-filter-only.feature`, `@unit`):
+**Story 6.2.24 acceptance criteria** (executable: `testing/bdd/features/i18n/language-filter-only.feature`, `@unit`):
 
 ```gherkin
 Scenario: The tag selector has no Languages group
@@ -2416,7 +2772,7 @@ Scenario: An old tag language link still filters
   And the Language filter shows "Dutch"
 ```
 
-**Story 6.2.25 acceptance criteria** (executable: `docs/testing/ux-v3-global-search-filters.feature`, `@unit` and `@seed`; UI in `testing/unit/tests/search/globalSearchBrowseFilters.test.tsx`):
+**Story 6.2.25 acceptance criteria** (executable: `testing/bdd/features/search/global-search-filters.feature`, `@unit` and `@seed`; UI in `testing/unit/tests/search/globalSearchBrowseFilters.test.tsx`):
 
 ```gherkin
 Scenario: Closed window loads nothing
@@ -2450,41 +2806,142 @@ Scenario: Counts respect what I may read
   Then the admin sees songbook "book-570" with count 5
 ```
 
+## Phase 7: Domain Integrity
+
+Business rules that must hold under failure and concurrency: one user action that changes several rows is one transaction. Personas: **Contributor**, **Member**, **singer**. GitHub epic **#550** (DDD audit of Nov 13, 2026, re-audited Nov 14). Only the stories with a visible effect for users are listed here; the maintainer stories 7.1.5 (one server-side write path, #555), 7.1.6 (recordings module split, #556) and 7.1.7 (glossary and context map, #557) live in the issue only.
+
+### Epic 7.1: Domain Integrity
+
+| Story | Issue | Code | Pri | Title | Blocked by |
+|---|---|---|---|---|---|
+| 7.1.1 | #551 | `D1.1` | A | **[Implemented]** As a Contributor, I want the chords and melody badges of a song to always match its versions so that filters and badges never lie after an edit | — |
+| 7.1.2 | #552 | `D1.2` | A | **[Planned, not started]** As a Contributor, I want saving a song to succeed or fail as a whole so that I never end up with a song without a version or without its categories | #551 |
+| 7.1.3 | #553 | `D2.1` | A | **[Planned, not started]** As a Member, I want my Favorites to be a real system playlist so that a playlist I name "My Favorites" can never break it or get locked | — |
+| 7.1.4 | #554 | `D2.2` | B | **[Planned, not started]** As a Member, I want a song to appear at most once in a playlist, in a stable order, so that a double tap or two devices never create duplicates | #553 |
+| 7.1.8 | #558 | `D5.1` | A | **[Implemented]** As a singer, I want a take to be public only with a recorded consent and on a public song so that the consent record can be trusted | — |
+| 7.1.12 | #751 | `D1.5` | A | **[Implemented]** As a Contributor, I want every artist I add to be saved, also when a similar name exists, so that no artist silently disappears from a song | — |
+| 7.1.14 | #753 | `D5.2` | B | **[Implemented]** As a singer, I want every take file tied to its owner and cleaned up with its take so that no audio is left behind or reachable after deletion | — |
+
+Priority **A** = start first, **B** = after its blocker. Acceptance criteria (Gherkin) live in each GitHub issue and move to an executable feature file when a story starts.
+
+## Phase 8: Integrations (MCP & API)
+
+Members use Sacred Fire Songs from an AI assistant (Claude, ChatGPT, Cursor, …) through a **Model Context Protocol (MCP) server** built into the app, authenticated with a **personal access token** created in their settings. Example: *"Find three Spanish songs about water in the key of D, and put them in my playlist for Saturday's circle."* Personas: **Member**, **Musician**, **Admin**, **self-hoster**. GitHub epic **#681**.
+
+### Epic 8.1: MCP Server & Personal Access Tokens
+
+**Non-negotiables**
+- **RLS stays the only gatekeeper.** An MCP call runs as the token's owner (role `authenticated`) or as `anon`; no tool reads with the service role. A token never sees or does more than its owner can in the browser; scopes only narrow that.
+- **Tokens are secrets:** stored as a hash only, shown once, scoped, expiring, revocable, and checked against the owner's current status on every request.
+- **One write path:** MCP tools call the same server queries, Server Actions and database functions as the UI.
+- **No bulk export:** paged results, a hard page-size cap and rate limits.
+- **Off by default for self-hosters:** `FEATURES.mcp` plus an env switch; when off, the route returns 404 and the settings tab is hidden.
+
+**API exposed to AI clients** (`/api/mcp`, MCP Streamable HTTP, `Authorization: Bearer sfs_pat_…`)
+
+| Tier | Scope | Tools | Release |
+|---|---|---|---|
+| 1 Read the songbook | `songs:read` (anonymous: public songs only) | `search_songs`, `get_song`, `get_song_version` (ChordPro / text / lyrics only, transpose, capo), `list_categories`, `list_songbooks` / `get_songbook`, `list_artists`; resources `sfs://songs/{id}` and `sfs://songs/{id}/versions/{versionId}`; prompts `plan_playlist`, `explain_song` | 1 |
+| 2 My library | `library:read`, `library:write` | `list_playlists` / `get_playlist`, `create_playlist`, `add_to_playlist` / `remove_from_playlist` / `reorder_playlist`, `list_favorites` / `set_favorite`, `recently_viewed` | 1 |
+| 3 Contribute | `songs:write` | `create_song_draft` (always a private draft), `add_version_draft`, `suggest_song_link` | 2 |
+
+Deliberately **not** exposed: recordings and takes, deleting songs, versions or playlists, publishing a song, admin and gatekeeper decisions, account settings and tokens themselves (a token cannot create tokens).
+
+| Story | Issue | Group | Title | Release |
+|---|---|---|---|---|
+| 8.1.1 | #707 | `G1.1` Tokens | **[Implemented]** As a Member, I want my access tokens stored safely so that a database leak never exposes a usable token | 1 |
+| 8.1.2 | #708 | `G1.2` Tokens | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want to create, see and revoke access tokens in my settings so that I can connect an AI assistant to my songbook and cut it off again | 1 |
+| 8.1.3 | #709 | `G1.3` Tokens | **[Implemented]** As a Member, I want a request with my token to act exactly as me and never more so that an AI assistant cannot see or change what I could not | 1 |
+| 8.1.4 | #710 | `G2.1` Server | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want the app to offer an MCP endpoint so that my AI client can connect to Sacred Fire Songs | 1 |
+| 8.1.5 | #711 | `G3.1` Read | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want my AI assistant to search and browse the songbook so that it can find songs by words, language, theme or songbook | 1 |
+| 8.1.6 | #712 | `G3.2` Read | **[Implemented]** As a Musician, I want my AI assistant to fetch a song's lyrics and chords in the key I play so that I can prepare without copying from the screen | 1 |
+| 8.1.7 | #713 | `G4.1` Library | **[Implemented, off without `MCP_ENABLED`]** As a Member, I want my AI assistant to read and build my playlists and favourites so that I can plan a circle by talking to it | 1 |
+| 8.1.8 | — | `G5` Contribute | **[Planned, no issue yet]** As a Member, I want my AI assistant to create private song drafts and suggest song links so that I can add songs without typing them into the form | 2 |
+| 8.1.9 | #915 | `G6.1` Ops | **[Implemented, off without `MCP_ENABLED`]** As an Admin, I want to view and revoke any access token and switch MCP off globally so that I can respond to abuse | 1 |
+| 8.1.10 | #916 | `G6.2` Docs | **[Implemented]** As a self-hoster, I want a guide to enable MCP and set up Claude Code, Cursor and Claude Desktop so that my members can connect | 1 |
+| 8.1.11 | — | `G7` Later | **[Planned, no issue yet]** As a Member, I want my AI client to sign in with OAuth 2.1 instead of a pasted token so that connectors such as claude.ai and ChatGPT work without copying secrets | later |
+
+**Epic 8.1 acceptance criteria** (main scenarios from #681; every story issue holds its own):
+
+```gherkin
+Feature: MCP access with personal access tokens
+
+  Scenario: A member creates a token and sees it only once
+    Given I am signed in as a member
+    And the MCP feature is enabled
+    When I create an access token named "Claude Code" with scope "songs:read" that expires in 90 days
+    Then the full token is shown once with a copy button
+    And afterwards the token list shows only its name, prefix, scopes, expiry and last use
+
+  Scenario: Only the hash is stored
+    When a member creates an access token
+    Then the database holds a hash of the token, never the token itself
+
+  Scenario: A token reads what its owner may read
+    Given my token has scope "songs:read"
+    When my AI client calls "search_songs" with query "agua"
+    Then it gets public songs and my own private songs that match
+    And it never gets another member's private song
+
+  Scenario: Anonymous clients see the public catalog only
+    Given an MCP client without a token
+    When it calls "get_song" for a private song
+    Then the answer is "not found"
+
+  Scenario: Scopes narrow what a token may do
+    Given my token has only scope "songs:read"
+    When my AI client calls "create_playlist"
+    Then the call is refused with an "insufficient scope" error
+    And no playlist is created
+
+  Scenario: A token never escalates privileges
+    Given I am an admin and my token has every scope
+    When my AI client tries to change a member's role through any tool or database function
+    Then the call is refused
+
+  Scenario: A revoked or expired token stops working at once
+    Given I revoked my token "Claude Code"
+    When my AI client calls any tool with it
+    Then the call is refused with 401 and no data is returned
+```
+
 ## Roles & Permissions Summary
 
+> **Updated Nov 23, 2026 (#642 follow-up), checked against the code.**
+> **Database role** (`profiles.role`, enum `user_role`): `admin`, `expert`, `member`, `musician` (legacy name, kept for existing accounts) and `gatekeeper`. A guest has no account.
+> **Musician / Expert** is one column: `is_musician` is derived (`role IN ('musician','expert')`, view `public_profiles`), not a profile setting. A member cannot switch it on; an admin changes a role on the user's detail page (#277, built).
+> A gatekeeper has the Member rights (not transpose) plus the Gatekeeper rows below. Only `admin` opens `/admin/*`.
+> Status: ✅ built, ❌ not allowed, **planned (#…)** = intended for that role but not built yet.
 
-> **Role hierarchy:** Guest → Member → Gatekeeper → Admin
-> **Musician** is a profile setting (`is_musician`), not a role. Any Member can self-enable it.
+| Feature / Action | Guest | Member | Musician / Expert | Gatekeeper | Admin |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Browse & Search Songs** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **View Chords & Lyrics** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Listen to Audio/Video** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Play Melody (Synth)** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Favorite Songs** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Vote on Versions** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Add/Create Songs** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Edit Own Songs** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Create/Edit Playlists** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Export/Print PDF** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Submit New Version** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Record & Store Private Audio** | ❌ | ✅ | ✅ | ✅ | ✅ |
+| **Install as App (PWA)** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Transpose Chords** (`canTranspose`) | ❌ | ❌ | ✅ | ❌ | ✅ |
+| **Sheet Music / ABC Notation** | ❌ | ❌ | planned (Story 2.1.2) | ❌ | planned (Story 2.1.2) |
+| **Edit/Reorder Any Public Playlist** (#197) | ❌ | ❌ | ❌ | ✅ | ✅ |
+| **Link a Duplicate Song as a Version** (#512; gatekeeper only on songs they own) | ❌ | ❌ | ❌ | ✅ (own songs) | ✅ (any song) |
+| **Edit Metadata & Links (any song)** | ❌ | ❌ | ❌ | planned (#107) | ✅ |
+| **Flag Songs (needs improvement, duplicate)** | ❌ | ❌ | ❌ | planned (#106) | planned (#106) |
+| **Merge Duplicate Songs** | ❌ | ❌ | ❌ | planned (#108; partial through link-as-version) | planned (#108; partial through link-as-version) |
+| **Feature / Unfeature Playlists** | ❌ | ❌ | ❌ | planned (#109) | planned (#109) |
+| **Edit Lyrics/Chords (any song)** | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Delete Songs** | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **View Users Overview & Details** (#258) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Manage Users & Roles** (invite, suspend, change role) | ❌ | ❌ | ❌ | ❌ | change role ✅ (#277); invite and suspend planned (#275, #276) |
 
-| Feature / Action | Guest | Member | Gatekeeper | Admin |
-| :--- | :---: | :---: | :---: | :---: |
-| **Browse & Search Songs** | ✅ | ✅ | ✅ | ✅ |
-| **View Chords & Lyrics** | ✅ | ✅ | ✅ | ✅ |
-| **Listen to Audio/Video** | ✅ | ✅ | ✅ | ✅ |
-| **Play Melody (Synth)** | ✅ | ✅ | ✅ | ✅ |
-| **Favorite Songs** | ❌ | ✅ | ✅ | ✅ |
-| **Vote on Versions** | ❌ | ✅ | ✅ | ✅ |
-| **Add/Create Songs** | ❌ | ✅ | ✅ | ✅ |
-| **Edit Own Songs** | ❌ | ✅ | ✅ | ✅ |
-| **Create/Edit Setlists** | ❌ | ✅ | ✅ | ✅ |
-| **Export/Print PDF** | ❌ | ✅ | ✅ | ✅ |
-| **Submit New Version** | ❌ | ✅ | ✅ | ✅ |
-| **Transpose Chords** *(requires is_musician)* | ❌ | ✅¹ | ✅¹ | ✅ |
-| **Sheet Music / ABC Notation** *(requires is_musician)* | ❌ | ✅¹ | ✅¹ | ✅ |
-| **Edit Metadata & Links (any song)** | ❌ | ❌ | ✅ | ✅ |
-| **Flag Songs (needs improvement, duplicate)** | ❌ | ❌ | ✅ | ✅ |
-| **Merge Duplicate Songs** | ❌ | ❌ | ✅ | ✅ |
-| **Feature / Unfeature Playlists** | ❌ | ❌ | ✅ | ✅ |
-| **Edit/Reorder Any Public Playlist** | ❌ | ❌ | ✅ | ✅ |
-| **Edit Lyrics/Chords (any song)** | ❌ | ❌ | ❌ | ✅ |
-| **Delete Songs** | ❌ | ❌ | ❌ | ✅ |
-| **Manage Users & Roles** | ❌ | ❌ | ❌ | ✅ |
-| **Install as App (PWA)** | ✅ | ✅ | ✅ | ✅ |
-| **Record & Store Private Audio** | ❌ | ✅ | ✅ | ✅ |
-
-
-
-*¹ Only when `is_musician = true` on the user's profile (self-declared setting)*
+*Musician and Expert have the same rights; "musician" is the legacy role name. Members and gatekeepers cannot transpose (`canTranspose` in `lib/reader/transpose.ts`).*
 
 
 **Story 1.1.8: [Implemented]** As a Member, I want my new song drafts to be saved automatically to my browser's local storage so that I don't lose my work if I navigate away.
@@ -2512,14 +2969,14 @@ Scenario: Restore draft
 
 ```
 Scenario: Bottom bar visible on mobile
-  Given I am viewing any page on a mobile device (< md breakpoint)
+  Given I am viewing any page on a screen narrower than 1024 px (below the `lg` breakpoint)
   Then I should see a fixed bottom navigation bar with three tabs: Home, Search and Your Library
-  And the bottom bar should not appear on tablet or desktop
+  And the bottom bar should not appear from 1024 px up, where the side menu is always visible
 
 Scenario: Navigate via bottom bar
   Given I see the bottom navigation bar
   When I tap "Home"
-  Then I should navigate to the home/dashboard page
+  Then I should navigate to the Home page
   When I tap "Search"
   Then I should navigate to the songs page with the search field focused
   When I tap "Your Library"
@@ -2536,19 +2993,16 @@ Scenario: Active tab indicator
   Then the "Search" tab in the bottom bar should be visually highlighted
   And the other tabs should appear in their default inactive state
 
-Scenario: Avatar replaces hamburger icon
-  Given I am logged in on a mobile device
-  Then the hamburger menu icon in the header is replaced by my avatar (or initials)
+Scenario: Menu button and avatar on a phone
+  Given I am logged in on a screen narrower than 1024 px
+  Then the header shows a menu button (hamburger) on the left and my avatar (or initials) on the right
+  When I tap the menu button
+  Then the side menu slides open with Home, Songs, the Library tabs and Create
   When I tap the avatar
-  Then the side menu slides open containing my personal menu (profile, settings, logout)
-
-Scenario: Top-right avatar hidden on mobile
-  Given I am on a mobile device
-  Then the personal avatar button in the top-right header area should not be visible
-  And it should remain visible on tablet and desktop
+  Then my account menu opens (settings, favourites, my private songs, playlists, recently viewed, Shared with me, language, sign out)
 
 Scenario: Guest bottom bar
-  Given I am not logged in on a mobile device
+  Given I am not logged in on a screen narrower than 1024 px
   Then the bottom bar shows the same three tabs: Home, Search, and Your Library
-  And the hamburger icon should remain (no avatar replacement)
+  And the header keeps the menu button and shows a "Sign in" link instead of an avatar
 ```

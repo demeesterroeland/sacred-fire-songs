@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Clock } from 'lucide-react';
 import { ListRow } from '@/components/ui/list-row';
 import { songRowMeta } from '@/lib/songs/songMeta';

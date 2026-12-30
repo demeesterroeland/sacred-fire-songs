@@ -2,30 +2,22 @@ import { countSharedTakes } from '@/lib/library/sharedByMe';
 import { createClient } from "@/lib/supabase/server";
 import type { Song } from "@/lib/songUtils";
 import type { TaxonomyNode } from "@/lib/taxonomyUtils";
+import { buildCategoryTree, CATEGORY_SELECT, type CategoryRecord } from "@/lib/taxonomy/categoryTree";
 import { songsQuery, fetchAllSongRows, mapCompositionToSong, recentlyAddedQuery, RECENTLY_ADDED_LIMIT, type CompositionRow } from './queries';
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aggregateArtists, type ArtistRow, type ArtistSummary } from "./artistIndex";
-import { fetchFavoritesSetlistId } from "@/lib/playlists/favorites";
+import { recentViewsQuery } from "./recentViews";
+import { fetchFavoriteSongIds, fetchFavoritesPlaylistId } from "@/lib/playlists/favorites";
+import { getGuestSongs, getPublicSongCounts } from "./guestSongs";
 
 const PAGE_SIZE = 20;
 
-async function fetchFavoriteIds(supabase: SupabaseClient) {
-    const { data: { user } } = await supabase.auth.getUser();
+async function fetchFavoriteIds(supabase: SupabaseClient, knownUser?: { id: string } | null) {
+    // A caller that already asked the auth server passes the answer: `getUser()` is a request each time.
+    const user = knownUser !== undefined ? knownUser : (await supabase.auth.getUser()).data.user;
     if (!user) return new Set<string>();
 
-    const setlistId = await fetchFavoritesSetlistId(supabase, user.id);
-
-    if (!setlistId) return new Set<string>();
-
-    const { data: items } = await supabase
-        .from('setlist_items')
-        .select('song_versions(composition_id)')
-        .eq('setlist_id', setlistId);
-
-    return new Set<string>(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (items || []).map((i: any) => i.song_versions?.composition_id).filter(Boolean)
-    );
+    return fetchFavoriteSongIds(supabase, user.id);
 }
 
 /**
@@ -35,10 +27,24 @@ async function fetchFavoriteIds(supabase: SupabaseClient) {
 export async function fetchSongsServer(limit?: number): Promise<Song[]> {
     const supabase = await createClient();
 
+    // #962: the whole list for a guest is the same for everyone, so it comes from the server cache (public songs only,
+    // read without cookies). A signed-in person always reads live: their own and private songs are not in the cache.
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!limit) {
+        if (!user) {
+            try {
+                return await getGuestSongs();
+            } catch (error) {
+                console.error('fetchSongsServer guest cache error:', error);
+                return [];
+            }
+        }
+    }
+
     const [songsResult, favoriteIds] = await Promise.all([
         // No limit = the whole catalog, in pages (PostgREST caps one request at max_rows, #521).
         limit ? songsQuery(supabase, { limit }) : fetchAllSongRows(supabase),
-        fetchFavoriteIds(supabase),
+        fetchFavoriteIds(supabase, user),
     ]);
 
     if (songsResult.error) {
@@ -79,22 +85,36 @@ export async function fetchSongsPageServer(cursor?: string): Promise<{
 }
 
 /**
- * Fetches songs in the authenticated user's "My Favorites" setlist.
+ * Fetches songs in the authenticated user's "My Favorites" playlist.
  * Returns an empty array if the user is not authenticated or has no favorites.
  * Only import this from Server Components or Server Actions.
  */
+/**
+ * Number of public songs, for the search placeholder "Search 1000+ songs" (#657). Public only, so every visitor sees
+ * the same number. Null when the count fails; the placeholder then shows no number.
+ */
+export async function getPublicSongCount(): Promise<number | null> {
+    // #962: asked on every page, the same for everyone: from the server cache, not one count query per page view.
+    try {
+        return (await getPublicSongCounts()).total;
+    } catch (error) {
+        console.error('getPublicSongCount error:', error);
+        return null;
+    }
+}
+
 export async function fetchFavoriteSongsServer(): Promise<Song[]> {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) return [];
 
-    const setlistId = await fetchFavoritesSetlistId(supabase, user.id);
+    const playlistId = await fetchFavoritesPlaylistId(supabase, user.id);
 
-    if (!setlistId) return [];
+    if (!playlistId) return [];
 
     const { data, error } = await supabase
-        .from('setlist_items')
+        .from('playlist_items')
         .select(`
             order_index,
             song_versions(
@@ -120,7 +140,7 @@ export async function fetchFavoriteSongsServer(): Promise<Song[]> {
                 )
             )
         `)
-        .eq('setlist_id', setlistId)
+        .eq('playlist_id', playlistId)
         .order('order_index');
 
     if (error || !data) return [];
@@ -186,12 +206,12 @@ export async function getLibrarySummary(userId: string): Promise<LibrarySummary>
 
     // Favorites count
     let favoritesCount = 0;
-    const favSetlistId = await fetchFavoritesSetlistId(supabase, userId);
-    if (favSetlistId) {
+    const favPlaylistId = await fetchFavoritesPlaylistId(supabase, userId);
+    if (favPlaylistId) {
         const { count } = await supabase
-            .from('setlist_items')
+            .from('playlist_items')
             .select('id', { count: 'exact', head: true })
-            .eq('setlist_id', favSetlistId);
+            .eq('playlist_id', favPlaylistId);
         favoritesCount = count ?? 0;
     }
 
@@ -277,12 +297,7 @@ export async function getRecentlyViewed(userId: string, limit = 10): Promise<Son
 export async function getRecentlyViewedLight(userId: string, limit = 50): Promise<Pick<Song, 'id' | 'title' | 'author'>[]> {
     const supabase = await createClient();
 
-    const { data, error } = await supabase
-        .from('song_views')
-        .select('compositions(id, title, original_author)')
-        .eq('user_id', userId)
-        .order('viewed_at', { ascending: false })
-        .limit(limit);
+    const { data, error } = await recentViewsQuery(supabase, userId, limit);
 
     if (error || !data) return [];
 
@@ -372,7 +387,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     const { data: categories, error } = await supabase
         .from('categories')
-        .select('id, name, slug, emoji, icon_name, parent_id')
+        .select(CATEGORY_SELECT)
         .order('name');
 
     if (error) {
@@ -382,15 +397,7 @@ export async function fetchCategoryTreeServer(): Promise<TaxonomyNode[]> {
 
     if (!categories) return [];
 
-    const parents = categories.filter(c => !c.parent_id);
-    const children = categories.filter(c => c.parent_id);
-
-    return parents.map(parent => ({
-        ...parent,
-        children: children
-            .filter(child => child.parent_id === parent.id)
-            .map(child => ({ ...child, children: [] }))
-    }));
+    return buildCategoryTree(categories as unknown as CategoryRecord[]);
 }
 
 /* ── Artists aggregation ─────────────────────────────────── */

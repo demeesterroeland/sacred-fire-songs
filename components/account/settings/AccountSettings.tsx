@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { User } from "@supabase/supabase-js";
-import { User as UserIcon, Lock, Shield, SlidersHorizontal } from "lucide-react";
+import { User as UserIcon, KeyRound, Lock, Shield, SlidersHorizontal } from "lucide-react";
 import ProfileSettings from "@/components/account/settings/ProfileSettings";
 import SecuritySettings from "@/components/account/settings/SecuritySettings";
 import PrivacySettings from "@/components/account/settings/PrivacySettings";
 import PreferencesSettings from "@/components/account/settings/PreferencesSettings";
+import AccessTokensSettings from "@/components/account/settings/AccessTokensSettings";
 import { useLocale } from "@/context/LocaleContext";
 import { parseSettingsTab, visibleSettingsTabs, type SettingsTab } from "@/lib/account/settingsTabs";
 import { FEATURES } from "@/lib/features";
+import type { AccessToken } from "@/lib/tokens/types";
 
 // Re-exported for tests; server code imports it from "@/lib/account/settingsTabs".
 export { parseSettingsTab };
@@ -21,9 +23,25 @@ interface AccountSettingsProps {
   user: User;
   profile: any;
   initialTab?: TabType;
+  /** Resolved on the server (`effectiveFeatures`): the env switch is not visible in the browser. */
+  mcpEnabled?: boolean;
+  /** The member's access tokens; null when they could not be loaded. */
+  tokens?: AccessToken[] | null;
+  /** An admin switched MCP off for everyone (Story 8.1.9, #915). */
+  mcpSwitchedOff?: boolean;
+  /** Resolved on the server (`accountDeletionEnabled`): deleting the account needs a daily run on the server. */
+  deletionEnabled?: boolean;
 }
 
-export default function AccountSettings({ user, profile, initialTab = "profile" }: AccountSettingsProps) {
+export default function AccountSettings({
+  user,
+  profile,
+  initialTab = "profile",
+  mcpEnabled = false,
+  tokens = [],
+  mcpSwitchedOff = false,
+  deletionEnabled = false,
+}: AccountSettingsProps) {
   const { t } = useLocale();
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
@@ -32,9 +50,10 @@ export default function AccountSettings({ user, profile, initialTab = "profile" 
     profile:     { label: t("settings.tab.profile"),     icon: UserIcon },
     account:     { label: t("settings.tab.security"),    icon: Lock },
     preferences: { label: t("settings.tab.preferences"), icon: SlidersHorizontal },
+    tokens:      { label: t("settings.tab.tokens"),      icon: KeyRound },
     privacy:     { label: t("settings.tab.privacy"),     icon: Shield },
   } satisfies Record<TabType, { label: string; icon: typeof Lock }>;
-  const tabs = visibleSettingsTabs().map((id) => ({ id, ...tabMeta[id] }));
+  const tabs = visibleSettingsTabs({ ...FEATURES, mcp: mcpEnabled }).map((id) => ({ id, ...tabMeta[id] }));
 
   return (
     <div className="flex-1 p-4 md:p-8 lg:p-12">
@@ -74,8 +93,9 @@ export default function AccountSettings({ user, profile, initialTab = "profile" 
         {/* Tab Content */}
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           {activeTab === "profile" && <ProfileSettings user={user} profile={profile} />}
-          {activeTab === "account" && <SecuritySettings user={user} />}
+          {activeTab === "account" && <SecuritySettings user={user} deletionEnabled={deletionEnabled} />}
           {activeTab === "preferences" && <PreferencesSettings />}
+          {mcpEnabled && activeTab === "tokens" && <AccessTokensSettings tokens={tokens} switchedOff={mcpSwitchedOff} />}
           {FEATURES.privacySettings && activeTab === "privacy" && <PrivacySettings user={user} profile={profile} />}
         </div>
 

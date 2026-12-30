@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { User } from "@supabase/supabase-js";
-import { Download, Trash2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -51,21 +51,6 @@ export default function PrivacySettings({ profile }: PrivacySettingsProps) {
         <Button type="button" variant="text" disabled className="px-0">
           <Download className="w-4 h-4" aria-hidden="true" />
           {t("settings.privacy.dataExport")}
-        </Button>
-      </div>
-
-      <hr className="border-line" />
-
-      <div className="bg-surface border border-danger p-6 rounded-panel opacity-50 pointer-events-none select-none">
-        <h2 className="text-danger font-bold mb-2 flex items-center gap-2">
-          <Trash2 className="w-5 h-5" aria-hidden="true" />
-          {t("settings.privacy.dangerZone")}
-        </h2>
-        <p className="text-fg-muted text-sm mb-6">
-          {t("settings.privacy.deleteWarning")}
-        </p>
-        <Button type="button" variant="destructive" disabled>
-          {t("settings.privacy.deleteAccount")}
         </Button>
       </div>
     </section>

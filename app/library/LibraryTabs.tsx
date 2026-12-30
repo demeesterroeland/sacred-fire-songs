@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { libraryTabs } from '@/lib/navigation';

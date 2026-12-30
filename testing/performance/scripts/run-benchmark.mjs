@@ -6,7 +6,7 @@
  *   1. Fetching the /songs page and discovering song IDs from rendered HTML
  *   2. Randomly sampling up to SAMPLE_SIZE song detail pages
  *   3. Measuring TTFB and total load time for each page
- *   4. Saving a timestamped JSON report to testing/performance/reports/
+ *   4. Saving a timestamped JSON report to reports/performance/
  *
  * Usage:
  *   BASE_URL=http://localhost:3000 node run-benchmark.mjs
@@ -26,7 +26,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const reportsDir = path.resolve(__dirname, '../reports');
+const reportsDir = path.resolve(__dirname, '../../../reports/performance');
 
 const BASE_URL = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 const SAMPLE_SIZE = parseInt(process.env.SAMPLE_SIZE || '50', 10);
@@ -263,7 +263,7 @@ async function main() {
 
   const reportPath = path.join(reportsDir, `${runId}.json`);
   fs.writeFileSync(reportPath, JSON.stringify(reportData, null, 2));
-  console.log(`\n💾 Report saved: testing/performance/reports/${runId}.json`);
+  console.log(`\n💾 Report saved: reports/performance/${runId}.json`);
   console.log(`\n   Run ID: ${runId}`);
   console.log(`   (Use this ID with generate-html-report.mjs to compare runs)`);
 }

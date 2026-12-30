@@ -10,8 +10,8 @@
  * The names come from the ICU data of the running Node, so the output can differ between Node versions. The migration
  * is frozen once released (never edited after it has run): run this once, before release, paste the block over the one
  * in the migration AND write it to the committed snapshot
- * testing/unit/tests/songs/fixtures/translation-language-names.sql. The unit test
- * (testing/unit/tests/songs/translationLanguageSql.test.ts) compares the migration with that snapshot, not with a
+ * testing/fixtures/sql/translation-language-names.sql. The unit test
+ * (testing/unit/tests/lib/songs/translationLanguageSql.test.ts) compares the migration with that snapshot, not with a
  * live run, so a Node/ICU upgrade never breaks it.
  *
  * Usage (from the repository root): `npx tsx scripts/db/generate-translation-language-names.ts`

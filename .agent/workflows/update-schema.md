@@ -1,23 +1,21 @@
 ---
-description: Update the consolidated database schema documentation (`doc/db-schema.sql`) to reflect the latest Supabase migrations.
+description: Regenerate the database schema reference (`docs/design/db-schema.sql`) from the Supabase migrations.
 ---
 
-1. **List Migrations**: List all files in the `supabase/migrations` directory to identify the current state of database changes.
+`docs/design/db-schema.sql` is generated. Never edit it by hand; no changelog fragment, version or date for it.
+
+1. **Check the migrations**: list `supabase/migrations/` and make sure the new migration is in place.
    ```bash
-   ls -R supabase/migrations
+   ls supabase/migrations
    ```
 
-2. **Read Current Schema**: Read the existing `doc/db-schema.sql` file to understand the baseline documentation.
+2. **Regenerate** (needs Docker, about a minute; uses a throwaway stack, never your local database):
    ```bash
-   cat doc/db-schema.sql
+   npm run db:schema
    ```
 
-3. **Read Recent Migrations**: Read the content of any migration files that appear to be newer than the last schema update (or read all if unsure).
+3. **Review the diff**: `git diff docs/design/db-schema.sql` must show exactly what the migration changes. Commit it with the migration.
 
-4. **Update Schema Documentation**:
-   - intelligently merge the logic from the migration files into `doc/db-schema.sql`.
-   - **Crucially**, do not just append the migration content. You must rewrite the `CREATE TABLE` / `ALTER TABLE` statements in `doc/db-schema.sql` to represent the *final* state as if the table was created that way from the start.
-   - For example, if a migration adds a column, update the original `CREATE TABLE` definition in the doc to include that column.
-   - Ensure the version and date in the header comment are updated.
+4. **Check** (optional, writes nothing): `npm run db:schema -- --check` exits 1 with the difference when the file is out of date.
 
-5. **Verify**: Check that the generated SQL is syntactically correct and covers all new features introduced by the migrations.
+A merge conflict in the file: take either side, merge the migrations, run `npm run db:schema` again.

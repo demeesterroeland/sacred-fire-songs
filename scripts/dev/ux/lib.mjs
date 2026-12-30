@@ -4,11 +4,18 @@
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const require = createRequire(
   process.env.PLAYWRIGHT_FROM ? path.join(process.env.PLAYWRIGHT_FROM, 'package.json') : import.meta.url,
 );
 export const { chromium } = require('playwright');
+
+// The shared database helper imports pg. A checkout without node_modules takes the helper of the checkout that has them.
+export const { localClient } = await import('../../db/lib/localDatabase.mjs').catch((error) => {
+  if (!process.env.PLAYWRIGHT_FROM || error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+  return import(pathToFileURL(path.resolve(process.env.PLAYWRIGHT_FROM, 'scripts/db/lib/localDatabase.mjs')).href);
+});
 
 export const BASE = process.env.UX_BASE_URL ?? 'http://localhost:3000';
 export const OUT = path.resolve(process.env.UX_OUT ?? 'docs/ux-research/screenshots');
@@ -42,8 +49,7 @@ async function lookupSongs() {
   for (const [key, [, env]] of Object.entries(SONG_TITLES)) if (process.env[env]) out[key] = process.env[env];
   const todo = Object.entries(SONG_TITLES).filter(([key]) => !out[key]);
   if (todo.length === 0) return out;
-  const { Client } = require('pg');
-  const client = new Client({
+  const client = localClient({
     connectionString: process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
   });
   await client.connect();
@@ -77,9 +83,6 @@ export async function login(context, email) {
 }
 
 // UX_SCHEME=light|dark (default dark) sets both the media query and the app's stored theme.
-// The pg client the capture scripts need for fixtures (same module resolution as playwright above).
-export const createRequire_pg = () => require('pg');
-
 export const SCHEME = process.env.UX_SCHEME === 'light' ? 'light' : 'dark';
 
 /** UX_ROUTES=01-home,03-song-detail limits capture to those names (prefix match). */

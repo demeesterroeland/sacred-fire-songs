@@ -1,11 +1,12 @@
 # UX v2: Phone Validation Script
 
-**Version:** 1.45 | **Date:** Nov 23, 2026 | **Epic:** 6.1 (#375) | **Branch:** `feat/ux-v2`
+**Version:** 1.46 | **Date:** Dec 6, 2026 | **Epic:** 6.1 (#375) | **Branch:** `feat/ux-v2`
 
 ## Changelog
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
+| 1.46 | Dec 6, 2026 | Chore 10.1.15 (#798): step 6 of #395 says that tapping a version rewrites the address in place (the first version has none), as the app and `variant-slot` do since validation round 2; it said the address stays. |
 | 1.45 | Nov 23, 2026 | Precondition note: the screen reader pass (steps 6 and 7) was validated by the owner (#418). |
 | 1.44 | Nov 9, 2026 | UXA-071: new section Validation round 4; #407, #391, #388 and #395 steps follow it (five Library tabs, tags always links, two category columns, reader tools above the versions). |
 | 1.43 | Nov 8, 2026 | UXA-070: the song details button reads "Show details"; desktop titles wrap. |
@@ -477,7 +478,7 @@ Each gate shows a greyed placeholder, a lock, a title, one sentence saying why, 
 - [ ] 5. Member: with *Simplified* shown, tap **Practice**. **Expected:** the takes listed belong to the shown version. Close, switch back to *Original*: the take count follows.
 - [ ] 5b. Member: start a take (Practice → play), close the drawer, then switch versions. **Expected:** the take stops and the mini player disappears; nothing keeps playing. Tap **Edit** (owner): the form shows the version you were reading.
 - [ ] 5c. Keyboard (tab to the switch): **→ / ←** change the version, **Home / End** jump; only one tab stop in the strip.
-- [ ] 6. Reload the page. **Expected:** the first version (*Original*) is shown again (the choice is not remembered). Open the same song with `?version=<id of Simplified>` added to the address: *Simplified* is shown; an unknown id shows *Original*; tapping the switch changes the version but does not rewrite the address.
+- [ ] 6. With *Simplified* chosen, reload the page. **Expected:** *Simplified* is shown again, because the address holds the version. Open the song from the song list: *Original* is shown (the choice is not remembered). Open the same song with `?version=<id of Simplified>` added to the address: *Simplified* is shown; an unknown id shows *Original*; tapping the switch changes the version and rewrites the address in place: *Original* (the first version) has no `?version=` in it, the others have theirs.
 - [ ] 6b. Member (song owner): with *Simplified* shown tap **Edit**. **Expected:** the form says *Editing version: Simplified* above the fields (nothing for a one-version song). Change a word, tap **Publish Song**. **Expected:** the song opens on *Simplified* (the address ends in `?version=…`), showing your change. Edit *Simplified* in a song whose *Original* has chords but *Simplified* is lyrics only: afterwards the song still shows chords (Chords toggle, transpose, the *Has chords* filter).
 - [ ] 6c. Member: Practice → **Record**, press the red button (or pick an audio file under *Upload*), close the drawer and tap the other version. **Expected:** the version does **not** switch; a message says *Finish or discard your take before switching version.* and the drawer reopens on **Record** with the take (or file and name) still there. Tap **Discard**, close the drawer, tap the other version: it switches at once.
 - [ ] 7. Switch the language to Dutch, Spanish, Italian, Russian, French, Portuguese and Quechua: the control's accessible name (*Song version*, read by a screen reader) is translated; a version without a name reads *Version 2*, etc. in that language.

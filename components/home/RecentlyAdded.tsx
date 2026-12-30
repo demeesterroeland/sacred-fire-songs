@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import SongCard from '@/components/home/SongCard';
 import { getServerT } from '@/lib/i18n/server';
 import type { Song } from '@/lib/songUtils';

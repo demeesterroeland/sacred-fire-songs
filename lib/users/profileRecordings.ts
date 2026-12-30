@@ -19,6 +19,10 @@ export interface ProfileRecording {
   created_at: string;
   /** Signed URL to play the file; null when the file could not be signed (missing file, no access). */
   audio_url: string | null;
+  /** When `audio_url` stops working (epoch ms). */
+  audio_url_expires_at?: number;
+  /** The viewer's own take: it plays without a new access check. */
+  is_owner?: boolean;
 }
 
 const STORAGE_PATH = "/storage/v1/";
@@ -54,5 +58,7 @@ export function toPlayableRecording(rec: ProfileRecording): UserRecording {
     storage_path: rec.storage_path,
     created_at: rec.created_at,
     audioUrl: rec.audio_url ?? undefined,
+    audioUrlExpiresAt: rec.audio_url_expires_at,
+    is_owner: rec.is_owner,
   };
 }

@@ -1,5 +1,5 @@
 /**
- * Reuse the last generated setlist PDF while the playlist is unchanged (#304).
+ * Reuse the last generated playlist PDF while the playlist is unchanged (#304).
  *
  * "Dirty" is decided by a fingerprint of everything that ends up in the PDF:
  * playlist title/description, the ordered songs with their content, key, capo,
@@ -124,7 +124,8 @@ function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => IDBRequ
           db.close();
           resolve(request.result as T);
         };
-        tx.onerror = () => {
+        // A failed request also aborts the transaction; a full disk at commit only aborts it.
+        tx.onabort = () => {
           db.close();
           reject(tx.error);
         };
@@ -142,11 +143,20 @@ export function browserPdfStore(): PdfCacheStore {
   };
 }
 
-/** Forget every cached PDF, e.g. on sign-out so private setlists don't linger on a shared device. */
+/** How long a sign-out waits for the cache: it must not hang on an IndexedDB that never answers. */
+const CLEAR_TIMEOUT_MS = 2_000;
+
+/** Forget every cached PDF, e.g. on sign-out so private playlists don't linger on a shared device. */
 export async function clearPdfCache(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await browserPdfStore().clear();
+    await Promise.race([
+      browserPdfStore().clear(),
+      new Promise<void>((resolve) => (timer = setTimeout(resolve, CLEAR_TIMEOUT_MS))),
+    ]);
   } catch {
     // Nothing cached or IndexedDB blocked.
+  } finally {
+    clearTimeout(timer);
   }
 }

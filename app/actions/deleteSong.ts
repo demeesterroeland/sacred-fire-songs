@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
 import { redirect } from 'next/navigation';
 import { uuid, safeParse } from '@/lib/validation/schemas';
 
@@ -40,6 +41,7 @@ export async function deleteSong(id: string) {
     }
 
     // 3. Revalidate and Redirect
+    invalidateGuestSongs();
     revalidatePath('/');
     redirect('/');
 }

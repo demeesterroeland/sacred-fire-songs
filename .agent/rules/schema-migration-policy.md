@@ -1,13 +1,13 @@
 ---
 trigger: glob
-description: Ensure database schema documentation is kept in sync with migrations.
+description: Ensure the generated database schema reference is regenerated with every migration.
 globs: supabase/migrations/*.sql
 ---
 
-# Update Schema Documentation
+# Regenerate the Schema Reference
 
 Whenever you create, modify, or delete a migration file in `supabase/migrations/`:
 
-1.  You MUST also update `doc/db-schema.sql` to reflect the changes.
-2.  You SHOULD use the `.agent/workflows/update-schema.md` workflow to perform this update if helpful.
-3.  Ensure `doc/db-schema.sql` remains a valid, single-file setup script for fresh installs.
+1.  You MUST regenerate `docs/design/db-schema.sql` with `npm run db:schema` and commit the result.
+2.  NEVER edit `docs/design/db-schema.sql` by hand and never add a changelog fragment, version or date for it. CI regenerates the file and fails on any difference.
+3.  The migrations remain the only way to install or upgrade a database; the file is a reference to read. Use `.agent/workflows/update-schema.md` for the steps.

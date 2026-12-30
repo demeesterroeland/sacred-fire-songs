@@ -61,57 +61,59 @@ export const BottomSheetContent = React.forwardRef<
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay data-sheet-overlay="" className="fixed inset-0 z-50 bg-scrim" />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-sheet border-t border-line bg-surface text-fg shadow-sheet outline-none",
-          "pb-[calc(env(safe-area-inset-bottom,0px)+var(--mini-player-h,0px))]",
-          "sm:inset-0 sm:m-auto sm:h-fit sm:w-full sm:max-w-md sm:rounded-panel sm:border sm:pb-0",
-          !dragging && "motion-safe:transition-transform",
-          className,
-        )}
-        style={dragY ? { ...style, transform: `translateY(${dragY}px)` } : style}
-        {...(description ? {} : { "aria-describedby": undefined })}
-        onOpenAutoFocus={(e) => {
-          const active = document.activeElement;
-          opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
-          onOpenAutoFocus?.(e);
-        }}
-        onCloseAutoFocus={(e) => {
-          onCloseAutoFocus?.(e);
-          if (e.defaultPrevented) return;
-          // Radix only refocuses its own trigger; give focus back to whatever opened a controlled sheet.
-          const target = opener.current;
-          opener.current = null;
-          if (target?.isConnected) {
-            e.preventDefault();
-            target.focus({ preventScroll: true });
-          }
-        }}
-        {...props}
-      >
-        {/* 32 px drag handle (phones): swipe down to close. */}
-        <div
-          data-sheet-handle
-          className="flex h-8 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
+      {/* The sheet is a child of its backdrop, so no order in <body> can put it underneath (#844, see dialog.tsx). */}
+      <DialogPrimitive.Overlay data-sheet-overlay="" className="fixed inset-0 z-50 bg-scrim">
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            "fixed inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-sheet border-t border-line bg-surface text-fg shadow-sheet outline-none",
+            "pb-[calc(env(safe-area-inset-bottom,0px)+var(--mini-player-h,0px))]",
+            "sm:inset-0 sm:m-auto sm:h-fit sm:w-full sm:max-w-md sm:rounded-panel sm:border sm:pb-0",
+            !dragging && "motion-safe:transition-transform",
+            className,
+          )}
+          style={dragY ? { ...style, transform: `translateY(${dragY}px)` } : style}
+          {...(description ? {} : { "aria-describedby": undefined })}
+          onOpenAutoFocus={(e) => {
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+            onOpenAutoFocus?.(e);
+          }}
+          onCloseAutoFocus={(e) => {
+            onCloseAutoFocus?.(e);
+            if (e.defaultPrevented) return;
+            // Radix only refocuses its own trigger; give focus back to whatever opened a controlled sheet.
+            const target = opener.current;
+            opener.current = null;
+            if (target?.isConnected) {
+              e.preventDefault();
+              target.focus({ preventScroll: true });
+            }
+          }}
+          {...props}
         >
-          <div aria-hidden="true" className="h-1 w-10 rounded-pill bg-line" />
-        </div>
-        <DialogPrimitive.Close ref={closeRef} tabIndex={-1} aria-hidden="true" className="sr-only" />
-        <div className={cn("px-4 pb-2 pt-1 sm:pt-3", hideTitle && "sr-only")}>
-          <DialogPrimitive.Title className="text-row font-semibold text-fg">{title}</DialogPrimitive.Title>
-          {description ? (
-            <DialogPrimitive.Description className="mt-1 text-meta text-fg-muted">{description}</DialogPrimitive.Description>
-          ) : null}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-      </DialogPrimitive.Content>
+          {/* 32 px drag handle (phones): swipe down to close. */}
+          <div
+            data-sheet-handle
+            className="flex h-8 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={endDrag}
+            onLostPointerCapture={endDrag}
+          >
+            <div aria-hidden="true" className="h-1 w-10 rounded-pill bg-line" />
+          </div>
+          <DialogPrimitive.Close ref={closeRef} tabIndex={-1} aria-hidden="true" className="sr-only" />
+          <div className={cn("px-4 pb-2 pt-1 sm:pt-3", hideTitle && "sr-only")}>
+            <DialogPrimitive.Title className="text-row font-semibold text-fg">{title}</DialogPrimitive.Title>
+            {description ? (
+              <DialogPrimitive.Description className="mt-1 text-meta text-fg-muted">{description}</DialogPrimitive.Description>
+            ) : null}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Overlay>
     </DialogPrimitive.Portal>
   );
 });

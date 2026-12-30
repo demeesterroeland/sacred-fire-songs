@@ -3,7 +3,7 @@ import type { AdminUserSummary, UserRole } from './types';
 /** A user counts as "active" when last seen within this many days. */
 export const ACTIVE_WINDOW_DAYS = 30;
 
-export type ActivityStatus = 'active' | 'inactive' | 'never';
+export type ActivityStatus = 'active' | 'inactive' | 'never' | 'invited';
 
 export type AdminRoleFilter = 'all' | 'admin' | 'gatekeeper' | 'musician' | 'member';
 
@@ -58,8 +58,12 @@ export function isMusicianRole(role: UserRole | null | undefined): boolean {
   return role === 'musician' || role === 'expert';
 }
 
-export function getActivityStatus(lastSeenAt: string | null, now: Date = new Date()): ActivityStatus {
-  if (!lastSeenAt) return 'never';
+export function getActivityStatus(
+  lastSeenAt: string | null,
+  now: Date = new Date(),
+  invitedAt: string | null = null,
+): ActivityStatus {
+  if (!lastSeenAt) return invitedAt ? 'invited' : 'never';
   const seen = new Date(lastSeenAt).getTime();
   if (Number.isNaN(seen)) return 'never';
   const windowMs = ACTIVE_WINDOW_DAYS * 24 * 60 * 60 * 1000;

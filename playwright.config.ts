@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { LOCAL_DATABASE_URL, isLocalUrl } from './scripts/db/lib/localDatabase.mjs';
 
 // Load environment variables from .env.test if it exists
 try {
@@ -26,14 +27,14 @@ try {
 // Specs that seed data directly (pg) need DATABASE_URL. Against a local
 // Supabase stack it is always the CLI default, so derive it.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
-if (!process.env.DATABASE_URL && /127\.0\.0\.1|localhost/.test(supabaseUrl)) {
-  process.env.DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+if (!process.env.DATABASE_URL && isLocalUrl(supabaseUrl)) {
+  process.env.DATABASE_URL = LOCAL_DATABASE_URL;
 }
 
 /**
  * Playwright configuration for Sacred Fire Songs E2E tests.
  *
- * Phase 0 foundation (see docs/testing/e2e-test-overview.md).
+ * How to run them: TESTING.md.
  *
  * Prerequisites to actually run these tests:
  *   1. A local Supabase stack is running and seeded:  npx supabase start
@@ -41,7 +42,7 @@ if (!process.env.DATABASE_URL && /127\.0\.0\.1|localhost/.test(supabaseUrl)) {
  *        NEXT_PUBLIC_SUPABASE_URL
  *        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
  *        NEXT_PUBLIC_DEV_TEST_PASSWORD   (the seeded dev password)
- *        E2E_PASSWORD_<ROLE>             (optional per-role override, see e2e/fixtures/roles.ts)
+ *        E2E_PASSWORD_<ROLE>             (optional per-role override, see testing/e2e/fixtures/roles.ts)
  *
  * The webServer below builds and starts the app against that stack. We test a
  * production build (next build && next start) rather than `next dev`, so timing
@@ -52,17 +53,18 @@ const PORT = process.env.PORT ?? '3000';
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
-  testDir: './e2e',
-  globalSetup: './e2e/global-setup.ts',
-  globalTeardown: './e2e/global-teardown.ts',
+  testDir: './testing/e2e',
+  outputDir: 'reports/playwright/artifacts',
+  // Also returns the clean-up after the run. Not `globalTeardown` here: that runs after a refused setup too (#877).
+  globalSetup: './testing/e2e/global-setup.ts',
   // Per-file parallelism; auth setup runs first via project dependency.
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI
-    ? [['html', { open: 'never' }], ['github']]
-    : [['html', { open: 'never' }], ['list']],
+    ? [['html', { open: 'never', outputFolder: 'reports/playwright/html' }], ['github']]
+    : [['html', { open: 'never', outputFolder: 'reports/playwright/html' }], ['list']],
 
   use: {
     baseURL,
@@ -75,7 +77,7 @@ export default defineConfig({
   },
 
   projects: [
-    // 1. Authenticate once per role and persist storageState to e2e/.auth/*.json
+    // 1. Authenticate once per role and persist storageState to testing/e2e/.auth/*.json
     { 
       name: 'setup', 
       testMatch: /auth\.setup\.ts/,
@@ -141,5 +143,7 @@ export default defineConfig({
     url: `${baseURL}/favicon.svg`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Specs write fixture songs straight into the database, which the guest song list cache cannot see (#962).
+    env: { ...(process.env as Record<string, string>), GUEST_SONGS_CACHE: 'off' },
   },
 });

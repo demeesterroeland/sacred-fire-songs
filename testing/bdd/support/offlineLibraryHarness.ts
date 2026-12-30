@@ -3,8 +3,8 @@
  *
  * fake-indexeddb runs IndexedDB in Node, so the local library store can be
  * tested without a browser. Every scenario gets a brand-new factory, hence an
- * empty database. Shared by the Cucumber hook below and by Vitest
- * (testing/unit/tests/offlineLibraryHarness.test.ts).
+ * empty database. Shared by the Cucumber hook of testing/bdd/steps/offline/offline-library.steps.ts and by Vitest
+ * (testing/unit/tests/lib/offline/offlineLibraryHarness.test.ts).
  */
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
