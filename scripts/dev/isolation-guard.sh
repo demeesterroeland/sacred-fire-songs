@@ -29,6 +29,12 @@ if [[ -z "$PATTERN" ]]; then
   exit 2
 fi
 
+# grep exits 1 for "no match" and 2 for a pattern it cannot read.
+grep -qE -- "$PATTERN" /dev/null 2>/dev/null || [[ $? -eq 1 ]] || {
+  echo "isolation-guard: denylist is not a valid extended regex. Refusing to continue." >&2
+  exit 2
+}
+
 report() {
   # $1 = label, stdin = text to scan. Prints matches with the matched text masked.
   local label="$1" hits
@@ -59,28 +65,88 @@ case "${1:-}" in
     # end up in this public repo:
     #  - Write/Edit/MultiEdit: the NEW text, and only for files inside the repo
     #    (removing a forbidden term must stay possible; other repos are not ours)
-    #  - Bash: only outward actions (commit, PR, issue, release, API) - files
-    #    written through the shell are caught by pre-commit and CI.
-    text="$(REPO_ROOT="$(git rev-parse --show-toplevel)" python3 -I -c '
+    #  - Bash/PowerShell: only outward actions (commit, PR, issue, release, API)
+    #    and the text files they name - files written through the shell are
+    #    caught by pre-commit and CI.
+    #  - MCP tools (the settings matcher picks the GitHub and T3 Code ones): all
+    #    text in the call, except for read-only tools.
+    # Any failure must exit 2: every other code lets the tool call through.
+    # -X utf8: Windows would otherwise fail on characters outside its code page.
+    if ! text="$(REPO_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}" python3 -X utf8 -I -c '
 import json, os, re, sys
 call = json.load(sys.stdin)
 tool, d = call.get("tool_name", ""), call.get("tool_input", {})
-root = os.path.realpath(os.environ["REPO_ROOT"]) + os.sep
+root = os.path.realpath(os.environ["REPO_ROOT"])
+def in_project(path):
+    # This project, or another checkout of it (worktree, clone): it has this script.
+    while path != os.path.dirname(path):
+        path = os.path.dirname(path)
+        if path == root or os.path.exists(os.path.join(path, "scripts", "dev", "isolation-guard.sh")):
+            return True
+    return False
 if tool in ("Write", "Edit", "MultiEdit"):
-    path = os.path.realpath(d.get("file_path", ""))
-    if not path.startswith(root):
+    if not in_project(os.path.realpath(d.get("file_path", ""))):
         sys.exit(0)
     parts = [d.get("content", ""), d.get("new_string", "")]
     parts += [e.get("new_string", "") for e in d.get("edits", []) or []]
     print("\n".join(p for p in parts if p))
-elif tool == "Bash":
+elif tool in ("Bash", "PowerShell"):
     cmd = d.get("command", "")
-    if re.search(r"\bgit\s+(commit|tag|push)\b|\bgh\s+(pr|issue|release|api|repo|secret|variable)\b", cmd):
+    # Options between the program and its subcommand; stops at a separator outside quotes.
+    options = r"""(?:\.exe)?["\x27]?\s(?:"[^"]*"|\x27[^\x27]*\x27|[\\`]\r?\n|[^;&|\n"\x27])*?"""
+    outward = [
+        r"\bgit" + options + r"\b(?:commit|tag|push)\b",
+        r"\bgh" + options + r"\b(?:pr|issue|release|api|repo|secret|variable|gist|label|project)\b",
+        r"\bapi\.github\.com\b",
+    ]
+    if any(re.search(p, cmd, re.I) for p in outward):
         print(cmd)
-')"
-    if ! printf '%s\n' "$text" | report "Claude tool input" 2>/tmp/isolation-guard.msg; then
-      # exit 2 makes Claude Code block the tool call and show stderr to the model
-      cat /tmp/isolation-guard.msg >&2
+        # Text that gh or git reads from a file: one "\\x1f<path>" line per file,
+        # opened by bash because Windows Python cannot read Git Bash paths.
+        # Heredocs and here-strings are text, not options: drop them first.
+        bare = re.sub(r"""(<<-?\s*["\x27]?(\w+)["\x27]?[^\n]*)\n.*?^\s*\2\b""", r"\1", cmd, flags=re.S | re.M)
+        bare = re.sub(r"""@(["\x27])\r?\n.*?\n\1@""", "", bare, flags=re.S)
+        value = r"""((?:"[^"]*"|\x27[^\x27]*\x27|\\[ ]|[^\s;&|"\x27)])+)"""
+        sources = [
+            r"(?:^|\s)(?:--body-file|--notes-file|--input|--file|--field|-[a-z]*F)[=\s]*" + value,
+            r"\$\(\s*(?:cat\s+|<\s*)(?!<)" + value,
+            r"(?i:\bGet-Content)\s+(?:-(?:Raw|Path|LiteralPath)\s+)*" + value,
+        ]
+        for match in (m for source in sources for m in re.finditer(source, bare)):
+            before = re.split(r"[;&|\n(]", bare[: match.start()])[-1]
+            if re.match(r"\s*(?:git\s+grep|[gm]?awk|[ef]?grep|rg|tail|ls)\b", before):
+                continue  # their -F has another meaning
+            path = re.sub(r"""["\x27]""", "", match.group(1)).replace("\\ ", " ")
+            field = re.match(r"[\w\[\].-]+=(@?)", path)
+            if field and not field.group(1):
+                continue  # gh api -F key=value: the text is in the command
+            path = path[field.end():] if field else path
+            written_here = "<<" in bare and (path == "-" or re.search(r">\s*[\"\x27]?" + re.escape(path), bare))
+            if not written_here:
+                print("\x1f" + re.sub(r"^~(?=/)", lambda _: os.environ.get("HOME", "~"), path))
+elif tool.startswith("mcp__") and not re.match(r"(get|list|search)_", tool.split("__")[-1]):
+    def strings(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, (list, dict)):
+            for item in value.values() if isinstance(value, dict) else value:
+                yield from strings(item)
+    print("\n".join(strings(d)))
+')"; then
+      echo "isolation-guard: could not read the tool call; is python3 a working Python? Refusing to continue." >&2
+      exit 2
+    fi
+    while IFS= read -r line; do
+      [[ "$line" == $'\x1f'* ]] || continue
+      file="${line#$'\x1f'}"; file="${file%$'\r'}"
+      if [[ ! -f "$file" || ! -r "$file" ]]; then
+        echo "isolation-guard: cannot read the text file this command publishes. Write the file first, then pass its full path (no variables, no pipe)." >&2
+        exit 2
+      fi
+      text+=$'\n'"$(tr -d '\0' < "$file")"
+    done <<< "$text"
+    # exit 2 makes Claude Code block the tool call and show stderr to the model
+    if ! printf '%s\n' "$text" | report "Claude tool input"; then
       echo "Blocked by isolation-guard: this repo is public; put deployment details in the private infra repo." >&2
       exit 2
     fi ;;

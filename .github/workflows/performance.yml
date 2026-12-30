@@ -76,7 +76,7 @@ jobs:
           TEST_SCRIPT="${{ github.event.inputs.test_script || 'testing/performance/tests/scripts/load-test.js' }}"
           TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 
-          mkdir -p testing/performance/results
+          mkdir -p reports/performance
 
           echo "──────────────────────────────────────────────"
           echo "Target URL  : $BASE_URL"
@@ -85,7 +85,7 @@ jobs:
 
           k6 run \
             --env BASE_URL="$BASE_URL" \
-            --out json="testing/performance/results/perf-results_${TIMESTAMP}.json" \
+            --out json="reports/performance/perf-results_${TIMESTAMP}.json" \
             --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" \
             "$TEST_SCRIPT"
 
@@ -95,5 +95,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: perf-results-${{ github.run_id }}
-          path: testing/performance/results/
+          path: reports/performance/
           retention-days: 14

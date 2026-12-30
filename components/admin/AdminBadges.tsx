@@ -1,4 +1,4 @@
-import { Shield, UserCheck, Guitar } from 'lucide-react';
+import { Shield, UserCheck, Guitar, Ban, Trash2 } from 'lucide-react';
 import type { UserRole } from '@/lib/admin/types';
 import { type ActivityStatus } from '@/lib/admin/userOverview';
 import { useLocale } from '@/context/LocaleContext';
@@ -46,9 +46,11 @@ export function RoleBadge({ role, size = 'sm' }: { role: UserRole; size?: 'sm' |
 }
 
 const STATUS_STYLES: Record<ActivityStatus, { dot: string; text: string }> = {
-  active: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
-  inactive: { dot: 'bg-gray-400', text: 'text-gray-500 dark:text-gray-400' },
-  never: { dot: 'bg-gray-300 dark:bg-gray-600', text: 'text-gray-400 dark:text-gray-500' },
+  // Greys only; the label always says the status (colour never carries it alone).
+  active: { dot: 'bg-fg', text: 'text-fg' },
+  inactive: { dot: 'bg-fg-subtle', text: 'text-fg-muted' },
+  never: { dot: 'border border-fg-subtle', text: 'text-fg-subtle' },
+  invited: { dot: 'border border-fg-muted', text: 'text-fg-muted' },
 };
 
 export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
@@ -56,8 +58,38 @@ export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
   const style = STATUS_STYLES[status];
   return (
     <span className={`inline-flex items-center gap-1.5 text-caption font-semibold ${style.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
+      <span className={`size-1.5 rounded-pill ${style.dot}`} aria-hidden="true" />
       {t(`admin.status.${status}`)}
+    </span>
+  );
+}
+
+/** Shown instead of "Suspended" while an account waits to be deleted (Story 3.6.14). */
+export function DeletionBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  const { t } = useLocale();
+  return (
+    <span
+      data-testid="admin-deletion-badge"
+      className={`inline-flex items-center gap-1 rounded-control border border-line-strong bg-surface-2 text-xs font-bold text-fg ${
+        size === 'md' ? 'px-3 py-1' : 'px-2.5 py-0.5'
+      }`}
+    >
+      <Trash2 className="w-3 h-3" aria-hidden="true" /> {t('deletion.badge')}
+    </span>
+  );
+}
+
+/** Shown next to the role for a suspended account (Story 3.6.3). Icon and text, never colour alone. */
+export function SuspendedBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
+  const { t } = useLocale();
+  return (
+    <span
+      data-testid="admin-suspended-badge"
+      className={`inline-flex items-center gap-1 rounded-control border border-line-strong bg-surface-2 text-xs font-bold text-fg ${
+        size === 'md' ? 'px-3 py-1' : 'px-2.5 py-0.5'
+      }`}
+    >
+      <Ban className="w-3 h-3" aria-hidden="true" /> {t('admin.suspend.badge')}
     </span>
   );
 }

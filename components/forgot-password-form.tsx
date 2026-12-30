@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/ui/app-link";
 import { useState } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import { errorMessage } from "@/lib/errors/errorCode";
@@ -83,7 +83,7 @@ export function ForgotPasswordForm({
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p className="text-meta text-danger">{error}</p>}
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? t('auth.forgotPassword.submitting') : t('auth.forgotPassword.submit')}
                 </Button>

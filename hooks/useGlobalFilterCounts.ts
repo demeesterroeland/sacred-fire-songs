@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchFavoritesSetlistId } from '@/lib/playlists/favorites';
+import { fetchFavoritesPlaylistId } from '@/lib/playlists/favorites';
 
 interface GlobalFilterCounts {
   chordsCount: number | undefined;
@@ -38,13 +38,13 @@ async function fetchMySongsCount(supabase: SupabaseClient, userId: string): Prom
 }
 
 async function fetchFavoritesCount(supabase: SupabaseClient, userId: string): Promise<number | undefined> {
-  const setlistId = await fetchFavoritesSetlistId(supabase, userId);
-  if (!setlistId) return undefined;
+  const playlistId = await fetchFavoritesPlaylistId(supabase, userId);
+  if (!playlistId) return undefined;
 
   const { count } = await supabase
-    .from('setlist_items')
+    .from('playlist_items')
     .select('id', { count: 'exact', head: true })
-    .eq('setlist_id', setlistId);
+    .eq('playlist_id', playlistId);
   return count ?? undefined;
 }
 
@@ -65,6 +65,14 @@ export function useGlobalFilterCounts(userId?: string): GlobalFilterCounts {
   const { data } = useQuery({
     queryKey: SONG_KEYS.globalFilterCounts(userId),
     queryFn: async (): Promise<GlobalFilterCounts> => {
+      // #962: a guest's counts are those of the public songs, the same for everyone: from the server cache.
+      if (!userId) {
+        const response = await fetch('/api/songs/public/counts');
+        if (!response.ok) throw new Error(`Song counts unavailable (${response.status})`);
+        const counts = (await response.json()) as { chords: number; melody: number };
+        return { chordsCount: counts.chords, melodyCount: counts.melody, mineCount: undefined, favoritesCount: undefined };
+      }
+
       const supabase = createClient();
 
       // Chords and melody counts don't require auth — run always

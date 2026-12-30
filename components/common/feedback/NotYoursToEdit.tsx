@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
 

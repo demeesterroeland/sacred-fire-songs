@@ -4,12 +4,14 @@
  * Fetches all user-story issues from GitHub and updates the MD status markers.
  * Run manually via /sync-stories command.
  *
- * Rules:
- *   - Issue CLOSED → mark story [Implemented] in MD (if not already)
- *   - Issue OPEN   → leave MD as-is (don't downgrade)
+ * Rules (see lib/syncStoriesFromGh.mjs):
+ *   - Issue CLOSED as completed → mark story [Implemented] in MD, unless the MD already records
+ *     a final status or the story line tracks other issues
+ *   - Issue OPEN or closed as not planned → leave MD as-is (never downgrade)
  */
 import { spawnSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
+import { applyClosedIssues } from './lib/syncStoriesFromGh.mjs';
 
 const EPIC_FILE = 'docs/logbook/epic&user stories.md';
 
@@ -18,8 +20,8 @@ const result = spawnSync('gh', [
   'issue', 'list',
   '--label', 'user-story',
   '--state', 'all',
-  '--json', 'number,title,state',
-  '--limit', '200',
+  '--json', 'number,title,state,stateReason',
+  '--limit', '1000',
 ], { encoding: 'utf8' });
 
 if (result.status !== 0) {
@@ -29,40 +31,16 @@ if (result.status !== 0) {
 
 const issues = JSON.parse(result.stdout);
 
-// ── 2. Read the MD file ───────────────────────────────────────────────────────
-let content = readFileSync(EPIC_FILE, 'utf8');
-let changes = 0;
-
-// ── 3. Apply updates ──────────────────────────────────────────────────────────
-for (const issue of issues) {
-  // Extract story ID from title like "[Story 1.1.1] ..."
-  const m = issue.title.match(/\[Story ([\d.]+(?:-bis)?)\]/i);
-  if (!m) continue;
-  const id = m[1];
-
-  if (issue.state !== 'CLOSED') continue; // Only promote to Implemented, never downgrade
-
-  // Pattern: **Story 1.1.1:** or **Story 1.1.1: [Something]**
-  const storyRe = new RegExp(
-    `(\\*\\*Story ${id.replace(/\./g, '\\.').replace(/-/g, '\\-')}:?)\\s*(?:\\[[^\\]]*\\])?\\s*(\\*\\*)`,
-    'g'
-  );
-
-  const updated = content.replace(storyRe, (_, prefix, suffix) => {
-    return `${prefix} [Implemented]${suffix}`;
-  });
-
-  if (updated !== content) {
-    content = updated;
-    changes++;
-    console.log(`[sync-stories] ✓ Marked Story ${id} as [Implemented] (issue #${issue.number} is closed)`);
-  }
+// ── 2. Apply updates ──────────────────────────────────────────────────────────
+const { content, changes } = applyClosedIssues(readFileSync(EPIC_FILE, 'utf8'), issues);
+for (const { id, number } of changes) {
+  console.log(`[sync-stories] ✓ Marked Story ${id} as [Implemented] (issue #${number} is closed)`);
 }
 
-// ── 4. Write back if changed ──────────────────────────────────────────────────
-if (changes > 0) {
+// ── 3. Write back if changed ──────────────────────────────────────────────────
+if (changes.length > 0) {
   writeFileSync(EPIC_FILE, content, 'utf8');
-  console.log(`[sync-stories] Updated ${changes} story status(es) in ${EPIC_FILE}`);
+  console.log(`[sync-stories] Updated ${changes.length} story status(es) in ${EPIC_FILE}`);
 } else {
   console.log('[sync-stories] No changes needed — MD is already in sync with GitHub.');
 }

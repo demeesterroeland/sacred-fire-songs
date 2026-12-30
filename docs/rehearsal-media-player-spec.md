@@ -21,7 +21,7 @@ Due to cross-origin security constraints on embedded iframes, the platforms have
 
 ## 2. Exhaustive E2E Test Permutations
 
-To ensure total code correctness, our automated test suite in `engine/e2e/tests/media-player.spec.ts` covers the following 18 test scenarios:
+To ensure total code correctness, our automated test suite in `testing/e2e/tests/recording/media-player.spec.ts` covers the following 18 test scenarios:
 
 ### Category 1: Playback Retention on Tab Change (6 Scenarios)
 1. **Play YT, switch to SC:** YT is started. User switches to SoundCloud tab. YT audio keeps playing.
@@ -88,7 +88,7 @@ useEffect(() => {
 
 ## 4. E2E Test Execution Summary
 
-All **18 permutations** are fully implemented in `engine/e2e/tests/media-player.spec.ts` and **pass** in Playwright Chromium headed mode (21 tests total: 3 auth setup + 18 media).
+All **18 permutations** are fully implemented in `testing/e2e/tests/recording/media-player.spec.ts` and **pass** in Playwright Chromium headed mode (21 tests total: 3 auth setup + 18 media).
 
 ### Category 1: Tab Switching Persistence (6/6 ✅)
 

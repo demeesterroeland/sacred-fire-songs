@@ -4,16 +4,25 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { AppLink as Link } from "@/components/ui/app-link";
+import { useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { Mail, Lock, Sparkles, Flame, ArrowRight } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { authNoticeKey } from "@/lib/auth/notice";
 import { errorMessage } from "@/lib/errors/errorCode";
 import { safeNextPath } from '@/lib/auth/safeNext';
+import { continueHref } from '@/lib/auth/registration';
+import { hardNavigate } from "@/lib/auth/hardNavigate";
 import { authPageHref } from '@/lib/auth/authBack';
+import {
+  DEFAULT_LOGIN_MODE,
+  readLoginModeCookie,
+  serializeLoginModeCookie,
+  type LoginMode,
+} from '@/lib/auth/loginMode';
 import {
   AuthCard,
   AuthHeader,
@@ -25,26 +34,32 @@ import {
   authLinkClass,
 } from '@/components/auth/AuthShell';
 
-export function LoginForm(props: React.ComponentPropsWithoutRef<"div">) {
+export interface LoginFormProps extends React.ComponentPropsWithoutRef<"div"> {
+  initialMode?: LoginMode;
+}
+
+export function LoginForm({ initialMode, ...props }: LoginFormProps) {
   return (
     <Suspense>
-      <LoginFormContent {...props} />
+      <LoginFormContent initialMode={initialMode} {...props} />
     </Suspense>
   );
 }
 
 function LoginFormContent({
   className,
+  initialMode,
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: LoginFormProps) {
   const { t } = useLocale();
-  const [mode, setMode] = useState<'magic-link' | 'password'>('magic-link');
+  const [mode, setMode] = useState<LoginMode>(() =>
+    initialMode ?? (typeof document !== 'undefined' ? readLoginModeCookie(document.cookie) : DEFAULT_LOGIN_MODE),
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
   // A code from the redirect (never text from the address): known codes give a sentence, others the default one.
@@ -87,7 +102,10 @@ function LoginFormContent({
       if (error) throw error;
 
       window.dispatchEvent(new Event("auth-role-change"));
-      router.push(safeNextPath(next));
+      // #845: a member without a name is asked for it on the way to `next`.
+      // #967: a full page load, not `router.push`: a script a guest page loaded (the optional analytics tag) must not
+      // outlive the sign-in and keep counting a member's pages.
+      hardNavigate(continueHref(safeNextPath(next)));
     } catch (error: unknown) {
       setError(errorMessage(error, t, 'common.errorOccurred'));
     } finally {
@@ -136,21 +154,22 @@ function LoginFormContent({
               <div className={authIconClass}>
                 <Lock className="size-5" />
               </div>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
-                required
                 placeholder={t('field.password.placeholder')}
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={cn(authInputClass, 'pr-24')}
+                className={authInputClass}
+                endAdornment={
+                  <Link
+                    href={authPageHref('forgot-password', { next, email })}
+                    className="flex min-h-tap items-center border-l border-line pl-4 pr-3.5 text-caption font-medium text-fg-muted hover:text-accent"
+                  >
+                    {t('auth.login.forgotShort')}
+                  </Link>
+                }
               />
-              <Link
-                href={authPageHref('forgot-password', { next, email })}
-                className="absolute right-0 top-1/2 flex min-h-tap -translate-y-1/2 items-center border-l border-line pl-4 pr-4 text-caption font-medium text-fg-muted hover:text-accent"
-              >
-                {t('auth.login.forgotShort')}
-              </Link>
             </div>
           </div>
         )}
@@ -177,7 +196,11 @@ function LoginFormContent({
         <Button
           type="button"
           variant="outline"
-          onClick={() => setMode(mode === 'magic-link' ? 'password' : 'magic-link')}
+          onClick={() => {
+            const nextMode: LoginMode = mode === 'magic-link' ? 'password' : 'magic-link';
+            setMode(nextMode);
+            document.cookie = serializeLoginModeCookie(nextMode);
+          }}
           className="w-full"
         >
           {mode === 'magic-link' ? (

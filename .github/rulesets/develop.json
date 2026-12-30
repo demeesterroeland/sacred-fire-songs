@@ -57,6 +57,10 @@
             "integration_id": 15368
           },
           {
+            "context": "db",
+            "integration_id": 15368
+          },
+          {
             "context": "build",
             "integration_id": 15368
           },

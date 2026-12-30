@@ -19,6 +19,11 @@ const BADGES: Record<UserRole, RoleBadgeSpec> = {
   member: { role: 'member', icon: 'UserCheck', labelKey: 'admin.role.member' },
 };
 
+/** True for a known role value (used to label roles stored as plain text, e.g. in the admin audit log). */
+export function isUserRole(raw: unknown): raw is UserRole {
+  return typeof raw === 'string' && Object.prototype.hasOwnProperty.call(BADGES, raw);
+}
+
 /**
  * A profile role from public_profiles. The view returns NULL for a guest, and an
  * unexpected value must never show a privileged badge, so both become "member".

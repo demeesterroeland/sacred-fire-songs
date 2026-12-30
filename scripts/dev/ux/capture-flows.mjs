@@ -170,7 +170,7 @@ async function memberRecording(page, role) {
   for (const [name, item] of [
     ['67-recording-share-modal', 'Share'],
     ['68-recording-publish-modal', /Make public|Make Public|Publish/],
-    ['69-recording-attribution-modal', 'Singer Attribution'],
+    ['69-recording-attribution-modal', 'Who is singing?'],
     ['70-recording-rename', 'Edit recording name'],
     ['71-recording-delete-confirm', 'Delete recording'],
   ]) {

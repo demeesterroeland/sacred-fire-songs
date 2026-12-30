@@ -1,5 +1,178 @@
 # Changelog
 
+## [1.12.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.11.1...v1.12.0) (2026-12-25)
+
+
+### ✨ New features
+
+* **analytics:** optional analytics script tag, off unless configured ([#969](https://github.com/demeesterroeland/sacred-fire-songs/issues/969)) ([30a854b](https://github.com/demeesterroeland/sacred-fire-songs/commit/30a854b49c072748d3fa2896f38367706f099233))
+
+
+### 🐛 Bug fixes
+
+* **auth:** show the own song list right after signing in ([#968](https://github.com/demeesterroeland/sacred-fire-songs/issues/968)) ([f30ccf3](https://github.com/demeesterroeland/sacred-fire-songs/commit/f30ccf3d07cbd9c22511a9522093b92791e13a77))
+* **songs:** browser tests read the guest song list without the cache ([#962](https://github.com/demeesterroeland/sacred-fire-songs/issues/962)) ([#972](https://github.com/demeesterroeland/sacred-fire-songs/issues/972)) ([e8a9d15](https://github.com/demeesterroeland/sacred-fire-songs/commit/e8a9d1538eae3f81b05c729ee48a0f23c1306a18))
+
+
+### ⚡ Performance
+
+* **songs:** cache the public song list and counts for guests ([#965](https://github.com/demeesterroeland/sacred-fire-songs/issues/965)) ([070600e](https://github.com/demeesterroeland/sacred-fire-songs/commit/070600e9ab18a23907c628e648c3e0022fc9b1f6))
+
+
+### 📖 Documentation
+
+* **readme:** describe the current self-hosted deployment ([#958](https://github.com/demeesterroeland/sacred-fire-songs/issues/958)) ([97264a0](https://github.com/demeesterroeland/sacred-fire-songs/commit/97264a0a66cc92ab1c7b4a3fd020da762fa9b134))
+
+## [1.11.1](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.11.0...v1.11.1) (2026-12-15)
+
+
+### 🐛 Bug fixes
+
+* **mcp:** review polish for Epic 8.1 (refusal code, atomic reorder, admin audit, version redirects) ([#939](https://github.com/demeesterroeland/sacred-fire-songs/issues/939)) ([79dfb11](https://github.com/demeesterroeland/sacred-fire-songs/commit/79dfb1184fd8d04ae55eddb88349e72f248e61fd))
+* **recording:** log the files the clean-up removed on one line ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#928](https://github.com/demeesterroeland/sacred-fire-songs/issues/928)) ([d1e178e](https://github.com/demeesterroeland/sacred-fire-songs/commit/d1e178e8a6fa21921af519c0e16096d9e7b8803b))
+* stop link prefetching and show a message instead of a blank screen ([#950](https://github.com/demeesterroeland/sacred-fire-songs/issues/950)) ([#951](https://github.com/demeesterroeland/sacred-fire-songs/issues/951)) ([9832a29](https://github.com/demeesterroeland/sacred-fire-songs/commit/9832a29923dc39ecfe1557e6a70afa5e6ec86f55))
+
+
+### 📖 Documentation
+
+* **logbook:** session for the Epic 12.1 orchestration ([#943](https://github.com/demeesterroeland/sacred-fire-songs/issues/943)) ([0c4c1c4](https://github.com/demeesterroeland/sacred-fire-songs/commit/0c4c1c4f11829690020f05481503ad7b10d98407))
+
+## [1.11.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.10.0...v1.11.0) (2026-12-09)
+
+
+### ✨ New features
+
+* **admin:** delete a user account, by an admin or by the member ([#912](https://github.com/demeesterroeland/sacred-fire-songs/issues/912)) ([#917](https://github.com/demeesterroeland/sacred-fire-songs/issues/917)) ([6b10f2f](https://github.com/demeesterroeland/sacred-fire-songs/commit/6b10f2fd4ebb08c94ff9ae61d782e701ff7ee240))
+* **mcp:** /api/mcp endpoint for AI clients ([#710](https://github.com/demeesterroeland/sacred-fire-songs/issues/710)) ([#914](https://github.com/demeesterroeland/sacred-fire-songs/issues/914)) ([1465a30](https://github.com/demeesterroeland/sacred-fire-songs/commit/1465a30bf4b4934c9821d1450cc511d5a8c63244))
+* **mcp:** admin view of access tokens and a global MCP switch ([#915](https://github.com/demeesterroeland/sacred-fire-songs/issues/915)) ([#921](https://github.com/demeesterroeland/sacred-fire-songs/issues/921)) ([e4521bc](https://github.com/demeesterroeland/sacred-fire-songs/commit/e4521bca04e2f4b441eb8efd4f14109195f79fb7))
+* **mcp:** lyrics and chords of a song version, with transpose and capo ([#712](https://github.com/demeesterroeland/sacred-fire-songs/issues/712)) ([#919](https://github.com/demeesterroeland/sacred-fire-songs/issues/919)) ([4740b30](https://github.com/demeesterroeland/sacred-fire-songs/commit/4740b300a45589f6b68f91b46bba96907946c720))
+* **mcp:** playlist and favourite tools, token session limits ([#713](https://github.com/demeesterroeland/sacred-fire-songs/issues/713)) ([#923](https://github.com/demeesterroeland/sacred-fire-songs/issues/923)) ([f826cb4](https://github.com/demeesterroeland/sacred-fire-songs/commit/f826cb4c32a310c463f2acbe28f11eb54c8e77b4))
+* **mcp:** search and browse tools, song resource and plan_playlist prompt ([#711](https://github.com/demeesterroeland/sacred-fire-songs/issues/711)) ([#918](https://github.com/demeesterroeland/sacred-fire-songs/issues/918)) ([9ce595b](https://github.com/demeesterroeland/sacred-fire-songs/commit/9ce595b396c92b099d1ea780427d504af411398b))
+* **recording:** clean up audio files that no recording uses ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#924](https://github.com/demeesterroeland/sacred-fire-songs/issues/924)) ([8316238](https://github.com/demeesterroeland/sacred-fire-songs/commit/831623824b6e55c9dff531514e9dca876f41bdd0))
+
+
+### 🐛 Bug fixes
+
+* **recording:** keep the file of a recording with its owner ([#753](https://github.com/demeesterroeland/sacred-fire-songs/issues/753)) ([#920](https://github.com/demeesterroeland/sacred-fire-songs/issues/920)) ([9749f93](https://github.com/demeesterroeland/sacred-fire-songs/commit/9749f93e0d41b180b736b2b29e47e30bc9bbfde1))
+* **test:** every script and test that opens a database refuses one that is not local ([#907](https://github.com/demeesterroeland/sacred-fire-songs/issues/907)) ([#911](https://github.com/demeesterroeland/sacred-fire-songs/issues/911)) ([ed2bd30](https://github.com/demeesterroeland/sacred-fire-songs/commit/ed2bd307229243dfff7983e374fd251e1418f49b))
+
+
+### 📖 Documentation
+
+* **mcp:** client set-up and self-hosting guides, linked from Access tokens ([#916](https://github.com/demeesterroeland/sacred-fire-songs/issues/916)) ([#922](https://github.com/demeesterroeland/sacred-fire-songs/issues/922)) ([776b1fc](https://github.com/demeesterroeland/sacred-fire-songs/commit/776b1fca0236e62eb2f23d29009f4b93dec9206b))
+
+## [1.10.0](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.9.3...v1.10.0) (2026-12-08)
+
+
+### ✨ New features
+
+* **admin:** change a user's role with audit log ([#277](https://github.com/demeesterroeland/sacred-fire-songs/issues/277)) ([#677](https://github.com/demeesterroeland/sacred-fire-songs/issues/677)) ([3e8ca65](https://github.com/demeesterroeland/sacred-fire-songs/commit/3e8ca65726f1f7136c7dcff2a0ad6ce990089ce2))
+* **admin:** green – add regenerate OTP UI panel, audit log entry, and i18n keys ([87c5e1f](https://github.com/demeesterroeland/sacred-fire-songs/commit/87c5e1f54b2e530d1a8cb891123bdaf1202941e6))
+* **admin:** green – add regenerateUserOtp core and server action ([0c3723a](https://github.com/demeesterroeland/sacred-fire-songs/commit/0c3723a90bbb5f6a55bc76907359d543bb476190))
+* **admin:** invite or create users with a role ([#275](https://github.com/demeesterroeland/sacred-fire-songs/issues/275)) ([#679](https://github.com/demeesterroeland/sacred-fire-songs/issues/679)) ([84d7265](https://github.com/demeesterroeland/sacred-fire-songs/commit/84d726517e84e1672761bb91f996760c9ec9ba87))
+* **admin:** list the singers that members invited ([#887](https://github.com/demeesterroeland/sacred-fire-songs/issues/887)) ([#888](https://github.com/demeesterroeland/sacred-fire-songs/issues/888)) ([4c91d7a](https://github.com/demeesterroeland/sacred-fire-songs/commit/4c91d7ad05ecbabaf35956f7efd06678b4d4f812))
+* **admin:** regenerate one-time password for existing users ([2af4118](https://github.com/demeesterroeland/sacred-fire-songs/commit/2af41183d163add04e74a114cd211a57f8b99dbf))
+* **admin:** resend an expired invitation ([#714](https://github.com/demeesterroeland/sacred-fire-songs/issues/714)) ([#836](https://github.com/demeesterroeland/sacred-fire-songs/issues/836)) ([05ac4bd](https://github.com/demeesterroeland/sacred-fire-songs/commit/05ac4bd0ba83398794e22b0cba964f6d485f79d1))
+* **admin:** suspend and reactivate user accounts ([#678](https://github.com/demeesterroeland/sacred-fire-songs/issues/678)) ([64536c1](https://github.com/demeesterroeland/sacred-fire-songs/commit/64536c1ff04173bb151c4d485cecba4c0ab759cd))
+* **auth:** force a password change after a one-time password ([#719](https://github.com/demeesterroeland/sacred-fire-songs/issues/719)) ([#837](https://github.com/demeesterroeland/sacred-fire-songs/issues/837)) ([5e77695](https://github.com/demeesterroeland/sacred-fire-songs/commit/5e776951827e6543a2e0cf9cc636cd31addf792e))
+* **auth:** remember preferred sign-in mode via cookie ([#770](https://github.com/demeesterroeland/sacred-fire-songs/issues/770)) ([#772](https://github.com/demeesterroeland/sacred-fire-songs/issues/772)) ([3a1acce](https://github.com/demeesterroeland/sacred-fire-songs/commit/3a1acceca577174e864a83d9f13ed5e4520090e8))
+* **auth:** show/hide toggle on non-empty password fields ([#768](https://github.com/demeesterroeland/sacred-fire-songs/issues/768)) ([#769](https://github.com/demeesterroeland/sacred-fire-songs/issues/769)) ([08a711f](https://github.com/demeesterroeland/sacred-fire-songs/commit/08a711f58351f052480c257e035de619e55658c7))
+* **ci:** warn about uncaught mutants in the lines a PR changes ([#694](https://github.com/demeesterroeland/sacred-fire-songs/issues/694)) ([#867](https://github.com/demeesterroeland/sacred-fire-songs/issues/867)) ([1b23f55](https://github.com/demeesterroeland/sacred-fire-songs/commit/1b23f55e4e5dfe9eef861efdbd4fc99f5a8978c4))
+* **db:** derive song chords and melody flags in the database ([#551](https://github.com/demeesterroeland/sacred-fire-songs/issues/551)) ([#792](https://github.com/demeesterroeland/sacred-fire-songs/issues/792)) ([16aefc7](https://github.com/demeesterroeland/sacred-fire-songs/commit/16aefc73631e0f9e6383b8ba58abbdab97196855))
+* **db:** enforce public take consent invariants ([#558](https://github.com/demeesterroeland/sacred-fire-songs/issues/558)) ([#776](https://github.com/demeesterroeland/sacred-fire-songs/issues/776)) ([9b3db04](https://github.com/demeesterroeland/sacred-fire-songs/commit/9b3db049e55c6d0e463b105f35a74ccf8289d439))
+* **email:** bring all e-mail templates in line with UX v3 ([#632](https://github.com/demeesterroeland/sacred-fire-songs/issues/632)) ([#676](https://github.com/demeesterroeland/sacred-fire-songs/issues/676)) ([f3f6c5b](https://github.com/demeesterroeland/sacred-fire-songs/commit/f3f6c5be7c2df12356d5848bb01de7ab2e18c1b5))
+* **invite:** invite a credited singer by e-mail ([#674](https://github.com/demeesterroeland/sacred-fire-songs/issues/674)) ([#842](https://github.com/demeesterroeland/sacred-fire-songs/issues/842)) ([eae6559](https://github.com/demeesterroeland/sacred-fire-songs/commit/eae65592561e8e7eec206888647194103c37f197))
+* **mcp:** access tokens settings tab (Story 8.1.2) ([#800](https://github.com/demeesterroeland/sacred-fire-songs/issues/800)) ([2d5d72f](https://github.com/demeesterroeland/sacred-fire-songs/commit/2d5d72f7e2bd97898a8bbcef77192347d6a8ee2b))
+* **mcp:** add secure personal access token storage ([#775](https://github.com/demeesterroeland/sacred-fire-songs/issues/775)) ([441940e](https://github.com/demeesterroeland/sacred-fire-songs/commit/441940ec687c0ff7eb27b67a82333966ce625dd4))
+* **mcp:** personal access token → session bridge (Story 8.1.3) ([#796](https://github.com/demeesterroeland/sacred-fire-songs/issues/796)) ([c487436](https://github.com/demeesterroeland/sacred-fire-songs/commit/c487436021f6750e7432322acaf008a1c96132fa))
+* **nav:** show Link suggestions in Sidebar for gatekeepers and admins ([#779](https://github.com/demeesterroeland/sacred-fire-songs/issues/779)) ([#780](https://github.com/demeesterroeland/sacred-fire-songs/issues/780)) ([433d2ea](https://github.com/demeesterroeland/sacred-fire-songs/commit/433d2ea37ae82aa025ace52dca667dec6356677c))
+* **recording:** link credited recordings when the singer confirms their e-mail ([#675](https://github.com/demeesterroeland/sacred-fire-songs/issues/675)) ([#831](https://github.com/demeesterroeland/sacred-fire-songs/issues/831)) ([2078300](https://github.com/demeesterroeland/sacred-fire-songs/commit/20783009cf35339a2438b0a6f90808886c55e4bc))
+* **recording:** making a recording private takes effect immediately ([#849](https://github.com/demeesterroeland/sacred-fire-songs/issues/849)) ([#853](https://github.com/demeesterroeland/sacred-fire-songs/issues/853)) ([19e1900](https://github.com/demeesterroeland/sacred-fire-songs/commit/19e1900f07010a5a00fa74e12d7aa1513f4e9c72))
+* **recording:** no new links to suspended accounts, and tell the singer about linked recordings ([#847](https://github.com/demeesterroeland/sacred-fire-songs/issues/847), [#848](https://github.com/demeesterroeland/sacred-fire-songs/issues/848)) ([#856](https://github.com/demeesterroeland/sacred-fire-songs/issues/856)) ([37e7f73](https://github.com/demeesterroeland/sacred-fire-songs/commit/37e7f7316f0bdf3337d0e17b0eb413dfc5d8af81))
+* **recording:** plain wording for the singer of a recording ([#851](https://github.com/demeesterroeland/sacred-fire-songs/issues/851)) ([c4e4165](https://github.com/demeesterroeland/sacred-fire-songs/commit/c4e4165f53b24631792cccc4936535b4d1bccee5))
+* **recording:** the singer can hear the recording they are added to ([#892](https://github.com/demeesterroeland/sacred-fire-songs/issues/892)) ([#894](https://github.com/demeesterroeland/sacred-fire-songs/issues/894)) ([4279789](https://github.com/demeesterroeland/sacred-fire-songs/commit/42797898e91ba3fa77cc39d9943798aa86854525))
+* **recording:** warn when no singer invitation is sent, and an alias setting for test servers ([#880](https://github.com/demeesterroeland/sacred-fire-songs/issues/880)) ([#881](https://github.com/demeesterroeland/sacred-fire-songs/issues/881)) ([3134dd5](https://github.com/demeesterroeland/sacred-fire-songs/commit/3134dd5ae08364bdeb61f6041fb6381e0155829a))
+* **songs:** gatekeepers suggest links too, reviewers never decide their own ([#668](https://github.com/demeesterroeland/sacred-fire-songs/issues/668)) ([#669](https://github.com/demeesterroeland/sacred-fire-songs/issues/669)) ([14e77b0](https://github.com/demeesterroeland/sacred-fire-songs/commit/14e77b0f9becd98aa4cc1ac1759ecff9c8e71c13))
+* **songs:** suggest a song as a version of another song ([#598](https://github.com/demeesterroeland/sacred-fire-songs/issues/598)) ([#658](https://github.com/demeesterroeland/sacred-fire-songs/issues/658)) ([2f73f05](https://github.com/demeesterroeland/sacred-fire-songs/commit/2f73f0586cb175323bc496646dee385766817272))
+
+
+### 🐛 Bug fixes
+
+* **a11y:** always move focus into the Practice drawer when it opens ([#671](https://github.com/demeesterroeland/sacred-fire-songs/issues/671)) ([4fa7e3d](https://github.com/demeesterroeland/sacred-fire-songs/commit/4fa7e3d5fe663ddbce7140f8a54b7fa46e2b9e75)), closes [#664](https://github.com/demeesterroeland/sacred-fire-songs/issues/664)
+* **admin:** restore suspension metadata on rollback ([aa2322f](https://github.com/demeesterroeland/sacred-fire-songs/commit/aa2322fb428ec4cf4690081cba43385c1e12dce6))
+* **admin:** restore suspension metadata on rollback ([1468874](https://github.com/demeesterroeland/sacred-fire-songs/commit/1468874672686c8e526f33224e9000edfafc1295))
+* **auth:** clear cached playlist PDFs on every sign-out, run the PDF export scenarios ([#799](https://github.com/demeesterroeland/sacred-fire-songs/issues/799)) ([#871](https://github.com/demeesterroeland/sacred-fire-songs/issues/871)) ([aaa3790](https://github.com/demeesterroeland/sacred-fire-songs/commit/aaa3790d710f6fbf7ae1a69091b0ab62dca84d91))
+* **auth:** header turns guest when the server cleared the session ([#785](https://github.com/demeesterroeland/sacred-fire-songs/issues/785)) ([#789](https://github.com/demeesterroeland/sacred-fire-songs/issues/789)) ([222cd8b](https://github.com/demeesterroeland/sacred-fire-songs/commit/222cd8be5e71935289b5263b5525181bcaa964a4))
+* **auth:** keep link redirects on the site and always ask new members for a name ([#857](https://github.com/demeesterroeland/sacred-fire-songs/issues/857)) ([4c82349](https://github.com/demeesterroeland/sacred-fire-songs/commit/4c82349bfc1da84394cd08ebe34e359f1ca9b4bc))
+* **auth:** remove the code field after sign-up ([#889](https://github.com/demeesterroeland/sacred-fire-songs/issues/889)) ([05a5306](https://github.com/demeesterroeland/sacred-fire-songs/commit/05a5306dbc6181755e48fba90eb6f39599aa1260))
+* **auth:** sync useAuth and broadcast local signOut when server clears session ([#777](https://github.com/demeesterroeland/sacred-fire-songs/issues/777)) ([#778](https://github.com/demeesterroeland/sacred-fire-songs/issues/778)) ([2c8772d](https://github.com/demeesterroeland/sacred-fire-songs/commit/2c8772d84176a6b43934f8d9ccc087bfb16f50de))
+* **chords:** property tests for ChordPro and transposing, and the bugs they found ([#802](https://github.com/demeesterroeland/sacred-fire-songs/issues/802)) ([607cb2d](https://github.com/demeesterroeland/sacred-fire-songs/commit/607cb2d3a2b729a6650a0586090b153c996f5f12))
+* **ci:** repair develop after parallel merges (dangling step ref, duplicate migration version) ([#781](https://github.com/demeesterroeland/sacred-fire-songs/issues/781)) ([1d52013](https://github.com/demeesterroeland/sacred-fire-songs/commit/1d520139282b5780b53211acce0026a94ffe85b6))
+* **ci:** reserve the Supabase ports so the stack starts reliably ([#869](https://github.com/demeesterroeland/sacred-fire-songs/issues/869)) ([#876](https://github.com/demeesterroeland/sacred-fire-songs/issues/876)) ([5f63470](https://github.com/demeesterroeland/sacred-fire-songs/commit/5f6347025329a949eb5d41a75fe8278237c848d3))
+* **ci:** serialise image builds per ref so :develop never ends on an older commit ([#795](https://github.com/demeesterroeland/sacred-fire-songs/issues/795)) ([578c9b8](https://github.com/demeesterroeland/sacred-fire-songs/commit/578c9b8d8ca3ed41c303e72d9478b2803c894cf1))
+* **db:** give the singer invitation migration its own version ([#880](https://github.com/demeesterroeland/sacred-fire-songs/issues/880)) ([#885](https://github.com/demeesterroeland/sacred-fire-songs/issues/885)) ([d3932f7](https://github.com/demeesterroeland/sacred-fire-songs/commit/d3932f796ed0840c6635b8f826092d44dad41e07))
+* **db:** history works on a fresh database, and API roles lose table rights that RLS does not guard ([#813](https://github.com/demeesterroeland/sacred-fire-songs/issues/813)) ([#865](https://github.com/demeesterroeland/sacred-fire-songs/issues/865)) ([062053f](https://github.com/demeesterroeland/sacred-fire-songs/commit/062053f78b563e8faa54c6e884a6b2b650e54452))
+* **db:** migrator refuses duplicate migration versions ([#788](https://github.com/demeesterroeland/sacred-fire-songs/issues/788)) ([de5b3ad](https://github.com/demeesterroeland/sacred-fire-songs/commit/de5b3ad5e3c92e01bf943684c6f1844ea897f6ae))
+* **db:** revocation of an access token is write-once ([#804](https://github.com/demeesterroeland/sacred-fire-songs/issues/804)) ([e394004](https://github.com/demeesterroeland/sacred-fire-songs/commit/e3940049700540a536e63263931e1c8563091a58))
+* **db:** suspended accounts cannot write through SECURITY DEFINER functions ([#810](https://github.com/demeesterroeland/sacred-fire-songs/issues/810)) ([2b30c65](https://github.com/demeesterroeland/sacred-fire-songs/commit/2b30c6505104c03ccfb9fb3cf6c1ef66acc230ea))
+* **docs:** docs:release --dry-run writes nothing ([#864](https://github.com/demeesterroeland/sacred-fire-songs/issues/864)) ([1297812](https://github.com/demeesterroeland/sacred-fire-songs/commit/1297812c2f19c2ad0961a6a8a15d30e57a0a51e9))
+* **docs:** let docs:release add a story that is described in another section ([#852](https://github.com/demeesterroeland/sacred-fire-songs/issues/852)) ([#854](https://github.com/demeesterroeland/sacred-fire-songs/issues/854)) ([c135b9d](https://github.com/demeesterroeland/sacred-fire-songs/commit/c135b9de063f17ea37ff228b0edba5c2d192f68e))
+* **docs:** validate docs fragments so docs:release can run ([#793](https://github.com/demeesterroeland/sacred-fire-songs/issues/793)) ([9a8e857](https://github.com/demeesterroeland/sacred-fire-songs/commit/9a8e857a8146e27f5e1f566b9211488db1ba9786))
+* **e2e:** smoke tests work without a database connection ([#899](https://github.com/demeesterroeland/sacred-fire-songs/issues/899)) ([ee35ad4](https://github.com/demeesterroeland/sacred-fire-songs/commit/ee35ad419c33353cfae7bd8fe11808107220aff1))
+* **e2e:** the test database setup refuses a database that is not local ([#900](https://github.com/demeesterroeland/sacred-fire-songs/issues/900)) ([0b477d6](https://github.com/demeesterroeland/sacred-fire-songs/commit/0b477d63e2f5e56b92756fbfb0e97c502a6a259b))
+* **guard:** check PowerShell and GitHub tools, and block when the check cannot run ([#863](https://github.com/demeesterroeland/sacred-fire-songs/issues/863)) ([73bdfee](https://github.com/demeesterroeland/sacred-fire-songs/commit/73bdfee301ddddade074f2d1570c7dff0a3d1387))
+* **mcp:** keep token sessions out of catalog curation and require an own JWT secret ([#822](https://github.com/demeesterroeland/sacred-fire-songs/issues/822)) ([#833](https://github.com/demeesterroeland/sacred-fire-songs/issues/833)) ([4429185](https://github.com/demeesterroeland/sacred-fire-songs/commit/4429185b47a1a6a6d88e0da9c38817ca732cbe7a))
+* **mcp:** token limits never lock out valid tokens; song-link functions refuse token sessions ([#808](https://github.com/demeesterroeland/sacred-fire-songs/issues/808)) ([#820](https://github.com/demeesterroeland/sacred-fire-songs/issues/820)) ([369870e](https://github.com/demeesterroeland/sacred-fire-songs/commit/369870eb259cc2028a56560f782a7371b0075b2a))
+* **playlists:** show "Playlist not found" for a private or missing playlist ([#832](https://github.com/demeesterroeland/sacred-fire-songs/issues/832)) ([ab9c2a0](https://github.com/demeesterroeland/sacred-fire-songs/commit/ab9c2a094bbd94ab61f4d5b4ff26bed10d8565c2))
+* **scripts:** story sync never overrides a recorded status ([#735](https://github.com/demeesterroeland/sacred-fire-songs/issues/735)) ([77451a2](https://github.com/demeesterroeland/sacred-fire-songs/commit/77451a232fe886bb98e500cafa995e94338ba762))
+* **seed:** tag counts use the natural logarithm ([#901](https://github.com/demeesterroeland/sacred-fire-songs/issues/901)) ([53a4de6](https://github.com/demeesterroeland/sacred-fire-songs/commit/53a4de6571753d2614e67b1132d9c030a426f457))
+* **songs:** a bar line is not a chord, and the last pending song scenarios run ([#799](https://github.com/demeesterroeland/sacred-fire-songs/issues/799)) ([#882](https://github.com/demeesterroeland/sacred-fire-songs/issues/882)) ([8d6f387](https://github.com/demeesterroeland/sacred-fire-songs/commit/8d6f3878e3b6c367b37ad4843a1ddc8682248703))
+* **songs:** artist review follow-ups from [#790](https://github.com/demeesterroeland/sacred-fire-songs/issues/790) ([#751](https://github.com/demeesterroeland/sacred-fire-songs/issues/751)) ([#816](https://github.com/demeesterroeland/sacred-fire-songs/issues/816)) ([296a9d6](https://github.com/demeesterroeland/sacred-fire-songs/commit/296a9d65e211b42f09553e93e7dcc854895833c8))
+* **songs:** save every artist, also when a similar name exists ([#751](https://github.com/demeesterroeland/sacred-fire-songs/issues/751)) ([#790](https://github.com/demeesterroeland/sacred-fire-songs/issues/790)) ([a0a2543](https://github.com/demeesterroeland/sacred-fire-songs/commit/a0a2543e59e7328122a1012ca5713cf66e13ac8f))
+* **ui:** keep dialogs above their own overlay ([#844](https://github.com/demeesterroeland/sacred-fire-songs/issues/844)) ([#850](https://github.com/demeesterroeland/sacred-fire-songs/issues/850)) ([0176c41](https://github.com/demeesterroeland/sacred-fire-songs/commit/0176c41ad41f313b31b894cc154ac6b5bf960e80))
+
+
+### 📖 Documentation
+
+* **admin:** document Story 3.6.11 ([#766](https://github.com/demeesterroeland/sacred-fire-songs/issues/766)) and sync artifacts ([ec349e0](https://github.com/demeesterroeland/sacred-fire-songs/commit/ec349e0aecb40c13283c3ef05648cc9e07588fdf))
+* **agents:** red → green TDD commit cycle ([#680](https://github.com/demeesterroeland/sacred-fire-songs/issues/680)) ([31a2b58](https://github.com/demeesterroeland/sacred-fire-songs/commit/31a2b58eefdc6aeefb4ce0d99c13659b7bb6067d))
+* **stories:** sync epic & user stories with GitHub, add MCP epic ([#734](https://github.com/demeesterroeland/sacred-fire-songs/issues/734)) ([903f95d](https://github.com/demeesterroeland/sacred-fire-songs/commit/903f95d0045b519dbd40bdf3c9649338c6138fbb))
+
+## [1.9.3](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.9.2...v1.9.3) (2026-11-24)
+
+
+### 🐛 Bug fixes
+
+* **ui:** show the real public song count in the search placeholder ([#657](https://github.com/demeesterroeland/sacred-fire-songs/issues/657)) ([#659](https://github.com/demeesterroeland/sacred-fire-songs/issues/659)) ([459eb74](https://github.com/demeesterroeland/sacred-fire-songs/commit/459eb74faf9ee1ee93bdb9ef13adbed6c2cc5936))
+
+## [1.9.2](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.9.1...v1.9.2) (2026-11-23)
+
+
+### 🐛 Bug fixes
+
+* **auth:** Favorites gate for guests and next= on every sign-in link ([#600](https://github.com/demeesterroeland/sacred-fire-songs/issues/600)) ([#616](https://github.com/demeesterroeland/sacred-fire-songs/issues/616)) ([d050f87](https://github.com/demeesterroeland/sacred-fire-songs/commit/d050f871355b3e1a880c2d4dcb349146caba2cfa))
+* **auth:** GuestGate for guests on Drafts ([#600](https://github.com/demeesterroeland/sacred-fire-songs/issues/600)) ([#634](https://github.com/demeesterroeland/sacred-fire-songs/issues/634)) ([729fab9](https://github.com/demeesterroeland/sacred-fire-songs/commit/729fab9765a69ab4039946a9f16f1b99f7ddfb3f))
+* **ci:** never tag release images latest ([#602](https://github.com/demeesterroeland/sacred-fire-songs/issues/602)) ([#614](https://github.com/demeesterroeland/sacred-fire-songs/issues/614)) ([4ffb14d](https://github.com/demeesterroeland/sacred-fire-songs/commit/4ffb14d0e501489f629ba7ae5359dac6b9751323))
+* **i18n:** share dialog no longer promises recordings cannot be downloaded ([#603](https://github.com/demeesterroeland/sacred-fire-songs/issues/603)) ([#613](https://github.com/demeesterroeland/sacred-fire-songs/issues/613)) ([2d553ea](https://github.com/demeesterroeland/sacred-fire-songs/commit/2d553eafaef84bb151ff7a4be17ff4350664b2fb))
+* **playlists:** do not create a playlist when the field loses focus ([#604](https://github.com/demeesterroeland/sacred-fire-songs/issues/604)) ([#612](https://github.com/demeesterroeland/sacred-fire-songs/issues/612)) ([9716ee7](https://github.com/demeesterroeland/sacred-fire-songs/commit/9716ee7cecac566eaecf60c735448e17d6101bd6))
+* **practice:** show the drawer tabs when a version has takes but no media ([#601](https://github.com/demeesterroeland/sacred-fire-songs/issues/601)) ([#617](https://github.com/demeesterroeland/sacred-fire-songs/issues/617)) ([8533a1e](https://github.com/demeesterroeland/sacred-fire-songs/commit/8533a1eb76f9ce8fb29bd987a35d996af65b8185))
+* **privacy:** clear the Add Song draft at sign-out ([#610](https://github.com/demeesterroeland/sacred-fire-songs/issues/610)) ([b674049](https://github.com/demeesterroeland/sacred-fire-songs/commit/b6740490e87b459c35ef3b1cd08a033bb174b63b))
+* **song:** never cut off the beats in the technical line on a phone ([#601](https://github.com/demeesterroeland/sacred-fire-songs/issues/601)) ([#618](https://github.com/demeesterroeland/sacred-fire-songs/issues/618)) ([99e16b6](https://github.com/demeesterroeland/sacred-fire-songs/commit/99e16b69e4b9b1b741ba938dbe1703a85a8ff751))
+* **ui:** sober tokens in the admin area ([#485](https://github.com/demeesterroeland/sacred-fire-songs/issues/485)) ([#637](https://github.com/demeesterroeland/sacred-fire-songs/issues/637)) ([646c7ec](https://github.com/demeesterroeland/sacred-fire-songs/commit/646c7ecc704182331cec23c203e51b8b4ab7a03e))
+* **ui:** sober tokens in the remaining small files ([#485](https://github.com/demeesterroeland/sacred-fire-songs/issues/485)) ([#638](https://github.com/demeesterroeland/sacred-fire-songs/issues/638)) ([c30c763](https://github.com/demeesterroeland/sacred-fire-songs/commit/c30c7639196eeec6643f2b88cfe09ebcb3f82a73))
+* **ui:** sober tokens in the song form ([#485](https://github.com/demeesterroeland/sacred-fire-songs/issues/485) song form group) ([#635](https://github.com/demeesterroeland/sacred-fire-songs/issues/635)) ([52268ba](https://github.com/demeesterroeland/sacred-fire-songs/commit/52268baa62450e0aa816662eadfacb2cfe9dc7eb))
+* **ui:** sober tokens on auth and feedback pages ([#485](https://github.com/demeesterroeland/sacred-fire-songs/issues/485)) ([#636](https://github.com/demeesterroeland/sacred-fire-songs/issues/636)) ([007110d](https://github.com/demeesterroeland/sacred-fire-songs/commit/007110dc01353d7f3fd2e7c431fa3121a6b7bd60))
+
+
+### 📖 Documentation
+
+* **598:** apply cross-review to plan and mockup ([0866c13](https://github.com/demeesterroeland/sacred-fire-songs/commit/0866c132ca277b3d9baf13fe45732957635dbe2d))
+* **598:** plan and mockup for suggesting a song as a version ([15ef785](https://github.com/demeesterroeland/sacred-fire-songs/commit/15ef785ef60fa32d59937f4a2759dc014bca9f4b))
+* **598:** plan and mockup for suggesting a song as a version ([a929401](https://github.com/demeesterroeland/sacred-fire-songs/commit/a9294014d8e9a9da86fa5b3165043a6138a614bf))
+* **logbook:** follow-ups from the Nov 14 sync ([#639](https://github.com/demeesterroeland/sacred-fire-songs/issues/639)) ([#642](https://github.com/demeesterroeland/sacred-fire-songs/issues/642)) ([1f6a489](https://github.com/demeesterroeland/sacred-fire-songs/commit/1f6a489903c31806ee285c3e5e0b9dc19af4b859))
+* **stories:** roles table matches code; add Story 4.6.8 ([eb06db1](https://github.com/demeesterroeland/sacred-fire-songs/commit/eb06db18ce07e3a905c7c91c3425b73b635d9b91))
+* **stories:** roles table matches code; add Story 4.6.8 ([bd3fce2](https://github.com/demeesterroeland/sacred-fire-songs/commit/bd3fce2609a244bd7a074e59f3e497bf8c767c15))
+
 ## [1.9.1](https://github.com/demeesterroeland/sacred-fire-songs/compare/v1.9.0...v1.9.1) (2026-11-23)
 
 

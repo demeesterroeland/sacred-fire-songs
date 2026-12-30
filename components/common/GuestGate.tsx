@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';

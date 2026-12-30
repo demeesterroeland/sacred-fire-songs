@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { BookOpen } from 'lucide-react';
 import { LibrarySubpageHeading } from '@/components/library/LibrarySubpageHeading';
 import { VisibilityIcon } from '@/components/common/VisibilityIcon';

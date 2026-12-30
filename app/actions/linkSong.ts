@@ -9,6 +9,7 @@
  * input, call them with the caller's session, and turn a refusal into a reason the dialog can translate.
  */
 import { revalidatePath } from 'next/cache';
+import { invalidateGuestSongs } from '@/lib/songs/guestSongsTag';
 import { createClient } from '@/lib/supabase/server';
 import { safeParse, uuid } from '@/lib/validation/schemas';
 import { canLinkSongs, parseLinkSummary, songLinkError, type SongLinkError, type SongLinkSummary } from '@/lib/songs/linkSong';
@@ -59,6 +60,7 @@ export async function previewSongLink(sourceId: string, targetId: string): Promi
 export async function linkSongAsVersion(sourceId: string, targetId: string): Promise<SongLinkResult> {
   const result = await callLink('fn_link_song_as_version', sourceId, targetId);
   if ('summary' in result) {
+    invalidateGuestSongs();
     revalidatePath('/');
     revalidatePath('/songs');
     revalidatePath(`/songs/${result.summary.target_id}`);

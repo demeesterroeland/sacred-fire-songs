@@ -6,7 +6,7 @@
  */
 import { createClient } from '@/lib/supabase/client';
 import { sortVersions } from '@/lib/songs/versionOrder';
-import { SONG_SELECT } from '@/lib/songs/songSelect';
+import { songByIdQuery } from '@/lib/songs/songSelect';
 import { isUuid } from '@/lib/validation/uuid';
 
 // Enforce a timeout on any promise to prevent infinite loading skeletons
@@ -30,12 +30,7 @@ export function withTimeout<T>(promise: Promise<T>, ms: number, errorMessage = "
 
 export const fetchSong = async (id: string) => {
     if (!isUuid(id)) return null;
-    const supabase = createClient();
-    const queryPromise = supabase
-        .from('compositions')
-        .select(SONG_SELECT)
-        .eq('id', id)
-        .maybeSingle();
+    const queryPromise = songByIdQuery(createClient(), id);
 
     // Wrap query with a dynamic timeout (4.5s in production, 15s in development/testing)
     const isProd = process.env.NODE_ENV === "production";

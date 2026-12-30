@@ -67,3 +67,17 @@ export function applyMiniPlayerHeight(visible: boolean, root: StyleRoot): void {
     root.style.removeProperty(MINI_PLAYER_CSS_VAR);
   }
 }
+
+/**
+ * The takes of this song: the listed ones, plus the active one when a refresh took it out of the
+ * list (it became private while playing, #849). Its audio goes on, so the bar must stay.
+ */
+export function songTakeIds(
+  listed: ReadonlyArray<{ id: string }>,
+  active: { id: string; song_version_id: string } | null,
+  songVersionId: string,
+): string[] {
+  const ids = listed.map((r) => r.id);
+  if (active && active.song_version_id === songVersionId && !ids.includes(active.id)) ids.push(active.id);
+  return ids;
+}

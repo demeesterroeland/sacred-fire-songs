@@ -48,11 +48,14 @@ import { LocaleProvider } from "@/context/LocaleContext";
 import { getServerLocale } from "@/lib/i18n/server";
 import { AudioProvider } from "@/components/song/AudioProvider";
 import EnvironmentBanner from "@/components/common/EnvironmentBanner";
+import AnalyticsScript from "@/components/common/AnalyticsScript";
 import ServiceWorkerRegistrar from "@/components/providers/ServiceWorkerRegistrar";
 import SidebarOverlay from "@/components/common/SidebarOverlay";
 import GlobalSearchModal from "@/components/common/GlobalSearchModal";
 import ThemedToaster from "@/components/providers/ThemedToaster";
 import { SuggestionsSlot } from "@/components/search/SuggestionsSlot";
+import { SongCountProvider } from "@/context/SongCountContext";
+import { getPublicSongCount } from "@/lib/songs/serverQueries";
 
 // Inline script to prevent flash of wrong theme on load.
 // Reads the user's preference from localStorage and applies the dark class
@@ -82,7 +85,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   const locale = await getServerLocale();
   const supabase = await createClient();
-  const { data: { user: sessionUser } } = await supabase.auth.getUser();
+  const [{ data: { user: sessionUser } }, publicSongCount] = await Promise.all([
+    supabase.auth.getUser(),
+    getPublicSongCount(),
+  ]);
   
   let initialUser: AuthUser | null = null;
   if (sessionUser) {
@@ -108,6 +114,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta name="theme-color" content={THEME_COLOR.dark} />
         <script dangerouslySetInnerHTML={{ __html: envInjection }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Optional, cookieless analytics (#967): nothing unless configured, guests only. */}
+        <AnalyticsScript signedIn={sessionUser !== null} />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body
@@ -117,10 +125,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ServiceWorkerRegistrar />
         <EnvironmentBanner />
         <LocaleProvider serverLocale={locale}>
+        <SongCountProvider count={publicSongCount}>
         <UserPreferencesProvider>
-          <AudioProvider>
-            <SidebarProvider>
-              <QueryProvider>
+          <SidebarProvider>
+            <QueryProvider>
+              {/* Inside QueryProvider: a take that is no longer playable leaves the cached lists (#849). */}
+              <AudioProvider>
                 <div className="min-h-screen bg-bg text-fg font-sans selection:bg-accent-soft overflow-x-clip">
                   {/* Top navigation bar (full width, like Immich) */}
                   <Suspense>
@@ -148,11 +158,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   {/* Mobile bottom navigation */}
                   <MobileBottomNav />
                 </div>
-              </QueryProvider>
-            </SidebarProvider>
-          </AudioProvider>
+              </AudioProvider>
+            </QueryProvider>
+          </SidebarProvider>
           <ThemedToaster />
         </UserPreferencesProvider>
+        </SongCountProvider>
         </LocaleProvider>
       </body>
     </html>

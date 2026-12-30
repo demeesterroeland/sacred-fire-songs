@@ -1,7 +1,7 @@
 // components/playlists/PlaylistCard.tsx
 'use client';
 
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { PlaylistContextMenu } from './PlaylistContextMenu';
 import { CardContent } from '@/components/common/CardContent';
 import { toast } from 'sonner';

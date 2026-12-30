@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { Heart, Lock } from 'lucide-react';
 import { MetaLine } from '@/components/ui/meta-line';
 import { songRowMeta } from '@/lib/songs/songMeta';
@@ -24,7 +24,6 @@ interface SongCardProps {
     categories?: {
         name: string;
         slug: string;
-        emoji?: string;
         parent?: string | null;
     }[];
 }

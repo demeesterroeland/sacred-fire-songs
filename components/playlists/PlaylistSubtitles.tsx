@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink as Link } from '@/components/ui/app-link';
 import { CardContent } from '@/components/common/CardContent';
 import { PLAYLIST_ROW } from '@/components/playlists/playlistRow';
 import { getServerT } from '@/lib/i18n/server';
