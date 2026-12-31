@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 import { useNotificationsQuery } from '@/hooks/useNotificationsQuery';
 import {
@@ -40,6 +41,7 @@ function relativeTime(iso: string, localeTag: string): string {
 /** Header bell with unread badge and the latest notifications (Story 4.6.6). */
 export function NotificationBell({ userId }: { userId: string }) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const queryClient = useQueryClient();
   const queryKey = notificationsKey(userId);
@@ -49,7 +51,8 @@ export function NotificationBell({ userId }: { userId: string }) {
   const unread = notifications.filter((n) => !n.read_at);
 
   const markRead = async (ids: string[]) => {
-    if (ids.length === 0) return;
+    // Offline nothing is written; the notification still opens (Story 4.3.7, #363).
+    if (offlineReadOnly || ids.length === 0) return;
     const now = new Date().toISOString();
     queryClient.setQueryData<AppNotification[]>(queryKey, (prev = []) =>
       prev.map((n) => (ids.includes(n.id) ? { ...n, read_at: n.read_at ?? now } : n)),
@@ -118,8 +121,10 @@ export function NotificationBell({ userId }: { userId: string }) {
             <button
               type="button"
               onClick={() => void markRead(unread.map((n) => n.id))}
+              disabled={offlineReadOnly}
+              title={offlineHint}
               // -my-3 cancels the header's py-3, so the 44 px target does not make the header taller.
-              className="inline-flex min-h-tap -my-3 items-center text-xs font-semibold text-fg underline-offset-4 hover:underline"
+              className="inline-flex min-h-tap -my-3 items-center text-xs font-semibold text-fg underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('notifications.markAllRead')}
             </button>

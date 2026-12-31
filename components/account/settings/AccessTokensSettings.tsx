@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Segmented } from "@/components/ui/segmented";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import type { TranslationKey } from "@/lib/i18n";
 import {
   DEFAULT_EXPIRY_DAYS,
@@ -44,6 +45,7 @@ interface Props {
 /** Settings → Access tokens (Story 8.1.2, #708): connect an AI assistant and cut it off again. */
 export default function AccessTokensSettings({ tokens, switchedOff = false }: Props) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<TokenScope[]>(["songs:read"]);
@@ -62,7 +64,7 @@ export default function AccessTokensSettings({ tokens, switchedOff = false }: Pr
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!ready || pending) return;
+    if (offlineReadOnly || !ready || pending) return;
     setPending(true);
     setError(null);
     try {
@@ -160,7 +162,7 @@ export default function AccessTokensSettings({ tokens, switchedOff = false }: Pr
             <p role="alert" className="text-meta text-danger">{t(`settings.tokens.error.${error}`)}</p>
           )}
 
-          <Button type="submit" disabled={!ready || pending} className="w-full sm:w-auto">
+          <Button type="submit" disabled={!ready || pending || offlineReadOnly} title={offlineHint} className="w-full sm:w-auto">
             {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
             {t("settings.tokens.create")}
           </Button>

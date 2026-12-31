@@ -50,7 +50,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(
+          buttonVariants({ variant, size, className }),
+          // A disabled button with a `title` says why: the browser only shows that when the mouse can reach it (#363).
+          props.disabled && props.title && "disabled:pointer-events-auto cursor-not-allowed",
+        )}
         ref={ref}
         {...props}
       />

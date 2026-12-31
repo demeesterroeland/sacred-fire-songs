@@ -9,6 +9,7 @@ import {
   type AppNotification,
 } from '@/lib/notifications/queries';
 import { markSongNotificationsReadInCache, songHasUnread } from '@/lib/notifications/sharedWithMe';
+import { useOfflineMode } from '@/context/OfflineModeContext';
 
 /**
  * Story 6.1.19 / G4.6 (#403): when the song's Practice drawer opens, every unread notification
@@ -28,6 +29,8 @@ export function useMarkSongNotificationsRead({
   isOpen: boolean;
 }) {
   const queryClient = useQueryClient();
+  // A background write: skipped offline, tried again when the connection is back (Story 4.3.7, #363).
+  const { readOnly: offlineReadOnly } = useOfflineMode();
   const handledFor = useRef<string | null>(null);
 
   useEffect(() => {
@@ -35,6 +38,7 @@ export function useMarkSongNotificationsRead({
       handledFor.current = null;
       return;
     }
+    if (offlineReadOnly) return;
     if (!userId || !compositionId || handledFor.current === compositionId) return;
     handledFor.current = compositionId;
 
@@ -56,5 +60,5 @@ export function useMarkSongNotificationsRead({
         console.warn('[notifications] Mark song read failed:', e);
         queryClient.invalidateQueries({ queryKey: key });
       });
-  }, [isOpen, userId, compositionId, queryClient]);
+  }, [isOpen, userId, compositionId, queryClient, offlineReadOnly]);
 }

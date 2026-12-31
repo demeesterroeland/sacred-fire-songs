@@ -12,10 +12,12 @@ import { Switch } from '@/components/ui/switch';
 import { NEW_PLAYLIST_IS_PUBLIC, canCreatePlaylist, visibilityExplainKey } from '@/lib/playlists/visibility';
 import { useLocale } from '@/context/LocaleContext';
 import { actionErrorMessage } from '@/lib/errors/actionError';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 /** Client half of /library/playlists/add; the page guards auth on the server (#321). */
 export function CreatePlaylistForm() {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const router = useRouter();
     const [title, setTitle] = useState('');
     const [isPublic, setIsPublic] = useState(NEW_PLAYLIST_IS_PUBLIC);
@@ -32,7 +34,7 @@ export function CreatePlaylistForm() {
     }, []);
 
     const handleCreate = () => {
-        if (submittingRef.current || isPending) return;
+        if (submittingRef.current || isPending || readOnly) return;
         const trimmed = title.trim();
         if (!trimmed) {
             toast.error(t('playlists.add.nameRequired'));
@@ -113,7 +115,8 @@ export function CreatePlaylistForm() {
                 type="button"
                 size="lg"
                 onClick={handleCreate}
-                disabled={!canCreatePlaylist(title, isPending)}
+                disabled={!canCreatePlaylist(title, isPending) || readOnly}
+                title={hint}
                 className="w-full font-bold"
             >
                 {isPending ? (

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { createUser, inviteUser } from '@/lib/actions/adminUsers';
 import { ASSIGNABLE_ROLES } from '@/lib/admin/types';
 import type { InvitableRole, InviteMode, InviteResult } from '@/lib/admin/inviteTypes';
@@ -18,6 +19,7 @@ import type { InvitableRole, InviteMode, InviteResult } from '@/lib/admin/invite
  */
 export default function InviteUserDialog({ mode, open, onOpenChange }: { mode: InviteMode; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const emailId = useId();
   const [email, setEmail] = useState('');
@@ -41,7 +43,7 @@ export default function InviteUserDialog({ mode, open, onOpenChange }: { mode: I
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (pending) return;
+    if (offlineReadOnly || pending) return;
     setPending(true);
     setError(null);
     try {
@@ -145,7 +147,7 @@ export default function InviteUserDialog({ mode, open, onOpenChange }: { mode: I
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 {t('admin.invite.cancel')}
               </Button>
-              <Button type="submit" disabled={pending}>
+              <Button type="submit" disabled={pending || offlineReadOnly} title={offlineHint}>
                 {pending ? t('admin.invite.working') : t(mode === 'invite' ? 'admin.invite.submit' : 'admin.create.submit')}
               </Button>
             </DialogFooter>

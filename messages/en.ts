@@ -212,6 +212,20 @@ const en = {
   'offline.title': "You're offline",
   'offline.description': "This page needs an internet connection. It reloads by itself as soon as you're back online.",
   'offline.retry': 'Try again',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Not available offline",
+  "offlineMode.badge": "Offline",
+  "offlineMode.banner.offline": "Offline",
+  "offlineMode.banner.offlineSaved": "Offline · library saved {time}",
+  "offlineMode.banner.serverUnreachable": "No connection to the server, you see your saved songs",
+  "offlineMode.media.recordings": "Recordings",
+  "offlineMode.signOut.title": "Sign out while offline?",
+  "offlineMode.signOut.body": "Your saved songs are removed from this device. You can only sign in again with a connection.",
+  "offlineMode.signOut.confirm": "Sign out and remove saved songs",
+  "offlineMode.signOut.working": "Signing out…",
+  "offlineMode.signOut.failed": "Could not sign out on this device. Try again.",
+  "offlineMode.signOut.wipeFailed": "You are signed out, but your saved songs could not be removed from this device. Clear this site's data in your browser settings.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': "This page can't be loaded right now",
   'unavailable.description': 'The server refused or could not answer the request. Wait a little, then try again.',

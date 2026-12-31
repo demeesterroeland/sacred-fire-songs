@@ -22,6 +22,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { ArtistTagInput } from './ArtistTagInput';
 import { parseArtists, formatArtists, ensureArtistCategoryIds } from '@/lib/songs/artistUtils';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { errorMessage } from '@/lib/errors/errorCode';
 import { authorFieldsForSave } from '@/lib/songs/authors';
 import { safeNextPath } from '@/lib/auth/safeNext';
@@ -79,6 +80,7 @@ function decodeSongFile(buffer: ArrayBuffer): string {
 
 const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sources, songTitle }: SongFormProps) => {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const { user, loading: authLoading } = useAuth();
     const mayCorrectSource = canCorrectSource(user?.role);
     // What the form was prefilled with, frozen at mount. A save writes only what differs from it, and a stored value
@@ -444,6 +446,7 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
     });
 
     const handleFormSubmit = (data: SongFormData) => {
+        if (readOnly) return; // offline: the form can be read and filled, not saved (#363)
         if (authLoading) return; // session not known yet: don't bounce a signed-in user to sign-in
         if (!user) {
             // Keep the way back to this form; the draft is already in storage (#411).
@@ -736,7 +739,8 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                     type="submit"
                     variant="outline"
                     onClick={() => setValue('isPublic', false)}
-                    disabled={mutation.isPending || authLoading}
+                    disabled={mutation.isPending || authLoading || readOnly}
+                    title={hint}
                     className="flex-1 font-semibold"
                 >
                     {mutation.isPending && watch('isPublic') === false ? (
@@ -752,7 +756,8 @@ const SongForm = ({ mode, initialData: liveInitialData, songId, versionId, sourc
                     type="submit"
                     variant="primary"
                     onClick={() => setValue('isPublic', true)}
-                    disabled={mutation.isPending || authLoading}
+                    disabled={mutation.isPending || authLoading || readOnly}
+                    title={hint}
                     className="flex-1 font-semibold"
                 >
                     {mutation.isPending && watch('isPublic') === true ? (

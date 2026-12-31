@@ -26,6 +26,7 @@ import { reorderPlaylistSongs, removeSongFromPlaylist } from '@/app/actions/play
 import { AddSongsSheet } from './AddSongsSheet';
 import { useLocale } from '@/context/LocaleContext';
 import { actionErrorMessage } from '@/lib/errors/actionError';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 export interface PlaylistItem {
     id: string;
@@ -46,6 +47,7 @@ function SortableRow({
     disabled?: boolean;
 }) {
     const { t } = useLocale();
+    const { hint } = useOfflineReadOnly();
     const {
         attributes,
         listeners,
@@ -74,6 +76,7 @@ function SortableRow({
                 {...attributes}
                 {...(disabled ? {} : listeners)}
                 disabled={disabled}
+                title={hint}
                 className="inline-flex size-tap items-center justify-center text-fg-subtle hover:text-fg cursor-grab active:cursor-grabbing touch-none shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label={t('playlists.detail.dragToReorder')}
             >
@@ -94,7 +97,8 @@ function SortableRow({
             <button
                 onClick={() => onRemove(item.id)}
                 disabled={disabled}
-                className="inline-flex size-tap items-center justify-center text-fg-subtle hover:text-danger transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100 shrink-0 disabled:pointer-events-none"
+                title={hint}
+                className="inline-flex size-tap items-center justify-center text-fg-subtle hover:text-danger transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100 shrink-0 disabled:opacity-40"
                 aria-label={t('playlists.detail.removeSong', { title: item.songTitle })}
             >
                 <X className="w-4 h-4" />
@@ -117,6 +121,7 @@ export function PlaylistDetailClient({
     isCurator?: boolean;
 }) {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const canEdit = isOwner || isCurator;
     const [items, setItems] = useState(initialItems);
     const [isPending, startTransition] = useTransition();
@@ -131,6 +136,7 @@ export function PlaylistDetailClient({
     );
 
     const handleDragEnd = (event: DragEndEvent) => {
+        if (readOnly) return;
         const { active, over } = event;
         if (!over || active.id === over.id) return;
 
@@ -151,6 +157,7 @@ export function PlaylistDetailClient({
     };
 
     const handleRemove = (itemId: string) => {
+        if (readOnly) return;
         const prev = items;
         setItems(items.filter(i => i.id !== itemId)); // optimistic
 
@@ -174,7 +181,9 @@ export function PlaylistDetailClient({
                     {canEdit && (
                         <button
                             onClick={() => setSheetOpen(true)}
-                            className="flex items-center gap-1.5 text-meta font-medium text-fg border border-line bg-surface hover:bg-surface-2 rounded-control px-3.5 py-1.5 transition-colors"
+                            disabled={readOnly}
+                            title={hint}
+                            className="flex items-center gap-1.5 text-meta font-medium text-fg border border-line bg-surface hover:bg-surface-2 rounded-control px-3.5 py-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <Plus className="w-4 h-4" />
                             {t('playlists.detail.addSongs')}
@@ -203,7 +212,7 @@ export function PlaylistDetailClient({
                                 key={item.id}
                                 item={item}
                                 onRemove={handleRemove}
-                                disabled={!canEdit || isPending}
+                                disabled={!canEdit || isPending || readOnly}
                             />
                         ))}
                     </div>
@@ -216,7 +225,9 @@ export function PlaylistDetailClient({
                     <div className="flex justify-center pt-4">
                         <button
                             onClick={() => setSheetOpen(true)}
-                            className="flex items-center gap-1.5 text-meta font-medium text-fg border border-line bg-surface hover:bg-surface-2 rounded-control px-3.5 py-1.5 transition-colors"
+                            disabled={readOnly}
+                            title={hint}
+                            className="flex items-center gap-1.5 text-meta font-medium text-fg border border-line bg-surface hover:bg-surface-2 rounded-control px-3.5 py-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <Plus className="w-4 h-4" />
                             {t('playlists.detail.addSongs')}

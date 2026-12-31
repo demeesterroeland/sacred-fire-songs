@@ -26,6 +26,7 @@ import { actionErrorMessage } from '@/lib/errors/actionError';
 import { SignInLink } from '@/components/auth/SignInLink';
 import { currentReturnPath, signInHref } from '@/lib/auth/guestGate';
 import { Button } from '@/components/ui/button';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 interface Props {
     playlistId: string;
@@ -50,6 +51,7 @@ export function PlaylistDetailHeader({
 }: Props) {
     const { t } = useLocale();
     const canEdit = isOwner || isCurator;
+    const { readOnly, hint } = useOfflineReadOnly();
     // ─── Title ────────────────────────────────────────────────────────────────
     const {
         optimisticTitle,
@@ -68,6 +70,7 @@ export function PlaylistDetailHeader({
     useEffect(() => { setIsPublic(initialIsPublic); }, [initialIsPublic]);
 
     const handleToggleVisibility = () => {
+        if (readOnly) return;
         const next = !isPublic;
         setIsPublic(next);
         startTransition(async () => {
@@ -97,6 +100,7 @@ export function PlaylistDetailHeader({
     useEffect(() => { setOptimisticDesc(initialDescription ?? ''); }, [initialDescription]);
 
     const handleDescSave = () => {
+        if (readOnly) return; // offline: the field stays open with what was typed (#363)
         setIsEditingDesc(false);
         const trimmed = draftDesc.trim();
         if (trimmed === optimisticDesc) return;
@@ -163,9 +167,10 @@ export function PlaylistDetailHeader({
                     {isOwner && (
                         <button
                             onClick={handleToggleVisibility}
+                            disabled={readOnly}
                             aria-label={isPublic ? t('playlists.context.makePrivate') : t('playlists.context.makePublic')}
-                            title={isPublic ? t('playlists.context.makePrivate') : t('playlists.context.makePublic')}
-                            className="size-tap rounded-control text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                            title={hint ?? (isPublic ? t('playlists.context.makePrivate') : t('playlists.context.makePublic'))}
+                            className="size-tap rounded-control text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40"
                         >
                             {isPublic
                                 ? <Globe className="w-4 h-4 text-fg-muted" />
@@ -175,9 +180,9 @@ export function PlaylistDetailHeader({
                     )}
                     <button
                         onClick={handleExportPdf}
-                        disabled={isExportingPdf}
+                        disabled={isExportingPdf || readOnly}
                         aria-label={t('playlists.export.menu')}
-                        title={songCount === 0 ? t('playlists.export.addSongsFirst') : t('playlists.export.menu')}
+                        title={hint ?? (songCount === 0 ? t('playlists.export.addSongsFirst') : t('playlists.export.menu'))}
                         className="size-tap rounded-control text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40"
                     >
                         <Printer className="w-4 h-4" />
@@ -220,7 +225,9 @@ export function PlaylistDetailHeader({
                             setIsEditingDesc(true);
                             setTimeout(() => descRef.current?.focus(), 50);
                         }}
-                        className="text-sm text-left w-full"
+                        disabled={readOnly}
+                        title={hint}
+                        className="text-sm text-left w-full disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {optimisticDesc
                             ? <span className="text-fg-muted">{optimisticDesc}</span>

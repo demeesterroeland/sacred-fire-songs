@@ -214,6 +214,20 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Je bent offline',
   'offline.description': 'Deze pagina heeft een internetverbinding nodig. Ze laadt vanzelf opnieuw zodra je weer online bent.',
   'offline.retry': 'Opnieuw proberen',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Niet beschikbaar offline",
+  "offlineMode.badge": "Offline",
+  "offlineMode.banner.offline": "Offline",
+  "offlineMode.banner.offlineSaved": "Offline · bibliotheek opgeslagen {time}",
+  "offlineMode.banner.serverUnreachable": "Geen verbinding met de server, je ziet je opgeslagen liederen",
+  "offlineMode.media.recordings": "Opnames",
+  "offlineMode.signOut.title": "Uitloggen terwijl je offline bent?",
+  "offlineMode.signOut.body": "Je opgeslagen liederen worden van dit toestel verwijderd. Je kunt pas weer inloggen met een verbinding.",
+  "offlineMode.signOut.confirm": "Uitloggen en opgeslagen liederen verwijderen",
+  "offlineMode.signOut.working": "Uitloggen…",
+  "offlineMode.signOut.failed": "Uitloggen op dit toestel is niet gelukt. Probeer het opnieuw.",
+  "offlineMode.signOut.wipeFailed": "Je bent uitgelogd, maar je opgeslagen liederen konden niet van dit toestel worden verwijderd. Wis de gegevens van deze site in je browserinstellingen.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Deze pagina kan nu niet geladen worden',
   'unavailable.description': 'De server heeft het verzoek geweigerd of kon niet antwoorden. Wacht even en probeer het opnieuw.',

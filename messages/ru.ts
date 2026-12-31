@@ -217,6 +217,20 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Нет подключения к сети',
   'offline.description': 'Для этой страницы нужен интернет. Она перезагрузится сама, как только подключение восстановится.',
   'offline.retry': 'Повторить',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Недоступно офлайн",
+  "offlineMode.badge": "Офлайн",
+  "offlineMode.banner.offline": "Офлайн",
+  "offlineMode.banner.offlineSaved": "Офлайн · библиотека сохранена {time}",
+  "offlineMode.banner.serverUnreachable": "Нет связи с сервером, вы видите сохранённые песни",
+  "offlineMode.media.recordings": "Записи",
+  "offlineMode.signOut.title": "Выйти без подключения к сети?",
+  "offlineMode.signOut.body": "Сохранённые песни будут удалены с этого устройства. Войти снова можно будет только при наличии подключения.",
+  "offlineMode.signOut.confirm": "Выйти и удалить сохранённые песни",
+  "offlineMode.signOut.working": "Выход…",
+  "offlineMode.signOut.failed": "Не удалось выйти на этом устройстве. Попробуйте ещё раз.",
+  "offlineMode.signOut.wipeFailed": "Вы вышли, но сохранённые песни не удалось удалить с этого устройства. Очистите данные этого сайта в настройках браузера.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Сейчас эту страницу не удаётся загрузить',
   'unavailable.description': 'Сервер отклонил запрос или не смог на него ответить. Подождите немного и повторите попытку.',

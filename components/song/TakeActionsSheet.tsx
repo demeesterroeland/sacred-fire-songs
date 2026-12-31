@@ -4,11 +4,15 @@ import React, { useRef } from "react";
 import { Download, Globe, Link2, Lock, Mic, Pause, Pencil, Play, Share2, Trash2 } from "lucide-react";
 import { BottomSheet, BottomSheetContent, SheetAction, SheetSeparator } from "@/components/ui/bottom-sheet";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import type { UserRecording } from "@/lib/actions/rehearsal";
 import { takeActionGroups, type TakeActionId } from "@/lib/songs/takeActions";
 
 /** Actions that must run inside the tap (user-gesture APIs), not after the sheet closes. */
 const IMMEDIATE: ReadonlySet<TakeActionId> = new Set<TakeActionId>(["play", "download", "copyLink", "visibility"]);
+
+/** Actions that save something: greyed out while the app is offline (Story 4.3.7, #363). */
+const WRITES: ReadonlySet<TakeActionId> = new Set<TakeActionId>(["rename", "share", "singer", "visibility", "delete"]);
 
 export type TakeActionHandlers = Record<TakeActionId, () => void>;
 
@@ -30,11 +34,13 @@ interface TakeActionsSheetProps {
  */
 export default function TakeActionsSheet({ take, open, onOpenChange, isPlaying, on }: TakeActionsSheetProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const afterClose = useRef<{ id: TakeActionId; run: () => void } | null>(null);
   const groups = takeActionGroups(take, { canCopyLink: !!on.copyLink });
   const shareCount = take.shared_with?.length ?? 0;
 
   const choose = (id: TakeActionId) => {
+    if (offlineReadOnly && WRITES.has(id)) return;
     const handler = on[id];
     if (handler && IMMEDIATE.has(id)) {
       // Clipboard, audio.play() and downloads need the tap itself (iOS Safari).
@@ -94,12 +100,14 @@ export default function TakeActionsSheet({ take, open, onOpenChange, isPlaying, 
               <div role="group" data-testid={`take-actions-${group.key}`}>
                 {group.actions.map((id) => {
                   const row = rows[id];
+                  const offlineBlocked = offlineReadOnly && WRITES.has(id);
                   return (
                     <SheetAction
                       key={id}
                       icon={row.icon}
                       tone={row.tone}
-                      disabled={row.disabled}
+                      disabled={row.disabled || offlineBlocked}
+                      title={offlineBlocked ? offlineHint : undefined}
                       data-action={id}
                       onClick={() => choose(id)}
                     >

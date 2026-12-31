@@ -7,6 +7,7 @@ import { ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Segmented } from '@/components/ui/segmented';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 import { withdrawSuggestion, reopenSuggestion } from '@/app/actions/linkSuggestion';
 import { openSuggestionCountKey } from '@/lib/suggestions/queries';
@@ -36,6 +37,7 @@ interface SuggestionsViewProps {
  */
 export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
   const { t, locale } = useLocale();
+  const { readOnly, hint } = useOfflineReadOnly();
   const router = useRouter();
   const queryClient = useQueryClient();
   const segments = suggestionSegments(user.role);
@@ -58,7 +60,7 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
   };
 
   const act = async (row: LinkSuggestion, run: () => ReturnType<typeof withdrawSuggestion>, done: string) => {
-    if (busyId) return;
+    if (busyId || readOnly) return;
     setBusyId(row.id);
     try {
       const result = await run();
@@ -143,8 +145,10 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                   <button
                     type="button"
                     onClick={() => setReviewing(row)}
+                    disabled={readOnly}
+                    title={hint}
                     aria-label={t('suggest.row.review', { source: row.source_title, target: row.target_title })}
-                    className="flex min-h-tap min-w-0 flex-1 items-start gap-3 text-start"
+                    className="flex min-h-tap min-w-0 flex-1 items-start gap-3 text-start disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="min-w-0 flex-1">{body}</span>
                     <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle" aria-hidden />
@@ -158,9 +162,10 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                     {canWithdrawSuggestion(user, row) && (
                       <button
                         type="button"
-                        disabled={busyId === row.id}
+                        disabled={busyId === row.id || readOnly}
+                        title={hint}
                         onClick={() => void act(row, () => withdrawSuggestion(row.id), t('suggest.withdrawn'))}
-                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4"
+                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {t('suggest.withdraw')}
                       </button>
@@ -168,9 +173,10 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                     {canReopenSuggestion(user, row) && (
                       <button
                         type="button"
-                        disabled={busyId === row.id}
+                        disabled={busyId === row.id || readOnly}
+                        title={hint}
                         onClick={() => void act(row, () => reopenSuggestion(row.id), t('suggest.reopened'))}
-                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4"
+                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {t('suggest.reopen')}
                       </button>

@@ -5,6 +5,7 @@ import { ChevronLeft, Link2 } from 'lucide-react';
 import { BottomSheet, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { searchSongsToSuggest, suggestSongLink, type SuggestCandidate } from '@/app/actions/linkSuggestion';
 import { SUGGESTION_ERROR_KEYS, SUGGESTION_NOTE_MAX, type SuggestionError } from '@/lib/songs/linkSuggestion';
 
@@ -42,6 +43,7 @@ export function SuggestSongSheet({ open, onOpenChange, sourceId, sourceTitle, on
 
 function SuggestBody({ sourceId, sourceTitle, onSent }: Omit<SuggestSongSheetProps, 'open' | 'onOpenChange'>) {
   const { t } = useLocale();
+  const { readOnly, hint } = useOfflineReadOnly();
   const searchId = useId();
   const [step, setStep] = useState<Step>({ kind: 'pick' });
   const [query, setQuery] = useState('');
@@ -70,7 +72,7 @@ function SuggestBody({ sourceId, sourceTitle, onSent }: Omit<SuggestSongSheetPro
   }, [step.kind, searchable, text, sourceId]);
 
   const send = async () => {
-    if (step.kind !== 'confirm' || sendingRef.current) return;
+    if (step.kind !== 'confirm' || sendingRef.current || readOnly) return;
     sendingRef.current = true;
     const target = step.target;
     setStep({ ...step, sending: true, error: undefined });
@@ -123,7 +125,7 @@ function SuggestBody({ sourceId, sourceTitle, onSent }: Omit<SuggestSongSheetPro
             <ChevronLeft aria-hidden />
             {t('suggest.confirm.back')}
           </Button>
-          <Button type="button" onClick={() => void send()} disabled={sending} aria-busy={sending || undefined} data-testid="suggest-send">
+          <Button type="button" onClick={() => void send()} disabled={sending || readOnly} title={hint} aria-busy={sending || undefined} data-testid="suggest-send">
             <Link2 aria-hidden />
             {sending ? t('suggest.confirm.sending') : t('suggest.confirm.send')}
           </Button>

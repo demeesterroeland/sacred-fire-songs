@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { useUserPreferences, type ThemePreference } from "@/context/UserPreferencesContext";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { FEATURES } from "@/lib/features";
 import type { TranslationKey } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/common/navigation/LanguageSwitcher";
@@ -21,11 +22,13 @@ interface PreferenceRowProps {
   onCheckedChange: (v: boolean) => void;
   disabled?: boolean;
   notSupported?: boolean;
+  /** Why the switch is greyed out (offline hint); shown as its tooltip. */
+  title?: string;
 }
 
 function PreferenceRow({
   icon, label, description, checked, onCheckedChange,
-  disabled, notSupported,
+  disabled, notSupported, title,
 }: PreferenceRowProps) {
   const { t } = useLocale();
   return (
@@ -48,6 +51,7 @@ function PreferenceRow({
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
+        title={title}
         aria-label={label}
         className="shrink-0"
       />
@@ -129,6 +133,7 @@ function LanguageSelector() {
 /** Opt-out for transactional emails such as "a recording was shared with you". */
 function EmailNotificationsRow() {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const { user } = useAuth();
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
@@ -144,6 +149,7 @@ function EmailNotificationsRow() {
   if (!user?.id) return null;
 
   const onChange = async (v: boolean) => {
+    if (offlineReadOnly) return;
     const previous = enabled;
     setEnabled(v);
     try {
@@ -161,7 +167,8 @@ function EmailNotificationsRow() {
       description={t("settings.prefs.emailNotifications.description")}
       checked={enabled ?? true}
       onCheckedChange={onChange}
-      disabled={enabled === null}
+      disabled={enabled === null || offlineReadOnly}
+      title={offlineHint}
     />
   );
 }

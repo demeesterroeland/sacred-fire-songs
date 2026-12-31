@@ -19,6 +19,7 @@ import { notifySongCatalogChanged } from '@/lib/songs/notifyCatalogChanged';
 import { useToggleFavorite } from '@/hooks/useToggleFavorite';
 import { PlaylistPicker } from '@/components/playlists/PlaylistPicker';
 import { useDeleteSong } from '@/hooks/useDeleteSong';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useAutoScroll, useLyricsBelowFold, AUTOSCROLL_KEEP_ATTR } from '@/hooks/useAutoScroll';
@@ -53,7 +54,7 @@ import { speedBy } from '@/lib/reader/autoScroll';
 import { shiftSemitones, transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import { chordTools } from '@/lib/reader/chordTools';
 import { cn } from '@/lib/utils';
-import { recordSongView } from '@/app/actions/recordSongView';
+import { useRecordSongView } from '@/hooks/useRecordSongView';
 import { useSongRecordings } from '@/hooks/useSongRecordings';
 import { useRecordingsQuery } from '@/hooks/useRecordingsQuery';
 import { useLocale } from '@/context/LocaleContext';
@@ -109,6 +110,8 @@ export default function SongDetailPage() {
     const recorderDirtyRef = useRef(false);
     const handledRecordingLink = useRef<string | null>(null);
     const { isDeleting, deleteSong } = useDeleteSong();
+    // Offline the song page only reads (Story 4.3.7, #363): delete, edit, publish and the heart are greyed out.
+    const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
 
     const { user, loading: authLoading } = useAuth();
     const isAdmin = user?.role === 'admin';
@@ -141,12 +144,8 @@ export default function SongDetailPage() {
     // The shift belongs to the song it was set on; opening another song starts in its own key.
     const semitones = transposeState.id === id ? transposeState.n : 0;
 
-    // Record song view for "Recently Viewed" feature
-    useEffect(() => {
-        if (id && user) {
-            recordSongView(id);
-        }
-    }, [id, user]);
+    // Record song view for "Recently Viewed" feature (skipped offline)
+    useRecordSongView(id, !!user);
 
     // The Query Hook
     const { data: song, isLoading: songLoading, error: songError } = useQuery({
@@ -451,7 +450,7 @@ export default function SongDetailPage() {
     };
 
     const handleMakeSongPublic = async () => {
-        if (!id) return false;
+        if (!id || offlineReadOnly) return false;
         const res = await makeSongPublic(id);
         if (res.success) {
             // A song that turned public now belongs in the cached guest list (#962)
@@ -543,6 +542,8 @@ export default function SongDetailPage() {
                                 type="button"
                                 variant="outline"
                                 onClick={() => setIsDeleteModalOpen(true)}
+                                disabled={offlineReadOnly}
+                                title={offlineHint}
                                 className="px-3 xl:px-4"
                                 data-testid="song-header-delete"
                             >
@@ -550,12 +551,18 @@ export default function SongDetailPage() {
                                 <span className="sr-only xl:hidden">{t('common.delete')}</span>
                             </Button>
                         )}
-                        {(song.owner_id === user?.id || isAdmin) && (
+                        {(song.owner_id === user?.id || isAdmin) && !offlineReadOnly && (
                             <Button asChild variant="outline" className="px-3 xl:px-4">
                                 <Link href={editSongHref(id, currentVersion?.id)} data-testid="song-header-edit">
                                     <Edit2 aria-hidden /> <span className="hidden xl:inline">{t('common.edit')}</span>
                                     <span className="sr-only xl:hidden">{t('common.edit')}</span>
                                 </Link>
+                            </Button>
+                        )}
+                        {(song.owner_id === user?.id || isAdmin) && offlineReadOnly && (
+                            <Button type="button" variant="outline" disabled title={offlineHint} className="px-3 xl:px-4" data-testid="song-header-edit">
+                                <Edit2 aria-hidden /> <span className="hidden xl:inline">{t('common.edit')}</span>
+                                <span className="sr-only xl:hidden">{t('common.edit')}</span>
                             </Button>
                         )}
                         {id && (
@@ -611,10 +618,12 @@ export default function SongDetailPage() {
                         <button
                             data-testid="song-header-favorite"
                             onClick={handleToggleFavorite}
+                            disabled={offlineReadOnly}
+                            title={offlineHint}
                             aria-label={isFav ? t('song.removeFromFavorites') : t('song.addToFavorites')}
                             aria-pressed={isFav}
                             className={cn(
-                                'inline-flex size-tap items-center justify-center rounded-control transition-colors hover:bg-surface-2',
+                                'inline-flex size-tap items-center justify-center rounded-control transition-colors hover:bg-surface-2 disabled:opacity-50',
                                 isFav ? 'text-fg' : 'text-fg-muted hover:text-fg',
                             )}
                         >

@@ -5,6 +5,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 interface DeleteConfirmationModalProps {
     isOpen: boolean;
@@ -41,6 +42,7 @@ export default function DeleteConfirmationModal({
     fallbackFocus,
 }: DeleteConfirmationModalProps) {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly(); // the connection can drop while the question is open (#363)
     const cancelRef = useRef<HTMLButtonElement>(null);
     const opener = useRef<HTMLElement | null>(null);
 
@@ -96,7 +98,7 @@ export default function DeleteConfirmationModal({
                             <Button ref={cancelRef} type="button" variant="outline" onClick={onClose} disabled={isDeleting}>
                                 {t('common.cancel')}
                             </Button>
-                            <Button type="button" variant="destructive" onClick={onConfirm} disabled={isDeleting}>
+                            <Button type="button" variant="destructive" onClick={onConfirm} disabled={isDeleting || readOnly} title={hint}>
                                 {isDeleting ? (
                                     <>
                                         <span aria-hidden="true" className="size-4 animate-spin rounded-pill border-2 border-on-danger/30 border-t-on-danger motion-reduce:animate-none" />

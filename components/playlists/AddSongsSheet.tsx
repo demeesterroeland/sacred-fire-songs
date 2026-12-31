@@ -16,6 +16,7 @@ import { addSongsResults } from '@/lib/playlists/addSongsSearch';
 import { BottomSheet, BottomSheetClose, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 interface AddSongsSheetProps {
     playlistId: string;
@@ -43,6 +44,7 @@ export function AddSongsSheet({ playlistId, existingCompositionIds, open, onClos
 
 function AddSongsBody({ playlistId, existingCompositionIds }: Pick<AddSongsSheetProps, 'playlistId' | 'existingCompositionIds'>) {
     const { t, locale } = useLocale();
+    const { readOnly, hint: offlineHint } = useOfflineReadOnly();
     const router = useRouter();
     const idBase = useId();
     const [query, setQuery] = useState('');
@@ -83,6 +85,7 @@ function AddSongsBody({ playlistId, existingCompositionIds }: Pick<AddSongsSheet
         });
 
     const handleToggle = (compositionId: string, title: string) => {
+        if (readOnly) return;
         const wasAdded = isAdded(compositionId);
         setAdded(compositionId, !wasAdded);
 
@@ -142,7 +145,9 @@ function AddSongsBody({ playlistId, existingCompositionIds }: Pick<AddSongsSheet
                             aria-describedby={hint ? hintId : undefined}
                             data-testid="add-song-row"
                             onClick={() => handleToggle(song.id, song.title)}
-                            className="flex min-h-tap w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-2"
+                            disabled={readOnly}
+                            title={offlineHint}
+                            className="flex min-h-tap w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-2 disabled:opacity-50"
                         >
                             <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
                                 {inPlaylist && <Check className="size-5 text-accent" />}

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { FEATURES } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +19,7 @@ interface ProfileSettingsProps {
 
 export default function ProfileSettings({ user, profile }: ProfileSettingsProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -26,6 +28,7 @@ export default function ProfileSettings({ user, profile }: ProfileSettingsProps)
   const router = useRouter();
 
   const handleSave = async () => {
+    if (offlineReadOnly) return;
     setIsSaving(true);
     try {
       const { error } = await supabase
@@ -47,7 +50,7 @@ export default function ProfileSettings({ user, profile }: ProfileSettingsProps)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (offlineReadOnly || !file) return;
 
     // Basic validation
     if (!file.type.startsWith("image/")) {
@@ -144,7 +147,8 @@ export default function ProfileSettings({ user, profile }: ProfileSettingsProps)
           <Button
             type="button"
             onClick={handleSave}
-            disabled={isSaving || fullName === (profile?.full_name || "")}
+            disabled={isSaving || offlineReadOnly || fullName === (profile?.full_name || "")}
+            title={offlineHint}
             className="w-full sm:w-44 shrink-0"
           >
             {isSaving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}

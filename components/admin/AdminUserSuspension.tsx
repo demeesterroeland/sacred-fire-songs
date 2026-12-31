@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 import { suspendUserAction, reactivateUserAction } from '@/app/actions/userSuspension';
 import { SUSPENSION_REASON_MAX, suspensionErrorKey } from '@/lib/admin/userSuspension';
@@ -42,6 +43,7 @@ export default function AdminUserSuspension({
   isSelf,
 }: Props) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -60,7 +62,7 @@ export default function AdminUserSuspension({
   };
 
   const confirm = () => {
-    if (pending) return;
+    if (offlineReadOnly || pending) return;
     setError(null);
     startTransition(async () => {
       const result = suspended
@@ -122,6 +124,8 @@ export default function AdminUserSuspension({
           type="button"
           variant="outline"
           onClick={openDialog}
+          disabled={offlineReadOnly}
+          title={offlineHint}
           data-testid={suspended ? 'admin-reactivate' : 'admin-suspend'}
         >
           {!suspended && <Ban aria-hidden="true" />}
@@ -183,7 +187,8 @@ export default function AdminUserSuspension({
               type="button"
               variant={suspended ? 'default' : 'destructive'}
               onClick={confirm}
-              disabled={pending || reasonMissing}
+              disabled={pending || reasonMissing || offlineReadOnly}
+              title={offlineHint}
               data-testid="admin-suspend-confirm"
             >
               {t(suspended ? 'admin.suspend.reactivateConfirm' : 'admin.suspend.confirm')}

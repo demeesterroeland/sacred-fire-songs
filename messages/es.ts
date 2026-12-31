@@ -214,6 +214,20 @@ const es: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Estás sin conexión',
   'offline.description': 'Esta página necesita conexión a internet. Se volverá a cargar sola en cuanto vuelvas a estar en línea.',
   'offline.retry': 'Reintentar',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "No disponible sin conexión",
+  "offlineMode.badge": "Sin conexión",
+  "offlineMode.banner.offline": "Sin conexión",
+  "offlineMode.banner.offlineSaved": "Sin conexión · biblioteca guardada {time}",
+  "offlineMode.banner.serverUnreachable": "Sin conexión con el servidor, ves tus canciones guardadas",
+  "offlineMode.media.recordings": "Grabaciones",
+  "offlineMode.signOut.title": "¿Cerrar sesión sin conexión?",
+  "offlineMode.signOut.body": "Tus canciones guardadas se eliminan de este dispositivo. Solo podrás volver a iniciar sesión con conexión.",
+  "offlineMode.signOut.confirm": "Cerrar sesión y eliminar canciones guardadas",
+  "offlineMode.signOut.working": "Cerrando sesión…",
+  "offlineMode.signOut.failed": "No se pudo cerrar la sesión en este dispositivo. Inténtalo de nuevo.",
+  "offlineMode.signOut.wipeFailed": "Has cerrado sesión, pero no se pudieron eliminar tus canciones guardadas de este dispositivo. Borra los datos de este sitio en los ajustes del navegador.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Esta página no se puede cargar ahora',
   'unavailable.description': 'El servidor rechazó la solicitud o no pudo responder. Espera un momento y vuelve a intentarlo.',

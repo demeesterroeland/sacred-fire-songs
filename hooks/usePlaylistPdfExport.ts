@@ -7,6 +7,7 @@ import { exportPlaylistToPdf, downloadPdf } from '@/lib/export/pdfExport';
 import { browserPdfStore, exportFingerprint, getOrCreatePdf, pdfCacheKey } from '@/lib/export/pdfCache';
 import { actionErrorMessage } from '@/lib/errors/actionError';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 /** Largest playlist that can be exported in one PDF. */
 export const PDF_EXPORT_MAX_SONGS = 200;
@@ -31,9 +32,11 @@ export function usePlaylistPdfExport({
   onNeedLogin?: () => void;
 }) {
   const { t, locale } = useLocale();
+  const { readOnly } = useOfflineReadOnly();
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const exportPdf = async () => {
+    if (readOnly) return; // offline: the export asks the server (#363)
     if (!isLoggedIn) {
       onNeedLogin?.();
       return;

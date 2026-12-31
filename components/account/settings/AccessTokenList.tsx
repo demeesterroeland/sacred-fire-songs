@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { LOCALE_DATE_TAGS } from "@/lib/i18n";
 import { tokenStatus } from "@/lib/tokens/status";
 import type { AccessToken } from "@/lib/tokens/types";
@@ -30,6 +31,7 @@ type ListedToken = AccessToken & {
  */
 export default function AccessTokenList({ tokens, admin = false }: { tokens: ListedToken[] | null; admin?: boolean }) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   // A fixed time zone, so the server render and the browser agree on the day.
   const format = new Intl.DateTimeFormat(LOCALE_DATE_TAGS[locale], { dateStyle: "medium", timeZone: "UTC" });
   const date = (iso: string) => format.format(new Date(iso));
@@ -53,7 +55,7 @@ export default function AccessTokenList({ tokens, admin = false }: { tokens: Lis
   };
 
   const confirm = async () => {
-    if (!revoking || pending) return;
+    if (offlineReadOnly || !revoking || pending) return;
     setPending(true);
     setFailed(false);
     const result = await revoke(revoking.id).catch(() => ({ ok: false }));
@@ -110,6 +112,8 @@ export default function AccessTokenList({ tokens, admin = false }: { tokens: Lis
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={offlineReadOnly}
+                    title={offlineHint}
                     onClick={(event) => {
                       opener.current = event.currentTarget;
                       setRevoking(token);
@@ -156,7 +160,7 @@ export default function AccessTokenList({ tokens, admin = false }: { tokens: Lis
             <Button type="button" variant="outline" onClick={close} disabled={pending}>
               {t("common.cancel")}
             </Button>
-            <Button type="button" variant="destructive" onClick={confirm} disabled={pending}>
+            <Button type="button" variant="destructive" onClick={confirm} disabled={pending || offlineReadOnly} title={offlineHint}>
               {t("settings.tokens.revoke.confirm")}
             </Button>
           </DialogFooter>

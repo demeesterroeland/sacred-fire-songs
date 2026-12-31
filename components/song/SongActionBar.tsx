@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Heart, ListPlus, Mic } from 'lucide-react';
 import { Toolbar, ToolbarButton } from '@/components/ui/toolbar';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { ACTION_BAR_BOTTOM } from '@/lib/song/actionBar';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,7 @@ export function SongActionBar({
   className,
 }: SongActionBarProps) {
   const { t } = useLocale();
+  const { readOnly, hint } = useOfflineReadOnly();
 
   return (
     <Toolbar
@@ -85,7 +87,9 @@ export function SongActionBar({
         data-testid="song-action-favorite"
         aria-pressed={isFavorite}
         onClick={onToggleFavorite}
-        className={cn(ACTION_BUTTON_CLASS, isFavorite && 'text-fg')}
+        disabled={readOnly}
+        title={hint}
+        className={cn(ACTION_BUTTON_CLASS, isFavorite && 'text-fg', 'disabled:opacity-50')}
       >
         <Heart className={cn('size-5 shrink-0', isFavorite && 'fill-current')} aria-hidden />
         <span className="truncate">{isFavorite ? t('songBar.liked') : t('songBar.like')}</span>

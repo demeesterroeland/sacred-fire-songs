@@ -5,6 +5,7 @@ import { ChevronLeft, Link2 } from 'lucide-react';
 import { BottomSheet, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { linkSongAsVersion, previewSongLink, searchSongsToLinkTo, type SongLinkCandidate } from '@/app/actions/linkSong';
 import { SONG_LINK_ERROR_KEYS, linkPreviewLines, type SongLinkError, type SongLinkSummary } from '@/lib/songs/linkSong';
 
@@ -50,6 +51,7 @@ function LinkSongBody({
   onCancel,
 }: Omit<LinkSongSheetProps, 'open' | 'onOpenChange'> & { onCancel: () => void }) {
   const { t } = useLocale();
+  const { readOnly } = useOfflineReadOnly();
   const searchId = useId();
   const [step, setStep] = useState<Step>({ kind: 'pick' });
   // A second click on Confirm can land before React re-renders the button as disabled: link once.
@@ -85,7 +87,7 @@ function LinkSongBody({
   };
 
   const confirm = async () => {
-    if (step.kind !== 'preview' || !step.summary || linkingRef.current) return;
+    if (step.kind !== 'preview' || !step.summary || linkingRef.current || readOnly) return;
     linkingRef.current = true;
     const target = step.target;
     setStep({ ...step, linking: true, error: undefined });
@@ -176,6 +178,7 @@ function LinkPreview({
   onCancel: () => void;
 }) {
   const { t } = useLocale();
+  const { readOnly, hint } = useOfflineReadOnly();
   const { summary, error, linking, target } = step;
   const targetTitle = summary?.target_title || target.title;
   const lines = summary ? linkPreviewLines(summary) : [];
@@ -218,7 +221,7 @@ function LinkPreview({
             <Button type="button" variant="outline" onClick={onCancel} disabled={linking}>
               {t('song.link.cancel')}
             </Button>
-            <Button type="button" onClick={onConfirm} disabled={linking} aria-busy={linking || undefined}>
+            <Button type="button" onClick={onConfirm} disabled={linking || readOnly} title={hint} aria-busy={linking || undefined}>
               <Link2 aria-hidden />
               {linking ? t('song.link.linking') : t('song.link.confirm')}
             </Button>

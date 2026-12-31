@@ -7,10 +7,12 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useLocale } from '@/context/LocaleContext';
 import { actionErrorMessage } from '@/lib/errors/actionError';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { inlineCreateIntent, type InlineCreateTrigger } from '@/lib/playlists/inlineCreate';
 
 export function CreatePlaylistInput() {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const [isOpen, setIsOpen] = useState(false);
     const [title, setTitle] = useState('');
     const [isPending, startTransition] = useTransition();
@@ -30,7 +32,8 @@ export function CreatePlaylistInput() {
 
     // #604: only Enter or Create creates; blur (click or tap away) and Escape cancel.
     const handle = (trigger: InlineCreateTrigger) => {
-        if (isPending) return;
+        // Offline only Escape does something: a blur keeps the field open with what was typed (#363).
+        if (isPending || (readOnly && trigger !== 'escape')) return;
         if (inlineCreateIntent(trigger, title) === 'cancel') { cancel(); return; }
         const trimmed = title.trim();
 
@@ -59,7 +62,9 @@ export function CreatePlaylistInput() {
         return (
             <button
                 onClick={open}
-                className="flex items-center gap-1 text-meta font-semibold text-fg border border-line-strong bg-surface hover:bg-surface-2 rounded-control px-3 py-1 transition-all"
+                disabled={readOnly}
+                title={hint}
+                className="flex items-center gap-1 text-meta font-semibold text-fg border border-line-strong bg-surface hover:bg-surface-2 rounded-control px-3 py-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <Plus className="w-3.5 h-3.5" />
                 {t('playlists.newButton')}
@@ -92,7 +97,8 @@ export function CreatePlaylistInput() {
                 // Keep focus in the field while pressing Create, so the blur does not cancel first.
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => handle('create')}
-                disabled={isPending || !title.trim()}
+                disabled={isPending || !title.trim() || readOnly}
+                title={hint}
                 className="inline-flex min-h-tap shrink-0 items-center px-1 text-meta font-semibold text-fg underline underline-offset-4 transition-colors hover:text-fg-muted disabled:opacity-40"
             >
                 {isPending ? '…' : t('playlists.create')}

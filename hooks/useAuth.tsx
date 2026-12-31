@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
 import { adoptCacheOwner, setCacheOwnerToGuest, syncCacheOwner } from '@/lib/auth/queryCacheOwner';
+import { signOutThisDeviceInBrowser } from '@/lib/offline/offlineSignOut';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
 export interface AuthUser {
@@ -183,5 +184,22 @@ export const useAuth = (initialUser?: AuthUser | null) => {
         setUser(null);
     };
 
-    return { user, loading, quickLogin, logout };
+    /**
+     * Signing out while offline (Story 4.3.7, #363): ends the session on this device only (no request has to
+     * succeed), wipes the saved library, and says what really happened. The auth listener above clears the rest.
+     */
+    const logoutThisDevice = async () => {
+        const supabase = createClient();
+        const result = await signOutThisDeviceInBrowser((options) => supabase.auth.signOut(options));
+        if (result.signedOut) {
+            setCacheOwnerToGuest(queryClient);
+            queryClient.clear();
+            clearSongDraft();
+            await clearPdfCache().catch(() => undefined);
+            setUser(null);
+        }
+        return result;
+    };
+
+    return { user, loading, quickLogin, logout, logoutThisDevice };
 };
