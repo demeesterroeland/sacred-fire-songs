@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+// Story 4.3.4 (#360): the part of the root layout that keeps the offline library going: who is signed in, is Offline
+// Mode on, and when is it time to look at the copy again.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
+import type { AuthUser } from '@/hooks/useAuth';
+import { UserPreferencesProvider, useUserPreferences } from '@/context/UserPreferencesContext';
+
+const auth = vi.hoisted(() => ({ user: null as unknown }));
+const library = vi.hoisted(() => ({
+  claim: vi.fn(async () => undefined),
+  refreshIfStale: vi.fn(async () => undefined),
+  wipe: vi.fn(async () => undefined),
+  wipeIfSignedOut: vi.fn(async () => undefined),
+}));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: auth.user }) }));
+vi.mock('@/lib/offline/librarySync', () => ({ librarySync: library }));
+
+import OfflineLibrarySync, { START_DELAY_MS } from '@/components/providers/OfflineLibrarySync';
+
+const PREFERENCES = 'sacred-fire-songs-preferences';
+const MIA: AuthUser = { id: 'u-mia', email: 'mia@sfs.example', role: 'musician', full_name: 'Mia' };
+const MIA_AS_OWNER = { id: 'u-mia', displayName: 'Mia', role: 'musician' };
+
+let setPreference: ReturnType<typeof useUserPreferences>['setPreference'];
+function Preferences() {
+  setPreference = useUserPreferences().setPreference;
+  return null;
+}
+const page = () => (
+  <UserPreferencesProvider>
+    <Preferences />
+    <OfflineLibrarySync initialUser={null} />
+  </UserPreferencesProvider>
+);
+const settle = () => act(() => vi.advanceTimersByTimeAsync(START_DELAY_MS));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  auth.user = MIA;
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('a signed-in user', () => {
+  it('claims the device at once and looks for a stale copy after the page had its time', async () => {
+    render(page());
+    expect(library.claim).toHaveBeenCalledWith(MIA_AS_OWNER);
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+    await settle();
+    expect(library.refreshIfStale).toHaveBeenCalledExactlyOnceWith(MIA_AS_OWNER);
+  });
+
+  it('looks again when the connection returns and when the app comes to the front', async () => {
+    render(page());
+    await settle();
+    act(() => void window.dispatchEvent(new Event('online')));
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(library.refreshIfStale).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not look while the device is offline or the app is in the background', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(page());
+    await settle();
+    online.mockReturnValue(true);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+  });
+
+  it('stops looking after the page is gone', async () => {
+    render(page()).unmount();
+    await settle();
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+  });
+});
+
+describe('Offline Mode', () => {
+  it('is on for who never chose, and wipes at once when it is turned off', async () => {
+    render(page());
+    await settle();
+    act(() => setPreference('offlineLibrary', false));
+    expect(library.wipe).toHaveBeenCalledOnce();
+    library.refreshIfStale.mockClear();
+    act(() => void window.dispatchEvent(new Event('online')));
+    await settle();
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+  });
+
+  it('syncs again when it is turned on', async () => {
+    localStorage.setItem(PREFERENCES, JSON.stringify({ offlineLibrary: false }));
+    render(page());
+    await settle();
+    expect(library.claim).not.toHaveBeenCalled();
+    act(() => setPreference('offlineLibrary', true));
+    await settle();
+    expect(library.refreshIfStale).toHaveBeenCalledOnce();
+  });
+
+  it('stays off here after it was turned off in another tab, until it is on again there', async () => {
+    render(page());
+    await settle();
+    const fromOtherTab = (offlineLibrary: boolean) =>
+      act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREFERENCES, newValue: JSON.stringify({ offlineLibrary }) })));
+    library.refreshIfStale.mockClear();
+    fromOtherTab(false);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+    fromOtherTab(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(library.refreshIfStale).toHaveBeenCalledOnce();
+  });
+});
+
+describe('nobody signed in', () => {
+  it('syncs nothing and clears a copy that was left behind', async () => {
+    auth.user = null;
+    render(page());
+    await settle();
+    expect(library.wipeIfSignedOut).toHaveBeenCalledOnce();
+    expect(library.claim).not.toHaveBeenCalled();
+    expect(library.refreshIfStale).not.toHaveBeenCalled();
+  });
+
+  it('checks the copy when the user disappears', async () => {
+    const { rerender } = render(page());
+    auth.user = null;
+    rerender(page());
+    expect(library.wipeIfSignedOut).toHaveBeenCalledOnce();
+  });
+});

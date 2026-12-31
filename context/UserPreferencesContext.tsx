@@ -9,6 +9,8 @@ interface UserPreferences {
   keepScreenAwake: boolean;
   theme: ThemePreference;
   autoHideBottomNav: boolean;
+  /** Offline Mode: keep the songs on this device (Story 4.3.4, #360). */
+  offlineLibrary: boolean;
 }
 
 interface UserPreferencesContextType {
@@ -23,6 +25,7 @@ const defaultPreferences: UserPreferences = {
   keepScreenAwake: true, // Enabled by default as requested for mobile convenience
   theme: 'dark', // Backward compatible — existing users stay on dark
   autoHideBottomNav: true,
+  offlineLibrary: true,
 };
 
 const UserPreferencesContext = createContext<UserPreferencesContextType | undefined>(undefined);
