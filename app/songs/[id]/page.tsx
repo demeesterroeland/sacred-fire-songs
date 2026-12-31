@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, notFound, useRouter, useSearchParams } from 'next/navigation';
+import { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import { useParams, notFound, useSearchParams } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { AppLink as Link } from '@/components/ui/app-link';
 import { createClient } from '@/lib/supabase/client';
+import { ShellSongContext } from '@/context/ShellLibraryContext';
 import { useAuth } from '@/hooks/useAuth';
 import SongDisplay from '@/components/song/SongDisplay';
 import SongDetailSkeleton from '@/components/song/SongDetailSkeleton';
@@ -68,7 +70,8 @@ import { isUuid } from '@/lib/validation/uuid';
 export default function SongDetailPage() {
     const { t, locale } = useLocale();
     const params = useParams();
-    const rawId = typeof params.id === 'string' ? params.id : params.id?.[0]; // Safe type handling
+    const shellSongId = useContext(ShellSongContext);
+    const rawId = shellSongId ?? (typeof params.id === 'string' ? params.id : params.id?.[0]); // Safe type handling
     const id = isUuid(rawId) ? rawId : undefined;
 
     // The chosen version belongs to the song it was chosen on (like the transpose shift), so opening
@@ -87,7 +90,7 @@ export default function SongDetailPage() {
     // Story 6.2.9 (#512): admins, and gatekeepers on their own songs, link this song as a version of another song.
     const [isLinkOpen, setIsLinkOpen] = useState(false);
     const [isSuggestOpen, setIsSuggestOpen] = useState(false);
-    const router = useRouter();
+    const router = useAppRouter();
     const phoneTitleRef = useRef<HTMLHeadingElement>(null);
     const phoneMenuButtonRef = useRef<HTMLButtonElement>(null);
     const desktopMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -326,7 +329,7 @@ export default function SongDetailPage() {
     // select the recording's version, open the tab that lists the takes (Record for a member,
     // Listen for a guest) and highlight the take.
     useEffect(() => {
-        if (!linkedRecordingId || !song || authLoading) return;
+        if (!linkedRecordingId || !song || authLoading || offlineReadOnly) return; // offline: takes need the server (#363)
         if (handledRecordingLink.current === linkedRecordingId) return;
         handledRecordingLink.current = linkedRecordingId;
         const songVersions = song.song_versions ?? [];
@@ -347,7 +350,7 @@ export default function SongDetailPage() {
             setDrawerRequestedTab(linkedTakeTab(!!user, index >= 0));
             setIsRehearsalDrawerOpen(true);
         })();
-    }, [linkedRecordingId, song, authLoading, user, t, id]);
+    }, [linkedRecordingId, song, authLoading, offlineReadOnly, user, t, id]);
 
     if (!id) return notFound();
 

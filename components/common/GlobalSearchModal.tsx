@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { useQuery } from '@tanstack/react-query';
 import { useSidebar } from '@/context/SidebarContext';
 import { useLocale } from '@/context/LocaleContext';
@@ -24,7 +25,7 @@ type SortByType = 'title' | 'author' | 'newest';
  */
 export default function GlobalSearchModal() {
     const pathname = usePathname();
-    const router = useRouter();
+    const router = useAppRouter();
     const { user } = useAuth();
     const { searchFiltersOpen, setSearchFiltersOpen } = useSidebar();
 
@@ -53,7 +54,7 @@ function GlobalSearchModalInner({
     isOpen: boolean;
     onClose: () => void;
     isAuthenticated: boolean;
-    router: ReturnType<typeof useRouter>;
+    router: ReturnType<typeof useAppRouter>;
     userId?: string;
 }) {
     const { locale } = useLocale();

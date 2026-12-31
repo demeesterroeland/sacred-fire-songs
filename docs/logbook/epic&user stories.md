@@ -1471,27 +1471,34 @@ Scenario: A new deploy replaces the old caches
 
 *Implementation: `public/sw.js`, `app/offline-shell/`, `components/offline/OfflineShell.tsx`, `lib/offline/silentServer.ts`; tests in `testing/unit/tests/lib/offline/`, `testing/unit/tests/components/offline/`, `testing/unit/tests/app/offlineShellLayout.test.ts` and `testing/bdd/steps/offline/offline-shell.steps.ts`.*
 
-**Story 4.3.6:** As a Musician in the forest, I want to browse, search and open my songs offline so that I can play from the app without network.
+**Story 4.3.6: [Implemented]** (#362, on `feat/offline-library`, not released) As a Musician in the forest, I want to browse, search and open my songs offline so that I can play from the app without network.
 
 ```gherkin
-Scenario: Song list offline
-  Given my library is stored and I am offline
-  When I open "/songs"
-  Then I see all stored songs with the same cards, search, category/tag filters and sort as online
+Scenario: The song list offline
+  Given my library is stored and the offline shell reads it
+  When I open the song list "/songs" in the shell
+  Then I see all stored songs with their author, key, categories and my favourites
+  And search, songbook, language and sort give the same songs as online
+  And no request goes to the server
 
-Scenario: Song detail offline
-  When I open a stored song
-  Then I see its lyrics and chords, can switch versions and transpose
-  And media embeds are replaced by the offline notice (4.3.7)
+Scenario: A song offline
+  Given my library is stored and the offline shell reads it
+  When I open a stored song in the shell
+  Then I have its lyrics and chords, can switch versions and transpose
+  And the takes of the song stay empty without a request to the server
 
-Scenario: Song not in the library
-  When I open a song that is not stored
+Scenario: A song that is not in the library
+  Given my library is stored and the offline shell reads it
+  When I open a song that is not stored in the shell
   Then I see "This song is not saved on this device" with a link to the song list
 
 Scenario: Home and library offline
-  When I open "/" or "/library/playlists"
+  Given my library is stored and the offline shell reads it
+  When I open "/" or "/library/playlists" in the shell
   Then I see my favourites, drafts, recently viewed and playlists from the local copy
 ```
+
+*Implementation: `lib/offline/localQueries.ts`, `context/ShellLibraryContext.tsx`, `hooks/useAppRouter.ts`, `components/offline/OfflineViews.tsx` and `OfflineLibraryProvider.tsx`; tests in `testing/unit/tests/lib/offline/localQueries.test.ts`, `testing/unit/tests/components/offline/` and `testing/bdd/steps/offline/offline-views.steps.ts`.*
 
 **Story 4.3.7: [Implemented]** (#363, on `feat/offline-library`, not released) As a Musician, I want to see clearly that I am offline and which actions are unavailable so that nothing seems broken.
 

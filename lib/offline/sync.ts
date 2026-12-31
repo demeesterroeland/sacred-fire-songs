@@ -30,8 +30,8 @@ const SONGS_PER_REQUEST = 250;
 const ROWS_PER_REQUEST = 1000;
 /** Ids travel in the address of the request, which may not get too long. */
 const IDS_PER_REQUEST = 100;
-/** As many as the "Recently viewed" page shows. */
-const RECENTLY_VIEWED = 50;
+/** The last views: "Recently viewed" shows the first of them, the filter on new songs needs them all. */
+const VIEWS = ROWS_PER_REQUEST;
 
 const STORED_SONG_SELECT = `id, created_at, catalog_slug, ${SONG_SELECT}`;
 
@@ -155,7 +155,7 @@ const fetchSongs = (client: SupabaseClient, userId: string, ids: string[]) =>
 const fetchRecentlyViewedIds = async (client: SupabaseClient, userId: string) =>
   (
     await rowsOf<{ song_id: string }>(
-      client.from('song_views').select('song_id').eq('user_id', userId).order('viewed_at', { ascending: false }).limit(RECENTLY_VIEWED)
+      client.from('song_views').select('song_id').eq('user_id', userId).order('viewed_at', { ascending: false }).limit(VIEWS)
     )
   ).map((row) => row.song_id);
 

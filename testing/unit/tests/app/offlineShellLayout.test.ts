@@ -67,6 +67,13 @@ describe('the root layout', () => {
     expect((await layoutFor('/offline-shell')).named('OfflineLibrarySync')).toBeUndefined();
   });
 
+  it('reads from this device in the shell and from the server elsewhere (#362)', async () => {
+    const shell = await layoutFor('/offline-shell');
+    expect([!!shell.named('OfflineLibraryProvider'), !!shell.named('QueryProvider')]).toEqual([true, false]);
+    const page = await layoutFor('/songs');
+    expect([!!page.named('OfflineLibraryProvider'), !!page.named('QueryProvider')]).toEqual([false, true]);
+  });
+
   it.each(['/songs', '/offline-shell'])('registers the service worker for this build on %s', async (path) => {
     expect((await layoutFor(path)).named('ServiceWorkerRegistrar')).toEqual({ buildId: 'build-7' });
   });

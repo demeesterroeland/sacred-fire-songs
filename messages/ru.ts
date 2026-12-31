@@ -239,6 +239,11 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'offlineShell.onlineOnly.title': 'Для этой страницы нужно подключение',
   'offlineShell.onlineOnly.description': 'Вы просматриваете песни, сохранённые на этом устройстве. Эта страница доступна только онлайн.',
   'offlineShell.onlineOnly.songs': 'К песням',
+  'offlineShell.songMissing.title': "Эта песня не сохранена на этом устройстве",
+  'offlineShell.songMissing.description': "Возможно, она новая или на устройстве не хватило места для всех песен. Откройте её снова, когда появится соединение.",
+  'offlineShell.playlistMissing.title': "Этот плейлист не сохранён на этом устройстве",
+  'offlineShell.playlistMissing.description': "Возможно, он новый или был удалён. Откройте его снова, когда появится соединение.",
+  'offlineShell.playlistMissing.playlists': "К плейлистам",
   'song.error.unexpected': 'Произошла непредвиденная ошибка.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

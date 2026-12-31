@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 
 const TAB_ORDER = ['/', '/songs', '/library/playlists'];
 const EXCLUDED_PATHS = ['/songs/add', '/library/playlists/add'];
 
 export function useSwipeNavigation(containerRef: React.RefObject<HTMLElement | null>) {
     const pathname = usePathname();
-    const router = useRouter();
+    const router = useAppRouter();
     const touchStart = useRef<{ x: number; y: number } | null>(null);
     const lastDx = useRef(0);
     const swiping = useRef(false);

@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { AppLink as Link } from '@/components/ui/app-link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { ListMusic, Loader2, Menu, Music, PlusCircle, Search, SlidersHorizontal } from 'lucide-react';
 import { useSidebar } from '@/context/SidebarContext';
 import { useAuth, type AuthUser } from '@/hooks/useAuth';
@@ -24,7 +25,7 @@ export default function Header({ initialUser }: { initialUser?: AuthUser | null 
     const { t } = useLocale();
     const searchPlaceholder = useSongSearchPlaceholder('songs.searchPlaceholder');
     const pathname = usePathname();
-    const router = useRouter();
+    const router = useAppRouter();
     const searchParams = useSearchParams();
     const { setIsOpen: setSidebarOpen, searchFiltersOpen, setSearchFiltersOpen, hasActiveSearchFilters, isSearching, setIsSearching } = useSidebar();
     const { user } = useAuth(initialUser);

@@ -102,6 +102,13 @@ describe('a full sync', () => {
     expect(await (await stored()).getFavoriteIds()).toEqual(['song-river']);
   });
 
+  it('stores every song the user has viewed, for the filter on new songs', async () => {
+    const tables = tablesOfUserA();
+    tables.song_views = Array.from({ length: 60 }, (_, i) => ({ user_id: USER_A, song_id: `song-${i}`, viewed_at: new Date(Date.UTC(2026, 11, 1, 0, 60 - i)).toISOString() }));
+    await sync(fakeServer(tables));
+    expect(await (await stored()).getRecentlyViewedIds()).toEqual(tables.song_views.map((view) => view.song_id));
+  });
+
   it('skips a playlist item whose song this user cannot see', async () => {
     const tables = tablesOfUserA();
     tables.playlist_items.push({ id: 'item-hidden', playlist_id: 'pl-moon', song_version_id: 'hidden', order_index: 9, song_versions: null });

@@ -1,6 +1,8 @@
+'use client';
+
 import { AppLink as Link } from '@/components/ui/app-link';
 
-import { getServerT } from '@/lib/i18n/server';
+import { useLocale } from '@/context/LocaleContext';
 import type { TranslationKey } from '@/lib/i18n';
 import { MY_DRAFTS_HREF } from '@/lib/songs/draftsLink';
 import type { LibrarySummary as LibrarySummaryCounts } from '@/lib/songs/serverQueries';
@@ -25,15 +27,17 @@ const groups: ReadonlyArray<ReadonlyArray<Stat>> = [
   ],
 ];
 
-export default async function LibrarySummary(props: LibrarySummaryCounts) {
-  const t = await getServerT();
+/** The offline shell knows only the first group; a group without counts is left out (Story 4.3.6, #362). */
+export default function LibrarySummary(props: Partial<LibrarySummaryCounts>) {
+  const { t } = useLocale();
+  const known = groups.filter((group) => group.every((stat) => props[stat.count] !== undefined));
   return (
     <section aria-labelledby="library-summary-heading" data-testid="library-summary">
       <p id="library-summary-heading" className="text-meta font-semibold text-fg-muted mb-4">
         {t('library.heading')}
       </p>
       <div className="grid grid-cols-1 gap-y-2 md:grid-cols-2 md:gap-x-6">
-        {groups.map((group, g) => (
+        {known.map((group, g) => (
           <div key={g} className="grid grid-cols-3 divide-x divide-line">
             {group.map((stat) => (
               <Link

@@ -11,12 +11,14 @@ describe('resolveShellView', () => {
     ['/songs/', { view: 'songs' }],
     [`/songs/${ID}`, { view: 'song', id: ID }],
     ['/library/playlists', { view: 'playlists' }],
+    ['/library', { view: 'playlists' }],
+    ['/library/recently-viewed', { view: 'history' }],
     [`/library/playlists/${ID}`, { view: 'playlist', id: ID }],
   ])('%s', (path, view) => {
     expect(resolveShellView(path)).toEqual(view);
   });
 
-  it.each(['/songs/add', `/songs/${ID}/edit`, '/library', '/account', '/songbooks/x', '/library/playlists/new', '/offline-shell'])(
+  it.each(['/songs/add', `/songs/${ID}/edit`, '/library/smart', '/account', '/songbooks/x', '/library/playlists/new', '/offline-shell'])(
     '%s has no offline view',
     (path) => {
       expect(resolveShellView(path)).toEqual({ view: 'none' });

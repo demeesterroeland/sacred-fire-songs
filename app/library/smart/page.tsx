@@ -4,7 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getServerT } from '@/lib/i18n/server';
 import GuestGate from '@/components/common/GuestGate';
 import { PLAYLIST_LIST } from '@/components/playlists/playlistRow';
-import { RecordingCountSubtitle, SmartPlaylistCard, SongCountSubtitle } from '@/components/playlists/PlaylistSubtitles';
+import { RecordingCountSubtitle, SmartPlaylistCard } from '@/components/playlists/PlaylistSubtitles';
+import { SongCountSubtitle } from '@/components/playlists/SongCountSubtitle';
 import { fetchFavoritesPlaylistId } from '@/lib/playlists/favorites';
 import { fetchLibrarySummary, type SongCounts } from '@/lib/library/summary';
 

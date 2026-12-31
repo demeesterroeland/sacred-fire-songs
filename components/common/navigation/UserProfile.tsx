@@ -17,7 +17,8 @@ import { unreadSharedCount } from '@/lib/notifications/sharedWithMe';
 import { useOpenSuggestionCount } from '@/hooks/useOpenSuggestionCount';
 import { isSuggestionReviewer } from '@/lib/songs/linkSuggestion';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { returnPath, signInHref } from '@/lib/auth/guestGate';
 
 interface UserProfileProps {
@@ -126,7 +127,7 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
   const [confirmingOfflineSignOut, setConfirmingOfflineSignOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useAppRouter();
 
   // Close menu when clicking outside
   useEffect(() => {

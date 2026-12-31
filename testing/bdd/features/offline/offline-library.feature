@@ -230,26 +230,31 @@ Feature: Offline library
   # Story 4.3.6 (#362) – Offline views
   # ---------------------------------------------------------------------------
 
-  @wip @planned-unit @offline-library @story-4.3.6
+  @unit @offline-library @story-4.3.6
   Scenario: The song list offline
-    Given my library is stored and I am offline
-    When I open the song list "/songs"
-    Then I see all stored songs with the same cards, search, category/tag filters and sort as online
+    Given my library is stored and the offline shell reads it
+    When I open the song list "/songs" in the shell
+    Then I see all stored songs with their author, key, categories and my favourites
+    And search, songbook, language and sort give the same songs as online
+    And no request goes to the server
 
-  @wip @planned-unit @offline-library @story-4.3.6
+  @unit @offline-library @story-4.3.6
   Scenario: A song offline
-    When I open a stored song
-    Then I see its lyrics and chords, can switch versions and transpose
-    And media embeds are replaced by the offline notice (4.3.7)
+    Given my library is stored and the offline shell reads it
+    When I open a stored song in the shell
+    Then I have its lyrics and chords, can switch versions and transpose
+    And the takes of the song stay empty without a request to the server
 
-  @wip @planned-unit @offline-library @story-4.3.6
+  @unit @offline-library @story-4.3.6
   Scenario: A song that is not in the library
-    When I open a song that is not stored
+    Given my library is stored and the offline shell reads it
+    When I open a song that is not stored in the shell
     Then I see "This song is not saved on this device" with a link to the song list
 
-  @wip @planned-unit @offline-library @story-4.3.6
+  @unit @offline-library @story-4.3.6
   Scenario: Home and library offline
-    When I open "/" or "/library/playlists"
+    Given my library is stored and the offline shell reads it
+    When I open "/" or "/library/playlists" in the shell
     Then I see my favourites, drafts, recently viewed and playlists from the local copy
 
   # ---------------------------------------------------------------------------
