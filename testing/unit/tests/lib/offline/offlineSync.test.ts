@@ -77,6 +77,13 @@ describe('a full sync', () => {
     expect((await (await stored()).getMeta()).songCount).toBe(7);
   });
 
+  it('has every song of the own playlists before the catalogue, also when the server gives less than asked', async () => {
+    const { open, writes } = watched();
+    await sync(fakeServer(tablesOfUserA(), 1), { open });
+    const early = writes.slice(0, writes.findIndex((batch) => batch.partial === 'interrupted'));
+    expect(early.flatMap((batch) => batch.songs ?? []).map((song) => song.id).sort()).toEqual(['song-draft', 'song-river']);
+  });
+
   it('leaves out the drafts and private playlists of others that an admin may read', async () => {
     const tables = tablesOfUserA();
     tables.compositions.push({ ...OTHER_SONG, id: 'song-foreign-draft', is_public: false } as never);
