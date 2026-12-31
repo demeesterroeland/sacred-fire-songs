@@ -98,6 +98,7 @@ interface ServerFile extends FakeResponse {
 export interface ServerRequest {
   url: string;
   credentials?: string;
+  cache?: string;
 }
 
 type Answer = FakeResponse | ServerResponse | { type: 'error' };
@@ -164,10 +165,11 @@ export function loadServiceWorker(
     clone: () => serverFile(url, body),
   });
   const serverFetch = async (
-    request: string | { url: string; init?: { credentials?: string } }
+    request: string | { url: string; init?: { credentials?: string } },
+    init?: { cache?: string }
   ): Promise<ServerResponse | ServerFile> => {
     const url = keyOf(request);
-    requests.push({ url, credentials: typeof request === 'string' ? undefined : request.init?.credentials });
+    requests.push({ url, credentials: typeof request === 'string' ? undefined : request.init?.credentials, cache: init?.cache });
     if (server === 'unreachable') throw new TypeError('Failed to fetch');
     if (server === 'silent') return new Promise<never>(() => undefined);
     if (server === 200 && url in files) return serverFile(url, files[url]);

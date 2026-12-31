@@ -189,6 +189,24 @@ describe('a navigation while online', () => {
   });
 });
 
+describe('the server is back after a silence', () => {
+  // The browser lets a request wait for an unfinished one for the same address (up to 20 s in Chromium), so without
+  // this the visitor kept getting the stored library while the server was fine again.
+  it('does not wait for the request that was given up, and only once', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer('silent');
+    void sw.fetch('/songs');
+    await sw.passTime(5000);
+    sw.setServer(200);
+    const cacheModes = () => sw.requests.filter((r) => r.url === '/songs').map((r) => r.cache);
+    expect(sw.describeResponse(await sw.fetch('/songs'))).toBe('server 200');
+    expect(cacheModes()).toEqual([undefined, 'no-store']);
+    await sw.fetch('/songs');
+    expect(cacheModes()).toEqual([undefined, 'no-store', undefined]);
+  });
+});
+
 describe('a new build', () => {
   it('deletes the caches of older builds and keeps those of others', async () => {
     const old = await installed('b1');
