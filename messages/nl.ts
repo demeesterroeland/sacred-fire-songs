@@ -806,7 +806,7 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'settings.prefs.offlineMode.status': "Laatst gesynchroniseerd {time} · {count} liederen · {size}",
   'settings.prefs.offlineMode.empty': "Er is nog niets op dit toestel opgeslagen.",
   'settings.prefs.offlineMode.storageFull': "Er is niet genoeg ruimte op dit toestel: alleen de liederen uit je afspeellijsten zijn opgeslagen.",
-  'settings.prefs.offlineMode.interrupted': "De laatste synchronisatie is afgebroken: alleen de liederen uit je afspeellijsten zijn opgeslagen.",
+  'settings.prefs.offlineMode.interrupted': "De laatste synchronisatie is afgebroken: er kunnen liederen ontbreken.",
   'settings.prefs.offlineMode.failed': "Synchroniseren is niet gelukt. Probeer het later opnieuw.",
 
   'settings.privacy.heading': 'Privacy-instellingen',

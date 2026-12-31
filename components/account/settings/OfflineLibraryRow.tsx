@@ -69,7 +69,7 @@ export default function OfflineLibraryRow() {
               <p key={line}>{line}</p>
             ))}
           </div>
-          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={syncNow} disabled={readOnly || status.syncing} title={hint}>
+          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={syncNow} disabled={readOnly || !user || status.syncing} title={hint}>
             <RefreshCw aria-hidden="true" />
             {t("settings.prefs.offlineMode.syncNow")}
           </Button>

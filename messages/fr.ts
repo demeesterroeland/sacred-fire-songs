@@ -806,7 +806,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'settings.prefs.offlineMode.status': "Dernière synchronisation : {time} · {count} chants · {size}",
   'settings.prefs.offlineMode.empty': "Rien n’est encore enregistré sur cet appareil.",
   'settings.prefs.offlineMode.storageFull': "Il n’y a pas assez de place sur cet appareil : seuls les chants de vos playlists sont enregistrés.",
-  'settings.prefs.offlineMode.interrupted': "La dernière synchronisation a été interrompue : seuls les chants de vos playlists sont enregistrés.",
+  'settings.prefs.offlineMode.interrupted': "La dernière synchronisation a été interrompue : certains chants peuvent manquer.",
   'settings.prefs.offlineMode.failed': "La synchronisation a échoué. Réessayez plus tard.",
 
   'settings.privacy.heading': "Paramètres de confidentialité",

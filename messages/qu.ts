@@ -811,7 +811,7 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'settings.prefs.offlineMode.status': "Qhipa tupachiy: {time} · {count} takikuna · {size}",
   'settings.prefs.offlineMode.empty': "Manaraq imapas kay aparatopi waqaychasqachu.",
   'settings.prefs.offlineMode.storageFull': "Kay aparatopi manam espacio kanchu: listaykikunapa takillankunam waqaychasqa.",
-  'settings.prefs.offlineMode.interrupted': "Qhipa tupachiy mana tukukurqachu: listaykikunapa takillankunam waqaychasqa.",
+  'settings.prefs.offlineMode.interrupted': "Qhipa tupachiy mana tukukurqachu: wakin takikuna pisinman.",
   'settings.prefs.offlineMode.failed': "Manam tupachiy atikurqachu. Qhipaman watiqmanta ruway.",
 
   'settings.privacy.heading': 'Pakay configuración',
