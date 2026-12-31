@@ -8,6 +8,7 @@ import { setMcpSwitchAction } from '@/app/actions/adminAccessTokens';
 import AccessTokenList from '@/components/account/settings/AccessTokenList';
 import { Switch } from '@/components/ui/switch';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import type { AdminAccessTokensPage } from '@/lib/admin/accessTokens';
 
 const href = (page: number) => (page > 1 ? `/admin/access-tokens?page=${page}` : '/admin/access-tokens');
@@ -17,6 +18,7 @@ const pageLinkClass =
 
 function McpSwitch({ switchedOn }: { switchedOn: boolean }) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [on, setOn] = useState(switchedOn);
   // A refresh may bring another position (another admin turned the switch); the server's one wins.
@@ -29,6 +31,7 @@ function McpSwitch({ switchedOn }: { switchedOn: boolean }) {
   const [failed, setFailed] = useState(false);
 
   const change = async (next: boolean) => {
+    if (offlineReadOnly) return;
     setPending(true);
     setFailed(false);
     const result = await setMcpSwitchAction(next).catch(() => ({ ok: false }));
@@ -47,7 +50,8 @@ function McpSwitch({ switchedOn }: { switchedOn: boolean }) {
         <span id="mcp-switch-label" className="text-row font-semibold text-fg">{t('admin.tokens.switch.label')}</span>
         <Switch
           checked={on}
-          disabled={pending}
+          disabled={pending || offlineReadOnly}
+          title={offlineHint}
           onCheckedChange={change}
           aria-labelledby="mcp-switch-label"
           aria-describedby="mcp-switch-state"

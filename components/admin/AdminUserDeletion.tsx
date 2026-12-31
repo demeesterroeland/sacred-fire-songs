@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 import { cancelAccountDeletionAction } from '@/app/actions/accountDeletion';
 import { accountDeletionErrorKey } from '@/lib/admin/accountDeletion';
@@ -23,12 +24,14 @@ interface Props {
 /** Delete an account, or see when it will be deleted and undo that (Story 3.6.14, #912). */
 export default function AdminUserDeletion({ userId, displayName, email, deletion, enabled, isSelf }: Props) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [undone, setUndone] = useState(false);
 
   const undo = async () => {
+    if (offlineReadOnly) return;
     setPending(true);
     setError(null);
     try {
@@ -72,7 +75,7 @@ export default function AdminUserDeletion({ userId, displayName, email, deletion
                 })}
           </p>
           {!deletion.started && (
-            <Button type="button" variant="outline" onClick={undo} disabled={pending} data-testid="admin-undo-deletion">
+            <Button type="button" variant="outline" onClick={undo} disabled={pending || offlineReadOnly} title={offlineHint} data-testid="admin-undo-deletion">
               {t('deletion.admin.undo')}
             </Button>
           )}

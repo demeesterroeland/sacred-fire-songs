@@ -5,6 +5,7 @@ import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS, type TranslationKey } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import {
@@ -92,6 +93,7 @@ const FAILURE_MESSAGES: Record<Exclude<ClearCatalogEditReason, 'not_marked'>, Tr
  */
 export default function CatalogEditsList({ edits }: { edits: CatalogEditsExport }) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [pending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<Row | null>(null);
@@ -125,6 +127,7 @@ export default function CatalogEditsList({ edits }: { edits: CatalogEditsExport 
   };
 
   const takeOver = (row: Row) => {
+    if (offlineReadOnly) return;
     const ids = [...songs, ...versions].map((r) => r.id);
     const at = ids.indexOf(row.id);
     focusAfterClear.current = { clearedId: row.id, candidates: [...ids.slice(at + 1), ...ids.slice(0, at).reverse()] };
@@ -181,7 +184,8 @@ export default function CatalogEditsList({ edits }: { edits: CatalogEditsExport 
                   else triggers.current.delete(row.id);
                 }}
                 onClick={() => askTakeOver(row)}
-                disabled={pending && busyId === row.id}
+                disabled={(pending && busyId === row.id) || offlineReadOnly}
+                title={offlineHint}
                 className="inline-flex min-h-tap shrink-0 items-center justify-center rounded-control border border-line-strong px-4 text-meta font-medium text-fg transition-colors hover:bg-surface-2 disabled:opacity-40"
               >
                 {t('admin.catalogEdits.takenOver')}
@@ -241,7 +245,7 @@ export default function CatalogEditsList({ edits }: { edits: CatalogEditsExport 
             <Button type="button" variant="outline" onClick={() => setConfirming(null)}>
               {t('common.cancel')}
             </Button>
-            <Button type="button" onClick={() => confirming && takeOver(confirming)}>
+            <Button type="button" onClick={() => confirming && takeOver(confirming)} disabled={offlineReadOnly} title={offlineHint}>
               {t('admin.catalogEdits.confirmAction')}
             </Button>
           </DialogFooter>
