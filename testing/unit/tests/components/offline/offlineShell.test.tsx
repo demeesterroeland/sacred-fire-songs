@@ -8,11 +8,13 @@ import { openLibrary } from '@/lib/offline/libraryStore';
 import { tWithLocale, type TranslationKey } from '@/lib/i18n';
 
 let pathname = '/';
-vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
+vi.mock('next/navigation', () => ({ usePathname: () => pathname, useRouter: () => ({}) }));
+vi.mock('@/components/offline/OfflineViews', () => ({ OfflineView: () => null })); // offlineViews.test.tsx
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({ locale: 'en', t: (key: TranslationKey) => tWithLocale('en', key) }),
 }));
 
+import { OfflineLibraryProvider } from '@/components/offline/OfflineLibraryProvider';
 import { OfflineShell } from '@/components/offline/OfflineShell';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -40,7 +42,7 @@ afterEach(() => {
   assign.mockClear();
 });
 
-const show = () => render(<OfflineShell reload={reload} open={assign} />);
+const show = () => render(<OfflineLibraryProvider><OfflineShell reload={reload} open={assign} /></OfflineLibraryProvider>);
 
 describe('with a stored library', () => {
   it.each([
@@ -73,8 +75,10 @@ describe('without a library', () => {
     screen.getByText(t('offline.description'));
     fireEvent.click(screen.getByRole('button', { name: t('offline.retry') }));
     expect(reload).toHaveBeenCalledTimes(1);
-    fireEvent(window, new Event('online'));
-    expect(reload).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => {
+      fireEvent(window, new Event('online')); // the page listens a moment after it is shown
+      expect(reload.mock.calls.length).toBeGreaterThan(1);
+    });
   });
 
   it('does not claim to be offline when the device is connected', async () => {
