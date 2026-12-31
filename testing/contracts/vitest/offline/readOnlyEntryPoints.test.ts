@@ -88,15 +88,15 @@ function findWriters(): Map<string, string[]> {
       !source.includes('server-only') && !SERVER_SIDE.test(file)
     );
   });
-  const modules = [...new Set([...serverActions, ...writeModules])];
+  const writerModules = [...new Set([...serverActions, ...writeModules])];
   const writers = new Map<string, string[]>();
   for (const file of files) {
     const source = sources.get(file)!;
     if (!directive(source, 'use client')) continue;
     const why: string[] = [];
     if (writesToServer(source)) why.push('writes directly');
-    for (const module of modules) {
-      if (module !== file && importsValueFrom(source, `@/${module.replace(/\.tsx?$/, '')}`)) why.push(`uses ${module}`);
+    for (const writer of writerModules) {
+      if (writer !== file && importsValueFrom(source, `@/${writer.replace(/\.tsx?$/, '')}`)) why.push(`uses ${writer}`);
     }
     if (why.length) writers.set(file, why);
   }
