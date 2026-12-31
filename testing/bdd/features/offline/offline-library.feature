@@ -214,32 +214,55 @@ Feature: Offline library
   # Story 4.3.7 (#363) – Read-only mode, indicators, media notice
   # ---------------------------------------------------------------------------
 
-  @wip @planned-unit @offline-library @story-4.3.7
-  Scenario: The offline indicator follows the connection
+  @unit @offline-library @story-4.3.7
+  Scenario: Offline indicator
     Given I am offline
     Then a banner says "Offline · library saved <time>" and the header shows an offline badge
     When the device comes back online
     Then the banner disappears
 
-  @wip @planned-unit @offline-library @story-4.3.7
+  @unit @offline-library @story-4.3.7
   Scenario Outline: Save actions are disabled, not hidden
     Given I am offline
     Then <action> is shown greyed out with the hint "Not available offline" and does nothing
 
     Examples:
-      | action                                       |
-      | create, edit or delete a song                |
-      | create, rename, delete or reorder a playlist |
-      | add or remove a song to a playlist           |
-      | favourite (heart)                            |
-      | record or delete a recording                 |
-      | every setting in account settings            |
+      | action                                                                |
+      | create, edit, delete or publish a song                                |
+      | link a song as a version of another song                              |
+      | create, rename, delete or reorder a playlist, change its visibility   |
+      | add or remove a song to a playlist                                    |
+      | favourite (heart)                                                     |
+      | record, upload, rename, share, publish, attribute or delete a take    |
+      | change profile, password or e-mail notifications; sign out everywhere |
+      | export a playlist as PDF                                              |
 
-  @wip @planned-unit @offline-library @story-4.3.7
-  Scenario: Media shows a notice offline
+  @unit @offline-library @story-4.3.7
+  Scenario: Settings that work offline stay usable
+    Given I am offline
+    Then theme, language, keep-awake and auto-hide navigation still work (they are stored on the device)
+
+  @unit @offline-library @story-4.3.7
+  Scenario: Signing out while offline asks first
+    Given I am offline and my library is stored
+    When I choose to sign out
+    Then a warning says that my saved songs are removed from this device and that I can only sign in again with a connection
+    When I cancel
+    Then I stay signed in and my library is kept
+    When I choose to sign out again and confirm
+    Then I am signed out and the library is wiped at once
+
+  @unit @offline-library @story-4.3.7
+  Scenario: Media offline notice
     Given I am offline
     When a song has YouTube, Spotify or SoundCloud links or recordings
     Then each media block shows "Not available offline" instead of an embed or spinner
+
+  @unit @offline-library @story-4.3.7
+  Scenario: Background writes are skipped offline
+    Given I am offline
+    When I open a song
+    Then no view is recorded and no "last seen" update is attempted
 
   # ---------------------------------------------------------------------------
   # Story 4.3.8 (#364) – End-to-end proof and preview build
