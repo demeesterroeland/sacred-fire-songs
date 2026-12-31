@@ -83,12 +83,12 @@ export function createLocalQueryClient(library: OfflineLibrary, user: { id: stri
   const localPlaylists = async (): Promise<LocalPlaylist[]> => {
     const [playlists, byId] = await Promise.all([library.getPlaylists(), songsById()]);
     return playlists.map((playlist) => {
-      // A song can be missing when the copy is partial: it counts, but nothing is known about it.
+      // A song can be missing when the copy is partial: it counts as private, like online.
       const known = playlist.songIds.flatMap((id) => byId.get(id) ?? []);
       const publicSongs = known.filter((song) => song.isPublic).length;
       return {
         ...playlist,
-        counts: { total: playlist.itemCount, public: publicSongs, draft: known.length - publicSongs },
+        counts: { total: playlist.itemCount, public: publicSongs, draft: playlist.itemCount - publicSongs },
         songTitles: known.map((song) => song.title),
       };
     });
