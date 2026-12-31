@@ -153,10 +153,10 @@ Feature: Offline library
     Then it stores the offline shell page and the static chunks it needs in a cache named with the build id
     And it asked for the shell without the visitor's cookies
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario Outline: Offline navigation gets the shell
     Given the shell is cached, my library is stored and the device is offline
-    When I navigate to "<path>"
+    When I open the address "<path>"
     Then the service worker answers with the shell
 
     Examples:
@@ -167,10 +167,10 @@ Feature: Offline library
       | /library/playlists      |
       | /library/playlists/moon |
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario Outline: The offline page stays the fallback
     Given <situation> and the device is offline
-    When I navigate to "/songs"
+    When I open the address "/songs"
     Then I get the offline page as before
 
     Examples:
@@ -178,7 +178,7 @@ Feature: Offline library
       | the shell is not cached  |
       | no library is stored     |
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario: Online requests keep going to the server
     Given the shell is cached, my library is stored and the device is online
     When a page loads assets or calls the API
