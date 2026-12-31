@@ -87,6 +87,20 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
     localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
   }, [preferences]);
 
+  // Follow the other tabs: a stale copy here would write an old choice back with the next change (#360).
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== PREFERENCES_KEY || !event.newValue) return;
+      try {
+        setPreferences({ ...DEFAULT_PREFERENCES, ...JSON.parse(event.newValue) });
+      } catch (e) {
+        console.error('Failed to parse user preferences:', e);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   // Track whether this is the initial mount (skip animation) or a user toggle
   const hasMounted = useRef(false);
 
