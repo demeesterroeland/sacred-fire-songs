@@ -10,6 +10,7 @@ const deps = (over: Partial<OfflineSignOutDeps> = {}) => {
   const made: OfflineSignOutDeps = {
     signOut: vi.fn(async () => { cookies = 'theme=dark'; return { error: null }; }),
     cookies: () => cookies,
+    removeSession: vi.fn(),
     wipe: vi.fn(async () => undefined),
     ...over,
   };
