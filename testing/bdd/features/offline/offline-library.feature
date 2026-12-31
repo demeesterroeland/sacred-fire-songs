@@ -186,7 +186,7 @@ Feature: Offline library
     When I navigate and the server answers within 5 seconds
     Then the service worker passes that answer through unchanged
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario Outline: Online, but no usable answer from the server
     Given the shell is cached, my library is stored and the device is online
     When I navigate and <problem>
@@ -200,7 +200,7 @@ Feature: Offline library
       | the server refuses the page with 503        |
       | the server has not answered after 5 seconds |
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario: Slow server without a stored library
     Given no library is stored and the device is online
     When I navigate and the server has not answered after 5 seconds

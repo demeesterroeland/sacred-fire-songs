@@ -123,4 +123,67 @@ describe('the files of the shell', () => {
     expect(sw.describeResponse(chunk)).toBe(SHELL_FILES['/_next/static/chunks/main.js']);
     expect((await sw.request('/supabase-api/rest/v1/compositions', { online: false })).answered).toBe(false);
   });
+
+  it('come from the cache for a page that got the shell, also online, and only for that page', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    await sw.fetch('/songs', { resultingClientId: 'normal-page' });
+    sw.setServer('unreachable');
+    await sw.fetch('/songs', { resultingClientId: 'shell-page' });
+    const chunk = (clientId: string) => sw.fetch('/_next/static/chunks/main.js', { mode: 'no-cors', clientId });
+    expect(sw.describeResponse(await chunk('shell-page'))).toBe(SHELL_FILES['/_next/static/chunks/main.js']);
+    expect((await chunk('normal-page')).answered).toBe(false);
+  });
+
+  it('gives the shell an empty stylesheet for one from another server, which could keep the page blank', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer('unreachable');
+    await sw.fetch('/songs', { resultingClientId: 'shell-page' });
+    const css = { mode: 'no-cors', destination: 'style' };
+    const forShell = await sw.fetch('https://fonts.example.org/css2', { ...css, clientId: 'shell-page' });
+    expect(forShell).toMatchObject({ answered: true, response: { body: '' } });
+    expect((await sw.fetch('https://fonts.example.org/css2', { ...css, clientId: 'normal-page' })).answered).toBe(false);
+  });
+});
+
+describe('a navigation while online', () => {
+  it.each([403, 429, 500, 503, 'unreachable' as const])('gets the shell when the server gives %s', async (server) => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer(server);
+    expect(sw.describeResponse(await sw.fetch('/songs'))).toBe(SHELL);
+  });
+
+  it.each([200, 404, 0])("gets the server's own answer for status %i", async (status) => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer(status);
+    expect(sw.describeResponse(await sw.fetch('/songs/unknown'))).toBe(`server ${status}`);
+  });
+
+  it('gets the shell when the server has not answered after 5 seconds, not earlier', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer('silent');
+    let answer: string | undefined;
+    void sw.fetch('/songs').then((outcome) => (answer = sw.describeResponse(outcome)));
+    await sw.passTime(4999);
+    expect(answer).toBeUndefined();
+    await sw.passTime(1);
+    expect(answer).toBe(SHELL);
+  });
+
+  it.each([
+    ['no library is stored', false, '/songs'],
+    ['the shell has nothing for the page', true, '/auth/login'],
+  ])('keeps waiting for the server when %s', async (_why, library, url) => {
+    const sw = await installed();
+    if (library) await storeLibrary();
+    sw.setServer('silent');
+    let answered = false;
+    void sw.fetch(url).then(() => (answered = true));
+    await sw.passTime(60_000);
+    expect(answered).toBe(false);
+  });
 });
