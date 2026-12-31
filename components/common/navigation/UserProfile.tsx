@@ -142,12 +142,26 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Outside the account menu: that disappears as soon as the session is gone, and the library still has to be wiped.
+  const withSignOutDialog = (content: React.ReactNode) => (
+    <>
+      {content}
+      <OfflineSignOutDialog
+        open={confirmingOfflineSignOut}
+        onOpenChange={setConfirmingOfflineSignOut}
+        signOut={logoutThisDevice}
+        // No router.refresh() here: it asks the server, which is not reachable.
+        onSignedOut={() => onLogout?.()}
+      />
+    </>
+  );
+
   if (loading) {
-    return <div className="w-9 h-9 rounded-full bg-surface-2 animate-pulse" />;
+    return withSignOutDialog(<div className="w-9 h-9 rounded-full bg-surface-2 animate-pulse" />);
   }
 
   if (!user) {
-    return (
+    return withSignOutDialog(
       // useSearchParams needs a Suspense boundary; until it resolves the link keeps the path only.
       <Suspense fallback={<SignInLink href={signInHref(pathname)}>{t('auth.login.submit')}</SignInLink>}>
         <HeaderSignInLink pathname={pathname} label={t('auth.login.submit')} />
@@ -160,7 +174,7 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
   // Translated role; a guest has no account menu, so it never shows a role.
   const userRole = user.role === 'guest' ? '' : t(`admin.role.${user.role}`);
 
-  return (
+  return withSignOutDialog(
     <div className="relative" ref={menuRef}>
       {/* Trigger */}
       <button
@@ -295,13 +309,6 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
           </div>
         </div>
       )}
-      <OfflineSignOutDialog
-        open={confirmingOfflineSignOut}
-        onOpenChange={setConfirmingOfflineSignOut}
-        signOut={logoutThisDevice}
-        // No router.refresh() here: it asks the server, which is not reachable.
-        onSignedOut={() => onLogout?.()}
-      />
     </div>
   );
 };
