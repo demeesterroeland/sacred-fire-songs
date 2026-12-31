@@ -85,12 +85,20 @@ export interface StoredPlaylistItem {
   transposition_override: number | null;
 }
 
+/**
+ * Why a copy holds only a part of the songs: the first sync was cut short after the playlists (`interrupted`), or the
+ * browser had no room for the whole catalogue (`storage-full`).
+ */
+export type PartialReason = 'interrupted' | 'storage-full';
+
 export interface LibraryMeta {
   ownerUserId: string;
   displayName: string | null;
   role: string | null;
-  /** When the last full sync finished; null while there is no complete copy. */
+  /** When the last sync finished; null while there is no usable copy. */
   syncedAt: string | null;
+  /** Null for a copy with every song. */
+  partial: PartialReason | null;
   schemaVersion: number;
   songCount: number;
   bytesApprox: number;
@@ -108,8 +116,14 @@ export interface LibraryBatch {
   recentlyViewedIds?: string[];
   displayName?: string | null;
   role?: string | null;
-  /** Set by the last batch of a sync: from then on the copy counts as complete. */
+  /**
+   * The ids that may stay, per store: every other row goes, before anything of this batch is written (so the room is
+   * free first). For what was deleted, or is no longer visible to this user.
+   */
+  keep?: Partial<Record<'songs' | 'songbooks' | 'categories' | 'playlists', readonly string[]>>;
+  /** Set when a sync has stored something usable: from then on the offline pages show the copy. */
   syncedAt?: string;
+  partial?: PartialReason | null;
 }
 
 export type PlaylistSummary = StoredPlaylist & { itemCount: number };
@@ -264,6 +278,7 @@ const emptyMeta = (userId: string): LibraryMeta => ({
   displayName: null,
   role: null,
   syncedAt: null,
+  partial: null,
   schemaVersion: LIBRARY_SCHEMA_VERSION,
   songCount: 0,
   bytesApprox: 0,
@@ -309,6 +324,22 @@ function replaceAll(store: IDBObjectStore, rows: readonly unknown[]) {
   for (const row of rows) store.put(row);
 }
 
+/** Deletes every row of a store whose id is not in `keep`; a playlist goes together with its items. */
+async function keepOnly(tx: IDBTransaction, name: StoreName, keep: readonly string[]) {
+  const wanted = new Set<IDBValidKey>(keep);
+  const store = tx.objectStore(name);
+  for (const key of await resultOf(store.getAllKeys())) {
+    if (wanted.has(key)) continue;
+    store.delete(key);
+    if (name === 'playlists') await deleteItems(tx, key);
+  }
+}
+
+async function deleteItems(tx: IDBTransaction, playlistId: IDBValidKey) {
+  const store = tx.objectStore('playlistItems');
+  for (const key of await resultOf(store.index(ITEMS_BY_PLAYLIST).getAllKeys(playlistId))) store.delete(key);
+}
+
 function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): OfflineLibrary {
   /**
    * Every read and write checks the owner inside its own transaction, so a sync that is still running when somebody
@@ -330,15 +361,14 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
 
     writeBatch: (batch) =>
       asOwner(STORE_NAMES, 'readwrite', async (tx, meta) => {
+        for (const [name, ids] of Object.entries(batch.keep ?? {})) await keepOnly(tx, name as StoreName, ids);
         for (const song of batch.songs ?? []) tx.objectStore('songs').put(song);
         for (const songbook of batch.songbooks ?? []) tx.objectStore('songbooks').put(songbook);
         for (const category of batch.categories ?? []) tx.objectStore('categories').put(category);
         for (const { items, ...playlist } of batch.playlists ?? []) {
           tx.objectStore('playlists').put(playlist);
-          const store = tx.objectStore('playlistItems');
-          const stale = await resultOf(store.index(ITEMS_BY_PLAYLIST).getAllKeys(playlist.id));
-          for (const key of stale) store.delete(key);
-          for (const item of items) store.put({ ...item, playlist_id: playlist.id });
+          await deleteItems(tx, playlist.id);
+          for (const item of items) tx.objectStore('playlistItems').put({ ...item, playlist_id: playlist.id });
         }
         if (batch.favoriteIds) replaceAll(tx.objectStore('favorites'), batch.favoriteIds.map((id) => ({ id })));
         if (batch.recentlyViewedIds) {
@@ -349,6 +379,7 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
           displayName: batch.displayName === undefined ? meta.displayName : batch.displayName,
           role: batch.role === undefined ? meta.role : batch.role,
           syncedAt: batch.syncedAt ?? meta.syncedAt,
+          partial: batch.partial === undefined ? (meta.partial ?? null) : batch.partial,
           songCount: await resultOf(tx.objectStore('songs').count()),
           // Reads every row, so only at the end of a sync.
           bytesApprox: batch.syncedAt ? await storedBytes(tx) : meta.bytesApprox,
@@ -436,8 +467,20 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
   }
 }
 
+/** True when this device holds a copy of anybody, also one that is not complete. Creates nothing. */
+export async function hasLibrary(): Promise<boolean> {
+  const db = await openExistingDatabase();
+  if (!db) return false;
+  try {
+    if (!db.objectStoreNames.contains('meta')) return false;
+    return (await transact(db, ['meta'], 'readonly', readMeta)) !== undefined;
+  } finally {
+    db.close();
+  }
+}
+
 /**
- * The complete copy on this device, opened for the user it belongs to; null without one. For the offline shell, which
+ * The usable copy on this device, opened for the user it belongs to; null without one. For the offline shell, which
  * cannot ask the server who is signed in. Never creates, wipes or upgrades anything.
  */
 export async function openStoredLibrary(): Promise<OfflineLibrary | null> {
