@@ -5,6 +5,7 @@
  * Written only by the sync engine (Story 4.3.4), read only by the offline shell and the offline state of the app;
  * online pages never import it. No React and no Supabase calls in here.
  */
+import type { Song } from '@/lib/songUtils';
 import type { CompositionRow } from '@/lib/songs/queries';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 
@@ -105,12 +106,30 @@ export interface LibraryBatch {
   syncedAt?: string;
 }
 
+export type PlaylistSummary = StoredPlaylist & { itemCount: number };
+
+export type PlaylistDetail = StoredPlaylist & {
+  /** In playlist order; `song` is null when the song itself is not on this device. */
+  items: (StoredPlaylistItem & { song: StoredSong | null })[];
+};
+
 export interface OfflineLibrary {
   /** True when there is no complete copy for this user yet. */
   readonly needsFullSync: boolean;
   writeBatch(batch: LibraryBatch): Promise<void>;
   getMeta(): Promise<LibraryMeta>;
+  /** Every song as a list card, newest first (the order of the song list). */
+  getSongs(): Promise<Song[]>;
+  /** One song as the song page reads it, versions in their usual order; null when it is not on this device. */
+  getSong(id: string): Promise<StoredSong | null>;
+  /** Newest first, without "My Favorites" (see `getFavoriteIds`). */
+  getPlaylists(): Promise<PlaylistSummary[]>;
+  getPlaylist(id: string): Promise<PlaylistDetail | null>;
   getFavoriteIds(): Promise<string[]>;
+  /** Newest first. */
+  getRecentlyViewedIds(): Promise<string[]>;
+  getSongbooks(): Promise<StoredSongbook[]>;
+  getCategories(): Promise<StoredCategory[]>;
   close(): void;
 }
 
@@ -268,6 +287,15 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
         const rows = await resultOf(tx.objectStore('favorites').getAll() as IDBRequest<{ id: string }[]>);
         return rows.map((row) => row.id);
       }),
+
+    // STUB
+    getSongs: async () => [],
+    getSong: async () => null,
+    getPlaylists: async () => [],
+    getPlaylist: async () => null,
+    getRecentlyViewedIds: async () => [],
+    getSongbooks: async () => [],
+    getCategories: async () => [],
 
     close: () => db.close(),
   };

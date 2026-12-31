@@ -4,8 +4,9 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openLibrary } from '@/lib/offline/libraryStore';
+import { mapCompositionToSong } from '@/lib/songs/queries';
 import { installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
-import { FULL_BATCH, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
+import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
 
 beforeEach(() => {
   installFreshIndexedDb();
@@ -39,5 +40,56 @@ describe('one user per device', () => {
     await expect(a.writeBatch({ favoriteIds: ['song-river'] })).rejects.toThrow('another user');
     await expect(a.getFavoriteIds()).rejects.toThrow('another user');
     expect(await b.getFavoriteIds()).toEqual([]);
+  });
+});
+
+describe('reading', () => {
+  it('lists songs as cards, newest first, with the favourites marked', async () => {
+    const songs = await (await storedForA()).getSongs();
+    expect(songs).toEqual([
+      mapCompositionToSong(DRAFT_SONG, new Set(['song-river'])),
+      mapCompositionToSong(RIVER_SONG, new Set(['song-river'])),
+    ]);
+    expect(songs.map((song) => [song.id, song.isFavorite])).toEqual([['song-draft', false], ['song-river', true]]);
+  });
+
+  it('gives a song in the detail shape, versions in the order of the song page', async () => {
+    const song = await (await storedForA()).getSong('song-river');
+    expect(song).toMatchObject({ title: 'River Song', catalog_slug: 'river-song', song_translations: RIVER_SONG.song_translations });
+    expect(song?.song_versions?.map((v) => v.id)).toEqual(['river-original', 'river-variant']);
+  });
+
+  it('gives null for a song or playlist that is not stored', async () => {
+    const library = await storedForA();
+    expect(await library.getSong('unknown')).toBeNull();
+    expect(await library.getPlaylist('unknown')).toBeNull();
+  });
+
+  it('lists playlists newest first with their number of songs, without the favourites playlist', async () => {
+    const playlists = await (await storedForA()).getPlaylists();
+    expect(playlists.map((p) => [p.title, p.itemCount])).toEqual([['Full Moon', 2], ['Old Evening', 0]]);
+  });
+
+  it('gives the items of a playlist in order, with version, transposition and song', async () => {
+    const playlist = await (await storedForA()).getPlaylist('pl-moon');
+    expect(playlist).toMatchObject({ title: 'Full Moon', description: 'By the fire' });
+    expect(playlist?.items.map((i) => [i.id, i.song_version_id, i.transposition_override, i.song?.title])).toEqual([
+      ['item-1', 'river-variant', -2, 'River Song'],
+      ['item-2', 'draft-original', null, 'Draft Song'],
+    ]);
+  });
+
+  it('drops the items that a playlist no longer has', async () => {
+    const library = await storedForA();
+    const moon = FULL_BATCH.playlists!.find((p) => p.id === 'pl-moon')!;
+    await library.writeBatch({ playlists: [{ ...moon, items: [moon.items[0]] }] });
+    expect((await library.getPlaylist('pl-moon'))?.items.map((i) => i.id)).toEqual(['item-2']);
+  });
+
+  it('gives the recently viewed ids newest first, and the songbooks and categories', async () => {
+    const library = await storedForA();
+    expect(await library.getRecentlyViewedIds()).toEqual(['song-draft', 'song-river']);
+    expect(await library.getSongbooks()).toEqual(FULL_BATCH.songbooks);
+    expect((await library.getCategories()).map((c) => c.slug).sort()).toEqual(['languages', 'spanish']);
   });
 });
