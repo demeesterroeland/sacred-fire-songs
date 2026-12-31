@@ -55,4 +55,13 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/account/DeleteAccountDialog.tsx', writes: 'request the deletion of an account' },
   { file: 'components/common/navigation/NotificationBell.tsx', writes: 'mark notifications read' },
   { file: 'hooks/useMarkSongNotificationsRead.ts', writes: 'background: mark a song\'s notifications read' },
+  { file: 'components/admin/AdminUserRoleControl.tsx', writes: 'admin: change a role' },
+  { file: 'components/admin/AdminUserSuspension.tsx', writes: 'admin: suspend or reactivate an account' },
+  { file: 'components/admin/AdminUserDeletion.tsx', writes: 'admin: delete an account or undo that' },
+  { file: 'components/admin/AdminUserInvitationControl.tsx', writes: 'admin: resend an invitation' },
+  { file: 'components/admin/AdminUserOtpControl.tsx', writes: 'admin: regenerate a one-time password' },
+  { file: 'components/admin/InviteUserDialog.tsx', writes: 'admin: invite or create an account' },
+  { file: 'components/admin/AdminAccessTokens.tsx', writes: 'admin: switch MCP on or off' },
+  { file: 'components/admin/CatalogEditsList.tsx', writes: 'admin: mark a catalog edit as taken over' },
+  { file: 'components/admin/SingerInvitationsList.tsx', writes: 'admin: show a singer address (the database records it)' },
 ];
