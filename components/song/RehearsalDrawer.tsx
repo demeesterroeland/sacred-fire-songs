@@ -337,6 +337,12 @@ export default function RehearsalDrawer({
 }: RehearsalDrawerProps) {
   const { t } = useLocale();
   const { readOnly: offlineReadOnly } = useOfflineReadOnly();
+  // A take that is not saved yet keeps the recorder on screen when the connection drops; without it the take is gone.
+  const [recorderDirty, setRecorderDirty] = useState(false);
+  const handleRecorderDirtyChange = (dirty: boolean) => {
+    setRecorderDirty(dirty);
+    onRecorderDirtyChange?.(dirty);
+  };
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"recorder" | "media">("media");
   // Dialog semantics (Story 6.1.34 / G9.2, #418): focus moves in, stays in, and returns to the opener.
@@ -1264,7 +1270,8 @@ export default function RehearsalDrawer({
                 {...(showTabs ? { role: "tabpanel", id: `${dialogId}-panel-recorder`, "aria-labelledby": `${dialogId}-tab-recorder` } : {})}
               >
                   {/* Offline there are no takes to list and nothing to record (Story 4.3.7, #363) */}
-                  {offlineReadOnly ? <OfflineMediaNotice kind="recordings" /> : (
+                  {offlineReadOnly && <OfflineMediaNotice kind="recordings" />}
+                  {(!offlineReadOnly || recorderDirty) && (
                   <div className={!user ? "blur-[4px] pointer-events-none select-none" : ""} inert={!user} aria-hidden={!user || undefined}>
                     {/* Sticky Mini-Player Status Bar */}
                     {hasMedia && selectedMedia && (
@@ -1295,11 +1302,11 @@ export default function RehearsalDrawer({
                           </span>
                         )}
                       </div>
-                      <AudioRecorder songVersionId={songVersionId} onRecordingSaved={handleRecordingSaved} onDirtyChange={onRecorderDirtyChange} />
+                      <AudioRecorder songVersionId={songVersionId} onRecordingSaved={handleRecordingSaved} onDirtyChange={handleRecorderDirtyChange} />
                     </section>
 
                     {/* Saved Practice Takes List */}
-                    <section className="mt-6 space-y-3">
+                    {!offlineReadOnly && <section className="mt-6 space-y-3">
                       <h3 className="text-meta font-semibold text-fg-muted text-left">{t('practice.takes.mine')}</h3>
                       
                       {/* Fake practice takes mock list for guest demo preview */}
@@ -1362,10 +1369,10 @@ export default function RehearsalDrawer({
                           </SortableContext>
                         </DndContext>
                       )}
-                    </section>
+                    </section>}
 
                     {/* Takes of others, listen only: shared with me, then public takes; each hidden when empty (Story 6.1.15 / G4.2) */}
-                    {user && !isLoading && ([
+                    {user && !isLoading && !offlineReadOnly && ([
                       { key: 'shared', testId: 'shared-takes', label: t('practice.takes.shared'), takes: sharedTakes },
                       { key: 'public', testId: 'public-takes', label: t('practice.takes.public'), takes: publicTakes },
                     ] as const).map((group) => group.takes.length > 0 && (
