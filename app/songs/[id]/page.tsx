@@ -54,7 +54,7 @@ import { speedBy } from '@/lib/reader/autoScroll';
 import { shiftSemitones, transposeChordPro, transposeKey } from '@/lib/reader/transpose';
 import { chordTools } from '@/lib/reader/chordTools';
 import { cn } from '@/lib/utils';
-import { recordSongView } from '@/app/actions/recordSongView';
+import { useRecordSongView } from '@/hooks/useRecordSongView';
 import { useSongRecordings } from '@/hooks/useSongRecordings';
 import { useRecordingsQuery } from '@/hooks/useRecordingsQuery';
 import { useLocale } from '@/context/LocaleContext';
@@ -144,12 +144,8 @@ export default function SongDetailPage() {
     // The shift belongs to the song it was set on; opening another song starts in its own key.
     const semitones = transposeState.id === id ? transposeState.n : 0;
 
-    // Record song view for "Recently Viewed" feature
-    useEffect(() => {
-        if (id && user) {
-            recordSongView(id);
-        }
-    }, [id, user]);
+    // Record song view for "Recently Viewed" feature (skipped offline)
+    useRecordSongView(id, !!user);
 
     // The Query Hook
     const { data: song, isLoading: songLoading, error: songError } = useQuery({
