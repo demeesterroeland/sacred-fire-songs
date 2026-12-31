@@ -68,7 +68,9 @@ export function createLibrarySync(deps: LibrarySyncDeps) {
   /** Opens the library for this user, which wipes a copy of somebody else; null when it is not this user's turn. */
   async function open(user: SyncUser, isCurrent: () => boolean): Promise<OfflineLibrary | null> {
     if (!(await signedIn(user)) || !isCurrent()) return null;
-    return (await loadStore()).openLibrary(user.id);
+    const { openLibrary } = await loadStore();
+    // Checked in the same tick as the open: a wipe that comes later is noticed by the store itself.
+    return isCurrent() ? openLibrary(user.id) : null;
   }
 
   async function readMeta(user: SyncUser, isCurrent: () => boolean): Promise<LibraryMeta | null> {
@@ -132,9 +134,10 @@ export function createLibrarySync(deps: LibrarySyncDeps) {
    */
   async function wipeIfSignedOut() {
     if (deps.hasSession()) return;
-    await attempt(async () => {
+    await attempt(async (isCurrent) => {
       if (!(await (await loadStore()).hasLibrary())) return;
-      if (!(await deps.serverAnswers()) || deps.hasSession()) return;
+      // Somebody may have signed in meanwhile.
+      if (!(await deps.serverAnswers()) || deps.hasSession() || !isCurrent()) return;
       await wipe();
     });
   }
