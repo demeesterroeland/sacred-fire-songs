@@ -7,6 +7,7 @@ import { keepAccountAction } from '@/app/actions/accountDeletion';
 import { AuthCard, AuthHeader, AuthNotice, AuthPage } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { accountDeletionErrorKey, type CancelDeletionResult } from '@/lib/admin/accountDeletion';
 
 type Param = string | string[] | undefined;
@@ -17,10 +18,12 @@ type Param = string | string[] | undefined;
  */
 export default function KeepAccount({ account, token }: { account: Param; token: Param }) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CancelDeletionResult | null>(null);
 
   const keep = async () => {
+    if (offlineReadOnly) return;
     setBusy(true);
     setResult(null);
     setResult(await keepAccountAction(account, token).catch(() => ({ ok: false, code: 'failed' }) as const));
@@ -54,7 +57,7 @@ export default function KeepAccount({ account, token }: { account: Param; token:
             <Link href="/auth/login">{t('auth.signInLink')}</Link>
           </Button>
         ) : code === 'started' ? null : (
-          <Button type="button" className="w-full" disabled={busy} onClick={keep}>
+          <Button type="button" className="w-full" disabled={busy || offlineReadOnly} title={offlineHint} onClick={keep}>
             {t('email.accountDeletion.keep')}
           </Button>
         )}
