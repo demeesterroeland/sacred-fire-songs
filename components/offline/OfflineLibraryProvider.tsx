@@ -46,25 +46,22 @@ export function OfflineLibraryProvider({ load = loadPage, children }: { load?: (
 
   useEffect(() => {
     let gone = false;
-    let mine: Opened | null = null;
     openLibraryHere()
       .catch((error) => {
         console.warn('[offline library]', error);
         return null;
       })
       .then((result) => {
-        if (gone) {
-          result?.library.close();
-          return;
-        }
-        mine = result;
-        setOpened(result);
+        if (gone) result?.library.close();
+        else setOpened(result);
       });
     return () => {
       gone = true;
-      mine?.library.close();
     };
   }, []);
+
+  // Closes it after signing out in the shell and when the page goes away.
+  useEffect(() => () => opened?.library.close(), [opened]);
 
   const shell = useMemo(
     () => (opened ? { user: opened.user, router: createShellRouter(load), leave: () => setOpened(null) } : null),
