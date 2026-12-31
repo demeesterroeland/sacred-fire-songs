@@ -2,7 +2,7 @@
 // Story 4.3.4 (#360): the part of the root layout that keeps the offline library going: who is signed in, is Offline
 // Mode on, and when is it time to look at the copy again.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { AuthUser } from '@/hooks/useAuth';
 import { UserPreferencesProvider, useUserPreferences } from '@/context/UserPreferencesContext';
 
@@ -22,11 +22,11 @@ const PREFERENCES = 'sacred-fire-songs-preferences';
 const MIA: AuthUser = { id: 'u-mia', email: 'mia@sfs.example', role: 'musician', full_name: 'Mia' };
 const MIA_AS_OWNER = { id: 'u-mia', displayName: 'Mia', role: 'musician' };
 
-let setPreference: ReturnType<typeof useUserPreferences>['setPreference'];
 function Preferences() {
-  setPreference = useUserPreferences().setPreference;
-  return null;
+  const { preferences, setPreference } = useUserPreferences();
+  return <button onClick={() => setPreference('offlineLibrary', !preferences.offlineLibrary)}>Offline Mode</button>;
 }
+const toggle = () => fireEvent.click(screen.getByText('Offline Mode'));
 const page = () => (
   <UserPreferencesProvider>
     <Preferences />
@@ -88,7 +88,7 @@ describe('Offline Mode', () => {
   it('is on for who never chose, and wipes at once when it is turned off', async () => {
     render(page());
     await settle();
-    act(() => setPreference('offlineLibrary', false));
+    toggle();
     expect(library.wipe).toHaveBeenCalledOnce();
     library.refreshIfStale.mockClear();
     act(() => void window.dispatchEvent(new Event('online')));
@@ -101,7 +101,7 @@ describe('Offline Mode', () => {
     render(page());
     await settle();
     expect(library.claim).not.toHaveBeenCalled();
-    act(() => setPreference('offlineLibrary', true));
+    toggle();
     await settle();
     expect(library.refreshIfStale).toHaveBeenCalledOnce();
   });

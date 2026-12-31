@@ -51,6 +51,7 @@ import { getServerLocale } from "@/lib/i18n/server";
 import { AudioProvider } from "@/components/song/AudioProvider";
 import EnvironmentBanner from "@/components/common/EnvironmentBanner";
 import AnalyticsScript from "@/components/common/AnalyticsScript";
+import OfflineLibrarySync from "@/components/providers/OfflineLibrarySync";
 import ServiceWorkerRegistrar from "@/components/providers/ServiceWorkerRegistrar";
 import SidebarOverlay from "@/components/common/SidebarOverlay";
 import GlobalSearchModal from "@/components/common/GlobalSearchModal";
@@ -143,6 +144,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <QueryProvider>
               {/* Inside QueryProvider: a take that is no longer playable leaves the cached lists (#849). */}
               <AudioProvider>
+                {/* The shell only reads the saved library; normal pages keep it up to date (#360). */}
+                {!offlineShell && <OfflineLibrarySync initialUser={initialUser} />}
                 <Chrome>
                 <div className="min-h-screen bg-bg text-fg font-sans selection:bg-accent-soft overflow-x-clip">
                   {/* Top navigation bar (full width, like Immich) */}

@@ -19,7 +19,7 @@ interface UserPreferencesContextType {
   resolvedTheme: 'dark' | 'light';
 }
 
-const STORAGE_KEY = 'sacred-fire-songs-preferences';
+export const PREFERENCES_KEY = 'sacred-fire-songs-preferences';
 
 const defaultPreferences: UserPreferences = {
   keepScreenAwake: true, // Enabled by default as requested for mobile convenience
@@ -66,7 +66,7 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     if (typeof window === 'undefined') return defaultPreferences;
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(PREFERENCES_KEY);
     if (saved) {
       try {
         return { ...defaultPreferences, ...JSON.parse(saved) };
@@ -84,7 +84,7 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
 
   // Save to localStorage on change
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
   }, [preferences]);
 
   // Track whether this is the initial mount (skip animation) or a user toggle
