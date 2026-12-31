@@ -1,6 +1,8 @@
+'use client';
+
 import { AppLink as Link } from '@/components/ui/app-link';
 import SongCard from '@/components/home/SongCard';
-import { getServerT } from '@/lib/i18n/server';
+import { useLocale } from '@/context/LocaleContext';
 import type { Song } from '@/lib/songUtils';
 import { RECENTLY_ADDED_PHONE_LIMIT } from '@/lib/songs/queries';
 
@@ -10,9 +12,9 @@ import { RECENTLY_ADDED_PHONE_LIMIT } from '@/lib/songs/queries';
  * Story 6.1.36 (#488): the grid of /songs and the category grid (two columns from md, filled row
  * by row); one column with the first RECENTLY_ADDED_PHONE_LIMIT rows below md.
  */
-export default async function RecentlyAdded({ songs }: { songs: Song[] }) {
+export default function RecentlyAdded({ songs }: { songs: Song[] }) {
+  const { t } = useLocale();
   if (songs.length === 0) return null;
-  const t = await getServerT();
   return (
     <section aria-labelledby="recently-added-heading" data-testid="recently-added">
       <div className="mb-1 flex min-h-tap items-center justify-between">

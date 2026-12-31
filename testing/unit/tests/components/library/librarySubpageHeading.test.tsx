@@ -25,7 +25,7 @@ describe('LibrarySubpageHeading', () => {
 });
 
 describe('Library sub-pages', () => {
-  const pages = ['app/library/recently-viewed/page.tsx', 'app/library/artists/page.tsx', 'app/library/shared/page.tsx'];
+  const pages = ['components/library/RecentlyViewedSongs.tsx', 'app/library/artists/page.tsx', 'app/library/shared/page.tsx'];
   it.each(pages)('%s uses the shared heading and no hand-made one', (file) => {
     const src = readFileSync(file, 'utf8');
     expect(src).toContain('LibrarySubpageHeading');

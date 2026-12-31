@@ -2,21 +2,7 @@ import { AppLink as Link } from '@/components/ui/app-link';
 import { CardContent } from '@/components/common/CardContent';
 import { PLAYLIST_ROW } from '@/components/playlists/playlistRow';
 import { getServerT } from '@/lib/i18n/server';
-import type { RecordingCounts, SongCounts } from '@/lib/library/summary';
-
-export async function SongCountSubtitle({ counts, emptyLabel }: { counts: SongCounts; emptyLabel: string }) {
-    const t = await getServerT();
-    if (counts.total === 0) return <span className="text-caption text-fg-muted">{emptyLabel}</span>;
-    return (
-        <span className="text-caption text-fg-muted whitespace-nowrap">
-            {counts.total === 1 ? t('playlists.songCountSingle') : t('playlists.songCount', { count: counts.total })}
-            {' · '}
-            <span>{t('playlists.countPublic', { count: counts.public })}</span>
-            {' · '}
-            <span>{t('playlists.countDraft', { count: counts.draft })}</span>
-        </span>
-    );
-}
+import type { RecordingCounts } from '@/lib/library/summary';
 
 /** The Your recordings card counts recordings, not songs, and says which are public and which stay private. */
 export async function RecordingCountSubtitle({ counts, emptyLabel }: { counts: RecordingCounts; emptyLabel: string }) {

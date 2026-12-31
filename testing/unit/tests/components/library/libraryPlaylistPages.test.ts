@@ -8,7 +8,7 @@ const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
 
 describe('Library playlist pages', () => {
   it('the playlists page splits own private, own public and other public playlists, without the old blocks', () => {
-    const page = read('app/library/playlists/page.tsx');
+    const page = read('app/library/playlists/page.tsx') + read('components/playlists/PlaylistSections.tsx');
     for (const id of ['your-private-playlists', 'your-public-playlists', 'other-public-playlists']) expect(page).toContain(id);
     expect(page).not.toContain('RecentlyViewed');
     expect(page).not.toContain('NewSinceLastVisit');
