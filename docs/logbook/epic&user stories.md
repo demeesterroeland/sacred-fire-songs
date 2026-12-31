@@ -1392,33 +1392,74 @@ Scenario: Storage full
   Then the songs of my playlists are kept and Preferences says the library is partial
 ```
 
-**Story 4.3.5:** As a Musician, I want the installed app to open offline on any page so that I reach my library instead of an error.
+**Story 4.3.5: [Implemented]** (#361, on `feat/offline-library`, not released) As a Musician, I want the installed app to open offline on any page so that I reach my library instead of an error.
 
 ```gherkin
-Scenario: Shell is precached without user data
-  When the service worker installs
+Scenario: The shell is precached without user data
+  When the service worker of a build installs
   Then it stores the offline shell page and the static chunks it needs in a cache named with the build id
-  And the stored shell HTML contains no user id, e-mail, name or private content
+  And it asked for the shell without the visitor's cookies
 
-Scenario: Offline navigation gets the shell
-  Given the shell is cached and the device is offline
-  When I navigate to "/", "/songs", "/songs/<id>", "/library/playlists" or "/library/playlists/<id>"
-  Then the service worker answers with the shell and the address bar keeps the requested URL
+Scenario Outline: Offline navigation gets the shell
+  Given the shell is cached, my library is stored and the device is offline
+  When I open the address "<path>"
+  Then the service worker answers with the shell
 
-Scenario: Fallback stays
-  Given the shell is not cached and the device is offline
-  When I navigate to any page
-  Then I get /offline.html as today (#353)
+  Examples:
+    | path                    |
+    | /                       |
+    | /songs                  |
+    | /songs/some-song        |
+    | /library/playlists      |
+    | /library/playlists/moon |
 
-Scenario: Online is untouched
-  Given the device is online
-  When I navigate or load assets
-  Then the service worker does not answer the request
+Scenario Outline: The offline page stays the fallback
+  Given <situation> and the device is offline
+  When I open the address "/songs"
+  Then I get the offline page as before
 
-Scenario: New deploy
-  When a new build activates
-  Then old sfs-* caches are deleted and the new shell is precached
+  Examples:
+    | situation                |
+    | the shell is not cached  |
+    | no library is stored     |
+
+Scenario: Online requests keep going to the server
+  Given the shell is cached, my library is stored and the device is online
+  When a page loads assets or calls the API
+  Then the service worker does not answer those requests
+  When I navigate and the server answers within 5 seconds
+  Then the service worker passes that answer through unchanged
+
+Scenario Outline: Online, but no usable answer from the server
+  Given the shell is cached, my library is stored and the device is online
+  When I navigate and <problem>
+  Then the service worker answers with the shell
+
+  Examples:
+    | problem                                     |
+    | the server cannot be reached                |
+    | the server refuses the page with 403        |
+    | the server refuses the page with 429        |
+    | the server refuses the page with 503        |
+    | the server has not answered after 5 seconds |
+
+Scenario: Slow server without a stored library
+  Given no library is stored and the device is online
+  When I navigate and the server has not answered after 5 seconds
+  Then the browser keeps waiting for the server, as before
+
+Scenario: Tapping a song inside the app, but no answer from the server
+  Given the shell is cached, my library is stored and the device is online
+  When I tap a link inside the app and the server has not answered after 5 seconds
+  Then the app opens that address again and the service worker answers at once with the shell
+
+Scenario: A new deploy replaces the old caches
+  Given the shell of an older build is cached
+  When a new build installs and activates
+  Then the older sfs-* caches are deleted and the shell of the new build is stored
 ```
+
+*Implementation: `public/sw.js`, `app/offline-shell/`, `components/offline/OfflineShell.tsx`, `lib/offline/silentServer.ts`; tests in `testing/unit/tests/lib/offline/`, `testing/unit/tests/components/offline/`, `testing/unit/tests/app/offlineShellLayout.test.ts` and `testing/bdd/steps/offline/offline-shell.steps.ts`.*
 
 **Story 4.3.6:** As a Musician in the forest, I want to browse, search and open my songs offline so that I can play from the app without network.
 
