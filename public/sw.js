@@ -9,16 +9,63 @@
 // cannot be reached gets the stored page too.
 // Behaviour: testing/bdd/features/offline/offline.feature.
 
-// Bump the version whenever public/offline.html changes, so clients refetch it.
-const OFFLINE_CACHE = 'sfs-offline-v2';
+// The page registers `/sw.js?build=<id>`, so every deploy installs a new worker with its own cache. Without an id
+// (development) only the offline page is stored.
+const BUILD = new URL(self.location.href).searchParams.get('build') || '';
+const OFFLINE_CACHE = `sfs-offline-${BUILD || 'dev'}`;
 const OFFLINE_CACHE_PREFIX = 'sfs-offline-';
 const OFFLINE_URL = '/offline.html';
+// The page that shows the library on this device (Story 4.3.5, #361), the same for every address and every visitor.
+const SHELL_URL = '/offline-shell';
+
+/** The build files that a stored page, script or stylesheet names, as absolute addresses. */
+function filesIn(text, baseUrl) {
+  const found = new Set();
+  // In the page: "/_next/static/…". In a script: "static/chunks/…" of the parts it loads later.
+  for (const [, file] of text.matchAll(/(?:\/_next\/)?(static\/(?:chunks|media|css)\/[\w./~%@[\]-]+\.(?:js|css|woff2))/g)) {
+    found.add(new URL(`/_next/${file}`, self.location.href).href);
+  }
+  if (/\.css$/.test(baseUrl)) {
+    for (const [, file] of text.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) found.add(new URL(file, baseUrl).href);
+  }
+  return [...found];
+}
+
+async function fetchToStore(request) {
+  const response = await fetch(request);
+  if (!response.ok || response.redirected) throw new Error(`The offline shell needs ${request.url || request}`);
+  return response;
+}
+
+/** Stores the shell and everything it needs; the page itself last, so a stored shell is always complete. */
+async function storeShell() {
+  const cache = await caches.open(OFFLINE_CACHE);
+  // No cookies: the stored page must be the same for everybody and can hold no data of the visitor.
+  const page = await fetchToStore(new Request(SHELL_URL, { credentials: 'omit', cache: 'reload' }));
+  const seen = new Set();
+  const storeFiles = (urls) =>
+    Promise.all(
+      urls
+        .filter((url) => !seen.has(url))
+        .map(async (url) => {
+          seen.add(url);
+          const file = await fetchToStore(url);
+          const text = /\.(?:js|css)$/.test(url) ? await file.clone().text() : '';
+          await cache.put(url, file);
+          await storeFiles(filesIn(text, url));
+        })
+    );
+  await storeFiles(filesIn(await page.clone().text(), SHELL_URL));
+  await cache.put(SHELL_URL, page);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(OFFLINE_CACHE)
       .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: 'reload' })))
+      // Without a shell the offline page still works.
+      .then(() => (BUILD ? storeShell().catch(() => undefined) : undefined))
       .then(() => self.skipWaiting())
   );
 });
