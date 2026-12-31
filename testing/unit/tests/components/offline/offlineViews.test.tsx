@@ -115,3 +115,34 @@ describe('the song list', () => {
     await waitFor(() => expect(rows()).toHaveLength(3));
   });
 });
+
+describe('a song', () => {
+  it('shows its words, version switch, language switch, tools and source', async () => {
+    await show(`/songs/${RIVER.id}`);
+    await screen.findAllByText('River Song');
+    await waitFor(() => expect(document.body.textContent).toContain('River original'));
+    expect(document.body.textContent).toContain('Songbook A');
+    fireEvent.click(await screen.findByRole('radio', { name: /Variant/ }));
+    await waitFor(() => expect(document.body.textContent).toContain('River variant'));
+    expect(window.location.search).toBe('?version=river-variant');
+  });
+
+  it('opens a translation from its address', async () => {
+    await show(`/songs/${RIVER.id}?lang=nl&view=translation`);
+    await waitFor(() => expect(document.body.textContent).toContain('De rivier'));
+  });
+
+  it('that is not stored says so and leads to the songs', async () => {
+    await show(`/songs/${id(99)}`);
+    await screen.findByRole('heading', { name: 'This song is not saved on this device' });
+    expect(screen.getByRole('link', { name: t('offlineShell.onlineOnly.songs') }).getAttribute('href')).toBe('/songs');
+  });
+
+  it('opens from the list without a page load, and another one after it', async () => {
+    await show('/songs');
+    fireEvent.click(await screen.findByRole('link', { name: t('songCard.view', { title: 'River Song' }) }));
+    await waitFor(() => expect(document.body.textContent).toContain('River original'));
+    act(() => window.history.pushState(null, '', `/songs/${DRAFT.id}`));
+    await waitFor(() => expect(document.body.textContent).toContain('Draft words'));
+  });
+});
