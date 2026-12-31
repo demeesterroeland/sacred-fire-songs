@@ -40,7 +40,7 @@ describe('the list of write entry points', () => {
 describe('the app layout', () => {
   it('provides the connection state and shows the banner', () => {
     const layout = read('app/layout.tsx');
-    expect(layout).toContain('<OfflineModeProvider>');
+    expect(layout).toContain('<OfflineModeProvider shell={offlineShell}>');
     expect(layout).toContain('<OfflineBanner />');
   });
 });

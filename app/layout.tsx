@@ -136,7 +136,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ServiceWorkerRegistrar buildId={buildId} />
         <EnvironmentBanner />
         <LocaleProvider serverLocale={locale} followServer={!offlineShell}>
-        <OfflineModeProvider>
+        <OfflineModeProvider shell={offlineShell}>
         <SongCountProvider count={publicSongCount}>
         <UserPreferencesProvider>
           <SidebarProvider>
