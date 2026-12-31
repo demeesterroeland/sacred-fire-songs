@@ -58,7 +58,7 @@ Feature: Offline library
   # Story 4.3.3 (#359) – Local library store
   # ---------------------------------------------------------------------------
 
-  @wip @planned-unit @offline-library @story-4.3.3
+  @unit @offline-library @story-4.3.3
   Scenario: Library copy is scoped to one user
     Given the local library belongs to user "A"
     When the store is opened for user "B"
@@ -66,10 +66,18 @@ Feature: Offline library
 
   @wip @planned-unit @offline-library @story-4.3.3
   Scenario: Reading the library
-    Given a stored library with songs, categories, setlists with items, favourite ids and recently viewed ids
-    When the offline UI asks for songs, a song by id, setlists or a setlist by id
-    Then it gets the same Song shape the online app uses (mapCompositionToSong), all versions included
-    And a setlist returns its items in order_index order with transposition overrides
+    Given a stored library with songs, categories, playlists with items, favourite ids and recently viewed ids
+    When the offline UI asks for songs, a song by id, playlists or a playlist by id
+    Then it gets the list-card shape (as produced by mapCompositionToSong) for lists
+    And the detail shape the song page reads (SONG_SELECT: versions, sources, translations) for a song by id
+    And a playlist returns its items in order_index order with transposition overrides
+
+  @wip @planned-unit @offline-library @story-4.3.3
+  Scenario: Provenance and translations are stored with the song
+    Given a stored song with versions from different songbooks and a translation
+    When the offline UI asks for the song by id
+    Then each version carries its songbook, page, compiler, key, capo and beats
+    And the translations of the song are available for the language switch
 
   @wip @planned-unit @offline-library @story-4.3.3
   Scenario: Wiping the library store
