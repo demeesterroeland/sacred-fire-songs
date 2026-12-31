@@ -11,6 +11,8 @@ const auth = vi.hoisted(() => ({
   logout: vi.fn(async () => undefined),
   logoutThisDevice: vi.fn(async () => ({ signedOut: true, libraryWiped: true })),
 }));
+const session = vi.hoisted(() => ({ user: null as { id: string; full_name: string; role: string } | null }));
+const ANA = { id: 'ana-1', full_name: 'Ana', role: 'member' };
 const refresh = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 
@@ -23,7 +25,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { id: 'ana-1', full_name: 'Ana', role: 'member' }, loading: false, ...auth }),
+  useAuth: () => ({ user: session.user, loading: false, ...auth }),
 }));
 vi.mock('@/context/UserPreferencesContext', () => ({
   useUserPreferences: () => ({ preferences: { theme: 'dark' }, setPreference: vi.fn() }),
@@ -37,10 +39,14 @@ import { UserProfile } from '@/components/common/navigation/UserProfile';
 
 const OFFLINE_STATES: ConnectionState[] = ['offline', 'server-unreachable'];
 const onLogout = vi.fn();
+const profile = (forced: ConnectionState) => <OfflineModeProvider forced={forced}><UserProfile onLogout={onLogout} /></OfflineModeProvider>;
 const clickSignOut = (forced: ConnectionState) => {
-  render(<OfflineModeProvider forced={forced}><UserProfile onLogout={onLogout} /></OfflineModeProvider>);
+  session.user = ANA;
+  const { rerender } = render(profile(forced));
   fireEvent.click(screen.getByRole('button', { name: dict['userMenu.trigger'] }));
   fireEvent.click(screen.getByRole('button', { name: dict['userMenu.signOut'] }));
+  /** The auth listener clears the user as soon as the session is gone, before the sign-out is finished. */
+  return { userIsCleared: () => { session.user = null; rerender(profile(forced)); } };
 };
 
 afterEach(() => {
@@ -109,5 +115,17 @@ describe.each(OFFLINE_STATES)('signing out while %s', (forced) => {
     expect(alert.textContent).toContain(dict['offlineMode.signOut.failed']);
     expect(screen.getByRole('alertdialog')).toBeTruthy();
     expect(onLogout).not.toHaveBeenCalled();
+  });
+
+  it('stays open until the library is wiped, also when the header already shows "Sign in"', async () => {
+    let finish = (_: { signedOut: boolean; libraryWiped: boolean }) => undefined as void;
+    auth.logoutThisDevice.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const { userIsCleared } = clickSignOut(forced);
+    fireEvent.click(screen.getByRole('button', { name: dict['offlineMode.signOut.confirm'] }));
+    userIsCleared();
+    expect(screen.getByRole('alertdialog').textContent).toContain(dict['offlineMode.signOut.working']);
+    finish({ signedOut: true, libraryWiped: false });
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(dict['offlineMode.signOut.wipeFailed']));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   });
 });
