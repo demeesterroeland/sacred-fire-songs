@@ -21,7 +21,7 @@ interface UserPreferencesContextType {
 
 export const PREFERENCES_KEY = 'sacred-fire-songs-preferences';
 
-const defaultPreferences: UserPreferences = {
+export const DEFAULT_PREFERENCES: UserPreferences = {
   keepScreenAwake: true, // Enabled by default as requested for mobile convenience
   theme: 'dark', // Backward compatible — existing users stay on dark
   autoHideBottomNav: true,
@@ -64,17 +64,17 @@ function updateThemeColor(resolved: 'dark' | 'light') {
 
 export function UserPreferencesProvider({ children }: { children: React.ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    if (typeof window === 'undefined') return defaultPreferences;
+    if (typeof window === 'undefined') return DEFAULT_PREFERENCES;
 
     const saved = localStorage.getItem(PREFERENCES_KEY);
     if (saved) {
       try {
-        return { ...defaultPreferences, ...JSON.parse(saved) };
+        return { ...DEFAULT_PREFERENCES, ...JSON.parse(saved) };
       } catch (e) {
         console.error('Failed to parse user preferences:', e);
       }
     }
-    return defaultPreferences;
+    return DEFAULT_PREFERENCES;
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>(() => {
