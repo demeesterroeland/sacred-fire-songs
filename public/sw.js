@@ -155,6 +155,29 @@ async function answerOffline(request) {
   return shell || (await offlinePage()) || Response.error();
 }
 
+// The address a page is about to open because the server stayed silent on a tap (lib/offline/silentServer.ts).
+let silent = { url: '', until: 0 };
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'server-silent') return;
+  const { url } = event.data;
+  const answer = shellFor(url).then(
+    (shell) => {
+      if (shell) silent = { url, until: Date.now() + 10_000 };
+      event.ports[0]?.postMessage(Boolean(shell));
+    },
+    () => event.ports[0]?.postMessage(false)
+  );
+  event.waitUntil(answer);
+});
+
+/** True once for the reported address: that visitor has already waited long enough. */
+function wasSilent(url) {
+  if (silent.url !== url || Date.now() > silent.until) return false;
+  silent = { url: '', until: 0 };
+  return true;
+}
+
 /**
  * The server's answer, unchanged, except when it is no use: a refusal, an unreachable server or, only when there is a
  * library to show, no answer within the limit. Without a library a slow page keeps loading.
@@ -167,6 +190,10 @@ async function answerOnline(event) {
     if (page && event.resultingClientId) shellPages.add(event.resultingClientId);
     return page;
   };
+  if (wasSilent(request.url)) {
+    const page = await useShell();
+    if (page) return page;
+  }
   const fromServer = fetch(request).then(
     async (response) => {
       if (isRefused(response.status)) return (await useShell()) || (await offlinePage()) || response;
