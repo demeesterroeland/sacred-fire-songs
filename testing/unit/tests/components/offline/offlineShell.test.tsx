@@ -104,7 +104,8 @@ describe('links inside the shell', () => {
     const push = vi.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
     show();
     await screen.findByTestId('offline-view');
-    expect(tap('/songs')).toBe(true);
+    // The listener is there a moment after the first paint.
+    await vi.waitFor(() => expect(tap('/songs')).toBe(true));
     expect(push).toHaveBeenCalledWith(null, '', `${window.location.origin}/songs`);
     expect(assign).not.toHaveBeenCalled();
   });
@@ -114,7 +115,8 @@ describe('links inside the shell', () => {
     setOnline(true);
     show();
     await screen.findByTestId('offline-view');
-    expect(tap('/songs')).toBe(true);
+    // The listener is there a moment after the first paint.
+    await vi.waitFor(() => expect(tap('/songs')).toBe(true));
     expect(assign).toHaveBeenCalledWith(`${window.location.origin}/songs`);
   });
 
