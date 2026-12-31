@@ -32,7 +32,8 @@ export function CreatePlaylistInput() {
 
     // #604: only Enter or Create creates; blur (click or tap away) and Escape cancel.
     const handle = (trigger: InlineCreateTrigger) => {
-        if (isPending || readOnly) return;
+        // Offline only Escape does something: a blur keeps the field open with what was typed (#363).
+        if (isPending || (readOnly && trigger !== 'escape')) return;
         if (inlineCreateIntent(trigger, title) === 'cancel') { cancel(); return; }
         const trimmed = title.trim();
 
@@ -96,7 +97,8 @@ export function CreatePlaylistInput() {
                 // Keep focus in the field while pressing Create, so the blur does not cancel first.
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => handle('create')}
-                disabled={isPending || !title.trim()}
+                disabled={isPending || !title.trim() || readOnly}
+                title={hint}
                 className="inline-flex min-h-tap shrink-0 items-center px-1 text-meta font-semibold text-fg underline underline-offset-4 transition-colors hover:text-fg-muted disabled:opacity-40"
             >
                 {isPending ? '…' : t('playlists.create')}

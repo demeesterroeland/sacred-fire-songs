@@ -196,7 +196,7 @@ export function PlaylistPicker({ compositionId, userId, triggerClassName, iconCl
                                             disabled={isCreating}
                                             className="h-tap min-w-0 flex-1 rounded-control border border-line-strong bg-bg px-3 text-body text-fg placeholder:text-fg-subtle"
                                         />
-                                        <Button type="button" onClick={handleCreate} disabled={!newTitle.trim() || isCreating}>
+                                        <Button type="button" onClick={handleCreate} disabled={!newTitle.trim() || isCreating || readOnly} title={hint}>
                                             {isCreating ? <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : null}
                                             {t('playlists.picker.create')}
                                         </Button>
