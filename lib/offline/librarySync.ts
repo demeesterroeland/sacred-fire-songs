@@ -160,8 +160,12 @@ export function createLibrarySync(deps: LibrarySyncDeps) {
   };
 }
 
+/** A Wi-Fi network with a sign-in page answers every address with 200 and HTML, so the type counts too. */
 export const ownServerAnswers = () =>
-  fetch('/manifest.webmanifest', { cache: 'no-store' }).then((response) => response.ok, () => false);
+  fetch('/manifest.webmanifest', { cache: 'no-store' }).then(
+    (response) => response.ok && !!response.headers.get('content-type')?.includes('manifest'),
+    () => false
+  );
 
 /** The one of this page. */
 export const librarySync = createLibrarySync({
