@@ -6,6 +6,8 @@ import { AppLink as Link } from '@/components/ui/app-link';
 import Image from 'next/image';
 import { useUserPreferences, type ThemePreference } from '@/context/UserPreferencesContext';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineMode } from '@/context/OfflineModeContext';
+import OfflineSignOutDialog from '@/components/offline/OfflineSignOutDialog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { SignInLink } from '@/components/auth/SignInLink';
 import { MY_DRAFTS_HREF } from '@/lib/songs/draftsLink';
@@ -116,9 +118,12 @@ const MENU_ITEM =
 const AVATAR = 'rounded-full bg-chip-active text-on-chip-active flex items-center justify-center overflow-hidden shrink-0 relative';
 
 export const UserProfile = ({ onLogout, layout = 'header', showText = true, initialUser }: UserProfileProps) => {
-  const { user, loading, logout } = useAuth(initialUser);
+  const { user, loading, logout, logoutThisDevice } = useAuth(initialUser);
   const { t } = useLocale();
+  const { readOnly: offline } = useOfflineMode();
   const [isOpen, setIsOpen] = useState(false);
+  // Signing out while offline asks first (Story 4.3.7, #363).
+  const [confirmingOfflineSignOut, setConfirmingOfflineSignOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -274,6 +279,10 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
             <button
               onClick={async () => {
                 setIsOpen(false);
+                if (offline) {
+                  setConfirmingOfflineSignOut(true);
+                  return;
+                }
                 await logout();
                 onLogout?.();
                 router.refresh();
@@ -286,6 +295,13 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
           </div>
         </div>
       )}
+      <OfflineSignOutDialog
+        open={confirmingOfflineSignOut}
+        onOpenChange={setConfirmingOfflineSignOut}
+        signOut={logoutThisDevice}
+        // No router.refresh() here: it asks the server, which is not reachable.
+        onSignedOut={() => onLogout?.()}
+      />
     </div>
   );
 };

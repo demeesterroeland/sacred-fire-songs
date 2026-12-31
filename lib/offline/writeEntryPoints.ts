@@ -57,6 +57,7 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'hooks/useMarkSongNotificationsRead.ts', writes: 'background: mark a song\'s notifications read' },
   { file: 'hooks/useRecordSongView.ts', writes: 'background: record a song view for "Recently viewed"' },
   { file: 'components/home/UpdateLastSeen.tsx', writes: 'background: update "last seen"' },
+  { file: 'components/common/navigation/UserProfile.tsx', writes: 'sign out (offline: warns first, signs out on this device, wipes the saved library)' },
   { file: 'components/admin/AdminUserRoleControl.tsx', writes: 'admin: change a role' },
   { file: 'components/admin/AdminUserSuspension.tsx', writes: 'admin: suspend or reactivate an account' },
   { file: 'components/admin/AdminUserDeletion.tsx', writes: 'admin: delete an account or undo that' },
