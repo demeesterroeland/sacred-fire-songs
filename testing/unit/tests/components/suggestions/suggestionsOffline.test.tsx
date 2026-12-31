@@ -53,6 +53,7 @@ describe('suggestions offline', () => {
     const review = screen.getByRole('button', { name: /Review the suggestion/ }) as HTMLButtonElement;
     expect(review.disabled).toBe(true);
     expect(review.getAttribute('title')).toBe(HINT);
+    expect(review.className).toContain('disabled:opacity-50');
     fireEvent.click(review);
     expect(actions.previewSuggestion).not.toHaveBeenCalled();
   });
@@ -62,6 +63,7 @@ describe('suggestions offline', () => {
     const withdraw = screen.getByRole('button', { name: 'Withdraw' }) as HTMLButtonElement;
     expect(withdraw.disabled).toBe(true);
     expect(withdraw.getAttribute('title')).toBe(HINT);
+    expect(withdraw.className).toContain('disabled:opacity-50');
     fireEvent.click(withdraw);
     expect(actions.withdrawSuggestion).not.toHaveBeenCalled();
   });
@@ -73,6 +75,7 @@ describe('suggestions offline', () => {
     const reopen = screen.getByRole('button', { name: 'Reopen' }) as HTMLButtonElement;
     expect(reopen.disabled).toBe(true);
     expect(reopen.getAttribute('title')).toBe(HINT);
+    expect(reopen.className).toContain('disabled:opacity-50');
     fireEvent.click(reopen);
     expect(actions.reopenSuggestion).not.toHaveBeenCalled();
   });

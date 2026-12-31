@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DICTIONARIES } from '@/lib/i18n';
 import { OfflineModeProvider, type ConnectionState } from '@/context/OfflineModeContext';
 import { WriteLink } from '@/components/offline/WriteLink';
+import { Button } from '@/components/ui/button';
 
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({ locale: 'en', t: (key: string) => (DICTIONARIES.en as Record<string, string>)[key] ?? key }),
@@ -44,5 +45,16 @@ describe('WriteLink', () => {
     expect(item.className).toContain('opacity-50');
     fireEvent.click(item);
     expect(onClick).not.toHaveBeenCalled();
+    // Still a link that the keyboard reaches, so a screen reader can read why it does nothing.
+    expect(screen.getByRole('link', { name: 'Add Song' })).toBe(item);
+    expect(item.tabIndex).toBe(0);
+  });
+});
+
+describe('a disabled Button with a reason', () => {
+  it('lets the mouse reach it, or the browser never shows the reason', () => {
+    render(<><Button disabled title="Not available offline">Save</Button><Button disabled>Busy</Button></>);
+    expect(screen.getByRole('button', { name: 'Save' }).className).not.toContain('disabled:pointer-events-none');
+    expect(screen.getByRole('button', { name: 'Busy' }).className).toContain('disabled:pointer-events-none');
   });
 });
