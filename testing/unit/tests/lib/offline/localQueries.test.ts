@@ -114,6 +114,15 @@ describe('the queries of the offline views only', () => {
     ]);
   });
 
+  it('count a song that is not on this device as private, like online, so the numbers add up', async () => {
+    const queries = await client();
+    const library = await openLibrary(USER_A);
+    await library.writeBatch({ playlists: [{ ...FULL_BATCH.playlists![0], items: [{ ...FULL_BATCH.playlists![0].items[0], composition_id: 'song-gone' }] }] });
+    library.close();
+    const { data } = await ask(queries, LOCAL_KEYS.playlists());
+    expect((data as { counts: object }[]).at(-1)).toMatchObject({ counts: { total: 1, public: 0, draft: 1 } });
+  });
+
   it('get one playlist with its songs', async () => {
     const queries = await client();
     const { data } = await ask(queries, LOCAL_KEYS.playlist('pl-moon'));
