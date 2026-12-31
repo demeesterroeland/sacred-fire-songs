@@ -34,7 +34,14 @@ const audio = vi.hoisted(() => ({
 vi.mock('@/components/song/AudioProvider', () => ({ useAudio: () => audio }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: auth.user }) }));
 vi.mock('@/hooks/useMarkSongNotificationsRead', () => ({ useMarkSongNotificationsRead: () => {} }));
-vi.mock('@/components/song/AudioRecorder', () => ({ default: () => <div data-testid="recorder" /> }));
+vi.mock('@/components/song/AudioRecorder', () => ({
+  default: ({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) => (
+    <div data-testid="recorder">
+      <button onClick={() => onDirtyChange?.(true)}>start a take</button>
+      <button onClick={() => onDirtyChange?.(false)}>discard the take</button>
+    </div>
+  ),
+}));
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({
     locale: 'en',
@@ -60,12 +67,16 @@ const take = {
   singer_name: 'Ana', singer_profile_id: null,
 } as unknown as UserRecording;
 
-const mount = (forced: ConnectionState, ui: React.ReactNode) =>
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: 0 } } })}>
-      <OfflineModeProvider forced={forced}>{ui}</OfflineModeProvider>
-    </QueryClientProvider>,
+const mount = (forced: ConnectionState, ui: React.ReactNode) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: 0 } } });
+  const at = (state: ConnectionState) => (
+    <QueryClientProvider client={client}>
+      <OfflineModeProvider forced={state}>{ui}</OfflineModeProvider>
+    </QueryClientProvider>
   );
+  const view = render(at(forced));
+  return { ...view, connectionBecomes: (state: ConnectionState) => view.rerender(at(state)) };
+};
 const greyedOut = (element: HTMLElement) => {
   expect((element as HTMLButtonElement).disabled || element.getAttribute('aria-disabled') === 'true').toBe(true);
   expect(element.getAttribute('title')).toBe(HINT);
@@ -106,6 +117,20 @@ describe('practice drawer: media and recordings', () => {
     expect(document.querySelectorAll('iframe').length).toBe(0);
     expect(screen.queryByTestId('recorder')).toBeNull();
     expect(actions.getUserRecordings).not.toHaveBeenCalled();
+  });
+
+  it.each(OFFLINE_STATES)('keeps a take that is not saved yet when the app becomes %s, until you discard it', async (state) => {
+    const { connectionBecomes } = mount('online', drawer());
+    await settle();
+    const recorder = screen.getByTestId('recorder');
+    fireEvent.click(screen.getByText('start a take'));
+    connectionBecomes(state);
+    // The same element: a new one would have lost the take.
+    expect(screen.getByTestId('recorder')).toBe(recorder);
+    expect(screen.getByTestId('offline-media-recordings').textContent).toContain(HINT);
+    expect(screen.queryByText(dict['practice.takes.mine'])).toBeNull();
+    fireEvent.click(screen.getByText('discard the take'));
+    expect(screen.queryByTestId('recorder')).toBeNull();
   });
 });
 
