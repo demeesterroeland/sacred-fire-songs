@@ -126,7 +126,11 @@ export interface LibraryBatch {
   partial?: PartialReason | null;
 }
 
-export type PlaylistSummary = StoredPlaylist & { itemCount: number };
+export type PlaylistSummary = StoredPlaylist & {
+  itemCount: number;
+  /** The song of every item, in playlist order. */
+  songIds: string[];
+};
 
 export type PlaylistDetail = StoredPlaylist & {
   /** In playlist order; `song` is null when the song itself is not on this device. */
@@ -408,7 +412,10 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
         const rows = (await allOf<StoredPlaylist>(tx, 'playlists')).filter((row) => row.title !== FAVORITES_TITLE);
         const index = tx.objectStore('playlistItems').index(ITEMS_BY_PLAYLIST);
         return Promise.all(
-          rows.sort(comparePlaylists).map(async (row) => ({ ...row, itemCount: await resultOf(index.count(row.id)) }))
+          rows.sort(comparePlaylists).map(async (row) => {
+            const items = await resultOf(index.getAll(row.id) as IDBRequest<StoredPlaylistItem[]>);
+            return { ...row, itemCount: items.length, songIds: items.sort(compareItems).map((item) => item.composition_id) };
+          })
         );
       }),
 
