@@ -17,6 +17,8 @@ Checked in Chromium (phone size, production build, local database): the song lis
 
 Known limit: the song list draws every row at once, online and offline. With 4,400 made-up songs and a four times slowed processor it took about 7 seconds before the list showed, and about 6 seconds for a search. Home and a song took about half a second. Letting the browser skip rows outside the screen (`content-visibility`) brought the first number to 4 seconds in a trial; it is not built, because it changes the online list too.
 
+An independent review (Gemini) found eight points. Fixed: after signing out in the shell, or without a library, the app no longer asks the server for songs or counts; the filter on new songs knows every viewed song, not only the last 50; the library is closed after signing out; the counts of a playlist with a missing song add up. Not changed: a possible flash of a zero on Home could not be reproduced, and favourites offline show a filled heart under "Recently added", which the online page leaves empty.
+
 ## Time
 
 | Date | Activity | Hours |
