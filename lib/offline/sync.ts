@@ -150,7 +150,7 @@ function favoriteIdsOf(ownPlaylists: readonly PlaylistWithItems[]): string[] {
 }
 
 const fetchSongs = (client: SupabaseClient, userId: string, ids: string[]) =>
-  rowsOf<StoredSong>(pageOf(client, 'compositions', STORED_SONG_SELECT, ids.length, null, userId).in('id', ids));
+  allById<StoredSong>((after) => pageOf(client, 'compositions', STORED_SONG_SELECT, ids.length, after, userId).in('id', ids));
 
 const fetchRecentlyViewedIds = async (client: SupabaseClient, userId: string) =>
   (
