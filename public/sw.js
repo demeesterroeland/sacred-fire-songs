@@ -178,6 +178,15 @@ function wasSilent(url) {
   return true;
 }
 
+// Addresses whose request got no answer in time. It stays open, and the browser makes the next request for the same
+// address wait for it (up to 20 s in Chromium), also when the server answers again.
+const givenUp = new Set();
+
+/** The visitor's own request as it is; after a silence one that does not wait for the unanswered request. */
+function askServer(request) {
+  return givenUp.has(request.url) ? fetch(request, { cache: 'no-store' }) : fetch(request);
+}
+
 /**
  * The server's answer, unchanged, except when it is no use: a refusal, an unreachable server or, only when there is a
  * library to show, no answer within the limit. Without a library a slow page keeps loading.
@@ -194,7 +203,7 @@ async function answerOnline(event) {
     const page = await giveShell();
     if (page) return page;
   }
-  const fromServer = fetch(request).then(
+  const fromServer = askServer(request).then(
     async (response) => {
       if (isRefused(response.status)) return (await giveShell()) || (await offlinePage()) || response;
       if (response.status === 200) event.waitUntil(storeMissingShell());
@@ -202,9 +211,19 @@ async function answerOnline(event) {
     },
     async () => (await giveShell()) || (await offlinePage()) || Response.error()
   );
-  const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () =>
-    (await shell) ? giveShell() : fromServer
-  );
+  let answered = false;
+  let gaveUp = false;
+  const settle = () => {
+    answered = true;
+    if (gaveUp) givenUp.delete(request.url);
+  };
+  fromServer.then(settle, settle);
+  const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () => {
+    if (answered || !(await shell)) return fromServer;
+    gaveUp = true;
+    givenUp.add(request.url);
+    return giveShell();
+  });
   return Promise.race([fromServer, tooSlow]);
 }
 

@@ -129,6 +129,7 @@ describe('the files of the shell', () => {
     const sw = await installed();
     await storeLibrary();
     await sw.fetch('/songs', { resultingClientId: 'normal-page' });
+    await sw.passTime(5000); // The limit passes long after the answer.
     sw.setServer('unreachable');
     await sw.fetch('/songs', { resultingClientId: 'shell-page' });
     const chunk = (clientId: string) => sw.fetch('/_next/static/chunks/main.js', { mode: 'no-cors', clientId });
@@ -192,7 +193,7 @@ describe('a navigation while online', () => {
 describe('the server is back after a silence', () => {
   // The browser lets a request wait for an unfinished one for the same address (up to 20 s in Chromium), so without
   // this the visitor kept getting the stored library while the server was fine again.
-  it('does not wait for the request that was given up, and only once', async () => {
+  it('never waits for the request that was given up, as long as that one is open', async () => {
     const sw = await installed();
     await storeLibrary();
     sw.setServer('silent');
@@ -203,7 +204,7 @@ describe('the server is back after a silence', () => {
     expect(sw.describeResponse(await sw.fetch('/songs'))).toBe('server 200');
     expect(cacheModes()).toEqual([undefined, 'no-store']);
     await sw.fetch('/songs');
-    expect(cacheModes()).toEqual([undefined, 'no-store', undefined]);
+    expect(cacheModes()).toEqual([undefined, 'no-store', 'no-store']);
   });
 });
 
