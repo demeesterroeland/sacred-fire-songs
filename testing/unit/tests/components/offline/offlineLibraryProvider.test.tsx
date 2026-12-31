@@ -103,14 +103,14 @@ describe('with a library', () => {
     await state();
     await act(async () => fireEvent.click(screen.getByText('sign out')));
     await waitFor(async () => expect((await state()).user).toBeNull());
-    expect((await state()).songs).not.toContain('River Song');
+    expect((await state()).songs).toBeUndefined();
     expect(await hasLibrary()).toBe(false);
   });
 });
 
-it('without a library leaves everything as it is online', async () => {
+it('without a library has no user and no songs, and does not ask the server for them', async () => {
   show();
-  await waitFor(async () => expect((await state()).songs).toEqual(['from the server']));
+  await waitFor(async () => expect(await state()).toEqual({ user: null, loading: false }));
   fireEvent.click(screen.getByText('search'));
   expect(mocks.online.push).toHaveBeenCalledWith('/songs?search=river');
 });
