@@ -24,4 +24,13 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'hooks/useToggleFavorite.ts', writes: 'favourite (heart): the one hook behind every heart' },
   { file: 'components/home/SongCard.tsx', writes: 'favourite (heart) on a song row' },
   { file: 'components/song/SongActionBar.tsx', writes: 'favourite (heart) in the phone action bar' },
+  { file: 'hooks/usePlaylistRename.ts', writes: 'rename a playlist (page header and list row)' },
+  { file: 'hooks/usePlaylistPdfExport.ts', writes: 'export a playlist as PDF (asks the server, stores a copy)' },
+  { file: 'components/playlists/PlaylistContextMenu.tsx', writes: 'rename, change visibility, delete, export a playlist' },
+  { file: 'components/playlists/PlaylistDetailHeader.tsx', writes: 'visibility, description and PDF export of a playlist' },
+  { file: 'components/playlists/PlaylistDetailClient.tsx', writes: 'reorder and remove songs, open the add-songs sheet' },
+  { file: 'components/playlists/CreatePlaylistForm.tsx', writes: 'create a playlist (add page)' },
+  { file: 'components/playlists/CreatePlaylistInput.tsx', writes: 'create a playlist (inline on the list)' },
+  { file: 'components/playlists/PlaylistPicker.tsx', writes: 'add or remove a song to a playlist, create one inline' },
+  { file: 'components/playlists/AddSongsSheet.tsx', writes: 'add songs to a playlist' },
 ];
