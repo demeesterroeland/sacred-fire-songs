@@ -147,42 +147,76 @@ Feature: Offline library
   # Story 4.3.5 (#361) – Service worker and anonymous offline shell
   # ---------------------------------------------------------------------------
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario: The shell is precached without user data
-    When the service worker installs
+    When the service worker of a build installs
     Then it stores the offline shell page and the static chunks it needs in a cache named with the build id
-    And the stored shell HTML contains no user id, e-mail, name or private content
+    And it asked for the shell without the visitor's cookies
 
   @wip @planned-unit @offline-library @story-4.3.5
   Scenario Outline: Offline navigation gets the shell
-    Given the shell is cached and the device is offline
+    Given the shell is cached, my library is stored and the device is offline
     When I navigate to "<path>"
-    Then the service worker answers with the shell and the address bar keeps the requested URL
+    Then the service worker answers with the shell
 
     Examples:
       | path                    |
       | /                       |
       | /songs                  |
-      | /songs/<id>             |
+      | /songs/some-song        |
       | /library/playlists      |
-      | /library/playlists/<id> |
+      | /library/playlists/moon |
 
   @wip @planned-unit @offline-library @story-4.3.5
-  Scenario: The offline page stays the fallback without a shell
-    Given the shell is not cached and the device is offline
-    When I navigate to any page
-    Then I get /offline.html as today (#353)
+  Scenario Outline: The offline page stays the fallback
+    Given <situation> and the device is offline
+    When I navigate to "/songs"
+    Then I get the offline page as before
+
+    Examples:
+      | situation                |
+      | the shell is not cached  |
+      | no library is stored     |
 
   @wip @planned-unit @offline-library @story-4.3.5
-  Scenario: Online requests are not answered by the service worker
-    Given the device is online
-    When I navigate or load assets
-    Then the service worker leaves every request to the browser
+  Scenario: Online requests keep going to the server
+    Given the shell is cached, my library is stored and the device is online
+    When a page loads assets or calls the API
+    Then the service worker does not answer those requests
+    When I navigate and the server answers within 5 seconds
+    Then the service worker passes that answer through unchanged
+
+  @wip @planned-unit @offline-library @story-4.3.5
+  Scenario Outline: Online, but no usable answer from the server
+    Given the shell is cached, my library is stored and the device is online
+    When I navigate and <problem>
+    Then the service worker answers with the shell
+
+    Examples:
+      | problem                                     |
+      | the server cannot be reached                |
+      | the server refuses the page with 403        |
+      | the server refuses the page with 429        |
+      | the server refuses the page with 503        |
+      | the server has not answered after 5 seconds |
+
+  @wip @planned-unit @offline-library @story-4.3.5
+  Scenario: Slow server without a stored library
+    Given no library is stored and the device is online
+    When I navigate and the server has not answered after 5 seconds
+    Then the browser keeps waiting for the server, as before
+
+  @wip @planned-unit @offline-library @story-4.3.5
+  Scenario: Tapping a song inside the app, but no answer from the server
+    Given the shell is cached, my library is stored and the device is online
+    When I tap a link inside the app and the server has not answered after 5 seconds
+    Then the app opens that address again and the service worker answers at once with the shell
 
   @wip @planned-unit @offline-library @story-4.3.5
   Scenario: A new deploy replaces the old caches
-    When a new build activates
-    Then old sfs-* caches are deleted and the new shell is precached
+    Given the shell of an older build is cached
+    When a new build installs and activates
+    Then the older sfs-* caches are deleted and the shell of the new build is stored
 
   # ---------------------------------------------------------------------------
   # Story 4.3.6 (#362) – Offline views
