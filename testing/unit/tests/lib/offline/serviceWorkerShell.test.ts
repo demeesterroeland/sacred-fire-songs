@@ -137,6 +137,17 @@ describe('the files of the shell', () => {
     expect((await chunk('normal-page')).answered).toBe(false);
   });
 
+  it('still come from the cache when the page opened offline and the device is connected again', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setOnline(false);
+    await sw.fetch('/songs', { resultingClientId: 'shell-page' });
+    sw.setOnline(true);
+    sw.setServer('unreachable');
+    const chunk = await sw.fetch('/_next/static/chunks/main.js', { mode: 'no-cors', clientId: 'shell-page' });
+    expect(sw.describeResponse(chunk)).toBe(SHELL_FILES['/_next/static/chunks/main.js']);
+  });
+
   it('gives the shell an empty stylesheet for one from another server, which could keep the page blank', async () => {
     const sw = await installed();
     await storeLibrary();
