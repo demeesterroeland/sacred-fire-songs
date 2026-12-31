@@ -115,6 +115,16 @@ describe('wiping', () => {
     expect(sync.getStatus()).toEqual({ syncing: false, failed: false, meta: null });
   });
 
+  it('leaves nothing behind, at whatever moment of opening the store it comes', async () => {
+    for (let steps = 0; steps < 12; steps++) {
+      const { sync } = setup();
+      const claiming = sync.claim(MIA);
+      for (let i = 0; i < steps; i++) await Promise.resolve();
+      await Promise.all([claiming, sync.wipe()]);
+      expect(await hasLibrary(), `wiped after ${steps} steps`).toBe(false);
+    }
+  });
+
   it('can sync again right after a wipe, while the old sync is still busy', async () => {
     const { client } = fakeServer();
     let release = () => {};
@@ -185,6 +195,21 @@ describe('signed out behind the back of the app', () => {
     await stored();
     Object.assign(state, { signedIn: null, answers: false });
     await sync.wipeIfSignedOut();
+    expect(await hasLibrary()).toBe(true);
+  });
+
+  it('keeps the copy of somebody who signs in while the server is asked', async () => {
+    const { sync, state } = setup({
+      hasSession: () => false, // the cookie of the new session is not there yet
+      serverAnswers: async () => {
+        await sync.claim(BEN);
+        return true;
+      },
+    });
+    await stored();
+    state.signedIn = USER_B;
+    await sync.wipeIfSignedOut();
+    expect(sync.getStatus().meta?.ownerUserId).toBe(USER_B);
     expect(await hasLibrary()).toBe(true);
   });
 
