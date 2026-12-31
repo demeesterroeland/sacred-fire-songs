@@ -55,11 +55,14 @@ const HINT = 'Not available offline';
 const OFFLINE_STATES: ConnectionState[] = ['offline', 'server-unreachable'];
 
 function mount(forced: ConnectionState, ui: React.ReactNode) {
-  return render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <OfflineModeProvider forced={forced}>{ui}</OfflineModeProvider>
-    </QueryClientProvider>,
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const at = (state: ConnectionState) => (
+    <QueryClientProvider client={client}>
+      <OfflineModeProvider forced={state}>{ui}</OfflineModeProvider>
+    </QueryClientProvider>
   );
+  const view = render(at(forced));
+  return { ...view, connectionBecomes: (state: ConnectionState) => view.rerender(at(state)) };
 }
 const greyedOut = (element: HTMLElement) => {
   expect((element as HTMLButtonElement).disabled || element.getAttribute('aria-disabled') === 'true').toBe(true);
@@ -167,5 +170,21 @@ describe('adding a song to a playlist', () => {
     greyedOut(row);
     fireEvent.click(row);
     expect(actions.addSongToPlaylist).not.toHaveBeenCalled();
+  });
+});
+
+describe('the connection drops while you are busy', () => {
+  it.each(OFFLINE_STATES)('keeps the description you are typing when the app becomes %s, and saves it afterwards', async (state) => {
+    const { connectionBecomes } = mount('online', <PlaylistDetailHeader playlistId="p1" initialTitle="Fire" initialIsPublic={false} initialDescription="About" songCount={2} isOwner isLoggedIn />);
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    const field = screen.getByDisplayValue('About');
+    fireEvent.change(field, { target: { value: 'About the fire' } });
+    connectionBecomes(state);
+    fireEvent.blur(field);
+    expect(screen.getByDisplayValue('About the fire')).toBeTruthy();
+    expect(actions.updatePlaylistDescription).not.toHaveBeenCalled();
+    connectionBecomes('online');
+    fireEvent.blur(field);
+    await waitFor(() => expect(actions.updatePlaylistDescription).toHaveBeenCalledWith('p1', 'About the fire'));
   });
 });
