@@ -6,7 +6,9 @@
  * online pages never import it. No React and no Supabase calls in here.
  */
 import type { Song } from '@/lib/songUtils';
-import type { CompositionRow } from '@/lib/songs/queries';
+import { FAVORITES_TITLE } from '@/lib/playlists/favorites';
+import { mapCompositionToSong, type CompositionRow } from '@/lib/songs/queries';
+import { sortVersions } from '@/lib/songs/versionOrder';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 
 export const LIBRARY_DB_NAME = 'sfs-offline-library';
@@ -229,6 +231,21 @@ const emptyMeta = (userId: string): LibraryMeta => ({
   bytesApprox: 0,
 });
 
+/** Every row of a store, in key order. */
+const allOf = <T>(tx: IDBTransaction, name: StoreName) => resultOf(tx.objectStore(name).getAll() as IDBRequest<T[]>);
+
+const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The order of the online lists: `created_at` descending, then `id`. */
+function newestFirst(a: { id: string; created_at: string }, b: { id: string; created_at: string }): number {
+  return Date.parse(b.created_at) - Date.parse(a.created_at) || compareIds(b.id, a.id);
+}
+
+async function songById(tx: IDBTransaction, id: string): Promise<StoredSong | null> {
+  const row = await resultOf(tx.objectStore('songs').get(id) as IDBRequest<StoredSong | undefined>);
+  return row ? { ...row, song_versions: sortVersions(row.song_versions) } : null;
+}
+
 /** Replaces the whole content of a store. */
 function replaceAll(store: IDBObjectStore, rows: readonly unknown[]) {
   store.clear();
@@ -283,19 +300,49 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
     getMeta: () => asOwner([], 'readonly', async (_tx, meta) => meta),
 
     getFavoriteIds: () =>
-      asOwner(['favorites'], 'readonly', async (tx) => {
-        const rows = await resultOf(tx.objectStore('favorites').getAll() as IDBRequest<{ id: string }[]>);
-        return rows.map((row) => row.id);
+      asOwner(['favorites'], 'readonly', async (tx) =>
+        (await allOf<{ id: string }>(tx, 'favorites')).map((row) => row.id)
+      ),
+
+    getSongs: () =>
+      asOwner(['songs', 'favorites'], 'readonly', async (tx) => {
+        const rows = await allOf<StoredSong>(tx, 'songs');
+        const favourites = new Set((await allOf<{ id: string }>(tx, 'favorites')).map((row) => row.id));
+        return rows.sort(newestFirst).map((row) => mapCompositionToSong(row, favourites));
       }),
 
-    // STUB
-    getSongs: async () => [],
-    getSong: async () => null,
-    getPlaylists: async () => [],
-    getPlaylist: async () => null,
-    getRecentlyViewedIds: async () => [],
-    getSongbooks: async () => [],
-    getCategories: async () => [],
+    getSong: (id) => asOwner(['songs'], 'readonly', (tx) => songById(tx, id)),
+
+    getPlaylists: () =>
+      asOwner(['playlists', 'playlistItems'], 'readonly', async (tx) => {
+        const rows = (await allOf<StoredPlaylist>(tx, 'playlists')).filter((row) => row.title !== FAVORITES_TITLE);
+        const index = tx.objectStore('playlistItems').index(ITEMS_BY_PLAYLIST);
+        return Promise.all(
+          rows.sort(newestFirst).map(async (row) => ({ ...row, itemCount: await resultOf(index.count(row.id)) }))
+        );
+      }),
+
+    getPlaylist: (id) =>
+      asOwner(['playlists', 'playlistItems', 'songs'], 'readonly', async (tx) => {
+        const row = await resultOf(tx.objectStore('playlists').get(id) as IDBRequest<StoredPlaylist | undefined>);
+        if (!row) return null;
+        const index = tx.objectStore('playlistItems').index(ITEMS_BY_PLAYLIST);
+        const items = await resultOf(index.getAll(id) as IDBRequest<StoredPlaylistItem[]>);
+        items.sort((a, b) => a.order_index - b.order_index || compareIds(a.id, b.id));
+        return {
+          ...row,
+          items: await Promise.all(items.map(async (item) => ({ ...item, song: await songById(tx, item.composition_id) }))),
+        };
+      }),
+
+    getRecentlyViewedIds: () =>
+      asOwner(['recentlyViewed'], 'readonly', async (tx) =>
+        (await allOf<{ id: string }>(tx, 'recentlyViewed')).map((row) => row.id)
+      ),
+
+    getSongbooks: () => asOwner(['songbooks'], 'readonly', (tx) => allOf<StoredSongbook>(tx, 'songbooks')),
+
+    getCategories: () => asOwner(['categories'], 'readonly', (tx) => allOf<StoredCategory>(tx, 'categories')),
 
     close: () => db.close(),
   };
