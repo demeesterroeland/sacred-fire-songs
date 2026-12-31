@@ -68,3 +68,29 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/admin/CatalogEditsList.tsx', writes: 'admin: mark a catalog edit as taken over' },
   { file: 'components/admin/SingerInvitationsList.tsx', writes: 'admin: show a singer address (the database records it)' },
 ];
+
+/**
+ * Client files that look like writers (they call the database or a server action) but are not read-only entry points,
+ * each with the reason. `readOnlyEntryPoints.test.ts` finds the writers by scanning the code; a file it finds must be
+ * in `WRITE_ENTRY_POINTS` or here. An entry here that is no longer found by the scan has to go.
+ */
+export const AUDITED_NOT_WRITES: Readonly<Record<string, string>> = {
+  'app/auth/forgot-password/page.tsx': 'signed-out page: asks for a reset mail, needs the server by nature and is no part of the offline library',
+  'app/auth/sign-up-success/page.tsx': 'signed-out page: resends the confirmation mail',
+  'app/auth/update-password/page.tsx': 'signed-out page behind an e-mail link',
+  'components/sign-up-form.tsx': 'signed-out form: creating an account needs the server',
+  'components/finish-registration-form.tsx': 'signed-out form behind an invitation link',
+  'components/forgot-password-form.tsx': 'signed-out form: asks for a reset mail',
+  'components/update-password-form.tsx': 'signed-out form behind an e-mail link',
+  'components/auth/KeepAccount.tsx': 'page behind an e-mail link, for a person who is blocked and cannot be signed in offline',
+  'components/logout-button.tsx': 'not used anywhere (legacy); signing out is `UserProfile`, which is registered',
+  'hooks/useAuth.tsx': 'quick login for development; the sign-out is `UserProfile` + `logoutThisDevice`, which is registered',
+  'hooks/useServerSessionGuard.ts': 'signs this device out when the server already cleared the session: a local clean-up, no write',
+  'context/LocaleContext.tsx': 'the language is kept in a cookie and local storage on the device, which has to work offline',
+  'components/common/GlobalSearchModal.tsx': 'reads the filter counts (a read-only RPC)',
+  'hooks/useNotificationsQuery.ts': 'reads the notifications',
+  'hooks/useOpenSuggestionCount.ts': 'reads a count',
+  'components/song/AudioProvider.tsx': 'asks for the link to play a take: a read',
+  'components/song/ArtistTagInput.tsx': 'only uses pure helpers of the artist module; the song is saved by `SongForm`, which is registered',
+  'lib/hooks/useTaxonomy.ts': 'reads the categories and artists for suggestions; the song is saved by `SongForm`, which is registered',
+};
