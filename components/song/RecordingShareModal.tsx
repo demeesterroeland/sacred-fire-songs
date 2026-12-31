@@ -19,6 +19,7 @@ import {
 } from "@/lib/actions/rehearsal";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { shareDialogStep } from "@/lib/songs/shareDialogStep";
 import { toast } from "sonner";
 import { Search, UserPlus, Trash2, Loader2, Music, Check, Shield, Lock, Globe } from "lucide-react";
@@ -47,6 +48,7 @@ export default function RecordingShareModal({
   onMakeSongPublic,
 }: RecordingShareModalProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<UserProfileSummary[]>([]);
@@ -110,6 +112,7 @@ export default function RecordingShareModal({
   if (!recording) return null;
 
   const handleShareWith = async (targetUser: UserProfileSummary) => {
+    if (offlineReadOnly) return;
     setIsSubmitting(targetUser.id);
     try {
       const res = await shareRecording(recording.id, targetUser.id);
@@ -137,7 +140,7 @@ export default function RecordingShareModal({
   };
 
   const handleConfirmPrivate = async () => {
-    if (!onMakeSongPublic || publishingRef.current) return;
+    if (offlineReadOnly || !onMakeSongPublic || publishingRef.current) return;
     publishingRef.current = true;
     setIsPublishing(true);
     try {
@@ -154,6 +157,7 @@ export default function RecordingShareModal({
   const showEmpty = step === "search" && !isSearching && emptyFor !== null && emptyFor === searchQuery.trim();
 
   const handleRevoke = async (targetUserId: string) => {
+    if (offlineReadOnly) return;
     setIsSubmitting(targetUserId);
     try {
       const res = await unshareRecording(recording.id, targetUserId);
@@ -221,7 +225,8 @@ export default function RecordingShareModal({
               <Button
                 type="button"
                 onClick={handleConfirmPrivate}
-                disabled={isPublishing || !onMakeSongPublic}
+                disabled={isPublishing || !onMakeSongPublic || offlineReadOnly}
+                title={offlineHint}
                 className="h-auto whitespace-normal text-center"
               >
                 {isPublishing ? <Loader2 className="animate-spin" aria-hidden /> : <Globe aria-hidden />}
@@ -298,7 +303,8 @@ export default function RecordingShareModal({
                         type="button"
                         size="sm"
                         onClick={() => handleShareWith(user)}
-                        disabled={isSubmitting === user.id}
+                        disabled={isSubmitting === user.id || offlineReadOnly}
+                        title={offlineHint}
                         className="shrink-0"
                       >
                         {isSubmitting === user.id ? (
@@ -350,9 +356,9 @@ export default function RecordingShareModal({
                       <button
                         type="button"
                         onClick={() => handleRevoke(share.user_id)}
-                        disabled={isSubmitting === share.user_id}
-                        className="size-tap flex items-center justify-center rounded-control text-fg-muted hover:text-danger hover:bg-surface-2 transition-colors shrink-0"
-                        title={t("recording.sharing.revoke")}
+                        disabled={isSubmitting === share.user_id || offlineReadOnly}
+                        className="size-tap flex items-center justify-center rounded-control text-fg-muted hover:text-danger hover:bg-surface-2 transition-colors shrink-0 disabled:opacity-50"
+                        title={offlineHint ?? t("recording.sharing.revoke")}
                         aria-label={t("recording.sharing.revoke")}
                       >
                         {isSubmitting === share.user_id ? (

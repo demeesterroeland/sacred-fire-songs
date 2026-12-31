@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { publishRecording, type UserRecording } from "@/lib/actions/rehearsal";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { toast } from "sonner";
 import { Globe, Lock, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export default function RecordingPublishModal({
   onMakeSongPublic,
 }: RecordingPublishModalProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [hasConsent, setHasConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [madePublicHere, setMadePublicHere] = useState(false);
@@ -77,7 +79,7 @@ export default function RecordingPublishModal({
   const busy = isSubmitting || isMakingPublic;
 
   const handleConfirmPublish = async () => {
-    if (!hasConsent || !canPublish) return;
+    if (offlineReadOnly || !hasConsent || !canPublish) return;
     setIsSubmitting(true);
     try {
       const res = await publishRecording(recording.id, true);
@@ -98,7 +100,7 @@ export default function RecordingPublishModal({
   };
 
   const handleMakeSongPublic = async () => {
-    if (!onMakeSongPublic || makingPublicRef.current) return;
+    if (offlineReadOnly || !onMakeSongPublic || makingPublicRef.current) return;
     makingPublicRef.current = true;
     setIsMakingPublic(true);
     try {
@@ -164,7 +166,8 @@ export default function RecordingPublishModal({
             <Button
               type="button"
               onClick={handleMakeSongPublic}
-              disabled={isMakingPublic || !onMakeSongPublic}
+              disabled={isMakingPublic || !onMakeSongPublic || offlineReadOnly}
+              title={offlineHint}
               className="h-auto w-full whitespace-normal text-center"
             >
               {isMakingPublic ? <Loader2 className="motion-safe:animate-spin" aria-hidden /> : <Globe aria-hidden />}
@@ -210,7 +213,7 @@ export default function RecordingPublishModal({
             {t("recording.publish.cancelButton")}
           </Button>
           {canPublish && (
-            <Button type="button" onClick={handleConfirmPublish} disabled={!hasConsent || isSubmitting}>
+            <Button type="button" onClick={handleConfirmPublish} disabled={!hasConsent || isSubmitting || offlineReadOnly} title={offlineHint}>
               {isSubmitting ? (
                 <Loader2 className="motion-safe:animate-spin" aria-hidden />
               ) : (

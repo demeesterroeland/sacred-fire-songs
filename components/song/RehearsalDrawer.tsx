@@ -17,6 +17,8 @@ import { availableProviders, defaultProvider, PROVIDER_NAMES, playStateKey } fro
 import { AppLink as Link } from "@/components/ui/app-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
+import OfflineMediaNotice from "@/components/offline/OfflineMediaNotice";
 import { recordingPermalink, takeListTab } from "@/lib/songs/recordingLink";
 import { useModalFocus } from "@/hooks/useModalFocus";
 import { nextTabIndex } from "@/lib/a11y/focusTrap";
@@ -334,6 +336,7 @@ export default function RehearsalDrawer({
   onRecorderDirtyChange,
 }: RehearsalDrawerProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly } = useOfflineReadOnly();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"recorder" | "media">("media");
   // Dialog semantics (Story 6.1.34 / G9.2, #418): focus moves in, stays in, and returns to the opener.
@@ -468,7 +471,7 @@ export default function RehearsalDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, requestedTab]);
 
-  const { data: fetchedRecordings, isLoading } = useSongRecordings(songVersionId);
+  const { data: fetchedRecordings, isLoading } = useSongRecordings(offlineReadOnly ? undefined : songVersionId);
   const [recordings, setRecordings] = useState<UserRecording[]>([]);
   // Another user (or none) after a member: their list goes at once and is loaded again. A reload
   // that fails then leaves it empty, not the previous member's rows (#849).
@@ -641,7 +644,7 @@ export default function RehearsalDrawer({
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (offlineReadOnly || !over || active.id === over.id) return;
 
     // Only my own takes can be reordered; takes shared with me keep the owner's order.
     const oldIndex = myTakes.findIndex((r) => r.id === active.id);
@@ -1061,6 +1064,7 @@ export default function RehearsalDrawer({
 
   // Handle delete recording
   const handleRename = async (recordingId: string, newName: string) => {
+    if (offlineReadOnly) return;
     const originalName = recordings.find((r) => r.id === recordingId)?.recording_name;
     setRecordings((prev) => prev.map((r) => (r.id === recordingId ? { ...r, recording_name: newName } : r)));
     const { success } = await renameUserRecording(recordingId, newName);
@@ -1073,6 +1077,7 @@ export default function RehearsalDrawer({
   };
 
   const handleDelete = async (recordingId: string) => {
+    if (offlineReadOnly) return;
     setDeletingId(recordingId);
     try {
       // Pause if currently playing
@@ -1152,6 +1157,7 @@ export default function RehearsalDrawer({
   const handleShare = (rec: UserRecording) => setShareRecording(rec);
 
   const handlePublish = async (rec: UserRecording) => {
+    if (offlineReadOnly) return;
     if (rec.is_public) {
       const res = await unpublishRecording(rec.id);
       if (res.success) {
@@ -1257,7 +1263,8 @@ export default function RehearsalDrawer({
                 style={{ display: activeTab === "recorder" ? "block" : "none" }}
                 {...(showTabs ? { role: "tabpanel", id: `${dialogId}-panel-recorder`, "aria-labelledby": `${dialogId}-tab-recorder` } : {})}
               >
-                  {/* Blurred overlay wrapper if guest */}
+                  {/* Offline there are no takes to list and nothing to record (Story 4.3.7, #363) */}
+                  {offlineReadOnly ? <OfflineMediaNotice kind="recordings" /> : (
                   <div className={!user ? "blur-[4px] pointer-events-none select-none" : ""} inert={!user} aria-hidden={!user || undefined}>
                     {/* Sticky Mini-Player Status Bar */}
                     {hasMedia && selectedMedia && (
@@ -1390,6 +1397,7 @@ export default function RehearsalDrawer({
                       </section>
                     ))}
                   </div>
+                  )}
 
                   {/* Unified GuestGate over the blurred preview (Story 6.1.26 / G6.1) */}
                   {!user && <GuestGate feature="recorder" variant="overlay" next={currentPath} />}
@@ -1443,7 +1451,10 @@ export default function RehearsalDrawer({
                   </p>
 
                   {/* YouTube Player */}
-                  {youtubeUrl && (
+                  {youtubeUrl && offlineReadOnly && (
+                    <div style={{ display: selectedMedia === "youtube" ? "block" : "none" }}><OfflineMediaNotice kind="youtube" /></div>
+                  )}
+                  {youtubeUrl && !offlineReadOnly && (
                     <div 
                       className="aspect-video w-full rounded-panel overflow-hidden border border-line bg-surface-2"
                       style={{ display: selectedMedia === "youtube" ? "block" : "none" }}
@@ -1463,7 +1474,10 @@ export default function RehearsalDrawer({
                   )}
 
                   {/* SoundCloud Player */}
-                  {soundcloudUrl && (
+                  {soundcloudUrl && offlineReadOnly && (
+                    <div style={{ display: selectedMedia === "soundcloud" ? "block" : "none" }}><OfflineMediaNotice kind="soundcloud" /></div>
+                  )}
+                  {soundcloudUrl && !offlineReadOnly && (
                     <div 
                       className="h-[166px] w-full rounded-panel overflow-hidden border border-line"
                       style={{ display: selectedMedia === "soundcloud" ? "block" : "none" }}
@@ -1482,7 +1496,10 @@ export default function RehearsalDrawer({
                   )}
 
                   {/* Spotify Player */}
-                  {spotifyUrl && (
+                  {spotifyUrl && offlineReadOnly && (
+                    <div style={{ display: selectedMedia === "spotify" ? "block" : "none" }}><OfflineMediaNotice kind="spotify" /></div>
+                  )}
+                  {spotifyUrl && !offlineReadOnly && (
                     <div 
                       className="h-[152px] w-full rounded-panel overflow-hidden border border-line"
                       style={{ display: selectedMedia === "spotify" ? "block" : "none" }}
@@ -1500,7 +1517,8 @@ export default function RehearsalDrawer({
 
 
                   {/* Guests hear the public takes here, read only (UXD-2): no record, share, download or reorder. */}
-                  {!user && (
+                  {!user && offlineReadOnly && <OfflineMediaNotice kind="recordings" />}
+                  {!user && !offlineReadOnly && (
                     <section className="space-y-3" data-testid="guest-public-takes">
                       <h3 className="text-meta font-semibold text-fg-muted text-left">{t('practice.takes.public')}</h3>
                       {isLoading ? (
