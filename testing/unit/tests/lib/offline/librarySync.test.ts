@@ -86,6 +86,13 @@ describe('syncing', () => {
     expect(sync.getStatus().failed).toBe(false);
   });
 
+  it('tells what is stored when a first sync breaks off after the playlists', async () => {
+    const { sync, server } = setup();
+    server.before = ({ table }) => (table === 'songbooks' ? { message: 'boom' } : undefined);
+    await sync.syncNow(MIA);
+    expect(sync.getStatus()).toMatchObject({ syncing: false, failed: true, meta: { partial: 'interrupted', songCount: 2 } });
+  });
+
   it('survives a browser without IndexedDB', async () => {
     vi.stubGlobal('indexedDB', undefined);
     const { sync } = setup();
