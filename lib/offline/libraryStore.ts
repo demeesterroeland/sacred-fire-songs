@@ -81,6 +81,7 @@ export interface StoredPlaylistItem {
   song_version_id: string;
   composition_id: string;
   order_index: number;
+  created_at?: string;
   transposition_override: number | null;
 }
 

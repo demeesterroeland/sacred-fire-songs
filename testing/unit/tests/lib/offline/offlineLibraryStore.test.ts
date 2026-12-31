@@ -19,6 +19,12 @@ async function storedForA() {
   return library;
 }
 
+const storedRows = () => countRows(LIBRARY_DB_NAME);
+
+const EMPTY_STORES = {
+  meta: 0, songs: 0, songbooks: 0, categories: 0, playlists: 0, playlistItems: 0, favorites: 0, recentlyViewed: 0,
+};
+
 describe('one user per device', () => {
   it('keeps the copy when the same user opens it again', async () => {
     (await storedForA()).close();
@@ -31,7 +37,7 @@ describe('one user per device', () => {
     (await storedForA()).close();
     const b = await openLibrary(USER_B);
     expect(await b.getMeta()).toMatchObject({ ownerUserId: USER_B, syncedAt: null, songCount: 0 });
-    expect(await b.getFavoriteIds()).toEqual([]);
+    expect(await storedRows()).toEqual({ ...EMPTY_STORES, meta: 1 });
   });
 
   it('refuses a late write and read of the previous user', async () => {
@@ -79,6 +85,27 @@ describe('reading', () => {
     ]);
   });
 
+  it('breaks ties like the online lists: playlists by id, items by the time they were added', async () => {
+    const library = await storedForA();
+    const moon = FULL_BATCH.playlists!.find((p) => p.id === 'pl-moon')!;
+    const item = { ...moon.items[0], order_index: 0 };
+    await library.writeBatch({
+      playlists: [
+        { ...moon, id: 'pl-z', items: [] },
+        {
+          ...moon,
+          id: 'pl-a',
+          items: [
+            { ...item, id: 'a-later', created_at: '2026-11-02T10:00:00Z' },
+            { ...item, id: 'z-first', created_at: '2026-11-01T10:00:00Z' },
+          ],
+        },
+      ],
+    });
+    expect((await library.getPlaylists()).map((p) => p.id)).toEqual(['pl-a', 'pl-moon', 'pl-z', 'pl-old']);
+    expect((await library.getPlaylist('pl-a'))?.items.map((i) => i.id)).toEqual(['z-first', 'a-later']);
+  });
+
   it('drops the items that a playlist no longer has', async () => {
     const library = await storedForA();
     const moon = FULL_BATCH.playlists!.find((p) => p.id === 'pl-moon')!;
@@ -94,19 +121,22 @@ describe('reading', () => {
   });
 });
 
-const storedRows = () => countRows(LIBRARY_DB_NAME);
-
 describe('wiping', () => {
   it('empties every store and the meta record, also while the app has the library open', async () => {
     const library = await storedForA();
     expect(Object.values(await storedRows()).every((count) => count > 0)).toBe(true);
     await wipeLibrary();
-    expect(await storedRows()).toEqual({
-      meta: 0, songs: 0, songbooks: 0, categories: 0, playlists: 0, playlistItems: 0, favorites: 0, recentlyViewed: 0,
-    });
+    expect(await storedRows()).toEqual(EMPTY_STORES);
     // A sync that is still running cannot put anything back.
     await expect(library.writeBatch({ songs: [RIVER_SONG] })).rejects.toThrow('wiped');
     expect((await storedRows()).songs).toBe(0);
+  });
+
+  it('is not undone by an open that was still busy when the wipe came', async () => {
+    (await storedForA()).close();
+    const opening = openLibrary(USER_A);
+    await Promise.all([wipeLibrary(), expect(opening).rejects.toThrow('wiped')]);
+    expect(await storedRows()).toEqual(EMPTY_STORES);
   });
 
   it('creates no database on a device that has none', async () => {
