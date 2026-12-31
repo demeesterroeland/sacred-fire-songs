@@ -236,6 +236,9 @@ const en = {
   'offlineShell.onlineOnly.songs': 'Go to the songs',
   'offlineShell.songMissing.title': "This song is not saved on this device",
   'offlineShell.songMissing.description': "It may be new, or not all songs fit on this device. Open it again when you have a connection.",
+  'offlineShell.playlistMissing.title': "This playlist is not saved on this device",
+  'offlineShell.playlistMissing.description': "It may be new, or it was removed. Open it again when you have a connection.",
+  'offlineShell.playlistMissing.playlists': "Go to the playlists",
   'song.error.unexpected': 'An unexpected error occurred.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

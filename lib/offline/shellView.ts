@@ -5,7 +5,7 @@ import { isUuid } from '@/lib/validation/uuid';
  * shell, which then looks at the address bar.
  */
 export type ShellView =
-  | { view: 'home' | 'songs' | 'playlists' }
+  | { view: 'home' | 'songs' | 'playlists' | 'history' }
   | { view: 'song' | 'playlist'; id: string }
   /** The page exists online only. */
   | { view: 'none' };
@@ -13,6 +13,9 @@ export type ShellView =
 export function resolveShellView(pathname: string): ShellView {
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 0) return { view: 'home' };
+  // Online `/library` leads to its first tab.
+  if (parts[0] === 'library' && parts.length === 1) return { view: 'playlists' };
+  if (parts[0] === 'library' && parts[1] === 'recently-viewed' && parts.length === 2) return { view: 'history' };
   // How many parts name the list; the next one is the id.
   const depth = parts[0] === 'songs' ? 1 : parts[0] === 'library' && parts[1] === 'playlists' ? 2 : 0;
   if (depth === 0) return { view: 'none' };

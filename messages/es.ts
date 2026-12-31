@@ -238,6 +238,9 @@ const es: Partial<Record<TranslationKey, string>> = {
   'offlineShell.onlineOnly.songs': 'Ir a las canciones',
   'offlineShell.songMissing.title': "Esta canción no está guardada en este dispositivo",
   'offlineShell.songMissing.description': "Quizás es nueva, o no cabían todas las canciones en este dispositivo. Ábrela de nuevo cuando tengas conexión.",
+  'offlineShell.playlistMissing.title': "Esta lista no está guardada en este dispositivo",
+  'offlineShell.playlistMissing.description': "Quizás es nueva o se eliminó. Ábrela de nuevo cuando tengas conexión.",
+  'offlineShell.playlistMissing.playlists': "Ir a las listas",
   'song.error.unexpected': 'Ocurrió un error inesperado.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
