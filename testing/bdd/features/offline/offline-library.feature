@@ -206,7 +206,7 @@ Feature: Offline library
     When I navigate and the server has not answered after 5 seconds
     Then the browser keeps waiting for the server, as before
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario: Tapping a song inside the app, but no answer from the server
     Given the shell is cached, my library is stored and the device is online
     When I tap a link inside the app and the server has not answered after 5 seconds

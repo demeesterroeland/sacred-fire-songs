@@ -255,6 +255,7 @@ export function loadServiceWorker(
     },
     message: (data) =>
       new Promise((resolve) => {
+        if (!listeners.message) return resolve(undefined);
         const port = { postMessage: resolve };
         for (const fn of listeners.message ?? []) fn({ data, ports: [port], waitUntil: () => undefined });
       }),

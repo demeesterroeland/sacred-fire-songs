@@ -6,12 +6,14 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { World } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
+import { mock } from 'node:test';
 import { openLibrary } from '@/lib/offline/libraryStore';
+import { SERVER_LIMIT_MS, watchNavigation } from '@/lib/offline/silentServer';
 import { loadServiceWorker, type ServiceWorkerHarness } from '../../support/offlineHarness';
 import { FULL_BATCH, USER_A } from '../../../support/offlineLibraryFixture';
 import { SHELL_FILES } from '../../../support/offlineShellFixture';
 
-type ShellWorld = World & { sw: ServiceWorkerHarness; answer?: string; assets?: boolean[] };
+type ShellWorld = World & { sw: ServiceWorkerHarness; answer?: string; assets?: boolean[]; opened?: string };
 
 const SHELL = '/offline-shell';
 
@@ -134,4 +136,27 @@ When('a new build installs and activates', async function (this: ShellWorld) {
 Then('the older sfs-* caches are deleted and the shell of the new build is stored', async function (this: ShellWorld) {
   assert.deepEqual(await this.sw.caches.keys(), ['sfs-offline-b2']);
   assert.ok(this.sw.caches.stores.get('sfs-offline-b2')?.has(SHELL));
+});
+
+When('I tap a link inside the app and the server has not answered after 5 seconds', async function (this: ShellWorld) {
+  this.sw.setServer('silent');
+  this.answer = undefined;
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    watchNavigation('/songs/some-song', 'push', {
+      currentUrl: () => 'http://localhost/songs',
+      reportSilentServer: async (url) => (await this.sw.message({ type: 'server-silent', url })) === true,
+      open: (url) => void (this.opened = url),
+    });
+    mock.timers.tick(SERVER_LIMIT_MS);
+  } finally {
+    mock.timers.reset();
+  }
+  await this.sw.passTime(0);
+});
+
+Then('the app opens that address again and the service worker answers at once with the shell', async function (this: ShellWorld) {
+  assert.equal(this.opened, 'http://localhost/songs/some-song');
+  await navigate(this, '/songs/some-song');
+  assert.equal(this.answer, SHELL_FILES[SHELL]);
 });

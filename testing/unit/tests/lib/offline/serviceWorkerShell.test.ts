@@ -228,3 +228,34 @@ describe('agreement with the library store', () => {
     expect(source).toContain(`const LIBRARY_META_KEY = '${META_KEY}';`);
   });
 });
+
+describe('a page that reports a silent server', () => {
+  const report = (url: string) => ({ type: 'server-silent', url: `http://localhost${url}` });
+
+  it('may open the address again and then gets the shell at once', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer('silent');
+    expect(await sw.message(report('/songs/abc'))).toBe(true);
+    expect(sw.describeResponse(await sw.fetch('/songs/abc'))).toBe(SHELL);
+  });
+
+  it('is told to keep waiting when there is nothing to show', async () => {
+    const sw = await installed();
+    expect(await sw.message(report('/songs/abc'))).toBe(false);
+    await storeLibrary();
+    expect(await sw.message(report('/auth/login'))).toBe(false);
+  });
+
+  it('changes nothing for other addresses, a second visit or a later one', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    await sw.message(report('/songs/abc'));
+    expect(sw.describeResponse(await sw.fetch('/songs/other'))).toBe('server 200');
+    await sw.fetch('/songs/abc');
+    expect(sw.describeResponse(await sw.fetch('/songs/abc'))).toBe('server 200');
+    await sw.message(report('/songs/abc'));
+    await sw.passTime(10_001);
+    expect(sw.describeResponse(await sw.fetch('/songs/abc'))).toBe('server 200');
+  });
+});
