@@ -21,8 +21,10 @@ Signing out offline cannot reach the server. `signOut({ scope: 'local' })` remov
 
 Not done here: the banner text for `server-unreachable` exists, but only the shell (4.3.5) will set that state. After an offline sign-out the page is not refreshed (a refresh asks the server); the header shows the signed-out state. Public takes that a guest hears in the practice drawer are replaced by the offline notice, like the other recordings.
 
+An independent review (Gemini) and a second reading found cases the first tests missed, because those started offline instead of losing the connection halfway. Fixed: the sign-out question disappeared before the library was wiped; sign-out could wait for a silent server or for a token refresh of up to 30 seconds; an unsaved take and a typed playlist description were lost when the connection dropped; Create and "Yes, delete" stayed active in a field or question that was already open; the hint on a greyed-out button could not be read with mouse or keyboard. Known limit: on a touch screen a greyed-out button does not show its hint; there the banner explains it.
+
 ## Time
 
 | Date | Activity | Hours |
 | --- | --- | --- |
-| 2026-12-31 | **Feature/Offline (Story 4.3.7, #363)**: read-only mode, indicators, media notice, offline sign-out, tests. (estimate) | 6.0 |
+| 2026-12-31 | **Feature/Offline (Story 4.3.7, #363)**: read-only mode, indicators, media notice, offline sign-out, tests, review fixes. (estimate) | 7.0 |
