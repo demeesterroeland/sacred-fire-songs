@@ -3,6 +3,7 @@
 import { Music, ListMusic } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { BottomSheet, BottomSheetContent, SheetAction } from '@/components/ui/bottom-sheet';
 
 interface CreateSheetProps {
@@ -18,6 +19,7 @@ export default function CreateSheet({ isOpen, onClose }: CreateSheetProps) {
     const { t } = useLocale();
     const router = useRouter();
     const pathname = usePathname();
+    const { readOnly, hint } = useOfflineReadOnly();
 
     const options = [
         { label: t('header.addSong'), icon: Music, href: `/songs/add?next=${encodeURIComponent(pathname)}` },
@@ -32,6 +34,8 @@ export default function CreateSheet({ isOpen, onClose }: CreateSheetProps) {
                         <SheetAction
                             key={href}
                             icon={<Icon />}
+                            disabled={readOnly}
+                            title={hint}
                             onClick={() => {
                                 onClose();
                                 router.push(href);

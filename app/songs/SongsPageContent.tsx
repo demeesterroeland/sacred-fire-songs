@@ -1,6 +1,7 @@
 'use client';
 
 import { AppLink as Link } from "@/components/ui/app-link";
+import { WriteLink } from "@/components/offline/WriteLink";
 import SongCard from "@/components/home/SongCard";
 import { songMatchHintText } from "@/lib/songs/search";
 import SearchFiltersModal from "@/components/library/SearchFiltersModal";
@@ -263,12 +264,12 @@ export default function SongsPageContent({ initialSongs, initialTaxonomy, initia
                                         </div>
                                         <h3 className="text-xl font-medium text-fg mb-2">{t('songs.emptyDrafts.title')}</h3>
                                         <p className="text-fg-muted max-w-xs mx-auto">{t('songs.emptyDrafts.hint')}</p>
-                                        <Link
+                                        <WriteLink
                                             href="/songs/add"
                                             className="mt-6 inline-block text-accent hover:underline font-medium transition-colors cursor-pointer"
                                         >
                                             {t('songs.emptyDrafts.action')}
-                                        </Link>
+                                        </WriteLink>
                                     </>
                                 ) : (
                                     <>

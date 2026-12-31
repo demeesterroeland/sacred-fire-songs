@@ -10,6 +10,8 @@ import { useServerSessionGuard } from '@/hooks/useServerSessionGuard';
 import { getSiteTitle } from '@/lib/env';
 import { UserProfile } from './navigation/UserProfile';
 import { NotificationBell } from './navigation/NotificationBell';
+import OfflineBadge from '@/components/offline/OfflineBadge';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { useLocale } from '@/context/LocaleContext';
 import { useSongSearchPlaceholder } from '@/context/SongCountContext';
 import { FOCUS_SEARCH_EVENT } from '@/lib/search/focusSearch';
@@ -26,6 +28,7 @@ export default function Header({ initialUser }: { initialUser?: AuthUser | null 
     const searchParams = useSearchParams();
     const { setIsOpen: setSidebarOpen, searchFiltersOpen, setSearchFiltersOpen, hasActiveSearchFilters, isSearching, setIsSearching } = useSidebar();
     const { user } = useAuth(initialUser);
+    const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
     // The header is always mounted, so it is the one place that watches for a server-side sign-out.
     useServerSessionGuard(user?.id);
     // Suggestion panel (Story 6.1.29 / G7.1, #413): shared with the Home search field.
@@ -305,21 +308,25 @@ export default function Header({ initialUser }: { initialUser?: AuthUser | null 
                                 <div className="absolute right-0 top-full mt-2 bg-surface text-fg border border-line rounded-panel shadow-sheet z-50 overflow-hidden w-52 animate-in fade-in slide-in-from-top-2 duration-150">
                                     <div className="py-1">
                                         <button
+                                            disabled={offlineReadOnly}
+                                            title={offlineHint}
                                             onClick={() => {
                                                 setCreateMenuOpen(false);
                                                 router.push(`/songs/add?next=${encodeURIComponent(pathname || '/')}`);
                                             }}
-                                            className="w-full flex min-h-tap items-center gap-3 px-4 py-3 hover:bg-surface-2 transition-colors"
+                                            className="w-full flex min-h-tap items-center gap-3 px-4 py-3 hover:bg-surface-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                         >
                                             <Music className="w-4.5 h-4.5 text-fg-muted" aria-hidden="true" />
                                             <span className="text-sm font-semibold text-fg">{t('header.addSong')}</span>
                                         </button>
                                         <button
+                                            disabled={offlineReadOnly}
+                                            title={offlineHint}
                                             onClick={() => {
                                                 setCreateMenuOpen(false);
                                                 router.push('/library/playlists/add');
                                             }}
-                                            className="w-full flex min-h-tap items-center gap-3 px-4 py-3 hover:bg-surface-2 transition-colors"
+                                            className="w-full flex min-h-tap items-center gap-3 px-4 py-3 hover:bg-surface-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                         >
                                             <ListMusic className="w-4.5 h-4.5 text-fg-muted" aria-hidden="true" />
                                             <span className="text-sm font-semibold text-fg">{t('header.newPlaylist')}</span>
@@ -329,6 +336,8 @@ export default function Header({ initialUser }: { initialUser?: AuthUser | null 
                             )}
                         </div>
                     )}
+
+                    <OfflineBadge />
 
                     {user && <NotificationBell userId={user.id} />}
 

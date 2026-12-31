@@ -15,6 +15,8 @@ export type NavItem = {
 export type NavSection = {
   label?: string;  // Section header (e.g. "Library") — undefined = no header
   labelKey?: TranslationKey;
+  /** Its items lead to save screens: greyed out while offline (Story 4.3.7, #363). */
+  write?: boolean;
   items: readonly NavItem[];
 };
 
@@ -54,6 +56,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     label: 'Create',
     labelKey: 'nav.create',
+    write: true,
     items: [
       { label: 'Add Song', labelKey: 'nav.addSong', href: '/songs/add', icon: Music },
       { label: 'New Playlist', labelKey: 'nav.newPlaylist', href: '/library/playlists/add', icon: ListMusic },
