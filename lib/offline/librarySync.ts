@@ -100,8 +100,12 @@ export function createLibrarySync(deps: LibrarySyncDeps) {
     if (running) return running;
     const run: Promise<void> = attempt(async (isCurrent) => {
       report({ syncing: true, failed: false });
-      const result = await deps.sync({ user, now: deps.now, isCurrentUser: async () => isCurrent() && (await signedIn(user)) && isCurrent() });
-      if (result !== 'stopped') await readMeta(user, isCurrent);
+      try {
+        await deps.sync({ user, now: deps.now, isCurrentUser: async () => isCurrent() && (await signedIn(user)) && isCurrent() });
+      } finally {
+        // Also after a failure: the playlists may be stored by then. Reads nothing when the turn is over.
+        await readMeta(user, isCurrent).catch(() => undefined);
+      }
       if (isCurrent()) report({ syncing: false });
     }).finally(() => {
       if (running === run) running = null;
