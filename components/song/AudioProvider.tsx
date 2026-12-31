@@ -7,6 +7,7 @@ import { getPlaybackLink, type UserRecording } from "@/lib/actions/rehearsal";
 import { createTakePlayback, type PlayOutcome, type TakeElement, type TakePlayback } from '@/lib/player/takePlayback';
 
 import { useLocale } from '@/context/LocaleContext';
+import { useShellLibrary } from '@/context/ShellLibraryContext';
 import { createClient } from '@/lib/supabase/client';
 
 interface AudioContextType {
@@ -38,6 +39,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [recordingDuration, setRecordingDuration] = useState(1);
 
   const queryClient = useQueryClient();
+  const inShell = useShellLibrary() !== null;
 
   const playbacksRef = useRef<Record<string, TakePlayback>>({});
   const activeIdRef = useRef<string | null>(null);
@@ -79,6 +81,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   // Automatically stop playback when user logs out or session changes
   useEffect(() => {
+    if (inShell) return; // The offline shell leaves the session alone (#362).
     const supabase = createClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
@@ -89,7 +92,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [inShell]);
 
   const setActive = (recording: UserRecording | null) => {
     activeIdRef.current = recording?.id ?? null;

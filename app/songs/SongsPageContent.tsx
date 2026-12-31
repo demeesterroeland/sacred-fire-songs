@@ -9,7 +9,8 @@ import { Search, Heart, FileText } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { type TaxonomyNode } from "@/lib/taxonomyUtils";
 import type { Song } from "@/lib/songUtils";
 import { useSongsQuery } from "@/hooks/useSongsQuery";
@@ -33,7 +34,7 @@ interface SongsPageContentProps {
 export default function SongsPageContent({ initialSongs, initialTaxonomy, initialViewedSongIds = [] }: SongsPageContentProps) {
     const { t, locale } = useLocale();
     const searchParams = useSearchParams();
-    const router = useRouter();
+    const router = useAppRouter();
     const { user, loading: authLoading } = useAuth();
     const { setHeaderCount, searchFiltersOpen, setSearchFiltersOpen, setHasActiveSearchFilters, isSearching } = useSidebar();
     const [localSearch, setLocalSearch] = useState(searchParams.get('search') || '');

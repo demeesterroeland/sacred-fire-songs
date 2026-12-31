@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, GitMerge, Mic, Users } from 'lucide-react';
 import {
@@ -42,7 +42,7 @@ function relativeTime(iso: string, localeTag: string): string {
 export function NotificationBell({ userId }: { userId: string }) {
   const { t, locale } = useLocale();
   const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
-  const router = useRouter();
+  const router = useAppRouter();
   const queryClient = useQueryClient();
   const queryKey = notificationsKey(userId);
 

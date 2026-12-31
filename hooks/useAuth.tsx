@@ -8,6 +8,7 @@ import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
 import { adoptCacheOwner, setCacheOwnerToGuest, syncCacheOwner } from '@/lib/auth/queryCacheOwner';
 import { librarySync } from '@/lib/offline/librarySync';
+import { useShellLibrary } from '@/context/ShellLibraryContext';
 import { signOutThisDeviceInBrowser } from '@/lib/offline/offlineSignOut';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
@@ -39,9 +40,13 @@ const userFromSession = (sessionUser: SessionUser): AuthUser => ({
  * guest. When the caller has no server view (`undefined`), `loading` starts
  * `true` until the client session resolves, so guest guards don't fire on the
  * first render (#321).
+ *
+ * In the offline shell the user is the owner of the library on this device, and the session is left alone: a server that
+ * refuses this device would make the client throw it away (#362).
  */
 export const useAuth = (initialUser?: AuthUser | null) => {
     const queryClient = useQueryClient();
+    const shell = useShellLibrary();
     const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
     const [loading, setLoading] = useState(initialUser === undefined);
     /** #966: a change of person is noticed once per query client, see `lib/auth/queryCacheOwner.ts`. */
@@ -104,6 +109,7 @@ export const useAuth = (initialUser?: AuthUser | null) => {
 
     // Initialize state and handle auth events
     useEffect(() => {
+        if (shell) return;
         const signal = { cancelled: false };
         const supabase = createClient();
         // The server's view says whose cache this is; a hook that mounts later does not overwrite what is known.
@@ -200,9 +206,10 @@ export const useAuth = (initialUser?: AuthUser | null) => {
             clearSongDraft();
             await clearPdfCache().catch(() => undefined);
             setUser(null);
+            shell?.leave();
         }
         return result;
     };
 
-    return { user, loading, quickLogin, logout, logoutThisDevice };
+    return { user: shell ? shell.user : user, loading: !shell && loading, quickLogin, logout, logoutThisDevice };
 };

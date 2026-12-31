@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from 'react';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useSearchParams, usePathname } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { FilterConfig, FilterResult } from '@/lib/declarative-filter/types';
 import { executeFilter } from '@/lib/declarative-filter/engine';
 
@@ -20,7 +21,7 @@ export function useDeclarativeFilter<TItem, TFilterState extends Record<string, 
     serializeUrl?: (state: Partial<TFilterState>) => Record<string, string>;
   }
 ) {
-  const router = useRouter();
+  const router = useAppRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 

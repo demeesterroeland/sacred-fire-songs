@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, notFound, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, notFound, useSearchParams } from 'next/navigation';
+import { useAppRouter } from '@/hooks/useAppRouter';
 import { AppLink as Link } from '@/components/ui/app-link';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -87,7 +88,7 @@ export default function SongDetailPage() {
     // Story 6.2.9 (#512): admins, and gatekeepers on their own songs, link this song as a version of another song.
     const [isLinkOpen, setIsLinkOpen] = useState(false);
     const [isSuggestOpen, setIsSuggestOpen] = useState(false);
-    const router = useRouter();
+    const router = useAppRouter();
     const phoneTitleRef = useRef<HTMLHeadingElement>(null);
     const phoneMenuButtonRef = useRef<HTMLButtonElement>(null);
     const desktopMenuButtonRef = useRef<HTMLButtonElement>(null);

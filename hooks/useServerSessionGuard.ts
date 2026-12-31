@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { hasAuthCookie } from '@/lib/auth/suspendedAccount';
+import { useShellLibrary } from '@/context/ShellLibraryContext';
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
 import { createClient } from '@/lib/supabase/client';
@@ -15,6 +16,8 @@ import { createClient } from '@/lib/supabase/client';
  * on each pathname change and when the window gets focus or becomes visible again.
  */
 export function useServerSessionGuard(userId: string | undefined) {
+  // The offline shell shows the library also when the session is gone (#362).
+  const inShell = useShellLibrary() !== null;
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -22,7 +25,7 @@ export function useServerSessionGuard(userId: string | undefined) {
   const signedOutRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || inShell) {
       signedOutRef.current = null;
       return;
     }
@@ -44,5 +47,5 @@ export function useServerSessionGuard(userId: string | undefined) {
       window.removeEventListener('focus', check);
       document.removeEventListener('visibilitychange', check);
     };
-  }, [pathname, userId, queryClient, router]);
+  }, [pathname, userId, inShell, queryClient, router]);
 }
