@@ -10,6 +10,7 @@ import { useLocale } from "@/context/LocaleContext";
 import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
+import { librarySync } from "@/lib/offline/librarySync";
 import { PASSWORD_SET_FLAG } from "@/lib/auth/invitePassword";
 
 interface SecuritySettingsProps {
@@ -54,6 +55,8 @@ export default function SecuritySettings({ user, deletionEnabled = false }: Secu
     try {
       const { error } = await supabase.auth.signOut({ scope: 'global' });
       if (error) throw error;
+      // The songs saved on this device (#360). When it fails, the next page without a session tries again.
+      await librarySync.wipe().catch((wipeError) => console.error('[offline library] wipe failed', wipeError));
       window.location.href = "/auth/login";
     } catch {
       toast.error(t("settings.security.signOutAllError"));

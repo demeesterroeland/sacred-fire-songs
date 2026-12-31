@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { clearPdfCache } from '@/lib/export/pdfCache';
 import { clearSongDraft } from '@/lib/songs/songDraft';
 import { adoptCacheOwner, setCacheOwnerToGuest, syncCacheOwner } from '@/lib/auth/queryCacheOwner';
+import { librarySync } from '@/lib/offline/librarySync';
 import { signOutThisDeviceInBrowser } from '@/lib/offline/offlineSignOut';
 export type UserRole = 'admin' | 'gatekeeper' | 'musician' | 'member' | 'guest';
 
@@ -174,6 +175,8 @@ export const useAuth = (initialUser?: AuthUser | null) => {
     const logout = async () => {
         const supabase = createClient();
         await supabase.auth.signOut();
+        // The songs saved on this device (#360). When it fails, the next page without a session tries again.
+        await librarySync.wipe().catch((error) => console.error('[offline library] wipe failed', error));
 
         setCacheOwnerToGuest(queryClient);
         queryClient.clear();
