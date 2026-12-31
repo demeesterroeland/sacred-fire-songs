@@ -47,4 +47,12 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/song/RecordingPublishModal.tsx', writes: 'publish a take' },
   { file: 'components/song/RecordingAttributionModal.tsx', writes: 'attribute a take to a singer' },
   { file: 'app/songs/[id]/page.tsx', writes: 'song page: delete and edit buttons, publish, heart, add to playlist' },
+  { file: 'components/account/settings/ProfileSettings.tsx', writes: 'save the display name, upload an avatar' },
+  { file: 'components/account/settings/SecuritySettings.tsx', writes: 'change the password, sign out everywhere' },
+  { file: 'components/account/settings/PreferencesSettings.tsx', writes: 'e-mail notifications switch (the other preferences live on the device)' },
+  { file: 'components/account/settings/AccessTokensSettings.tsx', writes: 'create an access token' },
+  { file: 'components/account/settings/AccessTokenList.tsx', writes: 'revoke an access token' },
+  { file: 'components/account/DeleteAccountDialog.tsx', writes: 'request the deletion of an account' },
+  { file: 'components/common/navigation/NotificationBell.tsx', writes: 'mark notifications read' },
+  { file: 'hooks/useMarkSongNotificationsRead.ts', writes: 'background: mark a song\'s notifications read' },
 ];
