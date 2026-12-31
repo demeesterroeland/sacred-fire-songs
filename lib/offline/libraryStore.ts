@@ -155,7 +155,8 @@ const STORES: Record<StoreName, IDBObjectStoreParameters | undefined> = {
   recentlyViewed: { keyPath: 'position' },
 };
 const STORE_NAMES = Object.keys(STORES) as StoreName[];
-const META_KEY = 'library';
+/** The key of the one `meta` record; public/sw.js reads it too. */
+export const META_KEY = 'library';
 const ITEMS_BY_PLAYLIST = 'playlist_id';
 
 /** The copy on this device belongs to somebody else now (or was wiped): this handle may not touch it any more. */
@@ -176,7 +177,7 @@ function resultOf<T>(request: IDBRequest<T>): Promise<T> {
 function committed(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new DOMException('The transaction was aborted', 'AbortError'));
   });
 }
 
@@ -273,10 +274,19 @@ const allOf = <T>(tx: IDBTransaction, name: StoreName) => resultOf(tx.objectStor
 
 const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** The order of the online lists: `created_at` descending, then `id`. */
-function newestFirst(a: { id: string; created_at: string }, b: { id: string; created_at: string }): number {
-  return Date.parse(b.created_at) - Date.parse(a.created_at) || compareIds(b.id, a.id);
-}
+type Dated = { id: string; created_at: string };
+
+const newerFirst = (a: Dated, b: Dated) => Date.parse(b.created_at) - Date.parse(a.created_at);
+
+/** The order of the online song list (`songsQuery`): newest first, then `id` descending. */
+const compareSongs = (a: Dated, b: Dated) => newerFirst(a, b) || compareIds(b.id, a.id);
+
+/** The order of the online playlists (`fetchPlaylists`): newest first, then `id` ascending. */
+const comparePlaylists = (a: Dated, b: Dated) => newerFirst(a, b) || compareIds(a.id, b.id);
+
+/** The order of the playlist page (`fetchPlaylistItems`): `order_index`, then the oldest, then `id`. */
+const compareItems = (a: StoredPlaylistItem, b: StoredPlaylistItem) =>
+  a.order_index - b.order_index || compareIds(a.created_at ?? '', b.created_at ?? '') || compareIds(a.id, b.id);
 
 async function songById(tx: IDBTransaction, id: string): Promise<StoredSong | null> {
   const row = await resultOf(tx.objectStore('songs').get(id) as IDBRequest<StoredSong | undefined>);
@@ -357,7 +367,7 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
       asOwner(['songs', 'favorites'], 'readonly', async (tx) => {
         const rows = await allOf<StoredSong>(tx, 'songs');
         const favourites = new Set((await allOf<{ id: string }>(tx, 'favorites')).map((row) => row.id));
-        return rows.sort(newestFirst).map((row) => mapCompositionToSong(row, favourites));
+        return rows.sort(compareSongs).map((row) => mapCompositionToSong(row, favourites));
       }),
 
     getSong: (id) => asOwner(['songs'], 'readonly', (tx) => songById(tx, id)),
@@ -367,7 +377,7 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
         const rows = (await allOf<StoredPlaylist>(tx, 'playlists')).filter((row) => row.title !== FAVORITES_TITLE);
         const index = tx.objectStore('playlistItems').index(ITEMS_BY_PLAYLIST);
         return Promise.all(
-          rows.sort(newestFirst).map(async (row) => ({ ...row, itemCount: await resultOf(index.count(row.id)) }))
+          rows.sort(comparePlaylists).map(async (row) => ({ ...row, itemCount: await resultOf(index.count(row.id)) }))
         );
       }),
 
@@ -377,7 +387,7 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
         if (!row) return null;
         const index = tx.objectStore('playlistItems').index(ITEMS_BY_PLAYLIST);
         const items = await resultOf(index.getAll(id) as IDBRequest<StoredPlaylistItem[]>);
-        items.sort((a, b) => a.order_index - b.order_index || compareIds(a.id, b.id));
+        items.sort(compareItems);
         return {
           ...row,
           items: await Promise.all(items.map(async (item) => ({ ...item, song: await songById(tx, item.composition_id) }))),
@@ -399,21 +409,31 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
   };
 }
 
+/** Counts the wipes on this page, so an open that was already busy cannot claim the store again after one. */
+let wipes = 0;
+
 /**
  * Opens the library for this user. A copy that belongs to somebody else is wiped first, in the same transaction that
  * makes this user the owner, so nothing of the previous user can be read.
  */
 export async function openLibrary(userId: string): Promise<OfflineLibrary> {
+  const wipesBefore = wipes;
   const db = await openDatabase();
-  const meta = await transact(db, STORE_NAMES, 'readwrite', async (tx) => {
-    const stored = await readMeta(tx);
-    if (stored?.ownerUserId === userId) return stored;
-    for (const name of STORE_NAMES) tx.objectStore(name).clear();
-    const fresh = emptyMeta(userId);
-    tx.objectStore('meta').put(fresh, META_KEY);
-    return fresh;
-  });
-  return libraryOf(db, userId, meta.syncedAt === null);
+  try {
+    const meta = await transact(db, STORE_NAMES, 'readwrite', async (tx) => {
+      const stored = await readMeta(tx);
+      if (wipes !== wipesBefore) throw new LibraryOwnerError();
+      if (stored?.ownerUserId === userId) return stored;
+      for (const name of STORE_NAMES) tx.objectStore(name).clear();
+      const fresh = emptyMeta(userId);
+      tx.objectStore('meta').put(fresh, META_KEY);
+      return fresh;
+    });
+    return libraryOf(db, userId, meta.syncedAt === null);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 
 /**
@@ -423,21 +443,25 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
 export async function openStoredLibrary(): Promise<OfflineLibrary | null> {
   const db = await openExistingDatabase();
   if (!db) return null;
-  let meta: LibraryMeta | undefined;
-  if (db.version === LIBRARY_SCHEMA_VERSION) meta = await transact(db, ['meta'], 'readonly', readMeta);
-  if (!meta?.syncedAt) {
-    db.close();
-    return null;
+  let library: OfflineLibrary | null = null;
+  try {
+    const meta =
+      db.version === LIBRARY_SCHEMA_VERSION ? await transact(db, ['meta'], 'readonly', readMeta) : undefined;
+    if (meta?.syncedAt) library = libraryOf(db, meta.ownerUserId, false);
+  } finally {
+    if (!library) db.close();
   }
-  return libraryOf(db, meta.ownerUserId, false);
+  return library;
 }
 
 /** Empties the library on this device, whoever owns it: sign-out, Offline Mode off, another user. */
 export async function wipeLibrary(): Promise<void> {
+  wipes += 1;
   const db = await openExistingDatabase();
   if (!db) return;
   try {
     const stores = [...db.objectStoreNames] as StoreName[];
+    if (stores.length === 0) return;
     await transact(db, stores, 'readwrite', async (tx) => {
       for (const name of stores) tx.objectStore(name).clear();
     });
