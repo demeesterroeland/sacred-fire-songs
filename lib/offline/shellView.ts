@@ -1,3 +1,5 @@
+import { isUuid } from '@/lib/validation/uuid';
+
 /**
  * What the offline shell shows for an address (Story 4.3.5, #361). The service worker answers every page with the same
  * shell, which then looks at the address bar.
@@ -9,6 +11,13 @@ export type ShellView =
   | { view: 'none' };
 
 export function resolveShellView(pathname: string): ShellView {
-  void pathname;
-  return { view: 'none' };
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts.length === 0) return { view: 'home' };
+  // How many parts name the list; the next one is the id.
+  const depth = parts[0] === 'songs' ? 1 : parts[0] === 'library' && parts[1] === 'playlists' ? 2 : 0;
+  if (depth === 0) return { view: 'none' };
+  const rest = parts.slice(depth);
+  if (rest.length === 0) return { view: depth === 1 ? 'songs' : 'playlists' };
+  if (rest.length > 1 || !isUuid(rest[0])) return { view: 'none' };
+  return { view: depth === 1 ? 'song' : 'playlist', id: rest[0] };
 }
