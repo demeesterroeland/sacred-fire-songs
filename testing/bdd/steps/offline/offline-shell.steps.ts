@@ -119,3 +119,19 @@ Then('the browser keeps waiting for the server, as before', async function (this
   await this.sw.passTime(60_000);
   assert.equal(this.answer, undefined);
 });
+
+Given('the shell of an older build is cached', async function (this: ShellWorld) {
+  this.sw = await installWorker('b1');
+  assert.ok(this.sw.caches.stores.get('sfs-offline-b1')?.has(SHELL));
+  await this.sw.caches.open('sfs-shell-older');
+});
+
+When('a new build installs and activates', async function (this: ShellWorld) {
+  this.sw = await installWorker('b2', this.sw);
+  await this.sw.activate();
+});
+
+Then('the older sfs-* caches are deleted and the shell of the new build is stored', async function (this: ShellWorld) {
+  assert.deepEqual(await this.sw.caches.keys(), ['sfs-offline-b2']);
+  assert.ok(this.sw.caches.stores.get('sfs-offline-b2')?.has(SHELL));
+});

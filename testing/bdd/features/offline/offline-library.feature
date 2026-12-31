@@ -212,7 +212,7 @@ Feature: Offline library
     When I tap a link inside the app and the server has not answered after 5 seconds
     Then the app opens that address again and the service worker answers at once with the shell
 
-  @wip @planned-unit @offline-library @story-4.3.5
+  @unit @offline-library @story-4.3.5
   Scenario: A new deploy replaces the old caches
     Given the shell of an older build is cached
     When a new build installs and activates

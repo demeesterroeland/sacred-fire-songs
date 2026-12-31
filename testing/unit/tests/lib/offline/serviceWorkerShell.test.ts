@@ -2,9 +2,10 @@
  * The offline shell in public/sw.js (Story 4.3.5, #361): what is stored, and when it is the answer.
  * Behaviour: testing/bdd/features/offline/offline-library.feature.
  */
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadServiceWorker } from '../../../../bdd/support/offlineHarness';
-import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, META_KEY, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
 import { createOldLibrary, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { FULL_BATCH, USER_A } from '../../../../support/offlineLibraryFixture';
 import { SHELL_FILES } from '../../../../support/offlineShellFixture';
@@ -185,5 +186,45 @@ describe('a navigation while online', () => {
     void sw.fetch(url).then(() => (answered = true));
     await sw.passTime(60_000);
     expect(answered).toBe(false);
+  });
+});
+
+describe('a new build', () => {
+  it('deletes the caches of older builds and keeps those of others', async () => {
+    const old = await installed('b1');
+    await old.caches.open('sfs-shell-older');
+    await old.caches.open('other-app');
+    const next = loadServiceWorker([], { build: 'b2', device: old });
+    next.serve(SHELL_FILES);
+    await next.install();
+    await next.activate();
+    expect((await next.caches.keys()).sort()).toEqual(['other-app', 'sfs-offline-b2']);
+    expect(stored(next, 'sfs-offline-b2')).toContain('/offline-shell');
+  });
+
+  it('does not replace a stored shell when it cannot store its own', async () => {
+    const old = await installed('b1');
+    const next = loadServiceWorker([], { build: 'b2', device: old });
+    next.setServer(503);
+    await expect(next.install()).rejects.toThrow('offline shell');
+    expect(stored(old, 'sfs-offline-b1')).toContain('/offline-shell');
+  });
+
+  it('stores a missing shell after a page has loaded normally', async () => {
+    const sw = await installed('b1', {});
+    expect(stored(sw, 'sfs-offline-b1')).not.toContain('/offline-shell');
+    sw.serve(SHELL_FILES);
+    await sw.fetch('/songs');
+    await sw.passTime(0);
+    expect(stored(sw, 'sfs-offline-b1')).toContain('/offline-shell');
+  });
+});
+
+describe('agreement with the library store', () => {
+  it('uses the same names and schema version as lib/offline/libraryStore.ts', () => {
+    const source = readFileSync('public/sw.js', 'utf8');
+    expect(source).toContain(`const LIBRARY_DB = '${LIBRARY_DB_NAME}';`);
+    expect(source).toContain(`const LIBRARY_SCHEMA_VERSION = ${LIBRARY_SCHEMA_VERSION};`);
+    expect(source).toContain(`const LIBRARY_META_KEY = '${META_KEY}';`);
   });
 });
