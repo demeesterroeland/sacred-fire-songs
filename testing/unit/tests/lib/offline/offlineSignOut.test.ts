@@ -1,6 +1,6 @@
 // Story 4.3.7 (#363): signing out while offline ends the session on this device without the network, checks that it
 // is really gone, and only then wipes the saved library. Nothing is claimed that did not happen (L2).
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signOutThisDevice, type OfflineSignOutDeps } from '@/lib/offline/offlineSignOut';
 
 const AUTH_COOKIE = 'sb-auth-token.0=base64-abc';
@@ -14,6 +14,8 @@ const deps = (over: Partial<OfflineSignOutDeps> = {}) => {
   };
   return made;
 };
+
+afterEach(() => vi.useRealTimers());
 
 describe('signOutThisDevice', () => {
   it('signs out with scope local, then wipes the library', async () => {
@@ -52,5 +54,18 @@ describe('signOutThisDevice', () => {
   it('says the library was not wiped when the wipe fails, but still reports the sign-out', async () => {
     const d = deps({ wipe: vi.fn(async () => { throw new Error('IndexedDB blocked'); }) });
     expect(await signOutThisDevice(d)).toEqual({ signedOut: true, libraryWiped: false });
+  });
+
+  it('does not keep the person waiting when the server never answers the revoke request', async () => {
+    vi.useFakeTimers();
+    let cookies = AUTH_COOKIE;
+    const d = deps({
+      cookies: () => cookies,
+      signOut: vi.fn(() => { cookies = ''; return new Promise<never>(() => undefined); }),
+    });
+    let result: unknown;
+    void signOutThisDevice(d).then((value) => (result = value));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(result).toEqual({ signedOut: true, libraryWiped: true });
   });
 });
