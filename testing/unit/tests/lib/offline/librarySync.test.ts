@@ -2,10 +2,10 @@
  * When the offline library is synced and when it is wiped (Story 4.3.4, #360). The store is the real one on
  * fake-indexeddb, the server is `fakeServer`.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hasLibrary, openLibrary, openStoredLibrary } from '@/lib/offline/libraryStore';
 import { syncLibrary } from '@/lib/offline/sync';
-import { createLibrarySync, type LibrarySyncDeps } from '@/lib/offline/librarySync';
+import { createLibrarySync, ownServerAnswers, type LibrarySyncDeps } from '@/lib/offline/librarySync';
 import { installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { FULL_BATCH, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
 import { fakeServer } from '../../../../support/offlineSyncFixture';
@@ -226,5 +226,28 @@ describe('signed out behind the back of the app', () => {
     state.signedIn = null;
     await sync.wipeIfSignedOut();
     expect(serverAnswers).not.toHaveBeenCalled();
+  });
+});
+
+describe('does our own server answer?', () => {
+  const answer = (status: number, type: string) => vi.stubGlobal('fetch', async () => new Response('', { status, headers: { 'content-type': type } }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('yes, when it sends the manifest of the app', async () => {
+    answer(200, 'application/manifest+json');
+    expect(await ownServerAnswers()).toBe(true);
+  });
+
+  it.each([
+    ['a sign-in page of the Wi-Fi network', 200, 'text/html'],
+    ['a refusal', 403, 'application/manifest+json'],
+  ])('no, for %s', async (_name, status, type) => {
+    answer(status, type);
+    expect(await ownServerAnswers()).toBe(false);
+  });
+
+  it('no, without a connection', async () => {
+    vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')));
+    expect(await ownServerAnswers()).toBe(false);
   });
 });

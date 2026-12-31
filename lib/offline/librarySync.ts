@@ -160,11 +160,14 @@ export function createLibrarySync(deps: LibrarySyncDeps) {
   };
 }
 
+export const ownServerAnswers = () =>
+  fetch('/manifest.webmanifest', { cache: 'no-store' }).then((response) => response.ok, () => false);
+
 /** The one of this page. */
 export const librarySync = createLibrarySync({
   sync: async (options) => (await import('./sync')).syncLibrary({ ...options, client: createClient() }),
   sessionUserId: async () => (await createClient().auth.getSession()).data.session?.user.id ?? null,
   hasSession: () => hasAuthCookie(document.cookie),
-  serverAnswers: () => fetch('/manifest.webmanifest', { cache: 'no-store' }).then((response) => response.ok, () => false),
+  serverAnswers: ownServerAnswers,
   now: () => new Date(),
 });
