@@ -13,7 +13,7 @@
 // (development) only the offline page is stored.
 const BUILD = new URL(self.location.href).searchParams.get('build') || '';
 const OFFLINE_CACHE = `sfs-offline-${BUILD || 'dev'}`;
-const OFFLINE_CACHE_PREFIX = 'sfs-offline-';
+const CACHE_PREFIX = 'sfs-';
 const OFFLINE_URL = '/offline.html';
 // The page that shows the library on this device (Story 4.3.5, #361), the same for every address and every visitor.
 const SHELL_URL = '/offline-shell';
@@ -59,13 +59,29 @@ async function storeShell() {
   await cache.put(SHELL_URL, page);
 }
 
+/**
+ * The shell could not be stored. When an older build has one, this install fails, so the older worker and its shell
+ * stay; the next page load tries again. Without one the offline page still works.
+ */
+async function keepOlderShell(error) {
+  if (await caches.match(SHELL_URL)) throw error;
+}
+
+let retriedShell = false;
+
+/** One more try after an install without a shell, once per start of the worker, when the server is known to answer. */
+async function storeMissingShell() {
+  if (!BUILD || retriedShell || (await caches.match(SHELL_URL))) return;
+  retriedShell = true;
+  await storeShell().catch(() => undefined);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(OFFLINE_CACHE)
       .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: 'reload' })))
-      // Without a shell the offline page still works.
-      .then(() => (BUILD ? storeShell().catch(() => undefined) : undefined))
+      .then(() => (BUILD ? storeShell().catch(keepOlderShell) : undefined))
       .then(() => self.skipWaiting())
   );
 });
@@ -77,7 +93,7 @@ self.addEventListener('activate', (event) => {
       .then((names) =>
         Promise.all(
           names
-            .filter((name) => name.startsWith(OFFLINE_CACHE_PREFIX) && name !== OFFLINE_CACHE)
+            .filter((name) => name.startsWith(CACHE_PREFIX) && name !== OFFLINE_CACHE)
             .map((name) => caches.delete(name))
         )
       )
@@ -152,7 +168,11 @@ async function answerOnline(event) {
     return page;
   };
   const fromServer = fetch(request).then(
-    async (response) => (isRefused(response.status) ? (await useShell()) || (await offlinePage()) || response : response),
+    async (response) => {
+      if (isRefused(response.status)) return (await useShell()) || (await offlinePage()) || response;
+      if (response.status === 200) event.waitUntil(storeMissingShell());
+      return response;
+    },
     async () => (await useShell()) || (await offlinePage()) || Response.error()
   );
   const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () =>
