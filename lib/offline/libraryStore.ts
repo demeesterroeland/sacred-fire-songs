@@ -109,12 +109,183 @@ export interface OfflineLibrary {
   /** True when there is no complete copy for this user yet. */
   readonly needsFullSync: boolean;
   writeBatch(batch: LibraryBatch): Promise<void>;
-  getMeta(): Promise<LibraryMeta | null>;
+  getMeta(): Promise<LibraryMeta>;
   getFavoriteIds(): Promise<string[]>;
   close(): void;
 }
 
-/** Opens the library for this user. */
+type StoreName = 'meta' | 'songs' | 'songbooks' | 'categories' | 'playlists' | 'playlistItems' | 'favorites' | 'recentlyViewed';
+
+/** Every store with its key; `meta` has one record under `META_KEY`. */
+const STORES: Record<StoreName, IDBObjectStoreParameters | undefined> = {
+  meta: undefined,
+  songs: { keyPath: 'id' },
+  songbooks: { keyPath: 'id' },
+  categories: { keyPath: 'id' },
+  playlists: { keyPath: 'id' },
+  playlistItems: { keyPath: 'id' },
+  favorites: { keyPath: 'id' },
+  recentlyViewed: { keyPath: 'position' },
+};
+const STORE_NAMES = Object.keys(STORES) as StoreName[];
+const META_KEY = 'library';
+const ITEMS_BY_PLAYLIST = 'playlist_id';
+
+/** The copy on this device belongs to somebody else now (or was wiped): this handle may not touch it any more. */
+export class LibraryOwnerError extends Error {
+  constructor() {
+    super('The offline library was wiped or belongs to another user');
+    this.name = 'LibraryOwnerError';
+  }
+}
+
+function resultOf<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function committed(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+/** Runs `work` in one transaction: everything it did is stored, or (on any error) nothing is. */
+async function transact<T>(
+  db: IDBDatabase,
+  stores: StoreName[],
+  mode: IDBTransactionMode,
+  work: (tx: IDBTransaction) => Promise<T>
+): Promise<T> {
+  const tx = db.transaction(stores, mode);
+  const done = committed(tx);
+  done.catch(() => undefined); // reported below; a failing `work` must not leave it unhandled
+  try {
+    const result = await work(tx);
+    await done;
+    return result;
+  } catch (error) {
+    try {
+      tx.abort();
+    } catch {
+      // Already finished or aborted.
+    }
+    throw tx.error ?? error;
+  }
+}
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      for (const name of STORE_NAMES) {
+        const store = db.createObjectStore(name, STORES[name]);
+        if (name === 'playlistItems') store.createIndex(ITEMS_BY_PLAYLIST, ITEMS_BY_PLAYLIST);
+      }
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      // Never hold up another tab that needs a newer version or deletes the database.
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+const readMeta = (tx: IDBTransaction) =>
+  resultOf(tx.objectStore('meta').get(META_KEY) as IDBRequest<LibraryMeta | undefined>);
+
+const emptyMeta = (userId: string): LibraryMeta => ({
+  ownerUserId: userId,
+  displayName: null,
+  role: null,
+  syncedAt: null,
+  schemaVersion: LIBRARY_SCHEMA_VERSION,
+  songCount: 0,
+  bytesApprox: 0,
+});
+
+/** Replaces the whole content of a store. */
+function replaceAll(store: IDBObjectStore, rows: readonly unknown[]) {
+  store.clear();
+  for (const row of rows) store.put(row);
+}
+
+function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): OfflineLibrary {
+  /**
+   * Every read and write checks the owner inside its own transaction, so a sync that is still running when somebody
+   * signs out or another user signs in cannot put rows back, or read those of the next user.
+   */
+  const asOwner = <T>(
+    stores: StoreName[],
+    mode: IDBTransactionMode,
+    work: (tx: IDBTransaction, meta: LibraryMeta) => Promise<T>
+  ) =>
+    transact(db, [...new Set<StoreName>(['meta', ...stores])], mode, async (tx) => {
+      const meta = await readMeta(tx);
+      if (meta?.ownerUserId !== userId) throw new LibraryOwnerError();
+      return work(tx, meta);
+    });
+
+  return {
+    needsFullSync,
+
+    writeBatch: (batch) =>
+      asOwner(STORE_NAMES, 'readwrite', async (tx, meta) => {
+        for (const song of batch.songs ?? []) tx.objectStore('songs').put(song);
+        for (const songbook of batch.songbooks ?? []) tx.objectStore('songbooks').put(songbook);
+        for (const category of batch.categories ?? []) tx.objectStore('categories').put(category);
+        for (const { items, ...playlist } of batch.playlists ?? []) {
+          tx.objectStore('playlists').put(playlist);
+          const store = tx.objectStore('playlistItems');
+          const stale = await resultOf(store.index(ITEMS_BY_PLAYLIST).getAllKeys(playlist.id));
+          for (const key of stale) store.delete(key);
+          for (const item of items) store.put({ ...item, playlist_id: playlist.id });
+        }
+        if (batch.favoriteIds) replaceAll(tx.objectStore('favorites'), batch.favoriteIds.map((id) => ({ id })));
+        if (batch.recentlyViewedIds) {
+          replaceAll(tx.objectStore('recentlyViewed'), batch.recentlyViewedIds.map((id, position) => ({ position, id })));
+        }
+        const next: LibraryMeta = {
+          ...meta,
+          displayName: batch.displayName === undefined ? meta.displayName : batch.displayName,
+          role: batch.role === undefined ? meta.role : batch.role,
+          syncedAt: batch.syncedAt ?? meta.syncedAt,
+          songCount: await resultOf(tx.objectStore('songs').count()),
+        };
+        tx.objectStore('meta').put(next, META_KEY);
+      }),
+
+    getMeta: () => asOwner([], 'readonly', async (_tx, meta) => meta),
+
+    getFavoriteIds: () =>
+      asOwner(['favorites'], 'readonly', async (tx) => {
+        const rows = await resultOf(tx.objectStore('favorites').getAll() as IDBRequest<{ id: string }[]>);
+        return rows.map((row) => row.id);
+      }),
+
+    close: () => db.close(),
+  };
+}
+
+/**
+ * Opens the library for this user. A copy that belongs to somebody else is wiped first, in the same transaction that
+ * makes this user the owner, so nothing of the previous user can be read.
+ */
 export async function openLibrary(userId: string): Promise<OfflineLibrary> {
-  throw new Error(`not implemented: openLibrary(${userId})`);
+  const db = await openDatabase();
+  const meta = await transact(db, STORE_NAMES, 'readwrite', async (tx) => {
+    const stored = await readMeta(tx);
+    if (stored?.ownerUserId === userId) return stored;
+    for (const name of STORE_NAMES) tx.objectStore(name).clear();
+    const fresh = emptyMeta(userId);
+    tx.objectStore('meta').put(fresh, META_KEY);
+    return fresh;
+  });
+  return libraryOf(db, userId, meta.syncedAt === null);
 }
