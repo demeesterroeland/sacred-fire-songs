@@ -245,7 +245,11 @@ function openExistingDatabase(): Promise<IDBDatabase | null> {
       missing = true;
       request.transaction?.abort();
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     request.onerror = () => (missing ? resolve(null) : reject(request.error));
   });
 }
@@ -276,6 +280,16 @@ function newestFirst(a: { id: string; created_at: string }, b: { id: string; cre
 async function songById(tx: IDBTransaction, id: string): Promise<StoredSong | null> {
   const row = await resultOf(tx.objectStore('songs').get(id) as IDBRequest<StoredSong | undefined>);
   return row ? { ...row, song_versions: sortVersions(row.song_versions) } : null;
+}
+
+async function storedBytes(tx: IDBTransaction): Promise<number> {
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  for (const name of STORE_NAMES) {
+    if (name === 'meta') continue;
+    for (const row of await allOf(tx, name)) bytes += encoder.encode(JSON.stringify(row)).length;
+  }
+  return bytes;
 }
 
 /** Replaces the whole content of a store. */
@@ -325,6 +339,8 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
           role: batch.role === undefined ? meta.role : batch.role,
           syncedAt: batch.syncedAt ?? meta.syncedAt,
           songCount: await resultOf(tx.objectStore('songs').count()),
+          // Reads every row, so only at the end of a sync.
+          bytesApprox: batch.syncedAt ? await storedBytes(tx) : meta.bytesApprox,
         };
         tx.objectStore('meta').put(next, META_KEY);
       }),
@@ -376,7 +392,7 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
 
     getCategories: () => asOwner(['categories'], 'readonly', (tx) => allOf<StoredCategory>(tx, 'categories')),
 
-    estimateUsage: async () => 0,
+    estimateUsage: () => asOwner(STORE_NAMES, 'readonly', storedBytes),
 
     close: () => db.close(),
   };
@@ -404,7 +420,15 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
  * cannot ask the server who is signed in. Never creates, wipes or upgrades anything.
  */
 export async function openStoredLibrary(): Promise<OfflineLibrary | null> {
-  return null;
+  const db = await openExistingDatabase();
+  if (!db) return null;
+  let meta: LibraryMeta | undefined;
+  if (db.version === LIBRARY_SCHEMA_VERSION) meta = await transact(db, ['meta'], 'readonly', readMeta);
+  if (!meta?.syncedAt) {
+    db.close();
+    return null;
+  }
+  return libraryOf(db, meta.ownerUserId, false);
 }
 
 /** Empties the library on this device, whoever owns it: sign-out, Offline Mode off, another user. */
