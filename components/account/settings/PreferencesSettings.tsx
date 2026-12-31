@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Globe, Mail, Monitor, FileText, Music2, WifiOff, Sun, Moon, SlidersHorizontal } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { Globe, Mail, Monitor, FileText, Music2, Sun, Moon, SlidersHorizontal } from "lucide-react";
+import OfflineLibraryRow from "@/components/account/settings/OfflineLibraryRow";
+import { PreferenceRow } from "@/components/account/settings/PreferenceRow";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { useUserPreferences, type ThemePreference } from "@/context/UserPreferencesContext";
 import { useLocale } from "@/context/LocaleContext";
@@ -13,51 +14,6 @@ import type { TranslationKey } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/common/navigation/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { getEmailNotificationsEnabled, setEmailNotificationsEnabled } from "@/lib/notifications/queries";
-
-interface PreferenceRowProps {
-  icon: React.ReactNode;
-  label: string;
-  description: string;
-  checked: boolean;
-  onCheckedChange: (v: boolean) => void;
-  disabled?: boolean;
-  notSupported?: boolean;
-  /** Why the switch is greyed out (offline hint); shown as its tooltip. */
-  title?: string;
-}
-
-function PreferenceRow({
-  icon, label, description, checked, onCheckedChange,
-  disabled, notSupported, title,
-}: PreferenceRowProps) {
-  const { t } = useLocale();
-  return (
-    <div className={`flex min-h-tap items-center justify-between p-4 bg-surface rounded-panel border border-line transition-opacity ${disabled ? "opacity-50" : ""}`}>
-      <div className="flex items-start gap-3 pr-4">
-        <div className="mt-0.5 text-fg-muted" aria-hidden="true">{icon}</div>
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="font-medium text-fg">{label}</p>
-          </div>
-          <p className="text-sm text-fg-muted mt-0.5">
-            {description}
-            {notSupported && (
-              <span className="text-fg-subtle block mt-1">{t('settings.prefs.notSupported')}</span>
-            )}
-          </p>
-        </div>
-      </div>
-      <Switch
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-        title={title}
-        aria-label={label}
-        className="shrink-0"
-      />
-    </div>
-  );
-}
 
 const THEME_OPTIONS: { value: ThemePreference; labelKey: TranslationKey; icon: React.ReactNode }[] = [
   { value: 'light', labelKey: 'theme.light', icon: <Sun className="w-4 h-4" aria-hidden="true" /> },
@@ -208,6 +164,9 @@ export default function PreferencesSettings() {
         onCheckedChange={(v) => setPreference("autoHideBottomNav", v)}
       />
 
+      {/* Offline Mode — functional (Story 4.3.4) */}
+      <OfflineLibraryRow />
+
       {/* Email notifications — functional (Story 4.6.6) */}
       <EmailNotificationsRow />
 
@@ -229,16 +188,6 @@ export default function PreferencesSettings() {
           icon={<Music2 className="w-5 h-5" aria-hidden="true" />}
           label={t("settings.prefs.showChords")}
           description={t("settings.prefs.showChords.description")}
-          checked={false}
-          onCheckedChange={() => {}}
-          disabled
-        />
-
-        {/* Offline Mode — disabled */}
-        <PreferenceRow
-          icon={<WifiOff className="w-5 h-5" aria-hidden="true" />}
-          label={t("settings.prefs.offlineMode")}
-          description={t("settings.prefs.offlineMode.description")}
           checked={false}
           onCheckedChange={() => {}}
           disabled
