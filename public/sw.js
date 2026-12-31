@@ -185,25 +185,25 @@ function wasSilent(url) {
 async function answerOnline(event) {
   const { request } = event;
   const shell = shellFor(request.url).catch(() => undefined);
-  const useShell = async () => {
+  const giveShell = async () => {
     const page = await shell;
     if (page && event.resultingClientId) shellPages.add(event.resultingClientId);
     return page;
   };
   if (wasSilent(request.url)) {
-    const page = await useShell();
+    const page = await giveShell();
     if (page) return page;
   }
   const fromServer = fetch(request).then(
     async (response) => {
-      if (isRefused(response.status)) return (await useShell()) || (await offlinePage()) || response;
+      if (isRefused(response.status)) return (await giveShell()) || (await offlinePage()) || response;
       if (response.status === 200) event.waitUntil(storeMissingShell());
       return response;
     },
-    async () => (await useShell()) || (await offlinePage()) || Response.error()
+    async () => (await giveShell()) || (await offlinePage()) || Response.error()
   );
   const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () =>
-    (await shell) ? useShell() : fromServer
+    (await shell) ? giveShell() : fromServer
   );
   return Promise.race([fromServer, tooSlow]);
 }
