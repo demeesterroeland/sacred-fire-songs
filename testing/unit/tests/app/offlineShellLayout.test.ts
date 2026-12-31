@@ -61,6 +61,12 @@ describe('the root layout', () => {
     expect(named('OfflineModeProvider')).toMatchObject({ shell: true });
   });
 
+  it('keeps the offline library up to date on normal pages only (#360)', async () => {
+    expect((await layoutFor('/songs')).named('OfflineLibrarySync')).toMatchObject({ initialUser: { id: VISITOR.id } });
+    // The shell shows when the server gave no usable answer: nothing to sync, and no ground to wipe.
+    expect((await layoutFor('/offline-shell')).named('OfflineLibrarySync')).toBeUndefined();
+  });
+
   it.each(['/songs', '/offline-shell'])('registers the service worker for this build on %s', async (path) => {
     expect((await layoutFor(path)).named('ServiceWorkerRegistrar')).toEqual({ buildId: 'build-7' });
   });

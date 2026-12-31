@@ -50,6 +50,7 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/account/settings/ProfileSettings.tsx', writes: 'save the display name, upload an avatar' },
   { file: 'components/account/settings/SecuritySettings.tsx', writes: 'change the password, sign out everywhere' },
   { file: 'components/account/settings/PreferencesSettings.tsx', writes: 'e-mail notifications switch (the other preferences live on the device)' },
+  { file: 'components/account/settings/OfflineLibraryRow.tsx', writes: 'Offline Mode: off removes the saved songs, which cannot come back without a connection' },
   { file: 'components/account/settings/AccessTokensSettings.tsx', writes: 'create an access token' },
   { file: 'components/account/settings/AccessTokenList.tsx', writes: 'revoke an access token' },
   { file: 'components/account/DeleteAccountDialog.tsx', writes: 'request the deletion of an account' },

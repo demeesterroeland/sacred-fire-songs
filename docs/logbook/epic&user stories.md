@@ -1348,7 +1348,7 @@ Scenario: Schema upgrade discards the old copy
 
 *Implementation: `lib/offline/libraryStore.ts`; tests in `testing/unit/tests/lib/offline/offlineLibraryStore.test.ts` and `testing/bdd/steps/offline/library-store.steps.ts`.*
 
-**Story 4.3.4:** As a Musician, I want my offline library kept up to date automatically while I am online, and a switch to turn it off, so that I can rely on it in the forest or free up storage.
+**Story 4.3.4: [Implemented]** (#360, on `feat/offline-library`, not released) As a Musician, I want my offline library kept up to date automatically while I am online, and a switch to turn it off, so that I can rely on it in the forest or free up storage.
 
 ```gherkin
 Scenario: First sync after sign-in
@@ -1358,12 +1358,13 @@ Scenario: First sync after sign-in
   Then my playlists, then the songs in them, then the rest of the catalogue, then favourites and recently viewed are stored
   And Preferences shows the last synced time, the number of songs and the storage used
 
-Scenario: Refresh
+Scenario: Stale library is refreshed in the background
   Given the local library is older than 1 hour
   When the app starts or the device comes back online
   Then the library is refreshed in the background without blocking the page
 
 Scenario: Sync now
+  Given my library was synced a few minutes ago
   When I press "Sync now" in Preferences
   Then the library is refreshed and the last synced time updates
 
@@ -1373,24 +1374,32 @@ Scenario: Offline Mode is on by default and can be turned off
   When I turn Offline Mode off
   Then the local library is wiped and no further sync runs
 
-Scenario Outline: Wipe on identity change
+Scenario Outline: The library is wiped on identity change
   Given the local library belongs to me
   When <event>
   Then the local library is wiped
+
   Examples:
-    | event                                          |
-    | I sign out                                     |
-    | another user signs in on this device           |
+    | event                                                 |
+    | I sign out of the app                                 |
+    | another user signs in on this device                  |
     | the app is online and the server says I am signed out |
 
-Scenario: Guests get nothing
+Scenario: A server that refuses the device does not cost the songs
+  Given the local library belongs to me
+  When my session ends while the server refuses this device
+  Then the local library is kept
+
+Scenario: Guests get no local library
   Given I am not signed in
   Then no local library is created
 
-Scenario: Storage full
+Scenario: Storage full keeps the playlist songs
   Given the browser refuses to store the whole catalogue
   Then the songs of my playlists are kept and Preferences says the library is partial
 ```
+
+*Implementation: `lib/offline/sync.ts` (engine), `lib/offline/librarySync.ts` (when to sync and wipe), `components/providers/OfflineLibrarySync.tsx` (root layout), `components/account/settings/OfflineLibraryRow.tsx`; tests in `testing/unit/tests/lib/offline/offlineSync.test.ts`, `librarySync.test.ts` and `testing/bdd/steps/offline/library-sync.steps.ts`.*
 
 **Story 4.3.5: [Implemented]** (#361, on `feat/offline-library`, not released) As a Musician, I want the installed app to open offline on any page so that I reach my library instead of an error.
 

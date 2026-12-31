@@ -801,6 +801,13 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'viewer.awake': "Scherm blijft aan",
   'settings.prefs.offlineMode': 'Offline modus',
   'settings.prefs.offlineMode.description': 'Sla liederen lokaal op voor gebruik zonder internetverbinding.',
+  'settings.prefs.offlineMode.syncNow': "Nu synchroniseren",
+  'settings.prefs.offlineMode.syncing': "Je liederen worden op dit toestel opgeslagen…",
+  'settings.prefs.offlineMode.status': "Laatst gesynchroniseerd {time} · {count} liederen · {size}",
+  'settings.prefs.offlineMode.empty': "Er is nog niets op dit toestel opgeslagen.",
+  'settings.prefs.offlineMode.storageFull': "Er is niet genoeg ruimte op dit toestel: alleen de liederen uit je afspeellijsten zijn opgeslagen.",
+  'settings.prefs.offlineMode.interrupted': "De laatste synchronisatie is afgebroken: er kunnen liederen ontbreken.",
+  'settings.prefs.offlineMode.failed': "Synchroniseren is niet gelukt. Probeer het later opnieuw.",
 
   'settings.privacy.heading': 'Privacy-instellingen',
   'settings.privacy.makePublic': 'Profiel openbaar maken',

@@ -95,33 +95,34 @@ Feature: Offline library
   # Story 4.3.4 (#360) – Sync engine and Offline Mode switch
   # ---------------------------------------------------------------------------
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
   Scenario: First sync after sign-in
     Given I am signed in, online, and Offline Mode is on
     And there is no local library
     When the app starts
-    Then my setlists, then the songs in them, then the rest of the catalogue, then favourites and recently viewed are stored
+    Then my playlists, then the songs in them, then the rest of the catalogue, then favourites and recently viewed are stored
     And Preferences shows the last synced time, the number of songs and the storage used
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
   Scenario: Stale library is refreshed in the background
     Given the local library is older than 1 hour
     When the app starts or the device comes back online
     Then the library is refreshed in the background without blocking the page
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
   Scenario: Sync now
+    Given my library was synced a few minutes ago
     When I press "Sync now" in Preferences
     Then the library is refreshed and the last synced time updates
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
   Scenario: Offline Mode is on by default and can be turned off
     Given I never changed the Offline Mode preference
     Then Offline Mode is on
     When I turn Offline Mode off
     Then the local library is wiped and no further sync runs
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
   Scenario Outline: The library is wiped on identity change
     Given the local library belongs to me
     When <event>
@@ -129,19 +130,25 @@ Feature: Offline library
 
     Examples:
       | event                                                 |
-      | I sign out                                            |
+      | I sign out of the app                                 |
       | another user signs in on this device                  |
       | the app is online and the server says I am signed out |
 
-  @wip @planned-unit @offline-library @story-4.3.4
+  @unit @offline-library @story-4.3.4
+  Scenario: A server that refuses the device does not cost the songs
+    Given the local library belongs to me
+    When my session ends while the server refuses this device
+    Then the local library is kept
+
+  @unit @offline-library @story-4.3.4
   Scenario: Guests get no local library
     Given I am not signed in
     Then no local library is created
 
-  @wip @planned-unit @offline-library @story-4.3.4
-  Scenario: Storage full keeps the setlist songs
+  @unit @offline-library @story-4.3.4
+  Scenario: Storage full keeps the playlist songs
     Given the browser refuses to store the whole catalogue
-    Then the songs of my setlists are kept and Preferences says the library is partial
+    Then the songs of my playlists are kept and Preferences says the library is partial
 
   # ---------------------------------------------------------------------------
   # Story 4.3.5 (#361) – Service worker and anonymous offline shell

@@ -804,6 +804,13 @@ const ru: Partial<Record<TranslationKey, string>> = {
   'viewer.awake': "Экран остаётся включённым",
   'settings.prefs.offlineMode': 'Офлайн-режим',
   'settings.prefs.offlineMode.description': 'Сохранять песни на устройстве для использования без интернета.',
+  'settings.prefs.offlineMode.syncNow': "Синхронизировать",
+  'settings.prefs.offlineMode.syncing': "Песни сохраняются на устройстве…",
+  'settings.prefs.offlineMode.status': "Последняя синхронизация: {time} · песен: {count} · {size}",
+  'settings.prefs.offlineMode.empty': "На этом устройстве пока ничего не сохранено.",
+  'settings.prefs.offlineMode.storageFull': "На устройстве недостаточно места: сохранены только песни из ваших плейлистов.",
+  'settings.prefs.offlineMode.interrupted': "Последняя синхронизация прервалась: некоторых песен может не хватать.",
+  'settings.prefs.offlineMode.failed': "Не удалось синхронизировать. Попробуйте позже.",
 
   'settings.privacy.heading': 'Настройки приватности',
   'settings.privacy.makePublic': 'Сделать профиль публичным',

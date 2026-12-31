@@ -806,6 +806,13 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'viewer.awake': "Pantalla rikch’arisqa kachkan",
   'settings.prefs.offlineMode': 'Mana internet modo',
   'settings.prefs.offlineMode.description': 'Takikunata aparatopi waqaychay, mana internetwan llamk’anapaq.',
+  'settings.prefs.offlineMode.syncNow': "Kunan tupachiy",
+  'settings.prefs.offlineMode.syncing': "Takikunata kay aparatopi waqaychachkan…",
+  'settings.prefs.offlineMode.status': "Qhipa tupachiy: {time} · {count} takikuna · {size}",
+  'settings.prefs.offlineMode.empty': "Manaraq imapas kay aparatopi waqaychasqachu.",
+  'settings.prefs.offlineMode.storageFull': "Kay aparatopi manam espacio kanchu: listaykikunapa takillankunam waqaychasqa.",
+  'settings.prefs.offlineMode.interrupted': "Qhipa tupachiy mana tukukurqachu: wakin takikuna pisinman.",
+  'settings.prefs.offlineMode.failed': "Manam tupachiy atikurqachu. Qhipaman watiqmanta ruway.",
 
   'settings.privacy.heading': 'Pakay configuración',
   'settings.privacy.makePublic': 'Perfil llapa runapaq',

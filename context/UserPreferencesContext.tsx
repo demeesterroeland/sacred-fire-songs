@@ -9,6 +9,8 @@ interface UserPreferences {
   keepScreenAwake: boolean;
   theme: ThemePreference;
   autoHideBottomNav: boolean;
+  /** Offline Mode: keep the songs on this device (Story 4.3.4, #360). */
+  offlineLibrary: boolean;
 }
 
 interface UserPreferencesContextType {
@@ -17,12 +19,13 @@ interface UserPreferencesContextType {
   resolvedTheme: 'dark' | 'light';
 }
 
-const STORAGE_KEY = 'sacred-fire-songs-preferences';
+export const PREFERENCES_KEY = 'sacred-fire-songs-preferences';
 
-const defaultPreferences: UserPreferences = {
+export const DEFAULT_PREFERENCES: UserPreferences = {
   keepScreenAwake: true, // Enabled by default as requested for mobile convenience
   theme: 'dark', // Backward compatible — existing users stay on dark
   autoHideBottomNav: true,
+  offlineLibrary: true,
 };
 
 const UserPreferencesContext = createContext<UserPreferencesContextType | undefined>(undefined);
@@ -61,17 +64,17 @@ function updateThemeColor(resolved: 'dark' | 'light') {
 
 export function UserPreferencesProvider({ children }: { children: React.ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    if (typeof window === 'undefined') return defaultPreferences;
+    if (typeof window === 'undefined') return DEFAULT_PREFERENCES;
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(PREFERENCES_KEY);
     if (saved) {
       try {
-        return { ...defaultPreferences, ...JSON.parse(saved) };
+        return { ...DEFAULT_PREFERENCES, ...JSON.parse(saved) };
       } catch (e) {
         console.error('Failed to parse user preferences:', e);
       }
     }
-    return defaultPreferences;
+    return DEFAULT_PREFERENCES;
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>(() => {
@@ -81,8 +84,22 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
 
   // Save to localStorage on change
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
   }, [preferences]);
+
+  // Follow the other tabs: a stale copy here would write an old choice back with the next change (#360).
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== PREFERENCES_KEY || !event.newValue) return;
+      try {
+        setPreferences({ ...DEFAULT_PREFERENCES, ...JSON.parse(event.newValue) });
+      } catch (e) {
+        console.error('Failed to parse user preferences:', e);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Track whether this is the initial mount (skip animation) or a user toggle
   const hasMounted = useRef(false);

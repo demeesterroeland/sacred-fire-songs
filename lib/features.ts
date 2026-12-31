@@ -8,8 +8,7 @@
  *   docs/design/adr/0004-ux-v2-albums-hidden.md).
  * - avatarUpload: the Profile avatar block (upload is not wired to a visible control yet).
  * - privacySettings: the Settings "Privacy & Data" tab (its toggles, export and delete do nothing yet).
- * - plannedPreferences: the Preferences rows for auto-scroll, default chord display and offline mode
- *   (not implemented; offline mode ships with the Offline Library epic).
+ * - plannedPreferences: the Preferences rows for auto-scroll and default chord display (not implemented).
  * - melodyNotation: the "Melody notation" section of the song form.
  * - mcp: the MCP server for AI clients and the Settings "Access tokens" tab (Epic 8.1, #681). Built
  *   in since #710, but off on every server without the env `MCP_ENABLED=true`: ask `effectiveFeatures()`

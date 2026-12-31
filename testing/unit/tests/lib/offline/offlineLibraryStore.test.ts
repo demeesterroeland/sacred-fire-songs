@@ -3,7 +3,7 @@
  * Node; every test starts from an empty browser. Behaviour: testing/bdd/features/offline/offline-library.feature.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, openStoredLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
+import { hasLibrary, LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, openStoredLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
 import { mapCompositionToSong } from '@/lib/songs/queries';
 import { countRows, createOldLibrary, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
@@ -219,5 +219,50 @@ describe('meta record and size', () => {
     const broken = { ...DRAFT_SONG, id: undefined as unknown as string };
     await expect(library.writeBatch({ songs: [{ ...RIVER_SONG, title: 'Changed' }, broken] })).rejects.toThrow();
     expect((await library.getSong('song-river'))?.title).toBe('River Song');
+  });
+});
+
+describe('refreshing (Story 4.3.4, #360)', () => {
+  it('drops every row the server no longer gives, in the same write that completes the sync', async () => {
+    const library = await storedForA();
+    await library.writeBatch({
+      keep: { songs: ['song-river'], songbooks: ['book-a'], categories: ['cat-lang'], playlists: ['pl-moon'] },
+      syncedAt: '2026-12-31T12:00:00Z',
+    });
+    expect((await library.getSongs()).map((song) => song.id)).toEqual(['song-river']);
+    expect((await library.getSongbooks()).map((row) => row.id)).toEqual(['book-a']);
+    expect((await library.getCategories()).map((row) => row.id)).toEqual(['cat-lang']);
+    expect((await library.getPlaylists()).map((row) => row.id)).toEqual(['pl-moon']);
+    expect(await library.getMeta()).toMatchObject({ songCount: 1, syncedAt: '2026-12-31T12:00:00Z' });
+  });
+
+  it('drops the items of a playlist together with the playlist', async () => {
+    const library = await storedForA();
+    await library.writeBatch({ keep: { playlists: ['pl-old'] } });
+    expect((await storedRows()).playlistItems).toBe(0);
+  });
+
+  it('leaves the stores alone that a write does not name', async () => {
+    const library = await storedForA();
+    await library.writeBatch({ keep: { songs: [] } });
+    expect(await storedRows()).toMatchObject({ songs: 0, songbooks: 2, categories: 2, playlists: 3 });
+  });
+
+  it('remembers why a copy is partial until a full sync', async () => {
+    const library = await openLibrary(USER_A);
+    expect((await library.getMeta()).partial).toBeNull();
+    await library.writeBatch({ songs: [RIVER_SONG], partial: 'storage-full', syncedAt: '2026-12-31T12:00:00Z' });
+    await library.writeBatch({ songs: [DRAFT_SONG] });
+    expect((await library.getMeta()).partial).toBe('storage-full');
+    await library.writeBatch({ partial: null });
+    expect((await library.getMeta()).partial).toBeNull();
+  });
+
+  it('tells whether this device holds anything, also after an interrupted first sync', async () => {
+    expect(await hasLibrary()).toBe(false);
+    await openLibrary(USER_A);
+    expect(await hasLibrary()).toBe(true);
+    await wipeLibrary();
+    expect(await hasLibrary()).toBe(false);
   });
 });

@@ -801,6 +801,13 @@ const it: Partial<Record<TranslationKey, string>> = {
   'viewer.awake': "Lo schermo resta acceso",
   'settings.prefs.offlineMode': 'Modalità offline',
   'settings.prefs.offlineMode.description': 'Salva i canti in locale per usarli senza connessione a internet.',
+  'settings.prefs.offlineMode.syncNow': "Sincronizza ora",
+  'settings.prefs.offlineMode.syncing': "Salvataggio dei canti su questo dispositivo…",
+  'settings.prefs.offlineMode.status': "Ultima sincronizzazione: {time} · {count} canti · {size}",
+  'settings.prefs.offlineMode.empty': "Non c’è ancora nulla di salvato su questo dispositivo.",
+  'settings.prefs.offlineMode.storageFull': "Non c’è abbastanza spazio su questo dispositivo: sono salvati solo i canti delle tue playlist.",
+  'settings.prefs.offlineMode.interrupted': "L’ultima sincronizzazione si è interrotta: potrebbero mancare alcuni canti.",
+  'settings.prefs.offlineMode.failed': "Sincronizzazione non riuscita. Riprova più tardi.",
 
   'settings.privacy.heading': 'Impostazioni privacy',
   'settings.privacy.makePublic': 'Rendi pubblico il profilo',
