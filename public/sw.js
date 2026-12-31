@@ -158,12 +158,15 @@ async function answerOffline(request) {
 // The address a page is about to open because the server stayed silent on a tap (lib/offline/silentServer.ts).
 let silent = { url: '', until: 0 };
 
+/** The address as the server gets it: "#chorus" is for the browser, and only the page's report has it for sure. */
+const withoutFragment = (url) => url.split('#')[0];
+
 self.addEventListener('message', (event) => {
   if (event.data?.type !== 'server-silent') return;
   const { url } = event.data;
   const answer = shellFor(url).then(
     (shell) => {
-      if (shell) silent = { url, until: Date.now() + 10_000 };
+      if (shell) silent = { url: withoutFragment(url), until: Date.now() + 10_000 };
       event.ports[0]?.postMessage(Boolean(shell));
     },
     () => event.ports[0]?.postMessage(false)
@@ -173,7 +176,7 @@ self.addEventListener('message', (event) => {
 
 /** True once for the reported address: that visitor has already waited long enough. */
 function wasSilent(url) {
-  if (silent.url !== url || Date.now() > silent.until) return false;
+  if (silent.url !== withoutFragment(url) || Date.now() > silent.until) return false;
   silent = { url: '', until: 0 };
   return true;
 }
