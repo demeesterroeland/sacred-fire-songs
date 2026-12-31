@@ -218,6 +218,20 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+/** Opens the database as it is, whatever its version; null (and nothing created) when this device has none. */
+function openExistingDatabase(): Promise<IDBDatabase | null> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(LIBRARY_DB_NAME);
+    let missing = false;
+    request.onupgradeneeded = () => {
+      missing = true;
+      request.transaction?.abort();
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => (missing ? resolve(null) : reject(request.error));
+  });
+}
+
 const readMeta = (tx: IDBTransaction) =>
   resultOf(tx.objectStore('meta').get(META_KEY) as IDBRequest<LibraryMeta | undefined>);
 
@@ -367,5 +381,14 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
 
 /** Empties the library on this device, whoever owns it: sign-out, Offline Mode off, another user. */
 export async function wipeLibrary(): Promise<void> {
-  // Not implemented yet.
+  const db = await openExistingDatabase();
+  if (!db) return;
+  try {
+    const stores = [...db.objectStoreNames] as StoreName[];
+    await transact(db, stores, 'readwrite', async (tx) => {
+      for (const name of stores) tx.objectStore(name).clear();
+    });
+  } finally {
+    db.close();
+  }
 }
