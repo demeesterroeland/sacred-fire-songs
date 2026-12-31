@@ -5,6 +5,7 @@ import { ChevronLeft, Link2 } from 'lucide-react';
 import { BottomSheet, BottomSheetContent } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { acceptSuggestion, declineSuggestion, previewSuggestion } from '@/app/actions/linkSuggestion';
 import { linkPreviewLines, type SongLinkSummary } from '@/lib/songs/linkSong';
 import {
@@ -49,6 +50,7 @@ function ReviewBody({
   formatDate,
 }: Omit<ReviewSuggestionSheetProps, 'suggestion'> & { suggestion: LinkSuggestion }) {
   const { t } = useLocale();
+  const { readOnly, hint } = useOfflineReadOnly();
   const reasonId = useId();
   const [swap, setSwap] = useState(false);
   const [step, setStep] = useState<'review' | 'decline'>('review');
@@ -78,7 +80,7 @@ function ReviewBody({
   const stays = swap ? suggestion.source_title : suggestion.target_title;
 
   const run = async (kind: 'link' | 'decline') => {
-    if (busyRef.current) return;
+    if (busyRef.current || readOnly) return;
     busyRef.current = true;
     setBusy(kind);
     setError(null);
@@ -131,7 +133,7 @@ function ReviewBody({
             <ChevronLeft aria-hidden />
             {t('suggest.confirm.back')}
           </Button>
-          <Button type="button" onClick={() => void run('decline')} disabled={busy !== null} data-testid="suggest-decline-confirm">
+          <Button type="button" onClick={() => void run('decline')} disabled={busy !== null || readOnly} title={hint} data-testid="suggest-decline-confirm">
             {t('suggest.decline.confirm')}
           </Button>
         </div>
@@ -214,13 +216,14 @@ function ReviewBody({
         <Button type="button" variant="ghost" onClick={onClose} disabled={busy !== null}>
           {t('suggest.review.close')}
         </Button>
-        <Button type="button" variant="outline" onClick={() => setStep('decline')} disabled={busy !== null} data-testid="suggest-decline">
+        <Button type="button" variant="outline" onClick={() => setStep('decline')} disabled={busy !== null || readOnly} title={hint} data-testid="suggest-decline">
           {t('suggest.review.decline')}
         </Button>
         <Button
           type="button"
           onClick={() => void run('link')}
-          disabled={busy !== null || !summary}
+          disabled={busy !== null || !summary || readOnly}
+          title={hint}
           aria-busy={busy === 'link' || undefined}
           data-testid="suggest-link"
         >

@@ -6,6 +6,7 @@ import { BottomSheet, BottomSheetClose, BottomSheetContent, SheetAction } from '
 import { Switch } from '@/components/ui/switch';
 import { ToolbarButton } from '@/components/ui/toolbar';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { AUTOSCROLL_KEEP_ATTR } from '@/hooks/useAutoScroll';
 import { SCROLL_SPEEDS, clampSpeed } from '@/lib/reader/autoScroll';
 import { cn } from '@/lib/utils';
@@ -69,6 +70,8 @@ export function SongMenuSheet({
   awakeSupported,
 }: SongMenuSheetProps) {
   const { t } = useLocale();
+  // Offline the song actions that save stay in the menu, greyed out (#363).
+  const { readOnly, hint } = useOfflineReadOnly();
   const level = clampSpeed(speed);
 
   return (
@@ -84,14 +87,20 @@ export function SongMenuSheet({
             <SheetAction icon={<Share2 />} onClick={actions.onShare}>
               {t('song.share')}
             </SheetAction>
-            {actions.edit && (
+            {actions.edit && !readOnly && (
               <Link href={actions.edit.href} onClick={() => onOpenChange(false)} className={actionRow}>
                 <span aria-hidden="true" className="shrink-0 [&_svg]:size-5"><Edit2 /></span>
                 <span className="min-w-0 flex-1">{t('song.edit')}</span>
               </Link>
             )}
+            {actions.edit && readOnly && (
+              <span aria-disabled="true" title={hint} className={cn(actionRow, 'cursor-not-allowed opacity-50 hover:bg-transparent')}>
+                <span aria-hidden="true" className="shrink-0 [&_svg]:size-5"><Edit2 /></span>
+                <span className="min-w-0 flex-1">{t('song.edit')}</span>
+              </span>
+            )}
             {actions.onDelete && (
-              <SheetAction icon={<Trash2 />} onClick={actions.onDelete}>
+              <SheetAction icon={<Trash2 />} onClick={actions.onDelete} disabled={readOnly} title={hint}>
                 {t('song.delete')}
               </SheetAction>
             )}
@@ -100,7 +109,7 @@ export function SongMenuSheet({
           {/* On every width: the desktop header has no publish button. */}
           {actions.onPublish && (
             <div className="py-2">
-              <SheetAction icon={<Globe />} onClick={actions.onPublish}>
+              <SheetAction icon={<Globe />} onClick={actions.onPublish} disabled={readOnly} title={hint}>
                 {t('song.menu.publish')}
               </SheetAction>
             </div>
@@ -109,7 +118,7 @@ export function SongMenuSheet({
           {/* Story 6.2.9 (#512): on every width, admins and the owning gatekeeper only. */}
           {actions.onLinkAsVersion && (
             <div className="py-2">
-              <SheetAction icon={<Link2 />} onClick={actions.onLinkAsVersion} data-testid="song-menu-link-version">
+              <SheetAction icon={<Link2 />} onClick={actions.onLinkAsVersion} disabled={readOnly} title={hint} data-testid="song-menu-link-version">
                 {t('song.menu.linkAsVersion')}
               </SheetAction>
             </div>
@@ -117,7 +126,7 @@ export function SongMenuSheet({
 
           {actions.onSuggestAsVersion && (
             <div className="py-2">
-              <SheetAction icon={<Link2 />} onClick={actions.onSuggestAsVersion} data-testid="song-menu-suggest-version">
+              <SheetAction icon={<Link2 />} onClick={actions.onSuggestAsVersion} disabled={readOnly} title={hint} data-testid="song-menu-suggest-version">
                 {t('song.menu.suggestAsVersion')}
               </SheetAction>
             </div>
