@@ -85,14 +85,71 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// The library on this device: lib/offline/libraryStore.ts writes it; a unit test keeps these three the same.
+const LIBRARY_DB = 'sfs-offline-library';
+const LIBRARY_SCHEMA_VERSION = 2;
+const LIBRARY_META_KEY = 'library';
+
+/** Whether a complete library is stored. Never creates, upgrades or holds on to the database. */
+function hasLibrary() {
+  return new Promise((resolve) => {
+    // An open can wait for another tab; a navigation cannot.
+    setTimeout(() => resolve(false), 1000);
+    const request = self.indexedDB.open(LIBRARY_DB);
+    request.onupgradeneeded = () => request.transaction.abort(); // There was no database.
+    request.onerror = () => resolve(false);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      if (db.version !== LIBRARY_SCHEMA_VERSION || !db.objectStoreNames.contains('meta')) {
+        db.close();
+        resolve(false);
+        return;
+      }
+      const read = db.transaction('meta').objectStore('meta').get(LIBRARY_META_KEY);
+      read.onsuccess = () => resolve(Boolean(read.result?.syncedAt));
+      read.onerror = () => resolve(false);
+      db.close(); // Takes effect when the read is done.
+    };
+  });
+}
+
+// The shell shows songs and playlists; signing in, administration and files need the server.
+const SERVER_ONLY = /^\/(?:auth|admin|api|supabase-api)(?:\/|$)/;
+
+const offlinePage = () => caches.match(OFFLINE_URL);
+
+/** The shell, when this device has both the shell and a library to show in it. */
+async function shellFor(url) {
+  if (SERVER_ONLY.test(new URL(url).pathname)) return undefined;
+  const shell = await caches.match(SHELL_URL);
+  return shell && (await hasLibrary()) ? shell : undefined;
+}
+
 const isRefused = (status) => status === 403 || status === 429 || status >= 500;
+
+async function answerOffline(request) {
+  const shell = await shellFor(request.url).catch(() => undefined);
+  return shell || (await offlinePage()) || Response.error();
+}
+
+const isBuildFile = (url) => url.origin === self.location.origin && url.pathname.startsWith('/_next/static/');
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.mode !== 'navigate' || request.method !== 'GET') return;
+  if (request.method !== 'GET') return;
+  const offline = self.navigator.onLine === false;
 
-  if (self.navigator.onLine === false) {
-    event.respondWith(caches.match(OFFLINE_URL).then((page) => page || Response.error()));
+  if (request.mode !== 'navigate') {
+    // The names of build files change with their content, so a stored one is always right.
+    if (offline && isBuildFile(new URL(request.url))) {
+      event.respondWith(caches.match(request.url).then((file) => file || fetch(request)));
+    }
+    return;
+  }
+
+  if (offline) {
+    event.respondWith(answerOffline(request));
     return;
   }
 

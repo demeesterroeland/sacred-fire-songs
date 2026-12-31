@@ -181,6 +181,10 @@ export function loadServiceWorker(
     skipWaiting: async () => undefined,
     clients: { claim: async () => undefined },
     navigator,
+    // Read on use: the scenario's hook installs a fresh one.
+    get indexedDB() {
+      return globalThis.indexedDB;
+    },
     location: { origin: ORIGIN, href: `${ORIGIN}/sw.js${build ? `?build=${build}` : ''}` },
   };
   let now = 0;
@@ -201,10 +205,6 @@ export function loadServiceWorker(
     URL,
     Date: { now: () => now },
     setTimeout: (run: () => void, ms: number) => void timers.push({ at: now + ms, run }),
-    // Read on use: the scenario's hook installs a fresh one.
-    get indexedDB() {
-      return globalThis.indexedDB;
-    },
     console,
   });
   vm.runInContext(readFileSync(SW_PATH, 'utf8'), context, { filename: 'public/sw.js' });
