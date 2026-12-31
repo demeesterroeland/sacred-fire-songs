@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { FULL_BATCH, USER_A } from '../../../../support/offlineLibraryFixture';
 import { hasLibrary, openLibrary } from '@/lib/offline/libraryStore';
+import * as store from '@/lib/offline/libraryStore';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
 
 const mocks = vi.hoisted(() => ({
@@ -96,6 +97,19 @@ describe('with a library', () => {
     await state();
     fireEvent.click(screen.getByText('add'));
     expect(load).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}/songs/add`);
+  });
+
+  it('closes the library after signing out', async () => {
+    const library = (await store.openStoredLibrary())!;
+    const close = vi.spyOn(library, 'close');
+    vi.spyOn(store, 'openStoredLibrary').mockResolvedValue(library);
+    show();
+    await state();
+    await act(async () => fireEvent.click(screen.getByText('sign out')));
+    await waitFor(async () => expect((await state()).user).toBeNull());
+    expect(close).toHaveBeenCalledOnce();
+    cleanup();
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it('shows nothing of the user any more after signing out', async () => {
