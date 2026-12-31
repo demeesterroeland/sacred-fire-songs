@@ -49,6 +49,7 @@ describe('the root layout', () => {
     const { json, named } = await layoutFor('/songs');
     expect(json).toContain(VISITOR.email);
     expect(named('LocaleProvider')).toMatchObject({ followServer: true });
+    expect(named('OfflineModeProvider')).toMatchObject({ shell: false });
   });
 
   it('never looks at the session for the offline shell', async () => {
@@ -57,6 +58,7 @@ describe('the root layout', () => {
     for (const fact of [VISITOR.id, VISITOR.email, VISITOR.user_metadata.full_name]) expect(json).not.toContain(fact);
     // The stored page cannot follow another language by asking the server again: it would reload without end.
     expect(named('LocaleProvider')).toMatchObject({ followServer: false });
+    expect(named('OfflineModeProvider')).toMatchObject({ shell: true });
   });
 
   it.each(['/songs', '/offline-shell'])('registers the service worker for this build on %s', async (path) => {

@@ -1434,6 +1434,7 @@ Scenario Outline: Online, but no usable answer from the server
   Given the shell is cached, my library is stored and the device is online
   When I navigate and <problem>
   Then the service worker answers with the shell
+  And a banner says that there is no connection to the server and that I see my saved songs
 
   Examples:
     | problem                                     |
