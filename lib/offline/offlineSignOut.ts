@@ -14,6 +14,9 @@ export interface OfflineSignOutDeps {
   wipe: () => Promise<void>;
 }
 
+/** How long the sign-out may wait for the server; it only revokes a session that is already gone from the device. */
+const REVOKE_LIMIT_MS = 5000;
+
 const browserDeps = (signOut: OfflineSignOutDeps['signOut']): OfflineSignOutDeps => ({
   signOut,
   cookies: () => document.cookie,
@@ -30,11 +33,9 @@ const browserDeps = (signOut: OfflineSignOutDeps['signOut']): OfflineSignOutDeps
  * gone. Only then is the library wiped, and the result says what really happened.
  */
 export async function signOutThisDevice(deps: OfflineSignOutDeps): Promise<OfflineSignOutResult> {
-  try {
-    await deps.signOut({ scope: 'local' });
-  } catch {
-    // Offline the revoke request fails: the check below decides.
-  }
+  // Offline the revoke request fails, and a silent server never answers it: the check below decides.
+  const limit = new Promise((resolve) => setTimeout(resolve, REVOKE_LIMIT_MS));
+  await Promise.race([deps.signOut({ scope: 'local' }).catch(() => undefined), limit]);
   if (hasAuthCookie(deps.cookies())) return { signedOut: false, libraryWiped: false };
   try {
     await deps.wipe();
