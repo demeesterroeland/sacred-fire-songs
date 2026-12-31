@@ -187,9 +187,12 @@ function OfflinePlaylist({ id }: { id: string }) {
   );
 }
 
+/** As many songs as the online page shows. */
+const HISTORY_SHOWN = 50;
+
 function OfflineHistory() {
   const viewed = useLocal<Song[]>(LOCAL_KEYS.recentlyViewed());
-  return <WhenRead query={viewed}>{(songs) => <RecentlyViewedSongs songs={songs} />}</WhenRead>;
+  return <WhenRead query={viewed}>{(songs) => <RecentlyViewedSongs songs={songs.slice(0, HISTORY_SHOWN)} />}</WhenRead>;
 }
 
 export function OfflineView(shown: Exclude<ShellView, { view: 'none' }>) {
