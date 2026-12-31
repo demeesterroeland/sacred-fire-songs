@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
-import QueryProvider from '@/components/providers/QueryProvider';
 import { ShellLibraryProvider } from '@/context/ShellLibraryContext';
 import type { AuthUser, UserRole } from '@/hooks/useAuth';
 import { openStoredLibrary, type OfflineLibrary } from '@/lib/offline/libraryStore';
-import { createLocalQueryClient } from '@/lib/offline/localQueries';
+import { createLocalQueryClient, createSilentQueryClient } from '@/lib/offline/localQueries';
 import { createShellRouter } from '@/lib/offline/shellRouter';
 
 interface Opened {
@@ -36,12 +35,14 @@ const loadPage = (url: string) => window.location.assign(url);
 
 /**
  * In the offline shell, in place of `QueryProvider` (Story 4.3.6, #362): everything below it gets its user, data and
- * navigation from the library on this device, and never asks the server. Without a library it changes nothing.
+ * navigation from the library on this device, and never asks the server. Without a library there is no user
+ * and no data.
  *
  * Renders nothing before the library is looked at, so the stored page is the same for every visitor and address.
  */
 export function OfflineLibraryProvider({ load = loadPage, children }: { load?: (url: string) => void; children: React.ReactNode }) {
   const [opened, setOpened] = useState<Opened | null | undefined>(undefined);
+  const [silent] = useState(createSilentQueryClient);
 
   useEffect(() => {
     let gone = false;
@@ -71,7 +72,7 @@ export function OfflineLibraryProvider({ load = loadPage, children }: { load?: (
   );
 
   if (opened === undefined) return null;
-  if (!opened) return <QueryProvider>{children}</QueryProvider>;
+  if (!opened) return <QueryClientProvider client={silent}>{children}</QueryClientProvider>;
   return (
     <ShellLibraryProvider value={shell}>
       <QueryClientProvider client={opened.queries}>{children}</QueryClientProvider>

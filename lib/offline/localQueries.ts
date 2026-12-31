@@ -45,6 +45,35 @@ function browseCountsOf(songs: readonly Song[]): SearchFilterCountRow[] {
 
 type Answer = () => Promise<unknown>;
 
+/** Every query of the page passes through `defaultQueryOptions`, so no question can slip through to the server. */
+function clientWith(answerTo: (key: readonly unknown[]) => Answer | undefined): QueryClient {
+  class LocalQueryClient extends QueryClient {
+    override defaultQueryOptions(options: never): never {
+      const asked = options as { queryKey: readonly unknown[]; enabled?: unknown; _defaulted?: boolean };
+      if (asked._defaulted) return options;
+      const answer = answerTo(asked.queryKey);
+      return super.defaultQueryOptions({
+        ...asked,
+        queryFn: answer ?? (() => Promise.reject(new Error('Not in the offline library'))),
+        enabled: answer ? asked.enabled : false,
+        networkMode: 'always',
+        staleTime: Infinity,
+        retry: false,
+        refetchInterval: false,
+        refetchOnMount: true,
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        initialData: undefined,
+        placeholderData: undefined,
+      } as never) as never;
+    }
+  }
+  return new LocalQueryClient();
+}
+
+/** For the shell without a library, for example after signing out there: nothing has an answer. */
+export const createSilentQueryClient = (): QueryClient => clientWith(() => undefined);
+
 export function createLocalQueryClient(library: OfflineLibrary, user: { id: string; role: string }): QueryClient {
   // Read once: the shell never changes the library, and several answers need every song.
   let songList: Promise<Song[]> | undefined;
@@ -113,27 +142,5 @@ export function createLocalQueryClient(library: OfflineLibrary, user: { id: stri
     return undefined;
   }
 
-  /** Every query of the page passes through `defaultQueryOptions`, so no question can slip through to the server. */
-  class LocalQueryClient extends QueryClient {
-    override defaultQueryOptions(options: never): never {
-      const asked = options as { queryKey: readonly unknown[]; enabled?: unknown; _defaulted?: boolean };
-      if (asked._defaulted) return options;
-      const answer = answerTo(asked.queryKey);
-      return super.defaultQueryOptions({
-        ...asked,
-        queryFn: answer ?? (() => Promise.reject(new Error('Not in the offline library'))),
-        enabled: answer ? asked.enabled : false,
-        networkMode: 'always',
-        staleTime: Infinity,
-        retry: false,
-        refetchInterval: false,
-        refetchOnMount: true,
-        refetchOnReconnect: false,
-        refetchOnWindowFocus: false,
-        initialData: undefined,
-        placeholderData: undefined,
-      } as never) as never;
-    }
-  }
-  return new LocalQueryClient();
+  return clientWith(answerTo);
 }
