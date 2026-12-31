@@ -40,5 +40,11 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/suggestions/ReviewSuggestionSheet.tsx', writes: 'accept or decline a link suggestion' },
   { file: 'components/suggestions/SuggestionsView.tsx', writes: 'review, withdraw or reopen a link suggestion' },
   { file: 'hooks/useDeleteSong.ts', writes: 'delete a song: the one hook behind every delete button' },
+  { file: 'components/song/RehearsalDrawer.tsx', writes: 'rename, reorder, delete, publish and unpublish takes; the recorder' },
+  { file: 'components/song/AudioRecorder.tsx', writes: 'record or upload a take' },
+  { file: 'components/song/TakeActionsSheet.tsx', writes: 'take menu: rename, share, singer, visibility, delete' },
+  { file: 'components/song/RecordingShareModal.tsx', writes: 'share or unshare a take, make the song public' },
+  { file: 'components/song/RecordingPublishModal.tsx', writes: 'publish a take' },
+  { file: 'components/song/RecordingAttributionModal.tsx', writes: 'attribute a take to a singer' },
   { file: 'app/songs/[id]/page.tsx', writes: 'song page: delete and edit buttons, publish, heart, add to playlist' },
 ];
