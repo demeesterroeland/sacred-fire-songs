@@ -799,6 +799,13 @@ const en = {
   'viewer.awake': "Screen stays on",
   'settings.prefs.offlineMode': 'Offline Mode',
   'settings.prefs.offlineMode.description': 'Cache songs locally for use without an internet connection.',
+  'settings.prefs.offlineMode.syncNow': "Sync now",
+  'settings.prefs.offlineMode.syncing': "Saving your songs on this device…",
+  'settings.prefs.offlineMode.status': "Last synced {time} · {count} songs · {size}",
+  'settings.prefs.offlineMode.empty': "Nothing is saved on this device yet.",
+  'settings.prefs.offlineMode.storageFull': "There is not enough room on this device: only the songs in your playlists are saved.",
+  'settings.prefs.offlineMode.interrupted': "The last sync was cut short: only the songs in your playlists are saved.",
+  'settings.prefs.offlineMode.failed': "Syncing did not work. Try again later.",
 
   'settings.privacy.heading': 'Privacy Settings',
   'settings.privacy.makePublic': 'Make Profile Public',

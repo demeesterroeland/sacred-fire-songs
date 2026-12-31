@@ -801,6 +801,13 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'viewer.awake': "L’écran reste allumé",
   'settings.prefs.offlineMode': "Mode hors ligne",
   'settings.prefs.offlineMode.description': "Garde les chants en cache pour les utiliser sans connexion internet.",
+  'settings.prefs.offlineMode.syncNow': "Synchroniser maintenant",
+  'settings.prefs.offlineMode.syncing': "Enregistrement de tes chants sur cet appareil…",
+  'settings.prefs.offlineMode.status': "Dernière synchronisation : {time} · {count} chants · {size}",
+  'settings.prefs.offlineMode.empty': "Rien n’est encore enregistré sur cet appareil.",
+  'settings.prefs.offlineMode.storageFull': "Il n’y a pas assez de place sur cet appareil : seuls les chants de tes playlists sont enregistrés.",
+  'settings.prefs.offlineMode.interrupted': "La dernière synchronisation a été interrompue : seuls les chants de tes playlists sont enregistrés.",
+  'settings.prefs.offlineMode.failed': "La synchronisation a échoué. Réessaie plus tard.",
 
   'settings.privacy.heading': "Paramètres de confidentialité",
   'settings.privacy.makePublic': "Rendre le profil public",
