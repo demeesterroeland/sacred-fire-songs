@@ -240,6 +240,16 @@ describe('a new build', () => {
     expect(stored(old, 'sfs-offline-b1')).toContain('/offline-shell');
   });
 
+  it('leaves no half-filled cache behind when it cannot store its own shell', async () => {
+    const old = await installed('b1');
+    const next = loadServiceWorker([], { build: 'b2', device: old });
+    const files = { ...SHELL_FILES };
+    delete files['/_next/static/chunks/main.js'];
+    next.serve(files);
+    await expect(next.install()).rejects.toThrow('offline shell');
+    expect(await next.caches.keys()).toEqual(['sfs-offline-b1']);
+  });
+
   it('stores a missing shell after a page has loaded normally', async () => {
     const sw = await installed('b1', {});
     expect(stored(sw, 'sfs-offline-b1')).not.toContain('/offline-shell');
