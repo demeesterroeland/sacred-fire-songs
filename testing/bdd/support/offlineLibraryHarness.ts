@@ -34,3 +34,26 @@ export function openTestDb(idb: IDBFactory): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error);
   });
 }
+
+/** The number of rows in every store of a database, read without the app's own store module. */
+export async function countRows(name: string): Promise<Record<string, number>> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(name);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  const names = [...db.objectStoreNames];
+  const tx = db.transaction(names);
+  const counts = await Promise.all(
+    names.map(
+      (store) =>
+        new Promise<[string, number]>((resolve, reject) => {
+          const request = tx.objectStore(store).count();
+          request.onsuccess = () => resolve([store, request.result]);
+          request.onerror = () => reject(request.error);
+        })
+    )
+  );
+  db.close();
+  return Object.fromEntries(counts);
+}

@@ -3,9 +3,9 @@
  * Node; every test starts from an empty browser. Behaviour: testing/bdd/features/offline/offline-library.feature.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { openLibrary } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
 import { mapCompositionToSong } from '@/lib/songs/queries';
-import { installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
+import { countRows, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
 
 beforeEach(() => {
@@ -91,5 +91,26 @@ describe('reading', () => {
     expect(await library.getRecentlyViewedIds()).toEqual(['song-draft', 'song-river']);
     expect(await library.getSongbooks()).toEqual(FULL_BATCH.songbooks);
     expect((await library.getCategories()).map((c) => c.slug).sort()).toEqual(['languages', 'spanish']);
+  });
+});
+
+const storedRows = () => countRows(LIBRARY_DB_NAME);
+
+describe('wiping', () => {
+  it('empties every store and the meta record, also while the app has the library open', async () => {
+    const library = await storedForA();
+    expect(Object.values(await storedRows()).every((count) => count > 0)).toBe(true);
+    await wipeLibrary();
+    expect(await storedRows()).toEqual({
+      meta: 0, songs: 0, songbooks: 0, categories: 0, playlists: 0, playlistItems: 0, favorites: 0, recentlyViewed: 0,
+    });
+    // A sync that is still running cannot put anything back.
+    await expect(library.writeBatch({ songs: [RIVER_SONG] })).rejects.toThrow('wiped');
+    expect((await storedRows()).songs).toBe(0);
+  });
+
+  it('creates no database on a device that has none', async () => {
+    await wipeLibrary();
+    expect(await indexedDB.databases()).toEqual([]);
   });
 });

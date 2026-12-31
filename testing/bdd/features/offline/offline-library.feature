@@ -79,8 +79,9 @@ Feature: Offline library
     Then each version carries its songbook, page, compiler, key, capo and beats
     And the translations of the song are available for the language switch
 
-  @wip @planned-unit @offline-library @story-4.3.3
+  @unit @offline-library @story-4.3.3
   Scenario: Wiping the library store
+    Given a stored library with songs, categories, playlists with items, favourite ids and recently viewed ids
     When the library is wiped
     Then all object stores and the meta record are empty
 

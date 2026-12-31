@@ -5,9 +5,10 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { World } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { openLibrary, type OfflineLibrary, type StoredSong } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, openLibrary, wipeLibrary, type OfflineLibrary, type StoredSong } from '@/lib/offline/libraryStore';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 import { mapCompositionToSong } from '@/lib/songs/queries';
+import { countRows } from '../../support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../support/offlineLibraryFixture';
 
 type StoreWorld = World & { library: OfflineLibrary; previous: OfflineLibrary; answers: Answers };
@@ -104,4 +105,14 @@ Then('each version carries its songbook, page, compiler, key, capo and beats', f
 
 Then('the translations of the song are available for the language switch', function (this: StoreWorld) {
   assert.deepEqual(this.answers.song?.song_translations?.map((tr) => [tr.language, tr.lyrics]), [['nl', 'De rivier']]);
+});
+
+When('the library is wiped', async function () {
+  await wipeLibrary();
+});
+
+Then('all object stores and the meta record are empty', async function () {
+  const counts = await countRows(LIBRARY_DB_NAME);
+  assert.equal(Object.keys(counts).length, 8);
+  assert.deepEqual(Object.values(counts).filter((count) => count > 0), []);
 });

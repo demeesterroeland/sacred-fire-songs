@@ -364,3 +364,8 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
   });
   return libraryOf(db, userId, meta.syncedAt === null);
 }
+
+/** Empties the library on this device, whoever owns it: sign-out, Offline Mode off, another user. */
+export async function wipeLibrary(): Promise<void> {
+  // Not implemented yet.
+}
