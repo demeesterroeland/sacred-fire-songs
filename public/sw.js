@@ -212,23 +212,24 @@ async function answerOnline(event) {
     const page = await giveShell();
     if (page) return page;
   }
+  let answered = false;
+  let gaveUp = false;
   const fromServer = askServer(request).then(
     async (response) => {
       if (isRefused(response.status)) return (await giveShell()) || (await offlinePage()) || response;
-      if (response.status === 200) event.waitUntil(storeMissingShell());
+      if (response.status === 200 && !gaveUp) event.waitUntil(storeMissingShell()); // Not after the event has ended.
       return response;
     },
     async () => (await giveShell()) || (await offlinePage()) || Response.error()
   );
-  let answered = false;
-  let gaveUp = false;
   const settle = () => {
     answered = true;
     if (gaveUp) givenUp.delete(request.url);
   };
   fromServer.then(settle, settle);
   const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () => {
-    if (answered || !(await shell)) return fromServer;
+    const found = await shell;
+    if (answered || !found) return fromServer;
     gaveUp = true;
     givenUp.add(request.url);
     return giveShell();
