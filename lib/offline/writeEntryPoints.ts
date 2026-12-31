@@ -21,4 +21,7 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/common/CreateSheet.tsx', writes: 'create sheet behind "+": add song, new playlist' },
   { file: 'components/common/Sidebar.tsx', writes: 'create entries: add song, new playlist' },
   { file: 'app/songs/SongsPageContent.tsx', writes: 'add a song, from the empty drafts list' },
+  { file: 'hooks/useToggleFavorite.ts', writes: 'favourite (heart): the one hook behind every heart' },
+  { file: 'components/home/SongCard.tsx', writes: 'favourite (heart) on a song row' },
+  { file: 'components/song/SongActionBar.tsx', writes: 'favourite (heart) in the phone action bar' },
 ];
