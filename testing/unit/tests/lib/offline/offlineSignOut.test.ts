@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { signOutThisDevice, type OfflineSignOutDeps } from '@/lib/offline/offlineSignOut';
 
-const AUTH_COOKIE = 'sb-project-auth-token=base64-abc';
+const AUTH_COOKIE = 'sb-auth-token.0=base64-abc';
 const deps = (over: Partial<OfflineSignOutDeps> = {}) => {
   let cookies = `theme=dark; ${AUTH_COOKIE}`;
   const made: OfflineSignOutDeps = {
