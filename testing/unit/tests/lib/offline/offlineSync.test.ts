@@ -145,12 +145,14 @@ describe('a first sync that is cut short', () => {
   it('gives up on a server that does not answer', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const silent = { from: () => new Proxy({}, { get: (_t, name) => (name === 'then' ? () => undefined : function chain(this: unknown) { return this; }) }) };
-    const result = expect(sync({ ...fakeServer(), client: silent as never })).rejects.toThrow('No answer');
-    await vi.waitFor(async () => {
-      await vi.advanceTimersByTimeAsync(SYNC_REQUEST_LIMIT_MS);
-      expect(vi.getTimerCount()).toBe(0);
-    });
-    await result;
+    let failure: Error | undefined;
+    void sync({ ...fakeServer(), client: silent as never }).catch((error) => (failure = error));
+    // IndexedDB answers in real time, the limit runs on the fake clock.
+    for (let turn = 0; turn < 50 && !failure; turn++) {
+      await new Promise((resolve) => setImmediate(resolve));
+      if (vi.getTimerCount() > 0) await vi.advanceTimersByTimeAsync(SYNC_REQUEST_LIMIT_MS);
+    }
+    expect(failure?.message).toBe('No answer from the server');
   });
 });
 

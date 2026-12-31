@@ -26,7 +26,6 @@ export interface FakeServer {
 /** What the server holds for user A: the rows of `FULL_BATCH`, as tables. */
 export function tablesOfUserA(): FakeTables {
   const playlists = FULL_BATCH.playlists ?? [];
-  const moon = playlists.map(({ items: _items, ...row }) => row as unknown as Row);
   const items = playlists.flatMap((playlist) =>
     playlist.items.map(({ composition_id, ...item }) => ({
       ...item, playlist_id: playlist.id, song_versions: { composition_id },
@@ -36,7 +35,11 @@ export function tablesOfUserA(): FakeTables {
     compositions: (FULL_BATCH.songs ?? []) as unknown as Row[],
     songbooks: (FULL_BATCH.songbooks ?? []) as unknown as Row[],
     categories: (FULL_BATCH.categories ?? []) as unknown as Row[],
-    playlists: moon,
+    playlists: playlists.map((playlist) => {
+      const row: Partial<typeof playlist> = { ...playlist };
+      delete row.items;
+      return row as Row;
+    }),
     playlist_items: [
       ...items,
       { id: 'item-fav', playlist_id: 'pl-fav', song_version_id: 'river-original', order_index: 0, created_at: '2026-10-06T10:00:00Z', transposition_override: null, song_versions: { composition_id: 'song-river' } },
