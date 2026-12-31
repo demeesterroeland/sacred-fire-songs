@@ -201,11 +201,13 @@ async function transact<T>(
   }
 }
 
-function openDatabase(): Promise<IDBDatabase> {
+function openCurrentVersion(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
+      // No migrations: the copy can always be synced again, so an older one is thrown away.
+      for (const old of [...db.objectStoreNames]) db.deleteObjectStore(old);
       for (const name of STORE_NAMES) {
         const store = db.createObjectStore(name, STORES[name]);
         if (name === 'playlistItems') store.createIndex(ITEMS_BY_PLAYLIST, ITEMS_BY_PLAYLIST);
@@ -219,6 +221,17 @@ function openDatabase(): Promise<IDBDatabase> {
     };
     request.onerror = () => reject(request.error);
   });
+}
+
+/** The database in the version of this build. A newer copy (the app was rolled back) is thrown away as well. */
+async function openDatabase(): Promise<IDBDatabase> {
+  try {
+    return await openCurrentVersion();
+  } catch (error) {
+    if ((error as DOMException | null)?.name !== 'VersionError') throw error;
+    await resultOf(indexedDB.deleteDatabase(LIBRARY_DB_NAME));
+    return openCurrentVersion();
+  }
 }
 
 /** Opens the database as it is, whatever its version; null (and nothing created) when this device has none. */
