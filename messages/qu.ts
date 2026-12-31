@@ -222,6 +222,11 @@ const qu: Partial<Record<TranslationKey, string>> = {
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': "Kay p'anqaqa kunan mana kicharikunchu",
   'unavailable.description': 'Servidorqa mañakusqaykita mana chaskinchu icha mana kutichiyta atinchu. Asllata suyaspa musuqmanta ruway.',
+
+  // The offline shell (#361): the saved library, shown when the server gives no page
+  'offlineShell.onlineOnly.title': "Kay p'anqaqa t'inkiyta munan",
+  'offlineShell.onlineOnly.description': "Kay aparatopi waqaychasqa takikunata qhawachkanki. Kay p'anqaqa internetllapi kan.",
+  'offlineShell.onlineOnly.songs': 'Takikunaman riy',
   'song.error.unexpected': 'Mana suyasqa pantay tarikurqan.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

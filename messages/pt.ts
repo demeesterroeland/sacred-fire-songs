@@ -217,6 +217,11 @@ const pt: Partial<Record<TranslationKey, string>> = {
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Não é possível carregar esta página agora',
   'unavailable.description': 'O servidor recusou o pedido ou não conseguiu responder. Aguarde um pouco e tente novamente.',
+
+  // The offline shell (#361): the saved library, shown when the server gives no page
+  'offlineShell.onlineOnly.title': 'Esta página precisa de conexão',
+  'offlineShell.onlineOnly.description': 'Você está vendo as músicas salvas neste dispositivo. Esta página só está disponível online.',
+  'offlineShell.onlineOnly.songs': 'Ir para as músicas',
   'song.error.unexpected': 'Ocorreu um erro inesperado.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────
