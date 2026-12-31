@@ -259,6 +259,19 @@ describe('a page that reports a silent server', () => {
     expect(sw.describeResponse(await sw.fetch('/songs/abc'))).toBe(SHELL);
   });
 
+  it('gets the shell at once for a link to a place on the page, with or without that place in the request', async () => {
+    const sw = await installed();
+    await storeLibrary();
+    sw.setServer('silent');
+    for (const requested of ['/songs/abc', '/songs/abc#chorus']) {
+      await sw.message(report('/songs/abc#chorus'));
+      let answer: string | undefined;
+      void sw.fetch(requested).then((outcome) => (answer = sw.describeResponse(outcome)));
+      await sw.passTime(0);
+      expect(answer).toBe(SHELL);
+    }
+  });
+
   it('is told to keep waiting when there is nothing to show', async () => {
     const sw = await installed();
     expect(await sw.message(report('/songs/abc'))).toBe(false);
