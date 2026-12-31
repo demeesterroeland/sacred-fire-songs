@@ -145,14 +145,21 @@ async function shellFor(url) {
 // How long a page may wait for the server before the stored library is shown (owner's decision, #361).
 const SERVER_LIMIT_MS = 5000;
 
-// The pages that got the shell while online. Their files must come from the cache too, the server is no help.
+// The pages that got the shell. Their files must come from the cache too, also while online: the server is no help.
 const shellPages = new Set();
 
 const isRefused = (status) => status === 403 || status === 429 || status >= 500;
 
-async function answerOffline(request) {
-  const shell = await shellFor(request.url).catch(() => undefined);
-  return shell || (await offlinePage()) || Response.error();
+/** The shell as the answer to this navigation; `shell` is what `shellFor` found. */
+async function giveShellTo(event, shell) {
+  const page = await shell;
+  if (page && event.resultingClientId) shellPages.add(event.resultingClientId);
+  return page;
+}
+
+async function answerOffline(event) {
+  const shell = shellFor(event.request.url).catch(() => undefined);
+  return (await giveShellTo(event, shell)) || (await offlinePage()) || Response.error();
 }
 
 // The address a page is about to open because the server stayed silent on a tap (lib/offline/silentServer.ts).
@@ -197,11 +204,7 @@ function askServer(request) {
 async function answerOnline(event) {
   const { request } = event;
   const shell = shellFor(request.url).catch(() => undefined);
-  const giveShell = async () => {
-    const page = await shell;
-    if (page && event.resultingClientId) shellPages.add(event.resultingClientId);
-    return page;
-  };
+  const giveShell = () => giveShellTo(event, shell);
   if (wasSilent(request.url)) {
     const page = await giveShell();
     if (page) return page;
@@ -252,7 +255,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (offline) {
-    event.respondWith(answerOffline(request));
+    event.respondWith(answerOffline(event));
     return;
   }
 
