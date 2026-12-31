@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useLocale } from '@/context/LocaleContext';
 import { actionErrorMessage } from '@/lib/errors/actionError';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 export function usePlaylistRename(id: string, initialTitle: string) {
     const [isRenaming, setIsRenaming] = useState(false);
@@ -16,17 +17,19 @@ export function usePlaylistRename(id: string, initialTitle: string) {
     const [, startTransition] = useTransition();
     const router = useRouter();
     const { t } = useLocale();
+    const { readOnly } = useOfflineReadOnly();
 
     useEffect(() => { setOptimisticTitle(initialTitle); }, [initialTitle]);
 
     const handleRenameStart = () => {
+        if (readOnly) return; // offline: nothing to rename (#363)
         setDraftTitle(optimisticTitle);
         setIsRenaming(true);
         setTimeout(() => inputRef.current?.select(), 50);
     };
 
     const handleRenameSave = () => {
-        if (isSavingRef.current) return;
+        if (isSavingRef.current || readOnly) return;
         const trimmed = draftTitle.trim();
         setIsRenaming(false);
         if (!trimmed || trimmed === optimisticTitle) return;

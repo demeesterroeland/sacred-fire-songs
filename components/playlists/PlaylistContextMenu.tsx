@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { useRouter, usePathname } from 'next/navigation';
 import { useLocale } from '@/context/LocaleContext';
 import { actionErrorMessage } from '@/lib/errors/actionError';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 interface PlaylistContextMenuProps {
     playlistId: string;
@@ -40,6 +41,7 @@ export function PlaylistContextMenu({
     isExportingPdf = false,
 }: PlaylistContextMenuProps) {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isDeleting, startDeleteTransition] = useTransition();
     const [, startVisibilityTransition] = useTransition();
@@ -49,6 +51,7 @@ export function PlaylistContextMenu({
     const triggerRef = useRef<HTMLButtonElement>(null);
 
     const handleToggleVisibility = () => {
+        if (readOnly) return;
         const next = !isPublic;
         startVisibilityTransition(async () => {
             const result = await togglePlaylistVisibility(playlistId, next);
@@ -62,6 +65,7 @@ export function PlaylistContextMenu({
     };
 
     const handleDelete = () => {
+        if (readOnly) return;
         startDeleteTransition(async () => {
             const result = await deletePlaylist(playlistId);
             if (result.error) {
@@ -105,7 +109,9 @@ export function PlaylistContextMenu({
                         <>
                             <DropdownMenuItem
                                 onSelect={() => { preventFocusReturn.current = true; onRenameStart(); }}
-                                className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer"
+                                disabled={readOnly}
+                                title={hint}
+                                className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer data-[disabled]:opacity-50"
                             >
                                 <Pencil className="w-4 h-4" />
                                 {t('playlists.context.rename')}
@@ -141,8 +147,9 @@ export function PlaylistContextMenu({
                     {onExportPdf && (
                         <DropdownMenuItem
                             onSelect={onExportPdf}
-                            disabled={isExportingPdf}
-                            className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer disabled:opacity-50"
+                            disabled={isExportingPdf || readOnly}
+                            title={hint}
+                            className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer disabled:opacity-50 data-[disabled]:opacity-50"
                         >
                             <Printer aria-hidden className="w-4 h-4" /> {/* same icon as the playlist page */}
                             {isExportingPdf ? t('playlists.export.exporting') : t('playlists.export.menu')}
@@ -161,7 +168,9 @@ export function PlaylistContextMenu({
                     {isOwner && isPublic !== undefined && (
                         <DropdownMenuItem
                             onSelect={handleToggleVisibility}
-                            className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer"
+                            disabled={readOnly}
+                            title={hint}
+                            className="min-h-tap gap-2 rounded-control text-fg focus:bg-surface-2 focus:text-fg cursor-pointer data-[disabled]:opacity-50"
                         >
                             {isPublic
                                 ? <Lock className="w-4 h-4" />
@@ -176,7 +185,9 @@ export function PlaylistContextMenu({
                             <DropdownMenuSeparator className="bg-line" />
                             <DropdownMenuItem
                                 onSelect={() => setShowDeleteModal(true)}
-                                className="min-h-tap gap-2 rounded-control text-danger focus:bg-danger/10 focus:text-danger cursor-pointer"
+                                disabled={readOnly}
+                                title={hint}
+                                className="min-h-tap gap-2 rounded-control text-danger focus:bg-danger/10 focus:text-danger cursor-pointer data-[disabled]:opacity-50"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 {t('playlists.context.delete')}

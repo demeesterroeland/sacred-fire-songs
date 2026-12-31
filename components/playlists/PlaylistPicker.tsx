@@ -13,6 +13,7 @@ import { buildPickerRows, toggleMembership } from '@/lib/playlists/pickerModel';
 import { PLAYLIST_KEYS } from '@/lib/songs/queryKeys';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { actionErrorMessage } from '@/lib/errors/actionError';
 
 interface PlaylistPickerProps {
@@ -43,6 +44,7 @@ const TOAST_ACTION = { actionButton: 'ml-2 text-meta font-semibold text-accent' 
  */
 export function PlaylistPicker({ compositionId, userId, triggerClassName, iconClassName, label, contentClassName, labelClassName, triggerTestId, onOpenChange }: PlaylistPickerProps) {
     const { t } = useLocale();
+    const { readOnly, hint } = useOfflineReadOnly();
     const [open, setOpen] = useState(false);
     const [creating, setCreating] = useState(false);
     const [newTitle, setNewTitle] = useState('');
@@ -83,6 +85,7 @@ export function PlaylistPicker({ compositionId, userId, triggerClassName, iconCl
     };
 
     const handleToggle = async (playlistId: string, playlistTitle: string) => {
+        if (readOnly) return;
         if (pendingRef.current.has(playlistId)) return;
         pendingRef.current.add(playlistId);
 
@@ -113,7 +116,7 @@ export function PlaylistPicker({ compositionId, userId, triggerClassName, iconCl
 
     const handleCreate = () => {
         const trimmed = newTitle.trim();
-        if (!trimmed) return;
+        if (!trimmed || readOnly) return;
 
         startCreateTransition(async () => {
             const result = await createPlaylist(trimmed);
@@ -201,7 +204,7 @@ export function PlaylistPicker({ compositionId, userId, triggerClassName, iconCl
                                     <p className="px-4 pb-2 text-meta text-fg-muted">{t('playlists.picker.newPrivateHint')}</p>
                                 </div>
                             ) : (
-                                <button key="new" type="button" data-testid="picker-row" onClick={() => setCreating(true)} className={ROW}>
+                                <button key="new" type="button" data-testid="picker-row" onClick={() => setCreating(true)} disabled={readOnly} title={hint} className={cn(ROW, 'disabled:opacity-50')}>
                                     <Plus aria-hidden="true" className="size-5 shrink-0" />
                                     <span className="min-w-0 flex-1 font-semibold">{t('playlists.picker.newPlaylist')}</span>
                                 </button>
@@ -215,7 +218,9 @@ export function PlaylistPicker({ compositionId, userId, triggerClassName, iconCl
                                 aria-checked={row.checked}
                                 data-testid="picker-row"
                                 onClick={() => handleToggle(row.id, row.title)}
-                                className={ROW}
+                                disabled={readOnly}
+                                title={hint}
+                                className={cn(ROW, 'disabled:opacity-50')}
                             >
                                 <span className="min-w-0 flex-1 truncate">{row.title}</span>
                                 <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
