@@ -24,8 +24,16 @@ const MIA_AS_OWNER = { id: 'u-mia', displayName: 'Mia', role: 'musician' };
 
 function Preferences() {
   const { preferences, setPreference } = useUserPreferences();
-  return <button onClick={() => setPreference('offlineLibrary', !preferences.offlineLibrary)}>Offline Mode</button>;
+  return (
+    <>
+      <button onClick={() => setPreference('offlineLibrary', !preferences.offlineLibrary)}>Offline Mode</button>
+      <button onClick={() => setPreference('theme', 'light')}>Light</button>
+    </>
+  );
 }
+/** Another tab writes its preferences: the browser tells every other tab. */
+const fromOtherTab = (preferences: Record<string, unknown>) =>
+  act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREFERENCES, newValue: JSON.stringify(preferences) })));
 const toggle = () => fireEvent.click(screen.getByText('Offline Mode'));
 const page = () => (
   <UserPreferencesProvider>
@@ -106,18 +114,32 @@ describe('Offline Mode', () => {
     expect(library.refreshIfStale).toHaveBeenCalledOnce();
   });
 
-  it('stays off here after it was turned off in another tab, until it is on again there', async () => {
+  it('follows another tab: off there wipes and stops here, on there starts again', async () => {
     render(page());
     await settle();
-    const fromOtherTab = (offlineLibrary: boolean) =>
-      act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREFERENCES, newValue: JSON.stringify({ offlineLibrary }) })));
+    fromOtherTab({ offlineLibrary: false });
+    expect(library.wipe).toHaveBeenCalledOnce();
     library.refreshIfStale.mockClear();
-    fromOtherTab(false);
     act(() => void window.dispatchEvent(new Event('online')));
     expect(library.refreshIfStale).not.toHaveBeenCalled();
-    fromOtherTab(true);
-    act(() => void window.dispatchEvent(new Event('online')));
+    fromOtherTab({ offlineLibrary: true });
+    await settle();
     expect(library.refreshIfStale).toHaveBeenCalledOnce();
+  });
+
+  it('is not turned on again by another preference that changes here later', () => {
+    render(page());
+    fromOtherTab({ offlineLibrary: false });
+    fireEvent.click(screen.getByText('Light'));
+    expect(JSON.parse(localStorage.getItem(PREFERENCES)!)).toMatchObject({ offlineLibrary: false, theme: 'light' });
+  });
+
+  it('ignores what it cannot read from another tab', () => {
+    render(page());
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREFERENCES, newValue: '{' })));
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREFERENCES, newValue: null })));
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'other', newValue: '{"offlineLibrary":false}' })));
+    expect(library.wipe).not.toHaveBeenCalled();
   });
 });
 
