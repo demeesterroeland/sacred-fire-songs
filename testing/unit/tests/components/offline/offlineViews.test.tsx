@@ -147,3 +147,46 @@ describe('a song', () => {
     await waitFor(() => expect(document.body.textContent).toContain('Draft words'));
   });
 });
+
+describe('home', () => {
+  it('shows my counts, what I viewed last, the newest songs and the categories', async () => {
+    await show('/');
+    const counts = await screen.findByTestId('library-summary');
+    const count = (key: string) => counts.querySelector(`[data-key="${key}"]`)?.textContent;
+    await waitFor(() => expect(count('favorites')).toMatch(/^1/));
+    expect(count('drafts')).toMatch(/^1/);
+    expect(count('mySongs')).toMatch(/^2/);
+    expect(count('recordings')).toBeUndefined();
+    const viewed = await screen.findByTestId('recently-viewed');
+    expect(within(viewed).getAllByTestId('song-row').map((row) => row.querySelector('h3')?.textContent)).toEqual(['Icaro', 'River Song']);
+    expect(within(await screen.findByTestId('recently-added')).queryByText('Draft Song')).toBeNull();
+    expect(await screen.findByRole('link', { name: /Spanish/ })).toBeTruthy();
+  });
+});
+
+describe('the library', () => {
+  it('lists my playlists and those of others', async () => {
+    await show('/library/playlists');
+    expect(within(await screen.findByTestId('your-private-playlists')).getByText('Full Moon')).toBeTruthy();
+    expect(within(screen.getByTestId('other-public-playlists')).getByText('Songs of Ben')).toBeTruthy();
+  });
+
+  it('opens a playlist with its songs in order, also when one of them is not on this device', async () => {
+    await show(`/library/playlists/${PLAYLIST}`);
+    await screen.findByRole('heading', { name: /Full Moon/ });
+    const links = screen.getAllByTestId('song-row').map((row) => row.querySelector('a')?.getAttribute('href'));
+    expect(links).toEqual([RIVER.id, ICARO.id, id(99)].map((song) => `/songs/${song}`));
+    expect(screen.getByText('This song is not saved on this device')).toBeTruthy();
+  });
+
+  it('says when a playlist is not stored', async () => {
+    await show(`/library/playlists/${id(98)}`);
+    await screen.findByRole('heading', { name: 'This playlist is not saved on this device' });
+  });
+
+  it('shows what I viewed last under History', async () => {
+    await show('/library/recently-viewed');
+    await waitFor(() => expect(screen.getAllByTestId('song-row')).toHaveLength(2));
+    expect(screen.getAllByTestId('song-row')[0].textContent).toContain('Icaro');
+  });
+});
