@@ -39,7 +39,7 @@ type ReadOnlyWorld = World & { readOnly: ReadOnlyState };
 const stateOf = (world: ReadOnlyWorld) => (world.readOnly ??= { connection: 'online', cookie: '', signOutCalls: 0, warned: false });
 
 /** Renders with the connection state and the English dictionary, as the app does around every page. */
-function render(connection: ConnectionState, element: ReactElement): string {
+function render(connection: ConnectionState | 'shell', element: ReactElement): string {
   const locale = {
     locale: 'en' as const,
     t: (key: string, params?: Record<string, string | number>) => tWithLocale('en', key as never, params),
@@ -48,7 +48,7 @@ function render(connection: ConnectionState, element: ReactElement): string {
     localeLabels: LOCALE_LABELS,
   };
   return renderToStaticMarkup(
-    createElement(OfflineModeProvider, { forced: connection }, createElement(LocaleContext.Provider, { value: locale }, element)),
+    createElement(OfflineModeProvider, connection === 'shell' ? { shell: true } : { forced: connection }, createElement(LocaleContext.Provider, { value: locale }, element)),
   );
 }
 
@@ -66,6 +66,11 @@ Then('a banner says {string} and the header shows an offline badge', function (t
   // The time is read from the saved copy once the page runs in a browser; the wording is the dictionary's.
   assert.equal(dict['offlineMode.banner.offlineSaved'], wording.replace('<time>', '{time}'));
   assert.match(render(connection, createElement(OfflineBadge)), /data-testid="offline-badge"/);
+});
+
+// In the scenario of the shell (Story 4.3.5): what the page that the service worker gave says at the top.
+Then('a banner says that there is no connection to the server and that I see my saved songs', function () {
+  assert.match(render('shell', createElement(OfflineBanner)), /No connection to the server, you see your saved songs/);
 });
 
 When('the device comes back online', function (this: ReadOnlyWorld) {

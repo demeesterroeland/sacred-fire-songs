@@ -177,3 +177,11 @@ describe('<AnalyticsScript />', () => {
     },
   );
 });
+
+describe('the offline shell', () => {
+  it('never holds the tag: the page is stored once and shown to signed-in visitors too (#361)', async () => {
+    configure(CONFIGURED);
+    returnPath = '/offline-shell';
+    expect(await html()).toBe('');
+  });
+});

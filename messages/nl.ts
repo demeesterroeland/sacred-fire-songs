@@ -231,6 +231,11 @@ const nl: Partial<Record<TranslationKey, string>> = {
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Deze pagina kan nu niet geladen worden',
   'unavailable.description': 'De server heeft het verzoek geweigerd of kon niet antwoorden. Wacht even en probeer het opnieuw.',
+
+  // The offline shell (#361): the saved library, shown when the server gives no page
+  'offlineShell.onlineOnly.title': 'Deze pagina heeft verbinding nodig',
+  'offlineShell.onlineOnly.description': 'Je bekijkt de liederen die op dit toestel zijn opgeslagen. Deze pagina is alleen online beschikbaar.',
+  'offlineShell.onlineOnly.songs': 'Naar de liederen',
   'song.error.unexpected': 'Er is een onverwachte fout opgetreden.',
 
   // ─── Songs – Form ─────────────────────────────────────────────────────────

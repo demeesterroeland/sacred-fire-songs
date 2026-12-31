@@ -57,7 +57,7 @@ export default function OfflineSignOutDialog({ open, onOpenChange, signOut, onSi
       <DialogContent
         role="alertdialog"
         showCloseButton={false}
-        className="max-w-md rounded-panel border border-line bg-surface p-6 text-fg shadow-sheet"
+        className="rounded-panel border border-line bg-surface p-6 text-fg shadow-sheet sm:max-w-md"
         data-testid="offline-sign-out-dialog"
       >
         <DialogHeader>
@@ -73,7 +73,7 @@ export default function OfflineSignOutDialog({ open, onOpenChange, signOut, onSi
           <Button type="button" variant="outline" onClick={() => change(false)} disabled={pending}>
             {t('common.cancel')}
           </Button>
-          <Button type="button" variant="destructive" onClick={confirm} disabled={pending}>
+          <Button type="button" variant="destructive" className="min-w-0 whitespace-normal" onClick={confirm} disabled={pending}>
             {pending ? t('offlineMode.signOut.working') : t('offlineMode.signOut.confirm')}
           </Button>
         </DialogFooter>

@@ -6,7 +6,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
  * How this device reaches the server (Story 4.3.7, #363).
  * - `online`: normal.
  * - `offline`: the browser says there is no network.
- * - `server-unreachable`: the network is there, the server is not (only the offline shell forces this one).
+ * - `server-unreachable`: the network is there, the server is not (only in the offline shell).
  */
 export type ConnectionState = 'online' | 'offline' | 'server-unreachable';
 
@@ -37,12 +37,17 @@ const serverState = (): ConnectionState => 'online';
 
 /**
  * Provides the connection state. In the normal app only `navigator.onLine` and the `online` / `offline` events drive
- * it; a server that cannot be reached is not detected here. The offline shell passes `forced`.
+ * it; a server that cannot be reached is not detected here. The service worker shows the offline shell only when the
+ * server gave no usable answer, so with `shell` a connected device is `server-unreachable`. Tests use `forced`.
  */
-export function OfflineModeProvider({ forced, children }: { forced?: ConnectionState; children: React.ReactNode }) {
+export function OfflineModeProvider({ shell = false, forced, children }: {
+  shell?: boolean;
+  forced?: ConnectionState;
+  children: React.ReactNode;
+}) {
   // React uses the server snapshot while it hydrates, so an offline device never causes a hydration mismatch.
   const browser = useSyncExternalStore(subscribe, browserState, serverState);
-  const state = forced ?? browser;
+  const state = forced ?? (shell && browser === 'online' ? 'server-unreachable' : browser);
   const value = useMemo(() => valueFor(state), [state]);
   return <OfflineModeContext.Provider value={value}>{children}</OfflineModeContext.Provider>;
 }

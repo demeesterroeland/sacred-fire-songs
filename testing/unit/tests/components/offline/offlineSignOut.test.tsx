@@ -78,6 +78,12 @@ describe.each(OFFLINE_STATES)('signing out while %s', (forced) => {
     expect(auth.logoutThisDevice).not.toHaveBeenCalled();
   });
 
+  it('fits a phone: the long button text wraps and the question keeps its margin', () => {
+    clickSignOut(forced);
+    expect(screen.getByRole('button', { name: dict['offlineMode.signOut.confirm'] }).className).toContain('whitespace-normal');
+    expect(screen.getByRole('alertdialog').className).toContain('max-w-[calc(100%-2rem)]');
+  });
+
   it('keeps the session and the library when you cancel', async () => {
     clickSignOut(forced);
     fireEvent.click(screen.getByRole('button', { name: dict['common.cancel'] }));

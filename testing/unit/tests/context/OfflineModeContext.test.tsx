@@ -67,6 +67,22 @@ describe('OfflineModeContext', () => {
     expect(shown()).toBe('server-unreachable|true');
   });
 
+  // The service worker only shows the shell when the server gave no usable answer, so "online" cannot be right there.
+  it('in the offline shell says the server is unreachable while connected, and offline without a connection', () => {
+    render(<OfflineModeProvider shell><Probe /></OfflineModeProvider>);
+    expect(shown()).toBe('server-unreachable|true');
+    act(() => {
+      setOnLine(false);
+      window.dispatchEvent(new Event('offline'));
+    });
+    expect(shown()).toBe('offline|true');
+    act(() => {
+      setOnLine(true);
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(shown()).toBe('server-unreachable|true');
+  });
+
   it('renders as online on the server, whatever the browser later says', () => {
     const html = renderToString(<OfflineModeProvider><Probe /></OfflineModeProvider>);
     expect(html).toContain('online|false');

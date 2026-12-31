@@ -32,18 +32,22 @@ After({ tags: '@offline-library' }, function () {
 
 const FEATURE_PATH = 'testing/bdd/features/offline/offline-library.feature';
 
-/** Unique step texts of the @wip scenarios, with Scenario Outline examples expanded. */
+/**
+ * Unique step texts of the @wip scenarios, with Scenario Outline examples expanded. A text that a built scenario uses
+ * too already has its real step, so it gets no stand-in.
+ */
 function wipStepTexts(): string[] {
   const ids = IdGenerator.uuid();
   const parser = new Parser(new AstBuilder(ids), new GherkinClassicTokenMatcher());
   const doc = parser.parse(readFileSync(FEATURE_PATH, 'utf8'));
   const pickles = compile(doc, FEATURE_PATH, ids);
-  const texts = new Set<string>();
+  const planned = new Set<string>();
+  const built = new Set<string>();
   for (const pickle of pickles) {
-    if (!pickle.tags.some((tag) => tag.name === '@wip')) continue;
+    const texts = pickle.tags.some((tag) => tag.name === '@wip') ? planned : built;
     for (const step of pickle.steps) texts.add(step.text);
   }
-  return [...texts];
+  return [...planned].filter((text) => !built.has(text));
 }
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

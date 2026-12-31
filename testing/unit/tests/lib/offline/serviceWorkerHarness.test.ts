@@ -26,11 +26,11 @@ describe('service worker harness: preloaded cache entries', () => {
 });
 
 describe('service worker harness: request with an online flag', () => {
-  it('sends a non-navigation request and reports it is not answered today', async () => {
+  it('sends a non-navigation request, which the worker leaves to the browser', async () => {
     const sw = loadServiceWorker();
-    await sw.preloadCache('c', { '/_next/static/chunks/x.js': 'chunk x' });
-    const offline = await sw.request('/_next/static/chunks/x.js', { online: false });
-    const online = await sw.request('/_next/static/chunks/x.js', { online: true });
+    await sw.preloadCache('c', { '/icons/x.png': 'icon x' });
+    const offline = await sw.request('/icons/x.png', { online: false });
+    const online = await sw.request('/icons/x.png', { online: true });
     expect(offline.answered).toBe(false);
     expect(online.answered).toBe(false);
   });

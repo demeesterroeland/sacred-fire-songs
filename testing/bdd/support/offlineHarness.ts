@@ -25,6 +25,11 @@ export interface FakeResponse {
   body: string;
 }
 
+const keyOf = (request: string | { url: string }) => {
+  const url = typeof request === 'string' ? request : request.url;
+  return url.startsWith(`${ORIGIN}/`) ? url.slice(ORIGIN.length) : url;
+};
+
 class FakeCacheStorage {
   readonly stores = new Map<string, Map<string, FakeResponse>>();
 
@@ -33,12 +38,13 @@ class FakeCacheStorage {
     const store = this.stores.get(name)!;
     return {
       add: async (request: string | { url: string }) => {
-        const url = typeof request === 'string' ? request : request.url;
+        const url = keyOf(request);
         store.set(url, { url, body: `cached ${url}` });
       },
-      put: async (url: string, response: FakeResponse) => {
-        store.set(url, response);
+      put: async (request: string | { url: string }, response: FakeResponse) => {
+        store.set(keyOf(request), { url: response.url, body: response.body });
       },
+      match: async (request: string | { url: string }) => store.get(keyOf(request)),
     };
   }
 
@@ -51,7 +57,7 @@ class FakeCacheStorage {
   }
 
   async match(request: string | { url: string }) {
-    const url = typeof request === 'string' ? request : request.url;
+    const url = keyOf(request);
     for (const store of this.stores.values()) {
       if (store.has(url)) return store.get(url);
     }
@@ -59,12 +65,40 @@ class FakeCacheStorage {
   }
 }
 
+/** `new Response(body)` in the worker, readable like a stored one. */
+class FakeBrowserResponse {
+  readonly url = '';
+  constructor(readonly body: string) {}
+  static error() {
+    return { type: 'error' as const };
+  }
+}
+
+/** Long enough for pending promises and the IndexedDB of the test to finish. */
+const settled = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
+
 /** What the server answers to the service worker's own fetch(). */
 export interface ServerResponse {
   from: 'server';
   status: number;
   /** `opaqueredirect` is what a navigation request's fetch() returns for a redirect (status 0). */
   type: string;
+}
+
+/** A file the server has; without one it answers `ServerResponse`. */
+interface ServerFile extends FakeResponse {
+  ok: boolean;
+  status: number;
+  redirected: boolean;
+  text(): Promise<string>;
+  clone(): ServerFile;
+}
+
+/** What the service worker requested itself. */
+export interface ServerRequest {
+  url: string;
+  credentials?: string;
+  cache?: string;
 }
 
 type Answer = FakeResponse | ServerResponse | { type: 'error' };
@@ -75,14 +109,31 @@ export interface FetchOutcome {
   response?: Answer;
 }
 
+export interface RequestOptions {
+  mode?: string;
+  method?: string;
+  destination?: string;
+  clientId?: string;
+  resultingClientId?: string;
+}
+
 export interface ServiceWorkerHarness {
   caches: FakeCacheStorage;
   setOnline(online: boolean): void;
-  /** The status the server answers with from now on (0 = a redirect), or `unreachable`. */
-  setServer(answer: number | 'unreachable'): void;
+  /** The status the server answers with from now on (0 = a redirect), `unreachable`, or `silent` (never answers). */
+  setServer(answer: number | 'unreachable' | 'silent'): void;
+  /** Files the server has: their text is what the service worker reads and stores. */
+  serve(files: Record<string, string>): void;
+  /** The requests the service worker made itself, in order. */
+  requests: ServerRequest[];
+  /** Lets the service worker's own timers run for this long, without waiting for real. */
+  passTime(ms: number): Promise<void>;
+  /** Sends a message from a page and returns the answer on its port. */
+  message(data: unknown): Promise<unknown>;
   install(): Promise<void>;
   activate(): Promise<void>;
-  fetch(url: string, init?: { mode?: string; method?: string }): Promise<FetchOutcome>;
+  /** `clientId` is the page that asks; a navigation creates the page `resultingClientId`. */
+  fetch(url: string, init?: RequestOptions): Promise<FetchOutcome>;
   /** Fills a cache (created when missing) with URL to body entries, like a precache or an earlier visit. */
   preloadCache(name: string, entries: Record<string, string>): Promise<void>;
   /** Sets the online flag (when given), then sends a request; default is a non-navigation asset request. */
@@ -91,15 +142,37 @@ export interface ServiceWorkerHarness {
   describeResponse(outcome: FetchOutcome): string;
 }
 
-/** Loads public/sw.js with an empty (or pre-filled) Cache Storage. */
-export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerHarness {
+/** Loads public/sw.js, registered for a build, with an empty (or pre-filled) Cache Storage. */
+export function loadServiceWorker(
+  existingCaches: string[] = [],
+  { build = '', device }: { build?: string; device?: ServiceWorkerHarness } = {}
+): ServiceWorkerHarness {
   const listeners: Record<string, Listener[]> = {};
-  const caches = new FakeCacheStorage();
+  // A new version of the worker finds what the previous one stored on the same device.
+  const caches = device?.caches ?? new FakeCacheStorage();
   for (const name of existingCaches) caches.stores.set(name, new Map());
   const navigator = { onLine: true };
-  let server: number | 'unreachable' = 200;
-  const serverFetch = async (): Promise<ServerResponse> => {
+  let server: number | 'unreachable' | 'silent' = 200;
+  const files: Record<string, string> = {};
+  const requests: ServerRequest[] = [];
+  const serverFile = (url: string, body: string): ServerFile => ({
+    url,
+    body,
+    ok: true,
+    status: 200,
+    redirected: false,
+    text: async () => body,
+    clone: () => serverFile(url, body),
+  });
+  const serverFetch = async (
+    request: string | { url: string; init?: { credentials?: string } },
+    init?: { cache?: string }
+  ): Promise<ServerResponse | ServerFile> => {
+    const url = keyOf(request);
+    requests.push({ url, credentials: typeof request === 'string' ? undefined : request.init?.credentials, cache: init?.cache });
     if (server === 'unreachable') throw new TypeError('Failed to fetch');
+    if (server === 'silent') return new Promise<never>(() => undefined);
+    if (server === 200 && url in files) return serverFile(url, files[url]);
     return { from: 'server', status: server, type: server === 0 ? 'opaqueredirect' : 'basic' };
   };
 
@@ -110,12 +183,18 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     skipWaiting: async () => undefined,
     clients: { claim: async () => undefined },
     navigator,
-    location: { origin: ORIGIN },
+    // Read on use: the scenario's hook installs a fresh one.
+    get indexedDB() {
+      return globalThis.indexedDB;
+    },
+    location: { origin: ORIGIN, href: `${ORIGIN}/sw.js${build ? `?build=${build}` : ''}` },
   };
+  let now = 0;
+  let timers: { at: number; run: () => void }[] = [];
   class Request {
     constructor(
       readonly url: string,
-      readonly init?: unknown,
+      readonly init?: { credentials?: string },
     ) {}
   }
   const context = vm.createContext({
@@ -124,8 +203,10 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     navigator,
     Request,
     fetch: serverFetch,
-    Response: { error: () => ({ type: 'error' as const }) },
+    Response: FakeBrowserResponse,
     URL,
+    Date: { now: () => now },
+    setTimeout: (run: () => void, ms: number) => void timers.push({ at: now + ms, run }),
     console,
   });
   vm.runInContext(readFileSync(SW_PATH, 'utf8'), context, { filename: 'public/sw.js' });
@@ -140,10 +221,16 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     navigator.onLine = online;
   };
 
-  const sendFetch: ServiceWorkerHarness['fetch'] = async (url, { mode = 'navigate', method = 'GET' } = {}) => {
+  const sendFetch: ServiceWorkerHarness['fetch'] = async (
+    url,
+    { mode = 'navigate', method = 'GET', destination = '', clientId = '', resultingClientId = '' } = {}
+  ) => {
     let answer: Promise<Answer> | undefined;
     const event = {
-      request: { url: new URL(url, ORIGIN).href, mode, method },
+      request: { url: new URL(url, ORIGIN).href, mode, method, destination },
+      clientId,
+      resultingClientId,
+      waitUntil: () => undefined,
       respondWith: (p: Promise<Answer>) => {
         answer = p;
       },
@@ -158,6 +245,22 @@ export function loadServiceWorker(existingCaches: string[] = []): ServiceWorkerH
     setServer: (answer) => {
       server = answer;
     },
+    serve: (served) => void Object.assign(files, served),
+    requests,
+    passTime: async (ms) => {
+      await settled();
+      now += ms;
+      const due = timers.filter((timer) => timer.at <= now);
+      timers = timers.filter((timer) => timer.at > now);
+      due.forEach((timer) => timer.run());
+      await settled();
+    },
+    message: (data) =>
+      new Promise((resolve) => {
+        if (!listeners.message) return resolve(undefined);
+        const port = { postMessage: resolve };
+        for (const fn of listeners.message ?? []) fn({ data, ports: [port], waitUntil: () => undefined });
+      }),
     install: () => dispatchExtendable('install'),
     activate: () => dispatchExtendable('activate'),
     fetch: sendFetch,

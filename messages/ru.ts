@@ -234,6 +234,11 @@ const ru: Partial<Record<TranslationKey, string>> = {
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Сейчас эту страницу не удаётся загрузить',
   'unavailable.description': 'Сервер отклонил запрос или не смог на него ответить. Подождите немного и повторите попытку.',
+
+  // The offline shell (#361): the saved library, shown when the server gives no page
+  'offlineShell.onlineOnly.title': 'Для этой страницы нужно подключение',
+  'offlineShell.onlineOnly.description': 'Вы просматриваете песни, сохранённые на этом устройстве. Эта страница доступна только онлайн.',
+  'offlineShell.onlineOnly.songs': 'К песням',
   'song.error.unexpected': 'Произошла непредвиденная ошибка.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

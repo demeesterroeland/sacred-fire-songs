@@ -8,7 +8,7 @@
 - [x] Silent writes skipped offline (`recordSongView`, `updateLastSeen`, mark notifications read)
 - [x] Offline sign-out: warning, local sign-out, library wipe
 - [x] Contract test: every listed entry point asks the hook; the code is scanned for writers that are not listed
-- [ ] The offline shell passes `forced="server-unreachable"` (Story 4.3.5, #361)
+- [ ] The offline shell sets the state `server-unreachable` (done with Story 4.3.5, #361)
 - [ ] Offline views of songs and playlists (Story 4.3.6, #362)
 
 ## Walkthrough

@@ -48,9 +48,12 @@ export const LocaleContext = createContext<LocaleContextType | undefined>(undefi
 export function LocaleProvider({
   children,
   serverLocale = DEFAULT_LOCALE,
+  followServer = true,
 }: {
   children: React.ReactNode;
   serverLocale?: Locale;
+  /** False for the offline shell (#361): there is no server to render the page again in another language. */
+  followServer?: boolean;
 }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>(serverLocale);
@@ -69,7 +72,7 @@ export function LocaleProvider({
   // Bounded so a browser that blocks cookies never loops.
   const refreshAttempts = useRef(0);
   useEffect(() => {
-    if (locale === serverLocale) {
+    if (!followServer || locale === serverLocale) {
       refreshAttempts.current = 0;
       return;
     }
@@ -80,7 +83,7 @@ export function LocaleProvider({
       router.refresh();
     }, REFRESH_RETRY_MS);
     return () => clearInterval(retry);
-  }, [locale, serverLocale, router]);
+  }, [locale, serverLocale, followServer, router]);
 
   const setLocaleAndPersist = useCallback((next: Locale) => {
     const resolved = isLocale(next) ? next : DEFAULT_LOCALE;

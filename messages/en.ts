@@ -229,6 +229,11 @@ const en = {
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': "This page can't be loaded right now",
   'unavailable.description': 'The server refused or could not answer the request. Wait a little, then try again.',
+
+  // The offline shell (#361): the saved library, shown when the server gives no page
+  'offlineShell.onlineOnly.title': 'This page needs a connection',
+  'offlineShell.onlineOnly.description': 'You are looking at the songs saved on this device. This page is only available online.',
+  'offlineShell.onlineOnly.songs': 'Go to the songs',
   'song.error.unexpected': 'An unexpected error occurred.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

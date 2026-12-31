@@ -1,10 +1,14 @@
 import { headers } from 'next/headers';
 import { readAnalyticsConfig } from '@/lib/analytics/config';
 import { RETURN_PATH_HEADER } from '@/lib/auth/guestGate';
+import { OFFLINE_SHELL_PATH } from '@/lib/offline/shellPath';
 import { hasAuthCookie } from '@/lib/auth/suspendedAccount';
 
-/** Pages that never get the tag: sign-in (a script loaded there would outlive the sign-in) and administration. */
-const UNTRACKED_PREFIXES = ['/auth', '/admin'];
+/**
+ * Pages that never get the tag: sign-in (a script loaded there would outlive the sign-in), administration and the
+ * offline shell (stored once per device, also shown to signed-in visitors).
+ */
+const UNTRACKED_PREFIXES = ['/auth', '/admin', OFFLINE_SHELL_PATH];
 
 /** `/auth/login?x=1` -> `/auth/login`; the proxy sets the header to the path plus query of the page. */
 function isUntracked(returnPath: string): boolean {
