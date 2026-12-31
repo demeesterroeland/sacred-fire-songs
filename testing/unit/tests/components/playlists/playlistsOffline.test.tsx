@@ -49,6 +49,7 @@ import { PlaylistDetailHeader } from '@/components/playlists/PlaylistDetailHeade
 import { CreatePlaylistForm } from '@/components/playlists/CreatePlaylistForm';
 import { CreatePlaylistInput } from '@/components/playlists/CreatePlaylistInput';
 import { PlaylistPicker } from '@/components/playlists/PlaylistPicker';
+import DeleteConfirmationModal from '@/components/common/DeleteConfirmationModal';
 import { AddSongsSheet } from '@/components/playlists/AddSongsSheet';
 
 const HINT = 'Not available offline';
@@ -186,5 +187,40 @@ describe('the connection drops while you are busy', () => {
     connectionBecomes('online');
     fireEvent.blur(field);
     await waitFor(() => expect(actions.updatePlaylistDescription).toHaveBeenCalledWith('p1', 'About the fire'));
+  });
+
+  it.each(OFFLINE_STATES)('greys out Create in an open "new playlist" field when the app becomes %s, and Escape still closes it', (state) => {
+    const { connectionBecomes } = mount('online', <CreatePlaylistInput />);
+    fireEvent.click(screen.getByRole('button', { name: dict['playlists.newButton'] }));
+    const field = screen.getByPlaceholderText(dict['playlists.new.placeholder']);
+    fireEvent.change(field, { target: { value: 'Night songs' } });
+    connectionBecomes(state);
+    greyedOut(screen.getByRole('button', { name: dict['playlists.create'] }));
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.getByDisplayValue('Night songs')).toBeTruthy();
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByDisplayValue('Night songs')).toBeNull();
+    expect(actions.createPlaylist).not.toHaveBeenCalled();
+  });
+
+  it.each(OFFLINE_STATES)('greys out Create in the picker when the app becomes %s', async (state) => {
+    const { connectionBecomes } = mount('online', <PlaylistPicker compositionId="s1" userId="u1" />);
+    fireEvent.click(screen.getByRole('button', { name: dict['playlists.picker.addToPlaylist'] }));
+    fireEvent.click(await screen.findByRole('button', { name: dict['playlists.picker.newPlaylist'] }));
+    fireEvent.change(screen.getByLabelText(dict['playlists.picker.newPlaylistName']), { target: { value: 'Night songs' } });
+    connectionBecomes(state);
+    greyedOut(screen.getByRole('button', { name: dict['playlists.picker.create'] }));
+  });
+
+  it.each(OFFLINE_STATES)('greys out "Yes, delete" in an open question when the app becomes %s, and Cancel still works', (state) => {
+    const [onConfirm, onClose] = [vi.fn(), vi.fn()];
+    const { connectionBecomes } = mount('online', <DeleteConfirmationModal isOpen onClose={onClose} onConfirm={onConfirm} title="Fire" message="Delete?" />);
+    connectionBecomes(state);
+    const confirm = screen.getByRole('button', { name: dict['common.yesDelete'] });
+    greyedOut(confirm);
+    fireEvent.click(confirm);
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: dict['common.cancel'] }));
+    expect(onClose).toHaveBeenCalled();
   });
 });
