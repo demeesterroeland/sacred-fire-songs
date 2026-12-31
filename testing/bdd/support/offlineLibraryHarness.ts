@@ -57,3 +57,21 @@ export async function countRows(name: string): Promise<Record<string, number>> {
   db.close();
   return Object.fromEntries(counts);
 }
+
+/** A library of another schema version: other stores, and a `meta` record that says a sync was complete. */
+export function createOldLibrary(name: string, version: number, ownerUserId: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(name, version);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore('oldStore').put('old row', 'x');
+      db.createObjectStore('songs', { keyPath: 'id' }).put({ id: 'old-song' });
+      db.createObjectStore('meta').put({ ownerUserId, schemaVersion: version, syncedAt: '2026-01-01T00:00:00Z' }, 'library');
+    };
+    request.onsuccess = () => {
+      request.result.close();
+      resolve();
+    };
+    request.onerror = () => reject(request.error);
+  });
+}

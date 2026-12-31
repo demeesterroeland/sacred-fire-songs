@@ -5,10 +5,10 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { World } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { LIBRARY_DB_NAME, openLibrary, wipeLibrary, type OfflineLibrary, type StoredSong } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, wipeLibrary, type OfflineLibrary, type StoredSong } from '@/lib/offline/libraryStore';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 import { mapCompositionToSong } from '@/lib/songs/queries';
-import { countRows } from '../../support/offlineLibraryHarness';
+import { countRows, createOldLibrary } from '../../support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../support/offlineLibraryFixture';
 
 type StoreWorld = World & { library: OfflineLibrary; previous: OfflineLibrary; answers: Answers };
@@ -115,4 +115,18 @@ Then('all object stores and the meta record are empty', async function () {
   const counts = await countRows(LIBRARY_DB_NAME);
   assert.equal(Object.keys(counts).length, 8);
   assert.deepEqual(Object.values(counts).filter((count) => count > 0), []);
+});
+
+Given('a library stored with an older schema version', async function () {
+  await createOldLibrary(LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION - 1, USER_A);
+});
+
+When('the app opens the store with a newer schema version', async function (this: StoreWorld) {
+  this.library = await openLibrary(USER_A);
+});
+
+Then('the old copy is discarded and a full sync is requested', async function (this: StoreWorld) {
+  assert.equal(this.library.needsFullSync, true);
+  assert.deepEqual(await this.library.getSongs(), []);
+  assert.equal('oldStore' in (await countRows(LIBRARY_DB_NAME)), false);
 });

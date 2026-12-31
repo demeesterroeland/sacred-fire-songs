@@ -12,8 +12,11 @@ import { sortVersions } from '@/lib/songs/versionOrder';
 import type { VersionSourceRow } from '@/lib/songs/versionSources';
 
 export const LIBRARY_DB_NAME = 'sfs-offline-library';
-/** Raise it whenever a stored shape changes: a copy of another version is thrown away and synced again. */
-export const LIBRARY_SCHEMA_VERSION = 1;
+/**
+ * Raise it whenever a stored shape changes: a copy of another version is thrown away and synced again. It starts at 2,
+ * because IndexedDB has no version 0 and the tests need an older one.
+ */
+export const LIBRARY_SCHEMA_VERSION = 2;
 
 /** A version as the song page reads it (`SONG_SELECT`), plus `catalog_source_id`. */
 export type StoredSongVersion = NonNullable<CompositionRow['song_versions']>[number] & {

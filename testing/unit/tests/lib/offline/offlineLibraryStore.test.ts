@@ -3,9 +3,9 @@
  * Node; every test starts from an empty browser. Behaviour: testing/bdd/features/offline/offline-library.feature.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LIBRARY_DB_NAME, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
 import { mapCompositionToSong } from '@/lib/songs/queries';
-import { countRows, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
+import { countRows, createOldLibrary, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
 
 beforeEach(() => {
@@ -112,5 +112,27 @@ describe('wiping', () => {
   it('creates no database on a device that has none', async () => {
     await wipeLibrary();
     expect(await indexedDB.databases()).toEqual([]);
+  });
+});
+
+describe('schema versions', () => {
+  it('asks for a full sync until one has finished', async () => {
+    const library = await openLibrary(USER_A);
+    expect(library.needsFullSync).toBe(true);
+    await library.writeBatch({ ...FULL_BATCH, syncedAt: '2026-12-30T12:00:00Z' });
+    expect((await openLibrary(USER_A)).needsFullSync).toBe(false);
+  });
+
+  it.each([
+    ['older', LIBRARY_SCHEMA_VERSION - 1],
+    ['newer', LIBRARY_SCHEMA_VERSION + 1],
+  ])('throws away a copy of a version that is %s and asks for a full sync', async (_age, version) => {
+    await createOldLibrary(LIBRARY_DB_NAME, version, USER_A);
+    const library = await openLibrary(USER_A);
+    expect(library.needsFullSync).toBe(true);
+    expect(await library.getMeta()).toMatchObject({ schemaVersion: LIBRARY_SCHEMA_VERSION, syncedAt: null, songCount: 0 });
+    expect(await library.getSongs()).toEqual([]);
+    library.close();
+    expect(Object.keys(await storedRows())).not.toContain('oldStore');
   });
 });

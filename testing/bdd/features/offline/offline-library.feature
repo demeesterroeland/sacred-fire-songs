@@ -85,7 +85,7 @@ Feature: Offline library
     When the library is wiped
     Then all object stores and the meta record are empty
 
-  @wip @planned-unit @offline-library @story-4.3.3
+  @unit @offline-library @story-4.3.3
   Scenario: Schema upgrade discards the old copy
     Given a library stored with an older schema version
     When the app opens the store with a newer schema version
