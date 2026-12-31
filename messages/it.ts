@@ -214,6 +214,20 @@ const it: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Sei offline',
   'offline.description': 'Questa pagina ha bisogno di una connessione a internet. Si ricaricherà da sola appena sarai di nuovo online.',
   'offline.retry': 'Riprova',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Non disponibile offline",
+  "offlineMode.badge": "Offline",
+  "offlineMode.banner.offline": "Offline",
+  "offlineMode.banner.offlineSaved": "Offline · libreria salvata {time}",
+  "offlineMode.banner.serverUnreachable": "Nessuna connessione al server, vedi i tuoi canti salvati",
+  "offlineMode.media.recordings": "Registrazioni",
+  "offlineMode.signOut.title": "Uscire mentre sei offline?",
+  "offlineMode.signOut.body": "I tuoi canti salvati vengono rimossi da questo dispositivo. Potrai accedere di nuovo solo con una connessione.",
+  "offlineMode.signOut.confirm": "Esci e rimuovi i canti salvati",
+  "offlineMode.signOut.working": "Uscita in corso…",
+  "offlineMode.signOut.failed": "Impossibile uscire su questo dispositivo. Riprova.",
+  "offlineMode.signOut.wipeFailed": "Sei uscito, ma non è stato possibile rimuovere i canti salvati da questo dispositivo. Cancella i dati di questo sito nelle impostazioni del browser.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Impossibile caricare questa pagina al momento',
   'unavailable.description': 'Il server ha rifiutato la richiesta o non ha potuto rispondere. Aspetta un momento e riprova.',

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { regenerateUserOtp } from '@/lib/actions/adminUsers';
 import type { RegenerateOtpResult } from '@/lib/admin/inviteTypes';
 import type { UserStatus } from '@/lib/admin/types';
@@ -33,6 +34,7 @@ interface Props {
  */
 export default function AdminUserOtpControl({ userId, displayName, email, status, isSelf }: Props) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -55,7 +57,7 @@ export default function AdminUserOtpControl({ userId, displayName, email, status
   };
 
   const confirm = async () => {
-    if (pending) return;
+    if (offlineReadOnly || pending) return;
     setPending(true);
     setError(null);
     try {
@@ -109,6 +111,8 @@ export default function AdminUserOtpControl({ userId, displayName, email, status
             type="button"
             variant="outline"
             onClick={() => setDialogOpen(true)}
+            disabled={offlineReadOnly}
+            title={offlineHint}
             data-testid="admin-otp-trigger"
           >
             <KeyRound aria-hidden="true" />
@@ -177,7 +181,7 @@ export default function AdminUserOtpControl({ userId, displayName, email, status
                   <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} disabled={pending}>
                     {t('admin.invite.cancel')}
                   </Button>
-                  <Button type="button" onClick={confirm} disabled={pending} data-testid="admin-otp-confirm">
+                  <Button type="button" onClick={confirm} disabled={pending || offlineReadOnly} title={offlineHint} data-testid="admin-otp-confirm">
                     {pending ? t('admin.invite.working') : t('admin.otp.confirmAction')}
                   </Button>
                 </DialogFooter>

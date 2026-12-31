@@ -7,6 +7,7 @@ import { MetaLine } from '@/components/ui/meta-line';
 import { songRowMeta } from '@/lib/songs/songMeta';
 import { cn } from '@/lib/utils';
 import { useToggleFavorite } from '@/hooks/useToggleFavorite';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import GuestGateSheet from '@/components/common/GuestGateSheet';
 import { PlaylistPicker } from '@/components/playlists/PlaylistPicker';
 import { useLocale } from '@/context/LocaleContext';
@@ -48,6 +49,7 @@ export default function SongCard({
 }: SongCardProps) {
     const { t } = useLocale();
     const { isFav, handleToggle, signInGate } = useToggleFavorite(id, isFavorite);
+    const { readOnly, hint } = useOfflineReadOnly();
     const matchHintId = useId();
 
     return (
@@ -107,10 +109,12 @@ export default function SongCard({
                 <button
                     type="button"
                     onClick={handleToggle}
+                    disabled={readOnly}
+                    title={hint}
                     aria-pressed={isFav}
                     aria-label={isFav ? t('songCard.removeFavorite') : t('songCard.addFavorite')}
                     className={cn(
-                        'inline-flex size-tap items-center justify-center rounded-pill transition-colors',
+                        'inline-flex size-tap items-center justify-center rounded-pill transition-colors disabled:opacity-50',
                         isFav ? 'text-accent' : 'text-fg-subtle hover:text-fg'
                     )}
                 >

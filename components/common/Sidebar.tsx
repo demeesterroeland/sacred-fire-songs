@@ -7,6 +7,7 @@ import { NAV_SECTIONS } from '@/lib/navigation';
 import { useLocale } from '@/context/LocaleContext';
 import { ShieldCheck, GitMerge } from 'lucide-react';
 import { AppLink as Link } from '@/components/ui/app-link';
+import { WriteLink } from '@/components/offline/WriteLink';
 import { LanguageSwitcher } from '@/components/common/navigation/LanguageSwitcher';
 import { useOpenSuggestionCount } from '@/hooks/useOpenSuggestionCount';
 import { isSuggestionReviewer } from '@/lib/songs/linkSuggestion';
@@ -67,15 +68,18 @@ export default function Sidebar() {
                                     const Icon = item.icon;
                                     const itemLabel = item.labelKey ? t(item.labelKey) : item.label;
 
+                                    // The create entries lead to save screens: greyed out while offline (#363).
+                                    const ItemLink = section.write ? WriteLink : Link;
+
                                     return (
-                                        <Link
+                                        <ItemLink
                                             key={item.href}
                                             href={item.href}
                                             className={sidebarLinkClass(active)}
                                         >
                                             <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-accent' : ''}`} />
                                             <span>{itemLabel}</span>
-                                        </Link>
+                                        </ItemLink>
                                     );
                                 })}
                             </div>

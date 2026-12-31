@@ -1483,7 +1483,7 @@ Scenario: Home and library offline
   Then I see my favourites, drafts, recently viewed and playlists from the local copy
 ```
 
-**Story 4.3.7:** As a Musician, I want to see clearly that I am offline and which actions are unavailable so that nothing seems broken.
+**Story 4.3.7: [Implemented]** (#363, on `feat/offline-library`, not released) As a Musician, I want to see clearly that I am offline and which actions are unavailable so that nothing seems broken.
 
 ```gherkin
 Scenario: Offline indicator
@@ -1496,19 +1496,41 @@ Scenario Outline: Save actions are disabled, not hidden
   Given I am offline
   Then <action> is shown greyed out with the hint "Not available offline" and does nothing
   Examples:
-    | action                                       |
-    | create, edit or delete a song                |
-    | create, rename, delete or reorder a playlist |
-    | add or remove a song to a playlist           |
-    | favourite (heart)                            |
-    | record or delete a recording                 |
-    | every setting in account settings            |
+    | action                                                                |
+    | create, edit, delete or publish a song                                |
+    | link a song as a version of another song                              |
+    | create, rename, delete or reorder a playlist, change its visibility   |
+    | add or remove a song to a playlist                                    |
+    | favourite (heart)                                                     |
+    | record, upload, rename, share, publish, attribute or delete a take    |
+    | change profile, password or e-mail notifications; sign out everywhere |
+    | export a playlist as PDF                                              |
+
+Scenario: Settings that work offline stay usable
+  Given I am offline
+  Then theme, language, keep-awake and auto-hide navigation still work (they are stored on the device)
+
+Scenario: Signing out while offline asks first
+  Given I am offline and my library is stored
+  When I choose to sign out
+  Then a warning says that my saved songs are removed from this device and that I can only sign in again with a connection
+  When I cancel
+  Then I stay signed in and my library is kept
+  When I choose to sign out again and confirm
+  Then I am signed out and the library is wiped at once
 
 Scenario: Media offline notice
   Given I am offline
   When a song has YouTube, Spotify or SoundCloud links or recordings
   Then each media block shows "Not available offline" instead of an embed or spinner
+
+Scenario: Background writes are skipped offline
+  Given I am offline
+  When I open a song
+  Then no view is recorded and no "last seen" update is attempted
 ```
+
+*Implementation: `context/OfflineModeContext.tsx`, `hooks/useOfflineReadOnly.ts`, `components/offline/*`, the list of write entry points `lib/offline/writeEntryPoints.ts`, `lib/offline/offlineSignOut.ts`; tests in `testing/unit/tests/**/*Offline*.test.tsx`, `testing/contracts/vitest/offline/readOnlyEntryPoints.test.ts` and `testing/bdd/steps/offline/read-only.steps.ts`. The offline shell (Story 4.3.5) sets the state to `server-unreachable` with `OfflineModeProvider forced`.*
 
 **Story 4.3.8:** As the Maintainer, I want end-to-end proof, aligned docs and a preview build of the offline library so that I can test the offline library before shipping.
 

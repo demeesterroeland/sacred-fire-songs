@@ -7,6 +7,7 @@ import DeleteOwnAccount from "@/components/account/settings/DeleteOwnAccount";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PASSWORD_SET_FLAG } from "@/lib/auth/invitePassword";
@@ -19,12 +20,14 @@ interface SecuritySettingsProps {
 
 export default function SecuritySettings({ user, deletionEnabled = false }: SecuritySettingsProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const supabase = createClient();
 
   const handleUpdatePassword = async () => {
+    if (offlineReadOnly) return;
     if (newPassword !== confirmPassword) {
       toast.error(t("settings.security.mismatch"));
       return;
@@ -47,6 +50,7 @@ export default function SecuritySettings({ user, deletionEnabled = false }: Secu
   };
 
   const handleLogoutAll = async () => {
+    if (offlineReadOnly) return;
     try {
       const { error } = await supabase.auth.signOut({ scope: 'global' });
       if (error) throw error;
@@ -116,7 +120,8 @@ export default function SecuritySettings({ user, deletionEnabled = false }: Secu
         <Button
           type="button"
           onClick={handleUpdatePassword}
-          disabled={isUpdating || !newPassword}
+          disabled={isUpdating || !newPassword || offlineReadOnly}
+          title={offlineHint}
           className="w-full sm:w-auto"
         >
           {isUpdating && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
@@ -131,6 +136,8 @@ export default function SecuritySettings({ user, deletionEnabled = false }: Secu
           type="button"
           variant="outline"
           onClick={handleLogoutAll}
+          disabled={offlineReadOnly}
+          title={offlineHint}
           className="w-full md:w-auto text-danger border-line hover:bg-surface-2 hover:text-danger"
         >
           <LogOut className="w-5 h-5" aria-hidden="true" />

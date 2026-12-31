@@ -45,6 +45,8 @@ import QueryProvider from "@/components/providers/QueryProvider";
 import { SidebarProvider } from "@/context/SidebarContext";
 import { UserPreferencesProvider } from "@/context/UserPreferencesContext";
 import { LocaleProvider } from "@/context/LocaleContext";
+import { OfflineModeProvider } from "@/context/OfflineModeContext";
+import OfflineBanner from "@/components/offline/OfflineBanner";
 import { getServerLocale } from "@/lib/i18n/server";
 import { AudioProvider } from "@/components/song/AudioProvider";
 import EnvironmentBanner from "@/components/common/EnvironmentBanner";
@@ -134,6 +136,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ServiceWorkerRegistrar buildId={buildId} />
         <EnvironmentBanner />
         <LocaleProvider serverLocale={locale} followServer={!offlineShell}>
+        <OfflineModeProvider>
         <SongCountProvider count={publicSongCount}>
         <UserPreferencesProvider>
           <SidebarProvider>
@@ -155,6 +158,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <SidebarOverlay />
 
                     <main className="relative min-w-0 overflow-y-visible lg:overflow-y-auto lg:[overflow-anchor:none] pb-16 lg:pb-0 col-start-2">
+                      <OfflineBanner />
                       <SuggestionsSlot />
                       {children}
                     </main>
@@ -175,6 +179,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <ThemedToaster />
         </UserPreferencesProvider>
         </SongCountProvider>
+        </OfflineModeProvider>
         </LocaleProvider>
       </body>
     </html>

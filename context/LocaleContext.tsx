@@ -43,7 +43,7 @@ interface LocaleContextType {
 const MAX_REFRESH_RETRIES = 3;
 const REFRESH_RETRY_MS = 1500;
 
-const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
+export const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
 export function LocaleProvider({
   children,

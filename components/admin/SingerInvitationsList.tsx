@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AppLink as Link } from '@/components/ui/app-link';
 
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { LOCALE_DATE_TAGS } from '@/lib/i18n';
 import { revealSingerInvitation } from '@/lib/actions/singerInvitations';
 import {
@@ -28,6 +29,7 @@ const buttonClass =
 
 function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
   const { t, locale } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [pending, setPending] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [failure, setFailure] = useState<'gone' | 'error' | null>(null);
@@ -41,6 +43,7 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
   }, [email]);
 
   const reveal = async () => {
+    if (offlineReadOnly) return;
     setPending(true);
     setFailure(null);
     try {
@@ -88,7 +91,8 @@ function InvitationRow({ invitation }: { invitation: SingerInvitation }) {
         <button
           type="button"
           onClick={reveal}
-          disabled={pending}
+          disabled={pending || offlineReadOnly}
+          title={offlineHint}
           aria-label={`${t('admin.singerInvitations.show')}: ${invitation.masked_email}`}
           aria-describedby={invitation.inviter_id ? `${id}-song ${id}-inviter` : `${id}-song`}
           className={buttonClass}

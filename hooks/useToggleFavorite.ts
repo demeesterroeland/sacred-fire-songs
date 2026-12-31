@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { toggleFavorite } from '@/app/actions/toggleFavorite';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 
 /**
  * Handles heart-button state for a single song.
@@ -19,6 +20,7 @@ export function useToggleFavorite(id: string, initialIsFavorite: boolean = false
     const [signInGateOpen, setSignInGateOpen] = useState(false);
     const queryClient = useQueryClient();
     const { t } = useLocale();
+    const { readOnly } = useOfflineReadOnly();
 
     // Sync when the parent re-derives the value (e.g. after a React Query refetch)
     useEffect(() => {
@@ -28,6 +30,8 @@ export function useToggleFavorite(id: string, initialIsFavorite: boolean = false
     const handleToggle = async (e?: React.MouseEvent) => {
         e?.preventDefault();
         e?.stopPropagation();
+        // Offline the heart only reads: no flip, no server call (Story 4.3.7, #363).
+        if (readOnly) return;
 
         const optimistic = !isFav;
         setIsFav(optimistic);

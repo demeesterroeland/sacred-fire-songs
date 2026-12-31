@@ -6,6 +6,8 @@ import { AppLink as Link } from '@/components/ui/app-link';
 import Image from 'next/image';
 import { useUserPreferences, type ThemePreference } from '@/context/UserPreferencesContext';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineMode } from '@/context/OfflineModeContext';
+import OfflineSignOutDialog from '@/components/offline/OfflineSignOutDialog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { SignInLink } from '@/components/auth/SignInLink';
 import { MY_DRAFTS_HREF } from '@/lib/songs/draftsLink';
@@ -116,9 +118,12 @@ const MENU_ITEM =
 const AVATAR = 'rounded-full bg-chip-active text-on-chip-active flex items-center justify-center overflow-hidden shrink-0 relative';
 
 export const UserProfile = ({ onLogout, layout = 'header', showText = true, initialUser }: UserProfileProps) => {
-  const { user, loading, logout } = useAuth(initialUser);
+  const { user, loading, logout, logoutThisDevice } = useAuth(initialUser);
   const { t } = useLocale();
+  const { readOnly: offline } = useOfflineMode();
   const [isOpen, setIsOpen] = useState(false);
+  // Signing out while offline asks first (Story 4.3.7, #363).
+  const [confirmingOfflineSignOut, setConfirmingOfflineSignOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -137,12 +142,26 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Outside the account menu: that disappears as soon as the session is gone, and the library still has to be wiped.
+  const withSignOutDialog = (content: React.ReactNode) => (
+    <>
+      {content}
+      <OfflineSignOutDialog
+        open={confirmingOfflineSignOut}
+        onOpenChange={setConfirmingOfflineSignOut}
+        signOut={logoutThisDevice}
+        // No router.refresh() here: it asks the server, which is not reachable.
+        onSignedOut={() => onLogout?.()}
+      />
+    </>
+  );
+
   if (loading) {
-    return <div className="w-9 h-9 rounded-full bg-surface-2 animate-pulse" />;
+    return withSignOutDialog(<div className="w-9 h-9 rounded-full bg-surface-2 animate-pulse" />);
   }
 
   if (!user) {
-    return (
+    return withSignOutDialog(
       // useSearchParams needs a Suspense boundary; until it resolves the link keeps the path only.
       <Suspense fallback={<SignInLink href={signInHref(pathname)}>{t('auth.login.submit')}</SignInLink>}>
         <HeaderSignInLink pathname={pathname} label={t('auth.login.submit')} />
@@ -155,7 +174,7 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
   // Translated role; a guest has no account menu, so it never shows a role.
   const userRole = user.role === 'guest' ? '' : t(`admin.role.${user.role}`);
 
-  return (
+  return withSignOutDialog(
     <div className="relative" ref={menuRef}>
       {/* Trigger */}
       <button
@@ -274,6 +293,10 @@ export const UserProfile = ({ onLogout, layout = 'header', showText = true, init
             <button
               onClick={async () => {
                 setIsOpen(false);
+                if (offline) {
+                  setConfirmingOfflineSignOut(true);
+                  return;
+                }
                 await logout();
                 onLogout?.();
                 router.refresh();

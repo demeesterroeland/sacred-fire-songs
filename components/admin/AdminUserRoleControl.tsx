@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { ASSIGNABLE_ROLES, type UserRole } from '@/lib/admin/types';
 
 interface AdminUserRoleControlProps {
@@ -31,6 +32,7 @@ interface AdminUserRoleControlProps {
  */
 export default function AdminUserRoleControl({ userId, userName, role, isSelf }: AdminUserRoleControlProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const selectId = useId();
   const [selected, setSelected] = useState<UserRole>(role);
   const [confirming, setConfirming] = useState(false);
@@ -49,6 +51,7 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
 
   const confirm = () => {
     setConfirming(false);
+    if (offlineReadOnly) return;
     startTransition(async () => {
       try {
         const outcome = await changeUserRoleAction(userId, selected);
@@ -95,7 +98,8 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
         {!isSelf && (
           <Button
             type="button"
-            disabled={!changed || pending}
+            disabled={!changed || pending || offlineReadOnly}
+            title={offlineHint}
             onClick={() => setConfirming(true)}
           >
             {t('admin.role.change.apply')}
@@ -122,7 +126,7 @@ export default function AdminUserRoleControl({ userId, userName, role, isSelf }:
             <Button type="button" variant="outline" onClick={cancel}>
               {t('common.cancel')}
             </Button>
-            <Button type="button" onClick={confirm}>
+            <Button type="button" onClick={confirm} disabled={offlineReadOnly} title={offlineHint}>
               {t('admin.role.change.confirmAction')}
             </Button>
           </DialogFooter>

@@ -214,6 +214,20 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Vous êtes hors ligne',
   'offline.description': "Cette page a besoin d'une connexion internet. Elle se rechargera d'elle-même dès que vous serez de nouveau en ligne.",
   'offline.retry': 'Réessayer',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Indisponible hors ligne",
+  "offlineMode.badge": "Hors ligne",
+  "offlineMode.banner.offline": "Hors ligne",
+  "offlineMode.banner.offlineSaved": "Hors ligne · bibliothèque enregistrée {time}",
+  "offlineMode.banner.serverUnreachable": "Pas de connexion au serveur, vous voyez vos chants enregistrés",
+  "offlineMode.media.recordings": "Enregistrements",
+  "offlineMode.signOut.title": "Se déconnecter hors ligne ?",
+  "offlineMode.signOut.body": "Vos chants enregistrés seront supprimés de cet appareil. Vous ne pourrez vous reconnecter qu'avec une connexion.",
+  "offlineMode.signOut.confirm": "Se déconnecter et supprimer les chants enregistrés",
+  "offlineMode.signOut.working": "Déconnexion…",
+  "offlineMode.signOut.failed": "Impossible de se déconnecter sur cet appareil. Réessayez.",
+  "offlineMode.signOut.wipeFailed": "Vous êtes déconnecté, mais vos chants enregistrés n'ont pas pu être supprimés de cet appareil. Effacez les données de ce site dans les réglages du navigateur.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': 'Impossible de charger cette page pour le moment',
   'unavailable.description': "Le serveur a refusé la demande ou n'a pas pu répondre. Patientez un instant, puis réessayez.",

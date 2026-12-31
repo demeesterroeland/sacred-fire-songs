@@ -5,6 +5,7 @@ import { Mic, Square, Play, Pause, Trash2, CloudUpload, Upload, FileAudio } from
 import { toast } from "sonner";
 import { uploadRehearsalRecording, type UserRecording } from "@/lib/actions/rehearsal";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { Button } from "@/components/ui/button";
 import RecorderMeter from "@/components/song/RecorderMeter";
 import { createAudioContext } from "@/lib/recorder/useInputLevel";
@@ -42,6 +43,7 @@ function readCountInPreference(): boolean {
 
 export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirtyChange }: AudioRecorderProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [activeTab, setActiveTab] = useState<"record" | "upload">("record");
   const [recordingState, setRecordingState] = useState<"idle" | "recording" | "paused" | "stopped">("idle");
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -183,7 +185,7 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
 
   // Start recording
   const startRecording = async () => {
-    if (startingRef.current) return;
+    if (offlineReadOnly || startingRef.current) return;
     startingRef.current = true;
     setErrorMsg(null);
     audioChunksRef.current = [];
@@ -297,7 +299,7 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
   // Handle local file selection
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (offlineReadOnly || !file) return;
 
     setErrorMsg(null);
 
@@ -328,7 +330,7 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
 
   // Upload/Save recording or file
   const saveRecording = async () => {
-    if (!audioBlobRef.current) return;
+    if (offlineReadOnly || !audioBlobRef.current) return;
     setIsUploading(true);
     setErrorMsg(null);
 
@@ -505,8 +507,10 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
           />
           <button
             type="button"
-            className="group flex min-h-tap w-full cursor-pointer flex-col items-center justify-center rounded-panel border-2 border-dashed border-line-strong px-4 py-4 text-center transition-colors hover:bg-surface-2"
+            className="group flex min-h-tap w-full cursor-pointer flex-col items-center justify-center rounded-panel border-2 border-dashed border-line-strong px-4 py-4 text-center transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => fileInputRef.current?.click()}
+            disabled={offlineReadOnly}
+            title={offlineHint}
           >
             <span className="mb-2 rounded-pill bg-accent-soft p-3 text-accent">
               <FileAudio className="size-6" aria-hidden />
@@ -556,7 +560,8 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
               variant="primary"
               size="lg"
               onClick={saveRecording}
-              disabled={isUploading || !recordingName.trim()}
+              disabled={isUploading || !recordingName.trim() || offlineReadOnly}
+              title={offlineHint}
               className="min-h-tap w-full"
             >
               {isUploading ? (
@@ -598,9 +603,9 @@ export default function AudioRecorder({ songVersionId, onRecordingSaved, onDirty
           {recordingState === "idle" && (
             <button
               onClick={countdown !== null ? undefined : startRecording}
-              disabled={countdown !== null}
-              className={`relative flex size-16 items-center justify-center rounded-pill bg-accent text-on-accent shadow-sheet transition-colors ${countdown !== null ? "cursor-default" : "hover:bg-accent/90 motion-safe:active:scale-95"}`}
-              title={t('recorder.btn.start')}
+              disabled={countdown !== null || offlineReadOnly}
+              className={`relative flex size-16 items-center justify-center rounded-pill bg-accent text-on-accent shadow-sheet transition-colors ${countdown !== null ? "cursor-default" : "hover:bg-accent/90 motion-safe:active:scale-95"} disabled:opacity-50 disabled:cursor-not-allowed`}
+              title={offlineHint ?? t('recorder.btn.start')}
               aria-label={t('recorder.btn.start')}
             >
               {countdown !== null ? (

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { requestAccountDeletionAction } from '@/app/actions/accountDeletion';
 import { accountDeletionErrorKey } from '@/lib/admin/accountDeletion';
 
@@ -36,6 +37,7 @@ const normalize = (email: string) => email.trim().toLowerCase();
  */
 export default function DeleteAccountDialog({ userId, email, label, title, intro, details, onRequested, testId }: Props) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export default function DeleteAccountDialog({ userId, email, label, title, intro
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (pending || !matches) return;
+    if (offlineReadOnly || pending || !matches) return;
     setPending(true);
     setError(null);
     try {
@@ -77,6 +79,8 @@ export default function DeleteAccountDialog({ userId, email, label, title, intro
         type="button"
         variant="outline"
         onClick={openDialog}
+        disabled={offlineReadOnly}
+        title={offlineHint}
         className="text-danger hover:text-danger"
         data-testid={testId}
       >
@@ -131,7 +135,7 @@ export default function DeleteAccountDialog({ userId, email, label, title, intro
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" variant="destructive" disabled={pending || !matches} data-testid="delete-account-confirm">
+              <Button type="submit" variant="destructive" disabled={pending || !matches || offlineReadOnly} title={offlineHint} data-testid="delete-account-confirm">
                 {t('deletion.confirm')}
               </Button>
             </DialogFooter>

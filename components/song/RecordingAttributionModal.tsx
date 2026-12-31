@@ -18,6 +18,7 @@ import {
 } from "@/lib/actions/rehearsal";
 import { updateSingerAttribution } from "@/lib/actions/singerAttribution";
 import { useLocale } from "@/context/LocaleContext";
+import { useOfflineReadOnly } from "@/hooks/useOfflineReadOnly";
 import { toast } from "sonner";
 import { Mic, Search, Music, Loader2, UserX } from "lucide-react";
 import { actionErrorMessage } from '@/lib/errors/actionError';
@@ -44,6 +45,7 @@ export default function RecordingAttributionModal({
   songIsPublic = true,
 }: RecordingAttributionModalProps) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const emailHintId = useId();
   const canListenId = useId();
   const canListenHintId = useId();
@@ -174,6 +176,7 @@ export default function RecordingAttributionModal({
   };
 
   const handleSave = async () => {
+    if (offlineReadOnly) return;
     const startedFor = recording.id;
     setIsSubmitting(true);
     try {
@@ -225,6 +228,7 @@ export default function RecordingAttributionModal({
   };
 
   const handleRemove = async () => {
+    if (offlineReadOnly) return;
     const startedFor = recording.id;
     setIsSubmitting(true);
     try {
@@ -425,7 +429,8 @@ export default function RecordingAttributionModal({
               variant="ghost"
               size="sm"
               onClick={handleRemove}
-              disabled={isSubmitting}
+              disabled={isSubmitting || offlineReadOnly}
+              title={offlineHint}
               className="text-danger"
             >
               {t("recording.attribution.removeButton")}
@@ -443,8 +448,10 @@ export default function RecordingAttributionModal({
               variant="primary"
               size="sm"
               onClick={handleSave}
+              title={offlineHint}
               disabled={
                 isSubmitting ||
+                offlineReadOnly ||
                 (!isUnregistered && !selectedUser) ||
                 (isUnregistered && !customName.trim())
               }

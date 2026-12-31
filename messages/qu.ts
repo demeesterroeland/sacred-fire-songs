@@ -219,6 +219,20 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'offline.title': 'Mana internetniyuqmi kanki',
   'offline.description': "Kay p'anqaqa internetta munan. Internet kutimuqtinqa kikillanmanta musuqmanta kicharikunqa.",
   'offline.retry': 'Musuqmanta ruway',
+
+  // ─── Offline mode: read-only, indicators, media notice, sign-out warning (Story 4.3.7, #363) ───
+  "offlineMode.notAvailable": "Mana internetniyuq mana atikunchu",
+  "offlineMode.badge": "Mana internet",
+  "offlineMode.banner.offline": "Mana internet",
+  "offlineMode.banner.offlineSaved": "Mana internet · liwruwasi waqaychasqa {time}",
+  "offlineMode.banner.serverUnreachable": "Servidorwan mana tinkisqachu, waqaychasqa takiykikunatam rikunki",
+  "offlineMode.media.recordings": "Grabaciones",
+  "offlineMode.signOut.title": "Mana internetniyuq lluqsiyta munankichu?",
+  "offlineMode.signOut.body": "Waqaychasqa takiykikunaqa kay ruwanamanta anchichisqa kanqa. Internetwan kaspallam musuqmanta yaykuyta atiwaq.",
+  "offlineMode.signOut.confirm": "Lluqsiy, waqaychasqa takikunatapas anchichiy",
+  "offlineMode.signOut.working": "Lluqsichkani…",
+  "offlineMode.signOut.failed": "Kay ruwanapi mana lluqsiyta atirqanchu. Musuqmanta ruway.",
+  "offlineMode.signOut.wipeFailed": "Lluqsirqankim, ichaqa waqaychasqa takiykikunata kay ruwanamanta mana anchichiyta atirqanchu. Browser ruwayninkunapi kay p'anqaq willayninta chinkachiy.",
   // The same page when the server refuses or cannot answer (#950)
   'unavailable.title': "Kay p'anqaqa kunan mana kicharikunchu",
   'unavailable.description': 'Servidorqa mañakusqaykita mana chaskinchu icha mana kutichiyta atinchu. Asllata suyaspa musuqmanta ruway.',

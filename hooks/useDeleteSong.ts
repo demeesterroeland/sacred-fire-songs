@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { createClient } from '@/lib/supabase/client';
 import { SONG_KEYS } from '@/lib/songs/queryKeys';
 import { notifySongCatalogChanged } from '@/lib/songs/notifyCatalogChanged';
@@ -19,8 +20,10 @@ export function useDeleteSong() {
     const queryClient = useQueryClient();
     const router = useRouter();
     const { t } = useLocale();
+    const { readOnly } = useOfflineReadOnly();
 
     const deleteSong = async (id: string, options?: { redirectTo?: string }): Promise<boolean> => {
+        if (readOnly) return false; // offline: nothing is deleted (#363)
         setIsDeleting(true);
         const supabase = createClient();
         const { error } = await supabase.from('compositions').delete().eq('id', id);

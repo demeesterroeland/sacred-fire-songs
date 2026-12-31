@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/context/LocaleContext';
+import { useOfflineReadOnly } from '@/hooks/useOfflineReadOnly';
 import { resendInvitation } from '@/lib/actions/adminUsers';
 import type { ResendInvitationError } from '@/lib/admin/inviteTypes';
 
@@ -28,12 +29,13 @@ type Outcome = { kind: 'sent'; text: string } | { kind: 'error'; text: string } 
  */
 export default function AdminUserInvitationControl({ userId, email, state }: Props) {
   const { t } = useLocale();
+  const { readOnly: offlineReadOnly, hint: offlineHint } = useOfflineReadOnly();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
 
   const send = async () => {
-    if (pending) return;
+    if (offlineReadOnly || pending) return;
     setPending(true);
     setOutcome(null);
     try {
@@ -75,7 +77,7 @@ export default function AdminUserInvitationControl({ userId, email, state }: Pro
       {state === 'resendable' && (
         <>
           <p className="text-body text-fg-muted">{t('admin.invitation.note')}</p>
-          <Button type="button" variant="outline" onClick={send} disabled={pending} data-testid="admin-invitation-resend">
+          <Button type="button" variant="outline" onClick={send} disabled={pending || offlineReadOnly} title={offlineHint} data-testid="admin-invitation-resend">
             <Mail aria-hidden="true" />
             {pending ? t('admin.invitation.working') : t('admin.invitation.action')}
           </Button>
