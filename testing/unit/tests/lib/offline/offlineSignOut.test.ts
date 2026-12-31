@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 // Story 4.3.7 (#363): signing out while offline ends the session on this device without the network, checks that it
 // is really gone, and only then wipes the saved library. Nothing is claimed that did not happen (L2).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { signOutThisDevice, type OfflineSignOutDeps } from '@/lib/offline/offlineSignOut';
+import { signOutThisDevice, signOutThisDeviceInBrowser, type OfflineSignOutDeps, type OfflineSignOutResult } from '@/lib/offline/offlineSignOut';
 
 const AUTH_COOKIE = 'sb-auth-token.0=base64-abc';
 const deps = (over: Partial<OfflineSignOutDeps> = {}) => {
@@ -67,5 +68,19 @@ describe('signOutThisDevice', () => {
     void signOutThisDevice(d).then((value) => (result = value));
     await vi.advanceTimersByTimeAsync(5000);
     expect(result).toEqual({ signedOut: true, libraryWiped: true });
+  });
+
+  // With an expired token the Supabase client first tries to refresh it, for up to 30 seconds without a connection,
+  // and only then removes the session.
+  it('removes the session itself when the client has not done so in time', async () => {
+    vi.useFakeTimers();
+    document.cookie = 'sb-auth-token.0=base64-abc; path=/';
+    document.cookie = 'sb-auth-token.1=def; path=/';
+    document.cookie = 'theme=dark; path=/';
+    let result: OfflineSignOutResult | undefined;
+    void signOutThisDeviceInBrowser(() => new Promise<never>(() => undefined)).then((value) => (result = value));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(document.cookie).toBe('theme=dark');
+    await vi.waitFor(() => expect(result?.signedOut).toBe(true));
   });
 });
