@@ -100,8 +100,8 @@ export function PlaylistDetailHeader({
     useEffect(() => { setOptimisticDesc(initialDescription ?? ''); }, [initialDescription]);
 
     const handleDescSave = () => {
+        if (readOnly) return; // offline: the field stays open with what was typed (#363)
         setIsEditingDesc(false);
-        if (readOnly) return;
         const trimmed = draftDesc.trim();
         if (trimmed === optimisticDesc) return;
         setOptimisticDesc(trimmed);
