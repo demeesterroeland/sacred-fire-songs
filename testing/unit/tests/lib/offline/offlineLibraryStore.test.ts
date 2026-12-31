@@ -3,7 +3,7 @@
  * Node; every test starts from an empty browser. Behaviour: testing/bdd/features/offline/offline-library.feature.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
+import { LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION, openLibrary, openStoredLibrary, wipeLibrary } from '@/lib/offline/libraryStore';
 import { mapCompositionToSong } from '@/lib/songs/queries';
 import { countRows, createOldLibrary, installFreshIndexedDb } from '../../../../bdd/support/offlineLibraryHarness';
 import { DRAFT_SONG, FULL_BATCH, RIVER_SONG, USER_A, USER_B } from '../../../../support/offlineLibraryFixture';
@@ -134,5 +134,60 @@ describe('schema versions', () => {
     expect(await library.getSongs()).toEqual([]);
     library.close();
     expect(Object.keys(await storedRows())).not.toContain('oldStore');
+  });
+});
+
+describe('the stored copy, without knowing who is signed in', () => {
+  it('opens for its owner once a sync has finished', async () => {
+    (await storedForA()).close();
+    const library = await openStoredLibrary();
+    expect((await library?.getMeta())?.ownerUserId).toBe(USER_A);
+    expect((await library?.getSongs())?.length).toBe(2);
+  });
+
+  it('is null, and creates nothing, on a device without a database', async () => {
+    expect(await openStoredLibrary()).toBeNull();
+    expect(await indexedDB.databases()).toEqual([]);
+  });
+
+  it('is null before the first sync has finished and after a wipe', async () => {
+    const library = await openLibrary(USER_A);
+    await library.writeBatch({ songs: [RIVER_SONG] });
+    expect(await openStoredLibrary()).toBeNull();
+    await library.writeBatch({ syncedAt: '2026-12-30T12:00:00Z' });
+    await wipeLibrary();
+    expect(await openStoredLibrary()).toBeNull();
+  });
+
+  it('is null for a copy of another schema version', async () => {
+    await createOldLibrary(LIBRARY_DB_NAME, LIBRARY_SCHEMA_VERSION - 1, USER_A);
+    expect(await openStoredLibrary()).toBeNull();
+  });
+});
+
+describe('meta record and size', () => {
+  it('keeps the name, role, number of songs and approximate size of the last finished sync', async () => {
+    const library = await openLibrary(USER_A);
+    await library.writeBatch({ songs: [RIVER_SONG], displayName: 'Musician A', role: 'member' });
+    expect(await library.getMeta()).toMatchObject({ displayName: 'Musician A', role: 'member', songCount: 1, syncedAt: null });
+    await library.writeBatch({ songs: [DRAFT_SONG], syncedAt: '2026-12-30T12:00:00Z' });
+    const meta = await library.getMeta();
+    expect(meta).toMatchObject({ displayName: 'Musician A', songCount: 2, syncedAt: '2026-12-30T12:00:00Z' });
+    expect(meta.bytesApprox).toBe(await library.estimateUsage());
+  });
+
+  it('estimates the size from the stored rows, in bytes', async () => {
+    const library = await openLibrary(USER_A);
+    expect(await library.estimateUsage()).toBe(0);
+    const accents = { id: 'cat', name: 'Canción', slug: 'x', parent_id: null };
+    await library.writeBatch({ categories: [accents] });
+    expect(await library.estimateUsage()).toBe(new TextEncoder().encode(JSON.stringify(accents)).length);
+  });
+
+  it('stores nothing of a batch that fails', async () => {
+    const library = await storedForA();
+    const broken = { ...DRAFT_SONG, id: undefined as unknown as string };
+    await expect(library.writeBatch({ songs: [{ ...RIVER_SONG, title: 'Changed' }, broken] })).rejects.toThrow();
+    expect((await library.getSong('song-river'))?.title).toBe('River Song');
   });
 });

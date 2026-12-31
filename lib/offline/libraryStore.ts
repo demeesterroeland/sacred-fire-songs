@@ -135,6 +135,8 @@ export interface OfflineLibrary {
   getRecentlyViewedIds(): Promise<string[]>;
   getSongbooks(): Promise<StoredSongbook[]>;
   getCategories(): Promise<StoredCategory[]>;
+  /** The size of the stored rows (without `meta`) as JSON, in bytes: an estimate, the browser stores them its own way. */
+  estimateUsage(): Promise<number>;
   close(): void;
 }
 
@@ -374,6 +376,8 @@ function libraryOf(db: IDBDatabase, userId: string, needsFullSync: boolean): Off
 
     getCategories: () => asOwner(['categories'], 'readonly', (tx) => allOf<StoredCategory>(tx, 'categories')),
 
+    estimateUsage: async () => 0,
+
     close: () => db.close(),
   };
 }
@@ -393,6 +397,14 @@ export async function openLibrary(userId: string): Promise<OfflineLibrary> {
     return fresh;
   });
   return libraryOf(db, userId, meta.syncedAt === null);
+}
+
+/**
+ * The complete copy on this device, opened for the user it belongs to; null without one. For the offline shell, which
+ * cannot ask the server who is signed in. Never creates, wipes or upgrades anything.
+ */
+export async function openStoredLibrary(): Promise<OfflineLibrary | null> {
+  return null;
 }
 
 /** Empties the library on this device, whoever owns it: sign-out, Offline Mode off, another user. */
