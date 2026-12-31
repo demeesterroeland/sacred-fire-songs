@@ -1314,7 +1314,7 @@ Scenario: Service worker harness covers the new routing
   Then steps can assert which response a navigation or asset request gets
 ```
 
-**Story 4.3.3:** As a Musician, I want my library stored on my device, tied to my account, so that it is available offline and never shown to someone else.
+**Story 4.3.3: [Implemented]** (#359, on `feat/offline-library`, not released) As a Musician, I want my library stored on my device, tied to my account, so that it is available offline and never shown to someone else.
 
 ```gherkin
 Scenario: Library copy is scoped to one user
@@ -1325,18 +1325,28 @@ Scenario: Library copy is scoped to one user
 Scenario: Reading the library
   Given a stored library with songs, categories, playlists with items, favourite ids and recently viewed ids
   When the offline UI asks for songs, a song by id, playlists or a playlist by id
-  Then it gets the same Song shape the online app uses (mapCompositionToSong), all versions included
+  Then it gets the list-card shape (as produced by mapCompositionToSong) for lists
+  And the detail shape the song page reads (SONG_SELECT: versions, sources, translations) for a song by id
   And a playlist returns its items in order_index order with transposition overrides
 
-Scenario: Wipe
+Scenario: Provenance and translations are stored with the song
+  Given a stored song with versions from different songbooks and a translation
+  When the offline UI asks for the song by id
+  Then each version carries its songbook, page, compiler, key, capo and beats
+  And the translations of the song are available for the language switch
+
+Scenario: Wiping the library store
+  Given a stored library with songs, categories, playlists with items, favourite ids and recently viewed ids
   When the library is wiped
   Then all object stores and the meta record are empty
 
-Scenario: Schema upgrade
+Scenario: Schema upgrade discards the old copy
   Given a library stored with an older schema version
   When the app opens the store with a newer schema version
   Then the old copy is discarded and a full sync is requested
 ```
+
+*Implementation: `lib/offline/libraryStore.ts`; tests in `testing/unit/tests/lib/offline/offlineLibraryStore.test.ts` and `testing/bdd/steps/offline/library-store.steps.ts`.*
 
 **Story 4.3.4:** As a Musician, I want my offline library kept up to date automatically while I am online, and a switch to turn it off, so that I can rely on it in the forest or free up storage.
 
