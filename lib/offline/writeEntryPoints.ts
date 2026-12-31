@@ -33,4 +33,12 @@ export const WRITE_ENTRY_POINTS: readonly WriteEntryPoint[] = [
   { file: 'components/playlists/CreatePlaylistInput.tsx', writes: 'create a playlist (inline on the list)' },
   { file: 'components/playlists/PlaylistPicker.tsx', writes: 'add or remove a song to a playlist, create one inline' },
   { file: 'components/playlists/AddSongsSheet.tsx', writes: 'add songs to a playlist' },
+  { file: 'components/song/SongForm.tsx', writes: 'create and edit a song (save as draft, publish)' },
+  { file: 'components/song/SongMenuSheet.tsx', writes: 'song menu: edit, delete, publish, link or suggest as a version' },
+  { file: 'components/song/LinkSongSheet.tsx', writes: 'link a song as a version of another song' },
+  { file: 'components/song/SuggestSongSheet.tsx', writes: 'suggest a song as a version of another song' },
+  { file: 'components/suggestions/ReviewSuggestionSheet.tsx', writes: 'accept or decline a link suggestion' },
+  { file: 'components/suggestions/SuggestionsView.tsx', writes: 'review, withdraw or reopen a link suggestion' },
+  { file: 'hooks/useDeleteSong.ts', writes: 'delete a song: the one hook behind every delete button' },
+  { file: 'app/songs/[id]/page.tsx', writes: 'song page: delete and edit buttons, publish, heart, add to playlist' },
 ];
