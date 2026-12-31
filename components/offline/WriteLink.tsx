@@ -13,7 +13,7 @@ export function WriteLink({ href, onClick, className, children, ...rest }: Compo
   const { readOnly, hint } = useOfflineReadOnly();
   if (readOnly) {
     return (
-      <span aria-disabled="true" title={hint} className={cn(className, 'cursor-not-allowed opacity-50')}>
+      <span role="link" tabIndex={0} aria-disabled="true" title={hint} className={cn(className, 'cursor-not-allowed opacity-50')}>
         {children}
       </span>
     );

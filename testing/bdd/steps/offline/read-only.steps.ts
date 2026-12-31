@@ -205,6 +205,7 @@ When('I choose to sign out again and confirm', async function (this: ReadOnlyWor
       throw new TypeError('Failed to fetch');
     },
     cookies: () => state.cookie,
+    removeSession: () => assert.fail('the Supabase client has removed the session already'),
     wipe: wipeLibrary,
   });
   assert.deepEqual(result, { signedOut: true, libraryWiped: true });

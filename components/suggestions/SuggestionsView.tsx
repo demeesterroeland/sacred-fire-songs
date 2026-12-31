@@ -148,7 +148,7 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                     disabled={readOnly}
                     title={hint}
                     aria-label={t('suggest.row.review', { source: row.source_title, target: row.target_title })}
-                    className="flex min-h-tap min-w-0 flex-1 items-start gap-3 text-start"
+                    className="flex min-h-tap min-w-0 flex-1 items-start gap-3 text-start disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="min-w-0 flex-1">{body}</span>
                     <ChevronRight className="mt-1 size-5 shrink-0 text-fg-subtle" aria-hidden />
@@ -165,7 +165,7 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                         disabled={busyId === row.id || readOnly}
                         title={hint}
                         onClick={() => void act(row, () => withdrawSuggestion(row.id), t('suggest.withdrawn'))}
-                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4"
+                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {t('suggest.withdraw')}
                       </button>
@@ -176,7 +176,7 @@ export function SuggestionsView({ rows, user }: SuggestionsViewProps) {
                         disabled={busyId === row.id || readOnly}
                         title={hint}
                         onClick={() => void act(row, () => reopenSuggestion(row.id), t('suggest.reopened'))}
-                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4"
+                        className="inline-flex min-h-tap items-center text-meta text-fg underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {t('suggest.reopen')}
                       </button>

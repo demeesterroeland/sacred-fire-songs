@@ -52,7 +52,7 @@ describe('sidebar create entries', () => {
       expect(entry?.getAttribute('title')).toBe('Not available offline');
       expect(entry?.getAttribute('href')).toBeNull();
     }
-    expect(screen.queryByRole('link', { name: dict['nav.addSong'] })).toBeNull();
+    expect(screen.getByRole('link', { name: dict['nav.addSong'] }).hasAttribute('href')).toBe(false);
     // Reading entries stay links.
     expect(screen.getByRole('link', { name: dict['nav.songs'] }).getAttribute('href')).toBe('/songs');
   });

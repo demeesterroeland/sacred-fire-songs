@@ -94,7 +94,7 @@ export function SongMenuSheet({
               </Link>
             )}
             {actions.edit && readOnly && (
-              <span aria-disabled="true" title={hint} className={cn(actionRow, 'cursor-not-allowed opacity-50 hover:bg-transparent')}>
+              <span role="link" tabIndex={0} aria-disabled="true" title={hint} className={cn(actionRow, 'cursor-not-allowed opacity-50 hover:bg-transparent')}>
                 <span aria-hidden="true" className="shrink-0 [&_svg]:size-5"><Edit2 /></span>
                 <span className="min-w-0 flex-1">{t('song.edit')}</span>
               </span>
