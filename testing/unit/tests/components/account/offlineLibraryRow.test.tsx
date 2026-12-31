@@ -11,12 +11,13 @@ const mocks = vi.hoisted(() => ({
   syncNow: vi.fn(async () => undefined),
   setPreference: vi.fn(),
   offlineLibrary: true,
+  user: null as unknown,
 }));
 vi.mock('@/lib/offline/librarySync', () => ({
   IDLE: { syncing: false, meta: null, failed: false },
   librarySync: { getStatus: () => mocks.status, subscribe: () => () => undefined, syncNow: mocks.syncNow },
 }));
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1', role: 'musician', full_name: 'Mia' } }) }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/context/LocaleContext', () => ({
   useLocale: () => ({ locale: 'en', t: (key: string, params?: Record<string, string | number>) => tWithLocale('en', key as never, params) }),
 }));
@@ -39,6 +40,7 @@ const syncButton = () => screen.queryByRole('button', { name: 'Sync now' }) as H
 
 beforeEach(() => {
   mocks.offlineLibrary = true;
+  mocks.user = { id: 'u1', role: 'musician', full_name: 'Mia' };
 });
 afterEach(() => {
   cleanup();
@@ -58,6 +60,12 @@ describe('Offline Mode in Preferences', () => {
     expect(mocks.syncNow).toHaveBeenCalledExactlyOnceWith({ id: 'u1', displayName: 'Mia', role: 'musician' });
   });
 
+  it('cannot sync before it knows who is signed in', () => {
+    mocks.user = null;
+    mount();
+    expect(syncButton()?.disabled).toBe(true);
+  });
+
   it('says that it is busy and does not start twice', () => {
     mount({ syncing: true });
     expect(screen.getByRole('status').textContent).toContain('Saving your songs on this device');
@@ -68,7 +76,7 @@ describe('Offline Mode in Preferences', () => {
     ['nothing is saved yet', { meta: { ...META, syncedAt: null } }, 'Nothing is saved on this device yet'],
     ['the copy is unknown', { meta: null }, 'Nothing is saved on this device yet'],
     ['the device is full', { meta: { ...META, partial: 'storage-full' as const } }, 'only the songs in your playlists are saved'],
-    ['the first sync was cut short', { meta: { ...META, partial: 'interrupted' as const } }, 'cut short'],
+    ['the first sync was cut short', { meta: { ...META, partial: 'interrupted' as const } }, 'cut short: some songs may be missing'],
     ['the last sync failed', { failed: true }, 'Syncing did not work'],
   ])('says so when %s', (_name, status, text) => {
     mount(status);
