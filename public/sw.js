@@ -126,11 +126,39 @@ async function shellFor(url) {
   return shell && (await hasLibrary()) ? shell : undefined;
 }
 
+// How long a page may wait for the server before the stored library is shown (owner's decision, #361).
+const SERVER_LIMIT_MS = 5000;
+
+// The pages that got the shell while online. Their files must come from the cache too, the server is no help.
+const shellPages = new Set();
+
 const isRefused = (status) => status === 403 || status === 429 || status >= 500;
 
 async function answerOffline(request) {
   const shell = await shellFor(request.url).catch(() => undefined);
   return shell || (await offlinePage()) || Response.error();
+}
+
+/**
+ * The server's answer, unchanged, except when it is no use: a refusal, an unreachable server or, only when there is a
+ * library to show, no answer within the limit. Without a library a slow page keeps loading.
+ */
+async function answerOnline(event) {
+  const { request } = event;
+  const shell = shellFor(request.url).catch(() => undefined);
+  const useShell = async () => {
+    const page = await shell;
+    if (page && event.resultingClientId) shellPages.add(event.resultingClientId);
+    return page;
+  };
+  const fromServer = fetch(request).then(
+    async (response) => (isRefused(response.status) ? (await useShell()) || (await offlinePage()) || response : response),
+    async () => (await useShell()) || (await offlinePage()) || Response.error()
+  );
+  const tooSlow = new Promise((resolve) => setTimeout(resolve, SERVER_LIMIT_MS)).then(async () =>
+    (await shell) ? useShell() : fromServer
+  );
+  return Promise.race([fromServer, tooSlow]);
 }
 
 const isBuildFile = (url) => url.origin === self.location.origin && url.pathname.startsWith('/_next/static/');
@@ -141,9 +169,15 @@ self.addEventListener('fetch', (event) => {
   const offline = self.navigator.onLine === false;
 
   if (request.mode !== 'navigate') {
-    // The names of build files change with their content, so a stored one is always right.
-    if (offline && isBuildFile(new URL(request.url))) {
+    const inShell = shellPages.has(event.clientId);
+    if (!offline && !inShell) return;
+    const url = new URL(request.url);
+    if (isBuildFile(url)) {
+      // The names of build files change with their content, so a stored one is always right.
       event.respondWith(caches.match(request.url).then((file) => file || fetch(request)));
+    } else if (inShell && request.destination === 'style' && url.origin !== self.location.origin) {
+      // The icon font of the online pages: the browser shows nothing while it waits for a stylesheet.
+      event.respondWith(new Response('', { headers: { 'Content-Type': 'text/css' } }));
     }
     return;
   }
@@ -153,10 +187,5 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(
-    fetch(request).then(
-      async (response) => (isRefused(response.status) ? (await caches.match(OFFLINE_URL)) || response : response),
-      async () => (await caches.match(OFFLINE_URL)) || Response.error()
-    )
-  );
+  event.respondWith(answerOnline(event));
 });
