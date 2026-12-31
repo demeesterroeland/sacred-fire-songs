@@ -64,7 +64,10 @@ async function storeShell() {
  * stay; the next page load tries again. Without one the offline page still works.
  */
 async function keepOlderShell(error) {
-  if (await caches.match(SHELL_URL)) throw error;
+  if (!(await caches.match(SHELL_URL))) return;
+  // Not when the stored shell is this build's own, from an earlier install.
+  if (!(await (await caches.open(OFFLINE_CACHE)).match(SHELL_URL))) await caches.delete(OFFLINE_CACHE);
+  throw error;
 }
 
 let retriedShell = false;
