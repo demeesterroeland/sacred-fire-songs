@@ -189,4 +189,13 @@ describe('the library', () => {
     await waitFor(() => expect(screen.getAllByTestId('song-row')).toHaveLength(2));
     expect(screen.getAllByTestId('song-row')[0].textContent).toContain('Icaro');
   });
+
+  it('shows as many songs under History as online', async () => {
+    const songs = Array.from({ length: 51 }, (_, i) => ({ ...RIVER, id: id(100 + i), title: `Viewed ${i}` }));
+    const library = await openLibrary(USER_A);
+    await library.writeBatch({ songs, recentlyViewedIds: songs.map((song) => song.id) });
+    library.close();
+    await show('/library/recently-viewed');
+    await waitFor(() => expect(screen.getAllByTestId('song-row')).toHaveLength(50));
+  });
 });
