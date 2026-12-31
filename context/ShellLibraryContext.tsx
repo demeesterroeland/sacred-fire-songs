@@ -17,5 +17,8 @@ export interface ShellLibrary {
 const ShellLibraryContext = createContext<ShellLibrary | null>(null);
 export const ShellLibraryProvider = ShellLibraryContext.Provider;
 
+/** The song the offline shell shows: its route has no `[id]`, so the song page cannot read it from there. */
+export const ShellSongContext = createContext<string | undefined>(undefined);
+
 /** Null on every normal page, and in the shell of a device without a library. */
 export const useShellLibrary = () => useContext(ShellLibraryContext);

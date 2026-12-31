@@ -236,6 +236,8 @@ const nl: Partial<Record<TranslationKey, string>> = {
   'offlineShell.onlineOnly.title': 'Deze pagina heeft verbinding nodig',
   'offlineShell.onlineOnly.description': 'Je bekijkt de liederen die op dit toestel zijn opgeslagen. Deze pagina is alleen online beschikbaar.',
   'offlineShell.onlineOnly.songs': 'Naar de liederen',
+  'offlineShell.songMissing.title': "Dit lied is niet op dit toestel opgeslagen",
+  'offlineShell.songMissing.description': "Misschien is het nieuw, of pasten niet alle liederen op dit toestel. Open het opnieuw als je verbinding hebt.",
   'song.error.unexpected': 'Er is een onverwachte fout opgetreden.',
 
   // ─── Songs – Form ─────────────────────────────────────────────────────────

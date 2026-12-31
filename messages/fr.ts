@@ -236,6 +236,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'offlineShell.onlineOnly.title': 'Cette page nécessite une connexion',
   'offlineShell.onlineOnly.description': "Vous consultez les chants enregistrés sur cet appareil. Cette page n'est disponible qu'en ligne.",
   'offlineShell.onlineOnly.songs': 'Aller aux chants',
+  'offlineShell.songMissing.title': "Ce chant n’est pas enregistré sur cet appareil",
+  'offlineShell.songMissing.description': "Il est peut-être nouveau, ou tous les chants ne tenaient pas sur cet appareil. Ouvrez-le à nouveau quand vous aurez une connexion.",
   'song.error.unexpected': "Une erreur inattendue est survenue.",
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

@@ -241,6 +241,8 @@ const qu: Partial<Record<TranslationKey, string>> = {
   'offlineShell.onlineOnly.title': "Kay p'anqaqa t'inkiyta munan",
   'offlineShell.onlineOnly.description': "Kay aparatopi waqaychasqa takikunata qhawachkanki. Kay p'anqaqa internetllapi kan.",
   'offlineShell.onlineOnly.songs': 'Takikunaman riy',
+  'offlineShell.songMissing.title': "Kay takiqa manam kay aparatopi waqaychasqachu",
+  'offlineShell.songMissing.description': "Musuqchá, utaq manachá llapan takikuna kay aparatopi yaykurqanchu. T'inkiyuq kaspayki huktawan kichay.",
   'song.error.unexpected': 'Mana suyasqa pantay tarikurqan.',
 
   // ─── Songs – Form (Add / Edit) ────────────────────────────────────────────

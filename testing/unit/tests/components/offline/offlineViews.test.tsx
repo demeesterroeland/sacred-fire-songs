@@ -122,7 +122,8 @@ describe('a song', () => {
     await screen.findAllByText('River Song');
     await waitFor(() => expect(document.body.textContent).toContain('River original'));
     expect(document.body.textContent).toContain('Songbook A');
-    fireEvent.click(await screen.findByRole('radio', { name: /Variant/ }));
+    const versions = await screen.findByTestId('song-version-switch');
+    fireEvent.click([...versions.querySelectorAll('button, input')].at(-1)!);
     await waitFor(() => expect(document.body.textContent).toContain('River variant'));
     expect(window.location.search).toBe('?version=river-variant');
   });
