@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 import { createClient } from "@/lib/supabase/server";
 import { type AuthUser, type UserRole } from "@/hooks/useAuth";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import Header from "@/components/common/Header";
 import Sidebar from "@/components/common/Sidebar";
 import MobileBottomNav from "@/components/common/MobileBottomNav";
@@ -56,6 +56,11 @@ import ThemedToaster from "@/components/providers/ThemedToaster";
 import { SuggestionsSlot } from "@/components/search/SuggestionsSlot";
 import { SongCountProvider } from "@/context/SongCountContext";
 import { getPublicSongCount } from "@/lib/songs/serverQueries";
+import { headers } from "next/headers";
+import { RETURN_PATH_HEADER } from "@/lib/auth/guestGate";
+import { isOfflineShell } from "@/lib/offline/shellPath";
+import { readBuildId } from "@/lib/offline/buildId";
+import { AfterMount } from "@/components/offline/AfterMount";
 
 // Inline script to prevent flash of wrong theme on load.
 // Reads the user's preference from localStorage and applies the dark class
@@ -84,14 +89,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const envInjection = `window.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "${supabaseKey}";`;
 
   const locale = await getServerLocale();
-  const supabase = await createClient();
-  const [{ data: { user: sessionUser } }, publicSongCount] = await Promise.all([
-    supabase.auth.getUser(),
-    getPublicSongCount(),
+  // The offline shell is stored once and shown to whoever uses the device (#361): never look at the session for it.
+  const offlineShell = isOfflineShell((await headers()).get(RETURN_PATH_HEADER));
+  const supabase = offlineShell ? null : await createClient();
+  const [sessionUser, publicSongCount, buildId] = await Promise.all([
+    supabase ? supabase.auth.getUser().then(({ data }) => data.user) : null,
+    offlineShell ? null : getPublicSongCount(),
+    readBuildId(),
   ]);
-  
+
   let initialUser: AuthUser | null = null;
-  if (sessionUser) {
+  if (supabase && sessionUser) {
     const { data: profile } = await supabase
       .from('profiles')
       .select('role, full_name, avatar_url')
@@ -107,6 +115,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     };
   }
 
+  const Chrome = offlineShell ? AfterMount : Fragment;
 
   return (
     <html lang={locale} data-style={ACTIVE_STYLE} suppressHydrationWarning>
@@ -122,15 +131,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
         suppressHydrationWarning
       >
-        <ServiceWorkerRegistrar />
+        <ServiceWorkerRegistrar buildId={buildId} />
         <EnvironmentBanner />
-        <LocaleProvider serverLocale={locale}>
+        <LocaleProvider serverLocale={locale} followServer={!offlineShell}>
         <SongCountProvider count={publicSongCount}>
         <UserPreferencesProvider>
           <SidebarProvider>
             <QueryProvider>
               {/* Inside QueryProvider: a take that is no longer playable leaves the cached lists (#849). */}
               <AudioProvider>
+                <Chrome>
                 <div className="min-h-screen bg-bg text-fg font-sans selection:bg-accent-soft overflow-x-clip">
                   {/* Top navigation bar (full width, like Immich) */}
                   <Suspense>
@@ -158,6 +168,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   {/* Mobile bottom navigation */}
                   <MobileBottomNav />
                 </div>
+                </Chrome>
               </AudioProvider>
             </QueryProvider>
           </SidebarProvider>
